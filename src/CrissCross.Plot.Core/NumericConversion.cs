@@ -251,15 +251,24 @@ public static class NumericConversion
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the operator value type through the required generic type argument.")]
     public static Func<T, T, T> CreateAddFunction<T>()
     {
+        if (typeof(T) == typeof(double))
+        {
+            return (Func<T, T, T>)(object)(Func<double, double, double>)(static (a, b) => a + b);
+        }
+
+        if (typeof(T) == typeof(byte))
+        {
+            return (Func<T, T, T>)(object)(Func<byte, byte, byte>)AddBytes;
+        }
+
+        if (typeof(T) == typeof(decimal))
+        {
+            return (Func<T, T, T>)(object)(Func<decimal, decimal, decimal>)(static (a, b) => a + b);
+        }
+
         ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
         ParameterExpression paramB = Expression.Parameter(typeof(T), "b");
-
-        BinaryExpression body = Type.GetTypeCode(typeof(T)) switch
-        {
-            TypeCode.Byte => Expression.Add(paramA, paramB, typeof(NumericConversion).GetMethod(nameof(NumericConversion.AddBytes))),
-            _ => Expression.Add(paramA, paramB),
-        };
-
+        BinaryExpression body = Expression.Add(paramA, paramB);
         return Expression.Lambda<Func<T, T, T>>(body, paramA, paramB).Compile();
     }
 
@@ -269,15 +278,24 @@ public static class NumericConversion
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the operator value type through the required generic type argument.")]
     public static Func<T, T, T> CreateMultFunction<T>()
     {
+        if (typeof(T) == typeof(double))
+        {
+            return (Func<T, T, T>)(object)(Func<double, double, double>)(static (a, b) => a * b);
+        }
+
+        if (typeof(T) == typeof(byte))
+        {
+            return (Func<T, T, T>)(object)(Func<byte, byte, byte>)Multiply;
+        }
+
+        if (typeof(T) == typeof(decimal))
+        {
+            return (Func<T, T, T>)(object)(Func<decimal, decimal, decimal>)(static (a, b) => a * b);
+        }
+
         ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
         ParameterExpression paramB = Expression.Parameter(typeof(T), "b");
-
-        BinaryExpression body = Type.GetTypeCode(typeof(T)) switch
-        {
-            TypeCode.Byte => Expression.Multiply(paramA, paramB, typeof(NumericConversion).GetMethod(nameof(NumericConversion.Multiply))),
-            _ => Expression.Multiply(paramA, paramB),
-        };
-
+        BinaryExpression body = Expression.Multiply(paramA, paramB);
         return Expression.Lambda<Func<T, T, T>>(body, paramA, paramB).Compile();
     }
 
@@ -287,15 +305,24 @@ public static class NumericConversion
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the operator value type through the required generic type argument.")]
     public static Func<T, T, T> CreateSubtractFunction<T>()
     {
+        if (typeof(T) == typeof(double))
+        {
+            return (Func<T, T, T>)(object)(Func<double, double, double>)(static (a, b) => a - b);
+        }
+
+        if (typeof(T) == typeof(byte))
+        {
+            return (Func<T, T, T>)(object)(Func<byte, byte, byte>)SubtractBytes;
+        }
+
+        if (typeof(T) == typeof(decimal))
+        {
+            return (Func<T, T, T>)(object)(Func<decimal, decimal, decimal>)(static (a, b) => a - b);
+        }
+
         ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
         ParameterExpression paramB = Expression.Parameter(typeof(T), "b");
-
-        BinaryExpression body = Type.GetTypeCode(typeof(T)) switch
-        {
-            TypeCode.Byte => Expression.Subtract(paramA, paramB, typeof(NumericConversion).GetMethod(nameof(NumericConversion.SubtractBytes))),
-            _ => Expression.Subtract(paramA, paramB),
-        };
-
+        BinaryExpression body = Expression.Subtract(paramA, paramB);
         return Expression.Lambda<Func<T, T, T>>(body, paramA, paramB).Compile();
     }
 
@@ -305,15 +332,24 @@ public static class NumericConversion
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the operator value type through the required generic type argument.")]
     public static Func<T, T, bool> CreateLessThanOrEqualFunction<T>()
     {
+        if (typeof(T) == typeof(double))
+        {
+            return (Func<T, T, bool>)(object)(Func<double, double, bool>)(static (a, b) => a <= b);
+        }
+
+        if (typeof(T) == typeof(byte))
+        {
+            return (Func<T, T, bool>)(object)(Func<byte, byte, bool>)LessThanOrEqualBytes;
+        }
+
+        if (typeof(T) == typeof(decimal))
+        {
+            return (Func<T, T, bool>)(object)(Func<decimal, decimal, bool>)(static (a, b) => a <= b);
+        }
+
         ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
         ParameterExpression paramB = Expression.Parameter(typeof(T), "b");
-
-        BinaryExpression body = Type.GetTypeCode(typeof(T)) switch
-        {
-            TypeCode.Byte => Expression.LessThanOrEqual(paramA, paramB, false, typeof(NumericConversion).GetMethod(nameof(NumericConversion.LessThanOrEqualBytes))),
-            _ => Expression.LessThanOrEqual(paramA, paramB),
-        };
-
+        BinaryExpression body = Expression.LessThanOrEqual(paramA, paramB);
         return Expression.Lambda<Func<T, T, bool>>(body, paramA, paramB).Compile();
     }
 

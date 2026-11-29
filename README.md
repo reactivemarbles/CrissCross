@@ -59,6 +59,8 @@ This is the canonical documentation source for every library project and package
 
 `CrissCross.Plot.Core` enables trimming and Native AOT analyzers on `net10.0` and `net11.0`. `Palette.GetPalettes()` and `Colormap.GetColormaps()` use explicit built-in registries, so these APIs do not require reflection for built-in types. Add new built-in palettes and colormaps to their respective registries.
 
+`NumericConversion` creates statically compiled addition, multiplication, subtraction, and comparison delegates for `double`, `byte`, and `decimal`, without reflection or expression compilation. Byte arithmetic retains unchecked wrapping and decimal arithmetic retains overflow checks. Other operator types retain the existing expression-based behavior; this does not imply that every custom operator is trimming-safe.
+
 ## Gallery Projects
 
 Run the galleries:
