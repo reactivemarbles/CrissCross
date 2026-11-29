@@ -100,7 +100,7 @@
     <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0" />
     <!-- SkiaSharp's WPF views use OpenTK 3 on .NET Framework and OpenTK 4 on modern .NET.
          GLWpfControl 3.3.1 and 4.3.4+ are signed and cannot satisfy SkiaSharp's unsigned assembly reference. -->
-    <PackageVersion Include="OpenTK" Version="3.3.3" Condition="$(TargetFramework.StartsWith('net4'))" />
+    <PackageVersion Include="OpenTK" Version="4.9.4" Condition="$(TargetFramework.StartsWith('net4'))" />
     <PackageVersion Include="OpenTK" Version="4.9.4" Condition="!$(TargetFramework.StartsWith('net4'))" />
     <PackageVersion Include="OpenTK.GLWpfControl" Version="3.3.0" Condition="$(TargetFramework.StartsWith('net4'))" />
     <PackageVersion Include="OpenTK.GLWpfControl" Version="4.3.3" Condition="!$(TargetFramework.StartsWith('net4'))" />
