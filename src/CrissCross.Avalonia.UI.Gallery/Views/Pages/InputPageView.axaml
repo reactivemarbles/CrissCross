@@ -155,6 +155,7 @@
                                 MinHeight="120"
                                 EditMode="Display"
                                 IsReadOnly="True"
+                                IsDocumentEnabled="True"
                                 IsTextSelectionEnabled="True"
                                 TextWrapping="Wrap"
                                 VerticalScrollBarVisibility="Auto" />

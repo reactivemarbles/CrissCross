@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using CrissCross.Plot;
+
 #if PLOT_MAUI && REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Maui.Plot;
 #elif PLOT_MAUI
@@ -47,7 +49,7 @@ internal static class PlotSynchronizationExtensions
     {
         /// <summary>Gets the current data plottable owned by a series control.</summary>
         /// <returns>The data plottable, or null before one has been created.</returns>
-        internal CrissCross.Plot.IPlottable? GetPlottable() => ui switch
+        internal IPlottable? GetPlottable() => ui switch
         {
             SignalUI signal => signal.PlotLine,
             ScatterUI scatter => scatter.PlotLine,

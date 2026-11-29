@@ -18,4 +18,7 @@ public sealed class RichTextHyperlinkEventArgs(string navigationUri, string? tar
 
     /// <summary>Gets the preserved HTML target.</summary>
     public string? Target { get; } = target;
+
+    /// <summary>Gets or sets whether the host handled navigation, preventing the default platform launch.</summary>
+    public bool Handled { get; set; }
 }

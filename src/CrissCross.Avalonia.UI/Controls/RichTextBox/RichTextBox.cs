@@ -236,6 +236,7 @@ public partial class RichTextBox : TemplatedControl
         Document = new();
         Selection = new(Document);
         InitializeInputMethod();
+        InitializeHyperlinkInput();
         CopyCommand = new RichTextCommand(_ => CopyCore(), _ => CanCopy);
         CutCommand = new RichTextCommand(_ => CutCore(), _ => CanCut);
         PasteCommand = new RichTextCommand(_ => PasteCore(), _ => CanPaste);

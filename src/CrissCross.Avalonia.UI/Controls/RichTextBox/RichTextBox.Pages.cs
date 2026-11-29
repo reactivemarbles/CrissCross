@@ -56,7 +56,7 @@ public partial class RichTextBox
     /// <summary>Whether pointer selection is active.</summary>
     private bool _isSelectingPage;
 
-    /// <summary>Occurs when a hyperlink is activated. Hosts decide how to open its target.</summary>
+    /// <summary>Occurs before a hyperlink opens. Set Handled to prevent default platform navigation.</summary>
     public event EventHandler<RichTextHyperlinkEventArgs>? HyperlinkActivated;
 
     /// <summary>Gets or sets whether the document is edited on paper sheets.</summary>
@@ -347,11 +347,6 @@ public partial class RichTextBox
 
         _pagedPresenter.BringIntoView(_pagedPresenter.GetDocumentCaretRect(CaretIndex));
     }
-
-    /// <summary>Forwards document hyperlink activation to the host.</summary>
-    /// <param name="sender">The document presenter.</param>
-    /// <param name="e">The hyperlink target.</param>
-    private void OnDocumentHyperlinkActivated(object? sender, RichTextHyperlinkEventArgs e) => HyperlinkActivated?.Invoke(this, e);
 
     /// <summary>Notifies bindings after pagination changes.</summary>
     /// <param name="sender">The paged presenter.</param>

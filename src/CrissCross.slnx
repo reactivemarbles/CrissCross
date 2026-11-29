@@ -43,13 +43,15 @@
       <Build Solution="Release|Any CPU" Project="false" />
     </Project>
     <Project Path="CrissCross.Avalonia.UI.Gallery/CrissCross.Avalonia.UI.Gallery.csproj" />
-    <Project Path="CrissCross.Maui.Plot.Example/CrissCross.Maui.Plot.Example.csproj" />
+    <Project Path="CrissCross.Maui.Plot.Example/CrissCross.Maui.Plot.Example.csproj">
+      <Deploy Solution="*|Any CPU" />
+    </Project>
     <Project Path="CrissCross.MAUI.Test/CrissCross.MAUI.Example.csproj">
       <Build Solution="Release|Any CPU" Project="false" />
       <Deploy />
     </Project>
     <Project Path="CrissCross.Maui.UI.Gallery/CrissCross.Maui.UI.Gallery.csproj">
-      <Deploy Solution="Debug|Any CPU" />
+      <Deploy Solution="*|Any CPU" />
     </Project>
     <Project Path="CrissCross.WinForms.Test/CrissCross.WinForms.Example.csproj">
       <Build Solution="Release|Any CPU" Project="false" />

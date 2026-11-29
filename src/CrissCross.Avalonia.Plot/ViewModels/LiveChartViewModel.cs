@@ -118,6 +118,9 @@ public partial class LiveChartViewModel : RxObject
     public ReactiveList<IPlottableUI> PlotLinesCollectionUI { get; private set; } = [];
 #endif
 
+    /// <summary>Gets the zero-copy observable collection view used by Avalonia legend controls.</summary>
+    public System.Collections.IList PlotLineItems { get; private set; } = null!;
+
     /// <summary>Gets the collection of plot line UI elements displayed in the chart.</summary>
     /// <remarks>The collection is reactive, allowing dynamic updates to the chart's plot lines in response to
     /// changes. Modifying this collection will automatically update the chart's visual representation. Thread safety is
@@ -553,6 +556,7 @@ public partial class LiveChartViewModel : RxObject
         }
 
         PlotLinesCollectionUI = [];
+        PlotLineItems = new AvaloniaItemsSource<IPlottableUI>(PlotLinesCollectionUI);
         ControlMenu = [];
         AxisLinesUI = [];
         CrosshairCollection = [];

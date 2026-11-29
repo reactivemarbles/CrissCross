@@ -377,6 +377,12 @@ public partial class RichTextBox
             return;
         }
 
+        if (TryGetRenderedDocumentOffsetFromPoint(e.GetPosition(this), out var offset)
+            && FindHyperlink(Document.Segments, offset) is not null)
+        {
+            Select(offset, 0);
+        }
+
         UpdateContextMenuState();
         _contextMenu?.Open(this);
         e.Handled = true;

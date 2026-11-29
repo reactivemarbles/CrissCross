@@ -60,6 +60,12 @@ public partial class RichTextBox
                 [("Transparent", Colors.Transparent), ("Yellow", Colors.Yellow), ("LightGreen", Colors.LightGreen)]),
             new Separator(),
             RichTextMenuItemFactory.CreateCommandMenuItem("Clear Formatting", ClearFormattingCommand),
+            new Separator(),
+            RichTextMenuItemFactory.CreateCommandMenuItem("Open Hyperlink", new RichTextCommand(_ => OpenSelectedHyperlink(), _ => SelectedHyperlink is not null)),
+            CreateHyperlinkEditMenu(),
+            RichTextMenuItemFactory.CreateCommandMenuItem(
+                "Remove Hyperlink",
+                new RichTextCommand(_ => RemoveHyperlink(), _ => !IsReadOnlyInternal && IsFormattingEnabled && SelectedHyperlink is not null)),
         ];
 
     /// <summary>Provides the UpdateContextMenuState member.</summary>
@@ -72,6 +78,7 @@ public partial class RichTextBox
 
         var hasSelection = HasSelection;
         var canEdit = !IsReadOnlyInternal;
+        UpdateHyperlinkMenu();
 
         foreach (var item in items)
         {
@@ -104,6 +111,8 @@ public partial class RichTextBox
                 "Redo" => CanRedo,
                 "Select All" => Document.Length > 0,
                 "Clear Formatting" => ClearFormattingCommand.CanExecute(null),
+                "Open Hyperlink" => SelectedHyperlink is not null,
+                "Edit Hyperlink" or "Remove Hyperlink" => canEdit && IsFormattingEnabled && SelectedHyperlink is not null,
                 _ => true,
             };
     }

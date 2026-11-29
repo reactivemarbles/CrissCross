@@ -44,7 +44,7 @@
     <ScrollViewer Name="TopLegend" Grid.Row="1" Grid.Column="0" VerticalScrollBarVisibility="Auto">
       <StackPanel>
         <WrapPanel x:Name="WarpTop1" IsVisible="True">
-          <ItemsControl Name="Itemscontrol1" ItemsSource="{Binding PlotLinesCollectionUI}">
+          <ItemsControl Name="Itemscontrol1" ItemsSource="{Binding PlotLineItems}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel Orientation="Horizontal" />
@@ -79,7 +79,7 @@
       <StackPanel>
         <!--  MaxHeight="50"  -->
         <WrapPanel IsVisible="True">
-          <ItemsControl ItemsSource="{Binding PlotLinesCollectionUI}">
+          <ItemsControl ItemsSource="{Binding PlotLineItems}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel Orientation="Vertical" />

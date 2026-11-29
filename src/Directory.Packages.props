@@ -3,10 +3,10 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <AvaloniaVersion>12.1.6</AvaloniaVersion>
+    <AvaloniaVersion>12.2.0</AvaloniaVersion>
     <ReactiveUIVersion>28.0.0</ReactiveUIVersion>
     <ReactiveUIBindingVersion>12.1.0</ReactiveUIBindingVersion>
-    <ReactiveUIPrimitivesVersion>10.2.3</ReactiveUIPrimitivesVersion>
+    <ReactiveUIPrimitivesVersion>10.2.4</ReactiveUIPrimitivesVersion>
     <DotNet10Version>10.0.15</DotNet10Version>
     <DotNet11Version>11.0.0</DotNet11Version>
     <ExtensionsHostingVersion>7.0.1</ExtensionsHostingVersion>
@@ -57,12 +57,9 @@
     <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="$(ReactiveUIPrimitivesVersion)" />
 
     <!-- Microsoft Packages -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(DotNet11Version)" Condition="$(TargetFramework.StartsWith('net11'))" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(DotNet10Version)" Condition="!$(TargetFramework.StartsWith('net11'))" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(DotNet11Version)" Condition="$(TargetFramework.StartsWith('net11'))" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(DotNet10Version)" Condition="!$(TargetFramework.StartsWith('net11'))" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(DotNet11Version)" Condition="$(TargetFramework.StartsWith('net11'))" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(DotNet10Version)" Condition="!$(TargetFramework.StartsWith('net11'))" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(DotNet11Version)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(DotNet11Version)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(DotNet11Version)" />
     <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.10" Condition="$(TargetFramework.StartsWith('net11'))" />
     <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.130" Condition="$(TargetFramework.StartsWith('net10'))" />
     <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
@@ -75,7 +72,7 @@
     <PackageVersion Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
 
     <!-- Source Generators (PrivateAssets) -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.1.0" />
 
     <!-- Other UI/Framework Packages -->
