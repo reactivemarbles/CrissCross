@@ -41,6 +41,18 @@ public sealed class LiveChartSettingsTests
     /// <summary>The bounded wait for asynchronous collection notifications.</summary>
     private const int CollectionNotificationTimeoutSeconds = 5;
 
+    /// <summary>Verifies the plot settings button uses a cog and has an accessible name.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SettingsButton_Icon_IsCog()
+    {
+        var observed = await OnSta(static chart =>
+            (Icon: chart.PlotSettings.Icon.ToString(), Name: AutomationProperties.GetName(chart.PlotSettings), HasGeometry: chart.PlotSettings.IconData is not null));
+        await Assert.That(observed.Icon).IsEqualTo("Md_cog");
+        await Assert.That(observed.Name).IsEqualTo("Plot settings");
+        await Assert.That(observed.HasGeometry).IsTrue();
+    }
+
     /// <summary>Reads both legend item providers even when one legend is unrealized.</summary>
     /// <returns>A task representing the assertions.</returns>
     [Test]

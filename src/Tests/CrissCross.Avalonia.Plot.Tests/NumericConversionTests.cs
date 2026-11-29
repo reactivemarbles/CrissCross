@@ -45,7 +45,7 @@ public sealed class NumericConversionTests
         await Assert.That(NumericConversion.CreateLessThanOrEqualFunction<byte>()(a, b)).IsEqualTo(a <= b);
     }
 
-    /// <summary>Verifies expression fallback arithmetic remains available for other numeric types.</summary>
+    /// <summary>Verifies integer operators preserve unchecked arithmetic, including overflow.</summary>
     /// <param name="a">The first operand.</param>
     /// <param name="b">The second operand.</param>
     /// <returns>The asynchronous test.</returns>
@@ -53,12 +53,45 @@ public sealed class NumericConversionTests
     [Arguments(0, 0)]
     [Arguments(7, -3)]
     [Arguments(int.MaxValue, 1)]
-    public async Task IntegerOperators_PreserveFallback(int a, int b)
+    [Arguments(int.MinValue, 1)]
+    [Arguments(int.MaxValue, int.MaxValue)]
+    public async Task IntegerOperators_PreserveArithmetic(int a, int b)
     {
         await Assert.That(NumericConversion.CreateAddFunction<int>()(a, b)).IsEqualTo(unchecked(a + b));
         await Assert.That(NumericConversion.CreateMultFunction<int>()(a, b)).IsEqualTo(unchecked(a * b));
         await Assert.That(NumericConversion.CreateSubtractFunction<int>()(a, b)).IsEqualTo(unchecked(a - b));
         await Assert.That(NumericConversion.CreateLessThanOrEqualFunction<int>()(a, b)).IsEqualTo(a <= b);
+    }
+
+    /// <summary>Verifies single-precision operators preserve floating-point special values.</summary>
+    /// <param name="a">The first operand.</param>
+    /// <param name="b">The second operand.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments(0F, -0F)]
+    [Arguments(2.5F, -4F)]
+    [Arguments(float.MaxValue, float.MaxValue)]
+    [Arguments(float.PositiveInfinity, float.NegativeInfinity)]
+    [Arguments(float.NaN, 1F)]
+    public async Task FloatOperators_PreserveArithmetic(float a, float b)
+    {
+        await Assert.That(BitConverter.SingleToInt32Bits(NumericConversion.CreateAddFunction<float>()(a, b))).IsEqualTo(BitConverter.SingleToInt32Bits(a + b));
+        await Assert.That(BitConverter.SingleToInt32Bits(NumericConversion.CreateMultFunction<float>()(a, b))).IsEqualTo(BitConverter.SingleToInt32Bits(a * b));
+        await Assert.That(BitConverter.SingleToInt32Bits(NumericConversion.CreateSubtractFunction<float>()(a, b))).IsEqualTo(BitConverter.SingleToInt32Bits(a - b));
+        await Assert.That(NumericConversion.CreateLessThanOrEqualFunction<float>()(a, b)).IsEqualTo(a <= b);
+    }
+
+    /// <summary>Verifies expression fallback arithmetic remains available for other numeric types.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task LongOperators_PreserveFallback()
+    {
+        const long Multiplier = 2;
+        const long WrappedProduct = -2;
+        await Assert.That(NumericConversion.CreateAddFunction<long>()(long.MaxValue, 1)).IsEqualTo(long.MinValue);
+        await Assert.That(NumericConversion.CreateMultFunction<long>()(long.MaxValue, Multiplier)).IsEqualTo(WrappedProduct);
+        await Assert.That(NumericConversion.CreateSubtractFunction<long>()(long.MinValue, 1)).IsEqualTo(long.MaxValue);
+        await Assert.That(NumericConversion.CreateLessThanOrEqualFunction<long>()(-1, 0)).IsTrue();
     }
 
     /// <summary>Verifies decimal arithmetic uses its native operators without changing results.</summary>
@@ -77,6 +110,43 @@ public sealed class NumericConversionTests
         await Assert.That(NumericConversion.CreateMultFunction<decimal>()(a, b)).IsEqualTo(a * b);
         await Assert.That(NumericConversion.CreateSubtractFunction<decimal>()(a, b)).IsEqualTo(a - b);
         await Assert.That(NumericConversion.CreateLessThanOrEqualFunction<decimal>()(a, b)).IsEqualTo(a <= b);
+    }
+
+    /// <summary>Verifies nullable decimal operators preserve lifted arithmetic and comparison semantics.</summary>
+    /// <param name="first">The first operand, or null.</param>
+    /// <param name="second">The second operand, or null.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments(null, null)]
+    [Arguments(null, 1)]
+    [Arguments(1, null)]
+    [Arguments(0, 0)]
+    [Arguments(3, -2)]
+    [Arguments(-2, 3)]
+    public async Task NullableDecimalOperators_PreserveLiftedSemantics(int? first, int? second)
+    {
+        decimal? a = first;
+        decimal? b = second;
+        await Assert.That(NumericConversion.CreateAddFunction<decimal?>()(a, b)).IsEqualTo(a + b);
+        await Assert.That(NumericConversion.CreateMultFunction<decimal?>()(a, b)).IsEqualTo(a * b);
+        await Assert.That(NumericConversion.CreateSubtractFunction<decimal?>()(a, b)).IsEqualTo(a - b);
+        await Assert.That(NumericConversion.CreateLessThanOrEqualFunction<decimal?>()(a, b)).IsEqualTo(a <= b);
+    }
+
+    /// <summary>Verifies lifted decimal arithmetic still reports overflow when both operands are present.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task NullableDecimalOperators_OverflowIsChecked()
+    {
+        var add = NumericConversion.CreateAddFunction<decimal?>();
+        var multiply = NumericConversion.CreateMultFunction<decimal?>();
+        var subtract = NumericConversion.CreateSubtractFunction<decimal?>();
+        await Assert.That(() => add(decimal.MaxValue, 1)).Throws<OverflowException>();
+        await Assert.That(() => multiply(decimal.MaxValue, decimal.MaxValue)).Throws<OverflowException>();
+        await Assert.That(() => subtract(decimal.MinValue, 1)).Throws<OverflowException>();
+        await Assert.That(add(decimal.MaxValue, null)).IsNull();
+        await Assert.That(multiply(null, decimal.MaxValue)).IsNull();
+        await Assert.That(subtract(decimal.MinValue, null)).IsNull();
     }
 
     /// <summary>Verifies nullable double expressions still use lifted arithmetic.</summary>

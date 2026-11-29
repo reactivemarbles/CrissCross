@@ -256,6 +256,16 @@ public static class NumericConversion
             return (Func<T, T, T>)(object)(Func<double, double, double>)(static (a, b) => a + b);
         }
 
+        if (typeof(T) == typeof(float))
+        {
+            return (Func<T, T, T>)(object)(Func<float, float, float>)(static (a, b) => a + b);
+        }
+
+        if (typeof(T) == typeof(int))
+        {
+            return (Func<T, T, T>)(object)(Func<int, int, int>)(static (a, b) => unchecked(a + b));
+        }
+
         if (typeof(T) == typeof(byte))
         {
             return (Func<T, T, T>)(object)(Func<byte, byte, byte>)AddBytes;
@@ -264,6 +274,11 @@ public static class NumericConversion
         if (typeof(T) == typeof(decimal))
         {
             return (Func<T, T, T>)(object)(Func<decimal, decimal, decimal>)(static (a, b) => a + b);
+        }
+
+        if (typeof(T) == typeof(decimal?))
+        {
+            return (Func<T, T, T>)(object)(Func<decimal?, decimal?, decimal?>)(static (a, b) => a + b);
         }
 
         ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
@@ -283,6 +298,16 @@ public static class NumericConversion
             return (Func<T, T, T>)(object)(Func<double, double, double>)(static (a, b) => a * b);
         }
 
+        if (typeof(T) == typeof(float))
+        {
+            return (Func<T, T, T>)(object)(Func<float, float, float>)(static (a, b) => a * b);
+        }
+
+        if (typeof(T) == typeof(int))
+        {
+            return (Func<T, T, T>)(object)(Func<int, int, int>)(static (a, b) => unchecked(a * b));
+        }
+
         if (typeof(T) == typeof(byte))
         {
             return (Func<T, T, T>)(object)(Func<byte, byte, byte>)Multiply;
@@ -291,6 +316,11 @@ public static class NumericConversion
         if (typeof(T) == typeof(decimal))
         {
             return (Func<T, T, T>)(object)(Func<decimal, decimal, decimal>)(static (a, b) => a * b);
+        }
+
+        if (typeof(T) == typeof(decimal?))
+        {
+            return (Func<T, T, T>)(object)(Func<decimal?, decimal?, decimal?>)(static (a, b) => a * b);
         }
 
         ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
@@ -310,6 +340,16 @@ public static class NumericConversion
             return (Func<T, T, T>)(object)(Func<double, double, double>)(static (a, b) => a - b);
         }
 
+        if (typeof(T) == typeof(float))
+        {
+            return (Func<T, T, T>)(object)(Func<float, float, float>)(static (a, b) => a - b);
+        }
+
+        if (typeof(T) == typeof(int))
+        {
+            return (Func<T, T, T>)(object)(Func<int, int, int>)(static (a, b) => unchecked(a - b));
+        }
+
         if (typeof(T) == typeof(byte))
         {
             return (Func<T, T, T>)(object)(Func<byte, byte, byte>)SubtractBytes;
@@ -318,6 +358,11 @@ public static class NumericConversion
         if (typeof(T) == typeof(decimal))
         {
             return (Func<T, T, T>)(object)(Func<decimal, decimal, decimal>)(static (a, b) => a - b);
+        }
+
+        if (typeof(T) == typeof(decimal?))
+        {
+            return (Func<T, T, T>)(object)(Func<decimal?, decimal?, decimal?>)(static (a, b) => a - b);
         }
 
         ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
@@ -337,6 +382,16 @@ public static class NumericConversion
             return (Func<T, T, bool>)(object)(Func<double, double, bool>)(static (a, b) => a <= b);
         }
 
+        if (typeof(T) == typeof(float))
+        {
+            return (Func<T, T, bool>)(object)(Func<float, float, bool>)(static (a, b) => a <= b);
+        }
+
+        if (typeof(T) == typeof(int))
+        {
+            return (Func<T, T, bool>)(object)(Func<int, int, bool>)(static (a, b) => a <= b);
+        }
+
         if (typeof(T) == typeof(byte))
         {
             return (Func<T, T, bool>)(object)(Func<byte, byte, bool>)LessThanOrEqualBytes;
@@ -345,6 +400,11 @@ public static class NumericConversion
         if (typeof(T) == typeof(decimal))
         {
             return (Func<T, T, bool>)(object)(Func<decimal, decimal, bool>)(static (a, b) => a <= b);
+        }
+
+        if (typeof(T) == typeof(decimal?))
+        {
+            return (Func<T, T, bool>)(object)(Func<decimal?, decimal?, bool>)(static (a, b) => a <= b);
         }
 
         ParameterExpression paramA = Expression.Parameter(typeof(T), "a");

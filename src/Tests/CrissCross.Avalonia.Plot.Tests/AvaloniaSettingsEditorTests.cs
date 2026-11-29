@@ -12,9 +12,11 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.Avalonia.Plot;
+using AppBarButton = CrissCross.Reactive.Avalonia.UI.Controls.AppBarButton;
 using PortableColorPicker = CrissCross.Reactive.Avalonia.UI.Controls.ColorPicker;
 #else
 using CrissCross.Avalonia.Plot;
+using AppBarButton = CrissCross.Avalonia.UI.Controls.AppBarButton;
 using PortableColorPicker = CrissCross.Avalonia.UI.Controls.ColorPicker;
 #endif
 
@@ -29,6 +31,22 @@ public sealed class AvaloniaSettingsEditorTests
 
     /// <summary>The accepted displayed point limit.</summary>
     private const int EditedPointCount = 25;
+
+    /// <summary>Verifies the plot settings button uses a cog and has an accessible name.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SettingsButton_Icon_IsCog()
+    {
+        var observed = await PlotTestApp.Run(static () =>
+        {
+            var chart = new LiveChart();
+            using var vm = chart.ViewModel!;
+            var button = chart.FindControl<AppBarButton>("PlotSettings")!;
+            return (Icon: button.Icon.ToString(), Name: AutomationProperties.GetName(button));
+        });
+        await Assert.That(observed.Icon).IsEqualTo("Settings");
+        await Assert.That(observed.Name).IsEqualTo("Plot settings");
+    }
 
     /// <summary>Verifies popup toggles, numeric validation, and alpha-aware color swatches.</summary>
     /// <returns>The asynchronous test.</returns>

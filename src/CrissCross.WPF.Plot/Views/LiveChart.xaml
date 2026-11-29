@@ -187,7 +187,8 @@
           VerticalAlignment="Center"
           x:FieldModifier="public"
           Click="PlotSettings_Click"
-          Icon="Md_settings_helper"
+          Icon="Md_cog"
+          AutomationProperties.Name="Plot settings"
           ToolTip="Configure plot appearance, axes, interaction, and each attached data series."
         />
       </StackPanel>

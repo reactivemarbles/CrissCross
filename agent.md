@@ -55,6 +55,8 @@ cd ..
 
 ### Restore & Build
 
+Do not create empty files or leave empty placeholders. Delete an empty file unless it is being populated as part of the current edit. Run `./build/ValidateFiles.ps1` from the repository root to check tracked and non-ignored untracked files; the shared test runner and CI also run this check. It rejects zero-byte files of any type and whitespace-only C# files; ignored build outputs are not checked.
+
 **CRITICAL:** Run build/test commands from `./src` unless the command explicitly uses `src/`-prefixed paths.
 
 ```powershell

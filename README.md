@@ -59,7 +59,7 @@ This is the canonical documentation source for every library project and package
 
 `CrissCross.Plot.Core` enables trimming and Native AOT analyzers on `net10.0` and `net11.0`. `Palette.GetPalettes()` and `Colormap.GetColormaps()` use explicit built-in registries, so these APIs do not require reflection for built-in types. Add new built-in palettes and colormaps to their respective registries.
 
-`NumericConversion` creates statically compiled addition, multiplication, subtraction, and comparison delegates for `double`, `byte`, and `decimal`, without reflection or expression compilation. Byte arithmetic retains unchecked wrapping and decimal arithmetic retains overflow checks. Other operator types retain the existing expression-based behavior; this does not imply that every custom operator is trimming-safe.
+`NumericConversion` creates statically compiled addition, multiplication, subtraction, and comparison delegates for `double`, `float`, `int`, `byte`, `decimal`, and nullable `decimal`, without reflection or expression compilation. Integer and byte arithmetic retains unchecked wrapping; decimal arithmetic retains overflow checks and nullable decimal operations retain lifted null semantics. Other operator types retain the existing expression-based behavior; this does not imply that every custom operator is trimming-safe.
 
 ## Gallery Projects
 
@@ -998,6 +998,10 @@ NavigationView example:
 | `ColorPicker`, `ColorSelector` | Color selection UI. |
 | `RatingControl` | Rating value selector. |
 | `ThumbRate` | Thumb-based rating or preference control. |
+
+`CheckBoxModern` is available in both WPF and Avalonia, including their reactive packages. Both expose `BoxSize`, `CheckBackground` (unchecked fill), `IsCheckedBackground` (checked fill), `Stroke`, and `RadioButtonStyle`. Bind WPF's `Checked` property or Avalonia's native `IsChecked` property; Avalonia also supports an indeterminate state using the checked fill. Avalonia Plot legends use this shared control with a 22-pixel square and the series color for both fills, matching the WPF legend without an extra accent-colored square.
+
+MAUI Plot shares Plot.Core rendering, reactive source contracts, series settings, and plot themes with the desktop versions, but uses native MAUI controls rather than WPF/Avalonia control types. Its boolean settings editors use native `CheckBox`; `CheckBoxModern` and `AppBarButton` are not part of MAUI.UI. MAUI draws its legend inside the plot rather than using the desktop external checkbox legend. All three platforms use a cog for plot settings (WPF `Md_cog`, Avalonia `Settings`, MAUI the native font's gear glyph), with the accessible name "Plot settings". Reactive variants reuse their respective platform implementations.
 
 ### Command Controls
 

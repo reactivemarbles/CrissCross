@@ -96,7 +96,11 @@ public sealed partial class LiveChart : ContentView, IDisposable
         ViewModel = new(host) { NumberPointsPlotted = NumberPointsPlotted };
         ControlMenu = ViewModel.ControlMenu;
         var toolbar = new HorizontalStackLayout { Spacing = EditorSpacing };
-        AddButton(toolbar, "Settings", OpenPlotSettings);
+        var settingsButton = new Button { Text = "\u2699", AutomationId = "PlotSettings" };
+        SemanticProperties.SetDescription(settingsButton, "Plot settings");
+        ToolTipProperties.SetText(settingsButton, "Configure plot appearance, axes, interaction, and each attached data series.");
+        settingsButton.Clicked += (sender, args) => OpenPlotSettings();
+        toolbar.Add(settingsButton);
         AddButton(toolbar, "Lock", () =>
         {
             _needLock = !_needLock;
@@ -385,9 +389,10 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <param name="set">The setter.</param>
     private void AddToggle(string label, bool value, Action<bool> set)
     {
-        var toggle = new Switch { IsToggled = value };
+        var toggle = new CheckBox { IsChecked = value };
+        SemanticProperties.SetDescription(toggle, label);
         var current = value;
-        toggle.Toggled += (sender, args) =>
+        toggle.CheckedChanged += (sender, args) =>
         {
             if (args.Value == current)
             {
