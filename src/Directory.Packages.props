@@ -102,7 +102,7 @@
          GLWpfControl 3.3.1 and 4.3.4+ are signed and cannot satisfy SkiaSharp's unsigned assembly reference. -->
     <PackageVersion Include="OpenTK" Version="3.3.3" Condition="$(TargetFramework.StartsWith('net4'))" />
     <PackageVersion Include="OpenTK" Version="4.9.4" Condition="!$(TargetFramework.StartsWith('net4'))" />
-    <PackageVersion Include="OpenTK.GLWpfControl" Version="3.3.0" Condition="$(TargetFramework.StartsWith('net4'))" />
+    <PackageVersion Include="OpenTK.GLWpfControl" Version="3.3.1" Condition="$(TargetFramework.StartsWith('net4'))" />
     <PackageVersion Include="OpenTK.GLWpfControl" Version="4.3.3" Condition="!$(TargetFramework.StartsWith('net4'))" />
     <PackageVersion Include="SkiaSharp.Views.WPF" Version="4.158.0" />
 
