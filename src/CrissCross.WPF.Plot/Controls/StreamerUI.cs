@@ -6,10 +6,9 @@ using System.Runtime.Versioning;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
+using CrissCross.Plot;
+using CrissCross.Plot.Plottables;
 using ReactiveUI.SourceGenerators;
-using ScottPlot;
-using ScottPlot.Plottables;
-using ScottPlot.WPF;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.Plot;
@@ -198,7 +197,7 @@ public partial class StreamerUI : RxObject, IPlottableUI
                 && d.Y.Count == d.X.Count)
             .Retry(int.MaxValue)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(d =>
+            .SubscribeSynchronized(Plot.Plot, d =>
             {
                 if (ChartSettings.IsPaused)
                 {

@@ -2,13 +2,12 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using CrissCross.Plot;
+using CrissCross.Plot.Plottables;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
 using ReactiveUI.SourceGenerators;
-using ScottPlot;
-using ScottPlot.Avalonia;
-using ScottPlot.Plottables;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.Plot;
@@ -196,7 +195,7 @@ public partial class StreamerUI : RxObject, IPlottableUI
                 && d.Y.Count == d.X.Count)
             .Retry(int.MaxValue)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(d =>
+            .SubscribeSynchronized(Plot.Plot, d =>
             {
                 if (ChartSettings.IsPaused)
                 {

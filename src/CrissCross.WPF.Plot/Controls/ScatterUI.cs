@@ -6,10 +6,9 @@ using System.Runtime.Versioning;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
+using CrissCross.Plot;
+using CrissCross.Plot.Plottables;
 using ReactiveUI.SourceGenerators;
-using ScottPlot;
-using ScottPlot.Plottables;
-using ScottPlot.WPF;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.Plot;
@@ -266,7 +265,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
                 && data.Y.Count > 0
                 && data.X.Count == data.Y.Count)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(data =>
+            .SubscribeSynchronized(Plot.Plot, data =>
             {
                 InsertData(data.X!, data.Y);
 

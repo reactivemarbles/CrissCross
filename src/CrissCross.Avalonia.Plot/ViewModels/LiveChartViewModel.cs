@@ -8,16 +8,15 @@ using CP.Reactive.Collections;
 #else
 using CP.Primitives.Collections;
 #endif
+using CrissCross.Plot;
+using CrissCross.Plot.Palettes;
+using CrissCross.Plot.Plottables;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
 using ReactiveUI.SourceGenerators;
-using ScottPlot;
-using ScottPlot.Avalonia;
-using ScottPlot.Palettes;
-using ScottPlot.Plottables;
 
 #if REACTIVE_SHIM
 using static ReactiveUI.Binding.Reactive.ReactiveUIBindingExtensions;
@@ -118,6 +117,9 @@ public partial class LiveChartViewModel : RxObject
 #else
     public ReactiveList<IPlottableUI> PlotLinesCollectionUI { get; private set; } = [];
 #endif
+
+    /// <summary>Gets the zero-copy observable collection view used by Avalonia legend controls.</summary>
+    public System.Collections.IList PlotLineItems { get; private set; } = null!;
 
     /// <summary>Gets the collection of plot line UI elements displayed in the chart.</summary>
     /// <remarks>The collection is reactive, allowing dynamic updates to the chart's plot lines in response to
@@ -554,6 +556,7 @@ public partial class LiveChartViewModel : RxObject
         }
 
         PlotLinesCollectionUI = [];
+        PlotLineItems = new AvaloniaItemsSource<IPlottableUI>(PlotLinesCollectionUI);
         ControlMenu = [];
         AxisLinesUI = [];
         CrosshairCollection = [];

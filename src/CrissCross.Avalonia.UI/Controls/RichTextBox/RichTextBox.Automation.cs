@@ -77,11 +77,11 @@ public partial class RichTextBox
         }
     }
 
-    /// <summary>Activates a hyperlink through the same host event as pointer input.</summary>
+    /// <summary>Activates a hyperlink through the same navigation path as pointer input.</summary>
     /// <param name="uri">The navigation URI.</param>
     /// <param name="target">The target frame.</param>
     internal void InvokeAutomationHyperlink(string uri, string? target) =>
-        HyperlinkActivated?.Invoke(this, new(uri, target));
+        OnDocumentHyperlinkActivated(this, new(uri, target));
 
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new RichTextBoxAutomationPeer(this);

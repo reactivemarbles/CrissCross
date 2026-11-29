@@ -57,6 +57,10 @@ jobs:
           ref: ${{ inputs.sourceRef }}
           fetch-depth: 0
 
+      - name: Reject empty files
+        shell: pwsh
+        run: ./build/ValidateFiles.ps1
+
       - name: Resolve built commit SHA
         id: sourcesha
         shell: bash

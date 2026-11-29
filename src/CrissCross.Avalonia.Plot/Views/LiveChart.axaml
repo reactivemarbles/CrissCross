@@ -14,6 +14,18 @@
   d:DesignWidth="800"
   x:TypeArguments="local:LiveChartViewModel"
 >
+  <UserControl.Styles>
+    <Style Selector="abb|CheckBoxModern.plotLegend">
+      <Setter Property="BoxSize" Value="22" />
+      <Setter Property="MinWidth" Value="30" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="abb|CheckBoxModern.plotLegend /template/ ContentPresenter#ContentPresenter">
+      <Setter Property="Margin" Value="0" />
+    </Style>
+  </UserControl.Styles>
   <Grid x:Name="LayoutRoot">
     <Grid.RowDefinitions>
       <RowDefinition Height="auto" />
@@ -44,7 +56,7 @@
     <ScrollViewer Name="TopLegend" Grid.Row="1" Grid.Column="0" VerticalScrollBarVisibility="Auto">
       <StackPanel>
         <WrapPanel x:Name="WarpTop1" IsVisible="True">
-          <ItemsControl Name="Itemscontrol1" ItemsSource="{Binding PlotLinesCollectionUI}">
+          <ItemsControl Name="Itemscontrol1" ItemsSource="{Binding PlotLineItems}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel Orientation="Horizontal" />
@@ -53,13 +65,16 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="local:IPlottableUI">
                 <StackPanel Orientation="Horizontal">
-                  <CheckBox
+                  <abb:CheckBoxModern
                     Name="CheckBoxDataLogger"
+                    Classes="plotLegend"
                     Margin="5"
-                    Background="{Binding ChartSettings.Color}"
-                    IsChecked="{Binding ChartSettings.IsChecked}"
+                    CheckBackground="{Binding ChartSettings.Color}"
+                    IsCheckedBackground="{Binding ChartSettings.Color}"
+                    IsChecked="{Binding ChartSettings.IsChecked, Mode=TwoWay}"
                     Opacity="{Binding ChartSettings.OpacityCheckBox}"
                     Foreground="{Binding ChartSettings.ColorText}"
+                    AutomationProperties.Name="{Binding ChartSettings.ItemName}"
                   />
                   <TextBlock
                     Name="IndexText"
@@ -79,7 +94,7 @@
       <StackPanel>
         <!--  MaxHeight="50"  -->
         <WrapPanel IsVisible="True">
-          <ItemsControl ItemsSource="{Binding PlotLinesCollectionUI}">
+          <ItemsControl ItemsSource="{Binding PlotLineItems}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <WrapPanel Orientation="Vertical" />
@@ -88,13 +103,16 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="local:IPlottableUI">
                 <StackPanel Orientation="Horizontal">
-                  <CheckBox
+                  <abb:CheckBoxModern
                     Name="CheckBoxDataLogger"
+                    Classes="plotLegend"
                     Margin="5"
-                    Background="{Binding ChartSettings.Color}"
-                    IsChecked="{Binding ChartSettings.IsChecked}"
+                    CheckBackground="{Binding ChartSettings.Color}"
+                    IsCheckedBackground="{Binding ChartSettings.Color}"
+                    IsChecked="{Binding ChartSettings.IsChecked, Mode=TwoWay}"
                     Opacity="{Binding ChartSettings.OpacityCheckBox}"
                     Foreground="{Binding ChartSettings.ColorText}"
+                    AutomationProperties.Name="{Binding ChartSettings.ItemName}"
                   />
                   <TextBlock
                     Name="IndexText"
@@ -145,6 +163,7 @@
           HorizontalAlignment="Left"
           VerticalAlignment="Center"
           Icon="Settings"
+          AutomationProperties.Name="Plot settings"
           ToolTip.Tip="Configure plot appearance, axes, interaction, and each attached data series."
         />
       </StackPanel>

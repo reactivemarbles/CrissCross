@@ -8,7 +8,7 @@ CrissCross provides a self-contained rich editor.
             xmlns:cc="clr-namespace:CrissCross.Avalonia.UI.Controls;assembly=CrissCross.Avalonia.UI">
     <cc:RichTextEditorRibbon Editor="{Binding ElementName=Editor}" />
     <cc:RichTextBox x:Name="Editor" Height="650"
-                    IsPageLayoutEnabled="True"
+                    IsPageLayoutEnabled="True" IsDocumentEnabled="True"
                     PageSize="794,1123" PagePadding="48" PageSpacing="20" />
 </StackPanel>
 ```
@@ -54,7 +54,9 @@ await editor.CopyToClipboardAsync();
 await destination.PasteFromClipboardAsync();
 ```
 
-Handle `HyperlinkActivated` in the host to decide how to open a target. The editor does not launch arbitrary addresses itself. `IsReadOnly` and display mode prevent editing commands while retaining selection/copy.
+With `IsDocumentEnabled="True"`, Ctrl-click opens hyperlinks while editing; read-only/display surfaces use an ordinary click. Normal editing clicks and drags retain text selection behavior. Only absolute HTTP, HTTPS, and mail addresses open through Avalonia's platform launcher. Hosts can handle `HyperlinkActivated` and set `args.Handled = true` to supply custom navigation; relative links and custom schemes require such a handler. Failed default navigation raises `HyperlinkNavigationFailed` and displays an explanatory tooltip.
+
+Right-click a hyperlink to **Open Hyperlink**, **Edit Hyperlink** (enter its address and choose **Apply**), or **Remove Hyperlink**. Invalid addresses leave the input available with a validation message. Editing/removing preserves the nested label, formatting, and target and participates in undo/redo. `EditHyperlink(Uri)` and `RemoveHyperlink()` operate on the link at the selection start. Read-only/display mode prevents hyperlink modifications while retaining navigation and selection/copy.
 
 ## Gallery verification
 

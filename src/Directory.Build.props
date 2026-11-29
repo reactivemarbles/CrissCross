@@ -103,6 +103,10 @@
     <PackageReference Include="SecuritySharp.Analyzers" PrivateAssets="all"/>
     <PackageReference Include="Roslynator.Analyzers" PrivateAssets="All" />
   </ItemGroup>
+  <ItemGroup Condition="$(MSBuildProjectName.Contains('Avalonia'))">
+    <!-- Changing helper-name compaction must invalidate incremental compiled XAML. -->
+    <CompilerVisibleProperty Include="AvaloniaXamlIlCompactHelperNames" />
+  </ItemGroup>
   <ItemGroup Condition="!$(MSBuildProjectName.Contains('.Reactive'))">
     <PackageReference Include="ReactiveUI.Disposables" />
     <PackageReference Include="ReactiveUI.Primitives" />

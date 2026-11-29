@@ -17,13 +17,13 @@ This is the canonical documentation source for every library project and package
 | `CrissCross.Reactive` | The complete `CrissCross` API compiled against the Reactive dependency family. |
 | `CrissCross.Avalonia` | Avalonia navigation windows, routed view hosts, reactive transition content, and base Avalonia integration. |
 | `CrissCross.Avalonia.Reactive` | The complete `CrissCross.Avalonia` API compiled against Reactive Avalonia dependencies. |
-| `CrissCross.Avalonia.Plot` | Avalonia/ScottPlot live charts, streaming sources, technical studies, and interactive series settings. |
+| `CrissCross.Avalonia.Plot` | Avalonia/CrissCross.Plot live charts, streaming sources, technical studies, and interactive series settings. |
 | `CrissCross.Avalonia.Plot.Reactive` | The complete Avalonia plot API compiled against the Reactive dependency family. |
 | `CrissCross.Avalonia.UI` | Avalonia themed controls, Fluent-style app shell controls, services, resources, themes, and gallery-ready user controls. |
 | `CrissCross.Avalonia.UI.Reactive` | The complete `CrissCross.Avalonia.UI` API compiled against the Reactive dependency family. |
 | `CrissCross.MAUI` | MAUI Shell navigation host and ReactiveUI integration. |
 | `CrissCross.MAUI.Reactive` | The complete `CrissCross.MAUI` API compiled against Reactive MAUI dependencies. |
-| `CrissCross.Maui.Plot` | Native MAUI/ScottPlot live charts, sources, indicators, and editable series settings using ReactiveUI.Primitives. |
+| `CrissCross.Maui.Plot` | Native MAUI/CrissCross.Plot live charts, sources, indicators, and editable series settings using ReactiveUI.Primitives. |
 | `CrissCross.Maui.Plot.Reactive` | The complete MAUI plot API compiled against System.Reactive dependencies. |
 | `CrissCross.Maui.UI` | MAUI themed controls and shared feature controls backed by the same core state models and ReactiveUI.Primitives. |
 | `CrissCross.Maui.UI.Reactive` | The complete MAUI UI controls and resources compiled from shared source against the Reactive dependency family. |
@@ -31,7 +31,7 @@ This is the canonical documentation source for every library project and package
 | `CrissCross.WinForms.Reactive` | The complete `CrissCross.WinForms` API compiled against Reactive WinForms dependencies. |
 | `CrissCross.WPF` | WPF navigation windows, routed view hosts, WebView navigation host, single-instance helper, and WPF integration. |
 | `CrissCross.WPF.Reactive` | The complete `CrissCross.WPF` API compiled against Reactive WPF dependencies. |
-| `CrissCross.WPF.Plot` | WPF/ScottPlot live charting, reactive plot binding, plot adapters, and plot view models. |
+| `CrissCross.WPF.Plot` | WPF live charting using `CrissCross.Plot.Core`, reactive plot binding, plot adapters, and plot view models. |
 | `CrissCross.WPF.Plot.Reactive` | The complete `CrissCross.WPF.Plot` API compiled against the Reactive dependency family. |
 | `CrissCross.WPF.UI` | WPF themed controls, Fluent-style shell services, themes, resource dictionaries, and gallery controls. |
 | `CrissCross.WPF.UI.Reactive` | The complete `CrissCross.WPF.UI` API compiled against the Reactive dependency family. |
@@ -47,7 +47,7 @@ This is the canonical documentation source for every library project and package
 | `CrissCross`, `CrissCross.Reactive` | `net8.0`, `net9.0`, `net10.0`, `net11.0`; Windows builds additionally target `net472`, `net48`, `net481`, and `net8.0` through `net11.0` with `-windows10.0.19041.0`. |
 | `CrissCross.Avalonia`, `CrissCross.Avalonia.Reactive` | `net8.0`, `net9.0`, `net10.0`, `net11.0`. |
 | `CrissCross.Avalonia.UI`, `CrissCross.Avalonia.UI.Reactive` | `net8.0`, `net9.0`, `net10.0`, `net11.0`. |
-| `CrissCross.Avalonia.Plot`, `CrissCross.Avalonia.Plot.Reactive` | `net8.0`, `net9.0`, `net10.0`, `net11.0`. |
+| `CrissCross.Avalonia.Plot`, `CrissCross.Avalonia.Plot.Reactive` | `net10.0`, `net11.0`. |
 | `CrissCross.MAUI`, `CrissCross.MAUI.Reactive` | .NET 10 and 11: neutral, Android, iOS, Mac Catalyst, macOS, tvOS, and Windows (`-windows10.0.19041.0`). |
 | `CrissCross.Maui.Plot`, `CrissCross.Maui.Plot.Reactive` | .NET 10 and 11: neutral, Android, iOS, Mac Catalyst, and Windows (`-windows10.0.19041.0`). |
 | `CrissCross.Maui.UI`, `CrissCross.Maui.UI.Reactive` | The same .NET 10 and 11 MAUI target family as `CrissCross.MAUI`. |
@@ -56,6 +56,10 @@ This is the canonical documentation source for every library project and package
 | `CrissCross.WPF.Plot`, `CrissCross.WPF.Plot.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. Modern .NET targets require Windows 10 version 19041 or newer. |
 | `CrissCross.WPF.UI`, `CrissCross.WPF.UI.Reactive` | `net472`, `net48`, `net481`, and `net8.0` through `net11.0` with `-windows10.0.19041.0`. |
 | `CrissCross.WPF.WebView2`, `CrissCross.WPF.WebView2.Reactive` | `net472`, `net48`, `net481`, `net8.0-windows`, `net9.0-windows`, `net10.0-windows`, and `net11.0-windows`. |
+
+`CrissCross.Plot.Core` enables trimming and Native AOT analyzers on `net10.0` and `net11.0`. `Palette.GetPalettes()` and `Colormap.GetColormaps()` use explicit built-in registries, so these APIs do not require reflection for built-in types. Add new built-in palettes and colormaps to their respective registries.
+
+`NumericConversion` creates statically compiled addition, multiplication, subtraction, and comparison delegates for `double`, `float`, `int`, `byte`, `decimal`, and nullable `decimal`, without reflection or expression compilation. Integer and byte arithmetic retains unchecked wrapping; decimal arithmetic retains overflow checks and nullable decimal operations retain lifted null semantics. Other operator types retain the existing expression-based behavior; this does not imply that every custom operator is trimming-safe.
 
 ## Gallery Projects
 
@@ -995,6 +999,10 @@ NavigationView example:
 | `RatingControl` | Rating value selector. |
 | `ThumbRate` | Thumb-based rating or preference control. |
 
+`CheckBoxModern` is available in both WPF and Avalonia, including their reactive packages. Both expose `BoxSize`, `CheckBackground` (unchecked fill), `IsCheckedBackground` (checked fill), `Stroke`, and `RadioButtonStyle`. Bind WPF's `Checked` property or Avalonia's native `IsChecked` property; Avalonia also supports an indeterminate state using the checked fill. Avalonia Plot legends use this shared control with a 22-pixel square and the series color for both fills, matching the WPF legend without an extra accent-colored square.
+
+MAUI Plot shares Plot.Core rendering, reactive source contracts, series settings, and plot themes with the desktop versions, but uses native MAUI controls rather than WPF/Avalonia control types. Its boolean settings editors use native `CheckBox`; `CheckBoxModern` and `AppBarButton` are not part of MAUI.UI. MAUI draws its legend inside the plot rather than using the desktop external checkbox legend. All three platforms use a cog for plot settings (WPF `Md_cog`, Avalonia `Settings`, MAUI the native font's gear glyph), with the accessible name "Plot settings". Reactive variants reuse their respective platform implementations.
+
 ### Command Controls
 
 | Control | Use |
@@ -1553,7 +1561,7 @@ MAUI binding shape:
 
 ## CrissCross.Avalonia.Plot
 
-`CrissCross.Avalonia.Plot` provides the WPF plot feature set on ScottPlot's native Avalonia surface. It includes `LiveChart`, `LiveChartViewModel`, `RightPropertiesView`, the reactive binder and source factories, all chart types, numeric and DateTime axes, themes, LTTB reduction, and static and streaming technical studies. The native adapter is `AvaloniaReactivePlotAdapter`; the view model exposes its ScottPlot control as `AvaPlot1vm`.
+`CrissCross.Avalonia.Plot` provides the WPF plot feature set on CrissCross.Plot's native Avalonia surface. It includes `LiveChart`, `LiveChartViewModel`, `RightPropertiesView`, the reactive binder and source factories, all chart types, numeric and DateTime axes, themes, LTTB reduction, and static and streaming technical studies. The native adapter is `AvaloniaReactivePlotAdapter`; the view model exposes its CrissCross.Plot control as `AvaPlot1vm`.
 
 `src/CrissCross.Plot.Shared/CrissCross.Plot.Shared.shproj` is the shared-source project for WPF, Avalonia, and MAUI. Its `.projitems` file is imported by all six plot libraries. Data models, source factories, buffering and binding policies, series settings, downsampling, and technical indicators have one implementation; UI controls, adapters, and pointer interaction remain platform-specific. Shared code compiles into each platform's existing namespace, so the WPF API remains compatible.
 
@@ -1579,11 +1587,13 @@ dotnet run --project src/CrissCross.Avalonia.Plot.Example/CrissCross.Avalonia.Pl
 
 It provides the same **All chart types**, **Live streams**, **Historic DateTime**, **Indicators**, theme toggle, and fixed-point controls as the WPF example. The two Avalonia plot test projects exercise both dependency families, including binding policies, study calculations, retained data, settings, rendering, and chart lifecycle behavior.
 
+The Avalonia, WPF, and MAUI adapters synchronize series creation, updates, settings-driven replacements, and disposal with `Plot.Sync`. Deferred streaming callbacks acquire the same lock when they execute, so rendering cannot observe partially constructed cursor overlays or data replacements. Custom code that changes plottables or their data while rendering must also use `lock (plot.Sync)` around the complete synchronous edit; never hold that lock across an `await`.
+
 ## CrissCross.Maui.Plot
 
-`CrissCross.Maui.Plot` brings the same shared plot engine to ScottPlot's native MAUI surface. It includes `LiveChart`, `LiveChartViewModel`, `RightPropertiesView`, all plot types, streaming and historic sources, technical studies, themes, reduction, and editable series settings. The adapter is `MauiReactivePlotAdapter`, and `MauiPlot1vm` exposes the native ScottPlot control.
+`CrissCross.Maui.Plot` brings the same shared plot engine to CrissCross.Plot's native MAUI surface. It includes `LiveChart`, `LiveChartViewModel`, `RightPropertiesView`, all plot types, streaming and historic sources, technical studies, themes, reduction, and editable series settings. The adapter is `MauiReactivePlotAdapter`, and `MauiPlot1vm` exposes the native CrissCross.Plot control.
 
-The standard package uses ReactiveUI.Primitives without System.Reactive. `CrissCross.Maui.Plot.Reactive` compiles the same controls and shared engine against System.Reactive in `CrissCross.Reactive.Maui.Plot`.
+The standard package uses ReactiveUI.Primitives without System.Reactive. `CrissCross.Maui.Plot.Reactive` compiles the same controls and shared engine against System.Reactive in `CrissCross.Reactive.Maui.Plot`. The reactive Plot projects link the standard projects' C# files, including their platform controls, rather than maintaining separate copies. Import the namespace for the selected package and call `UseCrissCrossPlot()` on the MAUI app builder to register the SkiaSharp handlers.
 
 The example configures ReactiveUI with `MauiDispatcherSequencer.For(Dispatcher)` in `App.CreateWindow`, before creating chart controls. This uses the Primitives dispatcher directly and keeps the .NET 10 Android dependency graph compatible.
 
@@ -1603,7 +1613,11 @@ The two TUnit projects under `src/Tests/CrissCross.Maui.Plot.Tests` and `src/Tes
 
 ## CrissCross.WPF.Plot
 
-`CrissCross.WPF.Plot` integrates ScottPlot with ReactiveUI and CrissCross WPF UI. It provides live chart controls, plot adapters, reactive data sources, and a right-side properties view.
+`CrissCross.WPF.Plot` integrates `CrissCross.Plot.Core` with ReactiveUI and CrissCross WPF UI. Plot types use the `CrissCross.Plot` namespace. The package provides live chart controls, plot adapters, reactive data sources, and a right-side properties view.
+
+The Plot packages use SkiaSharp 4.158.0. The WPF .NET Framework targets use OpenTK 3.3.3 and GLWpfControl 3.3.0; modern .NET targets use OpenTK 4.9.4 and GLWpfControl 4.3.3. Newer GLWpfControl assemblies have a different strong-name identity from the assembly referenced by SkiaSharp.
+
+**.NET Framework OpenGL limitation:** `WpfPlotGL` currently cannot load because the signed SkiaSharp WPF assembly references an unsigned GLWpfControl assembly, which .NET Framework rejects. Use the software-rendered `WpfPlot` on these targets. A binding redirect alone does not fix the GLWpfControl identity mismatch. GLWpfControl also references OpenTK assembly version 3.3.1.0; applications using OpenTK 3.3.3 may need an application binding redirect to 3.3.3.0.
 
 Use the CrissCross UI XML namespace for plot controls:
 
@@ -1652,7 +1666,7 @@ xmlns:plot="https://github.com/reactivemarbles/CrissCross.ui"
 
 | Feature | Members |
 | --- | --- |
-| WPF plot creation | Construct `LiveChartViewModel(Grid)` with the host grid; the view model initializes the ScottPlot surface and chart state. |
+| WPF plot creation | Construct `LiveChartViewModel(Grid)` with the host grid; the view model initializes the plot surface and chart state. |
 | Axis configuration | `CreateAxisWithTimeStamp(...)`, `CreateAxisWithPoints(...)`, `AxisStyle(...)`, `YAxesSetup(...)`, `HideAllYAxis()`. |
 | Scaling | `ManualScaleY(...)` plus autoscale command helpers. |
 | Crosshairs and labels | `AddCrosshairBtn`, `ClearLabels()`, `ClearAxisCrosshairs()`, `ClearAxisLines()`. |

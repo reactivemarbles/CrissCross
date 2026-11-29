@@ -57,7 +57,7 @@ public partial class RichTextBox
     public void InsertHyperlink(Uri address, string? text)
     {
         ArgumentNullException.ThrowIfNull(address);
-        if (!address.IsAbsoluteUri || (address.Scheme != Uri.UriSchemeHttp && address.Scheme != Uri.UriSchemeHttps && address.Scheme != Uri.UriSchemeMailto))
+        if (!IsSupportedHyperlink(address))
         {
             throw new ArgumentException("An absolute HTTP, HTTPS, or mail address is required.", nameof(address));
         }

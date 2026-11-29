@@ -4,28 +4,20 @@
             "parallel": false
         }
     },
-    "extensions": [
-        {
-            "extensionId": "Microsoft.Testing.Extensions.CodeCoverage",
-            "settings": {
-                "format": "cobertura",
-                "skipAutoProperties": true,
-                "modulePaths": {
-                    "include": [
-                        "CrissCross(?:\\..*)?"
+    "codeCoverage": {
+        "Configuration": {
+            "Format": "cobertura",
+            "IncludeTestAssembly": false,
+            "CodeCoverage": {
+                "ModulePaths": {
+                    "Include": [
+                        ".*CrissCross[^\\\\/]*\\.(dll|exe)$"
                     ],
-                    "exclude": [
-                        ".*Tests.*",
-                        ".*TestRunner.*",
-                        ".*\\.Test($|\\..*)",
-                        ".*Benchmarks.*",
-                        ".*Benchmark.*",
-                        ".*Gallery.*",
-                        ".*Example.*",
-                        ".*Demo.*"
+                    "Exclude": [
+                        ".*\\.(Tests|Test|Benchmarks|Benchmark|Gallery|Example|Demo)[^\\\\/]*\\.(dll|exe)$"
                     ]
                 }
             }
         }
-    ]
+    }
 }

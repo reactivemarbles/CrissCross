@@ -38,7 +38,7 @@ This repository uses **SLNX** (XML-based solution format) instead of legacy `.sl
 ### Required SDKs
 
 * .NET **8.0**, **9.0**, **10.0**, **11.0** SDKs (all required)
-* The .NET 11 compiler must support Roslyn **5.9** or later for the WPF symbol generator.
+* The .NET 11 compiler must support Roslyn **5.12** or later for the WPF symbol generator.
 * Android builds require SDK platforms **36** and **37** for .NET 10 and 11 respectively. Configure `ANDROID_HOME` to the SDK containing both platforms.
 
 ### Workload Restore (Required)
@@ -54,6 +54,8 @@ cd ..
 ```
 
 ### Restore & Build
+
+Do not create empty files or leave empty placeholders. Delete an empty file unless it is being populated as part of the current edit. Run `./build/ValidateFiles.ps1` from the repository root to check tracked and non-ignored untracked files; the shared test runner and CI also run this check. It rejects zero-byte files of any type and whitespace-only C# files; ignored build outputs are not checked.
 
 **CRITICAL:** Run build/test commands from `./src` unless the command explicitly uses `src/`-prefixed paths.
 
@@ -151,6 +153,8 @@ TUnit flags reference: [https://tunit.dev/docs/reference/command-line-flags](htt
 * `src/testconfig.json` — test execution settings (parallel false, coverage format, etc.)
 * `src/Directory.Build.props` — repository-wide build configuration (incl. `TestingPlatformDotnetTestSupport`)
 * `.github/copilot-instructions.md` — may exist, but should defer to this `agent.md`
+
+Coverage configuration uses the collector's `codeCoverage.Configuration.CodeCoverage` schema. Module filters match assembly filenames, not test output directory names. The shared test runner builds with `AvaloniaXamlIlCompactHelperNames=false`: Avalonia 12.2's compact generated names contain XML-invalid control characters that cannot be written to Cobertura. This changes only generated metadata names during testing; shipping Release builds retain Avalonia's default compact names. No production methods are excluded to work around serialization. The runner rejects missing or empty coverage reports. Merge linked-source coverage across test projects before assessing coverage gaps.
 
 ---
 

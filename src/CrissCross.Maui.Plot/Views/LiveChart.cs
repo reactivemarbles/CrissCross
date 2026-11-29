@@ -4,17 +4,17 @@
 
 using System.Collections.Specialized;
 using System.ComponentModel;
+using CrissCross.Plot;
+using CrissCross.Plot.Plottables;
 using Microsoft.Maui.Controls;
 using ReactiveUI.Primitives.Concurrency;
-using ScottPlot;
-using ScottPlot.Plottables;
-using SkiaSharp.Views.Maui;
 #if REACTIVE_SHIM
 using ReactiveUI.Primitives.Reactive.Concurrency;
 #endif
+using SkiaSharp.Views.Maui;
 
-using Color = ScottPlot.Color;
-using Colors = ScottPlot.Colors;
+using Color = CrissCross.Plot.Color;
+using Colors = CrissCross.Plot.Colors;
 using Label = Microsoft.Maui.Controls.Label;
 
 #if REACTIVELIST_REACTIVE
@@ -96,7 +96,11 @@ public sealed partial class LiveChart : ContentView, IDisposable
         ViewModel = new(host) { NumberPointsPlotted = NumberPointsPlotted };
         ControlMenu = ViewModel.ControlMenu;
         var toolbar = new HorizontalStackLayout { Spacing = EditorSpacing };
-        AddButton(toolbar, "Settings", OpenPlotSettings);
+        var settingsButton = new Button { Text = "\u2699", AutomationId = "PlotSettings" };
+        SemanticProperties.SetDescription(settingsButton, "Plot settings");
+        ToolTipProperties.SetText(settingsButton, "Configure plot appearance, axes, interaction, and each attached data series.");
+        settingsButton.Clicked += (sender, args) => OpenPlotSettings();
+        toolbar.Add(settingsButton);
         AddButton(toolbar, "Lock", () =>
         {
             _needLock = !_needLock;
@@ -213,7 +217,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
 
     /// <summary>Validates an edited color.</summary>
     /// <param name="value">The color.</param>
-    /// <returns>Whether ScottPlot accepts the color.</returns>
+    /// <returns>Whether CrissCross.Plot accepts the color.</returns>
     private static bool IsColor(string value)
     {
         if (!value.StartsWith('#'))
@@ -223,7 +227,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
 
         try
         {
-            _ = ScottPlot.Color.FromHex(value);
+            _ = CrissCross.Plot.Color.FromHex(value);
             return true;
         }
         catch (FormatException)
@@ -385,9 +389,10 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <param name="set">The setter.</param>
     private void AddToggle(string label, bool value, Action<bool> set)
     {
-        var toggle = new Switch { IsToggled = value };
+        var toggle = new CheckBox { IsChecked = value };
+        SemanticProperties.SetDescription(toggle, label);
         var current = value;
-        toggle.Toggled += (sender, args) =>
+        toggle.CheckedChanged += (sender, args) =>
         {
             if (args.Value == current)
             {
