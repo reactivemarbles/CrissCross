@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a compact single-selection control for mode switching.</summary>
+/// <summary>Lets the user choose one option from a row of segments.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class SegmentedControl : ItemsControl
 {
@@ -60,9 +60,9 @@ public class SegmentedControl : ItemsControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnSelectionStateChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Copies the shared state's selection and items into the control.</summary>
+    /// <param name="dependencyObject">The control whose shared state changed.</param>
+    /// <param name="args">The property change data. A null state leaves the existing items and selection unchanged.</param>
     private static void OnSelectionStateChanged(
         DependencyObject dependencyObject,
         DependencyPropertyChangedEventArgs args)

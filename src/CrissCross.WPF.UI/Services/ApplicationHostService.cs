@@ -13,12 +13,12 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Managed host of the application.</summary>
-/// <typeparam name="TWindow">The application Window.</typeparam>
-/// <typeparam name="TPage">The TPage type.</typeparam>
-/// <param name="serviceProvider">The service provider.</param>
+/// <summary>Opens the application's navigation window and displays its initial page at host startup.</summary>
+/// <typeparam name="TWindow">The window type to look for before opening a new window.</typeparam>
+/// <typeparam name="TPage">The first page to navigate to when the window opens.</typeparam>
+/// <param name="serviceProvider">The provider that supplies the registered navigation window.</param>
 /// <remarks>
-/// Initializes a new instance of the <see cref="ApplicationHostService{TWindow , TPage}" /> class.
+/// Initializes a new instance of the <see cref="ApplicationHostService{TWindow,TPage}"/> class.
 /// </remarks>
 /// <seealso cref="IHostedService" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -26,28 +26,29 @@ public sealed class ApplicationHostService<TWindow, TPage>(IServiceProvider serv
     where TWindow : Window
     where TPage : Page
 {
-    /// <summary>Stores the _navigationWindow value.</summary>
+    /// <summary>The navigation window opened by the service, if any.</summary>
     private INavigationWindow? _navigationWindow;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Triggered when the application host is ready to start the service.</summary>
-    /// <param name="cancellationToken">Indicates that the start process has been aborted.</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    /// <summary>Opens the initial page if the application does not already have a window of the requested type.</summary>
+    /// <param name="cancellationToken">The host startup token. This implementation does not use it.</param>
+    /// <returns>A task that completes after checking for the window and requesting navigation if needed.</returns>
+    /// <exception cref="InvalidOperationException">No navigation window is registered when one is needed.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task StartAsync(CancellationToken cancellationToken) => HandleActivationAsync();
 
-    /// <summary>Triggered when the application host is performing a graceful shutdown.</summary>
-    /// <param name="cancellationToken">Indicates that the shutdown process should no longer be graceful.</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    /// <summary>Completes shutdown without closing the navigation window.</summary>
+    /// <param name="cancellationToken">The host shutdown token. This implementation does not use it.</param>
+    /// <returns>A completed task.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    /// <summary>Creates main window during activation.</summary>
-    /// <returns>The result.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when <c>(serviceProvider.GetService(typeof(INavigationWindow)) as INavigationWindow)</c> is <see langword="null"/>.</exception>
+    /// <summary>Shows the registered navigation window if needed and requests its initial page.</summary>
+    /// <returns>A task that completes after checking for the window and requesting navigation if needed.</returns>
+    /// <exception cref="InvalidOperationException">No navigation window is registered when one is needed.</exception>
     private async Task HandleActivationAsync()
     {
         await Task.CompletedTask;

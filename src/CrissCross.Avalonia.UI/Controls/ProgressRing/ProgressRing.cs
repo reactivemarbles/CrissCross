@@ -96,9 +96,7 @@ public class ProgressRing : TemplatedControl
         set => SetValue(IsIndeterminateProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether the ring is active. This is another name for <see cref="IsIndeterminate"/>, and the two stay equal.
-    /// </summary>
+    /// <summary>Gets or sets a value indicating whether the ring is active. This is another name for <see cref="IsIndeterminate"/>, and the two stay equal.</summary>
     public bool IsActive
     {
         get => GetValue(IsActiveProperty);

@@ -96,6 +96,7 @@ public partial class LiveChartViewModel : RxObject
     /// Axis is the zero-based Y-axis index.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A stream sends a Y-axis index that does not exist.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeScatterPlotLines(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -108,6 +109,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="observables">The data streams, each with a series name, X values, Y values and zero-based Y-axis index.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A stream sends a Y-axis index that does not exist.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForScatterObservablesPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -120,6 +122,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="observables">The data streams. Value holds the Y values, DateTime holds the X values and Axis is the zero-based Y-axis index.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A stream sends a Y-axis index that does not exist.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeSignalPlotLines(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -132,6 +135,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="data">The series name, Y values (Value), X values (DateTime) and zero-based Y-axis index.</param>
     /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The Y-axis index does not exist.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeSignalPlotLines(
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data) =>
         InitializeGenericPlotLines(
@@ -147,6 +151,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="observables">The data streams, each with a series name, the values to add, a zero-based Y-axis index and the most points to keep.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A stream sends a Y-axis index that does not exist.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeDataLoggerPlotLinesWithPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>> observables) =>
         InitializeGenericPlotLines(
@@ -162,6 +167,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="data">The series name, Y values (Value), X values (DateTime) and zero-based Y-axis index.</param>
     /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The Y-axis index does not exist.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalPoints(
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data) =>
         InitializeGenericPlotLines(
@@ -178,6 +184,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="data">The items, each with a series name, Y values (Value), X values (DateTime) and zero-based Y-axis index.</param>
     /// <exception cref="ArgumentNullException"><paramref name="data"/> is null, or an item has null Y values or X values.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An item has a Y-axis index that does not exist.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalPoints(
         IEnumerable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> data) =>
         InitializeGenericPlotLines(
@@ -197,6 +204,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="sampleCount">The sample count that divides <paramref name="fs"/> to give the point period. It must be greater than 0.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0, or a stream sends a Y-axis index that does not exist.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalObservablesPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>> observables,
         int fs,
@@ -256,9 +264,9 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Adds every line in <c>AxisLinesUI</c> to the plot.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">An axis line has a Y-axis index that does not exist.</exception>
     /// <remarks>Each line gets the bottom X axis and the Y axis that matches its index. Each item must already hold a line.
     /// If there are no axis lines, the method does nothing. It does not refresh the plot.</remarks>
-    /// <exception cref="ArgumentOutOfRangeException">An axis line has a Y-axis index that does not exist.</exception>
     public void InitializeAxisLines()
     {
         if (AxisLinesUI is null)
@@ -396,6 +404,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Assigns the default Y axis.</summary>
     /// <param name="line">The plottable line.</param>
     /// <param name="lineUI">The plot UI element.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void AssignDefaultYAxis(IPlottable line, IPlottableUI lineUI) => AssignYAxis(0, line, lineUI);
 
     /// <summary>Gets a visible Y axis by index.</summary>
@@ -432,6 +441,7 @@ public partial class LiveChartViewModel : RxObject
     /// in the current mouse coordinates being emitted to observers. The observable sequence automatically retries on
     /// transient errors and disposes of its subscription when the parent disposables are disposed. This method should
     /// be called during view model initialization to ensure mouse coordinate updates are available.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void InitializeMouseObservable() =>
         EventSignal
             .From<MouseEventHandler, MouseEventArgs>(

@@ -88,7 +88,7 @@ Key versions from `src/Directory.Packages.props`:
 
 ## Test coverage shape
 
-- One real test project exists: `src/Tests/CrissCross.Tests/CrissCross.Tests.csproj`.
+- One real test project exists: `src/tests/CrissCross.Tests/CrissCross.Tests.csproj`.
 - It targets `net10.0`, outputs an executable, references only `CrissCross`, and imports TUnit usings (`CrissCross.Tests.csproj:3-17`). Test package references are injected centrally through `Directory.Build.props:43-63` because the project name ends with `.Tests`.
 - Test files found: `RxObjectMixinsTests.cs`, `RxObjectTests.cs`, `ViewModelRoutedViewHostMixinsTests.cs`, `NavigationEventArgsTests.cs`.
 - Static search found 78 `[Test]` attributes across those files.

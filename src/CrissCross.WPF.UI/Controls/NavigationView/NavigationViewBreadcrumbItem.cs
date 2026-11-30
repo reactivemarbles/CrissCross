@@ -8,13 +8,13 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the NavigationViewBreadcrumbItem member.</summary>
-/// <param name="item">The item value.</param>
+/// <summary>Captures a navigation item's label and identifier for display in the breadcrumb trail.</summary>
+/// <param name="item">The navigation item to copy into the trail.</param>
 internal sealed class NavigationViewBreadcrumbItem(INavigationViewItem item)
 {
-    /// <summary>Gets the Content value.</summary>
+    /// <summary>Gets the item content captured for the breadcrumb label.</summary>
     internal object Content { get; } = item.Content;
 
-    /// <summary>Gets the PageId value.</summary>
+    /// <summary>Gets the item identifier captured for navigation from the breadcrumb.</summary>
     internal string PageId { get; } = item.Id;
 }

@@ -8,17 +8,17 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>A service that provides methods related to displaying the <see cref="Snackbar"/>.</summary>
+/// <summary>Shows brief messages in a configured <see cref="SnackbarPresenter"/>.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class SnackbarService : ISnackbarService
 {
     /// <summary>Provides the default snackbar timeout in seconds.</summary>
     private const double DefaultTimeoutSeconds = 5D;
 
-    /// <summary>Stores the _presenter value.</summary>
+    /// <summary>Holds the presenter used to create the snackbar.</summary>
     private SnackbarPresenter? _presenter;
 
-    /// <summary>Stores the _snackbar value.</summary>
+    /// <summary>Holds the snackbar reused for subsequent messages.</summary>
     private Snackbar? _snackbar;
 
     /// <inheritdoc />

@@ -11,24 +11,24 @@ namespace CrissCross.Reactive.WPF.UI.Appearance;
 namespace CrissCross.WPF.UI.Appearance;
 #endif
 
-/// <summary>Allows managing application dictionaries.</summary>
-/// <param name="searchNamespace">The search namespace.</param>
+/// <summary>Finds or replaces the app's merged resource dictionaries for one library.</summary>
+/// <param name="searchNamespace">The lower-case assembly name fragment that must occur in a matching dictionary URI.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="ResourceDictionaryManager"/> class.
 /// </remarks>
 internal sealed class ResourceDictionaryManager(string searchNamespace)
 {
-    /// <summary>Gets the namespace, e.g. the library the resource is being searched for.</summary>
+    /// <summary>Gets the assembly name fragment used to filter resource dictionaries.</summary>
     internal string SearchNamespace { get; } = searchNamespace;
 
-    /// <summary>Shows whether the application contains the <see cref="ResourceDictionary"/>.</summary>
-    /// <param name="resourceLookup">Any part of the resource name.</param>
-    /// <returns><see langword="false"/> if it doesn't exist.</returns>
+    /// <summary>Checks the app's merged dictionaries and their immediate children for a match.</summary>
+    /// <param name="resourceLookup">The fragment to find in the dictionary URI. The search ignores case and surrounding spaces.</param>
+    /// <returns><c>true</c> if the search finds a matching dictionary; otherwise, <c>false</c>.</returns>
     internal bool HasDictionary(string resourceLookup) => GetDictionary(resourceLookup) is not null;
 
-    /// <summary>Gets the <see cref="ResourceDictionary"/> if exists.</summary>
-    /// <param name="resourceLookup">Any part of the resource name.</param>
-    /// <returns><see cref="ResourceDictionary"/>, <see langword="null"/> if it doesn't exist.</returns>
+    /// <summary>Searches the app's merged dictionaries and their immediate children.</summary>
+    /// <param name="resourceLookup">The fragment to find in the dictionary URI. The search ignores case and surrounding spaces.</param>
+    /// <returns>The first matching dictionary, or <see langword="null"/> if none match.</returns>
     internal ResourceDictionary? GetDictionary(string resourceLookup)
     {
         var applicationDictionaries = GetApplicationMergedDictionaries();
@@ -68,11 +68,10 @@ internal sealed class ResourceDictionaryManager(string searchNamespace)
         return null;
     }
 
-    /// <summary>Shows whether the application contains the <see cref="ResourceDictionary"/>.</summary>
-    /// <param name="resourceLookup">Any part of the resource name.</param>
-    /// <param name="newResourceUri">A valid <see cref="Uri"/> for the replaced resource.</param>
-    /// <returns><see langword="true"/> if the dictionary <see cref="Uri"/> was updated. <see langword="false"/>
-    /// otherwise.</returns>
+    /// <summary>Replaces the first matching app dictionary, searching through nested merged dictionaries.</summary>
+    /// <param name="resourceLookup">The fragment to find in the dictionary URI. The search ignores case and surrounding spaces.</param>
+    /// <param name="newResourceUri">The source of the replacement dictionary. A null URI leaves resources unchanged.</param>
+    /// <returns><c>true</c> if the method replaces a dictionary; otherwise, <c>false</c>.</returns>
     internal bool UpdateDictionary(string resourceLookup, Uri? newResourceUri)
     {
         var applicationDictionaries = UiApplication.Current.Resources.MergedDictionaries;
@@ -87,8 +86,8 @@ internal sealed class ResourceDictionaryManager(string searchNamespace)
         return TryUpdateDictionary(applicationDictionaries, resourceLookup, newResourceUri);
     }
 
-    /// <summary>Provides the GetApplicationMergedDictionaries member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Returns the live collection of dictionaries merged into app resources.</summary>
+    /// <returns>The collection held by the current WPF application.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Collection<ResourceDictionary> GetApplicationMergedDictionaries() =>
         UiApplication.Current.Resources.MergedDictionaries;

@@ -10,11 +10,11 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents an image with additional properties for Borders and Rounded corners.</summary>
+/// <summary>Displays an image with a border and independently rounded corners.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Image : Control
 {
-    /// <summary>Gets/Sets the Source on this Image.</summary>
+    /// <summary>Identifies the dependency property for the displayed image source.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
         nameof(Source),
         typeof(ImageSource),
@@ -26,14 +26,14 @@ public class Image : Control
             null),
         null);
 
-    /// <summary>DependencyProperty for CornerRadius property.</summary>
+    /// <summary>Identifies the dependency property for the outer corner radii.</summary>
     public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
         nameof(CornerRadius),
         typeof(CornerRadius),
         typeof(Image),
         new(new CornerRadius(0), new PropertyChangedCallback(OnCornerRadiusChanged)));
 
-    /// <summary>DependencyProperty for StretchDirection property.</summary>
+    /// <summary>Identifies the dependency property that controls how the image fills its bounds.</summary>
     /// <seealso cref="Viewbox.Stretch" />
     public static readonly DependencyProperty StretchProperty = DependencyProperty.Register(
         nameof(Stretch),
@@ -44,7 +44,7 @@ public class Image : Control
             FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
         null);
 
-    /// <summary>DependencyProperty for Stretch property.</summary>
+    /// <summary>Identifies the dependency property that limits the directions in which the image can scale.</summary>
     public static readonly DependencyProperty StretchDirectionProperty = DependencyProperty.Register(
         nameof(StretchDirection),
         typeof(StretchDirection),
@@ -68,53 +68,46 @@ public class Image : Control
     /// <summary>Divisor used to offset corner radius by half of the border thickness.</summary>
     private const double CornerRadiusThicknessDivisor = 2.0;
 
-    /// <summary>Gets or sets the Source on this Image.</summary>
+    /// <summary>Gets or sets the image to display. It is unset by default.</summary>
     public ImageSource Source
     {
         get => (ImageSource)GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
     }
 
-    /// <summary>Gets or sets the Stretch on this Image.</summary>
+    /// <summary>Gets or sets how the image fills the space. The default preserves its proportions and fits it entirely.</summary>
     public Stretch Stretch
     {
         get => (Stretch)GetValue(StretchProperty);
         set => SetValue(StretchProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the stretch direction of the Viewbox, which determines the restrictions on
-    /// scaling that are applied to the content inside the Viewbox.  For instance, this property
-    /// can be used to prevent the content from being smaller than its native size or larger than
-    /// its native size.
-    /// </summary>
+    /// <summary>Gets or sets whether the image can scale above or below its native size.</summary>
+    /// <value>Both directions are allowed by default. Restrict the direction to prevent shrinking or growing.</value>
     public StretchDirection StretchDirection
     {
         get => (StretchDirection)GetValue(StretchDirectionProperty);
         set => SetValue(StretchDirectionProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the CornerRadius property allows users to control the roundness of the corners independently by
-    /// setting a radius value for each corner.  Radius values that are too large are scaled so that they
-    /// smoothly blend from corner to corner.
-    /// </summary>
+    /// <summary>Gets or sets the outside radius for each corner. The default makes all corners square.</summary>
+    /// <remarks>The border scales radii that are too large so adjacent curves meet. Changing a radius also updates the inner mask.</remarks>
     public CornerRadius CornerRadius
     {
         get => (CornerRadius)GetValue(CornerRadiusProperty);
         set => SetValue(CornerRadiusProperty, value);
     }
 
-    /// <summary>Gets the CornerRadius for the inner image's Mask.</summary>
+    /// <summary>Gets the rounded corners for the mask inside the image border.</summary>
     internal CornerRadius InnerCornerRadius => (CornerRadius)GetValue(InnerCornerRadiusProperty);
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnCornerRadiusChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the inner radii by subtracting half the border thickness and rounding to nonnegative values.</summary>
+    /// <param name="d">The image whose outer radii changed.</param>
+    /// <param name="e">The change data that supplies the new outer radii.</param>
     private static void OnCornerRadiusChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var thickness = (Thickness)d.GetValue(BorderThicknessProperty);

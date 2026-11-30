@@ -18,7 +18,7 @@ namespace CrissCross.Reactive;
 namespace CrissCross;
 #endif
 
-/// <summary>Rx Object.</summary>
+/// <summary>Provides a reactive base for view models that use navigation and own disposable resources.</summary>
 /// <seealso cref="ReactiveObject" />
 /// <seealso cref="IRxObject" />
 [System.Diagnostics.DebuggerDisplay("RxObject: {Name}")]
@@ -27,16 +27,10 @@ public class RxObject : ReactiveObject, IRxObject
     /// <summary>Initializes a new instance of the <see cref="RxObject"/> class.</summary>
     protected RxObject() { }
 
-    /// <summary>Gets the URL path segment.</summary>
-    /// <value>
-    /// The URL path segment.
-    /// </value>
+    /// <summary>Gets the full runtime type name used to identify the view model.</summary>
     public string? Name => GetType().FullName;
 
-    /// <summary>Gets or sets the display name.</summary>
-    /// <value>
-    /// The display name.
-    /// </value>
+    /// <summary>Gets or sets the optional display name and notifies observers when it changes.</summary>
     public string? DisplayName
     {
         get;
@@ -47,10 +41,7 @@ public class RxObject : ReactiveObject, IRxObject
     /// <value><c>true</c> if this instance is disposed; otherwise, <c>false</c>.</value>
     public bool IsDisposed => Disposables.IsDisposed;
 
-    /// <summary>Gets the disposables.</summary>
-    /// <value>
-    /// The disposables.
-    /// </value>
+    /// <summary>Gets the collection of resources the view model disposes with itself.</summary>
     protected CompositeDisposable Disposables { get; } = [];
 
     /// <summary>Releases resources owned by this instance.</summary>
@@ -69,10 +60,8 @@ public class RxObject : ReactiveObject, IRxObject
     /// <inheritdoc/>
     public virtual void WhenNavigating(IViewModelNavigatingEventArgs e) { }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">
-    /// <c>true</c> to release both managed and unmanaged resources; <c>false</c> to release only unmanaged resources.
-    /// </param>
+    /// <summary>Disposes the view model's registered resources once.</summary>
+    /// <param name="disposing">Pass true to dispose managed resources. The base class does nothing when false.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Disposables?.IsDisposed != false || !disposing)

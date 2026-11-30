@@ -10,15 +10,15 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Extensions;
 namespace CrissCross.WPF.UI.Controls.Extensions;
 #endif
 
-/// <summary>Provides the BitArrayExtensions member.</summary>
+/// <summary>Converts bit arrays into integer values for GIF decoding.</summary>
 internal static class BitArrayExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="bitArray">The bitArray value.</param>
+    /// <summary>Adds an integer conversion to bit arrays.</summary>
+    /// <param name="bitArray">The source bits, with the least significant bit at index zero.</param>
     extension(BitArray bitArray)
     {
-        /// <summary>Provides the ToInt16 member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Combines the low 16 bits into a signed integer.</summary>
+        /// <returns>The combined value. An empty array returns zero.</returns>
         internal short ToInt16()
         {
             short n = 0;

@@ -15,7 +15,7 @@ namespace CrissCross.Reactive.WPF.UI.Appearance;
 namespace CrissCross.WPF.UI.Appearance;
 #endif
 
-/// <summary>Allows updating the accents used by controls in the application by swapping dynamic resources.</summary>
+/// <summary>Changes the app's accent colors by updating the dynamic resources that controls use.</summary>
 /// <example>
 /// <code lang="csharp">
 /// ApplicationAccentColorManager.Apply(
@@ -34,7 +34,7 @@ namespace CrissCross.WPF.UI.Appearance;
 /// </example>
 public static class ApplicationAccentColorManager
 {
-    /// <summary>Provides the BackgroundBrightnessThresholdValue member.</summary>
+    /// <summary>The secondary accent brightness above which text uses dark colors.</summary>
     private const double BackgroundBrightnessThresholdValue = 80D;
 
 #if DEBUG
@@ -42,40 +42,40 @@ public static class ApplicationAccentColorManager
     private const string AccentDebugCategory = "CrissCross.WPF.UI.Accent";
 #endif
 
-    /// <summary>Provides the brightness correction applied to the system glass color.</summary>
+    /// <summary>The amount to brighten the Windows glass color before using it as an accent.</summary>
     private const float SystemGlassBrightnessAdjustment = 6F;
 
-    /// <summary>Provides the dark-theme primary accent brightness adjustment.</summary>
+    /// <summary>The amount to brighten the primary accent for dark themes.</summary>
     private const float DarkPrimaryBrightnessAdjustment = 15F;
 
-    /// <summary>Provides the dark-theme primary accent saturation adjustment.</summary>
+    /// <summary>The change in saturation for the primary accent in dark themes.</summary>
     private const float DarkPrimarySaturationAdjustment = -12F;
 
-    /// <summary>Provides the dark-theme secondary accent brightness adjustment.</summary>
+    /// <summary>The amount to brighten the secondary accent for dark themes.</summary>
     private const float DarkSecondaryBrightnessAdjustment = 30F;
 
-    /// <summary>Provides the dark-theme secondary accent saturation adjustment.</summary>
+    /// <summary>The change in saturation for the secondary accent in dark themes.</summary>
     private const float DarkSecondarySaturationAdjustment = -24F;
 
-    /// <summary>Provides the dark-theme tertiary accent brightness adjustment.</summary>
+    /// <summary>The amount to brighten the tertiary accent for dark themes.</summary>
     private const float DarkTertiaryBrightnessAdjustment = 45F;
 
-    /// <summary>Provides the dark-theme tertiary accent saturation adjustment.</summary>
+    /// <summary>The change in saturation for the tertiary accent in dark themes.</summary>
     private const float DarkTertiarySaturationAdjustment = -36F;
 
-    /// <summary>Provides the light-theme primary accent brightness adjustment.</summary>
+    /// <summary>The change in brightness for the primary accent in light themes.</summary>
     private const float LightPrimaryBrightnessAdjustment = -5F;
 
-    /// <summary>Provides the light-theme secondary accent brightness adjustment.</summary>
+    /// <summary>The change in brightness for the secondary accent in light themes.</summary>
     private const float LightSecondaryBrightnessAdjustment = -10F;
 
-    /// <summary>Provides the light-theme tertiary accent brightness adjustment.</summary>
+    /// <summary>The change in brightness for the tertiary accent in light themes.</summary>
     private const float LightTertiaryBrightnessAdjustment = -15F;
 
-    /// <summary>Provides the secondary accent brush opacity.</summary>
+    /// <summary>The opacity of the secondary accent fill brush.</summary>
     private const double SecondaryAccentBrushOpacity = 0.9D;
 
-    /// <summary>Provides the tertiary accent brush opacity.</summary>
+    /// <summary>The opacity of the tertiary accent fill brush.</summary>
     private const double TertiaryAccentBrushOpacity = 0.8D;
 
     /// <summary>The cached system accent brush.</summary>
@@ -90,7 +90,7 @@ public static class ApplicationAccentColorManager
     /// <summary>The cached tertiary accent brush.</summary>
     private static SolidColorBrush? _tertiaryAccentBrush;
 
-    /// <summary>Gets the SystemAccentColor.</summary>
+    /// <summary>Gets the app's base accent color, or transparent if the resource is not a color.</summary>
     public static Color SystemAccent
     {
         get
@@ -101,11 +101,11 @@ public static class ApplicationAccentColorManager
         }
     }
 
-    /// <summary>Gets the <see cref="Brush"/> of the SystemAccentColor.</summary>
+    /// <summary>Gets a brush for the app's base accent color.</summary>
     /// <remarks>The frozen brush is shared until its color changes. Clone it before modifying it.</remarks>
     public static Brush SystemAccentBrush => GetAccentBrush(SystemAccent, ref _systemAccentBrush);
 
-    /// <summary>Gets the SystemAccentColorPrimary.</summary>
+    /// <summary>Gets the primary accent color, or transparent if the resource is not a color.</summary>
     public static Color PrimaryAccent
     {
         get
@@ -116,11 +116,11 @@ public static class ApplicationAccentColorManager
         }
     }
 
-    /// <summary>Gets the <see cref="Brush"/> of the SystemAccentColorPrimary.</summary>
+    /// <summary>Gets a brush for the primary accent color.</summary>
     /// <remarks>The frozen brush is shared until its color changes. Clone it before modifying it.</remarks>
     public static Brush PrimaryAccentBrush => GetAccentBrush(PrimaryAccent, ref _primaryAccentBrush);
 
-    /// <summary>Gets the SystemAccentColorSecondary.</summary>
+    /// <summary>Gets the secondary accent color, or transparent if the resource is not a color.</summary>
     public static Color SecondaryAccent
     {
         get
@@ -131,11 +131,11 @@ public static class ApplicationAccentColorManager
         }
     }
 
-    /// <summary>Gets the <see cref="Brush"/> of the SystemAccentColorSecondary.</summary>
+    /// <summary>Gets a brush for the secondary accent color.</summary>
     /// <remarks>The frozen brush is shared until its color changes. Clone it before modifying it.</remarks>
     public static Brush SecondaryAccentBrush => GetAccentBrush(SecondaryAccent, ref _secondaryAccentBrush);
 
-    /// <summary>Gets the SystemAccentColorTertiary.</summary>
+    /// <summary>Gets the tertiary accent color, or transparent if the resource is not a color.</summary>
     public static Color TertiaryAccent
     {
         get
@@ -146,26 +146,26 @@ public static class ApplicationAccentColorManager
         }
     }
 
-    /// <summary>Gets the <see cref="Brush"/> of the SystemAccentColorTertiary.</summary>
+    /// <summary>Gets a brush for the tertiary accent color.</summary>
     /// <remarks>The frozen brush is shared until its color changes. Clone it before modifying it.</remarks>
     public static Brush TertiaryAccentBrush => GetAccentBrush(TertiaryAccent, ref _tertiaryAccentBrush);
 
-    /// <summary>Changes the color accents of the application based on the color entered.</summary>
-    /// <param name="systemAccent">Primary accent color.</param>
+    /// <summary>Updates the app's accent resources using the light theme's palette.</summary>
+    /// <param name="systemAccent">The base color from which the three accent shades are derived.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(Color systemAccent) => Apply(systemAccent, ApplicationTheme.Light, false);
 
     /// <summary>Applies an accent color for the specified application theme.</summary>
-    /// <param name="systemAccent">Primary accent color.</param>
-    /// <param name="applicationTheme">The application theme.</param>
+    /// <param name="systemAccent">The base color from which the three accent shades are derived.</param>
+    /// <param name="applicationTheme">The theme that determines how to adjust the shades.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(Color systemAccent, ApplicationTheme applicationTheme) =>
         Apply(systemAccent, applicationTheme, false);
 
     /// <summary>Applies an accent color for the specified application theme.</summary>
-    /// <param name="systemAccent">Primary accent color.</param>
-    /// <param name="applicationTheme">If <see cref="ApplicationTheme.Dark"/>, the colors will be different.</param>
-    /// <param name="systemGlassColor">If the color comes from the system glass color.</param>
+    /// <param name="systemAccent">The base color from which the three accent shades are derived.</param>
+    /// <param name="applicationTheme">The theme that determines how to adjust the shades. The dark theme uses brighter, less saturated shades.</param>
+    /// <param name="systemGlassColor"><c>true</c> to brighten the base color first because it came from the Windows glass color; otherwise, <c>false</c>.</param>
     public static void Apply(Color systemAccent, ApplicationTheme applicationTheme, bool systemGlassColor)
     {
         if (systemGlassColor)
@@ -194,21 +194,21 @@ public static class ApplicationAccentColorManager
         UpdateColorResources(systemAccent, primaryAccent, secondaryAccent, tertiaryAccent);
     }
 
-    /// <summary>Changes the color accents of the application based on the entered colors.</summary>
-    /// <param name="systemAccent">Primary color.</param>
-    /// <param name="primaryAccent">Alternative light or dark color.</param>
-    /// <param name="secondaryAccent">Second alternative light or dark color (most used).</param>
-    /// <param name="tertiaryAccent">Third alternative light or dark color.</param>
+    /// <summary>Updates the app's accent resources with four explicit colors instead of deriving accent shades.</summary>
+    /// <param name="systemAccent">The base accent color, also used behind selected text.</param>
+    /// <param name="primaryAccent">The first accent shade.</param>
+    /// <param name="secondaryAccent">The main fill shade. Its brightness determines the text colors used on accent backgrounds.</param>
+    /// <param name="tertiaryAccent">The shade used for accent text brushes.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(Color systemAccent, Color primaryAccent, Color secondaryAccent, Color tertiaryAccent) =>
         UpdateColorResources(systemAccent, primaryAccent, secondaryAccent, tertiaryAccent);
 
-    /// <summary>Applies system accent color to the application.</summary>
+    /// <summary>Applies the Windows accent color using the app's active theme.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ApplySystemAccent() => Apply(GetColorizationColor(), ApplicationThemeManager.GetAppTheme());
 
-    /// <summary>Gets current Desktop Window Manager colorization color.</summary>
-    /// <returns>A color.</returns>
+    /// <summary>Reads the active color used by the Windows Desktop Window Manager.</summary>
+    /// <returns>The Windows colorization color.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Color GetColorizationColor() => UnsafeNativeMethods.GetDwmColor();
 
@@ -230,11 +230,11 @@ public static class ApplicationAccentColorManager
         return brush;
     }
 
-    /// <summary>Updates application resources.</summary>
-    /// <param name="systemAccent">The systemAccent value.</param>
-    /// <param name="primaryAccent">The primaryAccent value.</param>
-    /// <param name="secondaryAccent">The secondaryAccent value.</param>
-    /// <param name="tertiaryAccent">The tertiaryAccent value.</param>
+    /// <summary>Writes the accent resources and chooses light or dark text for accent backgrounds.</summary>
+    /// <param name="systemAccent">The base shade, also used behind selected text.</param>
+    /// <param name="primaryAccent">The color stored as the first accent shade.</param>
+    /// <param name="secondaryAccent">The fill shade whose brightness determines the text colors.</param>
+    /// <param name="tertiaryAccent">The shade used for accent text brushes.</param>
     private static void UpdateColorResources(
         Color systemAccent,
         Color primaryAccent,

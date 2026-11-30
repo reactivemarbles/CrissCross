@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>A control that drop downs a flyout of choices from which one can be chosen.</summary>
+/// <summary>Opens a context menu below the button when the user clicks it.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class DropDownButton : Button
 {
@@ -28,10 +28,10 @@ public class DropDownButton : Button
         typeof(DropDownButton),
         new(false));
 
-    /// <summary>Stores the _contextMenu value.</summary>
+    /// <summary>The context menu opened by the button.</summary>
     private ContextMenu? _contextMenu;
 
-    /// <summary>Gets or sets the flyout associated with this button.</summary>
+    /// <summary>Gets or sets the flyout associated with this button. The button uses context menus as flyouts.</summary>
     [Bindable(true)]
     public object? Flyout
     {
@@ -39,10 +39,9 @@ public class DropDownButton : Button
         set => SetValue(FlyoutProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the drop-down for a button is currently open.</summary>
-    /// <returns>
-    /// <see langword="true" /> if the drop-down is open; otherwise, <see langword="false" />. The default is <see
-    /// langword="false" />.</returns>
+    /// <summary>Gets or sets a value indicating whether the drop-down is open.</summary>
+    /// <value>The open state reported by the menu. The initial value is <c>false</c>.</value>
+    /// <remarks>Assigning this property does not open or close the context menu.</remarks>
     [Bindable(true)]
     [Browsable(false)]
     [Category("Appearance")]
@@ -56,8 +55,8 @@ public class DropDownButton : Button
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Called when [flyout changed callback].</summary>
-    /// <param name="value">The value.</param>
+    /// <summary>Tracks the open and closed events of a context menu assigned as the flyout.</summary>
+    /// <param name="value">The new flyout. Values other than context menus are ignored.</param>
     protected virtual void OnFlyoutChangedCallback(object value)
     {
         if (value is not ContextMenu contextMenu)
@@ -70,23 +69,23 @@ public class DropDownButton : Button
         _contextMenu.Closed += OnContextMenuClosed;
     }
 
-    /// <summary>Called when [context menu closed].</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Marks the drop-down as closed when the context menu closes.</summary>
+    /// <param name="sender">The context menu that closed.</param>
+    /// <param name="e">The data for the close event.</param>
     protected virtual void OnContextMenuClosed(object sender, RoutedEventArgs e) =>
         SetCurrentValue(IsDropDownOpenProperty, false);
 
-    /// <summary>Called when [context menu opened].</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Marks the drop-down as open when the context menu opens.</summary>
+    /// <param name="sender">The context menu that opened.</param>
+    /// <param name="e">The data for the open event.</param>
     protected virtual void OnContextMenuOpened(object sender, RoutedEventArgs e) =>
         SetCurrentValue(IsDropDownOpenProperty, true);
 
-    /// <summary>Called when [is drop down open changed].</summary>
-    /// <param name="currentValue">if set to <c>true</c> [current value].</param>
+    /// <summary>Provides an extension point for handling the drop-down state. The base method takes no action.</summary>
+    /// <param name="currentValue">The open state supplied by the caller.</param>
     protected virtual void OnIsDropDownOpenChanged(bool currentValue) { }
 
-    /// <summary>Called when a <see cref="T:System.Windows.Controls.Button" /> is clicked.</summary>
+    /// <summary>Runs the normal click action, then opens the menu below the button at no less than the button's width.</summary>
     protected override void OnClick()
     {
         base.OnClick();
@@ -104,9 +103,9 @@ public class DropDownButton : Button
         _contextMenu.SetCurrentValue(ContextMenu.IsOpenProperty, true);
     }
 
-    /// <summary>Provides the OnFlyoutChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a changed flyout value to the button's menu setup method.</summary>
+    /// <param name="d">The button whose flyout changed.</param>
+    /// <param name="e">The property change data containing the new flyout.</param>
     private static void OnFlyoutChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not DropDownButton dropDownButton)

@@ -11,17 +11,16 @@ namespace CrissCross.Reactive.WPF.UI.Styles.Controls;
 namespace CrissCross.WPF.UI.Styles.Controls;
 #endif
 
-/// <summary>
-/// Overwrites ContextMenu-Style for some UIElements (like RichTextBox) that don't take the default ContextMenu-Style by
-/// default.
-/// <para>The code inside this CodeBehind-Class forces this ContextMenu-Style on these UIElements through Reflection
-/// (because it is only accessible through Reflection it is also only possible through CodeBehind and not XAML).</para>
-/// This Code is based on a StackOverflow-Answer: https://stackoverflow.com/a/56736232/9759874.
-/// </summary>
+/// <summary>Applies the CrissCross context menu style to WPF text editors such as rich text boxes.</summary>
+/// <remarks>
+/// WPF creates these menus using an internal type. The dictionary looks up that type at runtime because XAML cannot name it.
+/// Based on the approach at https://stackoverflow.com/a/56736232/9759874.
+/// </remarks>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class ContextMenu : ResourceDictionary
 {
     /// <summary>Initializes a new instance of the <see cref="ContextMenu"/> class.</summary>
+    /// <remarks>The dictionary queues style registration on the current dispatcher so other dictionaries can load first.</remarks>
     public ContextMenu()
     {
         // Run asynchronously so the other resource dictionaries are loaded before adding entries.
@@ -32,12 +31,12 @@ public partial class ContextMenu : ResourceDictionary
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnResourceDictionaryLoaded member.</summary>
+    /// <summary>Looks for the editor context menu type in WPF's application assembly.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnResourceDictionaryLoaded() => AddEditorContextMenuDefaultStyle(typeof(Application).Assembly);
 
-    /// <summary>Provides the AddEditorContextMenuDefaultStyle member.</summary>
-    /// <param name="currentAssembly">The currentAssembly value.</param>
+    /// <summary>Adds the editor menu style only when both the internal type and the base style are available.</summary>
+    /// <param name="currentAssembly">The WPF assembly to search for the internal editor context menu type.</param>
     private void AddEditorContextMenuDefaultStyle(Assembly currentAssembly)
     {
         var editorContextMenuType = Type.GetType(

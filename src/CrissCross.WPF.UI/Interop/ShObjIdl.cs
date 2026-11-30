@@ -14,11 +14,10 @@ namespace CrissCross.Reactive.WPF.UI.Interop;
 namespace CrissCross.WPF.UI.Interop;
 #endif
 
-/// <summary>Exposes methods that enumerate the contents of a view and receive notification from callback upon
-/// enumeration completion.</summary>
+/// <summary>Defines Windows Shell interop types for taskbar controls and Explorer views.</summary>
 internal static class ShObjIdl
 {
-    /// <summary>THUMBBUTTON flags.  THBF_*</summary>
+    /// <summary>Controls the visibility, appearance and interaction of a thumbnail toolbar button.</summary>
     [Flags]
     public enum THUMBBUTTONFLAGS
     {
@@ -30,7 +29,7 @@ internal static class ShObjIdl
         THBF_NONINTERACTIVE = 0x10
     }
 
-    /// <summary>THUMBBUTTON mask.  THB_*</summary>
+    /// <summary>Identifies which thumbnail toolbar button fields Windows should read.</summary>
     [Flags]
     public enum THUMBBUTTONMASK
     {
@@ -40,7 +39,7 @@ internal static class ShObjIdl
         THB_FLAGS = 0x8
     }
 
-    /// <summary>TBPF_*</summary>
+    /// <summary>Controls how a taskbar button displays progress.</summary>
     [Flags]
     public enum TBPFLAG
     {
@@ -51,7 +50,7 @@ internal static class ShObjIdl
         TBPF_PAUSED = 0x8
     }
 
-    /// <summary>STPF_*</summary>
+    /// <summary>Controls whether a tab uses the application window for its thumbnail or live preview.</summary>
     [Flags]
     public enum STPFLAG
     {
@@ -62,7 +61,7 @@ internal static class ShObjIdl
         STPF_USEAPPPEEKWHENACTIVE = 0x8
     }
 
-    /// <summary>EBO_*</summary>
+    /// <summary>Configures navigation, borders and view state for an embedded Explorer browser.</summary>
     public enum EXPLORER_BROWSER_OPTIONS
     {
         EBO_NONE = 0,
@@ -76,7 +75,7 @@ internal static class ShObjIdl
         EBO_NOPERSISTVIEWSTATE = 0x80
     }
 
-    /// <summary>EBF_*</summary>
+    /// <summary>Configures how an embedded Explorer view selects items and accepts drops.</summary>
     public enum EXPLORER_BROWSER_FILL_FLAGS
     {
         EBF_NONE = 0,
@@ -84,11 +83,11 @@ internal static class ShObjIdl
         EBF_NODROPTARGET = 0x200
     }
 
-    /// <summary>THUMBBUTTON member.</summary>
+    /// <summary>Describes a button in a window's taskbar thumbnail toolbar.</summary>
     [StructLayout(LayoutKind.Sequential, Pack = 8, CharSet = CharSet.Unicode)]
     public struct THUMBBUTTON
     {
-        /// <summary>WPARAM value for a THUMBBUTTON being clicked.</summary>
+        /// <summary>The command notification code sent when the user clicks a thumbnail toolbar button.</summary>
         public const int THBN_CLICKED = 0x1800;
 
         public THUMBBUTTONMASK dwMask;
@@ -102,149 +101,145 @@ internal static class ShObjIdl
         public THUMBBUTTONFLAGS dwFlags;
     }
 
-    /// <summary>Class DECLSPEC_UUID("56FDF344-FD6D-11d0-958A-006097C9A090")</summary>
+    /// <summary>Creates the Windows taskbar list COM object.</summary>
     [Guid("56FDF344-FD6D-11d0-958A-006097C9A090")]
     [ClassInterface(ClassInterfaceType.None)]
     [ComImport]
     public class CTaskbarList { }
 
-    /// <summary>Class DECLSPEC_UUID("9ac9fbe1-e0a2-4ad6-b4ee-e212013ea917")</summary>
+    /// <summary>Creates the Windows Shell item COM object.</summary>
     [Guid("9ac9fbe1-e0a2-4ad6-b4ee-e212013ea917")]
     [ClassInterface(ClassInterfaceType.None)]
     [ComImport]
     public class ShellItem { }
 
-    /// <summary>
-    /// MIDL_INTERFACE("c43dc798-95d1-4bea-9030-bb99e2983a1a")
-    /// ITaskbarList4 : public ITaskbarList3
-    /// </summary>
+    /// <summary>Controls taskbar items, progress, thumbnails and live previews through the Windows Shell.</summary>
     [ComImport]
     [Guid("c43dc798-95d1-4bea-9030-bb99e2983a1a")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface ITaskbarList4
     {
-        /// <summary>Hrs the initialize.</summary>
+        /// <summary>Initializes the taskbar list. Call this before using any other method on the interface.</summary>
         [PreserveSig]
         void HrInit();
 
-        /// <summary>Adds the tab.</summary>
-        /// <param name="hwnd">The HWND.</param>
+        /// <summary>Adds a window to the taskbar.</summary>
+        /// <param name="hwnd">The handle of the window to add.</param>
+        /// <remarks>Remove the item with <see cref="DeleteTab"/> when the window is destroyed.</remarks>
         [PreserveSig]
         void AddTab(IntPtr hwnd);
 
-        /// <summary>Deletes the tab.</summary>
-        /// <param name="hwnd">The HWND.</param>
+        /// <summary>Removes a window's item from the taskbar.</summary>
+        /// <param name="hwnd">The handle of the window to remove.</param>
         [PreserveSig]
         void DeleteTab(IntPtr hwnd);
 
-        /// <summary>Activates the tab.</summary>
-        /// <param name="hwnd">The HWND.</param>
+        /// <summary>Shows a window's taskbar item as active without activating the window.</summary>
+        /// <param name="hwnd">The handle of the window whose taskbar item to highlight.</param>
         [PreserveSig]
         void ActivateTab(IntPtr hwnd);
 
-        /// <summary>Sets the active alt.</summary>
-        /// <param name="hwnd">The HWND.</param>
+        /// <summary>Marks a taskbar item as active without changing its visual state.</summary>
+        /// <param name="hwnd">The handle of the window whose taskbar item to mark.</param>
         [PreserveSig]
         void SetActiveAlt(IntPtr hwnd);
 
-        /// <summary>Marks the fullscreen window.</summary>
-        /// <param name="hwnd">The HWND.</param>
-        /// <param name="fFullscreen">if set to <c>true</c> [f fullscreen].</param>
+        /// <summary>Tells the taskbar whether the window fills the screen.</summary>
+        /// <param name="hwnd">The handle of the window whose state changed.</param>
+        /// <param name="fFullscreen"><see langword="true"/> for full screen; otherwise, <see langword="false"/>.</param>
         [PreserveSig]
         void MarkFullscreenWindow(IntPtr hwnd, [MarshalAs(UnmanagedType.Bool)] bool fFullscreen);
 
-        /// <summary>Sets the progress value.</summary>
-        /// <param name="hwnd">The HWND.</param>
-        /// <param name="ullCompleted">The ull completed.</param>
-        /// <param name="ullTotal">The ull total.</param>
+        /// <summary>Updates the amount completed on a window's taskbar progress bar.</summary>
+        /// <param name="hwnd">The handle of the window with the progress bar.</param>
+        /// <param name="ullCompleted">The number of units completed.</param>
+        /// <param name="ullTotal">The total number of units for the operation.</param>
         [PreserveSig]
         void SetProgressValue(IntPtr hwnd, UInt64 ullCompleted, UInt64 ullTotal);
 
-        /// <summary>Sets the state of the progress.</summary>
-        /// <param name="hwnd">The HWND.</param>
-        /// <param name="tbpFlags">The TBP flags.</param>
+        /// <summary>Changes the display state of a window's taskbar progress bar.</summary>
+        /// <param name="hwnd">The handle of the window with the progress bar.</param>
+        /// <param name="tbpFlags">The display state, such as paused or indeterminate.</param>
         [PreserveSig]
         void SetProgressState(IntPtr hwnd, TBPFLAG tbpFlags);
 
-        /// <summary>Registers the tab.</summary>
-        /// <param name="hwndTab">The HWND tab.</param>
-        /// <param name="hwndMDI">The HWND MDI.</param>
+        /// <summary>Registers a tab or document window with its parent application's taskbar group.</summary>
+        /// <param name="hwndTab">The handle of the tab or document window.</param>
+        /// <param name="hwndMDI">The handle of the parent application's main window.</param>
         [PreserveSig]
         void RegisterTab(IntPtr hwndTab, IntPtr hwndMDI);
 
-        /// <summary>Unregisters the tab.</summary>
-        /// <param name="hwndTab">The HWND tab.</param>
+        /// <summary>Removes a registered tab or document thumbnail from the taskbar group.</summary>
+        /// <param name="hwndTab">The handle of the registered tab or document window.</param>
         [PreserveSig]
         void UnregisterTab(IntPtr hwndTab);
 
-        /// <summary>Sets the tab order.</summary>
-        /// <param name="hwndTab">The HWND tab.</param>
-        /// <param name="hwndInsertBefore">The HWND insert before.</param>
+        /// <summary>Moves a tab thumbnail to a position in its taskbar group.</summary>
+        /// <param name="hwndTab">The handle of the tab or document window to position.</param>
+        /// <param name="hwndInsertBefore">The handle of the tab to insert before, or zero to place it last.</param>
         [PreserveSig]
         void SetTabOrder(IntPtr hwndTab, IntPtr hwndInsertBefore);
 
-        /// <summary>Sets the tab active.</summary>
-        /// <param name="hwndTab">The HWND tab.</param>
-        /// <param name="hwndInsertBefore">The HWND insert before.</param>
-        /// <param name="dwReserved">The dw reserved.</param>
+        /// <summary>Tells the taskbar which tab or document is active.</summary>
+        /// <param name="hwndTab">The handle of the active registered tab, or zero if no tab is active.</param>
+        /// <param name="hwndInsertBefore">The handle of the application's main window. It must not be zero.</param>
+        /// <param name="dwReserved">Reserved. Pass zero.</param>
         [PreserveSig]
         void SetTabActive(IntPtr hwndTab, IntPtr hwndInsertBefore, uint dwReserved);
 
-        /// <summary>Thumbs the bar add buttons.</summary>
-        /// <param name="hwnd">The HWND.</param>
-        /// <param name="cButtons">The c buttons.</param>
-        /// <param name="pButtons">The p buttons.</param>
-        /// <returns>
-        /// HRESULT
-        /// </returns>
+        /// <summary>Adds the full set of buttons to a window's taskbar thumbnail toolbar.</summary>
+        /// <param name="hwnd">The handle of the window whose thumbnail receives the toolbar.</param>
+        /// <param name="cButtons">The number of button definitions, from one through seven.</param>
+        /// <param name="pButtons">The button definitions in their permanent left-to-right order.</param>
+        /// <returns>Zero on success, or a Windows HRESULT error code.</returns>
         [PreserveSig]
         int ThumbBarAddButtons(
             IntPtr hwnd,
             uint cButtons,
             [MarshalAs(UnmanagedType.LPArray)] THUMBBUTTON[] pButtons);
 
-        /// <summary>Thumbs the bar update buttons.</summary>
-        /// <param name="hwnd">The HWND.</param>
-        /// <param name="cButtons">The c buttons.</param>
-        /// <param name="pButtons">The p buttons.</param>
-        /// <returns>
-        /// HRESULT
-        /// </returns>
+        /// <summary>Updates existing buttons in a window's taskbar thumbnail toolbar.</summary>
+        /// <param name="hwnd">The handle of the window whose thumbnail toolbar to update.</param>
+        /// <param name="cButtons">The number of button definitions to update.</param>
+        /// <param name="pButtons">The updates, identified by button ID and field mask.</param>
+        /// <returns>Zero on success, or a Windows HRESULT error code.</returns>
         [PreserveSig]
         int ThumbBarUpdateButtons(
             IntPtr hwnd,
             uint cButtons,
             [MarshalAs(UnmanagedType.LPArray)] THUMBBUTTON[] pButtons);
 
-        /// <summary>Thumbs the bar set image list.</summary>
-        /// <param name="hWnd">The h WND.</param>
-        /// <param name="himl">The himl.</param>
+        /// <summary>Sets the image list used by a window's thumbnail toolbar buttons.</summary>
+        /// <param name="hWnd">The handle of the window whose thumbnail toolbar uses the images.</param>
+        /// <param name="himl">The handle of the image list.</param>
         [PreserveSig]
         void ThumbBarSetImageList(IntPtr hWnd, IntPtr himl);
 
-        /// <summary>Sets the overlay icon.</summary>
-        /// <param name="hwnd">The HWND.</param>
-        /// <param name="hIcon">The h icon.</param>
-        /// <param name="pszDescription">The PSZ description.</param>
+        /// <summary>Sets or clears the status icon over a window's taskbar button.</summary>
+        /// <param name="hwnd">The handle of the window whose taskbar button to update.</param>
+        /// <param name="hIcon">The handle of the overlay icon, or zero to clear it.</param>
+        /// <param name="pszDescription">The accessible description of the status icon.</param>
         [PreserveSig]
         void SetOverlayIcon(
             IntPtr hwnd,
             IntPtr hIcon,
             [MarshalAs(UnmanagedType.LPWStr)] string pszDescription);
 
-        /// <summary>Sets the thumbnail tooltip.</summary>
-        /// <param name="hwnd">The HWND.</param>
-        /// <param name="pszTip">The PSZ tip.</param>
+        /// <summary>Sets the tooltip shown when the user points to the taskbar thumbnail.</summary>
+        /// <param name="hwnd">The handle of the window whose taskbar thumbnail to update.</param>
+        /// <param name="pszTip">The tooltip text.</param>
         [PreserveSig]
         void SetThumbnailTooltip(IntPtr hwnd, [MarshalAs(UnmanagedType.LPWStr)] string pszTip);
 
-        /// <summary>Sets the thumbnail clip.</summary>
-        /// <param name="hwnd">The HWND.</param>
-        /// <param name="prcClip">The PRC clip.</param>
+        /// <summary>Limits the taskbar thumbnail to part of a window's client area.</summary>
+        /// <param name="hwnd">The handle of the window whose taskbar thumbnail to crop.</param>
+        /// <param name="prcClip">A pointer to a client-area rectangle, or zero to show the full client area.</param>
         [PreserveSig]
         void SetThumbnailClip(IntPtr hwnd, IntPtr prcClip);
 
-        /// <summary>Sets the tab properties.</summary>
+        /// <summary>Chooses whether the taskbar shows the tab or its parent window in thumbnails and live previews.</summary>
+        /// <param name="hwndTab">The handle of the registered tab or document window.</param>
+        /// <param name="stpFlags">The flags that select the thumbnail and preview sources.</param>
         void SetTabProperties(IntPtr hwndTab, STPFLAG stpFlags);
     }
 }

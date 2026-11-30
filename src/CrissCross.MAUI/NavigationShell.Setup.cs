@@ -149,6 +149,16 @@ public partial class NavigationShell
             _activeViewModel?.WhenNavigating(eventArgs);
         }
 
+        // A request that cannot show a destination must not replace the current history.
+        if (_resetStack && eventArgs.View is null)
+        {
+            _currentView = _lastView;
+            _toViewModel = _activeViewModel;
+            _resetStack = false;
+            _userInstigated = false;
+            return;
+        }
+
         if (!eventArgs.Cancel)
         {
             CompleteNavigation(eventArgs, fromView);

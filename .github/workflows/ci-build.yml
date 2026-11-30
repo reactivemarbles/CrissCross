@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          # .NET 10 is needed to run the net10.0 test hosts.
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Restore workloads
+        working-directory: src
+        run: dotnet workload restore CrissCross.slnx
+      - name: Restore packages
+        working-directory: src
+        run: dotnet restore CrissCross.slnx -p:Configuration=Release
+      - name: Restore the iOS workload
+        if: runner.os == 'Windows'
+        working-directory: src
+        run: dotnet workload restore examples/CrissCross.Avalonia.Test.iOS/CrissCross.Avalonia.Example.iOS.csproj
+      - name: Build the Avalonia iOS example
+        if: runner.os == 'Windows'
+        working-directory: src
+        run: dotnet build examples/CrissCross.Avalonia.Test.iOS/CrissCross.Avalonia.Example.iOS.csproj -c Release -warnaserror
+      - name: Build solution
+        working-directory: src
+        run: dotnet build CrissCross.slnx -c Release --no-restore -warnaserror
+      - name: Test and collect coverage
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./build/Test.ps1 -Configuration Release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: runner.os == 'Windows'
+        with:
+          name: coverage
+          path: src/TestResults/**/*.cobertura.xml
+          if-no-files-found: error
+
+  ci-result:
+    name: ci-result
+    if: always()
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fail when a build failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

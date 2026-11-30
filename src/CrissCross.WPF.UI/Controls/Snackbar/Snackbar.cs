@@ -16,8 +16,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Snackbar inform user of a process that an app has performed or will perform. It appears temporarily,
-/// towards the bottom of the window.</summary>
+/// <summary>Shows a short app notification near the bottom of its window.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Snackbar : ContentControl, IAppearanceControl, IIconControl
 {
@@ -106,7 +105,7 @@ public class Snackbar : ContentControl, IAppearanceControl, IIconControl
         typeof(Snackbar));
 
     /// <summary>Initializes a new instance of the <see cref="Snackbar" /> class.</summary>
-    /// <param name="presenter">The presenter.</param>
+    /// <param name="presenter">The presenter that schedules and displays this notification.</param>
     public Snackbar(SnackbarPresenter presenter)
     {
         Presenter = presenter;
@@ -135,14 +134,15 @@ public class Snackbar : ContentControl, IAppearanceControl, IIconControl
         set => SetValue(IsCloseButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets the transform.</summary>
+    /// <summary>Gets or sets the transform the template uses for the slide animation.</summary>
     public TranslateTransform SlideTransform
     {
         get => (TranslateTransform)GetValue(SlideTransformProperty);
         set => SetValue(SlideTransformProperty, value);
     }
 
-    /// <summary>Gets or sets whether gets the information whether the Snackbar is visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the notification is shown.</summary>
+    /// <remarks>Setting the CLR property raises the matching event. Setting the dependency property directly does not.</remarks>
     public bool IsShown
     {
         get => (bool)GetValue(IsShownProperty);
@@ -161,7 +161,7 @@ public class Snackbar : ContentControl, IAppearanceControl, IIconControl
         }
     }
 
-    /// <summary>Gets or sets a time for which the <see cref="Snackbar"/> should be visible.</summary>
+    /// <summary>Gets or sets how long the notification is shown. The default is two seconds.</summary>
     public TimeSpan Timeout
     {
         get => (TimeSpan)GetValue(TimeoutProperty);
@@ -209,21 +209,21 @@ public class Snackbar : ContentControl, IAppearanceControl, IIconControl
         set => SetValue(ContentForegroundProperty, value);
     }
 
-    /// <summary>Gets command triggered after clicking the button in the template.</summary>
+    /// <summary>Gets the command that asks the presenter to hide the current notification.</summary>
     public IReactiveCommand TemplateButtonCommand => (IReactiveCommand)GetValue(TemplateButtonCommandProperty);
 
-    /// <summary>Gets the presenter.</summary>
+    /// <summary>Gets the presenter that manages this notification's display and queue position.</summary>
     protected SnackbarPresenter Presenter { get; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Shows the <see cref="Snackbar"/>.</summary>
+    /// <summary>Adds this notification to the presenter's queue.</summary>
     public virtual void Show() => Show(false);
 
-    /// <summary>Shows the <see cref="Snackbar" />.</summary>
-    /// <param name="immediately">if set to <c>true</c> [immediately].</param>
+    /// <summary>Queues this notification or starts replacing the one on screen.</summary>
+    /// <param name="immediately"><c>true</c> to replace the current notification; otherwise, <c>false</c> to queue.</param>
     public virtual void Show(bool immediately)
     {
         if (immediately)
@@ -236,15 +236,13 @@ public class Snackbar : ContentControl, IAppearanceControl, IIconControl
         }
     }
 
-    /// <summary>Shows the <see cref="Snackbar" />.</summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    /// <summary>Adds this notification to the presenter's queue.</summary>
+    /// <returns>A task that ends once the notification is queued, not when it is shown.</returns>
     public virtual Task ShowAsync() => ShowAsync(false);
 
-    /// <summary>Shows the <see cref="Snackbar" />.</summary>
-    /// <param name="immediately">if set to <c>true</c> [immediately].</param>
-    /// <returns>
-    /// A <see cref="Task" /> representing the asynchronous operation.
-    /// </returns>
+    /// <summary>Queues the notification or displays it before resuming the queue.</summary>
+    /// <param name="immediately"><c>true</c> to replace the current notification; otherwise, <c>false</c> to queue.</param>
+    /// <returns>A task that ends after queueing, or after immediate display and subsequent queue processing.</returns>
     public virtual async Task ShowAsync(bool immediately)
     {
         if (immediately)

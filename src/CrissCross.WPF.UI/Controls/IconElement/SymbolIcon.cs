@@ -16,7 +16,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a text element containing an icon glyph.</summary>
+/// <summary>Draws a Fluent symbol from the regular or filled icon font.</summary>
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(SymbolIcon), "SymbolIcon.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -40,20 +40,20 @@ public partial class SymbolIcon : FontIcon
     public SymbolIcon() { }
 
     /// <summary>Initializes a new instance of the <see cref="SymbolIcon"/> class.</summary>
-    /// <param name="symbol">The symbol.</param>
+    /// <param name="symbol">The regular symbol to draw at the default font size.</param>
     public SymbolIcon(SymbolRegular symbol)
         : this(symbol, DefaultFontSize, false) { }
 
     /// <summary>Initializes a new instance of the <see cref="SymbolIcon"/> class.</summary>
-    /// <param name="symbol">The symbol.</param>
-    /// <param name="fontSize">Size of the font.</param>
+    /// <param name="symbol">The regular symbol to draw.</param>
+    /// <param name="fontSize">The font size in device-independent units.</param>
     public SymbolIcon(SymbolRegular symbol, double fontSize)
         : this(symbol, fontSize, false) { }
 
     /// <summary>Initializes a new instance of the <see cref="SymbolIcon"/> class.</summary>
-    /// <param name="symbol">The symbol.</param>
-    /// <param name="fontSize">Size of the font.</param>
-    /// <param name="filled">if set to <c>true</c> [filled].</param>
+    /// <param name="symbol">The symbol to draw, identified by its regular form.</param>
+    /// <param name="fontSize">The font size in device-independent units.</param>
+    /// <param name="filled">True to use the filled form. False to use the regular form.</param>
     public SymbolIcon(SymbolRegular symbol, double fontSize, bool filled)
     {
         Symbol = symbol;
@@ -61,14 +61,15 @@ public partial class SymbolIcon : FontIcon
         FontSize = fontSize;
     }
 
-    /// <summary>Gets or sets displayed <see cref="SymbolRegular"/>.</summary>
+    /// <summary>Gets or sets the symbol's identity. Use <see cref="Filled"/> to select its appearance.</summary>
     public SymbolRegular Symbol
     {
         get => (SymbolRegular)GetValue(SymbolProperty);
         set => SetValue(SymbolProperty, value);
     }
 
-    /// <summary>Gets or sets whether defines whether we should use the SymbolFilled.</summary>
+    /// <summary>Gets or sets a value indicating whether to draw the filled form of the symbol.</summary>
+    /// <value>True for the filled form. The default is false.</value>
     public bool Filled
     {
         get => (bool)GetValue(FilledProperty);
@@ -79,9 +80,8 @@ public partial class SymbolIcon : FontIcon
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Raises the <see cref="E:System.Windows.FrameworkElement.Initialized" /> event. This method is invoked
-    /// whenever <see cref="P:System.Windows.FrameworkElement.IsInitialized" /> is set to true internally.</summary>
-    /// <param name="e">The <see cref="T:System.Windows.RoutedEventArgs" /> that contains the event data.</param>
+    /// <summary>Sets the icon font after WPF initializes the control.</summary>
+    /// <param name="e">The initialization data passed to WPF.</param>
     protected override void OnInitialized(EventArgs e)
     {
         base.OnInitialized(e);
@@ -89,9 +89,9 @@ public partial class SymbolIcon : FontIcon
         SetFontReference();
     }
 
-    /// <summary>Provides the OnFilledChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the icon font and character when the filled setting changes.</summary>
+    /// <param name="d">The symbol icon whose filled setting changed.</param>
+    /// <param name="e">The change data. The callback reads the current setting from the icon.</param>
     private static void OnFilledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -100,7 +100,7 @@ public partial class SymbolIcon : FontIcon
         self.OnGlyphChanged();
     }
 
-    /// <summary>Provides the OnGlyphChanged member.</summary>
+    /// <summary>Looks up the character for the symbol in the active regular or filled style.</summary>
     private void OnGlyphChanged()
     {
         if (Filled)
@@ -113,7 +113,7 @@ public partial class SymbolIcon : FontIcon
         }
     }
 
-    /// <summary>Provides the SetFontReference member.</summary>
+    /// <summary>Sets the dynamic resource for the icon font that matches the active style.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void SetFontReference() =>
         SetResourceReference(FontFamilyProperty, Filled ? "FluentSystemIconsFilled" : "FluentSystemIcons");

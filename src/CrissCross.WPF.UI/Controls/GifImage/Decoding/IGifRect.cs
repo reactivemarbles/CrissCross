@@ -8,30 +8,18 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Represents IGifRect.</summary>
+/// <summary>Describes a rectangular region on the GIF canvas in pixels.</summary>
 internal interface IGifRect
 {
-    /// <summary>Gets the left.</summary>
-    /// <value>
-    /// The left.
-    /// </value>
+    /// <summary>Gets the region's left edge measured from the canvas's left edge.</summary>
     int Left { get; }
 
-    /// <summary>Gets the top.</summary>
-    /// <value>
-    /// The top.
-    /// </value>
+    /// <summary>Gets the region's top edge measured from the canvas's top edge.</summary>
     int Top { get; }
 
-    /// <summary>Gets the width.</summary>
-    /// <value>
-    /// The width.
-    /// </value>
+    /// <summary>Gets the region's width in pixels.</summary>
     int Width { get; }
 
-    /// <summary>Gets the height.</summary>
-    /// <value>
-    /// The height.
-    /// </value>
+    /// <summary>Gets the region's height in pixels.</summary>
     int Height { get; }
 }

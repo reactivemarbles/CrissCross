@@ -196,10 +196,10 @@ public partial class LiveChart
     }
 
     /// <summary>Gets or sets the observable streams of signal points for streaming series.</summary>
+    /// <exception cref="OverflowException">The setter runs while <see cref="NSamples"/> is negative.</exception>
     /// <remarks>Each stream sends a signal name, Y values, X values and a Y-axis index. Use the property to show several live sources. The setter
     /// creates the streaming series with <see cref="Frequency"/> and <see cref="NSamples"/>. It also turns on data following and automatic scaling,
     /// and turns off pointer values. A XAML binding or direct SetValue call does not run these steps.</remarks>
-    /// <exception cref="OverflowException">The setter runs while <see cref="NSamples"/> is negative.</exception>
     public IEnumerable<
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>
     > SignalObservablesWithPoints
@@ -277,9 +277,9 @@ public partial class LiveChart
     /// <param name="source">The data record that matches <paramref name="type"/>, for example <see cref="ScatterPoints"/> for
     /// <see cref="UserPlotType.ScatterPoints"/>.</param>
     /// <param name="type">The plot type to create.</param>
+    /// <exception cref="OverflowException">Streaming data is assigned while <see cref="NSamples"/> is negative.</exception>
     /// <remarks>The call does nothing if <paramref name="source"/> is <see langword="null"/> or does not match <paramref name="type"/>. A matching
     /// call turns on data following and automatic scaling, and turns off pointer values. It does not change the chart's data properties.</remarks>
-    /// <exception cref="OverflowException">Streaming data is assigned while <see cref="NSamples"/> is negative.</exception>
     public void AssignLiveChartData(object source, UserPlotType type)
     {
         var assignment = ResolveLiveChartDataAssignment(source, type);

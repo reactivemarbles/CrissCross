@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the ValidateNumberFormatter member.</summary>
+/// <summary>Formats and parses numbers using the current culture.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ValidateNumberFormatter : INumberFormatter, INumberParser
 {
@@ -33,7 +33,9 @@ public class ValidateNumberFormatter : INumberFormatter, INumberParser
     public string FormatUInt(uint? value) =>
         value is { } number ? Format<uint>(number) : string.Empty;
 
-    /// <inheritdoc />
+    /// <summary>Parses a floating-point number using the current culture.</summary>
+    /// <param name="value">The text to parse. It may be null.</param>
+    /// <returns>The parsed number, or zero if parsing fails.</returns>
     public double? ParseDouble(string? value)
     {
         _ = double.TryParse(value, out var d);
@@ -41,7 +43,9 @@ public class ValidateNumberFormatter : INumberFormatter, INumberParser
         return d;
     }
 
-    /// <inheritdoc />
+    /// <summary>Parses a signed integer using the current culture.</summary>
+    /// <param name="value">The text to parse. It may be null.</param>
+    /// <returns>The parsed integer, or zero if parsing fails.</returns>
     public int? ParseInt(string? value)
     {
         _ = int.TryParse(value, out var i);
@@ -49,7 +53,9 @@ public class ValidateNumberFormatter : INumberFormatter, INumberParser
         return i;
     }
 
-    /// <inheritdoc />
+    /// <summary>Parses an unsigned integer using the current culture.</summary>
+    /// <param name="value">The text to parse. It may be null.</param>
+    /// <returns>The parsed integer, or zero if parsing fails.</returns>
     public uint? ParseUInt(string? value)
     {
         _ = uint.TryParse(value, out var ui);
@@ -57,7 +63,7 @@ public class ValidateNumberFormatter : INumberFormatter, INumberParser
         return ui;
     }
 
-    /// <summary>Formats a nullable numeric value using the current UI culture.</summary>
+    /// <summary>Formats a nullable number using the current culture's general numeric format.</summary>
     /// <typeparam name="T">The numeric value type.</typeparam>
     /// <param name="value">The value to format.</param>
     /// <returns>The formatted value, or an empty string.</returns>
@@ -65,8 +71,8 @@ public class ValidateNumberFormatter : INumberFormatter, INumberParser
         where T : struct, IFormattable =>
         value?.ToString(FormatSpecifier, GetCurrentCultureConverter()) ?? string.Empty;
 
-    /// <summary>Provides the GetCurrentCultureConverter member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Selects the culture used to display numbers.</summary>
+    /// <returns>The current culture, which supplies its numeric separators.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static CultureInfo GetCurrentCultureConverter() => CultureInfo.CurrentCulture;
 }

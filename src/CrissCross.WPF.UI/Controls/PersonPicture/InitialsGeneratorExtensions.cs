@@ -102,16 +102,17 @@ internal static class InitialsGeneratorExtensions
     /// <param name="str">The string to extend.</param>
     extension(string str)
     {
-        /// <summary>Provides the SafeSubstring member.</summary>
-        /// <param name="startIndex">The startIndex value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reads from the requested offset to the end of the string.</summary>
+        /// <param name="startIndex">The zero-based start offset.</param>
+        /// <returns>The trailing text, or an empty string if the offset is at or beyond the end.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal string SafeSubstring(int startIndex) => str.SafeSubstring(startIndex, str.Length - startIndex);
 
-        /// <summary>Provides the SafeSubstring member.</summary>
-        /// <param name="startIndex">The startIndex value.</param>
-        /// <param name="length">The length value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reads up to the requested length without passing the end of the string.</summary>
+        /// <param name="startIndex">The zero-based start offset.</param>
+        /// <param name="length">The maximum number of characters to read.</param>
+        /// <returns>The available text, or an empty string if the offset is at or beyond the end.</returns>
+        /// <exception cref="ArgumentNullException">The source string is null.</exception>
         internal string SafeSubstring(int startIndex, int length)
         {
             ThrowHelper.ThrowIfNull(str, nameof(str));
@@ -214,13 +215,11 @@ internal static class InitialsGeneratorExtensions
         }
     }
 
-    /// <summary>Provides the Split member.</summary>
-    /// <param name="source">String on which to perform the split operation.</param>
-    /// <param name="delim">The delimiter.</param>
-    /// <param name="maxIterations">Maximum number of times to perform a <c>getline</c> loop.</param>
-    /// <returns>
-    /// A vector of pieces from the source string, separated by delimiter.
-    /// </returns>
+    /// <summary>Splits text on a single delimiter and limits the number of pieces.</summary>
+    /// <param name="source">The text to split.</param>
+    /// <param name="delim">The character that separates the pieces.</param>
+    /// <param name="maxIterations">The maximum number of returned pieces. The default is 25.</param>
+    /// <returns>The pieces in order, including empty pieces at adjacent delimiters.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string[] Split(string source, char delim, int maxIterations = 25) =>
         source.Split([delim], maxIterations);
@@ -256,8 +255,8 @@ internal static class InitialsGeneratorExtensions
         }
     }
 
-    /// <summary>Provides the GetFirstFullCharacter member.</summary>
-    /// <param name="str">String from which to extract the character.</param>
+    /// <summary>Reads the first usable initial with its following combining marks.</summary>
+    /// <param name="str">The word to inspect for an initial.</param>
     /// <returns>A wstring which represents a given character.</returns>
     private static string GetFirstFullCharacter(string str)
     {

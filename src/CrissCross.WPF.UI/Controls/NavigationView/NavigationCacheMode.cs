@@ -8,15 +8,15 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Specifies caching characteristics for a page involved in a navigation.</summary>
+/// <summary>Controls whether the navigation cache keeps a page for later visits.</summary>
 public enum NavigationCacheMode
 {
     /// <summary>The page is never cached and a new instance of the page is created on each visit.</summary>
     Disabled = 0,
 
-    /// <summary>Provides the Enabled member.</summary>
+    /// <summary>Keeps the page and uses the same instance on later visits.</summary>
     Enabled = 1,
 
-    /// <summary>Provides the Required member.</summary>
+    /// <summary>Requests that the page stay in the cache. The current cache treats this as enabled.</summary>
     Required = 2,
 }

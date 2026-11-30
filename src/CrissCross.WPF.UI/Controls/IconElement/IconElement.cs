@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents the base class for an icon UI element.</summary>
+/// <summary>Provides shared layout and foreground handling for WPF icons.</summary>
 [System.Diagnostics.DebuggerDisplay("IconElement: {Foreground}")]
 [TypeConverter(typeof(IconElementConverter))]
 public abstract class IconElement : FrameworkElement
@@ -24,10 +24,10 @@ public abstract class IconElement : FrameworkElement
             FrameworkPropertyMetadataOptions.Inherits,
             static (d, args) => ((IconElement)d).OnForegroundChanged(args)));
 
-    /// <summary>Stores the _layoutRoot value.</summary>
+    /// <summary>The grid that contains the icon's visual, created when layout first needs it.</summary>
     private Grid? _layoutRoot;
 
-    /// <summary>Provides the IconElement member.</summary>
+    /// <summary>Initializes static members of the <see cref="IconElement"/> class.</summary>
     static IconElement()
     {
         FocusableProperty.OverrideMetadata(typeof(IconElement), new FrameworkPropertyMetadata(false));
@@ -37,6 +37,7 @@ public abstract class IconElement : FrameworkElement
     }
 
     /// <summary>Gets or sets the foreground brush used to render the icon.</summary>
+    /// <value>A brush that can inherit from the parent. The default is the system control text brush.</value>
     [Bindable(true)]
     [Category("Appearance")]
     public Brush Foreground
@@ -48,11 +49,11 @@ public abstract class IconElement : FrameworkElement
     /// <summary>Gets the number of visual child elements within this element.</summary>
     protected override int VisualChildrenCount => 1;
 
-    /// <summary>Provides the Coerce member.</summary>
-    /// <param name="o">The dependency object (unused).</param>
-    /// <param name="baseValue">The value to be coerced.</param>
-    /// <returns>An IconElement, either directly or derived from an IconSourceElement.</returns>
-    /// <exception cref="ArgumentException">An argument is not valid.</exception>
+    /// <summary>Turns an icon source into a visual when a dependency property needs an icon.</summary>
+    /// <param name="o">The dependency object required by the WPF callback. The conversion does not use it.</param>
+    /// <param name="baseValue">An icon source, an existing icon element, or null.</param>
+    /// <returns>A new icon for a source. An existing icon or null passes through unchanged.</returns>
+    /// <exception cref="ArgumentException">The supplied value is neither an icon source nor an icon element and is not null.</exception>
     public static object? Coerce(DependencyObject o, object? baseValue) =>
         baseValue switch
         {
@@ -64,23 +65,18 @@ public abstract class IconElement : FrameworkElement
                 paramName: nameof(baseValue)),
         };
 
-    /// <summary>Initializes the children.</summary>
-    /// <returns>A UIElement.</returns>
+    /// <summary>Creates the visual that draws the icon.</summary>
+    /// <returns>The element to place in the shared layout grid.</returns>
     protected abstract UIElement InitializeChildren();
 
-    /// <summary>Raises the <see cref="E:ForegroundChanged" /> event.</summary>
-    /// <param name="args">The <see cref="DependencyPropertyChangedEventArgs"/> instance containing the event
-    /// data.</param>
+    /// <summary>Lets derived icons respond to a change in the foreground brush.</summary>
+    /// <param name="args">The property change data with the old and new brushes.</param>
     protected virtual void OnForegroundChanged(DependencyPropertyChangedEventArgs args) { }
 
-    /// <summary>Overrides <see cref="M:System.Windows.Media.Visual.GetVisualChild(System.Int32)" />, and returns a
-    /// child at the specified index from a collection of child elements.</summary>
-    /// <param name="index">The zero-based index of the requested child element in the collection.</param>
-    /// <returns>
-    /// The requested child element. This should not return null; if the provided index is out of range, an exception is
-    /// thrown.
-    /// </returns>
-    /// <exception cref="System.ArgumentOutOfRangeException">index - IconElement should have only 1 child.</exception>
+    /// <summary>Returns the icon's only visual child, creating it if needed.</summary>
+    /// <param name="index">The child index. Only zero is valid.</param>
+    /// <returns>The layout grid that contains the icon's visual.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The requested index is not zero.</exception>
     protected override Visual GetVisualChild(int index)
     {
         if (index != 0)
@@ -92,13 +88,9 @@ public abstract class IconElement : FrameworkElement
         return _layoutRoot!;
     }
 
-    /// <summary>When overridden in a derived class, measures the size in layout required for child elements and
-    /// determines a size for the <see cref="T:System.Windows.FrameworkElement" />-derived class.</summary>
-    /// <param name="availableSize">The available size that this element can give to child elements. Infinity can be
-    /// specified as a value to indicate that the element will size to whatever content is available.</param>
-    /// <returns>
-    /// The size that this element determines it needs during layout, based on its calculations of child element sizes.
-    /// </returns>
+    /// <summary>Measures the shared grid that holds the icon visual.</summary>
+    /// <param name="availableSize">The available size. Use positive infinity for a dimension with no limit.</param>
+    /// <returns>The size requested by the grid after measuring its icon visual.</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
         EnsureLayoutRoot();
@@ -107,13 +99,9 @@ public abstract class IconElement : FrameworkElement
         return _layoutRoot.DesiredSize;
     }
 
-    /// <summary>When overridden in a derived class, positions child elements and determines a size for a <see
-    /// cref="T:System.Windows.FrameworkElement" /> derived class.</summary>
-    /// <param name="finalSize">The final area within the parent that this element should use to arrange itself and its
-    /// children.</param>
-    /// <returns>
-    /// The actual size used.
-    /// </returns>
+    /// <summary>Arranges the grid at the origin of the allocated area.</summary>
+    /// <param name="finalSize">The size that the parent assigned to the icon.</param>
+    /// <returns>The allocated size, unchanged.</returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureLayoutRoot();
@@ -122,7 +110,7 @@ public abstract class IconElement : FrameworkElement
         return finalSize;
     }
 
-    /// <summary>Provides the EnsureLayoutRoot member.</summary>
+    /// <summary>Creates the layout grid and attaches the icon visual once.</summary>
     private void EnsureLayoutRoot()
     {
         if (_layoutRoot is not null)

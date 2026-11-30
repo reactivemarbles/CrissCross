@@ -17,7 +17,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents NavigationViewContentPresenter.</summary>
+/// <summary>Displays the active page and manages transitions and navigation notifications.</summary>
 /// <seealso cref="Frame" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class NavigationViewContentPresenter : Frame
@@ -43,7 +43,8 @@ public class NavigationViewContentPresenter : Frame
         typeof(NavigationViewContentPresenter),
         new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-    /// <summary>Provides the NavigationViewContentPresenter member.</summary>
+    /// <summary>Initializes static members of the <see cref="NavigationViewContentPresenter"/> class.</summary>
+    /// <remarks>Hides the frame's built-in navigation controls, uses the parent's journal and sandboxes external content.</remarks>
     static NavigationViewContentPresenter()
     {
         DefaultStyleKeyProperty.OverrideMetadata(
@@ -91,10 +92,8 @@ public class NavigationViewContentPresenter : Frame
         };
     }
 
-    /// <summary>Gets or sets the duration of the transition.</summary>
-    /// <value>
-    /// The duration of the transition.
-    /// </value>
+    /// <summary>Gets or sets the transition duration in milliseconds.</summary>
+    /// <value>The duration. The default is 200. Values below 1 skip the transition.</value>
     [Bindable(true)]
     [Category("Appearance")]
     public int TransitionDuration
@@ -103,14 +102,14 @@ public class NavigationViewContentPresenter : Frame
         set => SetValue(TransitionDurationProperty, value);
     }
 
-    /// <summary>Gets or sets type of NavigationViewContentPresenter transitions during navigation.</summary>
+    /// <summary>Gets or sets the animation applied to the new page. The default fades in and slides.</summary>
     public Transition Transition
     {
         get => (Transition)GetValue(TransitionProperty);
         set => SetValue(TransitionProperty, value);
     }
 
-    /// <summary>Gets the Gets or sets a value indicating whether the dynamic scroll viewer is enabled. value.</summary>
+    /// <summary>Gets a value indicating whether the current page allows content scrolling.</summary>
     public bool IsDynamicScrollViewerEnabled
     {
         get => (bool)GetValue(IsDynamicScrollViewerEnabledProperty);
@@ -121,8 +120,8 @@ public class NavigationViewContentPresenter : Frame
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Raises the <see cref="E:Initialized" /> event.</summary>
-    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+    /// <summary>Registers a handler that notifies the current page when the presenter unloads.</summary>
+    /// <param name="e">The initialization event data.</param>
     protected override void OnInitialized(EventArgs e)
     {
         base.OnInitialized(e);
@@ -139,8 +138,8 @@ public class NavigationViewContentPresenter : Frame
         };
     }
 
-    /// <summary>Raises the <see cref="E:MouseDown" /> event.</summary>
-    /// <param name="e">The <see cref="MouseButtonEventArgs"/> instance containing the event data.</param>
+    /// <summary>Marks either side mouse button as handled before calling the frame's mouse handler.</summary>
+    /// <param name="e">The mouse event identifying the pressed button.</param>
     protected override void OnMouseDown(MouseButtonEventArgs e)
     {
         if (e?.ChangedButton is MouseButton.XButton1 or MouseButton.XButton2)
@@ -151,9 +150,8 @@ public class NavigationViewContentPresenter : Frame
         base.OnMouseDown(e);
     }
 
-    /// <summary>Raises the <see cref="E:Navigating" /> event.</summary>
-    /// <param name="eventArgs">The <see cref="System.Windows.Navigation.NavigatingCancelEventArgs"/> instance
-    /// containing the event data.</param>
+    /// <summary>Notifies the incoming page, then the current page, when the frame begins navigating.</summary>
+    /// <param name="eventArgs">The new content and the navigator handling the request.</param>
     protected virtual void OnNavigating(System.Windows.Navigation.NavigatingCancelEventArgs eventArgs)
     {
         NotifyContentAboutNavigatingTo(eventArgs?.Content);
@@ -166,8 +164,8 @@ public class NavigationViewContentPresenter : Frame
         NotifyContentAboutNavigatingFrom(navigator.Content);
     }
 
-    /// <summary>Raises the <see cref="E:Navigated" /> event.</summary>
-    /// <param name="eventArgs">The <see cref="NavigationEventArgs"/> instance containing the event data.</param>
+    /// <summary>Applies the page transition and reads the new page's content scrolling setting.</summary>
+    /// <param name="eventArgs">The navigation data containing the new page.</param>
     protected virtual void OnNavigated(NavigationEventArgs eventArgs)
     {
         ApplyTransitionEffectToNavigatedPage(eventArgs?.Content);
@@ -180,8 +178,8 @@ public class NavigationViewContentPresenter : Frame
         IsDynamicScrollViewerEnabled = ScrollViewer.GetCanContentScroll(dependencyObject);
     }
 
-    /// <summary>Provides the NotifyContentAboutNavigatingTo member.</summary>
-    /// <param name="content">The content value.</param>
+    /// <summary>Notifies the incoming content, view model and data context when each supports navigation events.</summary>
+    /// <param name="content">The page being opened. Null sends no notification.</param>
     private static void NotifyContentAboutNavigatingTo(object? content)
     {
         if (content is INavigationAware navigationAwareNavigationContent)
@@ -202,8 +200,8 @@ public class NavigationViewContentPresenter : Frame
         navigationAwareCurrentContent.OnNavigatedTo();
     }
 
-    /// <summary>Provides the NotifyContentAboutNavigatingFrom member.</summary>
-    /// <param name="content">The content value.</param>
+    /// <summary>Notifies the outgoing content, view model and data context when each supports navigation events.</summary>
+    /// <param name="content">The page being left.</param>
     private static void NotifyContentAboutNavigatingFrom(object content)
     {
         if (content is INavigationAware navigationAwareNavigationContent)
@@ -224,8 +222,8 @@ public class NavigationViewContentPresenter : Frame
         navigationAwareCurrentContent.OnNavigatedFrom();
     }
 
-    /// <summary>Provides the ApplyTransitionEffectToNavigatedPage member.</summary>
-    /// <param name="content">The content value.</param>
+    /// <summary>Starts the configured transition if the new page exists and the duration is at least one millisecond.</summary>
+    /// <param name="content">The page to animate, or null to skip the transition.</param>
     private void ApplyTransitionEffectToNavigatedPage(object? content)
     {
         if (content is null || TransitionDuration < 1)

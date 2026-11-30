@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Represents UnknownBlockTypeException.</summary>
+/// <summary>Reports that the GIF decoder did not recognize the byte that identifies a block's type.</summary>
 /// <seealso cref="GifDecoderException" />
 [Serializable]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -18,13 +18,13 @@ public class UnknownBlockTypeException : GifDecoderException
     public UnknownBlockTypeException() { }
 
     /// <summary>Initializes a new instance of the <see cref="UnknownBlockTypeException"/> class.</summary>
-    /// <param name="message">The message value.</param>
+    /// <param name="message">The message describing the unrecognized block type.</param>
     public UnknownBlockTypeException(string message)
         : base(message) { }
 
     /// <summary>Initializes a new instance of the <see cref="UnknownBlockTypeException"/> class.</summary>
-    /// <param name="message">The message value.</param>
-    /// <param name="inner">The inner value.</param>
+    /// <param name="message">The message describing the unrecognized block type.</param>
+    /// <param name="inner">The underlying exception that caused this error.</param>
     public UnknownBlockTypeException(string message, Exception inner)
         : base(message, inner) { }
 

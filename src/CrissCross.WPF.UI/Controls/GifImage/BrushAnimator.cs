@@ -16,20 +16,20 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents BrushAnimator.</summary>
+/// <summary>Provides a WPF image brush that shows each frame of an animated GIF.</summary>
 /// <seealso cref="Animator" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class BrushAnimator : Animator
 {
-    /// <summary>Stores the _repeatBehavior value.</summary>
+    /// <summary>The repeat setting exposed to callers.</summary>
     private RepeatBehavior _repeatBehavior;
 
     /// <summary>Initializes a new instance of the <see cref="BrushAnimator"/> class.</summary>
-    /// <param name="sourceStream">The sourceStream value.</param>
-    /// <param name="sourceUri">The sourceUri value.</param>
-    /// <param name="metadata">The metadata value.</param>
-    /// <param name="repeatBehavior">The repeatBehavior value.</param>
-    /// <param name="cacheFrameDataInMemory">The cacheFrameDataInMemory value.</param>
+    /// <param name="sourceStream">The stream that holds the GIF.</param>
+    /// <param name="sourceUri">The URI that provided the stream, or null if the caller owns it.</param>
+    /// <param name="metadata">The parsed GIF header and frame information.</param>
+    /// <param name="repeatBehavior">The repeat behavior passed to the initial playback timer.</param>
+    /// <param name="cacheFrameDataInMemory">True to keep decoded frame data in memory. False to decode each frame on demand.</param>
     private BrushAnimator(
         Stream sourceStream,
         Uri? sourceUri,
@@ -42,16 +42,11 @@ public sealed class BrushAnimator : Animator
         RepeatBehavior = _repeatBehavior;
     }
 
-    /// <summary>Gets the brush.</summary>
-    /// <value>
-    /// The brush.
-    /// </value>
+    /// <summary>Gets the brush that displays the animator's current bitmap.</summary>
     public ImageBrush Brush { get; }
 
-    /// <summary>Gets or sets the repeat behavior.</summary>
-    /// <value>
-    /// The repeat behavior.
-    /// </value>
+    /// <summary>Gets or sets how often to play. A change to the effective repeat behavior rewinds playback.</summary>
+    /// <value>A WPF repeat setting, or the default to follow the GIF's repeat count.</value>
     public RepeatBehavior RepeatBehavior
     {
         get => _repeatBehavior;
@@ -62,52 +57,49 @@ public sealed class BrushAnimator : Animator
         }
     }
 
-    /// <summary>Gets the animation source.</summary>
-    /// <value>
-    /// The animation source.
-    /// </value>
+    /// <summary>Gets the brush reported as the source in playback events.</summary>
     protected override object AnimationSource => Brush;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Creates the asynchronous.</summary>
-    /// <param name="sourceUri">The source URI.</param>
-    /// <param name="repeatBehavior">The repeat behavior.</param>
-    /// <returns>A BrushAnimator.</returns>
+    /// <summary>Opens a GIF by URI and creates a brush that decodes frames on demand.</summary>
+    /// <param name="sourceUri">The file, WPF resource, or web URI of the GIF.</param>
+    /// <param name="repeatBehavior">The requested repeat setting. Use the default to follow the GIF's count.</param>
+    /// <returns>A task that supplies the new brush animator.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(Uri sourceUri, RepeatBehavior repeatBehavior) =>
         CreateAsync(sourceUri, repeatBehavior, false, null);
 
-    /// <summary>Creates the asynchronous animator and reports loading progress.</summary>
-    /// <param name="sourceUri">The source URI.</param>
-    /// <param name="repeatBehavior">The repeat behavior.</param>
-    /// <param name="progress">The progress.</param>
-    /// <returns>A BrushAnimator.</returns>
+    /// <summary>Opens a GIF by URI, reports download progress, and creates a brush that decodes frames on demand.</summary>
+    /// <param name="sourceUri">The file, WPF resource, or web URI of the GIF.</param>
+    /// <param name="repeatBehavior">The requested repeat setting. Use the default to follow the GIF's count.</param>
+    /// <param name="progress">An optional receiver for download percentages. A report of -1 means the download size is unknown.</param>
+    /// <returns>A task that supplies the new brush animator.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(
         Uri sourceUri,
         RepeatBehavior repeatBehavior,
         IProgress<int>? progress) => CreateAsync(sourceUri, repeatBehavior, false, progress);
 
-    /// <summary>Creates the asynchronous.</summary>
-    /// <param name="sourceUri">The source URI.</param>
-    /// <param name="repeatBehavior">The repeat behavior.</param>
-    /// <param name="cacheFrameDataInMemory">if set to <c>true</c> [cache frame data in memory].</param>
-    /// <returns>A BrushAnimator.</returns>
+    /// <summary>Creates a brush animator from a GIF URI, with optional in-memory frame caching.</summary>
+    /// <param name="sourceUri">The file, WPF resource, or web URI of the GIF.</param>
+    /// <param name="repeatBehavior">The requested repeat setting. Use the default to follow the GIF's count.</param>
+    /// <param name="cacheFrameDataInMemory">True to keep decoded frame data. False to decode frames on demand.</param>
+    /// <returns>A task that supplies the new brush animator.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(
         Uri sourceUri,
         RepeatBehavior repeatBehavior,
         bool cacheFrameDataInMemory) => CreateAsync(sourceUri, repeatBehavior, cacheFrameDataInMemory, null);
 
-    /// <summary>Creates the asynchronous animator and reports loading progress.</summary>
-    /// <param name="sourceUri">The source URI.</param>
-    /// <param name="repeatBehavior">The repeat behavior.</param>
-    /// <param name="cacheFrameDataInMemory">Whether to cache frame data in memory.</param>
-    /// <param name="progress">The progress.</param>
-    /// <returns>A BrushAnimator.</returns>
+    /// <summary>Creates a brush animator from a GIF URI. Disposing the animator closes its stream.</summary>
+    /// <param name="sourceUri">The file, WPF resource, or web URI of the GIF.</param>
+    /// <param name="repeatBehavior">The requested repeat setting. Use the default to follow the GIF's count.</param>
+    /// <param name="cacheFrameDataInMemory">True to keep decoded frame data. False to decode frames on demand.</param>
+    /// <param name="progress">An optional receiver for download percentages. A report of -1 means the download size is unknown.</param>
+    /// <returns>A task that supplies the new brush animator.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(
         Uri sourceUri,
@@ -120,19 +112,23 @@ public sealed class BrushAnimator : Animator
             (stream, metadata) =>
                 new BrushAnimator(stream, sourceUri, metadata, repeatBehavior, cacheFrameDataInMemory));
 
-    /// <summary>Creates the asynchronous.</summary>
-    /// <param name="sourceStream">The source stream.</param>
-    /// <param name="repeatBehavior">The repeat behavior.</param>
-    /// <returns>A BrushAnimator.</returns>
+    /// <summary>Creates a brush animator that decodes frames on demand from the caller's stream.</summary>
+    /// <param name="sourceStream">A seekable GIF stream. Keep it open for the lifetime of the animator.</param>
+    /// <param name="repeatBehavior">The requested repeat setting. Use the default to follow the GIF's count.</param>
+    /// <returns>A task that supplies the new brush animator.</returns>
+    /// <exception cref="ArgumentNullException">The source stream is null.</exception>
+    /// <exception cref="ArgumentException">The source stream does not support seeking.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(Stream sourceStream, RepeatBehavior repeatBehavior) =>
         CreateAsync(sourceStream, repeatBehavior, false);
 
-    /// <summary>Creates the asynchronous.</summary>
-    /// <param name="sourceStream">The source stream.</param>
-    /// <param name="repeatBehavior">The repeat behavior.</param>
-    /// <param name="cacheFrameDataInMemory">if set to <c>true</c> [cache frame data in memory].</param>
-    /// <returns>A BrushAnimator.</returns>
+    /// <summary>Creates a brush animator with optional frame caching. The caller retains ownership of the stream.</summary>
+    /// <param name="sourceStream">A seekable stream with a GIF at its start. Keep it open for the lifetime of the animator.</param>
+    /// <param name="repeatBehavior">The requested repeat setting. Use the default to follow the GIF's count.</param>
+    /// <param name="cacheFrameDataInMemory">True to keep decoded frame data. False to decode frames on demand.</param>
+    /// <returns>A task that supplies the new brush animator.</returns>
+    /// <exception cref="ArgumentNullException">The source stream is null.</exception>
+    /// <exception cref="ArgumentException">The source stream does not support seeking.</exception>
     public static Task<BrushAnimator> CreateAsync(
         Stream sourceStream,
         RepeatBehavior repeatBehavior,
@@ -145,7 +141,7 @@ public sealed class BrushAnimator : Animator
             metadata => new BrushAnimator(sourceStream, null, metadata, repeatBehavior, cacheFrameDataInMemory));
     }
 
-    /// <summary>Gets the specified repeat behavior.</summary>
-    /// <returns>A RepeatBehavior.</returns>
+    /// <summary>Reads the brush animator's repeat setting.</summary>
+    /// <returns>The current setting, which may be the default that follows the GIF.</returns>
     protected override RepeatBehavior GetSpecifiedRepeatBehavior() => RepeatBehavior;
 }

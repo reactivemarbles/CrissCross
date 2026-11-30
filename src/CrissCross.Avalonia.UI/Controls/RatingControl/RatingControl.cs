@@ -68,9 +68,7 @@ public class RatingControl : TemplatedControl
     /// <summary>The template panel that holds the stars.</summary>
     private global::Avalonia.Controls.StackPanel? _starsPanel;
 
-    /// <summary>
-    /// Gets or sets the rating, in stars. The default is 0. The property setter limits the value to the range from 0 to <see cref="MaxRating"/>.
-    /// </summary>
+    /// <summary>Gets or sets the rating, in stars. The default is 0. The property setter limits the value to the range from 0 to <see cref="MaxRating"/>.</summary>
     public double Value
     {
         get => GetValue(ValueProperty);

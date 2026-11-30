@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifImageDescriptor member.</summary>
+/// <summary>Describes where a GIF frame fits on the canvas and how its pixels and palette are stored.</summary>
 internal sealed class GifImageDescriptor : IGifRect
 {
     /// <summary>The descriptor byte count.</summary>
@@ -50,28 +50,28 @@ internal sealed class GifImageDescriptor : IGifRect
     /// <summary>Initializes a new instance of the <see cref="GifImageDescriptor"/> class.</summary>
     private GifImageDescriptor() { }
 
-    /// <summary>Gets the Left value.</summary>
+    /// <summary>Gets the frame's left edge in pixels from the left of the canvas.</summary>
     internal int Left { get; private set; }
 
-    /// <summary>Gets the Top value.</summary>
+    /// <summary>Gets the frame's top edge in pixels from the top of the canvas.</summary>
     internal int Top { get; private set; }
 
-    /// <summary>Gets the Width value.</summary>
+    /// <summary>Gets the frame width in pixels before clipping to the canvas.</summary>
     internal int Width { get; private set; }
 
-    /// <summary>Gets the Height value.</summary>
+    /// <summary>Gets the frame height in pixels before clipping to the canvas.</summary>
     internal int Height { get; private set; }
 
-    /// <summary>Gets the HasLocalColorTable value.</summary>
+    /// <summary>Gets a value indicating whether this frame supplies its own palette.</summary>
     internal bool HasLocalColorTable { get; private set; }
 
-    /// <summary>Gets the Interlace value.</summary>
+    /// <summary>Gets a value indicating whether the frame stores its rows in four passes rather than from top to bottom.</summary>
     internal bool Interlace { get; private set; }
 
-    /// <summary>Gets the IsLocalColorTableSorted value.</summary>
+    /// <summary>Gets a value indicating whether the GIF marks the local palette as sorted by importance.</summary>
     internal bool IsLocalColorTableSorted { get; private set; }
 
-    /// <summary>Gets the LocalColorTableSize value.</summary>
+    /// <summary>Gets the number of palette entries encoded by the size field. Use it only when the frame has a local palette.</summary>
     internal int LocalColorTableSize { get; private set; }
 
     int IGifRect.Left => Left;
@@ -82,9 +82,9 @@ internal sealed class GifImageDescriptor : IGifRect
 
     int IGifRect.Height => Height;
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the frame position, size, and flags from the image descriptor.</summary>
+    /// <param name="stream">The GIF stream positioned just after the image separator.</param>
+    /// <returns>A task that supplies the descriptor without reading the local palette or pixels.</returns>
     internal static async Task<GifImageDescriptor> ReadAsync(Stream stream)
     {
         var descriptor = new GifImageDescriptor();
@@ -92,9 +92,9 @@ internal sealed class GifImageDescriptor : IGifRect
         return descriptor;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Decodes the nine-byte descriptor and calculates the local palette size from its packed flags.</summary>
+    /// <param name="stream">The source positioned at the descriptor's first byte.</param>
+    /// <returns>A task that completes after the descriptor fields are stored.</returns>
     private async Task ReadInternalAsync(Stream stream)
     {
         var bytes = new byte[DescriptorByteCount];

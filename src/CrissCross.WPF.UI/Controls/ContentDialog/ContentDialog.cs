@@ -12,34 +12,33 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Dialogue displayed inside the application covering its internals, displaying some content.</summary>
+/// <summary>Shows a dialog over part of a WPF window without opening a separate window.</summary>
+/// <remarks>Give the dialog a content presenter to host it. When the dialog closes, the presenter is cleared rather than restored to its prior content.</remarks>
 /// <example>
 /// <code lang="xml">
 /// &lt;ContentPresenter x:Name="RootContentDialogPresenter" Grid.Row="0" /&gt;
 /// </code>
 /// <code lang="csharp">
 /// var contentDialog = new ContentDialog(RootContentDialogPresenter);
-/// <summary>Represents the ContentDialog member.</summary>
 /// contentDialog.SetCurrentValue(ContentDialog.TitleProperty, "Hello World");
 /// contentDialog.SetCurrentValue(ContentControl.ContentProperty, "This is a message");
 /// contentDialog.SetCurrentValue(ContentDialog.CloseButtonTextProperty, "Close this dialog");
-/// <summary>Represents the ContentDialog member.</summary>
 /// await contentDialog.ShowAsync(cancellationToken);
 /// </code>
 /// <code lang="csharp">
+/// using CrissCross.WPF.UI.Extensions;
 /// var contentDialogService = new ContentDialogService();
 /// contentDialogService.SetContentPresenter(RootContentDialogPresenter);
-/// <summary>Represents the ContentDialog member.</summary>
-/// await _contentDialogService.ShowSimpleDialogAsync(
-///     new SimpleContentDialogCreateOptions()
-///         {
-///             Title = "The cake?",
-///             Content = "IS A LIE!",
-///             PrimaryButtonText = "Save",
-///             SecondaryButtonText = "Don't Save",
-///             CloseButtonText = "Cancel"
-///         }
-///     );
+/// await contentDialogService.ShowSimpleDialogAsync(
+///     new SimpleContentDialogCreateOptions
+///     {
+///         Title = "Save changes?",
+///         Content = "Choose what to do with your changes.",
+///         PrimaryButtonText = "Save",
+///         SecondaryButtonText = "Discard",
+///         CloseButtonText = "Cancel"
+///     },
+///     cancellationToken);
 /// </code>
 /// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -191,28 +190,28 @@ public class ContentDialog : ContentControl
         typeof(ContentDialog),
         new(null));
 
-    /// <summary>Property for <see cref="Opened"/>.</summary>
+    /// <summary>Identifies the <see cref="Opened"/> routed event.</summary>
     public static readonly RoutedEvent OpenedEvent = EventManager.RegisterRoutedEvent(
         nameof(Opened),
         RoutingStrategy.Bubble,
         typeof(EventHandler<RoutedEventArgs>),
         typeof(ContentDialog));
 
-    /// <summary>Property for <see cref="Closing"/>.</summary>
+    /// <summary>Identifies the <see cref="Closing"/> routed event.</summary>
     public static readonly RoutedEvent ClosingEvent = EventManager.RegisterRoutedEvent(
         nameof(Closing),
         RoutingStrategy.Bubble,
         typeof(EventHandler<ContentDialogClosingEventArgs>),
         typeof(ContentDialog));
 
-    /// <summary>Property for <see cref="Closed"/>.</summary>
+    /// <summary>Identifies the <see cref="Closed"/> routed event.</summary>
     public static readonly RoutedEvent ClosedEvent = EventManager.RegisterRoutedEvent(
         nameof(Closed),
         RoutingStrategy.Bubble,
         typeof(EventHandler<ContentDialogClosedEventArgs>),
         typeof(ContentDialog));
 
-    /// <summary>Property for <see cref="ButtonClicked"/>.</summary>
+    /// <summary>Identifies the <see cref="ButtonClicked"/> routed event.</summary>
     public static readonly RoutedEvent ButtonClickedEvent = EventManager.RegisterRoutedEvent(
         nameof(ButtonClicked),
         RoutingStrategy.Bubble,
@@ -220,6 +219,7 @@ public class ContentDialog : ContentControl
         typeof(ContentDialog));
 
     /// <summary>Initializes a new instance of the <see cref="ContentDialog"/> class.</summary>
+    /// <remarks>Set <see cref="ContentPresenter"/> before showing the dialog.</remarks>
     public ContentDialog()
     {
         SetValue(TemplateButtonCommandProperty, ReactiveCommand.Create<ContentDialogButton>(OnButtonClick));
@@ -231,8 +231,7 @@ public class ContentDialog : ContentControl
     }
 
     /// <summary>Initializes a new instance of the <see cref="ContentDialog"/> class.</summary>
-    /// <param name="contentPresenter"><see cref="ContentPresenter"/> inside of which the dialogue will be placed. The
-    /// new <see cref="ContentDialog"/> will replace the current <see cref="ContentPresenter.Content"/>.</param>
+    /// <param name="contentPresenter">The presenter that hosts the dialog. Showing the dialog replaces the presenter's content.</param>
     public ContentDialog(ContentPresenter contentPresenter)
     {
         ContentPresenter = contentPresenter;
@@ -245,77 +244,85 @@ public class ContentDialog : ContentControl
         };
     }
 
-    /// <summary>Occurs after the dialog is opened.</summary>
+    /// <summary>Occurs after the dialog loads and requests focus.</summary>
     public event EventHandler<RoutedEventArgs> Opened
     {
         add => AddHandler(OpenedEvent, value);
         remove => RemoveHandler(OpenedEvent, value);
     }
 
-    /// <summary>Provides the AddHandler member.</summary>
+    /// <summary>Occurs when a button or a call to <see cref="Hide()"/> requests that the dialog close.</summary>
+    /// <remarks>Set the event's cancel flag to keep the dialog open. Cancellation of the show task does not raise this event.</remarks>
     public event EventHandler<ContentDialogClosingEventArgs> Closing
     {
         add => AddHandler(ClosingEvent, value);
         remove => RemoveHandler(ClosingEvent, value);
     }
 
-    /// <summary>Occurs after the dialog is closed.</summary>
+    /// <summary>Occurs after the dialog clears its presenter, including when the show task is canceled.</summary>
     public event EventHandler<ContentDialogClosedEventArgs> Closed
     {
         add => AddHandler(ClosedEvent, value);
         remove => RemoveHandler(ClosedEvent, value);
     }
 
-    /// <summary>Occurs after the <see cref="ContentDialogButton"/> has been tapped.</summary>
+    /// <summary>Occurs when the user activates a dialog button, before the dialog requests to close.</summary>
     public event EventHandler<ContentDialogButtonClickEventArgs> ButtonClicked
     {
         add => AddHandler(ButtonClickedEvent, value);
         remove => RemoveHandler(ButtonClickedEvent, value);
     }
 
-    /// <summary>Gets or sets the title of the <see cref="ContentDialog"/>.</summary>
+    /// <summary>Gets or sets the content shown in the dialog header.</summary>
+    /// <value>The title content, or null to leave it unset.</value>
     public object Title
     {
         get => GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
     }
 
-    /// <summary>Gets or sets the title template of the <see cref="ContentDialog"/>.</summary>
+    /// <summary>Gets or sets the template that renders the title content.</summary>
+    /// <value>The title template, or null to use normal WPF content presentation.</value>
     public DataTemplate TitleTemplate
     {
         get => (DataTemplate)GetValue(TitleTemplateProperty);
         set => SetValue(TitleTemplateProperty, value);
     }
 
-    /// <summary>Gets or sets the width of the <see cref="ContentDialog"/>.</summary>
+    /// <summary>Gets or sets the width that the default template uses for the dialog body.</summary>
+    /// <value>The width in device-independent units. Layout calculates this width when it measures the dialog.</value>
     public double DialogWidth
     {
         get => (double)GetValue(DialogWidthProperty);
         set => SetValue(DialogWidthProperty, value);
     }
 
-    /// <summary>Gets or sets the height of the <see cref="ContentDialog"/>.</summary>
+    /// <summary>Gets or sets the height that the default template uses for the dialog body.</summary>
+    /// <value>The height in device-independent units. Layout calculates this height when it measures the dialog.</value>
     public double DialogHeight
     {
         get => (double)GetValue(DialogHeightProperty);
         set => SetValue(DialogHeightProperty, value);
     }
 
-    /// <summary>Gets or sets the max width of the <see cref="ContentDialog"/>.</summary>
+    /// <summary>Gets or sets the width limit used when laying out the dialog.</summary>
+    /// <value>The limit in device-independent units, or positive infinity for no limit.</value>
     public double DialogMaxWidth
     {
         get => (double)GetValue(DialogMaxWidthProperty);
         set => SetValue(DialogMaxWidthProperty, value);
     }
 
-    /// <summary>Gets or sets the max height of the <see cref="ContentDialog"/>.</summary>
+    /// <summary>Gets or sets the height limit used when laying out the dialog.</summary>
+    /// <value>The limit in device-independent units, or positive infinity for no limit.</value>
     public double DialogMaxHeight
     {
         get => (double)GetValue(DialogMaxHeightProperty);
         set => SetValue(DialogMaxHeightProperty, value);
     }
 
-    /// <summary>Gets or sets the margin of the <see cref="ContentDialog"/>.</summary>
+    /// <summary>Gets or sets the space around the dialog.</summary>
+    /// <value>The margin on each side in device-independent units.</value>
     public Thickness DialogMargin
     {
         get => (Thickness)GetValue(DialogMarginProperty);
@@ -323,13 +330,15 @@ public class ContentDialog : ContentControl
     }
 
     /// <summary>Gets or sets the text to display on the primary button.</summary>
+    /// <value>The label. An empty string hides the button in the default template.</value>
     public string PrimaryButtonText
     {
         get => (string)GetValue(PrimaryButtonTextProperty);
         set => SetValue(PrimaryButtonTextProperty, value);
     }
 
-    /// <summary>Gets or sets the text to be displayed on the secondary button.</summary>
+    /// <summary>Gets or sets the text to display on the secondary button.</summary>
+    /// <value>The label. An empty string hides the button in the default template.</value>
     public string SecondaryButtonText
     {
         get => (string)GetValue(SecondaryButtonTextProperty);
@@ -337,105 +346,115 @@ public class ContentDialog : ContentControl
     }
 
     /// <summary>Gets or sets the text to display on the close button.</summary>
+    /// <value>The label. The default is <c>Close</c>.</value>
     public string CloseButtonText
     {
         get => (string)GetValue(CloseButtonTextProperty);
         set => SetValue(CloseButtonTextProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="SymbolRegular"/> on the secondary button.</summary>
+    /// <summary>Gets or sets the icon on the primary button, or null for no icon.</summary>
     public IconElement? PrimaryButtonIcon
     {
         get => (IconElement)GetValue(PrimaryButtonIconProperty);
         set => SetValue(PrimaryButtonIconProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="SymbolRegular"/> on the primary button.</summary>
+    /// <summary>Gets or sets the icon on the secondary button, or null for no icon.</summary>
     public IconElement? SecondaryButtonIcon
     {
         get => (IconElement)GetValue(SecondaryButtonIconProperty);
         set => SetValue(SecondaryButtonIconProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="SymbolRegular"/> on the close button.</summary>
+    /// <summary>Gets or sets the icon on the close button, or null for no icon.</summary>
     public IconElement? CloseButtonIcon
     {
         get => (IconElement)GetValue(CloseButtonIconProperty);
         set => SetValue(CloseButtonIconProperty, value);
     }
 
-    /// <summary>Gets or sets whether gets or sets whether the ContentDialog primary button is enabled.</summary>
+    /// <summary>Gets or sets a value indicating whether the user can activate the primary button.</summary>
+    /// <value>True to enable the button. The default is true.</value>
     public bool IsPrimaryButtonEnabled
     {
         get => (bool)GetValue(IsPrimaryButtonEnabledProperty);
         set => SetValue(IsPrimaryButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets whether gets or sets whether the ContentDialog secondary button is enabled.</summary>
+    /// <summary>Gets or sets a value indicating whether the user can activate the secondary button.</summary>
+    /// <value>True to enable the button. The default is true.</value>
     public bool IsSecondaryButtonEnabled
     {
         get => (bool)GetValue(IsSecondaryButtonEnabledProperty);
         set => SetValue(IsSecondaryButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="ControlAppearance"/> to apply to the primary button.</summary>
+    /// <summary>Gets or sets the theme appearance of the primary button.</summary>
+    /// <value>The appearance. The default is <see cref="ControlAppearance.Primary"/>.</value>
     public ControlAppearance PrimaryButtonAppearance
     {
         get => (ControlAppearance)GetValue(PrimaryButtonAppearanceProperty);
         set => SetValue(PrimaryButtonAppearanceProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="ControlAppearance"/> to apply to the secondary button.</summary>
+    /// <summary>Gets or sets the theme appearance of the secondary button.</summary>
+    /// <value>The appearance. The default is <see cref="ControlAppearance.Secondary"/>.</value>
     public ControlAppearance SecondaryButtonAppearance
     {
         get => (ControlAppearance)GetValue(SecondaryButtonAppearanceProperty);
         set => SetValue(SecondaryButtonAppearanceProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="ControlAppearance"/> to apply to the close button.</summary>
+    /// <summary>Gets or sets the theme appearance of the close button.</summary>
+    /// <value>The appearance. The default is <see cref="ControlAppearance.Secondary"/>.</value>
     public ControlAppearance CloseButtonAppearance
     {
         get => (ControlAppearance)GetValue(CloseButtonAppearanceProperty);
         set => SetValue(CloseButtonAppearanceProperty, value);
     }
 
-    /// <summary>Gets or sets a value that indicates which button on the dialog is the default action.</summary>
+    /// <summary>Gets or sets which button acts as the default action when the user presses Enter.</summary>
+    /// <value>The default action. It starts as <see cref="ContentDialogButton.Primary"/>.</value>
     public ContentDialogButton DefaultButton
     {
         get => (ContentDialogButton)GetValue(DefaultButtonProperty);
         set => SetValue(DefaultButtonProperty, value);
     }
 
-    /// <summary>Gets or sets the GetValue value.</summary>
+    /// <summary>Gets or sets a value indicating whether to display the dialog footer and its buttons.</summary>
+    /// <value>True to show the footer. The default is true.</value>
     public bool IsFooterVisible
     {
         get => (bool)GetValue(IsFooterVisibleProperty);
         set => SetValue(IsFooterVisibleProperty, value);
     }
 
-    /// <summary>Gets command triggered after clicking the button in the template.</summary>
+    /// <summary>Gets the command the template uses to report which dialog button the user activates.</summary>
     public IReactiveCommand TemplateButtonCommand => (IReactiveCommand)GetValue(TemplateButtonCommandProperty);
 
-    /// <summary>Gets or sets ContentPresenter inside of which the dialogue will be placed.</summary>
+    /// <summary>Gets or sets the presenter where the dialog appears.</summary>
+    /// <value>The host for the dialog, or null when no presenter has been assigned.</value>
     public ContentPresenter? ContentPresenter { get; set; }
 
-    /// <summary>Gets or sets the task completion source.</summary>
+    /// <summary>Gets or sets the completion source for the current show operation.</summary>
     protected TaskCompletionSource<ContentDialogResult>? Tcs { get; set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Shows the dialog.</summary>
-    /// <returns>A ContentDialogResult.</returns>
-    /// <exception cref="InvalidOperationException">ContentPresenter is not set.</exception>
+    /// <summary>Shows the dialog until a close request succeeds.</summary>
+    /// <returns>A task that supplies the result of the successful close request.</returns>
+    /// <exception cref="InvalidOperationException">The dialog has no presenter.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<ContentDialogResult> ShowAsync() => ShowAsync(CancellationToken.None);
 
-    /// <summary>Shows the dialog asynchronously.</summary>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A ContentDialogResult.</returns>
-    /// <exception cref="InvalidOperationException">ContentPresenter is not set.</exception>
+    /// <summary>Shows the dialog until a close request succeeds or the caller cancels it.</summary>
+    /// <param name="cancellationToken">Cancels the wait and clears the dialog from the presenter.</param>
+    /// <returns>A task that supplies the result of the successful close request.</returns>
+    /// <exception cref="InvalidOperationException">The dialog has no presenter.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancels the operation. The dialog reports a closed result of none to event handlers.</exception>
     public async Task<ContentDialogResult> ShowAsync(CancellationToken cancellationToken)
     {
         if (ContentPresenter is null)
@@ -469,12 +488,12 @@ public class ContentDialog : ContentControl
         }
     }
 
-    /// <summary>Hides the dialog with result.</summary>
+    /// <summary>Requests to close the dialog with no button result.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Hide() => Hide(ContentDialogResult.None);
 
-    /// <summary>Hides the dialog with result.</summary>
-    /// <param name="result">The result.</param>
+    /// <summary>Requests to close the dialog. A closing event handler can keep it open.</summary>
+    /// <param name="result">The result to return to the caller if the request succeeds.</param>
     public virtual void Hide(ContentDialogResult result)
     {
         var closingEventArgs = new ContentDialogClosingEventArgs(ClosingEvent, this) { Result = result };
@@ -489,8 +508,8 @@ public class ContentDialog : ContentControl
         Tcs?.TrySetResult(result);
     }
 
-    /// <summary>Occurs after ContentPresenter.Content = null.</summary>
-    /// <param name="result">The result.</param>
+    /// <summary>Raises the closed event after removing the dialog from its presenter.</summary>
+    /// <param name="result">The close outcome, or none if the show operation was canceled.</param>
     protected virtual void OnClosed(ContentDialogResult result)
     {
         var closedEventArgs = new ContentDialogClosedEventArgs(ClosedEvent, this) { Result = result };
@@ -498,8 +517,8 @@ public class ContentDialog : ContentControl
         RaiseEvent(closedEventArgs);
     }
 
-    /// <summary>Occurs after the <see cref="ContentDialogButton" /> is clicked.</summary>
-    /// <param name="button">The button.</param>
+    /// <summary>Reports the button click. It then requests to close with the corresponding result.</summary>
+    /// <param name="button">The button activated by the user. Close maps to a result of none.</param>
     protected virtual void OnButtonClick(ContentDialogButton button)
     {
         var buttonClickEventArgs = new ContentDialogButtonClickEventArgs(ButtonClickedEvent, this) { Button = button };
@@ -516,9 +535,9 @@ public class ContentDialog : ContentControl
         Hide(result);
     }
 
-    /// <summary>Measures the override.</summary>
-    /// <param name="constraint">Size of the available layout constraint.</param>
-    /// <returns>A Size.</returns>
+    /// <summary>Measures the dialog's template and fits its body within the layout limits.</summary>
+    /// <param name="constraint">The available width and height in device-independent units.</param>
+    /// <returns>The size requested by the template root before applying the dialog's size limits.</returns>
     protected override Size MeasureOverride(Size constraint)
     {
         var rootElement = (UIElement)GetVisualChild(0)!;
@@ -537,7 +556,7 @@ public class ContentDialog : ContentControl
         return desiredSize;
     }
 
-    /// <summary>Occurs after Loaded event.</summary>
+    /// <summary>Requests keyboard focus and raises the opened event when the dialog loads.</summary>
     protected virtual void OnLoaded()
     {
         _ = Focus();
@@ -545,9 +564,9 @@ public class ContentDialog : ContentControl
         RaiseEvent(new(OpenedEvent));
     }
 
-    /// <summary>Provides the GetNewDialogSize member.</summary>
-    /// <param name="desiredSize">The desiredSize value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Subtracts the outside margin from the measured size and adds the inside padding.</summary>
+    /// <param name="desiredSize">The size requested by the template root.</param>
+    /// <returns>The adjusted width and height of the dialog body.</returns>
     private Size GetNewDialogSize(Size desiredSize)
     {
         var paddingWidth = Padding.Left + Padding.Right;
@@ -561,8 +580,8 @@ public class ContentDialog : ContentControl
         return new(width, height);
     }
 
-    /// <summary>Provides the ResizeWidth member.</summary>
-    /// <param name="element">The element value.</param>
+    /// <summary>Limits the width and updates the height to match the content after it reflows.</summary>
+    /// <param name="element">The template root to lay out at the new width.</param>
     private void ResizeWidth(UIElement element)
     {
         if (DialogWidth <= DialogMaxWidth)
@@ -583,8 +602,8 @@ public class ContentDialog : ContentControl
         DialogMaxHeight = DialogHeight;
     }
 
-    /// <summary>Provides the ResizeHeight member.</summary>
-    /// <param name="element">The element value.</param>
+    /// <summary>Limits the height and updates the width to match the content after it reflows.</summary>
+    /// <param name="element">The template root to lay out at the new height.</param>
     private void ResizeHeight(UIElement element)
     {
         if (DialogHeight <= DialogMaxHeight)

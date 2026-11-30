@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a group of selectable or removable chips/tags.</summary>
+/// <summary>Displays a group of chips, which are labels users can select or remove.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ChipGroup : ItemsControl
 {
@@ -42,14 +42,14 @@ public class ChipGroup : ItemsControl
         typeof(ChipGroup),
         new(null));
 
-    /// <summary>Gets or sets the shared chip group state.</summary>
+    /// <summary>Gets or sets the source of the chip list and selection mode. Setting it to null does not clear the list.</summary>
     public ChipGroupState? GroupState
     {
         get => (ChipGroupState?)GetValue(GroupStateProperty);
         set => SetValue(GroupStateProperty, value);
     }
 
-    /// <summary>Gets or sets the selection mode used by the chip group.</summary>
+    /// <summary>Gets or sets how many chips users can select. The default is no selection.</summary>
     public ChipGroupSelectionMode SelectionMode
     {
         get => (ChipGroupSelectionMode)GetValue(SelectionModeProperty);
@@ -74,9 +74,9 @@ public class ChipGroup : ItemsControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnGroupStateChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Applies the new state's chip list and selection mode without replacing property bindings.</summary>
+    /// <param name="dependencyObject">The chip group whose state changed.</param>
+    /// <param name="args">The property change. If it contains no new state, the group keeps its current values.</param>
     private static void OnGroupStateChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         if (dependencyObject is not ChipGroup chipGroup || args.NewValue is not ChipGroupState state)

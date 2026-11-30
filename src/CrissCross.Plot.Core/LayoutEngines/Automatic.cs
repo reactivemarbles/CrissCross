@@ -35,7 +35,7 @@ public class Automatic : LayoutEngineBase, ILayoutEngine
             }
         }
 
-        var panelSizes = LayoutEngineBase.MeasurePanels(panels, paint);
+        var panelSizes = MeasurePanels(panels, paint);
         var panelOffsets = GetPanelOffsets(panels, panelSizes);
         float left = 0;
         float right = 0;

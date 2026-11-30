@@ -12,17 +12,17 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the NavigationCache member.</summary>
+/// <summary>Keeps pages by type for reuse on later visits.</summary>
 internal sealed class NavigationCache
 {
-    /// <summary>Stores the _entires value.</summary>
+    /// <summary>The cached result for each requested page type.</summary>
     private readonly Dictionary<Type, object?> _entires = [];
 
-    /// <summary>Provides the Remember member.</summary>
-    /// <param name="entryType">The entryType value.</param>
-    /// <param name="cacheMode">The cacheMode value.</param>
-    /// <param name="generate">The generate value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Returns a cached page or creates one using the supplied factory.</summary>
+    /// <param name="entryType">The page type used as the key, or null to skip the lookup and factory.</param>
+    /// <param name="cacheMode">The caching policy. Disabled mode calls the factory without caching the result.</param>
+    /// <param name="generate">The factory invoked when the cache is disabled or has no entry for the type.</param>
+    /// <returns>The cached or newly created page. Null means no type was supplied or the factory returned null.</returns>
     internal object? Remember(Type? entryType, NavigationCacheMode cacheMode, Func<object?> generate)
     {
         if (entryType is null)

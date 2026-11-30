@@ -82,9 +82,7 @@ public class DateTimeRangePicker : TemplatedControl
         set => SetValue(EndProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the current range, built from <see cref="Start"/>, <see cref="End"/>, <see cref="SelectedPreset"/> and <see cref="RangeLabel"/>.
-    /// </summary>
+    /// <summary>Gets or sets the current range, built from <see cref="Start"/>, <see cref="End"/>, <see cref="SelectedPreset"/> and <see cref="RangeLabel"/>.</summary>
     public DateTimeRange? CurrentRange
     {
         get => GetValue(CurrentRangeProperty);
@@ -118,7 +116,7 @@ public class DateTimeRangePicker : TemplatedControl
         set => SetValue(ReferenceTimeProperty, value);
     }
 
-    /// <summary>Gets or sets the clock used when no <see cref="ReferenceTime"/> is supplied. The default is <see cref="System.TimeProvider.System"/>.</summary>
+    /// <summary>Gets or sets the clock used when no <see cref="ReferenceTime"/> is supplied. The default is the system clock.</summary>
     /// <exception cref="ArgumentNullException">The value being set is null.</exception>
     public TimeProvider TimeProvider
     {

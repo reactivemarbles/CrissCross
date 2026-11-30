@@ -76,15 +76,15 @@ public class ThumbRate : System.Windows.Controls.Control
         State = parameter;
     }
 
-    /// <summary>This virtual method is called when <see cref="State" /> is changed.</summary>
-    /// <param name="previousState">State of the previous.</param>
-    /// <param name="currentState">State of the current.</param>
+    /// <summary>Raises the routed event when the rating changes.</summary>
+    /// <param name="previousState">The rating before the change.</param>
+    /// <param name="currentState">The newly selected rating.</param>
     protected virtual void OnStateChanged(ThumbRateState previousState, ThumbRateState currentState) =>
         RaiseEvent(new(StateChangedEvent, this));
 
-    /// <summary>Provides the OnStateChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a rating change to the control's override.</summary>
+    /// <param name="d">The object that received the change. The callback acts only on thumb rating controls.</param>
+    /// <param name="e">The change data with the old and new ratings.</param>
     private static void OnStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not ThumbRate thumbRate)

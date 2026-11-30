@@ -10,11 +10,9 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents NotifyableColor.</summary>
-/// <param name="colorStateStorage">The color state storage.</param>
-/// <remarks>
-/// Initializes a new instance of the <see cref="NotifyableColor"/> class.
-/// </remarks>
+/// <summary>Exposes stored color components in the units used by the picker. It reports changes to bindings.</summary>
+/// <param name="colorStateStorage">The store that supplies the color and receives updates.</param>
+/// <remarks>Call <see cref="UpdateEverything"/> with the prior state when the underlying store changes outside a picker.</remarks>
 /// <seealso cref="RxObject" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
@@ -25,10 +23,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
     /// <summary>The scale used to convert normalized saturation, value, and lightness to percentages.</summary>
     private const double PercentageScale = 100D;
 
-    /// <summary>Gets or sets a.</summary>
-    /// <value>
-    /// a.
-    /// </value>
+    /// <summary>Gets or sets opacity without changing the color itself.</summary>
+    /// <value>Opacity from 0 (transparent) to 255 (opaque).</value>
     public double A
     {
         get => colorStateStorage.ColorState.A * ColorChannelScale;
@@ -40,10 +36,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the RGB r.</summary>
-    /// <value>
-    /// The RGB r.
-    /// </value>
+    /// <summary>Gets or sets the red intensity in the backing store.</summary>
+    /// <value>Red intensity from 0 to 255.</value>
     public double RGB_R
     {
         get => colorStateStorage.ColorState.RGB_R * ColorChannelScale;
@@ -55,10 +49,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the RGB g.</summary>
-    /// <value>
-    /// The RGB g.
-    /// </value>
+    /// <summary>Gets or sets the green intensity in the backing store.</summary>
+    /// <value>Green intensity from 0 to 255.</value>
     public double RGB_G
     {
         get => colorStateStorage.ColorState.RGB_G * ColorChannelScale;
@@ -70,10 +62,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the RGB b.</summary>
-    /// <value>
-    /// The RGB b.
-    /// </value>
+    /// <summary>Gets or sets the blue intensity in the backing store.</summary>
+    /// <value>Blue intensity from 0 to 255.</value>
     public double RGB_B
     {
         get => colorStateStorage.ColorState.RGB_B * ColorChannelScale;
@@ -85,10 +75,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the HSV h.</summary>
-    /// <value>
-    /// The HSV h.
-    /// </value>
+    /// <summary>Gets or sets hue in the hue, saturation, and value (HSV) model.</summary>
+    /// <value>The hue angle in degrees.</value>
     public double HSV_H
     {
         get => colorStateStorage.ColorState.HSV_H;
@@ -100,10 +88,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the HSV s.</summary>
-    /// <value>
-    /// The HSV s.
-    /// </value>
+    /// <summary>Gets or sets the HSV saturation in the backing store.</summary>
+    /// <value>Saturation as a percentage from 0 to 100.</value>
     public double HSV_S
     {
         get => colorStateStorage.ColorState.HSV_S * PercentageScale;
@@ -115,10 +101,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the HSV v.</summary>
-    /// <value>
-    /// The HSV v.
-    /// </value>
+    /// <summary>Gets or sets the HSV brightness in the backing store.</summary>
+    /// <value>Brightness as a percentage from 0 to 100.</value>
     public double HSV_V
     {
         get => colorStateStorage.ColorState.HSV_V * PercentageScale;
@@ -130,10 +114,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the HSL h.</summary>
-    /// <value>
-    /// The HSL h.
-    /// </value>
+    /// <summary>Gets or sets hue in the hue, saturation, and lightness (HSL) model.</summary>
+    /// <value>The hue angle in degrees.</value>
     public double HSL_H
     {
         get => colorStateStorage.ColorState.HSL_H;
@@ -145,10 +127,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the HSL s.</summary>
-    /// <value>
-    /// The HSL s.
-    /// </value>
+    /// <summary>Gets or sets the HSL saturation in the backing store.</summary>
+    /// <value>Saturation as a percentage from 0 to 100.</value>
     public double HSL_S
     {
         get => colorStateStorage.ColorState.HSL_S * PercentageScale;
@@ -160,10 +140,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         }
     }
 
-    /// <summary>Gets or sets the HSL l.</summary>
-    /// <value>
-    /// The HSL l.
-    /// </value>
+    /// <summary>Gets or sets the HSL lightness in the backing store.</summary>
+    /// <value>Lightness from 0% (black) to 100% (white).</value>
     public double HSL_L
     {
         get => colorStateStorage.ColorState.HSL_L * PercentageScale;
@@ -179,8 +157,8 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Updates the everything.</summary>
-    /// <param name="oldValue">The old value.</param>
+    /// <summary>Notifies bindings about each component that differs from the prior state.</summary>
+    /// <param name="oldValue">The state before the change. The method compares it with the state's current stored components.</param>
     public void UpdateEverything(ColorState oldValue)
     {
         var currentValue = colorStateStorage.ColorState;
@@ -196,10 +174,10 @@ public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
         RaiseIfChanged(currentValue.HSL_L, oldValue.HSL_L, nameof(HSL_L));
     }
 
-    /// <summary>Raises a property change when the color component changed.</summary>
-    /// <param name="currentValue">The current component value.</param>
-    /// <param name="oldValue">The previous component value.</param>
-    /// <param name="propertyName">The property name.</param>
+    /// <summary>Raises a property change unless both component readings are close enough to match.</summary>
+    /// <param name="currentValue">The component reading from the current state.</param>
+    /// <param name="oldValue">The corresponding component reading before the change.</param>
+    /// <param name="propertyName">The binding property to report.</param>
     private void RaiseIfChanged(double currentValue, double oldValue, string propertyName)
     {
         if (DoubleComparison.AreClose(currentValue, oldValue))

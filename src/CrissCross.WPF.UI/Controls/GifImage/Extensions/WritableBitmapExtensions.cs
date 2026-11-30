@@ -11,34 +11,34 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Extensions;
 namespace CrissCross.WPF.UI.Controls.Extensions;
 #endif
 
-/// <summary>Provides the WritableBitmapExtensions member.</summary>
+/// <summary>Pairs bitmap locks with scope-based release.</summary>
 internal static class WritableBitmapExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="bitmap">The bitmap value.</param>
+    /// <summary>Adds scoped locking to writable bitmaps.</summary>
+    /// <param name="bitmap">The bitmap whose back buffer will be edited.</param>
     extension(WriteableBitmap bitmap)
     {
-        /// <summary>Provides the LockInScope member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Locks the bitmap for an update.</summary>
+        /// <returns>A disposable scope. Dispose it once to unlock the bitmap.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal IDisposable LockInScope() => new WriteableBitmapLock(bitmap);
     }
 
-    /// <summary>Provides the WriteableBitmapLock member.</summary>
+    /// <summary>Locks a writable bitmap on creation and unlocks it on disposal.</summary>
     private sealed class WriteableBitmapLock : IDisposable
     {
-        /// <summary>Stores the _bitmap value.</summary>
+        /// <summary>The bitmap to unlock on disposal.</summary>
         private readonly WriteableBitmap _bitmap;
 
         /// <summary>Initializes a new instance of the <see cref="WriteableBitmapLock"/> class.</summary>
-        /// <param name="bitmap">The bitmap value.</param>
+        /// <param name="bitmap">The bitmap to lock for this scope.</param>
         internal WriteableBitmapLock(WriteableBitmap bitmap)
         {
             _bitmap = bitmap;
             _bitmap.Lock();
         }
 
-        /// <summary>Provides the Dispose member.</summary>
+        /// <summary>Releases the lock on the bitmap.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         void IDisposable.Dispose() => _bitmap.Unlock();
     }

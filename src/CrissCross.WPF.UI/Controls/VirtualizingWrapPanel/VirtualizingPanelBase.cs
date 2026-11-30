@@ -49,21 +49,19 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
     /// <summary>Provides the left margin reserved for grouped items.</summary>
     private const double GroupedItemLeftMargin = 5D;
 
-    /// <summary>Stores the _previousVerticalScrollBarVisibility value.</summary>
+    /// <summary>The last measured vertical scrollbar visibility, used to detect when an automatic scrollbar hides.</summary>
     private Visibility _previousVerticalScrollBarVisibility = Visibility.Collapsed;
 
-    /// <summary>Stores the _previousHorizontalScrollBarVisibility value.</summary>
+    /// <summary>The last measured horizontal scrollbar visibility, used to detect when an automatic scrollbar hides.</summary>
     private Visibility _previousHorizontalScrollBarVisibility = Visibility.Collapsed;
 
     /// <summary>Gets or sets the scroll owner.</summary>
     public ScrollViewer? ScrollOwner { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets a value that indicates whether the content can be
-    /// vertically scrolled.</summary>
+    /// <summary>Gets or sets a value indicating whether the content can scroll vertically.</summary>
     public bool CanVerticallyScroll { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets a value that indicates whether the content can be
-    /// horizontally scrolled.</summary>
+    /// <summary>Gets or sets a value indicating whether the content can scroll horizontally.</summary>
     public bool CanHorizontallyScroll { get; set; }
 
     /// <summary>Gets or sets scroll line delta for pixel based scrolling. The default value is 16 dp.</summary>
@@ -148,7 +146,7 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
     /// <summary>Gets items collection.</summary>
     protected ReadOnlyCollection<object> Items => ((ItemContainerGenerator)ItemContainerGenerator).Items;
 
-    /// <summary>Gets the offset.</summary>
+    /// <summary>Gets the current horizontal and vertical scroll offsets in device-independent pixels.</summary>
     protected Point Offset { get; private set; } = new(0, 0);
 
     /// <summary>Gets items container.</summary>
@@ -176,7 +174,7 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
     /// <summary>Gets the <see cref="Extent"/>.</summary>
     protected Size Extent { get; private set; } = new(0, 0);
 
-    /// <summary>Gets the viewport.</summary>
+    /// <summary>Gets the size of the visible area in device-independent pixels.</summary>
     protected Size Viewport { get; private set; } = new(0, 0);
 
     /// <inheritdoc />

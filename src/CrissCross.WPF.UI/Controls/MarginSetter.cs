@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Margin Setter.</summary>
+/// <summary>Applies a shared margin to the direct children of a WPF panel when it loads.</summary>
 public static class MarginSetter
 {
     /// <summary>The margin property.</summary>
@@ -20,9 +20,10 @@ public static class MarginSetter
         typeof(MarginSetter),
         new UIPropertyMetadata(default(Thickness), MarginChangedCallback));
 
-    /// <summary>Gets the margin.</summary>
-    /// <param name="obj">The object.</param>
-    /// <returns>A Value.</returns>
+    /// <summary>Reads the margin attached to an object.</summary>
+    /// <param name="obj">The object to read.</param>
+    /// <returns>The attached margins for each side, or zero on every side by default.</returns>
+    /// <exception cref="ArgumentNullException">The object is null.</exception>
     public static Thickness GetMargin(DependencyObject obj)
     {
         ThrowHelper.ThrowIfNull(obj, nameof(obj));
@@ -30,9 +31,9 @@ public static class MarginSetter
         return (Thickness)obj.GetValue(MarginProperty);
     }
 
-    /// <summary>Handles margin changes.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="DependencyPropertyChangedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Registers margin application for the panel's loaded event.</summary>
+    /// <param name="sender">The object with the attached property. Objects other than panels are ignored.</param>
+    /// <param name="e">The property change data. The load handler reads the margin from the panel.</param>
     public static void MarginChangedCallback(object sender, DependencyPropertyChangedEventArgs e)
     {
         // Make sure this is put on a panel
@@ -44,9 +45,10 @@ public static class MarginSetter
         panel.Loaded += Panel_Loaded;
     }
 
-    /// <summary>Sets the margin.</summary>
-    /// <param name="obj">The object.</param>
-    /// <param name="value">The value.</param>
+    /// <summary>Sets the attached margin without changing the object's own layout margin.</summary>
+    /// <param name="obj">The object to update, normally a panel.</param>
+    /// <param name="value">The margins to apply to each child when the panel loads.</param>
+    /// <exception cref="ArgumentNullException">The object is null.</exception>
     public static void SetMargin(DependencyObject obj, Thickness value)
     {
         ThrowHelper.ThrowIfNull(obj, nameof(obj));
@@ -54,9 +56,9 @@ public static class MarginSetter
         obj.SetValue(MarginProperty, value);
     }
 
-    /// <summary>Handles the Loaded event of the panel control.</summary>
-    /// <param name="sender">The source of the event.</param>
-    /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Sets the margin on each direct child that supports WPF layout.</summary>
+    /// <param name="sender">The panel that loaded.</param>
+    /// <param name="e">The load event data, which the handler does not read.</param>
     private static void Panel_Loaded(object sender, RoutedEventArgs e)
     {
         if (sender is not Panel panel)

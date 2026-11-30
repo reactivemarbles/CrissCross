@@ -16,7 +16,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Navigation Window.</summary>
+/// <summary>Hosts view-model navigation in a WPF window with a Fluent title bar and optional content around the frame.</summary>
 /// <seealso cref="FluentWindow" />
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IUseNavigation" />
@@ -114,7 +114,7 @@ public class FluentNavigationWindow : FluentWindow, ISetNavigation, IUseNavigati
         typeof(FluentNavigationWindow),
         new(true));
 
-    /// <summary>Provides the FluentNavigationWindow member.</summary>
+    /// <summary>Initializes static members of the <see cref="FluentNavigationWindow"/> class.</summary>
     static FluentNavigationWindow() =>
         DefaultStyleKeyProperty.OverrideMetadata(
             typeof(FluentNavigationWindow),
@@ -123,131 +123,109 @@ public class FluentNavigationWindow : FluentWindow, ISetNavigation, IUseNavigati
     /// <summary>Initializes a new instance of the <see cref="FluentNavigationWindow"/> class.</summary>
     public FluentNavigationWindow() => SetResourceReference(StyleProperty, typeof(FluentNavigationWindow));
 
-    /// <summary>Gets the can navigate back.</summary>
-    /// <value>
-    /// The can navigate back.
-    /// </value>
+    /// <summary>Gets the frame's stream of back-navigation availability.</summary>
+    /// <remarks>Read this property after the template has supplied the navigation frame.</remarks>
     public IObservable<bool?> CanNavigateBack => NavigationFrame.CanNavigateBackObservable;
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
-    /// <value>
-    ///   <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether the template enables back navigation in the frame.</summary>
+    /// <value>The setting passed to the frame. The default is <c>true</c>.</value>
     public bool? NavigateBackIsEnabled
     {
         get => (bool?)GetValue(NavigateBackIsEnabledProperty);
         set => SetValue(NavigateBackIsEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets the Source on this Image.</summary>
+    /// <summary>Gets or sets the icon shown in the title bar, if supplied.</summary>
     public ImageSource? TitleIcon
     {
         get => (ImageSource)GetValue(TitleIconProperty);
         set => SetValue(TitleIconProperty, value);
     }
 
-    /// <summary>Gets or sets the content of the title.</summary>
-    /// <value>
-    /// The content of the title.
-    /// </value>
+    /// <summary>Gets or sets the custom content for the title bar's title area.</summary>
     public object? TitleContent
     {
         get => GetValue(TitleContentProperty);
         set => SetValue(TitleContentProperty, value);
     }
 
-    /// <summary>Gets or sets the content of the top.</summary>
-    /// <value>
-    /// The content of the top.
-    /// </value>
+    /// <summary>Gets or sets the content above the navigation frame.</summary>
     public object? TopContent
     {
         get => GetValue(TopContentProperty);
         set => SetValue(TopContentProperty, value);
     }
 
-    /// <summary>Gets or sets the content of the bottom.</summary>
-    /// <value>
-    /// The content of the bottom.
-    /// </value>
+    /// <summary>Gets or sets the content below the navigation frame.</summary>
     public object? BottomContent
     {
         get => GetValue(BottomContentProperty);
         set => SetValue(BottomContentProperty, value);
     }
 
-    /// <summary>Gets or sets the content of the left.</summary>
-    /// <value>
-    /// The content of the left.
-    /// </value>
+    /// <summary>Gets or sets the content to the left of the navigation frame.</summary>
     public object? LeftContent
     {
         get => GetValue(LeftContentProperty);
         set => SetValue(LeftContentProperty, value);
     }
 
-    /// <summary>Gets or sets the content of the right.</summary>
-    /// <value>
-    /// The content of the right.
-    /// </value>
+    /// <summary>Gets or sets the content to the right of the navigation frame.</summary>
     public object? RightContent
     {
         get => GetValue(RightContentProperty);
         set => SetValue(RightContentProperty, value);
     }
 
-    /// <summary>Gets or sets the title header.</summary>
-    /// <value>
-    /// The title header.
-    /// </value>
+    /// <summary>Gets or sets the header content passed to the title bar.</summary>
     public object? TitleHeader
     {
         get => GetValue(TitleHeaderProperty);
         set => SetValue(TitleHeaderProperty, value);
     }
 
-    /// <summary>Gets or sets whether gets or sets information whether to show maximize button.</summary>
+    /// <summary>Gets or sets a value indicating whether the title bar shows the maximize button.</summary>
+    /// <value>The button is shown by default.</value>
     public bool ShowMaximize
     {
         get => (bool)GetValue(ShowMaximizeProperty);
         set => SetValue(ShowMaximizeProperty, value);
     }
 
-    /// <summary>Gets or sets whether gets or sets information whether to show minimize button.</summary>
+    /// <summary>Gets or sets a value indicating whether the title bar shows the minimize button.</summary>
+    /// <value>The button is shown by default.</value>
     public bool ShowMinimize
     {
         get => (bool)GetValue(ShowMinimizeProperty);
         set => SetValue(ShowMinimizeProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets information whether to show help button.</summary>
+    /// <summary>Gets or sets a value indicating whether the title bar shows the help button.</summary>
+    /// <value>The button is hidden by default.</value>
     public bool ShowHelp
     {
         get => (bool)GetValue(ShowHelpProperty);
         set => SetValue(ShowHelpProperty, value);
     }
 
-    /// <summary>Gets or sets whether gets or sets information whether to show close button.</summary>
+    /// <summary>Gets or sets a value indicating whether the title bar shows the close button.</summary>
+    /// <value>The button is shown by default.</value>
     public bool ShowClose
     {
         get => (bool)GetValue(ShowCloseProperty);
         set => SetValue(ShowCloseProperty, value);
     }
 
-    /// <summary>Gets the navigation frame.</summary>
-    /// <value>
-    /// The navigation frame.
-    /// </value>
+    /// <summary>Gets the view host supplied by the window template.</summary>
+    /// <remarks>The window sets the frame when it applies the template.</remarks>
     public ViewModelRoutedViewHost NavigationFrame
     {
         get => (ViewModelRoutedViewHost)GetValue(NavigationFrameProperty);
         private set => SetValue(NavigationFrameProperty, value);
     }
 
-    /// <summary>Gets or sets the transition.</summary>
-    /// <value>
-    /// The transition.
-    /// </value>
+    /// <summary>Gets or sets the animation the frame uses when the displayed view changes.</summary>
+    /// <value>The transition to pass to the host. The default is a fade.</value>
     public TransitionType Transition
     {
         get => (TransitionType)GetValue(TransitionProperty);
@@ -258,7 +236,8 @@ public class FluentNavigationWindow : FluentWindow, ISetNavigation, IUseNavigati
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <inheritdoc/>
+    /// <summary>Finds the template's navigation frame and registers it as the main host under the window name.</summary>
+    /// <exception cref="InvalidOperationException">The template has no navigation frame with the required name.</exception>
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

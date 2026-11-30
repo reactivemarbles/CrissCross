@@ -8,21 +8,21 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifImageData member.</summary>
+/// <summary>Locates the compressed pixels for a GIF frame and records how to start decoding them.</summary>
 internal sealed class GifImageData
 {
     /// <summary>Initializes a new instance of the <see cref="GifImageData"/> class.</summary>
     private GifImageData() { }
 
-    /// <summary>Gets or sets LzwMinimumCodeSize.</summary>
+    /// <summary>Gets or sets the minimum code size, in bits, for the GIF's Lempel-Ziv-Welch compression.</summary>
     internal byte LzwMinimumCodeSize { get; set; }
 
-    /// <summary>Gets or sets CompressedDataStartOffset.</summary>
+    /// <summary>Gets or sets the byte offset from the start of the stream to the first compressed data block.</summary>
     internal long CompressedDataStartOffset { get; set; }
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the initial decoder setting and skips the frame's compressed data blocks.</summary>
+    /// <param name="stream">The seekable GIF stream positioned at the image data's minimum code size byte.</param>
+    /// <returns>A task that supplies the minimum code size and compressed data location.</returns>
     internal static async Task<GifImageData> ReadAsync(Stream stream)
     {
         var imgData = new GifImageData();
@@ -30,9 +30,9 @@ internal sealed class GifImageData
         return imgData;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Saves the code size and stream position before consuming the compressed blocks.</summary>
+    /// <param name="stream">The source positioned just before the minimum code size byte.</param>
+    /// <returns>A task that completes after advancing past the compressed data.</returns>
     private async Task ReadInternalAsync(Stream stream)
     {
         LzwMinimumCodeSize = (byte)stream.ReadByte();

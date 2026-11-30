@@ -71,8 +71,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// Automatic scaling is on, manual scaling is off, and no pointer stream is used.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. Automatic scaling is on, manual scaling is off, and no pointer stream is used.</summary>
     /// <param name="plot">The plot control that shows the crosshair.</param>
     /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
     /// <param name="color">The name of the crosshair color, such as "Blue".</param>
@@ -82,8 +81,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// Automatic scaling is on and manual scaling is off.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. Automatic scaling is on and manual scaling is off.</summary>
     /// <param name="plot">The plot control that shows the crosshair.</param>
     /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
     /// <param name="color">The name of the crosshair color, such as "Blue".</param>
@@ -99,8 +97,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// Manual scaling is off and no pointer stream is used.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. Manual scaling is off and no pointer stream is used.</summary>
     /// <param name="plot">The plot control that shows the crosshair.</param>
     /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
     /// <param name="color">The name of the crosshair color, such as "Blue".</param>

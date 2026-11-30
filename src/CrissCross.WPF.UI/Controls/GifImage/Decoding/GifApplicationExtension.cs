@@ -14,10 +14,10 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Label 0xFF.</summary>
+/// <summary>Holds application-specific metadata from GIF extension label 0xFF, such as a loop count.</summary>
 internal sealed class GifApplicationExtension : GifExtension
 {
-    /// <summary>Provides the ExtensionLabel member.</summary>
+    /// <summary>The GIF label for an application extension.</summary>
     internal const int ExtensionLabel = 0xFF;
 
     /// <summary>The application extension block size.</summary>
@@ -41,23 +41,24 @@ internal sealed class GifApplicationExtension : GifExtension
     /// <summary>Initializes a new instance of the <see cref="GifApplicationExtension"/> class.</summary>
     private GifApplicationExtension() { }
 
-    /// <summary>Gets the BlockSize value.</summary>
+    /// <summary>Gets the declared size of the application header. A valid header declares 11 bytes.</summary>
     internal int BlockSize { get; private set; }
 
-    /// <summary>Gets the ApplicationIdentifier value.</summary>
+    /// <summary>Gets the name decoded from the eight-byte application identifier.</summary>
     internal string? ApplicationIdentifier { get; private set; }
 
-    /// <summary>Gets the AuthenticationCode value.</summary>
+    /// <summary>Gets the three authentication bytes that distinguish versions of the application extension.</summary>
     internal byte[]? AuthenticationCode { get; private set; }
 
-    /// <summary>Gets the Data value.</summary>
+    /// <summary>Gets the application payload after joining the data blocks and removing their length bytes.</summary>
     internal byte[]? Data { get; private set; }
 
     internal override GifBlockKind Kind => GifBlockKind.SpecialPurpose;
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads an application extension after its label.</summary>
+    /// <param name="stream">The GIF stream positioned at the application header's size byte.</param>
+    /// <returns>A task that supplies the decoded application information and payload.</returns>
+    /// <exception cref="InvalidBlockSizeException">The application header does not declare a size of 11 bytes.</exception>
     internal static async Task<GifApplicationExtension> ReadAsync(Stream stream)
     {
         var ext = new GifApplicationExtension();
@@ -65,9 +66,10 @@ internal sealed class GifApplicationExtension : GifExtension
         return ext;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Validates the application header and joins its data blocks.</summary>
+    /// <param name="stream">The source positioned just after the application extension label.</param>
+    /// <returns>A task that completes after the header and payload are stored.</returns>
+    /// <exception cref="InvalidBlockSizeException">The declared application header size is not 11 bytes.</exception>
     private async Task ReadInternalAsync(Stream stream)
     {
         // Note: at this point, the label (0xFF) has already been read

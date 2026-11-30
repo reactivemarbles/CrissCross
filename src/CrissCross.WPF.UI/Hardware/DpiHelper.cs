@@ -10,30 +10,30 @@ namespace CrissCross.Reactive.WPF.UI.Hardware;
 namespace CrissCross.WPF.UI.Hardware;
 #endif
 
-/// <summary>Provides access to various DPI-related methods.</summary>
+/// <summary>Reads window DPI and converts between WPF logical units and device pixels.</summary>
 internal static class DpiHelper
 {
-    /// <summary>Default DPI value.</summary>
+    /// <summary>Defines the default WPF resolution of 96 dots per inch.</summary>
     internal const int DefaultDpi = 96;
 
-    /// <summary>Stores the _transformToDevice value.</summary>
+    /// <summary>Stores the current thread's transform from logical units to device pixels.</summary>
     [ThreadStatic]
     private static Matrix _transformToDevice;
 
-    /// <summary>Stores the _transformToDip value.</summary>
+    /// <summary>Stores the current thread's transform from device pixels to logical units.</summary>
     [ThreadStatic]
     private static Matrix _transformToDip;
 
-    /// <summary>Gets DPI of the selected <see cref="Window"/>.</summary>
-    /// <param name="window">The window that you want to get information about.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Gets both DPI axes for a WPF window.</summary>
+    /// <param name="window">The window to query, or <see langword="null"/> to use the default DPI.</param>
+    /// <returns>The window DPI, or 96 on both axes if the window has no valid handle.</returns>
     internal static DisplayDpi GetWindowDpi(Window? window) => window is null
         ? new DisplayDpi(DefaultDpi, DefaultDpi)
         : GetWindowDpi(new WindowInteropHelper(window).Handle);
 
-    /// <summary>Gets DPI of the selected <see cref="Window"/> based on it's handle.</summary>
-    /// <param name="windowHandle">Handle of the window that you want to get information about.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Gets both DPI axes for a native window handle.</summary>
+    /// <param name="windowHandle">The window handle to query.</param>
+    /// <returns>The window DPI, or 96 on both axes if the handle is zero or invalid.</returns>
     internal static DisplayDpi GetWindowDpi(IntPtr windowHandle)
     {
         if (windowHandle == IntPtr.Zero || !UnsafeNativeMethods.IsValidWindow(windowHandle))
@@ -50,11 +50,11 @@ internal static class DpiHelper
     /// <returns>The standard WPF device-independent DPI values.</returns>
     internal static DisplayDpi GetSystemDpi() => new(DefaultDpi, DefaultDpi);
 
-    /// <summary>Convert a point in device independent pixels (1/96") to a point in the system coordinates.</summary>
-    /// <param name="logicalPoint">A point in the logical coordinate system.</param>
-    /// <param name="dpiScaleX">Horizontal DPI scale.</param>
-    /// <param name="dpiScaleY">Vertical DPI scale.</param>
-    /// <returns>Returns the parameter converted to the system's coordinates.</returns>
+    /// <summary>Converts a point in WPF units of 1/96 inch to device pixels.</summary>
+    /// <param name="logicalPoint">The point in WPF coordinates.</param>
+    /// <param name="dpiScaleX">The horizontal scale factor.</param>
+    /// <param name="dpiScaleY">The vertical scale factor.</param>
+    /// <returns>The point scaled to device pixels.</returns>
     internal static Point LogicalPixelsToDevice(Point logicalPoint, double dpiScaleX, double dpiScaleY)
     {
         _transformToDevice = Matrix.Identity;
@@ -63,11 +63,11 @@ internal static class DpiHelper
         return _transformToDevice.Transform(logicalPoint);
     }
 
-    /// <summary>Convert a point in system coordinates to a point in device independent pixels (1/96").</summary>
-    /// <param name="devicePoint">The devicePoint value.</param>
-    /// <param name="dpiScaleX">The dpiScaleX value.</param>
-    /// <param name="dpiScaleY">The dpiScaleY value.</param>
-    /// <returns>Returns the parameter converted to the device independent coordinate system.</returns>
+    /// <summary>Converts a point in device pixels to WPF units of 1/96 inch.</summary>
+    /// <param name="devicePoint">The point in device pixels.</param>
+    /// <param name="dpiScaleX">The nonzero horizontal scale factor.</param>
+    /// <param name="dpiScaleY">The nonzero vertical scale factor.</param>
+    /// <returns>The point scaled to WPF coordinates.</returns>
     internal static Point DevicePixelsToLogical(Point devicePoint, double dpiScaleX, double dpiScaleY)
     {
         _transformToDip = Matrix.Identity;
@@ -76,11 +76,11 @@ internal static class DpiHelper
         return _transformToDip.Transform(devicePoint);
     }
 
-    /// <summary>Provides the LogicalRectToDevice member.</summary>
-    /// <param name="logicalRectangle">The logicalRectangle value.</param>
-    /// <param name="dpiScaleX">The dpiScaleX value.</param>
-    /// <param name="dpiScaleY">The dpiScaleY value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a rectangle from WPF units to device pixels.</summary>
+    /// <param name="logicalRectangle">The rectangle in WPF coordinates.</param>
+    /// <param name="dpiScaleX">The horizontal scale factor.</param>
+    /// <param name="dpiScaleY">The vertical scale factor.</param>
+    /// <returns>A rectangle with both corners scaled to device pixels.</returns>
     internal static Rect LogicalRectToDevice(Rect logicalRectangle, double dpiScaleX, double dpiScaleY)
     {
         var topLeft = LogicalPixelsToDevice(
@@ -95,11 +95,11 @@ internal static class DpiHelper
         return new(topLeft, bottomRight);
     }
 
-    /// <summary>Provides the DeviceRectToLogical member.</summary>
-    /// <param name="deviceRectangle">The deviceRectangle value.</param>
-    /// <param name="dpiScaleX">The dpiScaleX value.</param>
-    /// <param name="dpiScaleY">The dpiScaleY value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a rectangle from device pixels to WPF units.</summary>
+    /// <param name="deviceRectangle">The rectangle in device pixels.</param>
+    /// <param name="dpiScaleX">The nonzero horizontal scale factor.</param>
+    /// <param name="dpiScaleY">The nonzero vertical scale factor.</param>
+    /// <returns>A rectangle with both corners scaled to WPF coordinates.</returns>
     internal static Rect DeviceRectToLogical(Rect deviceRectangle, double dpiScaleX, double dpiScaleY)
     {
         var topLeft = DevicePixelsToLogical(new(deviceRectangle.Left, deviceRectangle.Top), dpiScaleX, dpiScaleY);
@@ -111,11 +111,11 @@ internal static class DpiHelper
         return new(topLeft, bottomRight);
     }
 
-    /// <summary>Provides the LogicalSizeToDevice member.</summary>
-    /// <param name="logicalSize">The logicalSize value.</param>
-    /// <param name="dpiScaleX">The dpiScaleX value.</param>
-    /// <param name="dpiScaleY">The dpiScaleY value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a width and height from WPF units to device pixels.</summary>
+    /// <param name="logicalSize">The dimensions in WPF units.</param>
+    /// <param name="dpiScaleX">The horizontal scale factor.</param>
+    /// <param name="dpiScaleY">The vertical scale factor.</param>
+    /// <returns>The dimensions scaled to device pixels.</returns>
     internal static Size LogicalSizeToDevice(Size logicalSize, double dpiScaleX, double dpiScaleY)
     {
         var pt = LogicalPixelsToDevice(new(logicalSize.Width, logicalSize.Height), dpiScaleX, dpiScaleY);
@@ -123,11 +123,11 @@ internal static class DpiHelper
         return new Size { Width = pt.X, Height = pt.Y };
     }
 
-    /// <summary>Provides the DeviceSizeToLogical member.</summary>
-    /// <param name="deviceSize">The deviceSize value.</param>
-    /// <param name="dpiScaleX">The dpiScaleX value.</param>
-    /// <param name="dpiScaleY">The dpiScaleY value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a width and height from device pixels to WPF units.</summary>
+    /// <param name="deviceSize">The dimensions in device pixels.</param>
+    /// <param name="dpiScaleX">The nonzero horizontal scale factor.</param>
+    /// <param name="dpiScaleY">The nonzero vertical scale factor.</param>
+    /// <returns>The dimensions scaled to WPF units.</returns>
     internal static Size DeviceSizeToLogical(Size deviceSize, double dpiScaleX, double dpiScaleY)
     {
         var pt = DevicePixelsToLogical(new(deviceSize.Width, deviceSize.Height), dpiScaleX, dpiScaleY);
@@ -135,11 +135,11 @@ internal static class DpiHelper
         return new(pt.X, pt.Y);
     }
 
-    /// <summary>Provides the LogicalThicknessToDevice member.</summary>
-    /// <param name="logicalThickness">The logicalThickness value.</param>
-    /// <param name="dpiScaleX">The dpiScaleX value.</param>
-    /// <param name="dpiScaleY">The dpiScaleY value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts all four thickness values from WPF units to device pixels.</summary>
+    /// <param name="logicalThickness">The four edge values in WPF units.</param>
+    /// <param name="dpiScaleX">The scale factor for the left and right edges.</param>
+    /// <param name="dpiScaleY">The scale factor for the top and bottom edges.</param>
+    /// <returns>The thickness scaled to device pixels.</returns>
     internal static Thickness LogicalThicknessToDevice(Thickness logicalThickness, double dpiScaleX, double dpiScaleY)
     {
         var topLeft = LogicalPixelsToDevice(

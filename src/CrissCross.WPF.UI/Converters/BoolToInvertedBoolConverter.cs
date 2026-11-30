@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Converters;
 namespace CrissCross.WPF.UI.Converters;
 #endif
 
-/// <summary>Provides the BoolToInvertedBoolConverter member.</summary>
+/// <summary>Reverses a Boolean value in a one-way binding.</summary>
 [ValueConversion(typeof(bool), typeof(bool))]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class BoolToInvertedBoolConverter : IValueConverter
@@ -20,20 +20,20 @@ public sealed class BoolToInvertedBoolConverter : IValueConverter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the Convert member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts the Boolean to its opposite.</summary>
+    /// <param name="value">The source value to check for a Boolean.</param>
+    /// <param name="targetType">The unused target property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns>True only when the source is the Boolean false; otherwise, false.</returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is bool boolValue && !boolValue;
 
-    /// <summary>Provides the ConvertBack member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Skips reverse conversion for this one-way binding.</summary>
+    /// <param name="value">The target Boolean. It is ignored.</param>
+    /// <param name="targetType">The unused source property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns><see cref="Binding.DoNothing"/> to skip the source update.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         Binding.DoNothing;

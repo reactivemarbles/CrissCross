@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the GridViewRowPresenter member.</summary>
+/// <summary>Measures and positions a grid row after applying width limits to CrissCross columns.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class GridViewRowPresenter : System.Windows.Controls.GridViewRowPresenter
 {
@@ -16,14 +16,9 @@ public class GridViewRowPresenter : System.Windows.Controls.GridViewRowPresenter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Positions the content of a row according to the size of the corresponding <see
-    /// cref="T:System.Windows.Controls.GridViewColumn" /> objects.</summary>
-    /// <param name="arrangeSize">The area to use to display the <see
-    /// cref="P:System.Windows.Controls.GridViewRowPresenter.Content" />.</param>
-    /// <returns>
-    /// The actual <see cref="T:System.Windows.Size" /> that is used to display the <see
-    /// cref="P:System.Windows.Controls.GridViewRowPresenter.Content" />.
-    /// </returns>
+    /// <summary>Positions the row cells using the column widths after applying their limits.</summary>
+    /// <param name="arrangeSize">The area available for positioning the row.</param>
+    /// <returns>The final size used to display the row.</returns>
     protected override Size ArrangeOverride(Size arrangeSize)
     {
         // update the desired width of each column (clamps desiredwidth to MinWidth and MaxWidth)
@@ -41,13 +36,9 @@ public class GridViewRowPresenter : System.Windows.Controls.GridViewRowPresenter
         return base.ArrangeOverride(arrangeSize);
     }
 
-    /// <summary>Determines the area that is required to display the row.</summary>
-    /// <param name="constraint">The maximum area to use to display the <see
-    /// cref="P:System.Windows.Controls.GridViewRowPresenter.Content" />.</param>
-    /// <returns>
-    /// The actual <see cref="T:System.Windows.Size" /> of the area that displays the <see
-    /// cref="P:System.Windows.Controls.GridViewRowPresenter.Content" />.
-    /// </returns>
+    /// <summary>Measures the row content after applying the CrissCross column width limits.</summary>
+    /// <param name="constraint">The available size for the row.</param>
+    /// <returns>The size the row needs.</returns>
     protected override Size MeasureOverride(Size constraint)
     {
         if (Columns is not null)

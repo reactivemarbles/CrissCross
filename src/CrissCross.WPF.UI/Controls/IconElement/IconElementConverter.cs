@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Tries to convert SymbolRegular and <seealso cref="SymbolFilled"/> to SymbolRegular.</summary>
+/// <summary>Converts regular or filled Fluent symbol values to WPF symbol icons.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class IconElementConverter : TypeConverter
 {
@@ -22,36 +22,23 @@ public class IconElementConverter : TypeConverter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Returns whether this converter can convert an object of the given type to the type of this converter,
-    /// using the specified context.</summary>
-    /// <param name="context">An <see cref="T:System.ComponentModel.ITypeDescriptorContext" /> that provides a format
-    /// context.</param>
-    /// <param name="sourceType">A <see cref="T:System.Type" /> that represents the type you want to convert
-    /// from.</param>
-    /// <returns>
-    /// true if this converter can perform the conversion; otherwise, false.
-    /// </returns>
+    /// <summary>Checks whether the converter supports the source type.</summary>
+    /// <param name="context">The WPF conversion context. The check does not use it.</param>
+    /// <param name="sourceType">The type of the value to convert.</param>
+    /// <returns>True for <see cref="SymbolRegular"/> or <see cref="SymbolFilled"/>. Otherwise, false.</returns>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) => sourceType == typeof(SymbolRegular) || sourceType == typeof(SymbolFilled);
 
-    /// <summary>Provides the CanConvertTo member.</summary>
-    /// <param name="context">An <see cref="T:System.ComponentModel.ITypeDescriptorContext" /> that provides a format
-    /// context.</param>
-    /// <param name="destinationType">A <see cref="T:System.Type" /> that represents the type you want to convert
-    /// to.</param>
-    /// <returns>
-    /// true if this converter can perform the conversion; otherwise, false.
-    /// </returns>
+    /// <summary>Reports that the converter does not support conversion from an icon to another type.</summary>
+    /// <param name="context">The WPF conversion context. The check does not use it.</param>
+    /// <param name="destinationType">The requested destination type.</param>
+    /// <returns>Always false.</returns>
     public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) => false;
 
-    /// <summary>Provides the ConvertFrom member.</summary>
-    /// <param name="context">An <see cref="T:System.ComponentModel.ITypeDescriptorContext" /> that provides a format
-    /// context.</param>
-    /// <param name="culture">The <see cref="T:System.Globalization.CultureInfo" /> to use as the current
-    /// culture.</param>
-    /// <param name="value">The <see cref="T:System.Object" /> to convert.</param>
-    /// <returns>
-    /// An <see cref="T:System.Object" /> that represents the converted value.
-    /// </returns>
+    /// <summary>Creates a symbol icon in the same regular or filled style as the source.</summary>
+    /// <param name="context">The WPF conversion context. The conversion does not use it.</param>
+    /// <param name="culture">The caller's culture. It does not affect the symbol.</param>
+    /// <param name="value">A regular or filled symbol value.</param>
+    /// <returns>A new <see cref="SymbolIcon"/>, or null if the value is null or has an unsupported type.</returns>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object? value) =>
         value switch
         {
@@ -60,17 +47,13 @@ public class IconElementConverter : TypeConverter
             _ => null,
         };
 
-    /// <summary>Provides the ConvertTo member.</summary>
-    /// <param name="context">An <see cref="T:System.ComponentModel.ITypeDescriptorContext" /> that provides a format
-    /// context.</param>
-    /// <param name="culture">A <see cref="T:System.Globalization.CultureInfo" />. If null is passed, the current
-    /// culture is assumed.</param>
-    /// <param name="value">The <see cref="T:System.Object" /> to convert.</param>
-    /// <param name="destinationType">The <see cref="T:System.Type" /> to convert the <paramref name="value" />
-    /// parameter to.</param>
-    /// <returns>
-    /// An <see cref="T:System.Object" /> that represents the converted value.
-    /// </returns>
+    /// <summary>Rejects conversion from an icon to another type.</summary>
+    /// <param name="context">The WPF conversion context. The converter does not use it.</param>
+    /// <param name="culture">The caller's culture. The converter does not use it.</param>
+    /// <param name="value">The value identified in the conversion error.</param>
+    /// <param name="destinationType">The requested destination type.</param>
+    /// <returns>This method never returns a value.</returns>
+    /// <exception cref="NotSupportedException">The converter only creates icons and cannot convert them to another type.</exception>
     public override object ConvertTo(
         ITypeDescriptorContext? context,
         CultureInfo? culture,

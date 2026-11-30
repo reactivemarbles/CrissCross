@@ -88,6 +88,7 @@ public partial class LiveChart
     /// <summary>Gets all values of an enumeration to offer as choices in a setting.</summary>
     /// <typeparam name="T">The enumeration type.</typeparam>
     /// <returns>An array of the values that the enumeration defines.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static T[] GetSettingsChoices<T>()
         where T : struct, Enum =>
 #if NET6_0_OR_GREATER
@@ -669,6 +670,7 @@ public partial class LiveChart
     private sealed class SettingsValueConverter(string property) : global::Avalonia.Data.Converters.IValueConverter
     {
         /// <inheritdoc />
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value;
 
         /// <inheritdoc />

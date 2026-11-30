@@ -10,18 +10,18 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Set of extensions for <see cref="Frame"/>.</summary>
+/// <summary>Reads active frame content and clears back navigation history.</summary>
 public static class FrameExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="frame">The frame value.</param>
+    /// <summary>Adds access to a frame's active data context and back navigation history.</summary>
+    /// <param name="frame">The frame to inspect or update.</param>
     extension(Frame frame)
     {
-        /// <summary>Gets <see cref="FrameworkElement.DataContext"/> from <see cref="Frame"/>.</summary>
-        /// <returns>DataContext of currently active element, otherwise <see langword="null"/>.</returns>
+        /// <summary>Gets the data context of the active content element.</summary>
+        /// <value>The element's data context, or <see langword="null"/> if the frame has no active framework element.</value>
         public object? DataContext => frame?.Content is not FrameworkElement element ? null : element.DataContext;
 
-        /// <summary>Cleans <see cref="Frame"/> journal.</summary>
+        /// <summary>Removes all back entries without navigating away from the current content.</summary>
         public void CleanNavigation()
         {
             while (frame?.CanGoBack == true)

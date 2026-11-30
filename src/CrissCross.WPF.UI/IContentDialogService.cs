@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents a contract with the service that creates <see cref="ContentDialog"/>.</summary>
+/// <summary>Shows content dialogs in a presenter supplied by the application.</summary>
 /// <example>
 /// <code lang="xml">
 /// &lt;ContentPresenter x:Name="RootContentDialogPresenter" Grid.Row="0" /&gt;
@@ -18,33 +18,31 @@ namespace CrissCross.WPF.UI;
 /// <code lang="csharp">
 /// IContentDialogService contentDialogService = new ContentDialogService();
 /// contentDialogService.SetContentPresenter(RootContentDialogPresenter);
-/// <summary>Represents the IContentDialogService member.</summary>
-/// await _contentDialogService.ShowAsync(
+/// await contentDialogService.ShowAsync(
 ///     new ContentDialog(){
 ///         Title = "CrissCross Dialog?",
 ///         Content = "Async Dialog!",
 ///         PrimaryButtonText = "Save",
 ///         SecondaryButtonText = "Don't Save",
 ///         CloseButtonText = "Cancel"
-///     }
+///     },
+///     cancellationToken
 /// );
 /// </code>
 /// </example>
 public interface IContentDialogService
 {
-    /// <summary>Sets the <see cref="ContentPresenter"/>.</summary>
-    /// <param name="contentPresenter">The contentPresenter value.</param>
+    /// <summary>Sets the presenter that hosts dialogs for this service.</summary>
+    /// <param name="contentPresenter">The content presenter in the application's visual tree.</param>
     void SetContentPresenter(ContentPresenter contentPresenter);
 
-    /// <summary>Provides direct access to the <see cref="ContentPresenter"/>.</summary>
-    /// <returns>Reference to the currently selected <see cref="ContentPresenter"/> which displays the <see
-    /// cref="ContentDialog"/>'s.</returns>
+    /// <summary>Gets the presenter currently configured to host dialogs.</summary>
+    /// <returns>The content presenter used to display dialogs.</returns>
     ContentPresenter GetContentPresenter();
 
-    /// <summary>Asynchronously shows the specified dialog.</summary>
-    /// <param name="dialog">The dialog value.</param>
-    /// <param name="cancellationToken">The cancellationToken value.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result contains the dialog
-    /// result.</returns>
+    /// <summary>Shows a dialog in the configured presenter.</summary>
+    /// <param name="dialog">The dialog to display.</param>
+    /// <param name="cancellationToken">The token passed to the dialog to cancel the operation.</param>
+    /// <returns>A task whose result indicates how the dialog closed.</returns>
     Task<ContentDialogResult> ShowAsync(ContentDialog dialog, CancellationToken cancellationToken);
 }

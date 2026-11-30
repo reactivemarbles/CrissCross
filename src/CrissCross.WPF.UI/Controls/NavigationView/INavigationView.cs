@@ -16,8 +16,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a container that enables navigation of app content. It has a header, a view for the main
-/// content, and a menu pane for navigation commands.</summary>
+/// <summary>Displays app content with a header and a menu for switching pages.</summary>
 public interface INavigationView
 {
     /// <summary>Occurs when the NavigationView pane is opened.</summary>
@@ -35,10 +34,10 @@ public interface INavigationView
     /// <summary>Occurs when the back button receives an interaction such as a click or tap.</summary>
     event EventHandler<RoutedEventArgs> BackRequested;
 
-    /// <summary>Occurs when a new navigation is requested</summary>
+    /// <summary>Occurs before the view accepts a navigation request. Handlers can cancel it.</summary>
     event EventHandler<NavigatingCancelEventArgs> Navigating;
 
-    /// <summary>Occurs when navigated to page</summary>
+    /// <summary>Occurs when a navigation request is accepted.</summary>
     event EventHandler<NavigatedEventArgs> Navigated;
 
     /// <summary>Gets or sets the header content.</summary>
@@ -47,7 +46,7 @@ public interface INavigationView
     /// <summary>Gets or sets the <see cref="Header"/> visibility.</summary>
     Visibility HeaderVisibility { get; set; }
 
-    /// <summary>Gets or sets whether the header is always visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the header stays visible.</summary>
     bool AlwaysShowHeader { get; set; }
 
     /// <summary>Gets the collection of menu items displayed in the NavigationView.</summary>
@@ -65,27 +64,23 @@ public interface INavigationView
     /// <summary>Gets the selected item.</summary>
     INavigationViewItem? SelectedItem { get; }
 
-    /// <summary>Gets or sets the ContentOverlay value.</summary>
+    /// <summary>Gets or sets content displayed over the main page.</summary>
     object? ContentOverlay { get; set; }
 
-    /// <summary>Gets whether the back button is enabled or disabled.</summary>
+    /// <summary>Gets a value indicating whether the back button is enabled.</summary>
     bool IsBackEnabled { get; }
 
-    /// <summary>
-    /// Gets or sets a value that indicates whether the back button is visible or not.
-    /// Default value is "Auto", which indicates that button visibility depends on the DisplayMode setting of the
-    /// NavigationView.
-    /// </summary>
+    /// <summary>Gets or sets when the back button is visible.</summary>
+    /// <value>The visibility policy. The default is Auto, which follows the pane display mode.</value>
     NavigationViewBackButtonVisible IsBackButtonVisible { get; set; }
 
-    /// <summary>Gets or sets whether the toggle button is visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the pane toggle button is visible.</summary>
     bool IsPaneToggleVisible { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets a value that specifies whether the NavigationView
-    /// pane is expanded to its full width.</summary>
+    /// <summary>Gets or sets a value indicating whether the pane is expanded to its full width.</summary>
     bool IsPaneOpen { get; set; }
 
-    /// <summary>Gets or sets whether gets or sets a value that determines whether the pane is shown.</summary>
+    /// <summary>Gets or sets a value indicating whether the navigation pane is shown.</summary>
     bool IsPaneVisible { get; set; }
 
     /// <summary>Gets or sets the width of the NavigationView pane when it's fully expanded.</summary>
@@ -103,95 +98,89 @@ public interface INavigationView
     /// <summary>Gets or sets the content for the pane footer.</summary>
     object? PaneFooter { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value that specifies how the pane and content areas of a NavigationView are being shown.
-    /// <para>It is not the same PaneDisplayMode as in WinUi.</para>
-    /// </summary>
+    /// <summary>Gets or sets the layout of the navigation pane relative to the page.</summary>
+    /// <remarks>This property uses CrissCross display modes, not the WinUI modes.</remarks>
     NavigationViewPaneDisplayMode PaneDisplayMode { get; set; }
 
-    /// <summary>Gets or sets an TitleBar to be displayed in the NavigationView.</summary>
+    /// <summary>Gets or sets the title bar displayed by the navigation view.</summary>
     TitleBar? TitleBar { get; set; }
 
-    /// <summary>Gets or sets an AutoSuggestBox to be displayed in the NavigationView.</summary>
+    /// <summary>Gets or sets the search box that suggests destinations in the navigation view.</summary>
     AutoSuggestBox? AutoSuggestBox { get; set; }
 
-    /// <summary>Gets or sets an BreadcrumbBar that is in <see cref="Header"/>.</summary>
+    /// <summary>Gets or sets the breadcrumb bar displayed in the header.</summary>
     BreadcrumbBar? BreadcrumbBar { get; set; }
 
-    /// <summary>Gets or sets template Property for <see cref="MenuItems"/> and <see cref="FooterMenuItems"/>.</summary>
+    /// <summary>Gets or sets the template shared by menu and footer items.</summary>
     ControlTemplate? ItemTemplate { get; set; }
 
-    /// <summary>Gets or sets the TransitionDuration value.</summary>
+    /// <summary>Gets or sets the page transition duration in milliseconds.</summary>
     int TransitionDuration { get; set; }
 
-    /// <summary>Gets or sets type of <see cref="INavigationView"/> transitions during navigation.</summary>
+    /// <summary>Gets or sets the animation used when switching pages.</summary>
     Transition Transition { get; set; }
 
-    /// <summary>Gets or sets margin for a Frame of <see cref="INavigationView"/>.</summary>
+    /// <summary>Gets or sets the space around the navigation frame in device-independent pixels.</summary>
     Thickness FrameMargin { get; set; }
 
-    /// <summary>Gets a value indicating whether gets a value that indicates whether there is at least one entry in back
-    /// navigation history.</summary>
+    /// <summary>Gets a value indicating whether the journal contains an earlier entry.</summary>
     bool CanGoBack { get; }
 
     /// <summary>Gets a value indicating whether there is at least one entry in forward navigation history.</summary>
     bool CanGoForward { get; }
 
-    /// <summary>Synchronously navigates current navigation Frame to the given Element.</summary>
-    /// <param name="pageType">The pageType value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Navigates to a page by type without supplying a data context.</summary>
+    /// <param name="pageType">The type of page to open.</param>
+    /// <returns>True if the request was accepted; otherwise, false.</returns>
     bool Navigate(Type pageType);
 
-    /// <summary>Synchronously navigates current navigation Frame to the given Element.</summary>
-    /// <param name="pageType">The pageType value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Navigates to a page by type and can attach a data context.</summary>
+    /// <param name="pageType">The type of page to open.</param>
+    /// <param name="dataContext">The context to set on the page if it is a framework element. Pass null to leave it unchanged.</param>
+    /// <returns>True if the request was accepted; otherwise, false.</returns>
     bool Navigate(Type pageType, object? dataContext);
 
-    /// <summary>Synchronously navigates current navigation Frame to the given Element.</summary>
-    /// <param name="pageIdOrTargetTag">The pageIdOrTargetTag value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Navigates to a menu destination by identifier or tag.</summary>
+    /// <param name="pageIdOrTargetTag">The identifier or target tag of the destination item.</param>
+    /// <returns>True if the item was found and navigation was accepted; otherwise, false.</returns>
     bool Navigate(string pageIdOrTargetTag);
 
-    /// <summary>Synchronously navigates current navigation Frame to the given Element.</summary>
-    /// <param name="pageIdOrTargetTag">The pageIdOrTargetTag value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Navigates to a menu destination by identifier or tag and can attach a data context.</summary>
+    /// <param name="pageIdOrTargetTag">The identifier or target tag of the destination item.</param>
+    /// <param name="dataContext">The context to set on the page if it is a framework element. Pass null to leave it unchanged.</param>
+    /// <returns>True if the item was found and navigation was accepted; otherwise, false.</returns>
     bool Navigate(string pageIdOrTargetTag, object? dataContext);
 
-    /// <summary>Provides the NavigateWithHierarchy member.</summary>
-    /// <param name="pageType">The pageType value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Navigates to a page and adds it to the current breadcrumb trail.</summary>
+    /// <param name="pageType">The type of page to open.</param>
+    /// <returns>True if the request was accepted; otherwise, false.</returns>
     bool NavigateWithHierarchy(Type pageType);
 
-    /// <summary>Adds an element to the navigation stack and navigates to it.</summary>
-    /// <param name="pageType">The pageType value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Navigates to a page with a data context and adds it to the current breadcrumb trail.</summary>
+    /// <param name="pageType">The type of page to open.</param>
+    /// <param name="dataContext">The context to set on the page if it is a framework element. Pass null to leave it unchanged.</param>
+    /// <returns>True if the request was accepted; otherwise, false.</returns>
     bool NavigateWithHierarchy(Type pageType, object? dataContext);
 
-    /// <summary>Provides the ReplaceContent member.</summary>
-    /// <param name="pageTypeToEmbed">The pageTypeToEmbed value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Resolves a page through a registered service and displays it without recording a navigation.</summary>
+    /// <param name="pageTypeToEmbed">The type to request from the service provider or page service.</param>
+    /// <returns>True if the request was passed to a service; false if no type or service was supplied.</returns>
     bool ReplaceContent(Type pageTypeToEmbed);
 
-    /// <summary>Provides the ReplaceContent member.</summary>
-    /// <param name="pageInstanceToEmbed">The pageInstanceToEmbed value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Displays a supplied element without recording a navigation or changing its data context.</summary>
+    /// <param name="pageInstanceToEmbed">The element to display in the frame.</param>
+    /// <returns>True after the content is set.</returns>
     bool ReplaceContent(UIElement pageInstanceToEmbed);
 
-    /// <summary>Replaces the contents of the navigation frame.</summary>
-    /// <param name="pageInstanceToEmbed">The pageInstanceToEmbed value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Displays a supplied element without recording a navigation.</summary>
+    /// <param name="pageInstanceToEmbed">The element to display in the frame.</param>
+    /// <param name="dataContext">The context to set if the element supports one. Pass null to leave it unchanged.</param>
+    /// <returns>True after the content is set.</returns>
     bool ReplaceContent(UIElement pageInstanceToEmbed, object? dataContext);
 
     /// <summary>Navigates the NavigationView to the next journal entry.</summary>
     /// <returns><see langword="true"/> if successfully navigated forward, otherwise <see langword="false"/>.</returns>
-    /// <remarks>
-    /// Forward journal navigation intentionally has no forward-requested event; only user back-button interactions
-    /// raise <see cref="BackRequested"/>.
-    /// </remarks>
+    /// <remarks>Moving forward does not raise <see cref="BackRequested"/>.</remarks>
     bool GoForward();
 
     /// <summary>Navigates the NavigationView to the previous journal entry.</summary>
@@ -201,11 +190,11 @@ public interface INavigationView
     /// <summary>Clears the NavigationView history.</summary>
     void ClearJournal();
 
-    /// <summary>Provides the SetPageService member.</summary>
-    /// <param name="pageService">The pageService value.</param>
+    /// <summary>Sets the service that creates pages when there is no service provider.</summary>
+    /// <param name="pageService">The service to ask for a page of the requested type.</param>
     void SetPageService(IPageService pageService);
 
-    /// <summary>Provides the SetServiceProvider member.</summary>
-    /// <param name="serviceProvider">The serviceProvider value.</param>
+    /// <summary>Sets the service provider used to resolve pages before trying other creation options.</summary>
+    /// <param name="serviceProvider">The provider that resolves the requested page types.</param>
     void SetServiceProvider(IServiceProvider serviceProvider);
 }

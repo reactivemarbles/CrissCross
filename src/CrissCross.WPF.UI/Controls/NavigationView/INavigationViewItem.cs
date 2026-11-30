@@ -14,35 +14,34 @@ namespace CrissCross.WPF.UI.Controls;
 /// <summary>Represents the container for an item in a NavigationView control.</summary>
 public interface INavigationViewItem
 {
-    /// <summary>Gets unique identifier that allows the item to be located in the navigation.</summary>
+    /// <summary>Gets the unique identifier used to find the item in navigation.</summary>
     string Id { get; }
 
-    /// <summary>Gets or sets get or sets content.</summary>
+    /// <summary>Gets or sets the content displayed for this menu item.</summary>
     object Content { get; set; }
 
-    /// <summary>Gets or sets the icon displayed in the MenuItem object.</summary>
+    /// <summary>Gets or sets the optional icon displayed beside the item content.</summary>
     IconElement? Icon { get; set; }
 
-    /// <summary>Gets the collection of menu items displayed in the NavigationView.</summary>
+    /// <summary>Gets this item's child menu items.</summary>
     IList MenuItems { get; }
 
-    /// <summary>Gets or sets an object source used to generate the content of the NavigationView menu.</summary>
+    /// <summary>Gets or sets the source used to populate this item's child menu.</summary>
     object? MenuItemsSource { get; set; }
 
-    /// <summary>Gets a value indicating whether gets information whether the current element is active.</summary>
+    /// <summary>Gets a value indicating whether this item is active in the navigation view.</summary>
     bool IsActive { get; }
 
-    /// <summary>Gets the Gets or sets whether the sub-MenuItems are expanded. value.</summary>
+    /// <summary>Gets a value indicating whether the child menu is expanded.</summary>
     bool IsExpanded { get; internal set; }
 
-    /// <summary>Gets or sets a unique tag used by the parent navigation system to searching and navigating.</summary>
+    /// <summary>Gets or sets the unique tag used to find and open this item's page.</summary>
     string TargetPageTag { get; set; }
 
-    /// <summary>Gets or sets the type of the page to be navigated. (Should be derived from FrameworkElement).</summary>
+    /// <summary>Gets or sets the destination page type, which should derive from <see cref="FrameworkElement"/>.</summary>
     Type? TargetPageType { get; set; }
 
-    /// <summary>Gets or sets the target ViewModel type for ViewModel-first navigation. When set this takes precedence
-    /// over TargetPageType.</summary>
+    /// <summary>Gets or sets the target view model type. It takes precedence over the page type on a menu click.</summary>
     Type? TargetViewModelType { get; set; }
 
     /// <summary>
@@ -57,13 +56,13 @@ public interface INavigationViewItem
     /// </value>
     InfoBadge? InfoBadge { get; set; }
 
-    /// <summary>Gets or sets specifies caching characteristics for a page involved in a navigation.</summary>
+    /// <summary>Gets or sets whether the navigation cache reuses the page on later visits.</summary>
     NavigationCacheMode NavigationCacheMode { get; set; }
 
-    /// <summary>Gets or sets template Property.</summary>
+    /// <summary>Gets or sets the template used to display the menu item.</summary>
     ControlTemplate? Template { get; set; }
 
-    /// <summary>Gets the Gets or sets parent if in <see cref="MenuItems"/> collection. value.</summary>
+    /// <summary>Gets the parent navigation item, or null if there is none.</summary>
     INavigationViewItem? NavigationViewItemParent { get; internal set; }
 
     /// <summary>Gets or sets a value indicating whether this instance is menu element.</summary>
@@ -72,11 +71,11 @@ public interface INavigationViewItem
     /// </value>
     internal bool IsMenuElement { get; set; }
 
-    /// <summary>Correctly activates.</summary>
-    /// <param name="navigationView">The navigationView value.</param>
+    /// <summary>Marks the item as active for the navigation view.</summary>
+    /// <param name="navigationView">The view that is activating the item.</param>
     void Activate(INavigationView navigationView);
 
-    /// <summary>Correctly deactivates.</summary>
-    /// <param name="navigationView">The navigationView value.</param>
+    /// <summary>Clears the item's active state for the navigation view.</summary>
+    /// <param name="navigationView">The view that is deactivating the item.</param>
     void Deactivate(INavigationView navigationView);
 }

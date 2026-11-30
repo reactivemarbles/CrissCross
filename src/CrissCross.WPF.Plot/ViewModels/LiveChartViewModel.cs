@@ -191,9 +191,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Gets or sets the logger used for chart diagnostics.</summary>
     public ILogger Logger { get; set; } = NullLogger.Instance;
 
-    /// <summary>
-    /// Creates an action that fits a given X axis of a plot to its data.
-    /// </summary>
+    /// <summary>Creates an action that fits a given X axis of a plot to its data.</summary>
     /// <param name="xaxis">The X axis to rescale. It must not be null.</param>
     /// <returns>An action that rescales that X axis on the plot in the supplied <see cref="RenderPack"/>.</returns>
     public static Action<RenderPack> AutoScaleX(IXAxis xaxis) => rp => rp.Plot.Axes.AutoScaleX(xaxis);
@@ -222,9 +220,7 @@ public partial class LiveChartViewModel : RxObject
         }
     }
 
-    /// <summary>
-    /// Gives the plot a bottom axis that shows dates and times, with a range that covers all possible date values.
-    /// </summary>
+    /// <summary>Gives the plot a bottom axis that shows dates and times, with a range that covers all possible date values.</summary>
     /// <remarks>This method removes the current bottom axis, adds a date and time axis, and stores it in <see cref="XAxis1"/>.
     /// The range runs from the smallest to the largest date that .NET supports, as OLE Automation dates.
     /// The axis colors come from the current theme. The plot control must exist.</remarks>
@@ -611,14 +607,11 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Logs a failure while publishing the current mouse location.</summary>
     /// <param name="exception">The publishing failure.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void LogMouseLocationError(Exception exception) => MouseLocationErrorLog(Logger, exception);
 
-    /// <summary>
-    /// Hides the left axis label and ticks by giving them the plot background color, and sets the axis frame color.
-    /// </summary>
-    /// <param name="color">The color to apply to the left axis frame line.</param>
-    /// <remarks>This method visually conceals the left axis labels and ticks by matching their colors to the
-    /// plot background, while allowing the frame line to remain visible in the specified color.</remarks>
+    /// <summary>Makes the left axis labels and ticks match the plot background.</summary>
+    /// <param name="color">The color to show on the left axis frame line.</param>
     private void HideLeftAxis(in Color color)
     {
         var l = WpfPlot1vm?.Plot.Axes.Left;

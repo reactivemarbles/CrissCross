@@ -184,34 +184,34 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
         typeof(ModernWindow),
         new(null));
 
-    /// <summary>Stores the _busyStatusTextSubject value.</summary>
+    /// <summary>Publishes the most recent status text for active work.</summary>
     private readonly StringReplaySignal _busyStatusTextSubject = new(1);
 
-    /// <summary>Stores the _busyVisibilitySubject value.</summary>
+    /// <summary>Publishes whether the busy indicator should be visible.</summary>
     private readonly VisibilityReplaySignal _busyVisibilitySubject = new(1);
 
-    /// <summary>Stores the _cleanUp value.</summary>
+    /// <summary>Owns the window's subscriptions and status signals.</summary>
     private readonly CompositeDisposable _cleanUp = [];
 
-    /// <summary>Stores the _appBar value.</summary>
+    /// <summary>The grid in the template that hosts the app bar.</summary>
     private Grid? _appBar;
 
-    /// <summary>Stores the _appBarVisible value.</summary>
+    /// <summary>Tracks whether the app bar is open so show and hide requests do not repeat the animation.</summary>
     private bool _appBarVisible;
 
-    /// <summary>Stores the _backgroundAnimation value.</summary>
+    /// <summary>The optional background animation from the window border's resources.</summary>
     private Storyboard? _backgroundAnimation;
 
-    /// <summary>Stores the _hide value.</summary>
+    /// <summary>The storyboard that hides the app bar.</summary>
     private Storyboard? _hide;
 
-    /// <summary>Stores the _mouseIsOverAppBar value.</summary>
+    /// <summary>Prevents pointer events inside the app bar from toggling it.</summary>
     private bool _mouseIsOverAppBar;
 
-    /// <summary>Stores the _show value.</summary>
+    /// <summary>The storyboard that reveals the app bar.</summary>
     private Storyboard? _show;
 
-    /// <summary>Stores the _disposedvalue.</summary>
+    /// <summary>Prevents cleanup from running more than once.</summary>
     private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="ModernWindow"/> class.</summary>
@@ -310,7 +310,7 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
         set => SetValue(BackgroundContentProperty, value);
     }
 
-    /// <summary>Gets the busy calls.</summary>
+    /// <summary>Gets active work by name, with the status text for each item.</summary>
     /// <value>The busy calls.</value>
     public Dictionary<string, string> BusyCalls { get; } = [];
 
@@ -486,26 +486,23 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
     /// </value>
     public bool IsDisposed => _cleanUp.IsDisposed;
 
-    /// <summary>Gets the owner.</summary>
-    /// <value>
-    /// The owner.
-    /// </value>
+    /// <summary>Gets the window name used to route message requests to this owner.</summary>
     string ICanShowMessages.Owner => Name;
 
-    /// <summary>Gets the status bar status text.</summary>
-    /// <value>The status bar status text.</value>
+    /// <summary>Gets a stream that reports the busy status text.</summary>
+    /// <value>The selected active item's message, or an empty string when no work is active.</value>
     protected IObservable<string> BusyStatusText => _busyStatusTextSubject.Publish().RefCount();
 
-    /// <summary>Gets the busy visibility.</summary>
-    /// <value>The busy visibility.</value>
+    /// <summary>Gets a stream that reports when the busy indicator should appear.</summary>
+    /// <value>The indicator is visible while any item is active and collapses when none remain.</value>
     protected IObservable<Visibility> BusyVisibility => _busyVisibilitySubject.Publish().RefCount();
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Themes the changed.</summary>
-    /// <param name="theme">The theme.</param>
+    /// <summary>Lets derived windows respond to a theme change.</summary>
+    /// <param name="theme">The name of the newly selected theme.</param>
     public virtual void ThemeChanged(string theme) { }
 
     /// <summary>
@@ -554,7 +551,7 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
         this.ListenForBusy(IsBusy);
     }
 
-    /// <summary>Provides the Dispose member.</summary>
+    /// <summary>Releases the window's subscriptions and busy status signals.</summary>
     public void Dispose()
     {
         // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
@@ -562,9 +559,8 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release
-    /// only unmanaged resources.</param>
+    /// <summary>Releases the busy status signals and their subscriptions once.</summary>
+    /// <param name="disposing">True to release the managed resources. False skips managed cleanup.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
@@ -599,10 +595,10 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ObservableCollection<FrameworkElement> GetMainMenu() => MainMenu;
 
-    /// <summary>Determines whether the specified call is busy.</summary>
-    /// <param name="call">The call.</param>
-    /// <param name="busy">if set to <c>true</c> [busy].</param>
-    /// <param name="message">The message.</param>
+    /// <summary>Updates the active work list and publishes the status of the busy indicator.</summary>
+    /// <param name="call">The name that identifies the work.</param>
+    /// <param name="busy">True when work begins. False when it ends.</param>
+    /// <param name="message">The status text to store for new work. The default is empty.</param>
     private void IsBusy(string call, bool busy, string message = "")
     {
         if (busy && !BusyCalls.ContainsKey(call))
@@ -632,8 +628,8 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
         }
     }
 
-    /// <summary>Shows the application bar.</summary>
-    /// <param name="isSticky">if set to <c>true</c> [is sticky].</param>
+    /// <summary>Shows the app bar if it is enabled and its show animation is available.</summary>
+    /// <param name="isSticky">True to keep the bar open when the user clicks outside it. The default is false.</param>
     private void ShowAppBar(bool isSticky = false)
     {
         if (!AppBarEnabled)
@@ -652,19 +648,19 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
         _appBarVisible = true;
     }
 
-    /// <summary>Handles the MouseEnter event of the _AppBar control.</summary>
-    /// <param name="sender">The source of the event.</param>
-    /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
+    /// <summary>Marks the pointer as inside the app bar so clicks there do not toggle it.</summary>
+    /// <param name="sender">The app bar that the pointer entered.</param>
+    /// <param name="e">The pointer event data. The handler only records entry.</param>
     private void AppBar_MouseEnter(object sender, MouseEventArgs e) => _mouseIsOverAppBar = true;
 
-    /// <summary>Handles the MouseLeave event of the _AppBar control.</summary>
-    /// <param name="sender">The source of the event.</param>
-    /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
+    /// <summary>Marks the pointer as outside the app bar.</summary>
+    /// <param name="sender">The app bar that the pointer left.</param>
+    /// <param name="e">The pointer event data. The handler only records departure.</param>
     private void AppBar_MouseLeave(object sender, MouseEventArgs e) => _mouseIsOverAppBar = false;
 
-    /// <summary>Handles the PreviewKeyDown event of the ModernWindow control.</summary>
-    /// <param name="sender">The source of the event.</param>
-    /// <param name="e">The <see cref="KeyEventArgs"/> instance containing the event data.</param>
+    /// <summary>Uses Windows+Z to reveal the app bar or hide an open bar that is not pinned.</summary>
+    /// <param name="sender">The window that received the key press.</param>
+    /// <param name="e">The key event data that identifies the pressed key.</param>
     private void ModernWindow_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Z || (!Keyboard.IsKeyDown(Key.LWin) && !Keyboard.IsKeyDown(Key.RWin)))
@@ -682,9 +678,9 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
         }
     }
 
-    /// <summary>Handles the PreviewMouseDown event of the ModernWindow control.</summary>
-    /// <param name="sender">The source of the event.</param>
-    /// <param name="e">The <see cref="MouseButtonEventArgs"/> instance containing the event data.</param>
+    /// <summary>Opens the app bar on a right click outside it. Other outside clicks hide it unless pinned.</summary>
+    /// <param name="sender">The window that received the mouse press.</param>
+    /// <param name="e">The press data that identifies the changed button.</param>
     private void ModernWindow_PreviewMouseDown(object sender, MouseButtonEventArgs e)
     {
         if (_mouseIsOverAppBar)
@@ -702,39 +698,39 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
         }
     }
 
-    /// <summary>Called when [can minimize window].</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="CanExecuteRoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Allows the minimize command unless the resize mode disallows all resizing.</summary>
+    /// <param name="sender">The source of the command availability check.</param>
+    /// <param name="e">The event data that receives the availability decision.</param>
     private void OnCanMinimizeWindow(object sender, CanExecuteRoutedEventArgs e) =>
         e.CanExecute = ResizeMode != ResizeMode.NoResize;
 
-    /// <summary>Called when [can resize window].</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="CanExecuteRoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Allows the resize command only in a resize mode that permits resizing.</summary>
+    /// <param name="sender">The source of the command availability check.</param>
+    /// <param name="e">The event data that receives the availability decision.</param>
     private void OnCanResizeWindow(object sender, CanExecuteRoutedEventArgs e) =>
         e.CanExecute = ResizeMode == ResizeMode.CanResize || ResizeMode == ResizeMode.CanResizeWithGrip;
 
-    /// <summary>Called when [close window].</summary>
-    /// <param name="target">The target.</param>
-    /// <param name="e">The <see cref="ExecutedRoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Asks Windows to close this window.</summary>
+    /// <param name="target">The routed command target. The handler acts on this window.</param>
+    /// <param name="e">The command event data, which the handler does not read.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnCloseWindow(object target, ExecutedRoutedEventArgs e) => SystemCommands.CloseWindow(this);
 
-    /// <summary>Called when [maximize window].</summary>
-    /// <param name="target">The target.</param>
-    /// <param name="e">The <see cref="ExecutedRoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Asks Windows to maximize this window.</summary>
+    /// <param name="target">The routed command target. The handler acts on this window.</param>
+    /// <param name="e">The command event data, which the handler does not read.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnMaximizeWindow(object target, ExecutedRoutedEventArgs e) => SystemCommands.MaximizeWindow(this);
 
-    /// <summary>Called when [minimize window].</summary>
-    /// <param name="target">The target.</param>
-    /// <param name="e">The <see cref="ExecutedRoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Asks Windows to minimize this window.</summary>
+    /// <param name="target">The routed command target. The handler acts on this window.</param>
+    /// <param name="e">The command event data, which the handler does not read.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnMinimizeWindow(object target, ExecutedRoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
 
-    /// <summary>Called when [restore window].</summary>
-    /// <param name="target">The target.</param>
-    /// <param name="e">The <see cref="ExecutedRoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Asks Windows to restore this window to its normal state.</summary>
+    /// <param name="target">The routed command target. The handler acts on this window.</param>
+    /// <param name="e">The command event data, which the handler does not read.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRestoreWindow(object target, ExecutedRoutedEventArgs e) => SystemCommands.RestoreWindow(this);
 }

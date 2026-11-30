@@ -73,8 +73,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// It adds a draggable crosshair with automatic scaling enabled.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. It adds a draggable crosshair with automatic scaling enabled.</summary>
     /// <param name="plot">The plot that receives the crosshair.</param>
     /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
     /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
@@ -101,8 +100,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// It adds a draggable crosshair with manual scaling disabled.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. It adds a draggable crosshair with manual scaling disabled.</summary>
     /// <param name="plot">The plot that receives the crosshair.</param>
     /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
     /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
@@ -118,8 +116,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// It adds a draggable crosshair without pointer coordinate updates.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. It adds a draggable crosshair without pointer coordinate updates.</summary>
     /// <param name="plot">The plot that receives the crosshair.</param>
     /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
     /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>

@@ -80,24 +80,25 @@ public class DateTimeRangePicker : Control
         CurrentRange = CreateRange();
     }
 
-    /// <summary>Gets or sets the source of current time used when no reference time is supplied.</summary>
+    /// <summary>Gets or sets the clock used to resolve relative presets when no reference time is supplied.</summary>
+    /// <value>The clock to use. The default is the system clock.</value>
     public SystemTimeProvider TimeProvider { get; set; } = SystemTimeProvider.System;
 
-    /// <summary>Gets or sets the selected range start.</summary>
+    /// <summary>Gets or sets the lower boundary of the selected range, if supplied.</summary>
     public DateTimeOffset? Start
     {
         get => (DateTimeOffset?)GetValue(StartProperty);
         set => SetValue(StartProperty, value);
     }
 
-    /// <summary>Gets or sets the selected range end.</summary>
+    /// <summary>Gets or sets the upper boundary of the selected range, if supplied.</summary>
     public DateTimeOffset? End
     {
         get => (DateTimeOffset?)GetValue(EndProperty);
         set => SetValue(EndProperty, value);
     }
 
-    /// <summary>Gets or sets the current resolved range.</summary>
+    /// <summary>Gets or sets the range snapshot. The picker refreshes it when a range input changes.</summary>
     public DateTimeRange? CurrentRange
     {
         get => (DateTimeRange?)GetValue(CurrentRangeProperty);
@@ -118,7 +119,8 @@ public class DateTimeRangePicker : Control
         set => SetValue(RangeLabelProperty, value);
     }
 
-    /// <summary>Gets or sets the reference instant used to resolve relative presets.</summary>
+    /// <summary>Gets or sets the time used to resolve relative presets.</summary>
+    /// <value>Use the default value to obtain the local time from the configured clock.</value>
     public DateTimeOffset ReferenceTime
     {
         get => (DateTimeOffset)GetValue(ReferenceTimeProperty);
@@ -142,16 +144,16 @@ public class DateTimeRangePicker : Control
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Creates a range from the current picker state.</summary>
-    /// <returns>The resolved date/time range.</returns>
+    /// <summary>Creates a range from the input fields without running the change command.</summary>
+    /// <returns>A snapshot of the start, end, selected preset and label.</returns>
     public DateTimeRange CreateRange() => new(Start, End, SelectedPreset, RangeLabel);
 
-    /// <summary>Applies the current custom range values and emits a range-changed command.</summary>
+    /// <summary>Publishes the current range and runs the change command if it accepts the range.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ApplyRange() => EmitRange(CreateRange());
 
-    /// <summary>Applies a named preset and emits a range-changed command.</summary>
-    /// <param name="preset">The preset identifier or name.</param>
+    /// <summary>Fills the inputs from a preset, publishes the range and runs the change command if enabled.</summary>
+    /// <param name="preset">A preset enum value or name. Names ignore case. Unrecognized input uses the custom definition.</param>
     public void ApplyPreset(object? preset)
     {
         var presetValue = ParsePreset(preset);
@@ -165,9 +167,9 @@ public class DateTimeRangePicker : Control
         EmitRange(range);
     }
 
-    /// <summary>Provides the OnRangeInputChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Refreshes the range snapshot without running the change command.</summary>
+    /// <param name="dependencyObject">The picker whose range input changed.</param>
+    /// <param name="args">The property change data.</param>
     private static void OnRangeInputChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         _ = args;
@@ -179,9 +181,9 @@ public class DateTimeRangePicker : Control
         picker.SetCurrentValue(CurrentRangeProperty, picker.CreateRange());
     }
 
-    /// <summary>Provides the ParsePreset member.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads a preset from an enum value or text.</summary>
+    /// <param name="value">The command argument to read.</param>
+    /// <returns>The input enum or the parsed value. A missing or unrecognized name returns the custom preset.</returns>
     private static DateTimeRangePreset ParsePreset(object? value)
     {
         if (value is DateTimeRangePreset preset)
@@ -197,9 +199,9 @@ public class DateTimeRangePicker : Control
             : DateTimeRangePreset.Custom;
     }
 
-    /// <summary>Provides the ResolvePresetDefinition member.</summary>
-    /// <param name="preset">The preset value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Maps a supported preset to its range definition.</summary>
+    /// <param name="preset">The enum that identifies the requested definition.</param>
+    /// <returns>The matching definition, or the custom definition if no preset matches.</returns>
     private static DateTimeRangePresetDefinition ResolvePresetDefinition(DateTimeRangePreset preset) =>
         preset switch
         {
@@ -210,8 +212,8 @@ public class DateTimeRangePicker : Control
             _ => DateTimeRangePresetDefinition.Custom,
         };
 
-    /// <summary>Provides the EmitRange member.</summary>
-    /// <param name="range">The range value.</param>
+    /// <summary>Stores the submitted range and passes it to the change command when allowed.</summary>
+    /// <param name="range">The range snapshot to publish.</param>
     private void EmitRange(DateTimeRange range)
     {
         CurrentRange = range;
@@ -223,31 +225,31 @@ public class DateTimeRangePicker : Control
         RangeChangedCommand.Execute(range);
     }
 
-    /// <summary>Provides the ResolveReferenceTime member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Chooses the reference time for a preset.</summary>
+    /// <returns>The supplied reference time or the clock's local time when none is supplied.</returns>
     private DateTimeOffset ResolveReferenceTime() => ReferenceTime == default ? TimeProvider.GetLocalNow() : ReferenceTime;
 
-    /// <summary>Provides the RangePickerCommand member.</summary>
+    /// <summary>Wraps an action that does not use a command argument.</summary>
     private sealed class RangePickerCommand : ICommand
     {
-        /// <summary>Stores the _execute value.</summary>
+        /// <summary>The picker action to run.</summary>
         private readonly Action _execute;
 
         /// <summary>Initializes a new instance of the <see cref="RangePickerCommand"/> class.</summary>
-        /// <param name="execute">The execute value.</param>
+        /// <param name="execute">The action to call when the command runs.</param>
         public RangePickerCommand(Action execute) => _execute = execute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the picker action runs.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reports that the action can run without a parameter.</summary>
+        /// <param name="parameter">The command argument. The check ignores it.</param>
+        /// <returns>Always <c>true</c>.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter.</param>
+        /// <summary>Runs the picker action and raises the command availability event.</summary>
+        /// <param name="parameter">The command argument. The action ignores it.</param>
         public void Execute(object? parameter)
         {
             _execute();
@@ -255,27 +257,27 @@ public class DateTimeRangePicker : Control
         }
     }
 
-    /// <summary>Provides the RangePickerParameterCommand member.</summary>
+    /// <summary>Wraps an action that receives the preset argument.</summary>
     private sealed class RangePickerParameterCommand : ICommand
     {
-        /// <summary>Stores the _execute value.</summary>
+        /// <summary>The picker action that accepts the supplied argument.</summary>
         private readonly Action<object?> _execute;
 
         /// <summary>Initializes a new instance of the <see cref="RangePickerParameterCommand"/> class.</summary>
-        /// <param name="execute">The execute value.</param>
+        /// <param name="execute">The action that receives the command argument.</param>
         public RangePickerParameterCommand(Action<object?> execute) => _execute = execute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the preset action runs.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reports that the preset action can run for any argument.</summary>
+        /// <param name="parameter">The proposed preset argument.</param>
+        /// <returns>Always <c>true</c>.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter.</param>
+        /// <summary>Passes the preset to the action and raises the command availability event.</summary>
+        /// <param name="parameter">The preset argument, passed through unchanged.</param>
         public void Execute(object? parameter)
         {
             _execute(parameter);

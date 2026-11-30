@@ -18,7 +18,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a control that allows a user to pick a date from a calendar display.</summary>
+/// <summary>Lets users select a date from a calendar that opens below the button.</summary>
 /// <example>
 /// <code lang="xml">
 /// &lt;ui:CalendarDatePicker /&gt;
@@ -55,17 +55,17 @@ public class CalendarDatePicker : Button
         typeof(CalendarDatePicker),
         new(DateTimeHelper.GetCurrentDateFormat().FirstDayOfWeek));
 
-    /// <summary>Stores the _popup value.</summary>
+    /// <summary>The calendar popup, created on the first click.</summary>
     private Popup? _popup;
 
-    /// <summary>Gets or sets a value indicating whether the current date is highlighted.</summary>
+    /// <summary>Gets or sets a value indicating whether the calendar highlights today. The default is false.</summary>
     public bool IsTodayHighlighted
     {
         get => (bool)GetValue(IsTodayHighlightedProperty);
         set => SetValue(IsTodayHighlightedProperty, value);
     }
 
-    /// <summary>Gets or sets whether the calendar view of the CalendarDatePicker is currently shown.</summary>
+    /// <summary>Gets or sets a value indicating whether the calendar popup is open.</summary>
     [Bindable(true)]
     public bool IsCalendarOpen
     {
@@ -73,14 +73,14 @@ public class CalendarDatePicker : Button
         set => SetValue(IsCalendarOpenProperty, value);
     }
 
-    /// <summary>Gets or sets the day that is considered the beginning of the week.</summary>
+    /// <summary>Gets or sets the first day shown in each week. The default comes from the current culture.</summary>
     public DayOfWeek FirstDayOfWeek
     {
         get => (DayOfWeek)GetValue(FirstDayOfWeekProperty);
         set => SetValue(FirstDayOfWeekProperty, value);
     }
 
-    /// <summary>Gets or sets the date currently set in the calendar picker.</summary>
+    /// <summary>Gets or sets the selected date. The default is null, which means no date is selected.</summary>
     [Bindable(true)]
     public DateTimeOffset? Date
     {
@@ -102,9 +102,9 @@ public class CalendarDatePicker : Button
         SetCurrentValue(IsCalendarOpenProperty, !IsCalendarOpen);
     }
 
-    /// <summary>Called when [popup opened].</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+    /// <summary>Moves keyboard focus to the popup's child when the sender is a popup with a child.</summary>
+    /// <param name="sender">The popup that opened.</param>
+    /// <param name="e">The open notification. The handler does not use it.</param>
     protected virtual void OnPopupOpened(object? sender, EventArgs e)
     {
         if (sender is not Popup popup)
@@ -121,9 +121,9 @@ public class CalendarDatePicker : Button
         _ = Keyboard.Focus(popup.Child);
     }
 
-    /// <summary>Called when [selected dates changed].</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="SelectionChangedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Closes the popup after the calendar selection changes, if the popup is open.</summary>
+    /// <param name="sender">The calendar whose selection changed.</param>
+    /// <param name="e">The selection change. The handler does not use its contents.</param>
     protected virtual void OnSelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (!IsCalendarOpen)
@@ -134,7 +134,7 @@ public class CalendarDatePicker : Button
         SetCurrentValue(IsCalendarOpenProperty, false);
     }
 
-    /// <summary>Provides the InitializePopup member.</summary>
+    /// <summary>Creates the popup on demand and binds its calendar to the picker.</summary>
     private void InitializePopup()
     {
         if (_popup is not null)

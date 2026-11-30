@@ -10,26 +10,27 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents a contract with the service that provides global <see cref="Snackbar"/>.</summary>
+/// <summary>Displays brief messages through the application's shared snackbar presenter.</summary>
 public interface ISnackbarService
 {
-    /// <summary>Gets or sets a time for which the Snackbar should be visible. (By default 2 seconds).</summary>
+    /// <summary>Gets or sets how long a snackbar stays visible when no custom timeout applies.</summary>
+    /// <value>The default duration. <see cref="SnackbarService"/> starts with two seconds.</value>
     TimeSpan DefaultTimeOut { get; set; }
 
-    /// <summary>Sets the <see cref="SnackbarPresenter"/>.</summary>
-    /// <param name="contentPresenter">The contentPresenter value.</param>
+    /// <summary>Sets the presenter where the service displays snackbar messages.</summary>
+    /// <param name="contentPresenter">The snackbar presenter in the application's visual tree.</param>
     void SetSnackbarPresenter(SnackbarPresenter contentPresenter);
 
-    /// <summary>Provides direct access to the <see cref="ContentPresenter"/>.</summary>
-    /// <returns><see cref="Snackbar"/> currently in use.</returns>
+    /// <summary>Gets the presenter currently configured for snackbar messages.</summary>
+    /// <returns>The presenter that hosts the snackbar, not the snackbar itself.</returns>
     SnackbarPresenter GetSnackbarPresenter();
 
-    /// <summary>Shows the snackbar. If it is already visible, firstly hides it for a moment, changes its content, and
-    /// then shows it again.</summary>
-    /// <param name="title">The title value.</param>
-    /// <param name="message">The message value.</param>
-    /// <param name="appearance">The appearance value.</param>
-    /// <param name="icon">The icon value.</param>
-    /// <param name="timeout">The timeout value.</param>
+    /// <summary>Shows a snackbar message, replacing any message already visible.</summary>
+    /// <param name="title">The heading above the message.</param>
+    /// <param name="message">The text shown in the snackbar body.</param>
+    /// <param name="appearance">The visual style for the message.</param>
+    /// <param name="icon">The icon to show beside the text, or <see langword="null"/> for no icon.</param>
+    /// <param name="timeout">How long the message stays visible. Pass zero to use the default duration.</param>
+    /// <remarks>If a snackbar is visible, the service hides it before presenting the new message.</remarks>
     void Show(string title, string message, ControlAppearance appearance, IconElement? icon, TimeSpan timeout);
 }

@@ -25,13 +25,13 @@ internal static class HtmlClipboardUtilities
         "Version:1.0\r\nStartHTML:{0:D10}\r\nEndHTML:{1:D10}\r\nStartFragment:{2:D10}\r\nEndFragment:{3:D10}\r\n");
 
     /// <summary>Extracts the copied fragment from clipboard HTML. A fragment is the part of the page that the user selected.</summary>
+    /// <param name="html">The HTML read from the clipboard, with or without a header.</param>
+    /// <returns>The fragment, or an empty string when <paramref name="html"/> is empty or white space.</returns>
     /// <remarks>
     /// The fragment comment markers are used first. Without them, the byte offsets in the Windows HTML Clipboard header are used.
     /// When neither is usable, the whole input is the fragment.
     /// When the input contains a style element, the styles are applied to the fragment and the result is normalized.
     /// </remarks>
-    /// <param name="html">The HTML read from the clipboard, with or without a header.</param>
-    /// <returns>The fragment, or an empty string when <paramref name="html"/> is empty or white space.</returns>
     internal static string ExtractFragment(string html)
     {
         if (string.IsNullOrWhiteSpace(html))

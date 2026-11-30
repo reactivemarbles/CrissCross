@@ -13,7 +13,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the DataGrid member.</summary>
+/// <summary>Applies shared styles to check box columns without overriding styles set on individual columns.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class DataGrid : System.Windows.Controls.DataGrid
 {
@@ -31,14 +31,14 @@ public class DataGrid : System.Windows.Controls.DataGrid
         typeof(DataGrid),
         new FrameworkPropertyMetadata(null));
 
-    /// <summary>Gets or sets a style to apply to all checkbox column in the DataGrid.</summary>
+    /// <summary>Gets or sets the display style for check box columns that have no local display style.</summary>
     public Style CheckBoxColumnElementStyle
     {
         get => (Style)GetValue(CheckBoxColumnElementStyleProperty);
         set => SetValue(CheckBoxColumnElementStyleProperty, value);
     }
 
-    /// <summary>Gets or sets a style to apply to all checkbox column in the DataGrid.</summary>
+    /// <summary>Gets or sets the editing style for check box columns that have no local editing style.</summary>
     public Style CheckBoxColumnEditingElementStyle
     {
         get => (Style)GetValue(CheckBoxColumnEditingElementStyleProperty);
@@ -49,9 +49,8 @@ public class DataGrid : System.Windows.Controls.DataGrid
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Raises the <see cref="E:System.Windows.FrameworkElement.Initialized" /> event. This method is invoked
-    /// whenever <see cref="P:System.Windows.FrameworkElement.IsInitialized" /> is set to true internally.</summary>
-    /// <param name="e">The <see cref="T:System.Windows.RoutedEventArgs" /> that contains the event data.</param>
+    /// <summary>Applies the shared column styles and starts observing column changes before raising the initialization event.</summary>
+    /// <param name="e">The data for the initialization event.</param>
     protected override void OnInitialized(EventArgs e)
     {
         Columns.CollectionChanged += ColumnsOnCollectionChanged;
@@ -61,14 +60,14 @@ public class DataGrid : System.Windows.Controls.DataGrid
         base.OnInitialized(e);
     }
 
-    /// <summary>Provides the ColumnsOnCollectionChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Refreshes the shared column styles after the column collection changes.</summary>
+    /// <param name="sender">The column collection that changed.</param>
+    /// <param name="e">The collection change data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ColumnsOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         UpdateColumnElementStyles();
 
-    /// <summary>Provides the UpdateColumnElementStyles member.</summary>
+    /// <summary>Checks each column for missing display or editing styles.</summary>
     private void UpdateColumnElementStyles()
     {
         foreach (var singleColumn in Columns)
@@ -77,8 +76,8 @@ public class DataGrid : System.Windows.Controls.DataGrid
         }
     }
 
-    /// <summary>Provides the UpdateSingleColumn member.</summary>
-    /// <param name="dataGridColumn">The dataGridColumn value.</param>
+    /// <summary>Binds unset check box styles to the grid defaults. Other column types are ignored.</summary>
+    /// <param name="dataGridColumn">The column to inspect.</param>
     private void UpdateSingleColumn(DataGridColumn dataGridColumn)
     {
         if (dataGridColumn is not DataGridCheckBoxColumn checkBoxColumn)

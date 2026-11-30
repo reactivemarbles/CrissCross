@@ -10,20 +10,20 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents FontIconFallback.</summary>
+/// <summary>Displays a geometry as an icon instead of using a font glyph.</summary>
 /// <seealso cref="Control" />
 [EditorBrowsable(EditorBrowsableState.Never)]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class FontIconFallback : Control
 {
-    /// <summary>The data property.</summary>
+    /// <summary>Identifies the dependency property for the fallback icon's shape.</summary>
     public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
         nameof(Data),
         typeof(Geometry),
         typeof(FontIconFallback),
         null);
 
-    /// <summary>Provides the FontIconFallback member.</summary>
+    /// <summary>Initializes static members of the <see cref="FontIconFallback"/> class.</summary>
     static FontIconFallback()
     {
         DefaultStyleKeyProperty.OverrideMetadata(
@@ -32,10 +32,8 @@ public class FontIconFallback : Control
         FocusableProperty.OverrideMetadata(typeof(FontIconFallback), new FrameworkPropertyMetadata(false));
     }
 
-    /// <summary>Gets or sets the data.</summary>
-    /// <value>
-    /// The data.
-    /// </value>
+    /// <summary>Gets or sets the geometry drawn by the control template.</summary>
+    /// <value>The fallback shape. No geometry is assigned by default.</value>
     public Geometry Data
     {
         get => (Geometry)GetValue(DataProperty);

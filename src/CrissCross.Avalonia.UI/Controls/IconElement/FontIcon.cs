@@ -35,10 +35,7 @@ public class FontIcon : IconElement
     public static readonly StyledProperty<string?> GlyphProperty =
         AvaloniaProperty.Register<FontIcon, string?>(nameof(Glyph), string.Empty);
 
-    /// <summary>
-    /// Initializes static members of the <see cref="FontIcon"/> class.
-    /// It makes the icon redraw when its foreground, font or glyph changes.
-    /// </summary>
+    /// <summary>Initializes static members of the <see cref="FontIcon"/> class. It makes the icon redraw when its foreground, font or glyph changes.</summary>
     static FontIcon() => AffectsRender<FontIcon>(
             ForegroundProperty,
             FontFamilyProperty,
@@ -47,7 +44,7 @@ public class FontIcon : IconElement
             FontWeightProperty,
             GlyphProperty);
 
-    /// <summary>Gets or sets the font family used to draw the glyph. The default is <see cref="global::Avalonia.Media.FontFamily.Default"/>.</summary>
+    /// <summary>Gets or sets the font family used to draw the glyph. The default is the platform font family.</summary>
     public FontFamily FontFamily
     {
         get => GetValue(FontFamilyProperty);

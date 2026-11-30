@@ -3,7 +3,7 @@
 Status: discovery/spec for `t_a6b5f732`.
 Purpose: define failing TUnit coverage for the bidirectional navigation contract before production implementation.
 
-These tests are intentionally a RED plan. They should be added as executable tests in `src/Tests/CrissCross.Tests/` during the implementation card after the public API names are finalized. Until then, this document is the test contract and avoids breaking the current build with non-existent API references.
+These tests are intentionally a RED plan. They should be added as executable tests in `src/tests/CrissCross.Tests/` during the implementation card after the public API names are finalized. Until then, this document is the test contract and avoids breaking the current build with non-existent API references.
 
 ## Test fixture conventions
 

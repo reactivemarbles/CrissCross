@@ -74,10 +74,7 @@ public partial class FormattedTextPresenter : TextBlock
     /// <summary>Raised when a hyperlink is activated.</summary>
     public event EventHandler<RichTextHyperlinkEventArgs>? HyperlinkActivated;
 
-    /// <summary>
-    /// Gets or sets a value indicating whether <see cref="RemoteImageLoader"/> may load HTTP and HTTPS image sources.
-    /// The default is <see langword="false"/>.
-    /// </summary>
+    /// <summary>Gets or sets a value indicating whether <see cref="RemoteImageLoader"/> may load HTTP and HTTPS image sources. The default is <see langword="false"/>.</summary>
     public bool IsRemoteImageLoadingEnabled { get; set; }
 
     /// <summary>

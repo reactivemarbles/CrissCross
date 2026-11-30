@@ -17,7 +17,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the UriLoader member.</summary>
+/// <summary>Opens image streams from files, application resources or cached web downloads.</summary>
 internal static class UriLoader
 {
     /// <summary>The completed download percentage.</summary>
@@ -29,21 +29,21 @@ internal static class UriLoader
     /// <summary>The HTTP client shared by GIF downloads.</summary>
     private static readonly HttpClient HttpClient = new();
 
-    /// <summary>Gets or sets DownloadCacheLocation.</summary>
+    /// <summary>Gets or sets the folder used to cache web downloads. The default is the system temporary folder.</summary>
     internal static string DownloadCacheLocation { get; set; } = Path.GetTempPath();
 
-    /// <summary>Provides the GetStreamFromUriAsync member.</summary>
-    /// <param name="uri">The uri value.</param>
-    /// <param name="progress">The progress value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Opens an image stream and caches the download if it came from the web.</summary>
+    /// <param name="uri">The absolute file, pack, HTTP or HTTPS URI.</param>
+    /// <param name="progress">Receives download percentages, or -1 if the size is unknown. May be null.</param>
+    /// <returns>A task that yields the open stream. The caller must dispose it.</returns>
     internal static Task<Stream> GetStreamFromUriAsync(Uri uri, IProgress<int>? progress) => uri.IsAbsoluteUri && (uri.Scheme == "http" || uri.Scheme == "https")
         ? GetNetworkStreamAsync(uri, progress)!
         : GetStreamFromUriCoreAsync(uri);
 
-    /// <summary>Provides the GetNetworkStreamAsync member.</summary>
-    /// <param name="uri">The uri value.</param>
-    /// <param name="progress">The progress value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Opens a cached image or downloads it before opening.</summary>
+    /// <param name="uri">The absolute HTTP or HTTPS address.</param>
+    /// <param name="progress">Receives download updates when supplied. A cache hit only reports 100.</param>
+    /// <returns>A task that yields the open cache stream, or null if the file is absent when opened.</returns>
     private static async Task<Stream?> GetNetworkStreamAsync(Uri uri, IProgress<int>? progress)
     {
         var cacheFileName = GetCacheFileName(uri);
@@ -58,11 +58,11 @@ internal static class UriLoader
         return cacheStream;
     }
 
-    /// <summary>Provides the DownloadToCacheFileAsync member.</summary>
-    /// <param name="uri">The uri value.</param>
-    /// <param name="fileName">The fileName value.</param>
-    /// <param name="progress">The progress value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Downloads an image to its cache file and removes the file if the transfer fails.</summary>
+    /// <param name="uri">The absolute HTTP or HTTPS address.</param>
+    /// <param name="fileName">The file name within the download cache.</param>
+    /// <param name="progress">Receives the percentage after each copied chunk, or -1 if the size is unknown. May be null.</param>
+    /// <returns>A task that completes after the data is written and the file is closed.</returns>
     private static async Task DownloadToCacheFileAsync(Uri uri, string fileName, IProgress<int>? progress)
     {
         try
@@ -103,11 +103,11 @@ internal static class UriLoader
         }
     }
 
-    /// <summary>Provides the GetStreamFromUriCoreAsync member.</summary>
-    /// <param name="uri">The uri value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="FileNotFoundException">Thrown when <c>uri.Scheme == PackUriHelper.UriSchemePack</c>.</exception>
-    /// <exception cref="NotSupportedException">The operation is not supported.</exception>
+    /// <summary>Opens a local file, application resource or site-of-origin resource.</summary>
+    /// <param name="uri">The absolute file or pack URI.</param>
+    /// <returns>A task that yields the open stream. The caller must dispose it.</returns>
+    /// <exception cref="FileNotFoundException">The requested file or resource does not exist.</exception>
+    /// <exception cref="NotSupportedException">The URI uses a scheme other than file or pack.</exception>
     private static Task<Stream> GetStreamFromUriCoreAsync(Uri uri)
     {
         if (uri.Scheme == PackUriHelper.UriSchemePack)
@@ -133,9 +133,9 @@ internal static class UriLoader
         throw new NotSupportedException("Only pack:, file:, http: and https: URIs are supported");
     }
 
-    /// <summary>Provides the OpenTempFileStreamAsync member.</summary>
-    /// <param name="fileName">The fileName value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Ensures the cache directory exists and opens a cached download for reading.</summary>
+    /// <param name="fileName">The file name within the download cache.</param>
+    /// <returns>A completed task containing a read-only stream, or null if the file does not exist.</returns>
     private static Task<Stream?> OpenTempFileStreamAsync(string fileName)
     {
         if (!Directory.Exists(DownloadCacheLocation))
@@ -154,9 +154,9 @@ internal static class UriLoader
         return Task.FromResult(stream);
     }
 
-    /// <summary>Provides the CreateTempFileStreamAsync member.</summary>
-    /// <param name="fileName">The fileName value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Opens a cache file for writing and clears any content in the file.</summary>
+    /// <param name="fileName">The file name within the download cache.</param>
+    /// <returns>A completed task containing the writable stream.</returns>
     private static Task<Stream> CreateTempFileStreamAsync(string fileName)
     {
         var path = Path.Combine(DownloadCacheLocation, fileName);
@@ -165,8 +165,8 @@ internal static class UriLoader
         return Task.FromResult(stream);
     }
 
-    /// <summary>Provides the DeleteTempFile member.</summary>
-    /// <param name="fileName">The fileName value.</param>
+    /// <summary>Removes the cache entry if it exists.</summary>
+    /// <param name="fileName">The file name within the download cache.</param>
     private static void DeleteTempFile(string fileName)
     {
         var path = Path.Combine(DownloadCacheLocation, fileName);
@@ -178,9 +178,9 @@ internal static class UriLoader
         File.Delete(path);
     }
 
-    /// <summary>Provides the GetCacheFileName member.</summary>
-    /// <param name="uri">The uri value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Derives a cache file name from the full URI.</summary>
+    /// <param name="uri">The absolute URI to hash.</param>
+    /// <returns>The SHA-256 hash as uppercase hexadecimal text, without a file extension.</returns>
     private static string GetCacheFileName(Uri uri)
     {
         // Use SHA256 instead of SHA1 to address CA5350
@@ -194,9 +194,9 @@ internal static class UriLoader
         return ToHex(hash);
     }
 
-    /// <summary>Provides the ToHex member.</summary>
-    /// <param name="bytes">The bytes value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Formats bytes as uppercase hexadecimal without separators.</summary>
+    /// <param name="bytes">The data to format in byte order.</param>
+    /// <returns>Two hexadecimal characters per byte.</returns>
     private static string ToHex(byte[] bytes)
     {
         StringBuilder text = new(bytes.Length * HexCharactersPerByte);

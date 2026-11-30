@@ -14,10 +14,10 @@ namespace CrissCross.Reactive.WPF.UI.Interop;
 namespace CrissCross.WPF.UI.Interop;
 #endif
 
-/// <summary>Desktop Window Manager (DWM).</summary>
+/// <summary>Calls the Windows Desktop Window Manager to read and change composition settings.</summary>
 internal static class Dwmapi
 {
-    /// <summary>Cloaked flags describing why a window is cloaked.</summary>
+    /// <summary>Identifies why a window is hidden by the compositor.</summary>
     public enum DWM_CLOAKED
     {
         DWM_CLOAKED_APP = 0x00000001,
@@ -25,7 +25,7 @@ internal static class Dwmapi
         DWM_CLOAKED_INHERITED = 0x00000004
     }
 
-    /// <summary>GT_*</summary>
+    /// <summary>Identifies pen and touch gestures.</summary>
     public enum GESTURE_TYPE
     {
         GT_PEN_TAP = 0,
@@ -41,45 +41,38 @@ internal static class Dwmapi
         GT_TOUCH_PRESSANDTAP = 10,
     }
 
-    /// <summary>DWMTWR_* Tab window requirements.</summary>
+    /// <summary>Identifies which requirements prevent a window from joining a tab group.</summary>
     public enum DWM_TAB_WINDOW_REQUIREMENTS
     {
         /// <summary>This result means the window meets all requirements requested.</summary>
         DWMTWR_NONE = 0x0000,
 
-        /// <summary>
-        /// In some configurations, admin/user setting or mode of the system means that windows won't be tabbed
-        /// This requirement says that the system/mode must implement tabbing and if it does not
-        /// nothing can be done to change this.
-        /// </summary>
+        /// <summary>The current system configuration does not support tabbing.</summary>
+        /// <remarks>A per-window setting cannot override this limit.</remarks>
         DWMTWR_IMPLEMENTED_BY_SYSTEM = 0x0001,
 
         /// <summary>The window has an owner or parent so is ineligible for tabbing.</summary>
         DWMTWR_WINDOW_RELATIONSHIP = 0x0002,
 
-        /// <summary>
-        /// The window has styles that make it ineligible for tabbing.
-        /// <para>To be eligible windows must:</para>
-        /// <para>Have the WS_OVERLAPPEDWINDOW (WS_CAPTION, WS_THICKFRAME, etc.) styles set.</para>
-        /// <para>Not have WS_POPUP, WS_CHILD or WS_DLGFRAME set.</para>
-        /// <para>Not have WS_EX_TOPMOST or WS_EX_TOOLWINDOW set.</para>
-        /// </summary>
+        /// <summary>The window has styles that make it ineligible for tabbing.</summary>
+        /// <remarks>
+        /// Eligible windows need the <c>WS_OVERLAPPEDWINDOW</c> styles, including <c>WS_CAPTION</c> and <c>WS_THICKFRAME</c>.
+        /// They must not use <c>WS_POPUP</c>, <c>WS_CHILD</c>, <c>WS_DLGFRAME</c>, <c>WS_EX_TOPMOST</c>, or <c>WS_EX_TOOLWINDOW</c>.
+        /// </remarks>
         DWMTWR_WINDOW_STYLES = 0x0004,
 
         // The window has a region (set using SetWindowRgn) making it ineligible.
         DWMTWR_WINDOW_REGION = 0x0008,
 
-        /// <summary>
-        /// The window is ineligible due to its Dwm configuration.
-        /// It must not extended its client area into the title bar using DwmExtendFrameIntoClientArea
-        /// It must not have DWMWA_NCRENDERING_POLICY set to DWMNCRP_ENABLED
-        /// </summary>
+        /// <summary>The window's composition settings prevent tabbing.</summary>
+        /// <remarks>
+        /// Do not extend the client area into the title bar through <see cref="DwmExtendFrameIntoClientArea"/>.
+        /// Do not set <c>DWMWA_NCRENDERING_POLICY</c> to <c>DWMNCRP_ENABLED</c>.
+        /// </remarks>
         DWMTWR_WINDOW_DWM_ATTRIBUTES = 0x0010,
 
-        /// <summary>
-        /// The window is ineligible due to it's margins, most likely due to custom handling in WM_NCCALCSIZE.
-        /// The window must use the default window margins for the non-client area.
-        /// </summary>
+        /// <summary>The window does not use the default non-client margins.</summary>
+        /// <remarks>Check for custom handling of <c>WM_NCCALCSIZE</c> if this flag is set.</remarks>
         DWMTWR_WINDOW_MARGINS = 0x0020,
 
         /// <summary>The window has been explicitly opted out by setting DWMWA_TABBING_ENABLED to FALSE.</summary>
@@ -91,15 +84,12 @@ internal static class Dwmapi
         /// <summary>The group policy has configured this application to not participate in tabbing.</summary>
         DWMTWR_GROUP_POLICY = 0x0100,
 
-        /// <summary>
-        /// This is set if app compat has blocked tabs for this window. Can be overridden per window by setting
-        /// DWMWA_TABBING_ENABLED to TRUE. That does not override any other tabbing requirements.
-        /// </summary>
+        /// <summary>Application compatibility settings prevent tabbing.</summary>
+        /// <remarks>Set <c>DWMWA_TABBING_ENABLED</c> to true for the window to override this limit, but not other requirements.</remarks>
         DWMTWR_APP_COMPAT = 0x0200
     }
 
-    /// <summary>Flags used by the DwmSetWindowAttribute function to specify the rounded corner preference for a
-    /// window.</summary>
+    /// <summary>Specifies the preferred corner rounding for a window.</summary>
     [Flags]
     public enum DWM_WINDOW_CORNER_PREFERENCE
     {
@@ -109,7 +99,7 @@ internal static class Dwmapi
         ROUNDSMALL = 3
     }
 
-    /// <summary>Backdrop types.</summary>
+    /// <summary>Specifies the material Windows draws behind a window.</summary>
     [Flags]
     public enum DWMSBT : uint
     {
@@ -122,23 +112,23 @@ internal static class Dwmapi
         /// <summary>Sets Mica effect with generated wallpaper tint.</summary>
         DWMSBT_MAINWINDOW = 2,
 
-        /// <summary>Sets acrlic effect.</summary>
+        /// <summary>Uses the Acrylic backdrop effect.</summary>
         DWMSBT_TRANSIENTWINDOW = 3,
 
         /// <summary>Sets blurred wallpaper effect, like Mica without tint.</summary>
         DWMSBT_TABBEDWINDOW = 4
     }
 
-    /// <summary>Non-client rendering policy attribute values</summary>
+    /// <summary>Controls how Windows renders areas outside the window content, such as the frame.</summary>
     public enum DWMNCRENDERINGPOLICY
     {
-        /// <summary>Enable/disable non-client rendering based on window style</summary>
+        /// <summary>Uses the window style to decide whether to render the non-client area.</summary>
         DWMNCRP_USEWINDOWSTYLE,
 
-        /// <summary>Disabled non-client rendering; window style is ignored</summary>
+        /// <summary>Disables non-client rendering regardless of the window style.</summary>
         DWMNCRP_DISABLED,
 
-        /// <summary>Enabled non-client rendering; window style is ignored</summary>
+        /// <summary>Enables non-client rendering regardless of the window style.</summary>
         DWMNCRP_ENABLED,
 
         /// <summary>Sentinel value.</summary>
@@ -161,20 +151,18 @@ internal static class Dwmapi
         DWMFLIP3D_LAST
     }
 
-    /// <summary>
-    /// Options used by the DwmGetWindowAttribute and DwmSetWindowAttribute functions.
-    /// <para><see href="https://github.com/electron/electron/issues/29937"/></para>
-    /// </summary>
+    /// <summary>Identifies window attributes that the Desktop Window Manager can read or set.</summary>
+    /// <remarks>See <see href="https://github.com/electron/electron/issues/29937"/> for context on backdrop settings.</remarks>
     [Flags]
     public enum DWMWINDOWATTRIBUTE
     {
-        /// <summary>Is non-client rendering enabled/disabled</summary>
+        /// <summary>Reports whether non-client rendering is enabled.</summary>
         DWMWA_NCRENDERING_ENABLED = 1,
 
-        /// <summary>DWMNCRENDERINGPOLICY - Non-client rendering policy</summary>
+        /// <summary>Controls non-client rendering through a <see cref="DWMNCRENDERINGPOLICY"/> value.</summary>
         DWMWA_NCRENDERING_POLICY = 2,
 
-        /// <summary>Potentially enable/forcibly disable transitions</summary>
+        /// <summary>Controls whether Windows must disable window transitions.</summary>
         DWMWA_TRANSITIONS_FORCEDISABLED = 3,
 
         /// <summary>Enables content rendered in the non-client area to be visible on the frame drawn by DWM.</summary>
@@ -183,7 +171,7 @@ internal static class Dwmapi
         /// <summary>Retrieves the bounds of the caption button area in the window-relative space.</summary>
         DWMWA_CAPTION_BUTTON_BOUNDS = 5,
 
-        /// <summary>Is non-client content RTL mirrored</summary>
+        /// <summary>Indicates whether the non-client area uses a mirrored right-to-left layout.</summary>
         DWMWA_NONCLIENT_RTL_LAYOUT = 6,
 
         /// <summary>Forces the window to display an iconic thumbnail or peek representation (a static bitmap), even if
@@ -193,32 +181,32 @@ internal static class Dwmapi
         /// <summary>Designates how Flip3D will treat the window.</summary>
         DWMWA_FLIP3D_POLICY = 8,
 
-        /// <summary>Gets the extended frame bounds rectangle in screen space</summary>
+        /// <summary>Reports the extended frame bounds in screen coordinates.</summary>
         DWMWA_EXTENDED_FRAME_BOUNDS = 9,
 
         /// <summary>Indicates an available bitmap when there is no better thumbnail representation.</summary>
         DWMWA_HAS_ICONIC_BITMAP = 10,
 
-        /// <summary>Don't invoke Peek on the window.</summary>
+        /// <summary>Prevents Peek from showing this window.</summary>
         DWMWA_DISALLOW_PEEK = 11,
 
-        /// <summary>LivePreview exclusion information</summary>
+        /// <summary>Controls whether Windows excludes the window from Peek.</summary>
         DWMWA_EXCLUDED_FROM_PEEK = 12,
 
         /// <summary>Cloaks the window such that it is not visible to the user.</summary>
         DWMWA_CLOAK = 13,
 
-        /// <summary>If the window is cloaked, provides one of the following values explaining why.</summary>
+        /// <summary>Reports why the window is hidden, using <see cref="DWM_CLOAKED"/> values.</summary>
         DWMWA_CLOAKED = 14,
 
         /// <summary>Freeze the window's thumbnail image with its current visuals. Do no further live updates on the
         /// thumbnail image to match the window's contents.</summary>
         DWMWA_FREEZE_REPRESENTATION = 15,
 
-        /// <summary>BOOL, Updates the window only when desktop composition runs for other reasons</summary>
+        /// <summary>Limits window updates to times when desktop composition runs for another reason.</summary>
         DWMWA_PASSIVE_UPDATE_MODE = 16,
 
-        /// <summary>BOOL, Allows the use of host backdrop brushes for the window.</summary>
+        /// <summary>Allows the window to use host backdrop brushes.</summary>
         DWMWA_USE_HOSTBACKDROPBRUSH = 17,
 
         /// <summary>Allows a window to either use the accent color, or dark, according to the user Color Mode
@@ -256,7 +244,7 @@ internal static class Dwmapi
         /// </summary>
         DWMWA_VISIBLE_FRAME_BORDER_THICKNESS = 37,
 
-        /// <summary>Allows to enter a value from 0 to 4 deciding on the imposed backdrop effect.</summary>
+        /// <summary>Selects a system backdrop material using a <see cref="DWMSBT"/> value from 0 to 4.</summary>
         DWMWA_SYSTEMBACKDROP_TYPE = 38,
 
         /// <summary>
@@ -270,30 +258,29 @@ internal static class Dwmapi
     [StructLayout(LayoutKind.Sequential)]
     public struct DWMCOLORIZATIONPARAMS
     {
-        /// <summary>ColorizationColor member.</summary>
+        /// <summary>Stores the primary colorization color.</summary>
         public uint clrColor;
 
-        /// <summary>ColorizationAfterglow member.</summary>
+        /// <summary>Stores the afterglow color.</summary>
         public uint clrAfterGlow;
 
-        /// <summary>ColorizationColorBalance member.</summary>
+        /// <summary>Stores the balance for the primary colorization color.</summary>
         public uint nIntensity;
 
-        /// <summary>ColorizationAfterglowBalance member.</summary>
+        /// <summary>Stores the balance for the afterglow color.</summary>
         public uint clrAfterGlowBalance;
 
-        /// <summary>ColorizationBlurBalance member.</summary>
+        /// <summary>Stores the blur balance.</summary>
         public uint clrBlurBalance;
 
-        /// <summary>ColorizationGlassReflectionIntensity member.</summary>
+        /// <summary>Stores the intensity of glass reflections.</summary>
         public uint clrGlassReflectionIntensity;
 
-        /// <summary>ColorizationOpaqueBlend member.</summary>
+        /// <summary>Indicates whether the compositor uses an opaque blend.</summary>
         public bool fOpaque;
     }
 
-    /// <summary>Defines a data type used by the Desktop Window Manager (DWM) APIs. It represents a generic ratio and is
-    /// used for different purposes and units even within a single API.</summary>
+    /// <summary>Stores an unsigned ratio whose units depend on the Desktop Window Manager field that uses it.</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct UNSIGNED_RATIO
     {
@@ -320,13 +307,11 @@ internal static class Dwmapi
     /// <summary>Flags used by the DwmSetPresentParameters function to specify the frame sampling type.</summary>
     public enum DWM_SOURCE_FRAME_SAMPLING
     {
-        /// <summary>Use the first source frame that includes the first refresh of the output frame</summary>
+        /// <summary>Uses the first source frame that includes the first refresh of the output frame.</summary>
         DWM_SOURCE_FRAME_SAMPLING_POINT,
 
-        /// <summary>
-        /// Use the source frame that includes the most refreshes of out the output frame
-        /// in case of multiple source frames with the same coverage the last will be used
-        /// </summary>
+        /// <summary>Uses the source frame that covers the most refreshes of the output frame.</summary>
+        /// <remarks>If multiple source frames cover the same number of refreshes, use the last one.</remarks>
         DWM_SOURCE_FRAME_SAMPLING_COVERAGE,
 
         /// <summary>Sentinel value.</summary>
@@ -380,10 +365,10 @@ internal static class Dwmapi
         public ulong cBuffersEmpty;
     }
 
-    /// <summary>SIT flags.</summary>
+    /// <summary>Specifies whether to draw a frame around a window preview bitmap.</summary>
     public enum DWM_SIT
     {
-        /// <summary>None member.</summary>
+        /// <summary>Displays the bitmap without a frame.</summary>
         NONE,
 
         /// <summary>Displays a frame around the provided bitmap.</summary>
@@ -427,11 +412,10 @@ internal static class Dwmapi
     [DllImport(Libraries.Dwmapi, PreserveSig = false)]
     public static extern void DwmInvalidateIconicBitmaps([In] IntPtr hWnd);
 
-    /// <summary>Sets a static, iconic bitmap on a window or tab to use as a thumbnail representation. The taskbar can
-    /// use this bitmap as a thumbnail switch target for the window or tab.</summary>
-    /// <param name="dwSITFlags">The display options for the thumbnail.</param>
-    /// <param name="hbmp">A handle to the bitmap to represent the window that hwnd specifies.</param>
+    /// <summary>Supplies a static bitmap for the taskbar to use as the window or tab thumbnail.</summary>
     /// <param name="hWnd">A handle to the window or tab. This window must belong to the calling process.</param>
+    /// <param name="hbmp">The handle of the bitmap that represents the window or tab.</param>
+    /// <param name="dwSITFlags">The display options for the thumbnail.</param>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.Dwmapi, PreserveSig = false)]
     public static extern void DwmSetIconicThumbnail(
@@ -439,14 +423,13 @@ internal static class Dwmapi
         [In] IntPtr hbmp,
         [In] DWM_SIT dwSITFlags);
 
-    /// <summary>Sets a static, iconic bitmap to display a live preview (also known as a Peek preview) of a window or
-    /// tab. The taskbar can use this bitmap to show a full-sized preview of a window or tab.</summary>
-    /// <param name="dwSITFlags">The display options for the live preview.</param>
-    /// <param name="hbmp">A handle to the bitmap to represent the window that hwnd specifies.</param>
+    /// <summary>Supplies a static bitmap for the taskbar's full-size Peek preview of a window or tab.</summary>
     /// <param name="hWnd">A handle to the window. This window must belong to the calling process.</param>
+    /// <param name="hbmp">The handle of the bitmap that represents the window or tab.</param>
     /// <param name="pptClient">The offset of a tab window's client region (the content area inside the client window
     /// frame) from the host window's frame. This offset enables the tab window's contents to be drawn correctly in a
     /// live preview when it is drawn without its frame.</param>
+    /// <param name="dwSITFlags">The display options for the live preview.</param>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.Dwmapi, PreserveSig = false)]
     public static extern int DwmSetIconicLivePreviewBitmap(
@@ -455,15 +438,12 @@ internal static class Dwmapi
         [In, Optional] WinDef.POINT pptClient,
         [In] DWM_SIT dwSITFlags);
 
-    /// <summary>Sets the value of Desktop Window Manager (DWM) non-client rendering attributes for a window.</summary>
-    /// <param name="cbAttribute">The size, in bytes, of the attribute value being set via the <c>pvAttribute</c>
-    /// parameter.</param>
-    /// <param name="dwAttribute">A flag describing which value to set, specified as a value of the DWMWINDOWATTRIBUTE
-    /// enumeration.</param>
-    /// <param name="hWnd">The handle to the window for which the attribute value is to be set.</param>
-    /// <param name="pvAttribute">A pointer to an object containing the attribute value to set.</param>
-    /// <returns>If the function succeeds, it returns <c>S_OK</c>. Otherwise, it returns an <c>HRESULT</c> error
-    /// code.</returns>
+    /// <summary>Sets a signed window attribute by its numeric identifier.</summary>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="dwAttribute">The numeric identifier of the window attribute.</param>
+    /// <param name="pvAttribute">The value to set, passed by reference.</param>
+    /// <param name="cbAttribute">The size of the supplied value in bytes.</param>
+    /// <returns><c>S_OK</c> on success or an HRESULT error code on failure.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.Dwmapi)]
     public static extern int DwmSetWindowAttribute(
@@ -472,15 +452,12 @@ internal static class Dwmapi
         [In] ref int pvAttribute,
         [In] int cbAttribute);
 
-    /// <summary>Sets the value of Desktop Window Manager (DWM) non-client rendering attributes for a window.</summary>
-    /// <param name="cbAttribute">The size, in bytes, of the attribute value being set via the <c>pvAttribute</c>
-    /// parameter.</param>
-    /// <param name="dwAttribute">A flag describing which value to set, specified as a value of the DWMWINDOWATTRIBUTE
-    /// enumeration.</param>
-    /// <param name="hWnd">The handle to the window for which the attribute value is to be set.</param>
-    /// <param name="pvAttribute">A pointer to an object containing the attribute value to set.</param>
-    /// <returns>If the function succeeds, it returns <c>S_OK</c>. Otherwise, it returns an <c>HRESULT</c> error
-    /// code.</returns>
+    /// <summary>Sets a signed window attribute by its enum value.</summary>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="dwAttribute">The window attribute to set.</param>
+    /// <param name="pvAttribute">The value to set, passed by reference.</param>
+    /// <param name="cbAttribute">The size of the supplied value in bytes.</param>
+    /// <returns><c>S_OK</c> on success or an HRESULT error code on failure.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.Dwmapi)]
     public static extern int DwmSetWindowAttribute(
@@ -489,15 +466,12 @@ internal static class Dwmapi
         [In] ref int pvAttribute,
         [In] int cbAttribute);
 
-    /// <summary>Sets the value of Desktop Window Manager (DWM) non-client rendering attributes for a window.</summary>
-    /// <param name="cbAttribute">The size, in bytes, of the attribute value being set via the <c>pvAttribute</c>
-    /// parameter.</param>
-    /// <param name="dwAttribute">A flag describing which value to set, specified as a value of the DWMWINDOWATTRIBUTE
-    /// enumeration.</param>
-    /// <param name="hWnd">The handle to the window for which the attribute value is to be set.</param>
-    /// <param name="pvAttribute">A pointer to an object containing the attribute value to set.</param>
-    /// <returns>If the function succeeds, it returns <c>S_OK</c>. Otherwise, it returns an <c>HRESULT</c> error
-    /// code.</returns>
+    /// <summary>Sets an unsigned window attribute by its enum value.</summary>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="dwAttribute">The window attribute to set.</param>
+    /// <param name="pvAttribute">The value to set, passed by reference.</param>
+    /// <param name="cbAttribute">The size of the supplied value in bytes.</param>
+    /// <returns><c>S_OK</c> on success or an HRESULT error code on failure.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.Dwmapi)]
     public static extern int DwmSetWindowAttribute(
@@ -506,17 +480,12 @@ internal static class Dwmapi
         [In] ref uint pvAttribute,
         [In] int cbAttribute);
 
-    /// <summary>Retrieves the current value of a specified Desktop Window Manager (DWM) attribute applied to a window.
-    /// For programming guidance, and code examples, see Controlling non-client region rendering.</summary>
-    /// <param name="cbAttribute">The size, in bytes, of the attribute value being received via the pvAttribute
-    /// parameter.</param>
-    /// <param name="dwAttributeToGet">A flag describing which value to retrieve, specified as a value of the <see
-    /// cref="DWMWINDOWATTRIBUTE"/> enumeration.</param>
-    /// <param name="hWnd">The handle to the window from which the attribute value is to be retrieved.</param>
-    /// <param name="pvAttributeValue">A pointer to a value which, when this function returns successfully, receives the
-    /// current value of the attribute. The type of the retrieved value depends on the value of the dwAttribute
-    /// parameter.</param>
-    /// <returns>If the function succeeds, it returns S_OK. Otherwise, it returns an HRESULT error code.</returns>
+    /// <summary>Reads a window attribute by its enum value into a signed integer.</summary>
+    /// <param name="hWnd">The handle of the window to query.</param>
+    /// <param name="dwAttributeToGet">The window attribute to read.</param>
+    /// <param name="pvAttributeValue">Receives the current value on success. Use an attribute that fits this buffer type.</param>
+    /// <param name="cbAttribute">The size of the output buffer in bytes.</param>
+    /// <returns><c>S_OK</c> on success or an HRESULT error code on failure.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.Dwmapi)]
     public static extern int DwmGetWindowAttribute(
@@ -525,17 +494,12 @@ internal static class Dwmapi
         [In] ref int pvAttributeValue,
         [In] int cbAttribute);
 
-    /// <summary>Retrieves the current value of a specified Desktop Window Manager (DWM) attribute applied to a window.
-    /// For programming guidance, and code examples, see Controlling non-client region rendering.</summary>
-    /// <param name="cbAttribute">The size, in bytes, of the attribute value being received via the pvAttribute
-    /// parameter.</param>
-    /// <param name="dwAttributeToGet">A flag describing which value to retrieve, specified as a value of the <see
-    /// cref="DWMWINDOWATTRIBUTE"/> enumeration.</param>
-    /// <param name="hWnd">The handle to the window from which the attribute value is to be retrieved.</param>
-    /// <param name="pvAttributeValue">A pointer to a value which, when this function returns successfully, receives the
-    /// current value of the attribute. The type of the retrieved value depends on the value of the dwAttribute
-    /// parameter.</param>
-    /// <returns>If the function succeeds, it returns S_OK. Otherwise, it returns an HRESULT error code.</returns>
+    /// <summary>Reads a window attribute by its numeric identifier into a signed integer.</summary>
+    /// <param name="hWnd">The handle of the window to query.</param>
+    /// <param name="dwAttributeToGet">The numeric identifier of the window attribute.</param>
+    /// <param name="pvAttributeValue">Receives the current value on success. Use an attribute that fits this buffer type.</param>
+    /// <param name="cbAttribute">The size of the output buffer in bytes.</param>
+    /// <returns><c>S_OK</c> on success or an HRESULT error code on failure.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.Dwmapi)]
     public static extern int DwmGetWindowAttribute(
@@ -544,9 +508,9 @@ internal static class Dwmapi
         [In] ref int pvAttributeValue,
         [In] int cbAttribute);
 
-    /// <summary>The feature is not included in the Microsoft documentation. Reads Desktop Window Manager (DWM) color
-    /// information.</summary>
-    /// <param name="dwParameters">A pointer to a reference value that will hold the color information.</param>
+    /// <summary>Reads the current Desktop Window Manager colorization settings.</summary>
+    /// <param name="dwParameters">Receives the native colorization settings.</param>
+    /// <remarks>This call uses an undocumented Windows entry point.</remarks>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.Dwmapi, EntryPoint = "#127", PreserveSig = false, CharSet = CharSet.Unicode)]
     public static extern void DwmGetColorizationParameters([Out] out DWMCOLORIZATIONPARAMS dwParameters);

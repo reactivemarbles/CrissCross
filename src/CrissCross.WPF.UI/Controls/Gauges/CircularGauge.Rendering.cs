@@ -16,13 +16,13 @@ namespace CrissCross.WPF.UI.Controls;
 public sealed partial class CircularGauge
 {
     /// <summary>Creates a scale translation at the specified radius and angle.</summary>
-    /// <param name="radius">The scale radius.</param>
+    /// <param name="radius">The distance from the dial center.</param>
     /// <param name="angleRadians">The angle in radians.</param>
-    /// <returns>The scale translation.</returns>
+    /// <returns>The horizontal and vertical offsets, truncated to whole units.</returns>
     private static TranslateTransform CreateScaleTranslation(double radius, double angleRadians) =>
         new() { X = (int)(radius * Math.Cos(angleRadians)), Y = (int)(radius * Math.Sin(angleRadians)) };
 
-    /// <summary>Draw the range indicator.</summary>
+    /// <summary>Draws the range arcs below, within and above the optimal range.</summary>
     private void DrawRangeIndicator()
     {
         var realworldunit = ScaleSweepAngle / (MaxValue - MinValue);
@@ -96,7 +96,7 @@ public sealed partial class CircularGauge
             AboveOptimalRangeColor);
     }
 
-    /// <summary>Drawing the scale with the Scale Radius.</summary>
+    /// <summary>Draws the major ticks, labels and minor ticks around the dial.</summary>
     private void DrawScale()
     {
         if (_rootGrid is null)
@@ -223,14 +223,14 @@ public sealed partial class CircularGauge
         }
     }
 
-    /// <summary>Drawing the segment with two arc and two line.</summary>
-    /// <param name="p1">The p1.</param>
-    /// <param name="p2">The p2.</param>
-    /// <param name="p3">The p3.</param>
-    /// <param name="p4">The p4.</param>
-    /// <param name="reflexangle">if set to <c>true</c> [reflexangle].</param>
-    /// <param name="clr">The color.</param>
-    /// <returns>The Path.</returns>
+    /// <summary>Builds a closed range segment between two concentric arcs.</summary>
+    /// <param name="p1">The start of the segment on the outer arc.</param>
+    /// <param name="p2">The start of the segment on the inner arc.</param>
+    /// <param name="p3">The end of the segment on the inner arc.</param>
+    /// <param name="p4">The end of the segment on the outer arc.</param>
+    /// <param name="reflexangle"><c>true</c> for a sweep over 180 degrees; otherwise, <c>false</c>.</param>
+    /// <param name="clr">The fill brush. A transparent fill also makes the stroke transparent.</param>
+    /// <returns>The new path, added to the template grid if the grid is available.</returns>
     private Path DrawSegment(Point p1, Point p2, Point p3, Point p4, bool reflexangle, Brush clr)
     {
         // Segment Geometry
@@ -267,10 +267,10 @@ public sealed partial class CircularGauge
         return range;
     }
 
-    /// <summary>Provides the GetCircumferencePoint member.</summary>
-    /// <param name="angle">The angle value.</param>
-    /// <param name="radius">The radius value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Finds a point at a given angle and distance from the dial center.</summary>
+    /// <param name="angle">The angle in degrees, measured clockwise from the right.</param>
+    /// <param name="radius">The distance from the center to the point.</param>
+    /// <returns>The point in the gauge's local coordinates.</returns>
     private Point GetCircumferencePoint(double angle, double radius)
     {
         var angleRadian = angle * Math.PI / SemiCircleDegrees;
@@ -279,8 +279,8 @@ public sealed partial class CircularGauge
         return new(Radius + (radius * Math.Cos(angleRadian)), Radius + (radius * Math.Sin(angleRadian)));
     }
 
-    /// <summary>Provides the MovePointer member.</summary>
-    /// <param name="angleValue">The anglevalue.</param>
+    /// <summary>Sets the pointer's rotation without animation when its transform is available.</summary>
+    /// <param name="angleValue">The angle to set, in degrees.</param>
     private void MovePointer(double angleValue)
     {
         if (
@@ -293,9 +293,9 @@ public sealed partial class CircularGauge
         rotateTransform.Angle = angleValue;
     }
 
-    /// <summary>Provides the Sb_Completed member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the range light based on the current reading when pointer animation ends.</summary>
+    /// <param name="sender">The source of the animation completion event.</param>
+    /// <param name="e">The completion event data.</param>
     private void Sb_Completed(object? sender, EventArgs e)
     {
         if (Value > OptimalRangeEndValue)

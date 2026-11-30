@@ -8,16 +8,16 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Provides the UiElementExtensions member.</summary>
+/// <summary>Tests whether native mouse coordinates fall within a WPF element.</summary>
 internal static class UiElementExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="element">The element value.</param>
+    /// <summary>Adds hit testing for native window messages.</summary>
+    /// <param name="element">The element whose rendered bounds are tested.</param>
     extension(UIElement element)
     {
-        /// <summary>Do not call it outside of NCHITTEST, NCLBUTTONUP, NCLBUTTONDOWN messages.</summary>
-        /// <param name="messageParameter">The message parameter value.</param>
-        /// <returns><see langword="true"/> if mouse is over the element. <see langword="false"/> otherwise.</returns>
+        /// <summary>Tests whether a non-client mouse message points inside the element.</summary>
+        /// <param name="messageParameter">The packed screen coordinates from WM_NCHITTEST, WM_NCLBUTTONUP, or WM_NCLBUTTONDOWN.</param>
+        /// <returns><see langword="true"/> if the point is inside the rendered bounds; otherwise, <see langword="false"/>.</returns>
         internal bool IsMouseOverElement(IntPtr messageParameter)
         {
             // This method will be invoked very often and must be as simple as possible.
@@ -42,13 +42,13 @@ internal static class UiElementExtensions
         }
     }
 
-    /// <summary>Provides the Get_X_LParam member.</summary>
-    /// <param name="messageParameter">The message parameter value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the horizontal screen coordinate from the low 16 bits.</summary>
+    /// <param name="messageParameter">The packed mouse coordinates.</param>
+    /// <returns>The signed horizontal coordinate in screen pixels.</returns>
     private static int Get_X_LParam(IntPtr messageParameter) => (short)(messageParameter.ToInt32() & 0xFFFF);
 
-    /// <summary>Provides the Get_Y_LParam member.</summary>
-    /// <param name="messageParameter">The message parameter value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the vertical screen coordinate from bits 16 through 31.</summary>
+    /// <param name="messageParameter">The packed mouse coordinates.</param>
+    /// <returns>The signed vertical coordinate in screen pixels.</returns>
     private static int Get_Y_LParam(IntPtr messageParameter) => (short)(messageParameter.ToInt32() >> 16);
 }

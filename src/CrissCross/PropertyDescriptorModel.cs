@@ -13,7 +13,7 @@ namespace CrissCross.Reactive;
 namespace CrissCross;
 #endif
 
-/// <summary>Describes a single AOT-friendly property inspector field without reflection-based discovery.</summary>
+/// <summary>Defines one property inspector field without requiring reflection to discover it.</summary>
 [System.Diagnostics.DebuggerDisplay("PropertyDescriptorModel: {Key}")]
 public sealed class PropertyDescriptorModel
 {
@@ -24,7 +24,9 @@ public sealed class PropertyDescriptorModel
     private const string CategoryKeyFormat = "{0}:{1}";
 #endif
 
-    /// <inheritdoc />
+    /// <summary>Initializes a new instance of the <see cref="PropertyDescriptorModel"/> class.</summary>
+    /// <param name="key">The nonblank identifier of the property.</param>
+    /// <param name="displayName">The nonblank label the inspector shows.</param>
     public PropertyDescriptorModel(string key, string displayName)
         : this(key, displayName, new PropertyDescriptorOptions())
     {
@@ -63,7 +65,7 @@ public sealed class PropertyDescriptorModel
     /// <summary>Gets the user-facing property name.</summary>
     public string DisplayName { get; }
 
-    /// <summary>Gets the category used for grouping.</summary>
+    /// <summary>Gets the category used for grouping, which defaults to "General".</summary>
     public string Category { get; }
 
     /// <summary>Gets the editor kind used by platform presenters.</summary>
@@ -93,7 +95,7 @@ public sealed class PropertyDescriptorModel
     /// <summary>Gets an optional platform template key for custom editors.</summary>
     public string? TemplateKey { get; }
 
-    /// <summary>Gets a value indicating whether the descriptor has a value.</summary>
+    /// <summary>Gets a value indicating whether the current value is neither null nor blank text.</summary>
     public bool HasValue => Value is not null && (Value is not string text || text.Trim().Length > 0);
 
     /// <summary>Gets a value indicating whether explicit choices are available.</summary>
@@ -114,7 +116,7 @@ public sealed class PropertyDescriptorModel
     /// <summary>Gets a value indicating whether the property can be edited.</summary>
     public bool CanEdit => !IsReadOnly;
 
-    /// <summary>Gets a value indicating whether reset should be offered.</summary>
+    /// <summary>Gets a value indicating whether an editable, modified property has a reset command.</summary>
     public bool CanReset => !IsReadOnly && IsModified && ResetCommand is not null;
 
     /// <summary>Gets a culture-invariant display string for the current value.</summary>
@@ -124,8 +126,8 @@ public sealed class PropertyDescriptorModel
     public string CategoryKey => string.Format(CultureInfo.InvariantCulture, CategoryKeyFormat, Category, Key);
 
     /// <summary>Creates a descriptor snapshot with an updated value.</summary>
-    /// <param name="value">The updated value.</param>
-    /// <returns>The descriptor snapshot.</returns>
+    /// <param name="value">The current property value for the new snapshot.</param>
+    /// <returns>A new snapshot with the updated value and the original metadata unchanged.</returns>
     public PropertyDescriptorModel WithValue(object? value)
     {
         var currentCategory = Category;
@@ -157,8 +159,8 @@ public sealed class PropertyDescriptorModel
     }
 
     /// <summary>Formats a property value for display.</summary>
-    /// <param name="value">The property value.</param>
-    /// <returns>The formatted value.</returns>
+    /// <param name="value">The current value to display.</param>
+    /// <returns>Culture-invariant text, or an empty string for null. Dates use the format <c>yyyy-MM-dd HH:mm</c>.</returns>
     private static string FormatValue(object? value) => value switch
     {
         null => string.Empty,
@@ -169,8 +171,8 @@ public sealed class PropertyDescriptorModel
     };
 
     /// <summary>Compares two property values for equality.</summary>
-    /// <param name="left">The left value.</param>
-    /// <param name="right">The right value.</param>
+    /// <param name="left">The first snapshot value.</param>
+    /// <param name="right">The second snapshot value.</param>
     /// <returns><c>true</c> when the values are equal; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool ValuesEqual(object? left, object? right) => Equals(left, right);

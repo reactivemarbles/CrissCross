@@ -10,11 +10,11 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Allows you to manage the animations of the window icon in the taskbar.</summary>
+/// <summary>Controls the progress indicator on a window's taskbar button.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class TaskBarService : ITaskBarService
 {
-    /// <summary>Stores the _progressStates value.</summary>
+    /// <summary>Holds taskbar progress states keyed by window handle.</summary>
     private readonly Dictionary<IntPtr, TaskBarProgressState> _progressStates = [];
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>

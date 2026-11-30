@@ -8,11 +8,11 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Provides the SecondColorDecorator member.</summary>
-/// <param name="storage">The storage value.</param>
+/// <summary>Exposes a picker's second color through the common color storage interface.</summary>
+/// <param name="storage">The store that owns the second color.</param>
 internal sealed class SecondColorDecorator(ISecondColorStorage storage) : IColorStateStorage
 {
-    /// <summary>Gets or sets ColorState.</summary>
+    /// <summary>Gets or sets the second color in the underlying store.</summary>
     public ColorState ColorState
     {
         get => storage.SecondColorState;

@@ -20,26 +20,26 @@ namespace CrissCross.Reactive.WPF;
 namespace CrissCross.WPF;
 #endif
 
-/// <summary>View Model Routed View Host.</summary>
+/// <summary>Resolves and displays views for routed view models and keeps a history for backward navigation.</summary>
 /// <seealso cref="RoutedViewHost" />
 [System.Diagnostics.DebuggerDisplay("ViewModelRoutedViewHost: {ViewLocator}")]
 public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedViewModelRoutedViewHost, IDisposable
 {
-    /// <summary>The navigate back is enabled property.</summary>
+    /// <summary>The dependency property for <see cref="CanNavigateBack"/>.</summary>
     public static readonly DependencyProperty CanNavigateBackProperty = DependencyProperty.Register(
         nameof(CanNavigateBack),
         typeof(bool?),
         typeof(ViewModelRoutedViewHost),
         new(false));
 
-    /// <summary>The host name property.</summary>
+    /// <summary>The dependency property for <see cref="HostName"/>.</summary>
     public static readonly DependencyProperty HostNameProperty = DependencyProperty.Register(
         nameof(HostName),
         typeof(string),
         typeof(ViewModelRoutedViewHost),
         new(string.Empty));
 
-    /// <summary>The navigate back is enabled property.</summary>
+    /// <summary>The dependency property for <see cref="NavigateBackIsEnabled"/>.</summary>
     public static readonly DependencyProperty NavigateBackIsEnabledProperty = DependencyProperty.Register(
         nameof(NavigateBackIsEnabled),
         typeof(bool?),
@@ -49,31 +49,31 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     /// <summary>The offset from the end of the stack to the previous entry.</summary>
     private const int PreviousEntryOffset = 2;
 
-    /// <summary>Stores the can Navigate Back Subject value.</summary>
+    /// <summary>Publishes changes in whether the history contains a previous entry.</summary>
     private readonly Signal<bool?> _canNavigateBackSubject = new();
 
-    /// <summary>Stores the current View Model value.</summary>
+    /// <summary>Publishes the view model selected when navigation completes.</summary>
     private readonly Signal<INotifiyRoutableViewModel> _currentViewModel = new();
 
-    /// <summary>Stores the active View Model value.</summary>
+    /// <summary>Holds the active view model used when sending navigation notifications.</summary>
     private IRxObject? _activeViewModel;
 
-    /// <summary>Stores the current View value.</summary>
+    /// <summary>Holds the resolved view to display when navigation completes.</summary>
     private IViewFor? _currentView;
 
-    /// <summary>Stores the last View value.</summary>
+    /// <summary>Holds the view in place before the latest forward navigation.</summary>
     private IViewFor? _lastView;
 
-    /// <summary>Stores the navigate Back value.</summary>
+    /// <summary>Tracks whether the pending request navigates back instead of adding a history entry.</summary>
     private bool _navigateBack;
 
-    /// <summary>Stores the reset Stack value.</summary>
+    /// <summary>Tracks whether to clear the history when the pending request completes.</summary>
     private bool _resetStack;
 
-    /// <summary>Stores the to View Model value.</summary>
+    /// <summary>Holds the destination view model for the current navigation request.</summary>
     private IRxObject? _toViewModel;
 
-    /// <summary>Stores the disposed value.</summary>
+    /// <summary>Records whether disposal has started so cleanup runs only once.</summary>
     private int _disposedValue;
 
     /// <summary>Stores the navigation result subscription.</summary>
@@ -109,24 +109,17 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     /// </value>
     public IViewLocator? ViewLocator { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
-    /// <value><c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.</value>
+    /// <summary>Gets or sets a value indicating whether the history has a previous entry.</summary>
     public bool? CanNavigateBack
     {
         get => (bool?)GetValue(CanNavigateBackProperty);
         set => SetValue(CanNavigateBackProperty, value);
     }
 
-    /// <summary>Gets the can navigate back observable.</summary>
-    /// <value>
-    /// The can navigate back observable.
-    /// </value>
+    /// <summary>Gets an observable that reports whether the history has a previous entry.</summary>
     public IObservable<bool?> CanNavigateBackObservable => _canNavigateBackSubject;
 
-    /// <summary>Gets the current view model.</summary>
-    /// <value>
-    /// The current view model.
-    /// </value>
+    /// <summary>Gets an observable that publishes the view model selected by navigation.</summary>
     public IObservable<INotifiyRoutableViewModel> CurrentViewModel => _currentViewModel.Publish().RefCount();
 
     /// <summary>Gets or sets the name of the host.</summary>
@@ -139,34 +132,27 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
         set => SetValue(HostNameProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
-    /// <value>
-    ///   <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether the host permits backward navigation.</summary>
+    /// <value>True to permit backward navigation, or false or null to block it. The default is true.</value>
     public bool? NavigateBackIsEnabled
     {
         get => (bool?)GetValue(NavigateBackIsEnabledProperty);
         set => SetValue(NavigateBackIsEnabledProperty, value);
     }
 
-    /// <summary>Gets the navigation stack.</summary>
-    /// <value>
-    /// The navigation stack.
-    /// </value>
+    /// <summary>Gets the observable collection of view model types in the navigation history.</summary>
     public ObservableCollection<Type?> NavigationStack { get; } = [];
 
-    /// <summary>Gets a value indicating whether [requires setup].</summary>
-    /// <value>
-    /// <c>true</c> if [requires setup]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets a value indicating whether this host requires setup before it can receive requests.</summary>
+    /// <value>Always true.</value>
     public bool RequiresSetup => true;
 
     /// <summary>Clears the history.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ClearHistory() => NavigationStack.Clear();
 
-    /// <summary>Navigates the ViewModel contract.</summary>
-    /// <typeparam name="T">The Type.</typeparam>
+    /// <summary>Navigates to a view model resolved by type, using the request's view contract and parameter.</summary>
+    /// <typeparam name="T">The view model type to resolve.</typeparam>
     /// <param name="request">The typed navigation request.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(NavigationKeyRequest<T> request)
@@ -235,8 +221,8 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
         InternalNavigate(resolution.ViewModel, resolution.View, resolution.Parameter);
     }
 
-    /// <summary>Navigates and resets.</summary>
-    /// <typeparam name="T">The Type.</typeparam>
+    /// <summary>Navigates to a view model resolved by type and clears the history when navigation completes.</summary>
+    /// <typeparam name="T">The view model type to resolve.</typeparam>
     /// <param name="request">The typed navigation request.</param>
     public void NavigateAndReset<T>(NavigationKeyRequest<T> request)
         where T : class, IRxObject
@@ -265,7 +251,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     public void NavigateAndReset<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => NavigateAndReset((IRxObject)viewModel, contract, parameter);
 
-    /// <summary>Navigates the and reset.</summary>
+    /// <summary>Navigates to the supplied view model using its default view and clears the history.</summary>
     /// <param name="viewModel">The view model.</param>
 #if NET8_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
@@ -311,9 +297,9 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
         InternalNavigate(resolution.ViewModel, resolution.View, resolution.Parameter);
     }
 
-    /// <summary>Navigates back.</summary>
-    /// <param name="parameter">The parameter.</param>
-    /// <returns>The target ViewModel.</returns>
+    /// <summary>Requests navigation to the previous history entry when backward navigation is enabled and available.</summary>
+    /// <param name="parameter">Optional data passed to the destination view model in the navigation notification.</param>
+    /// <returns>The view model resolved for the previous entry, or the existing destination if no request was made. May be null.</returns>
     public IRxObject? NavigateBack(object? parameter = null)
     {
         if (NavigateBackIsEnabled == true && CanNavigateBack == true && NavigationStack.Count > 1)
@@ -402,15 +388,15 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
             .Subscribe(HandleNavigating);
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
+    /// <summary>Unregisters the host and releases its navigation subscriptions and signals.</summary>
     public void Dispose()
     {
         Dispose(disposing: true);
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Disposes the specified disposing.</summary>
-    /// <param name="disposing">if set to <c>true</c> [disposing].</param>
+    /// <summary>Marks the host as disposed and releases its navigation resources on explicit disposal.</summary>
+    /// <param name="disposing">True to unregister the host and release its navigation resources; otherwise, false.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
@@ -550,7 +536,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
         }
     }
 
-    /// <summary>Runs the internal Navigate operation.</summary>
+    /// <summary>Resolves a registered view model by type and contract and starts navigation.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
     /// <param name="contract">The navigation contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
@@ -595,7 +581,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
         }
     }
 
-    /// <summary>Runs the internal Navigate operation.</summary>
+    /// <summary>Resolves a view for the supplied view model and sends the navigating notification.</summary>
     /// <param name="viewModel">The view model.</param>
     /// <param name="contract">The navigation contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
@@ -630,7 +616,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
         }
     }
 
-    /// <summary>Runs the internal Navigate operation for an already resolved ViewModel/View pair.</summary>
+    /// <summary>Sets the view model on an already resolved view and sends the navigating notification.</summary>
     /// <param name="viewModel">The view model.</param>
     /// <param name="view">The resolved view.</param>
     /// <param name="parameter">The navigation parameter.</param>

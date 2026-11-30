@@ -121,19 +121,19 @@ public class NavigationViewItem
     /// <summary>The template element chevron grid.</summary>
     private const string TemplateElementChevronGrid = "PART_ChevronGrid";
 
-    /// <summary>Provides the HasMenuItemsPropertyKey member.</summary>
+    /// <summary>The key used to set the read-only child-menu flag.</summary>
     private static readonly DependencyPropertyKey HasMenuItemsPropertyKey;
 
-    /// <summary>Provides the MenuItemsPropertyKey member.</summary>
+    /// <summary>The key used to initialize the read-only child-menu collection property.</summary>
     private static readonly DependencyPropertyKey MenuItemsPropertyKey;
 
     /// <summary>Reactive subscriptions per instance.</summary>
     private CompositeDisposable? _subscriptions;
 
-    /// <summary>Stores the _disposed value.</summary>
+    /// <summary>Prevents repeated disposal of the item's subscriptions.</summary>
     private int _disposed;
 
-    /// <summary>Provides the NavigationViewItem member.</summary>
+    /// <summary>Initializes static members of the <see cref="NavigationViewItem"/> class.</summary>
     static NavigationViewItem()
     {
         HasMenuItemsPropertyKey = DependencyProperty.RegisterReadOnly(
@@ -206,9 +206,9 @@ public class NavigationViewItem
         : this(name, icon, targetPageType) => SetValue(MenuItemsProperty, menuItems);
 
     /// <summary>Initializes a new instance of the <see cref="NavigationViewItem"/> class.</summary>
-    /// <param name="name">The name value.</param>
-    /// <param name="targetPageTag">The targetPageTag value.</param>
-    /// <param name="targetPageType">The targetPageType value.</param>
+    /// <param name="name">The label to display in the menu.</param>
+    /// <param name="targetPageTag">The key used to open the destination by name.</param>
+    /// <param name="targetPageType">The page type to create for the destination.</param>
     internal NavigationViewItem(string name, string targetPageTag, Type targetPageType)
         : this(name, targetPageType) => TargetPageTag = targetPageTag;
 
@@ -308,7 +308,7 @@ public class NavigationViewItem
     /// <summary>Gets or sets a value indicating whether this item is a menu element.</summary>
     public bool IsMenuElement { get; set; }
 
-    /// <summary>Gets the identifier.</summary>
+    /// <summary>Gets the identifier assigned when the item was created.</summary>
     public string Id { get; }
 
     /// <summary>Gets or sets an info badge.</summary>
@@ -520,9 +520,9 @@ public class NavigationViewItem
         e.Handled = true;
     }
 
-    /// <summary>Provides the OnMenuItemsSourceChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Replaces the child menu entries with the new source.</summary>
+    /// <param name="d">The item whose child menu source changed.</param>
+    /// <param name="e">The property change. The new source can be a collection, a single item or null.</param>
     private static void OnMenuItemsSourceChanged(DependencyObject? d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationViewItem navigationViewItem)
@@ -569,9 +569,9 @@ public class NavigationViewItem
         }
     }
 
-    /// <summary>Provides the OnMenuItems_CollectionChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the child-menu flag and assigns this item as the parent of each navigation child.</summary>
+    /// <param name="sender">The changed child-menu collection.</param>
+    /// <param name="e">The change notification. The handler reads the current collection.</param>
     private void OnMenuItems_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         SetValue(HasMenuItemsPropertyKey, MenuItems.Count > 0);
@@ -585,7 +585,7 @@ public class NavigationViewItem
         }
     }
 
-    /// <summary>Provides the InitializeNavigationViewEvents member.</summary>
+    /// <summary>Copies the parent view's pane state and subscribes to future pane changes.</summary>
     private void InitializeNavigationViewEvents()
     {
         _subscriptions?.Dispose();
@@ -614,7 +614,7 @@ public class NavigationViewItem
             .DisposeWith(_subscriptions);
     }
 
-    /// <summary>Provides the OnReactiveUnloaded member.</summary>
+    /// <summary>Clears the parent and releases pane subscriptions when the item unloads.</summary>
     private void OnReactiveUnloaded()
     {
         NavigationViewItemParent = null;
@@ -622,11 +622,11 @@ public class NavigationViewItem
         _subscriptions = null;
     }
 
-    /// <summary>Provides the NavAdapter member.</summary>
-    /// <param name="name">The name value.</param>
+    /// <summary>Supplies the target host name to view model navigation.</summary>
+    /// <param name="name">The host name, or null to pass an empty name to navigation.</param>
     private sealed class NavAdapter(string? name) : IUseNavigation
     {
-        /// <summary>Gets the Name value.</summary>
+        /// <summary>Gets the host name forwarded with the navigation request.</summary>
         public string? Name { get; } = name ?? string.Empty;
     }
 }

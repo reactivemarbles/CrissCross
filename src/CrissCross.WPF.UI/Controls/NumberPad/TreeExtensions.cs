@@ -8,14 +8,14 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Helper methods for UI-related tasks.</summary>
+/// <summary>Finds matching elements in WPF's logical and visual trees.</summary>
 internal static class TreeExtensions
 {
     /// <summary>Provides dependency object tree traversal extension members.</summary>
     /// <param name="source">The root element that marks the source of the search.</param>
     extension(DependencyObject source)
     {
-        /// <summary>Provides the FindChildren member.</summary>
+        /// <summary>Finds matching descendants in depth-first order without returning the source itself.</summary>
         /// <typeparam name="T">The type of the queried items.</typeparam>
         /// <returns>All descendants of <paramref name="source"/> that match the requested type.</returns>
         internal IEnumerable<T> FindChildren<T>()
@@ -137,13 +137,11 @@ internal static class TreeExtensions
         }
     }
 
-    /// <summary>Provides the TryFindFromPoint member.</summary>
-    /// <typeparam name="T">
-    /// The type of the element to be found on the visual tree of the element at the given location.
-    /// </typeparam>
-    /// <param name="reference">The main element which is used to perform hit testing.</param>
-    /// <param name="point">The position to be evaluated on the origin.</param>
-    /// <returns>A T.</returns>
+    /// <summary>Finds the matching element hit at a point, or the closest matching ancestor.</summary>
+    /// <typeparam name="T">The element type to find.</typeparam>
+    /// <param name="reference">The element whose input tree is tested.</param>
+    /// <param name="point">The point in the reference element's coordinates.</param>
+    /// <returns>The first match, or null if the point has no matching element or ancestor.</returns>
     internal static T? TryFindFromPoint<T>(UIElement reference, Point point)
         where T : DependencyObject
     {

@@ -68,8 +68,7 @@ public partial class SignalUI : RxObject, IPlottableUI
     [Reactive]
     private bool _ticks;
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.
-    /// It uses the default signal options.</summary>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class. It uses the default signal options.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="observable">The stream of series name, Y values (in <c>X</c>), X values (in <c>Y</c>) and Y axis index.</param>
     /// <param name="coordinatesObs">The pointer coordinates used to move the crosshair and marker to the nearest point.</param>
@@ -246,6 +245,7 @@ public partial class SignalUI : RxObject, IPlottableUI
     /// The stream of series name, Y values, X values and Y axis index. Batches need a name and equal, non-empty lists.
     /// When ticks are enabled, the X values are date and time ticks.
     /// </param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateSignal(
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable) =>
         observable

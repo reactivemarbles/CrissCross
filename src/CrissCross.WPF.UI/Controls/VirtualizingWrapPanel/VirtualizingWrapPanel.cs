@@ -362,8 +362,8 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         return new(x, y, width, height);
     }
 
-    /// <summary>Private callback for <see cref="OrientationProperty"/>.</summary>
-    /// <param name="d">The d value.</param>
+    /// <summary>Notifies the panel when its orientation changes so it can update the mouse-wheel scroll direction.</summary>
+    /// <param name="d">The panel whose orientation changed.</param>
     /// <param name="_">Unused event arguments required by the dependency property callback.</param>
     private static void OnOrientationChanged(DependencyObject d, DependencyPropertyChangedEventArgs _)
     {
@@ -502,11 +502,11 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         return (GetRowIndex(offsetInPixel), offsetInPixel);
     }
 
-    /// <summary>Gets container style of the <see cref="ItemsControl"/>.</summary>
-    /// <typeparam name="T">The type.</typeparam>
-    /// <param name="property">The property value.</param>
-    /// <param name="fallbackValue">The fallbackvalue.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the first matching setter from the item container style.</summary>
+    /// <typeparam name="T">The expected type of the setter value.</typeparam>
+    /// <param name="property">The dependency property to look up.</param>
+    /// <param name="fallbackValue">The value to use if the style has no non-null value for the property.</param>
+    /// <returns>The matching setter value or <paramref name="fallbackValue"/>.</returns>
     private T ReadItemContainerStyle<T>(DependencyProperty property, T fallbackValue)
         where T : notnull
     {
@@ -528,9 +528,9 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         return (T)(value ?? fallbackValue);
     }
 
-    /// <summary>Gets item row index.</summary>
-    /// <param name="location">The location value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a distance along the scroll axis to a zero-based row index.</summary>
+    /// <param name="location">The distance from the panel's start along the scroll axis, in device-independent pixels.</param>
+    /// <returns>The row index, clamped between zero and the row count, inclusive.</returns>
     private int GetRowIndex(double location)
     {
         var calculatedRowIndex = (int)Math.Floor(location / GetHeight(ChildSize));
@@ -539,8 +539,8 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         return Math.Max(Math.Min(calculatedRowIndex, maxRowIndex), 0);
     }
 
-    /// <summary>Updates child size of <see cref="ItemSize"/>.</summary>
-    /// <param name="availableSize">The availableSize value.</param>
+    /// <summary>Updates the child size and row counts for the available space.</summary>
+    /// <param name="availableSize">The space available to the panel before applying any group viewport constraints.</param>
     private void UpdateChildSize(Size availableSize)
     {
         if (
@@ -579,8 +579,8 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         RowCount = (int)Math.Ceiling((double)Items.Count / ItemsPerRowCount);
     }
 
-    /// <summary>Calculates child size.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Creates and measures the first item container without size constraints.</summary>
+    /// <returns>The first container's desired size, or zero width and height if the panel has no items.</returns>
     private Size CalculateChildSize()
     {
         if (Items.Count == 0)

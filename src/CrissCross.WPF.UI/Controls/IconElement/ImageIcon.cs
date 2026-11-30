@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents an icon that uses an <see cref="System.Windows.Controls.Image"/> as its content.</summary>
+/// <summary>Draws an icon from an image source.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ImageIcon : IconElement
 {
@@ -22,24 +22,22 @@ public class ImageIcon : IconElement
             FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender,
             OnSourcePropertyChanged));
 
-    /// <summary>Gets or sets the Source on this Image.</summary>
+    /// <summary>Gets or sets the image drawn inside the icon, or null for an empty icon.</summary>
     public ImageSource? Source
     {
         get => (ImageSource)GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
     }
 
-    /// <summary>Gets or sets the image.</summary>
+    /// <summary>Gets or sets the child that draws the source. It is null before the child is created.</summary>
     protected System.Windows.Controls.Image? Image { get; set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Initializes the children.</summary>
-    /// <returns>
-    /// A UIElement.
-    /// </returns>
+    /// <summary>Creates the image child and configures it to fill the bounds without stretching out of proportion.</summary>
+    /// <returns>The WPF image that renders the icon's source.</returns>
     protected override UIElement InitializeChildren()
     {
         Image = new() { Source = Source, Stretch = Stretch.UniformToFill };
@@ -47,9 +45,9 @@ public class ImageIcon : IconElement
         return Image;
     }
 
-    /// <summary>Provides the OnSourcePropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the image source when the icon's image child exists.</summary>
+    /// <param name="d">The icon whose source changed.</param>
+    /// <param name="e">The change data that supplies the new source.</param>
     private static void OnSourcePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var self = (ImageIcon)d;

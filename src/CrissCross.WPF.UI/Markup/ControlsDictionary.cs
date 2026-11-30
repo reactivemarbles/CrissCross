@@ -10,8 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Markup;
 namespace CrissCross.WPF.UI.Markup;
 #endif
 
-/// <summary>Provides a dictionary implementation that contains controls resources used by components and other elements
-/// of a WPF application.</summary>
+/// <summary>Loads the built-in styles and templates for CrissCross WPF controls.</summary>
 /// <example>
 /// <code lang="xml">
 /// &lt;Application
@@ -32,7 +31,7 @@ namespace CrissCross.WPF.UI.Markup;
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ControlsDictionary : ResourceDictionary
 {
-    /// <summary>Provides the DictionaryUri member.</summary>
+    /// <summary>The pack URI of the control resource dictionary in the current assembly.</summary>
 #if REACTIVE_SHIM
     private const string DictionaryUri =
         "pack://application:,,,/CrissCross.WPF.UI.Reactive;component/Resources/CrissCross.Ui.xaml";

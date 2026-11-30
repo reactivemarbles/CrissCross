@@ -8,30 +8,30 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifDataStream member.</summary>
+/// <summary>Stores the metadata and frame positions needed to replay a GIF.</summary>
 internal sealed class GifDataStream
 {
     /// <summary>Initializes a new instance of the <see cref="GifDataStream"/> class.</summary>
     private GifDataStream() { }
 
-    /// <summary>Gets the Header value.</summary>
+    /// <summary>Gets the file version and canvas dimensions from the GIF header.</summary>
     internal GifHeader? Header { get; private set; }
 
-    /// <summary>Gets GlobalColorTable.</summary>
+    /// <summary>Gets the shared palette, or null if the GIF has no global palette.</summary>
     internal GifColor[]? GlobalColorTable { get; private set; }
 
-    /// <summary>Gets Frames.</summary>
+    /// <summary>Gets the read-only list of image frames in their order in the file.</summary>
     internal IList<GifFrame>? Frames { get; private set; }
 
-    /// <summary>Gets Extensions.</summary>
+    /// <summary>Gets the read-only list of file-level extensions, such as comments and application metadata.</summary>
     internal IList<GifExtension>? Extensions { get; private set; }
 
-    /// <summary>Gets or sets RepeatCount.</summary>
+    /// <summary>Gets or sets the loop count. Zero means repeat indefinitely and the fallback count is one.</summary>
     internal ushort RepeatCount { get; set; }
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the GIF header, palettes, extensions, and frame locations without decoding the pixels.</summary>
+    /// <param name="stream">The readable, seekable stream positioned at the GIF signature.</param>
+    /// <returns>A task that supplies the GIF metadata used for playback.</returns>
     internal static async Task<GifDataStream> ReadAsync(Stream stream)
     {
         var file = new GifDataStream();
@@ -39,9 +39,9 @@ internal sealed class GifDataStream
         return file;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the header and body, then determines playback's loop count from the application metadata.</summary>
+    /// <param name="stream">The GIF stream positioned at the signature.</param>
+    /// <returns>A task that completes after the metadata and repeat count are set.</returns>
     private async Task ReadInternalAsync(Stream stream)
     {
         Header = await GifHeader.ReadAsync(stream).ConfigureAwait(false);
@@ -79,9 +79,10 @@ internal sealed class GifDataStream
         return null;
     }
 
-    /// <summary>Provides the ReadFramesAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Collects the image frames and file-level extensions until the end marker.</summary>
+    /// <param name="stream">The stream positioned after the header and optional global color table.</param>
+    /// <returns>A task that completes when the read-only frame and extension lists are set.</returns>
+    /// <remarks>If an unknown block appears after at least one frame, the decoder treats it as the end of the GIF.</remarks>
     private async Task ReadFramesAsync(Stream stream)
     {
         var frames = new List<GifFrame>();

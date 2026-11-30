@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Simple Card with content and <see cref="Footer"/>.</summary>
+/// <summary>Displays content between an optional header and footer.</summary>
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(Card), "Card.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -44,28 +44,28 @@ public class Card : System.Windows.Controls.ContentControl
         typeof(Card),
         new(false));
 
-    /// <summary>Gets or sets additional content displayed at the bottom.</summary>
+    /// <summary>Gets or sets the content displayed below the main content. The default is no footer.</summary>
     public object Footer
     {
         get => GetValue(FooterProperty);
         set => SetValue(FooterProperty, value);
     }
 
-    /// <summary>Gets whether the Card has a Footer.</summary>
+    /// <summary>Gets a value indicating whether the footer content is not null.</summary>
     public bool HasFooter
     {
         get => (bool)GetValue(HasFooterProperty);
         internal set => SetValue(HasFooterProperty, value);
     }
 
-    /// <summary>Gets or sets additional content displayed at the top.</summary>
+    /// <summary>Gets or sets the content displayed above the main content. The default is no header.</summary>
     public object? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
-    /// <summary>Gets a value indicating whether the card has a header.</summary>
+    /// <summary>Gets a value indicating whether the header content is not null.</summary>
     public bool HasHeader
     {
         get => (bool)GetValue(HasHeaderProperty);
@@ -76,9 +76,9 @@ public class Card : System.Windows.Controls.ContentControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the FooterChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates whether the card has a footer after the footer content changes.</summary>
+    /// <param name="d">The card whose footer changed.</param>
+    /// <param name="e">The property change. The callback reads the footer from the card.</param>
     private static void FooterChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -90,9 +90,9 @@ public class Card : System.Windows.Controls.ContentControl
         control.SetValue(HasFooterProperty, control.Footer is not null);
     }
 
-    /// <summary>Provides the HeaderChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates whether the card has a header after the header content changes.</summary>
+    /// <param name="d">The card whose header changed.</param>
+    /// <param name="e">The property change. The callback reads the header from the card.</param>
     private static void HeaderChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;

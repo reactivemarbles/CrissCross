@@ -158,6 +158,7 @@ internal static class WpfPlotExtensions
     {
         /// <summary>Maps a plot cursor to its WPF equivalent.</summary>
         /// <returns>The WPF cursor.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">The cursor value is not defined.</exception>
         internal System.Windows.Input.Cursor GetCursor() => cursor switch
         {
             PlotCursor.Arrow => Cursors.Arrow,

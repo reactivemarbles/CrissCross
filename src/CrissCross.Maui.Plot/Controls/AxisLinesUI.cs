@@ -128,8 +128,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a line at position 0 and moves it when the observable sends data.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a line at position 0 and moves it when the observable sends data.</summary>
     /// <param name="plot">The plot that receives the line.</param>
     /// <param name="observable">The source of names and positions. Items with an empty name or a null position are ignored.</param>
     /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
@@ -165,8 +164,7 @@ public partial class AxisLinesUI : RxObject
         }
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a horizontal blue line with the label "---" at a fixed position.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a horizontal blue line with the label "---" at a fixed position.</summary>
     /// <param name="plot">The plot that receives the line.</param>
     /// <param name="position">The Y coordinate of the line, in plot units.</param>
     /// <param name="linePattern">The pattern of the line.</param>
@@ -175,8 +173,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a blue line with the label "---" at a fixed position.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a blue line with the label "---" at a fixed position.</summary>
     /// <param name="plot">The plot that receives the line.</param>
     /// <param name="position">The coordinate of the line: Y for a horizontal line, X for a vertical line.</param>
     /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
@@ -186,8 +183,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a blue line with the label "---" at a fixed position.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a blue line with the label "---" at a fixed position.</summary>
     /// <param name="plot">The plot that receives the line.</param>
     /// <param name="position">The coordinate of the line: Y for a horizontal line, X for a vertical line.</param>
     /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
@@ -198,8 +194,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a line with the label "---" at a fixed position.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a line with the label "---" at a fixed position.</summary>
     /// <param name="plot">The plot that receives the line.</param>
     /// <param name="position">The coordinate of the line: Y for a horizontal line, X for a vertical line.</param>
     /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
@@ -211,8 +206,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a line at a fixed position.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a line at a fixed position.</summary>
     /// <param name="plot">The plot that receives the line.</param>
     /// <param name="position">The coordinate of the line: Y for a horizontal line, X for a vertical line.</param>
     /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>

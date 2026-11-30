@@ -10,11 +10,12 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the ResourceAccessor member.</summary>
-/// <param name="controlType">The controlType value.</param>
+/// <summary>Looks up localized strings in a control's assembly resources.</summary>
+/// <param name="controlType">The control type that identifies the assembly and resource name.</param>
+/// <exception cref="ArgumentNullException"><paramref name="controlType"/> is null.</exception>
 internal sealed class ResourceAccessor(Type controlType)
 {
-    /// <summary>Resource key for .</summary>
+    /// <summary>The resource key for the basic rating label.</summary>
     internal const string BasicRatingString = "BasicRatingString";
 
     /// <summary>Resource key for CommunityRatingString.</summary>
@@ -458,15 +459,15 @@ internal sealed class ResourceAccessor(Type controlType)
     /// <summary>Resource key for NoiseAsset256X256Png.</summary>
     internal const string NoiseAsset256X256Png = "NoiseAsset_256X256_PNG";
 
-    /// <summary>Stores the _controlType value.</summary>
+    /// <summary>The control type used to locate the resource set.</summary>
     private readonly Type _controlType = controlType ?? throw new ArgumentNullException(nameof(controlType));
 
-    /// <summary>Stores the _resourceManager value.</summary>
+    /// <summary>The resource lookup created on the first request.</summary>
     private ResourceManager? _resourceManager;
 
-    /// <summary>Provides the GetLocalizedStringResource member.</summary>
-    /// <param name="resourceName">The resourceName value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Looks up a string using the current UI culture and its resource fallback.</summary>
+    /// <param name="resourceName">The key to look up in the control's resource set.</param>
+    /// <returns>The localized string, or null if no matching entry exists.</returns>
     internal string? GetLocalizedStringResource(string resourceName)
     {
         if (_resourceManager is null)

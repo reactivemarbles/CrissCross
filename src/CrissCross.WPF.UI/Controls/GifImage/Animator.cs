@@ -18,7 +18,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents Animator.</summary>
+/// <summary>Plays an animated GIF in WPF by drawing each frame into a shared bitmap.</summary>
 /// <seealso cref="System.Windows.DependencyObject" />
 /// <seealso cref="System.IDisposable" />
 [System.Diagnostics.DebuggerDisplay("Animator: {CurrentFrameIndex}")]
@@ -72,69 +72,69 @@ public abstract partial class Animator : DependencyObject, IDisposable
     /// <summary>The bitmap stride alignment mask.</summary>
     private const int BitmapStrideAlignmentMask = 31;
 
-    /// <summary>Stores the _bitmap value.</summary>
+    /// <summary>The writable bitmap that displays the current frame.</summary>
     private readonly WriteableBitmap _bitmap;
 
-    /// <summary>Stores the _cachedFrameBytes value.</summary>
+    /// <summary>The decoded palette indexes for each frame when caching is enabled.</summary>
     private readonly byte[][]? _cachedFrameBytes;
 
-    /// <summary>Stores the _cacheFrameDataInMemory value.</summary>
+    /// <summary>Controls whether playback uses cached indexes or decodes each frame on demand.</summary>
     private readonly bool _cacheFrameDataInMemory;
 
-    /// <summary>Stores the _indexStreamBuffer value.</summary>
+    /// <summary>The reusable buffer for compressed GIF frame data.</summary>
     private readonly byte[] _indexStreamBuffer;
 
-    /// <summary>Stores the _isSourceStreamOwner value.</summary>
+    /// <summary>Indicates whether disposing the animator closes the source stream.</summary>
     private readonly bool _isSourceStreamOwner;
 
-    /// <summary>Stores the _loadFramesDataTask value.</summary>
+    /// <summary>The background task that fills the frame cache, or null if caching is disabled.</summary>
     private readonly Task? _loadFramesDataTask;
 
-    /// <summary>Stores the _metadata value.</summary>
+    /// <summary>The parsed GIF header, frame locations, and playback metadata.</summary>
     private readonly GifDataStream _metadata;
 
-    /// <summary>Stores the _palettes value.</summary>
+    /// <summary>The color lookup table and optional transparency index for each frame.</summary>
     private readonly Dictionary<int, GifPalette> _palettes;
 
-    /// <summary>Stores the _previousBackBuffer value.</summary>
+    /// <summary>A copy of the bitmap used when a frame asks to restore the previous image.</summary>
     private readonly byte[] _previousBackBuffer;
 
-    /// <summary>Stores the _sourceStream value.</summary>
+    /// <summary>The seekable stream that holds the original GIF bytes for decoding.</summary>
     private readonly Stream _sourceStream;
 
-    /// <summary>Stores the _sourceUri value.</summary>
+    /// <summary>The URI used to open the GIF, or null if the caller supplied its stream.</summary>
     private readonly Uri? _sourceUri;
 
-    /// <summary>Stores the _stride value.</summary>
+    /// <summary>The number of bytes between consecutive bitmap rows.</summary>
     private readonly int _stride;
 
-    /// <summary>Stores the _timingManager value.</summary>
+    /// <summary>Tracks frame delays, the pause state, and when the repeat limit is reached.</summary>
     private readonly TimingManager _timingManager;
 
-    /// <summary>Stores the _cancellationTokenSource value.</summary>
+    /// <summary>Signals the active playback loop to stop.</summary>
     private CancellationTokenSource? _cancellationTokenSource;
 
-    /// <summary>Stores the _disposed value.</summary>
+    /// <summary>Prevents disposal from running more than once.</summary>
     private int _disposed;
 
-    /// <summary>Stores the _disposing value.</summary>
+    /// <summary>Prevents playback from reporting errors that occur during cleanup.</summary>
     private volatile bool _disposing;
 
-    /// <summary>Stores the _isStarted value.</summary>
+    /// <summary>Indicates whether a playback loop has been started for the current run.</summary>
     private bool _isStarted;
 
-    /// <summary>Stores the _previousFrame value.</summary>
+    /// <summary>The last rendered frame, whose disposal rule the renderer applies before drawing the next frame.</summary>
     private GifFrame? _previousFrame;
 
-    /// <summary>Stores the _previousFrameIndex value.</summary>
+    /// <summary>The last rendered frame index, used to detect a return to the start of the sequence.</summary>
     private int _previousFrameIndex;
 
     /// <summary>Initializes a new instance of the <see cref="Animator"/> class.</summary>
-    /// <param name="sourceStream">The sourceStream value.</param>
-    /// <param name="sourceUri">The sourceUri value.</param>
-    /// <param name="metadata">The metadata value.</param>
-    /// <param name="repeatBehavior">The repeatBehavior value.</param>
-    /// <param name="cacheFrameDataInMemory">The cacheFrameDataInMemory value.</param>
+    /// <param name="sourceStream">The seekable stream that contains the GIF.</param>
+    /// <param name="sourceUri">The URI used to open the stream. Pass null if the caller owns the stream.</param>
+    /// <param name="metadata">The parsed header and frames for this stream.</param>
+    /// <param name="repeatBehavior">How often to play. Use the default setting to follow the GIF's repeat count.</param>
+    /// <param name="cacheFrameDataInMemory">True to decode and keep every frame's palette indexes before playback. False to decode on demand.</param>
     internal Animator(
         Stream sourceStream,
         Uri? sourceUri,
@@ -173,22 +173,20 @@ public abstract partial class Animator : DependencyObject, IDisposable
         Dispose(false);
     }
 
-    /// <summary>Occurs when [animation completed].</summary>
+    /// <summary>Occurs when playback reaches the configured repeat limit.</summary>
     public event EventHandler<AnimationCompletedEventArgs>? AnimationCompleted;
 
-    /// <summary>Occurs when [animation started].</summary>
+    /// <summary>Occurs when a new playback run starts, but not when a paused run resumes.</summary>
     public event EventHandler<AnimationStartedEventArgs>? AnimationStarted;
 
-    /// <summary>Occurs when [current frame changed].</summary>
+    /// <summary>Occurs when playback assigns a frame index, including when it returns to the first frame.</summary>
     public event EventHandler? CurrentFrameChanged;
 
-    /// <summary>Occurs when [error].</summary>
+    /// <summary>Occurs when the animator reports a failure.</summary>
     public event EventHandler<AnimationErrorEventArgs>? Error;
 
     /// <summary>Gets the index of the current frame.</summary>
-    /// <value>
-    /// The index of the current frame.
-    /// </value>
+    /// <value>A zero-based index in the GIF's frame list.</value>
     public int CurrentFrameIndex
     {
         get => field;
@@ -199,66 +197,54 @@ public abstract partial class Animator : DependencyObject, IDisposable
         }
     }
 
-    /// <summary>Gets the frame count.</summary>
-    /// <value>
-    /// The frame count.
-    /// </value>
+    /// <summary>Gets the number of frames stored in the GIF, without counting playback repeats.</summary>
     public int FrameCount => _metadata.Frames!.Count;
 
-    /// <summary>Gets a value indicating whether this instance is complete.</summary>
-    /// <value>
-    ///   <c>true</c> if this instance is complete; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets a value indicating whether playback has started and reached its repeat limit.</summary>
     public bool IsComplete => _isStarted && _timingManager.IsComplete;
 
-    /// <summary>Gets a value indicating whether this instance is paused.</summary>
-    /// <value>
-    ///   <c>true</c> if this instance is paused; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets a value indicating whether the playback timer is paused.</summary>
     public bool IsPaused => _timingManager.IsPaused;
 
-    /// <summary>Gets the Bitmap value.</summary>
+    /// <summary>Gets the bitmap that displays the latest rendered frame.</summary>
     internal BitmapSource Bitmap => _bitmap;
 
-    /// <summary>Gets the animation source.</summary>
-    /// <value>
-    /// The animation source.
-    /// </value>
+    /// <summary>Gets the animation target reported as the source of playback events.</summary>
     protected abstract object AnimationSource { get; }
 
-    /// <summary>Provides the Dispose member.</summary>
+    /// <summary>Stops playback and closes the GIF stream if the animator opened it.</summary>
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Pauses this instance.</summary>
+    /// <summary>Pauses the playback timer without changing the current frame index.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Pause() => _timingManager.Pause();
 
-    /// <summary>Plays this instance.</summary>
+    /// <summary>Starts or resumes playback without waiting for it to finish.</summary>
+    /// <remarks>When a completed run plays again, it resets the timing. Listen to <see cref="Error"/> for rendering failures.</remarks>
     public void Play() => _ = PlayAsync();
 
-    /// <summary>Rewinds this instance.</summary>
+    /// <summary>Returns playback to the first frame. If playback is stopped, it redraws the first frame without restarting.</summary>
     public void Rewind() => _ = RewindAsync();
 
-    /// <summary>Converts to string.</summary>
-    /// <returns>
-    /// A <see cref="string" /> that represents this instance.
-    /// </returns>
+    /// <summary>Describes where the animator reads its GIF.</summary>
+    /// <returns>The GIF label followed by its URI, or by the stream's description when no URI is available.</returns>
     public override string ToString()
     {
         var s = _sourceUri?.ToString() ?? _sourceStream.ToString();
         return $"GIF: {s}";
     }
 
-    /// <summary>Provides the CreateAsyncCore member.</summary>
-    /// <typeparam name="TAnimator">The type.</typeparam>
-    /// <param name="sourceUri">The sourceUri value.</param>
-    /// <param name="progress">The progress value.</param>
-    /// <param name="create">The create value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Opens a GIF by URI and passes its stream and metadata to an animator factory.</summary>
+    /// <typeparam name="TAnimator">The animator type that the factory creates.</typeparam>
+    /// <param name="sourceUri">The file, application resource, or web URI to open.</param>
+    /// <param name="progress">The optional download progress receiver. A report of -1 means the download size is unknown.</param>
+    /// <param name="create">The factory that receives the open stream and parsed metadata.</param>
+    /// <returns>A task that supplies the new animator. The stream stays open after a successful call.</returns>
+    /// <remarks>If reading or construction fails, this method closes the stream.</remarks>
     internal static async Task<TAnimator> CreateAsyncCore<TAnimator>(
         Uri sourceUri,
         IProgress<int>? progress,
@@ -282,12 +268,12 @@ public abstract partial class Animator : DependencyObject, IDisposable
         }
     }
 
-    /// <summary>Provides the CreateAsyncCore member.</summary>
-    /// <typeparam name="TAnimator">The type.</typeparam>
-    /// <param name="sourceStream">The sourceStream value.</param>
-    /// <param name="create">The create value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="ArgumentException">Thrown when <c>!sourceStream.CanSeek</c>.</exception>
+    /// <summary>Reads GIF metadata from the start of a stream, then calls an animator factory.</summary>
+    /// <typeparam name="TAnimator">The animator type that the factory creates.</typeparam>
+    /// <param name="sourceStream">The GIF stream. It must support seeking and remains open after the call.</param>
+    /// <param name="create">The factory that receives the parsed GIF metadata.</param>
+    /// <returns>A task that supplies the animator made by the factory.</returns>
+    /// <exception cref="ArgumentException">The source stream does not support seeking.</exception>
     internal static async Task<TAnimator> CreateAsyncCore<TAnimator>(
         Stream sourceStream,
         Func<GifDataStream, TAnimator> create)
@@ -303,7 +289,7 @@ public abstract partial class Animator : DependencyObject, IDisposable
         return create(metadata);
     }
 
-    /// <summary>Provides the OnRepeatBehaviorChanged member.</summary>
+    /// <summary>Updates playback timing and rewinds only when the effective repeat behavior changes.</summary>
     internal void OnRepeatBehaviorChanged()
     {
         if (_timingManager is null)
@@ -322,8 +308,8 @@ public abstract partial class Animator : DependencyObject, IDisposable
         Rewind();
     }
 
-    /// <summary>Provides the ShowFirstFrameAsync member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Draws and pauses on the first frame. Rendering failures raise <see cref="Error"/>.</summary>
+    /// <returns>A task that completes after the first-frame attempt.</returns>
     internal async Task ShowFirstFrameAsync()
     {
         try
@@ -343,9 +329,8 @@ public abstract partial class Animator : DependencyObject, IDisposable
         }
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release
-    /// only unmanaged resources.</param>
+    /// <summary>Cancels playback, removes the timer callback, and closes the source stream if owned.</summary>
+    /// <param name="disposing">True for an explicit dispose call. False when invoked by the finalizer.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -374,29 +359,29 @@ public abstract partial class Animator : DependencyObject, IDisposable
         }
     }
 
-    /// <summary>Gets the specified repeat behavior.</summary>
-    /// <returns>A RepeatBehavior.</returns>
+    /// <summary>Reads the playback repeat setting from the animation target.</summary>
+    /// <returns>The requested repeat behavior. The default lets the GIF choose.</returns>
     protected abstract RepeatBehavior GetSpecifiedRepeatBehavior();
 
-    /// <summary>Called when [animation completed].</summary>
+    /// <summary>Reports that the animation has reached its repeat limit.</summary>
     protected virtual void OnAnimationCompleted() =>
         AnimationCompleted?.Invoke(this, new AnimationCompletedEventArgs(AnimationSource));
 
-    /// <summary>Called when [animation started].</summary>
+    /// <summary>Reports that a new playback run has started.</summary>
     protected virtual void OnAnimationStarted() =>
         AnimationStarted?.Invoke(this, new AnimationStartedEventArgs(AnimationSource));
 
-    /// <summary>Called when [current frame changed].</summary>
+    /// <summary>Reports an assignment to the current frame index.</summary>
     protected virtual void OnCurrentFrameChanged() => CurrentFrameChanged?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>Called when [error].</summary>
-    /// <param name="ex">The ex.</param>
-    /// <param name="kind">The kind.</param>
+    /// <summary>Reports an animation failure and identifies the affected target.</summary>
+    /// <param name="ex">The exception that caused the failure.</param>
+    /// <param name="kind">The stage at which the failure occurred.</param>
     protected virtual void OnError(Exception ex, AnimationErrorKind kind) =>
         Error?.Invoke(this, new AnimationErrorEventArgs(AnimationSource, ex, kind));
 
-    /// <summary>Plays this instance asynchronously.</summary>
-    /// <returns>A task representing the asynchronous operation.</returns>
+    /// <summary>Starts a playback loop or resumes the timer for the existing loop.</summary>
+    /// <returns>A task that waits for any run it starts. It completes after resuming an existing run.</returns>
     private async Task PlayAsync()
     {
         try
@@ -436,8 +421,8 @@ public abstract partial class Animator : DependencyObject, IDisposable
         }
     }
 
-    /// <summary>Rewinds this instance asynchronously.</summary>
-    /// <returns>A task representing the asynchronous operation.</returns>
+    /// <summary>Resets the frame index and timer. It redraws the first frame if playback was stopped.</summary>
+    /// <returns>A task that completes once the reset and any first-frame draw finish.</returns>
     private async Task RewindAsync()
     {
         CurrentFrameIndex = 0;

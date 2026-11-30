@@ -24,11 +24,11 @@ public partial class RichTextBox
     public void Copy() => CopyCommand.Execute(null);
 
     /// <summary>Copies the selection to the configured or platform clipboard.</summary>
+    /// <returns>A task that completes when the clipboard write has finished.</returns>
     /// <remarks>
     /// Nothing happens when <c>CanCopy</c> is <see langword="false"/>.
     /// A clipboard adapter that you set takes priority. The control also uses an adapter when the platform clipboard is not available.
     /// </remarks>
-    /// <returns>A task that completes when the clipboard write has finished.</returns>
     public async Task CopyToClipboardAsync()
     {
         if (!CanCopy)
@@ -50,8 +50,8 @@ public partial class RichTextBox
     public void Cut() => CutCommand.Execute(null);
 
     /// <summary>Cuts the selection to the configured or platform clipboard.</summary>
-    /// <remarks>The selection is removed after the copy finishes. Nothing happens when <c>CanCut</c> is <see langword="false"/>.</remarks>
     /// <returns>A task that completes when the clipboard write has finished and the selection has been removed.</returns>
+    /// <remarks>The selection is removed after the copy finishes. Nothing happens when <c>CanCut</c> is <see langword="false"/>.</remarks>
     public async Task CutToClipboardAsync()
     {
         if (!CanCut)
@@ -68,11 +68,11 @@ public partial class RichTextBox
     public void Paste() => PasteCommand.Execute(null);
 
     /// <summary>Pastes from the configured or platform clipboard.</summary>
+    /// <returns>A task that completes when clipboard content has been read and inserted.</returns>
     /// <remarks>
     /// Nothing happens when the control cannot be edited.
     /// A clipboard adapter that you set takes priority. The control also uses an adapter when the platform clipboard is not available.
     /// </remarks>
-    /// <returns>A task that completes when clipboard content has been read and inserted.</returns>
     public async Task PasteFromClipboardAsync()
     {
         if (IsReadOnlyInternal)
@@ -230,11 +230,11 @@ public partial class RichTextBox
     public void Load(Stream stream, RichTextDataFormat format) => Load(stream, format, null);
 
     /// <summary>Replaces the content from a stream in the requested format and encoding. An unknown format is read as HTML.</summary>
-    /// <remarks>The undo history is cleared. Text formats close the stream after reading.</remarks>
     /// <param name="stream">The stream to load from.</param>
     /// <param name="format">The data format to load.</param>
     /// <param name="encoding">The encoding for text formats, or <see langword="null"/> for Latin-1 with RTF and UTF-8 otherwise. DOCX ignores it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <remarks>The undo history is cleared. Text formats close the stream after reading.</remarks>
     public void Load(Stream stream, RichTextDataFormat format, Encoding? encoding)
     {
         ArgumentNullException.ThrowIfNull(stream);

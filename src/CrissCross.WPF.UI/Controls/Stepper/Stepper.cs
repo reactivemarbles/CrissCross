@@ -138,9 +138,9 @@ public class Stepper : ItemsControl
         StepRequestedCommand.Execute(key);
     }
 
-    /// <summary>Provides the OnStateChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Copies the current key and step list from the new state into the control.</summary>
+    /// <param name="dependencyObject">The stepper whose state changed.</param>
+    /// <param name="args">The change data that supplies the new state, if any.</param>
     private static void OnStateChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         if (dependencyObject is not Stepper stepper || args.NewValue is not StepperState state)
@@ -152,7 +152,7 @@ public class Stepper : ItemsControl
         stepper.SetCurrentValue(ItemsSourceProperty, state.Steps);
     }
 
-    /// <summary>Provides the RequestPreviousStep member.</summary>
+    /// <summary>Requests the preceding step only when the current state permits backward navigation.</summary>
     private void RequestPreviousStep()
     {
         if (State is not { CanGoPrevious: true } state)
@@ -163,7 +163,7 @@ public class Stepper : ItemsControl
         RequestStep(state.Steps[state.CurrentIndex - 1].Key);
     }
 
-    /// <summary>Provides the RequestNextStep member.</summary>
+    /// <summary>Requests the following step only when the current state permits forward navigation.</summary>
     private void RequestNextStep()
     {
         if (State is not { CanGoNext: true } state)
@@ -174,28 +174,28 @@ public class Stepper : ItemsControl
         RequestStep(state.Steps[state.CurrentIndex + 1].Key);
     }
 
-    /// <summary>Provides the StepNavigationCommand member.</summary>
+    /// <summary>Wraps a previous or next step action as a WPF command.</summary>
     /// <param name="execute">The action to execute.</param>
     /// <param name="canExecute">The function that determines whether execution is allowed.</param>
     private sealed class StepNavigationCommand(Action execute, Func<bool> canExecute) : ICommand
     {
-        /// <summary>Stores the _execute value.</summary>
+        /// <summary>The action that requests a neighboring step.</summary>
         private readonly Action _execute = execute;
 
-        /// <summary>Stores the _canExecute value.</summary>
+        /// <summary>The check that decides whether the neighboring step can be requested.</summary>
         private readonly Func<bool> _canExecute = canExecute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the action runs so WPF can check availability again.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the command can request its neighboring step.</summary>
+        /// <param name="parameter">The WPF command argument. The check does not use it.</param>
+        /// <returns>True if the action is available. Otherwise, false.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter.</param>
+        /// <summary>Runs the action if available, then asks WPF to check availability again.</summary>
+        /// <param name="parameter">The WPF command argument. The action does not use it.</param>
         public void Execute(object? parameter)
         {
             if (!CanExecute(parameter))
@@ -208,26 +208,26 @@ public class Stepper : ItemsControl
         }
     }
 
-    /// <summary>Provides the StepParameterCommand member.</summary>
+    /// <summary>Accepts a step definition or key and passes its key to the step request.</summary>
     private sealed class StepParameterCommand : ICommand
     {
-        /// <summary>Stores the _execute value.</summary>
+        /// <summary>The action that receives the requested step key.</summary>
         private readonly Action<string?> _execute;
 
         /// <summary>Initializes a new instance of the <see cref="StepParameterCommand"/> class.</summary>
-        /// <param name="execute">The execute value.</param>
+        /// <param name="execute">The action to call with the extracted step key.</param>
         public StepParameterCommand(Action<string?> execute) => _execute = execute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after dispatching a step request.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the argument can identify an available step.</summary>
+        /// <param name="parameter">A step definition or its string key.</param>
+        /// <returns>True for an available step definition or for any string. Otherwise, false.</returns>
         public bool CanExecute(object? parameter) => parameter is StepDescriptor { IsAvailable: true } or string;
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter.</param>
+        /// <summary>Passes the step key to the request action, then raises the availability event.</summary>
+        /// <param name="parameter">A step definition or string key. Other values pass null to the action.</param>
         public void Execute(object? parameter)
         {
             var key = parameter switch

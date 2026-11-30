@@ -8,35 +8,30 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>A collection of several extensions to the <see cref="DateTimeOffset"/> class.</summary>
+/// <summary>Converts dates and times to Unix timestamps.</summary>
 public static class DateTimeExtensions
 {
-    /// <summary>Provides the number of microseconds in a millisecond.</summary>
+    /// <summary>Specifies the number of microseconds in a millisecond.</summary>
     private const long MicrosecondsPerMillisecond = 1000;
 
-    /// <summary>Provides the Unix epoch in coordinated universal time.</summary>
+    /// <summary>Specifies the Unix epoch: 00:00:00 UTC on 1 January 1970.</summary>
     private static readonly DateTimeOffset UnixEpoch = new(1970, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-    /// <summary>Provides extension members.</summary>
-    /// <param name="dateTime">The dateTime value.</param>
+    /// <summary>Adds Unix timestamp conversions that exclude leap seconds.</summary>
+    /// <param name="dateTime">The instant to measure from 00:00:00 UTC on 1 January 1970.</param>
     extension(DateTimeOffset dateTime)
     {
-        /// <summary>Gets the number of seconds that have elapsed since the Unix epoch, excluding leap seconds. The Unix
-        /// epoch is 00:00:00 UTC on 1 January 1970.</summary>
-        /// <returns>A long.</returns>
+        /// <summary>Gets the elapsed time since the Unix epoch in seconds, excluding leap seconds.</summary>
+        /// <returns>The signed number of seconds, with fractional seconds discarded toward zero.</returns>
         public long GetTimestamp() => (long)dateTime.Subtract(UnixEpoch).TotalSeconds;
 
-        /// <summary>Gets the number of milliseconds that have elapsed since the Unix epoch, excluding leap seconds. The
-        /// Unix epoch is 00:00:00 UTC on 1 January 1970.</summary>
-        /// <returns>A long.</returns>
+        /// <summary>Gets the elapsed time since the Unix epoch in milliseconds, excluding leap seconds.</summary>
+        /// <returns>The signed number of milliseconds, with fractional milliseconds discarded toward zero.</returns>
         public long GetMillisTimestamp() => // Should be 10^-3
             (long)dateTime.Subtract(UnixEpoch).TotalMilliseconds;
 
-        /// <summary>Gets the number of microseconds that have elapsed since the Unix epoch, excluding leap seconds. The
-        /// Unix epoch is 00:00:00 UTC on 1 January 1970.</summary>
-        /// <returns>
-        /// A long.
-        /// </returns>
+        /// <summary>Gets the elapsed time since the Unix epoch in microseconds, excluding leap seconds.</summary>
+        /// <returns>The signed number of microseconds, with fractional microseconds discarded toward zero.</returns>
         public long GetMicroTimestamp() => // Should be 10^-6
             dateTime.Subtract(UnixEpoch).Ticks / (TimeSpan.TicksPerMillisecond / MicrosecondsPerMillisecond);
     }

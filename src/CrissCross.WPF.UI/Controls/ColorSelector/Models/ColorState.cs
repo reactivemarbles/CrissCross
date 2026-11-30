@@ -10,7 +10,10 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents color channel state.</summary>
+/// <summary>
+/// Holds a color in red, green, and blue (RGB), hue, saturation, and value (HSV), and hue, saturation, and lightness (HSL).
+/// Changing a component updates the other two color models. Opacity is independent.
+/// </summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public struct ColorState : IEquatable<ColorState>
 {
@@ -29,7 +32,7 @@ public struct ColorState : IEquatable<ColorState>
     /// <summary>Stores the HSV saturation channel.</summary>
     private double _hsvS;
 
-    /// <summary>Stores the HSV value channel.</summary>
+    /// <summary>The brightness component of the HSV model.</summary>
     private double _hsvV;
 
     /// <summary>Stores the HSL hue channel.</summary>
@@ -42,10 +45,11 @@ public struct ColorState : IEquatable<ColorState>
     private double _hslL;
 
     /// <summary>Initializes a new instance of the <see cref="ColorState"/> struct.</summary>
-    /// <param name="rgb">The RGB components.</param>
-    /// <param name="alpha">The alpha channel.</param>
-    /// <param name="hsv">The HSV components.</param>
-    /// <param name="hsl">The HSL components.</param>
+    /// <param name="rgb">The red, green, and blue intensities from 0 to 1.</param>
+    /// <param name="alpha">Opacity from 0 (transparent) to 1 (opaque).</param>
+    /// <param name="hsv">Hue in degrees, with saturation and value from 0 to 1.</param>
+    /// <param name="hsl">Hue in degrees, with saturation and lightness from 0 to 1.</param>
+    /// <remarks>The constructor stores each model as supplied. Pass components that describe the same color.</remarks>
     public ColorState(RgbColorComponents rgb, double alpha, HsvColorComponents hsv, HslColorComponents hsl)
     {
         _rgbR = rgb.Red;
@@ -60,16 +64,12 @@ public struct ColorState : IEquatable<ColorState>
         _hslL = hsl.Lightness;
     }
 
-    /// <summary>Gets or sets a.</summary>
-    /// <value>
-    /// a.
-    /// </value>
+    /// <summary>Gets or sets opacity without changing any color component.</summary>
+    /// <value>Opacity from 0 (transparent) to 1 (opaque).</value>
     public double A { get; set; }
 
-    /// <summary>Gets or sets the RGB r.</summary>
-    /// <value>
-    /// The RGB r.
-    /// </value>
+    /// <summary>Gets or sets the red intensity. Setting it updates the HSV and HSL models.</summary>
+    /// <value>Red intensity from 0 to 1.</value>
     public double RGB_R
     {
         readonly get => _rgbR;
@@ -81,10 +81,8 @@ public struct ColorState : IEquatable<ColorState>
         }
     }
 
-    /// <summary>Gets or sets the RGB g.</summary>
-    /// <value>
-    /// The RGB g.
-    /// </value>
+    /// <summary>Gets or sets the green intensity. Setting it updates the HSV and HSL models.</summary>
+    /// <value>Green intensity from 0 to 1.</value>
     public double RGB_G
     {
         readonly get => _rgbG;
@@ -96,10 +94,8 @@ public struct ColorState : IEquatable<ColorState>
         }
     }
 
-    /// <summary>Gets or sets the RGB b.</summary>
-    /// <value>
-    /// The RGB b.
-    /// </value>
+    /// <summary>Gets or sets the blue intensity. Setting it updates the HSV and HSL models.</summary>
+    /// <value>Blue intensity from 0 to 1.</value>
     public double RGB_B
     {
         readonly get => _rgbB;
@@ -111,10 +107,8 @@ public struct ColorState : IEquatable<ColorState>
         }
     }
 
-    /// <summary>Gets or sets the HSV h.</summary>
-    /// <value>
-    /// The HSV h.
-    /// </value>
+    /// <summary>Gets or sets the HSV hue. Setting it also updates the RGB and HSL models.</summary>
+    /// <value>The angle in degrees around the color wheel.</value>
     public double HSV_H
     {
         readonly get => _hsvH;
@@ -126,10 +120,8 @@ public struct ColorState : IEquatable<ColorState>
         }
     }
 
-    /// <summary>Gets or sets the HSV s.</summary>
-    /// <value>
-    /// The HSV s.
-    /// </value>
+    /// <summary>Gets or sets the HSV saturation. Setting it updates the RGB and HSL models.</summary>
+    /// <value>Saturation from 0 to 1.</value>
     public double HSV_S
     {
         readonly get => _hsvS;
@@ -141,10 +133,8 @@ public struct ColorState : IEquatable<ColorState>
         }
     }
 
-    /// <summary>Gets or sets the HSV v.</summary>
-    /// <value>
-    /// The HSV v.
-    /// </value>
+    /// <summary>Gets or sets the HSV brightness. Setting it updates the RGB and HSL models.</summary>
+    /// <value>Brightness from 0 to 1.</value>
     public double HSV_V
     {
         readonly get => _hsvV;
@@ -156,10 +146,8 @@ public struct ColorState : IEquatable<ColorState>
         }
     }
 
-    /// <summary>Gets or sets the HSL h.</summary>
-    /// <value>
-    /// The HSL h.
-    /// </value>
+    /// <summary>Gets or sets the HSL hue. Setting it updates the RGB and HSV models.</summary>
+    /// <value>The angle in degrees around the color wheel.</value>
     public double HSL_H
     {
         readonly get => _hslH;
@@ -171,10 +159,8 @@ public struct ColorState : IEquatable<ColorState>
         }
     }
 
-    /// <summary>Gets or sets the HSL s.</summary>
-    /// <value>
-    /// The HSL s.
-    /// </value>
+    /// <summary>Gets or sets the HSL saturation. Setting it updates the RGB and HSV models.</summary>
+    /// <value>Saturation from 0 to 1.</value>
     public double HSL_S
     {
         readonly get => _hslS;
@@ -186,10 +172,8 @@ public struct ColorState : IEquatable<ColorState>
         }
     }
 
-    /// <summary>Gets or sets the HSL l.</summary>
-    /// <value>
-    /// The HSL l.
-    /// </value>
+    /// <summary>Gets or sets the HSL lightness. Setting it updates the RGB and HSV models.</summary>
+    /// <value>Lightness from 0 (black) to 1 (white).</value>
     public double HSL_L
     {
         readonly get => _hslL;
@@ -205,17 +189,17 @@ public struct ColorState : IEquatable<ColorState>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Determines whether two instances are equal.</summary>
-    /// <param name="left">The left value.</param>
-    /// <param name="right">The right value.</param>
-    /// <returns><see langword="true"/> when the values are equal.</returns>
+    /// <summary>Compares opacity and every stored color component.</summary>
+    /// <param name="left">The first color state to compare.</param>
+    /// <param name="right">The second color state to compare.</param>
+    /// <returns>True if all components match. Otherwise, false.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(ColorState left, ColorState right) => left.Equals(right);
 
-    /// <summary>Determines whether two instances are different.</summary>
-    /// <param name="left">The left value.</param>
-    /// <param name="right">The right value.</param>
-    /// <returns><see langword="true"/> when the values are different.</returns>
+    /// <summary>Checks whether opacity or any stored color component differs.</summary>
+    /// <param name="left">The first color state to compare.</param>
+    /// <param name="right">The second color state to compare.</param>
+    /// <returns>True if any component differs. Otherwise, false.</returns>
     public static bool operator !=(ColorState left, ColorState right) => !left.Equals(right);
 
     /// <inheritdoc/>
@@ -237,11 +221,12 @@ public struct ColorState : IEquatable<ColorState>
     /// <inheritdoc/>
     public override readonly int GetHashCode() => typeof(ColorState).GetHashCode();
 
-    /// <summary>Sets the ARGB.</summary>
-    /// <param name="a">a.</param>
-    /// <param name="r">The r.</param>
-    /// <param name="g">The g.</param>
-    /// <param name="b">The b.</param>
+    /// <summary>Sets opacity and the three RGB components. Then it updates the HSV and HSL models.</summary>
+    /// <param name="a">Opacity from 0 (transparent) to 1 (opaque).</param>
+    /// <param name="r">Red intensity from 0 to 1.</param>
+    /// <param name="g">Green intensity from 0 to 1.</param>
+    /// <param name="b">Blue intensity from 0 to 1.</param>
+    /// <remarks>If the new color has no defined hue or saturation, the affected model keeps that component's existing setting.</remarks>
     public void SetARGB(double a, double r, double g, double b)
     {
         A = a;
@@ -252,7 +237,7 @@ public struct ColorState : IEquatable<ColorState>
         RecalculateHSLFromRGB();
     }
 
-    /// <summary>Provides the RecalculateHSLFromRGB member.</summary>
+    /// <summary>Updates HSL from RGB. It keeps the stored hue or saturation if the new color does not define it.</summary>
     private void RecalculateHSLFromRGB()
     {
         var hsltuple = ColorSpaceHelper.RgbToHsl(_rgbR, _rgbG, _rgbB);
@@ -272,7 +257,7 @@ public struct ColorState : IEquatable<ColorState>
         _hslL = l;
     }
 
-    /// <summary>Provides the RecalculateHSLFromHSV member.</summary>
+    /// <summary>Updates HSL from HSV, keeping the stored saturation if the new color does not define it.</summary>
     private void RecalculateHSLFromHSV()
     {
         var hsltuple = ColorSpaceHelper.HsvToHsl(_hsvH, _hsvS, _hsvV);
@@ -288,7 +273,7 @@ public struct ColorState : IEquatable<ColorState>
         _hslL = l;
     }
 
-    /// <summary>Provides the RecalculateHSVFromRGB member.</summary>
+    /// <summary>Updates HSV from RGB. It keeps the stored hue or saturation if the new color does not define it.</summary>
     private void RecalculateHSVFromRGB()
     {
         var hsvtuple = ColorSpaceHelper.RgbToHsv(_rgbR, _rgbG, _rgbB);
@@ -308,7 +293,7 @@ public struct ColorState : IEquatable<ColorState>
         _hsvV = v;
     }
 
-    /// <summary>Provides the RecalculateHSVFromHSL member.</summary>
+    /// <summary>Updates HSV from HSL, keeping the stored saturation if the new color does not define it.</summary>
     private void RecalculateHSVFromHSL()
     {
         var hsvtuple = ColorSpaceHelper.HslToHsv(_hslH, _hslS, _hslL);
@@ -324,7 +309,7 @@ public struct ColorState : IEquatable<ColorState>
         _hsvV = v;
     }
 
-    /// <summary>Provides the RecalculateRGBFromHSL member.</summary>
+    /// <summary>Updates the three RGB intensities from the stored HSL components.</summary>
     private void RecalculateRGBFromHSL()
     {
         var rgbtuple = ColorSpaceHelper.HslToRgb(_hslH, _hslS, _hslL);
@@ -333,7 +318,7 @@ public struct ColorState : IEquatable<ColorState>
         _rgbB = rgbtuple.Item3;
     }
 
-    /// <summary>Provides the RecalculateRGBFromHSV member.</summary>
+    /// <summary>Updates the three RGB intensities from the stored HSV components.</summary>
     private void RecalculateRGBFromHSV()
     {
         var rgbtuple = ColorSpaceHelper.HsvToRgb(_hsvH, _hsvS, _hsvV);

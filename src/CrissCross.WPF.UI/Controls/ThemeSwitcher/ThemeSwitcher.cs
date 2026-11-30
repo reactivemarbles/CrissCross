@@ -149,8 +149,8 @@ public class ThemeSwitcher : Control
         ThemeChangedCommand.Execute(selectedChoice);
     }
 
-    /// <summary>Provides the OnThemeInputChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
+    /// <summary>Rebuilds the preference snapshot when any of its inputs changes.</summary>
+    /// <param name="dependencyObject">The theme switcher that received the change.</param>
     /// <param name="_">Unused event arguments required by the dependency property callback.</param>
     private static void OnThemeInputChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs _)
     {
@@ -162,9 +162,9 @@ public class ThemeSwitcher : Control
         switcher.SetCurrentValue(CurrentStateProperty, switcher.CreateState());
     }
 
-    /// <summary>Provides the ParseChoice member.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads a theme choice from an enum value or its text form.</summary>
+    /// <param name="value">The request to interpret. Text is matched without regard to letter case.</param>
+    /// <returns>The parsed choice, or the system choice if parsing fails.</returns>
     private static ThemeChoice ParseChoice(object? value)
     {
         if (value is ThemeChoice choice)
@@ -180,10 +180,10 @@ public class ThemeSwitcher : Control
             : ThemeChoice.System;
     }
 
-    /// <summary>Provides the ApplyTheme member.</summary>
-    /// <param name="themeService">The themeService value.</param>
-    /// <param name="selectedChoice">The selectedChoice value.</param>
-    /// <param name="effectiveChoice">The effectiveChoice value.</param>
+    /// <summary>Applies the system theme or the resolved explicit choice through the theme service.</summary>
+    /// <param name="themeService">The service that reads the system theme and applies the application theme.</param>
+    /// <param name="selectedChoice">The user's choice, including whether to follow the system.</param>
+    /// <param name="effectiveChoice">The resolved theme to apply for an explicit choice.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ApplyTheme(
         IThemeService themeService,
@@ -192,9 +192,9 @@ public class ThemeSwitcher : Control
         themeService.SetTheme(
             selectedChoice == ThemeChoice.System ? themeService.GetSystemTheme() : ToApplicationTheme(effectiveChoice));
 
-    /// <summary>Provides the ToApplicationTheme member.</summary>
-    /// <param name="choice">The choice value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Maps a theme preference to a theme the application can apply.</summary>
+    /// <param name="choice">The resolved preference.</param>
+    /// <returns>Dark or high contrast for a matching preference. Light otherwise.</returns>
     private static ApplicationTheme ToApplicationTheme(ThemeChoice choice) =>
         choice switch
         {
@@ -203,9 +203,9 @@ public class ThemeSwitcher : Control
             _ => ApplicationTheme.Light,
         };
 
-    /// <summary>Provides the ToThemeChoice member.</summary>
-    /// <param name="theme">The theme value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Maps a theme from the service to a choice the switcher can display.</summary>
+    /// <param name="theme">The application or system theme.</param>
+    /// <returns>Dark or high contrast for a matching theme. Light otherwise.</returns>
     private static ThemeChoice ToThemeChoice(ApplicationTheme theme) =>
         theme switch
         {
@@ -214,27 +214,27 @@ public class ThemeSwitcher : Control
             _ => ThemeChoice.Light,
         };
 
-    /// <summary>Provides the ThemeSwitcherCommand member.</summary>
+    /// <summary>Passes theme choices from WPF bindings to the switcher.</summary>
     private sealed class ThemeSwitcherCommand : ICommand
     {
-        /// <summary>Stores the _execute value.</summary>
+        /// <summary>The action that applies a choice from a command argument.</summary>
         private readonly Action<object?> _execute;
 
         /// <summary>Initializes a new instance of the <see cref="ThemeSwitcherCommand"/> class.</summary>
-        /// <param name="execute">The execute value.</param>
+        /// <param name="execute">The action that receives a theme choice or its text form.</param>
         public ThemeSwitcherCommand(Action<object?> execute) => _execute = execute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the choice action returns.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reports that the command can always run.</summary>
+        /// <param name="parameter">The WPF command argument. It does not affect availability.</param>
+        /// <returns>Always true.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter.</param>
+        /// <summary>Passes the choice to the action and then raises the availability event.</summary>
+        /// <param name="parameter">The choice or text supplied by the caller.</param>
         public void Execute(object? parameter)
         {
             _execute(parameter);

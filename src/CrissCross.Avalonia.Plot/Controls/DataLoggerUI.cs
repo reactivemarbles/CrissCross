@@ -136,8 +136,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
-    /// It adds each batch of stream values to a data logger plot.</summary>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It adds each batch of stream values to a data logger plot.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="observable">The stream of series name, values (in <c>X</c>), Y axis index and the maximum number of points to keep.</param>
     /// <param name="color">The hexadecimal color code of the series, such as <c>#FF0000</c>.</param>
@@ -149,8 +148,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
-    /// It adds each batch of stream values to a data logger plot.</summary>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It adds each batch of stream values to a data logger plot.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="observable">The stream of series name, values (in <c>X</c>), Y axis index and the maximum number of points to keep.</param>
     /// <param name="color">The hexadecimal color code of the series.</param>
@@ -164,8 +162,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
-    /// It adds each batch of stream values to a data logger plot.</summary>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It adds each batch of stream values to a data logger plot.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="observable">The stream of series name, values (in <c>X</c>), Y axis index and the maximum number of points to keep.</param>
     /// <param name="color">The hexadecimal color code of the series.</param>
@@ -241,6 +238,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// The stream of series name, values, Y axis index and the maximum number of points to keep, capped at 100,000,000.
     /// Batches with an empty name, no values or a limit of 0 or less are ignored.
     /// </param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int NPoints)> observable) =>
         observable
             .ObserveOn(RxSchedulers.TaskpoolScheduler)

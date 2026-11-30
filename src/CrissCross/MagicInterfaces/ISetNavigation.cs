@@ -8,12 +8,9 @@ namespace CrissCross.Reactive;
 namespace CrissCross;
 #endif
 
-/// <summary>Enables setting of ViewModelRoutedViewHost.</summary>
+/// <summary>Identifies the logical name used when registering a navigation host.</summary>
 public interface ISetNavigation
 {
-    /// <summary>Gets the name.</summary>
-    /// <value>
-    /// The name.
-    /// </value>
+    /// <summary>Gets the logical name under which to register the navigation host.</summary>
     string? Name { get; }
 }

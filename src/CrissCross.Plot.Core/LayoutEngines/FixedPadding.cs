@@ -38,7 +38,7 @@ public class FixedPadding(PixelPadding padding) : LayoutEngineBase, ILayoutEngin
             }
         }
 
-        var panelSizes = LayoutEngineBase.MeasurePanels(panels, paint);
+        var panelSizes = MeasurePanels(panels, paint);
         var panelOffsets = GetPanelOffsets(panels, panelSizes);
 
         PixelRect dataRect = new(

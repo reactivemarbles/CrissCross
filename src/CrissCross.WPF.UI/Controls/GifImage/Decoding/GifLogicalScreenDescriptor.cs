@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifLogicalScreenDescriptor member.</summary>
+/// <summary>Describes the GIF canvas and its shared palette.</summary>
 internal sealed class GifLogicalScreenDescriptor : IGifRect
 {
     /// <summary>The logical screen descriptor byte count.</summary>
@@ -56,28 +56,28 @@ internal sealed class GifLogicalScreenDescriptor : IGifRect
     /// <summary>The GIF pixel aspect ratio divisor.</summary>
     private const double PixelAspectRatioDivisor = 64.0;
 
-    /// <summary>Gets the Width value.</summary>
+    /// <summary>Gets the canvas width in pixels.</summary>
     internal int Width { get; private set; }
 
-    /// <summary>Gets the Height value.</summary>
+    /// <summary>Gets the canvas height in pixels.</summary>
     internal int Height { get; private set; }
 
-    /// <summary>Gets the HasGlobalColorTable value.</summary>
+    /// <summary>Gets a value indicating whether a shared palette follows this descriptor.</summary>
     internal bool HasGlobalColorTable { get; private set; }
 
-    /// <summary>Gets the ColorResolution value.</summary>
+    /// <summary>Gets the original color resolution in bits per color channel.</summary>
     internal int ColorResolution { get; private set; }
 
-    /// <summary>Gets the IsGlobalColorTableSorted value.</summary>
+    /// <summary>Gets a value indicating whether the file marks the shared palette as sorted.</summary>
     internal bool IsGlobalColorTableSorted { get; private set; }
 
-    /// <summary>Gets the GlobalColorTableSize value.</summary>
+    /// <summary>Gets the encoded number of palette entries. This value only applies if the file has a shared palette.</summary>
     internal int GlobalColorTableSize { get; private set; }
 
-    /// <summary>Gets the BackgroundColorIndex value.</summary>
+    /// <summary>Gets the index of the background color in the shared palette, if present.</summary>
     internal int BackgroundColorIndex { get; private set; }
 
-    /// <summary>Gets the PixelAspectRatio value.</summary>
+    /// <summary>Gets the ratio of pixel width to pixel height, or zero if the file does not specify a ratio.</summary>
     internal double PixelAspectRatio { get; private set; }
 
     int IGifRect.Left => 0;
@@ -88,9 +88,9 @@ internal sealed class GifLogicalScreenDescriptor : IGifRect
 
     int IGifRect.Height => Height;
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the logical screen descriptor without reading its shared palette.</summary>
+    /// <param name="stream">The GIF stream positioned at the first descriptor byte.</param>
+    /// <returns>A task that yields the canvas descriptor and its palette settings.</returns>
     internal static async Task<GifLogicalScreenDescriptor> ReadAsync(Stream stream)
     {
         var descriptor = new GifLogicalScreenDescriptor();
@@ -98,9 +98,9 @@ internal sealed class GifLogicalScreenDescriptor : IGifRect
         return descriptor;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Decodes the seven descriptor bytes into canvas and palette settings.</summary>
+    /// <param name="stream">The GIF stream positioned at the first descriptor byte.</param>
+    /// <returns>A task that completes after reading and decoding the descriptor.</returns>
     private async Task ReadInternalAsync(Stream stream)
     {
         var bytes = new byte[DescriptorByteCount];

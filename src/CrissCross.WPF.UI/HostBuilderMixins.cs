@@ -15,17 +15,17 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents HostBuilderMixins.</summary>
+/// <summary>Registers CrissCross WPF navigation services with a .NET host.</summary>
 public static class HostBuilderMixins
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="hostBuilder">The hostBuilder value.</param>
+    /// <summary>Adds host configuration for page or view model navigation.</summary>
+    /// <param name="hostBuilder">The builder that receives the configuration and service registrations.</param>
     extension(IHostBuilder hostBuilder)
     {
-        /// <summary>Configures CrissSCross for Page Navigation.</summary>
-        /// <typeparam name="TWindow">The type of the window.</typeparam>
-        /// <typeparam name="TPage">The TPage type.</typeparam>
-        /// <param name="registration">The typed navigation registration.</param>
+        /// <summary>Registers the hosted application, navigation window, page resolver, and shared UI services.</summary>
+        /// <typeparam name="TWindow">The window that hosts the navigation control.</typeparam>
+        /// <typeparam name="TPage">The page the hosted application opens first.</typeparam>
+        /// <param name="registration">The registration marker that supplies the window and page types.</param>
         /// <returns>The same instance of the <see cref="IHostBuilder"/> for chaining.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IHostBuilder ConfigureCrissCrossForPageNavigation<TWindow, TPage>(
@@ -43,10 +43,10 @@ public static class HostBuilderMixins
                         .AddSingleton<INavigationService, NavigationService>() // Window-independent navigation
                         .AddSingleton<INavigationWindow, TWindow>());
 
-        /// <summary>Configures the criss cross for view model navigation.</summary>
-        /// <typeparam name="TWindow">The type of the window.</typeparam>
-        /// <typeparam name="TViewModel">The TViewModel type.</typeparam>
-        /// <param name="registration">The typed navigation registration.</param>
+        /// <summary>Registers the hosted application, view model navigation window, and shared UI services.</summary>
+        /// <typeparam name="TWindow">The CrissCross navigation window type.</typeparam>
+        /// <typeparam name="TViewModel">The initial reactive view model type, which must have a public parameterless constructor.</typeparam>
+        /// <param name="registration">The registration marker that supplies the window and view model types.</param>
         /// <returns>The same instance of the <see cref="IHostBuilder"/> for chaining.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IHostBuilder ConfigureCrissCrossForViewModelNavigation<TWindow, TViewModel>(

@@ -70,8 +70,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// It enables automatic scaling and does not follow the pointer.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. It enables automatic scaling and does not follow the pointer.</summary>
     /// <param name="plot">The plot control that shows the crosshair.</param>
     /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
     /// <param name="color">The name of a system color for the crosshair.</param>
@@ -98,8 +97,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// Manual scaling is off and the crosshair does not follow the pointer.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. Manual scaling is off and the crosshair does not follow the pointer.</summary>
     /// <param name="plot">The plot control that shows the crosshair.</param>
     /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
     /// <param name="color">The name of a system color for the crosshair.</param>
@@ -115,8 +113,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// The crosshair does not follow the pointer.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. The crosshair does not follow the pointer.</summary>
     /// <param name="plot">The plot control that shows the crosshair.</param>
     /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
     /// <param name="color">The name of a system color for the crosshair.</param>
@@ -134,8 +131,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
-    /// It uses the system clock to place the crosshair on a date and time axis.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. It uses the system clock to place the crosshair on a date and time axis.</summary>
     /// <param name="plot">The plot control that shows the crosshair.</param>
     /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
     /// <param name="color">The name of a system color for the crosshair.</param>

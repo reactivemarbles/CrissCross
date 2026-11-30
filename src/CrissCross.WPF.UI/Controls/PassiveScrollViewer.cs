@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>A custom ScrollViewer that allows certain mouse events to bubble through when it's inactive.</summary>
+/// <summary>Leaves wheel input unhandled when another scroll viewer should receive it.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class PassiveScrollViewer : ScrollViewer
 {
@@ -29,18 +29,19 @@ public class PassiveScrollViewer : ScrollViewer
         set => SetValue(IsScrollSpillEnabledProperty, value);
     }
 
-    /// <summary>Gets the IsVerticalScrollingDisabled value.</summary>
+    /// <summary>Gets a value indicating whether vertical scrolling is disabled.</summary>
     private bool IsVerticalScrollingDisabled => VerticalScrollBarVisibility == ScrollBarVisibility.Disabled;
 
-    /// <summary>Gets the IsContentSmallerThanViewport value.</summary>
+    /// <summary>Gets a value indicating whether the content has no vertical scroll range.</summary>
     private bool IsContentSmallerThanViewport => ScrollableHeight <= 0;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Responds to a click of the mouse wheel.</summary>
-    /// <param name="e">Required arguments that describe this event.</param>
+    /// <summary>Scrolls with the wheel unless the viewer cannot move or should pass the input to a parent.</summary>
+    /// <param name="e">The wheel event data, including the direction of travel.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="e"/> is null.</exception>
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         ThrowHelper.ThrowIfNull(e, nameof(e));
@@ -56,8 +57,8 @@ public class PassiveScrollViewer : ScrollViewer
         base.OnMouseWheel(e);
     }
 
-    /// <summary>Provides the HasReachedEndOfScrolling member.</summary>
-    /// <param name="e">The event arguments.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Checks whether the viewer is at the edge toward which the wheel is moving.</summary>
+    /// <param name="e">The wheel event data that supplies the direction.</param>
+    /// <returns><c>true</c> at the top for upward input or at the bottom for downward input; otherwise, <c>false</c>.</returns>
     private bool HasReachedEndOfScrolling(MouseWheelEventArgs e) => ((e.Delta > 0) && (VerticalOffset == 0)) || ((e.Delta < 0) && (VerticalOffset >= ScrollableHeight));
 }

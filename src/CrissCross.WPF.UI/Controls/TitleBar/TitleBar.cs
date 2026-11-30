@@ -179,22 +179,22 @@ public class TitleBar : Control, IThemeControl
         typeof(TitleBar),
         new(null));
 
-    /// <summary>Provides the ElementIcon member.</summary>
+    /// <summary>The template part name for the window icon.</summary>
     private const string ElementIcon = "PART_Icon";
 
-    /// <summary>Provides the ElementHelpButton member.</summary>
+    /// <summary>The template part name for the help button.</summary>
     private const string ElementHelpButton = "PART_HelpButton";
 
-    /// <summary>Provides the ElementMinimizeButton member.</summary>
+    /// <summary>The template part name for the minimize button.</summary>
     private const string ElementMinimizeButton = "PART_MinimizeButton";
 
-    /// <summary>Provides the ElementMaximizeButton member.</summary>
+    /// <summary>The template part name for the maximize button.</summary>
     private const string ElementMaximizeButton = "PART_MaximizeButton";
 
-    /// <summary>Provides the ElementRestoreButton member.</summary>
+    /// <summary>The template part name for the restore button.</summary>
     private const string ElementRestoreButton = "PART_RestoreButton";
 
-    /// <summary>Provides the ElementCloseButton member.</summary>
+    /// <summary>The template part name for the close button.</summary>
     private const string ElementCloseButton = "PART_CloseButton";
 
     /// <summary>Provides the number of title bar buttons tracked by the control.</summary>
@@ -212,16 +212,16 @@ public class TitleBar : Control, IThemeControl
     /// <summary>Provides the help button index.</summary>
     private const int HelpButtonIndex = 3;
 
-    /// <summary>Provides the dpiScale member.</summary>
+    /// <summary>The cached DPI scale used to convert the system menu position from screen pixels.</summary>
     private static DpiScale? _dpiScale;
 
-    /// <summary>Stores the _buttons value.</summary>
+    /// <summary>The title bar buttons that receive native mouse messages. Maximize and restore share a slot.</summary>
     private readonly TitleBarButton[] _buttons = new TitleBarButton[TitleBarButtonCount];
 
-    /// <summary>Stores the _currentWindow value.</summary>
+    /// <summary>The window that hosts this title bar.</summary>
     private System.Windows.Window _currentWindow = null!;
 
-    /// <summary>Stores the _icon value.</summary>
+    /// <summary>The template presenter for the window icon.</summary>
     private ContentPresenter _icon = null!;
 
     /// <summary>Initializes a new instance of the <see cref="TitleBar"/> class.</summary>
@@ -463,10 +463,10 @@ public class TitleBar : Control, IThemeControl
             new(point.X / _dpiScale!.Value.DpiScaleX, point.Y / _dpiScale.Value.DpiScaleY));
     }
 
-    /// <summary>Provides the OnUnloaded member.</summary>
+    /// <summary>Stops listening for application theme changes when the title bar unloads.</summary>
     private void OnUnloaded() => ApplicationThemeManager.Changed -= OnThemeChanged;
 
-    /// <summary>Provides the CloseWindow member.</summary>
+    /// <summary>Closes the host window or shuts down the application when <see cref="ForceShutdown"/> is enabled.</summary>
     private void CloseWindow()
     {
         Debug.WriteLine(
@@ -482,7 +482,7 @@ public class TitleBar : Control, IThemeControl
         _currentWindow.Close();
     }
 
-    /// <summary>Provides the MinimizeWindow member.</summary>
+    /// <summary>Minimizes the host window unless a custom minimize action replaces the default.</summary>
     private void MinimizeWindow()
     {
         if (MinimizeActionOverride is not null)
@@ -495,7 +495,8 @@ public class TitleBar : Control, IThemeControl
         _currentWindow.WindowState = WindowState.Minimized;
     }
 
-    /// <summary>Provides the MaximizeWindow member.</summary>
+    /// <summary>Toggles the host window between normal and maximized when <see cref="CanMaximize"/> is enabled.</summary>
+    /// <remarks>A custom maximize action replaces the default toggle.</remarks>
     private void MaximizeWindow()
     {
         if (!CanMaximize)
@@ -522,9 +523,9 @@ public class TitleBar : Control, IThemeControl
         }
     }
 
-    /// <summary>Provides the OnParentWindowStateChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the title bar's maximized state when the host window changes state.</summary>
+    /// <param name="sender">The window that raised the event.</param>
+    /// <param name="e">The state change event data.</param>
     private void OnParentWindowStateChanged(object? sender, EventArgs e)
     {
         if (IsMaximized == (_currentWindow.WindowState == WindowState.Maximized))
@@ -535,9 +536,9 @@ public class TitleBar : Control, IThemeControl
         IsMaximized = _currentWindow.WindowState == WindowState.Maximized;
     }
 
-    /// <summary>Provides the OnTemplateButtonClick member.</summary>
-    /// <param name="buttonType">The buttonType value.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Raises the event for the clicked title bar button and performs its window action, if any.</summary>
+    /// <param name="buttonType">The role of the clicked button. The unknown role does nothing.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="buttonType"/> is not a defined button role.</exception>
     private void OnTemplateButtonClick(TitleBarButtonType buttonType) =>
         _ = buttonType switch
         {
@@ -584,9 +585,10 @@ public class TitleBar : Control, IThemeControl
         return true;
     }
 
-    /// <summary>Listening window hooks after rendering window content to SizeToContent support.</summary>
-    /// <param name="window">The window value.</param>
-    /// <exception cref="ArgumentNullException">Thrown when <c>HwndSource.FromHwnd(handle)</c> is <see langword="null"/>.</exception>
+    /// <summary>Starts listening for window state changes and native mouse messages.</summary>
+    /// <param name="window">The host window whose events and native messages to listen for.</param>
+    /// <exception cref="ArgumentNullException">The host window has no associated WPF window source.</exception>
+    /// <remarks>Attach the native hook after the window renders its content to support sizing to content.</remarks>
     private void AddWindowEvents(System.Windows.Window window)
     {
         window.StateChanged += OnParentWindowStateChanged;
@@ -597,11 +599,11 @@ public class TitleBar : Control, IThemeControl
                 HwndSourceHook(msg, longParameter, ref handled));
     }
 
-    /// <summary>Provides the HwndSourceHook member.</summary>
-    /// <param name="msg">The msg value.</param>
-    /// <param name="longParameter">The long parameter value.</param>
-    /// <param name="handled">The handled value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Routes native mouse messages to title bar buttons and identifies the caption and system menu.</summary>
+    /// <param name="msg">The native window message identifier.</param>
+    /// <param name="longParameter">The native message parameter that carries the pointer position for hit tests.</param>
+    /// <param name="handled">Set to <see langword="true"/> when the title bar handles the message; otherwise unchanged.</param>
+    /// <returns>The native hit-test code, or zero when the message has no hit-test result.</returns>
     private IntPtr HwndSourceHook(int msg, IntPtr longParameter, ref bool handled)
     {
         var message = (User32.WM)msg;
@@ -690,11 +692,12 @@ public class TitleBar : Control, IThemeControl
         return false;
     }
 
-    /// <summary>Provides the GetTemplateChild member.</summary>
-    /// <typeparam name="T">The type.</typeparam>
-    /// <param name="name">The name value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when <c>GetTemplateChild(name)</c> is <see langword="null"/>.</exception>
+    /// <summary>Finds a required part of the title bar template and casts it to the expected type.</summary>
+    /// <typeparam name="T">The expected type of the template part.</typeparam>
+    /// <param name="name">The name of the template part.</param>
+    /// <returns>The named template part.</returns>
+    /// <exception cref="ArgumentNullException">The template does not contain the named part.</exception>
+    /// <exception cref="InvalidCastException">The template part cannot be cast to <typeparamref name="T"/>.</exception>
     private T GetTemplateChild<T>(string name)
         where T : DependencyObject
     {

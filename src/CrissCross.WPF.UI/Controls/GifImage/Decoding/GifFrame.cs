@@ -8,36 +8,37 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifFrame member.</summary>
+/// <summary>Describes an image frame's position, palette, compressed data, and playback settings.</summary>
 internal sealed class GifFrame : GifBlock
 {
-    /// <summary>Provides the ImageSeparator member.</summary>
+    /// <summary>The GIF byte that marks the start of an image frame.</summary>
     internal const int ImageSeparator = 0x2C;
 
     /// <summary>Initializes a new instance of the <see cref="GifFrame"/> class.</summary>
     private GifFrame() { }
 
-    /// <summary>Gets the Descriptor value.</summary>
+    /// <summary>Gets the frame position, dimensions, and flags from the image descriptor.</summary>
     internal GifImageDescriptor? Descriptor { get; private set; }
 
-    /// <summary>Gets the LocalColorTable value.</summary>
+    /// <summary>Gets the palette for this frame, or null when it uses the global palette.</summary>
     internal GifColor[]? LocalColorTable { get; private set; }
 
-    /// <summary>Gets the Extensions value.</summary>
+    /// <summary>Gets the read-only list of control extensions attached to this frame.</summary>
     internal IList<GifExtension>? Extensions { get; private set; }
 
-    /// <summary>Gets the ImageData value.</summary>
+    /// <summary>Gets the location and decoder settings for this frame's compressed pixels.</summary>
     internal GifImageData? ImageData { get; private set; }
 
-    /// <summary>Gets or sets GraphicControl.</summary>
+    /// <summary>Gets or sets the control extension for timing, transparency, and what remains after playback moves on.</summary>
+    /// <value>The last applicable graphic control extension, or null if the frame has none.</value>
     internal GifGraphicControlExtension? GraphicControl { get; set; }
 
     internal override GifBlockKind Kind => GifBlockKind.GraphicRendering;
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <param name="controlExtensions">The controlExtensions value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads one image frame without decoding its compressed pixel data.</summary>
+    /// <param name="stream">The GIF stream positioned just after the image separator.</param>
+    /// <param name="controlExtensions">The pending control extensions to attach to this image.</param>
+    /// <returns>A task that supplies the frame descriptor, palette information, data offset, and controls.</returns>
     internal static new async Task<GifFrame> ReadAsync(Stream stream, IEnumerable<GifExtension> controlExtensions)
     {
         var frame = new GifFrame();
@@ -47,10 +48,10 @@ internal sealed class GifFrame : GifBlock
         return frame;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <param name="controlExtensions">The controlExtensions value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Stores the frame metadata. The last graphic control extension takes precedence.</summary>
+    /// <param name="stream">The source positioned at the frame's descriptor.</param>
+    /// <param name="controlExtensions">The control extensions supplied in file order.</param>
+    /// <returns>A task that completes when the frame metadata has been stored.</returns>
     private async Task ReadInternalAsync(Stream stream, IEnumerable<GifExtension> controlExtensions)
     {
         // Note: at this point, the Image Separator (0x2C) has already been read

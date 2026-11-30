@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Converters;
 namespace CrissCross.WPF.UI.Converters;
 #endif
 
-/// <summary>Provides the ContentDialogButtonEnumToBoolConverter member.</summary>
+/// <summary>Checks whether a dialog button matches the button specified by the binding.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class ContentDialogButtonEnumToBoolConverter : EnumToBoolConverter<ContentDialogButton>
 {

@@ -197,6 +197,7 @@ public partial class LiveChart
 
     /// <summary>Shows one fixed signal series on a numeric X axis.</summary>
     /// <param name="input">The wrapper that holds the signal series.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalDataWithPoints(SignalXYPoints input) => ChangeSignalDataWithPoints([input.Data]);
 
     /// <summary>Shows fixed signal series on a numeric X axis and fills the control menu with their settings.</summary>
@@ -216,13 +217,16 @@ public partial class LiveChart
     }
 
     /// <summary>Shows the series in <c>SignalWithPoints</c> on a numeric X axis.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalDataWithPoints() => ChangeSignalDataWithPoints([SignalWithPoints]);
 
     /// <summary>Shows several fixed signal series on a numeric X axis.</summary>
     /// <param name="input">The wrapper that holds the signal series.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalsDataWithPoints(SignalXYEnumPoints input) => ChangeSignalDataWithPoints(input.Data);
 
     /// <summary>Shows the series in <c>SignalsWithPoints</c> on a numeric X axis.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalsDataWithPoints() => ChangeSignalsDataWithPoints(new(SignalsWithPoints));
 
     /// <summary>Shows the supplied live streams as streamer lines, using the chart frequency and sample count.</summary>

@@ -14,17 +14,18 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifBlock member.</summary>
+/// <summary>Represents a part of a GIF stream, such as an image, extension, or end marker.</summary>
 internal abstract class GifBlock
 {
-    /// <summary>Gets the Kind value.</summary>
+    /// <summary>Gets the block category that tells the decoder how to use it.</summary>
     internal abstract GifBlockKind Kind { get; }
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <param name="controlExtensions">The controlExtensions value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="EndOfStreamException">Thrown when <c>blockId &lt; 0</c>.</exception>
+    /// <summary>Reads the next image, extension, or end marker from its starting byte.</summary>
+    /// <param name="stream">The GIF stream at the next block's starting byte.</param>
+    /// <param name="controlExtensions">The control blocks waiting to be applied to the next image or plain-text block.</param>
+    /// <returns>A task that supplies the parsed block.</returns>
+    /// <exception cref="EndOfStreamException">The stream ends before the block's starting byte can be read.</exception>
+    /// <exception cref="UnknownBlockTypeException">The starting byte does not identify a recognized GIF block.</exception>
     internal static async Task<GifBlock> ReadAsync(Stream stream, IEnumerable<GifExtension> controlExtensions)
     {
         var blockId = await stream.ReadByteAsync().ConfigureAwait(false);

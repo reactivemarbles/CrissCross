@@ -8,18 +8,19 @@ namespace CrissCross.Reactive.WPF.UI.UIExtensions;
 namespace CrissCross.WPF.UI.UIExtensions;
 #endif
 
-/// <summary>Provides the HsvColorSlider member.</summary>
+/// <summary>Shows a color gradient for a hue, saturation, or value (HSV) component.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class HsvColorSlider : PreviewColorSlider
 {
-    /// <summary>Provides the SliderHsvTypeProperty member.</summary>
+    /// <summary>Identifies the dependency property for <see cref="SliderHsvType"/>.</summary>
     public static readonly DependencyProperty SliderHsvTypeProperty = DependencyProperty.Register(
         nameof(SliderHsvType),
         typeof(string),
         typeof(HsvColorSlider),
         new(string.Empty));
 
-    /// <summary>Gets or sets SliderHsvType.</summary>
+    /// <summary>Gets or sets the component that varies across the slider's color gradient.</summary>
+    /// <value>Use <c>H</c> for hue, <c>S</c> for saturation, or <c>V</c> for value. Other values show the current color only.</value>
     public string SliderHsvType
     {
         get => (string)GetValue(SliderHsvTypeProperty);
@@ -57,9 +58,9 @@ public sealed class HsvColorSlider : PreviewColorSlider
         SetBackgroundGradient([new GradientStop(fallbackColorStart, 0.0), new GradientStop(fallbackColorEnd, 1)]);
     }
 
-    /// <summary>Provides the GetColorForSelectedArgb member.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Builds a preview color by replacing one HSV component.</summary>
+    /// <param name="value">A hue angle in degrees, or a byte from 0 to 255 for saturation or brightness.</param>
+    /// <returns>The preview with unchanged opacity, or the current color when no component matches.</returns>
     private Color GetColorForSelectedArgb(int value)
     {
         switch (SliderHsvType)

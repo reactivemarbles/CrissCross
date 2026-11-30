@@ -55,10 +55,7 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
     /// <summary>Set to 1 once the control has been disposed; otherwise, 0.</summary>
     private int _disposedValue;
 
-    /// <summary>
-    /// Initializes static members of the <see cref="NavigationUserControl"/> class.
-    /// It configures and registers each new navigation frame.
-    /// </summary>
+    /// <summary>Initializes static members of the <see cref="NavigationUserControl"/> class. It configures and registers each new navigation frame.</summary>
     static NavigationUserControl() =>
         _ = NavigationFrameProperty.Changed.Subscribe(
             static (e) =>

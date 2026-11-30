@@ -14,10 +14,10 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Label 0xF9.</summary>
+/// <summary>Stores the timing, transparency, and disposal settings from GIF extension label 0xF9.</summary>
 internal sealed class GifGraphicControlExtension : GifExtension
 {
-    /// <summary>Provides the ExtensionLabel member.</summary>
+    /// <summary>The GIF label for graphic control information.</summary>
     internal const int ExtensionLabel = 0xF9;
 
     /// <summary>The graphic control extension block size.</summary>
@@ -53,29 +53,30 @@ internal sealed class GifGraphicControlExtension : GifExtension
     /// <summary>Initializes a new instance of the <see cref="GifGraphicControlExtension"/> class.</summary>
     private GifGraphicControlExtension() { }
 
-    /// <summary>Gets the BlockSize value.</summary>
+    /// <summary>Gets the declared number of control bytes. A valid block declares four.</summary>
     internal int BlockSize { get; private set; }
 
-    /// <summary>Gets the DisposalMethod value.</summary>
+    /// <summary>Gets the rule for what remains on the canvas after this frame finishes.</summary>
     internal GifFrameDisposalMethod DisposalMethod { get; private set; }
 
-    /// <summary>Gets the UserInput value.</summary>
+    /// <summary>Gets a value indicating whether the GIF requests user input before playback advances.</summary>
     internal bool UserInput { get; private set; }
 
-    /// <summary>Gets the HasTransparency value.</summary>
+    /// <summary>Gets a value indicating whether the frame reserves a palette index for transparency.</summary>
     internal bool HasTransparency { get; private set; }
 
-    /// <summary>Gets the Delay value.</summary>
+    /// <summary>Gets how many milliseconds to show the frame. Zero means the GIF does not specify a delay.</summary>
     internal int Delay { get; private set; }
 
-    /// <summary>Gets the TransparencyIndex value.</summary>
+    /// <summary>Gets the palette index left undrawn when the frame declares transparency.</summary>
     internal int TransparencyIndex { get; private set; }
 
     internal override GifBlockKind Kind => GifBlockKind.Control;
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads frame control information after its extension label.</summary>
+    /// <param name="stream">The GIF stream positioned at the extension's size byte.</param>
+    /// <returns>A task that supplies the parsed frame control settings.</returns>
+    /// <exception cref="InvalidBlockSizeException">The extension does not declare four control bytes.</exception>
     internal static async Task<GifGraphicControlExtension> ReadAsync(Stream stream)
     {
         var ext = new GifGraphicControlExtension();
@@ -83,9 +84,10 @@ internal sealed class GifGraphicControlExtension : GifExtension
         return ext;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Validates the declared size and reads the flags, delay, and transparency index.</summary>
+    /// <param name="stream">The source positioned just after the graphic control label.</param>
+    /// <returns>A task that completes after the control settings are stored.</returns>
+    /// <exception cref="InvalidBlockSizeException">The declared control block size is not four bytes.</exception>
     private async Task ReadInternalAsync(Stream stream)
     {
         // Note: at this point, the label (0xF9) has already been read

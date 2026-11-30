@@ -8,10 +8,10 @@ namespace CrissCross.Reactive.WPF.UI.Configuration;
 namespace CrissCross.WPF.UI.Configuration;
 #endif
 
-/// <summary>Represents ITrackingAware.</summary>
+/// <summary>Lets an object control how the settings store tracks its properties.</summary>
 public interface ITrackingAware
 {
     /// <summary>Allows an object to configure its tracking.</summary>
-    /// <param name="configuration">The configuration value.</param>
+    /// <param name="configuration">The settings to update with tracked properties, identifiers and event triggers.</param>
     void ConfigureTracking(TrackingConfiguration configuration);
 }

@@ -51,13 +51,13 @@ internal sealed class HtmlTextProjection
     internal int Length => Text.Length;
 
     /// <summary>Builds the visible text and its source positions from HTML.</summary>
+    /// <param name="source">The HTML source. <see langword="null"/> is treated as an empty string.</param>
+    /// <returns>The new projection.</returns>
     /// <remarks>
     /// Comments and the content of style, script, template and head elements are skipped.
     /// Line breaks and the end tags of blocks become line endings. A page break becomes a form feed.
     /// Adjacent table cells are separated by a tab. An image becomes one object replacement character. HTML entities are decoded.
     /// </remarks>
-    /// <param name="source">The HTML source. <see langword="null"/> is treated as an empty string.</param>
-    /// <returns>The new projection.</returns>
     internal static HtmlTextProjection Create(string? source)
     {
         var html = source ?? string.Empty;

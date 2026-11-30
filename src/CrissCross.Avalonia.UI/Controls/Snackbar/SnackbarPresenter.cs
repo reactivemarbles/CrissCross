@@ -30,7 +30,7 @@ public class SnackbarPresenter : ContentPresenter, IDisposable
     /// <summary>Initializes a new instance of the <see cref="SnackbarPresenter"/> class.</summary>
     public SnackbarPresenter() => Unloaded += OnUnloadedHandler;
 
-    /// <summary>Gets or sets the snackbar that the presenter is showing. Only the presenter and derived classes can set it.</summary>
+    /// <summary>Gets the snackbar that the presenter is showing.</summary>
     /// <value>
     /// The snackbar on screen, or <see langword="null"/> when no snackbar is shown.
     /// </value>

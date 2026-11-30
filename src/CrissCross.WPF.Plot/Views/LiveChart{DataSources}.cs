@@ -197,6 +197,7 @@ public partial class LiveChart
 
     /// <summary>Shows one fixed XY signal with a numeric X axis.</summary>
     /// <param name="input">The wrapper that holds the signal data.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalDataWithPoints(SignalXYPoints input) => ChangeSignalDataWithPoints([input.Data]);
 
     /// <summary>Locks the plot, selects automatic scaling, shows fixed XY signals with a numeric X axis and fills the control menu.</summary>
@@ -216,13 +217,16 @@ public partial class LiveChart
     }
 
     /// <summary>Shows the fixed XY signal in <c>SignalWithPoints</c> with a numeric X axis.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalDataWithPoints() => ChangeSignalDataWithPoints([SignalWithPoints]);
 
     /// <summary>Shows a group of fixed XY signals with a numeric X axis.</summary>
     /// <param name="input">The wrapper that holds the group of signal data.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalsDataWithPoints(SignalXYEnumPoints input) => ChangeSignalDataWithPoints(input.Data);
 
     /// <summary>Shows the fixed XY signals in <c>SignalsWithPoints</c> with a numeric X axis.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalsDataWithPoints() => ChangeSignalsDataWithPoints(new(SignalsWithPoints));
 
     /// <summary>Locks the plot, selects automatic scaling and shows streamer lines for the supplied data streams.

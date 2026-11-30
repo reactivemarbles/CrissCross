@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the AnimationErrorEventHandler member.</summary>
-/// <param name="d">The d value.</param>
-/// <param name="e">The event arguments.</param>
+/// <summary>Handles a routed event for an animated GIF failure.</summary>
+/// <param name="d">The WPF object handling the event.</param>
+/// <param name="e">The source, exception, and stage at which the animation failed.</param>
 public delegate void AnimationErrorEventHandler(DependencyObject d, AnimationErrorEventArgs e);

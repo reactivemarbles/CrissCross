@@ -8,11 +8,11 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Provides the HintColorDecorator member.</summary>
-/// <param name="storage">The storage value.</param>
+/// <summary>Exposes a picker's hint color through the common color storage interface.</summary>
+/// <param name="storage">The store that owns the hint color.</param>
 internal sealed class HintColorDecorator(IHintColorStateStorage storage) : IColorStateStorage
 {
-    /// <summary>Gets or sets ColorState.</summary>
+    /// <summary>Gets or sets the hint color in the underlying store.</summary>
     public ColorState ColorState
     {
         get => storage.HintColorState;

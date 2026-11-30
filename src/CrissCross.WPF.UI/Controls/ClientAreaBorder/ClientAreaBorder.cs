@@ -11,13 +11,11 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>
-/// If you use <see cref="WindowChrome"/> to extend the UI elements to the non-client area, you can include this
-/// container
-/// in the template of <see cref="Window"/> so that the content inside automatically fills the client area.
-/// Using this container can let you get rid of various margin adaptations done in
-/// Setter/Trigger of the style of <see cref="Window"/> when the window state changes.
-/// </summary>
+/// <summary>Keeps a window's content within the usable area when custom window chrome extends beyond it.</summary>
+/// <remarks>
+/// Place this border around the content presenter in a window template that uses <see cref="WindowChrome"/>.
+/// The border adds padding when the window is maximized. The window style does not need a separate margin trigger for that state.
+/// </remarks>
 /// <example>
 /// <code lang="xml">
 /// &lt;Style
@@ -44,25 +42,25 @@ namespace CrissCross.WPF.UI.Controls;
 [DebuggerDisplay("{ToString(),nq}")]
 public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
 {
-    /// <summary>Stores the _resizeFrameBorderThickness value.</summary>
+    /// <summary>Stores the system resize border thickness in device-independent units.</summary>
     private static Thickness? _resizeFrameBorderThickness;
 
-    /// <summary>Stores the _windowChromeNonClientFrameThickness value.</summary>
+    /// <summary>Stores the resize border thickness plus the extra window chrome padding.</summary>
     private static Thickness? _windowChromeNonClientFrameThickness;
 
     /// <summary>Caches the per-instance padded border metrics.</summary>
     private readonly Lazy<Thickness> _paddedBorderThickness;
 
-    /// <summary>Stores the _windowStateChangedSubscription value.</summary>
+    /// <summary>Tracks changes to the attached window's state.</summary>
     private IDisposable? _windowStateChangedSubscription;
 
-    /// <summary>Stores the _windowClosingSubscription value.</summary>
+    /// <summary>Tracks when the attached window starts closing.</summary>
     private IDisposable? _windowClosingSubscription;
 
-    /// <summary>Stores the _borderBrushApplied value.</summary>
+    /// <summary>Records whether the border set the window's fallback brush.</summary>
     private bool _borderBrushApplied;
 
-    /// <summary>Stores the _oldWindow value.</summary>
+    /// <summary>Tracks the window whose events this border listens to.</summary>
     private System.Windows.Window? _oldWindow;
 
     /// <summary>Initializes a new instance of the <see cref="ClientAreaBorder"/> class.</summary>
@@ -73,7 +71,8 @@ public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
         ApplicationThemeManager.Changed += OnThemeChanged;
     }
 
-    /// <summary>Gets get the system SM_CXFRAME and SM_CYFRAME values in WPF units.</summary>
+    /// <summary>Gets the cached horizontal and vertical system resize frame widths in device-independent units.</summary>
+    /// <remarks>These widths correspond to the Windows resize frame metrics <c>SM_CXFRAME</c> and <c>SM_CYFRAME</c>.</remarks>
     public static Thickness ResizeFrameBorderThickness =>
         _resizeFrameBorderThickness ??= new Thickness(
             SystemParameters.ResizeFrameVerticalBorderWidth,
@@ -81,20 +80,18 @@ public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
             SystemParameters.ResizeFrameVerticalBorderWidth,
             SystemParameters.ResizeFrameHorizontalBorderHeight);
 
-    /// <summary>Gets or sets the theme is currently set.</summary>
+    /// <summary>Gets or sets the application theme used when choosing the fallback window border brush.</summary>
     public ApplicationTheme ApplicationTheme { get; set; } = ApplicationTheme.Unknown;
 
-    /// <summary>Gets get the system SM_CXPADDEDBORDER value in WPF units.</summary>
+    /// <summary>Gets the system's extra window frame padding in device-independent units.</summary>
+    /// <remarks>This border reads the <c>SM_CXPADDEDBORDER</c> metric and converts it using the display scale.</remarks>
     public Thickness PaddedBorderThickness => _paddedBorderThickness.Value;
 
-    /// <summary>
-    /// Gets if you use a <see cref="WindowChrome"/> to extend the client area of a window to the non-client area, you
-    /// need to handle the edge margin issue when the window is maximized.
-    /// Use this property to get the correct margin value when the window is maximized, so that when the window is
-    /// maximized, the client area can completely cover the screen client area by no less than a single pixel at any
-    /// DPI.
-    /// The<see cref="User32.GetSystemMetrics"/> method cannot obtain this value directly.
-    /// </summary>
+    /// <summary>Gets the padding that offsets the non-client frame when the window is maximized.</summary>
+    /// <remarks>
+    /// The value adds the resize frame and padded border metrics so the maximized window's content can fill the usable screen.
+    /// Windows does not report the combined value directly.
+    /// </remarks>
     public Thickness WindowChromeNonClientFrameThickness =>
         _windowChromeNonClientFrameThickness ??= new Thickness(
             ResizeFrameBorderThickness.Left + PaddedBorderThickness.Left,
@@ -152,9 +149,9 @@ public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
             frameSizeInDips.Height);
     }
 
-    /// <summary>Provides the OnThemeChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Records the new theme and refreshes the fallback brush if the border set it.</summary>
+    /// <param name="sender">The source of the theme change.</param>
+    /// <param name="args">The new application theme.</param>
     private void OnThemeChanged(object? sender, ThemeChangedEventArgs args)
     {
         ApplicationTheme = args.CurrentApplicationTheme;
@@ -167,8 +164,8 @@ public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
         ApplyDefaultWindowBorder();
     }
 
-    /// <summary>Provides the OnWindowClosing member.</summary>
-    /// <param name="eventArgs">The event arguments.</param>
+    /// <summary>Stops listening for theme changes and window closing when the window starts closing.</summary>
+    /// <param name="eventArgs">The close notification. The handler does not inspect whether closing was cancelled.</param>
     private void OnWindowClosing(CancelEventArgs eventArgs)
     {
         _ = eventArgs;
@@ -182,9 +179,9 @@ public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
         _windowClosingSubscription?.Dispose();
     }
 
-    /// <summary>Provides the OnWindowStateChanged member.</summary>
-    /// <param name="window">The window value.</param>
-    /// <param name="eventArgs">The event arguments.</param>
+    /// <summary>Applies frame padding when maximized and clears the padding in other states.</summary>
+    /// <param name="window">The attached window whose state controls the padding.</param>
+    /// <param name="eventArgs">The state-change notification. The handler reads the state from the window.</param>
     private void OnWindowStateChanged(System.Windows.Window window, EventArgs eventArgs)
     {
         _ = eventArgs;
@@ -196,7 +193,7 @@ public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
         };
     }
 
-    /// <summary>Provides the ApplyDefaultWindowBorder member.</summary>
+    /// <summary>Sets a themed one-unit border on the attached window on versions before Windows 11.</summary>
     private void ApplyDefaultWindowBorder()
     {
         if (Win32.Utilities.IsOSWindows11OrNewer || _oldWindow is null)
@@ -212,8 +209,8 @@ public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
                 : Color.FromArgb(0xFF, 0x3A, 0x3A, 0x3A));
     }
 
-    /// <summary>Provides the GetDpi member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the display scale for this visual, or the system scale if the visual is not connected.</summary>
+    /// <returns>The horizontal and vertical ratios of device pixels to device-independent units.</returns>
     private (double FactorX, double FactorY) GetDpi()
     {
         if (PresentationSource.FromVisual(this) is { } source)

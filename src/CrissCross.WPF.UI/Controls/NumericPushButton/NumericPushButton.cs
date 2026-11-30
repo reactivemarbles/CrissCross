@@ -125,25 +125,25 @@ public partial class NumericPushButton : System.Windows.Controls.Button, INumber
     /// <summary>Delay before hiding the error state.</summary>
     private const int ErrorVisibilityDelaySeconds = 2;
 
-    /// <summary>Stores the _valueD value.</summary>
+    /// <summary>Publishes double-precision changes and whether the user made them.</summary>
     private readonly DoubleReplaySignal _valueD = new(1);
 
-    /// <summary>Stores the _valueF value.</summary>
+    /// <summary>Publishes single-precision changes and whether the user made them.</summary>
     private readonly FloatReplaySignal _valueF = new(1);
 
-    /// <summary>Stores the _keypadDisposable value.</summary>
+    /// <summary>Owns subscriptions that end when the button is disposed.</summary>
     private readonly CompositeDisposable _keypadDisposable = [];
 
-    /// <summary>Stores the _errrorTimer value.</summary>
+    /// <summary>The timer used to clear the visible error state.</summary>
     private DispatcherTimer _errrorTimer = null!;
 
-    /// <summary>Stores the _isEnabledFalseTimer value.</summary>
+    /// <summary>The timer used for temporary button disablement.</summary>
     private DispatcherTimer _isEnabledFalseTimer = null!;
 
-    /// <summary>Stores the _keypad value.</summary>
+    /// <summary>The keypad currently owned by the button, if any.</summary>
     private NumberPad? _keypad;
 
-    /// <summary>Stores the _disposedvalue.</summary>
+    /// <summary>Prevents disposal from releasing the same resources twice.</summary>
     private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="NumericPushButton"/> class.</summary>

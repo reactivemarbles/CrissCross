@@ -62,8 +62,7 @@ public partial class StreamerUI : RxObject, IPlottableUI
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.
-    /// It uses the default streamer options.</summary>
+    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class. It uses the default streamer options.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="observable">The stream of series name, Y values, X values and Y axis index.</param>
     /// <param name="fs">The sampling frequency, in Hz, used for interpreting the data stream.</param>
@@ -196,6 +195,7 @@ public partial class StreamerUI : RxObject, IPlottableUI
     /// Batches are ignored while the series is paused. A streamer line must exist before values arrive.
     /// </summary>
     /// <param name="observable">The stream of series name, Y values, X values and Y axis index. Batches need a name and equal, non-empty lists.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateStreamerFixedPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> observable) =>
         observable

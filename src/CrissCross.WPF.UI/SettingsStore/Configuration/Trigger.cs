@@ -10,46 +10,39 @@ namespace CrissCross.Reactive.WPF.UI.Configuration;
 namespace CrissCross.WPF.UI.Configuration;
 #endif
 
-/// <summary>Represents Trigger.</summary>
-/// <param name="eventName">Name of the event.</param>
-/// <param name="sourceGetter">The source getter.</param>
+/// <summary>Connects an event on a tracked object or a related object to a tracking action.</summary>
+/// <param name="eventName">The name of the public event to watch.</param>
+/// <param name="sourceGetter">A function that takes the tracked object and returns the object that raises the event.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="Trigger"/> class.
 /// </remarks>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Trigger(string eventName, Func<object, object> sourceGetter)
 {
-    /// <summary>Stores the _handlers value.</summary>
+    /// <summary>Stores the registered event handler for each tracked object without keeping the object alive.</summary>
     private readonly ConditionalWeakTable<object, Delegate> _handlers = new();
 
-    /// <summary>Gets the name of the event.</summary>
-    /// <value>
-    /// The name of the event.
-    /// </value>
+    /// <summary>Gets the name of the public event to watch.</summary>
     public string EventName { get; } = eventName;
 
-    /// <summary>Gets the source getter.</summary>
-    /// <value>
-    /// The source getter.
-    /// </value>
+    /// <summary>Gets the function that finds the event source for a tracked object.</summary>
     public Func<object, object> SourceGetter { get; } = sourceGetter;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Subscribes the specified target.</summary>
-    /// <param name="target">The target.</param>
-    /// <param name="action">The action.</param>
-    /// <exception cref="ArgumentException">Event '{EventName}' not found on target of type '{source.GetType().Name}'.
-    /// Check the tracking configuration for this type.</exception>
+    /// <summary>Runs an action each time the event fires, replacing any previous subscription for the target.</summary>
+    /// <param name="target">The tracked object used to find the event source.</param>
+    /// <param name="action">The action to run when the event fires.</param>
+    /// <exception cref="ArgumentException">The event source does not expose a public event with the configured name.</exception>
     public void Subscribe(object target, Action action) => _ = SubscribeDisposable(target, action);
 
-    /// <summary>Subscribes the specified target and returns an <see cref="IDisposable"/> to unsubscribe.</summary>
-    /// <param name="target">The target.</param>
-    /// <param name="action">The action.</param>
-    /// <returns>An <see cref="IDisposable"/> which when disposed will unsubscribe.</returns>
-    /// <exception cref="ArgumentException">Thrown when <c>source.GetType().GetEvent(EventName)</c> is <see langword="null"/>.</exception>
+    /// <summary>Runs an action each time the event fires, replacing any previous subscription for the target.</summary>
+    /// <param name="target">The tracked object used to find the event source.</param>
+    /// <param name="action">The action to run when the event fires.</param>
+    /// <returns>A disposable that removes the target's current subscription when disposed.</returns>
+    /// <exception cref="ArgumentException">The event source does not expose a public event with the configured name.</exception>
     public IDisposable SubscribeDisposable(object target, Action action)
     {
         // clear a possible previous subscription for the same target/event
@@ -82,8 +75,8 @@ public class Trigger(string eventName, Func<object, object> sourceGetter)
         return new ActionDisposable(() => Unsubscribe(target));
     }
 
-    /// <summary>Unsubscribes the specified target.</summary>
-    /// <param name="target">The target.</param>
+    /// <summary>Removes the target's event subscription, if one exists.</summary>
+    /// <param name="target">The tracked object whose subscription to remove.</param>
     public void Unsubscribe(object target)
     {
         if (!_handlers.TryGetValue(target, out var handler))

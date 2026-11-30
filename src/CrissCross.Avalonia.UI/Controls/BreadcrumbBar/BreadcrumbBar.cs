@@ -111,13 +111,13 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         NavigateTo(type, contract, parameter, null);
 
     /// <summary>Updates the breadcrumb trail and then navigates to the view registered for a view model type.</summary>
-    /// <remarks>If the trail already has an item for the type, the items after it are removed. Otherwise, a new item is added at the end.</remarks>
     /// <param name="type">The type of the view model to show.</param>
     /// <param name="contract">The contract, a name that picks one of several registrations, or <see langword="null"/> for the default.</param>
     /// <param name="parameter">A value to pass with the navigation request, or <see langword="null"/>.</param>
     /// <param name="breadcrumbItemContent">The content of a new breadcrumb item. <see langword="null"/> uses the type name. An existing item keeps its content.</param>
     /// <exception cref="InvalidOperationException">No host name is set. Call <see cref="SetupNavigation"/> first.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
+    /// <remarks>If the trail already has an item for the type, the items after it are removed. Otherwise, a new item is added at the end.</remarks>
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(

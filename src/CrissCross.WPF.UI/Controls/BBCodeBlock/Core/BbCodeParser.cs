@@ -10,28 +10,29 @@ namespace CrissCross.Reactive.WPF.UI.Controls.BBCode;
 namespace CrissCross.WPF.UI.Controls.BBCode;
 #endif
 
-/// <summary>Parses BBCode into a nested document tree.</summary>
+/// <summary>Parses BBCode, a text format that uses bracketed tags, into a tree for rendering.</summary>
 internal sealed class BbCodeParser
 {
-    /// <summary>The synthetic root node name.</summary>
+    /// <summary>The name of the container that holds all top-level nodes.</summary>
     private const string RootTagName = "root";
 
     /// <summary>Tags whose contents are treated as literal text.</summary>
     private static readonly HashSet<string> RawTags = [with(StringComparer.OrdinalIgnoreCase), "c", "code", "nfo", "noparse", "pre"];
 
-    /// <summary>Tags that do not create a nested scope.</summary>
+    /// <summary>Tags that do not wait for a closing tag.</summary>
     private static readonly HashSet<string> SelfClosingTags = [with(StringComparer.OrdinalIgnoreCase), "*", "br", "hr", "line"];
 
     /// <summary>The BBCode source.</summary>
     private readonly string _value;
 
     /// <summary>Initializes a new instance of the <see cref="BbCodeParser"/> class.</summary>
-    /// <param name="value">The BBCode source.</param>
-    /// <exception cref="ArgumentNullException">Thrown when <c>value</c> is <see langword="null"/>.</exception>
+    /// <param name="value">The input text, which can mix bracketed tags with plain text.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     internal BbCodeParser(string? value) => _value = value ?? throw new ArgumentNullException(nameof(value));
 
-    /// <summary>Parses the source into a document root.</summary>
-    /// <returns>The document root.</returns>
+    /// <summary>Parses tags and plain text into nested nodes in source order.</summary>
+    /// <returns>A root node that contains the full document, with no children for empty input.</returns>
+    /// <remarks>Closing tags without a matching open tag stay visible as text. Code and other raw-text tags keep their contents verbatim.</remarks>
     internal BbCodeNode Parse()
     {
         Dictionary<string, string> noAttributes = [];
@@ -70,9 +71,9 @@ internal sealed class BbCodeParser
         return root;
     }
 
-    /// <summary>Closes a matching node while keeping malformed closing tags visible.</summary>
-    /// <param name="stack">The open node stack.</param>
-    /// <param name="tag">The closing tag.</param>
+    /// <summary>Closes nodes through the matching open tag. Keeps the closing tag as text if no node matches.</summary>
+    /// <param name="stack">The open nodes, with the document root at the bottom.</param>
+    /// <param name="tag">The closing tag whose name is compared without regard to case.</param>
     private static void CloseTag(Stack<BbCodeNode> stack, in ParsedTag tag)
     {
         if (stack.Count <= 1)
@@ -108,9 +109,9 @@ internal sealed class BbCodeParser
         }
     }
 
-    /// <summary>Copies buffered plain text into a parent node.</summary>
-    /// <param name="parent">The parent node.</param>
-    /// <param name="text">The text buffer.</param>
+    /// <summary>Adds buffered text as a child node and clears the buffer.</summary>
+    /// <param name="parent">The node that receives the plain-text child.</param>
+    /// <param name="text">The pending text. An empty buffer adds no child.</param>
     private static void FlushText(BbCodeNode parent, StringBuilder text)
     {
         if (text.Length == 0)
@@ -123,8 +124,8 @@ internal sealed class BbCodeParser
     }
 
     /// <summary>Reads the name at the beginning of a tag body.</summary>
-    /// <param name="body">The tag body.</param>
-    /// <returns>The tag-name length.</returns>
+    /// <param name="body">The text inside the brackets, starting at the first name character.</param>
+    /// <returns>The number of consecutive name characters, or zero if the first character is invalid.</returns>
     private static int GetNameLength(string body)
     {
         var length = 0;
@@ -136,14 +137,14 @@ internal sealed class BbCodeParser
         return length;
     }
 
-    /// <summary>Gets a value indicating whether a character can occur in a tag name.</summary>
-    /// <param name="value">The character.</param>
-    /// <returns><see langword="true"/> when the character is valid.</returns>
+    /// <summary>Checks whether a character can occur in a tag name.</summary>
+    /// <param name="value">The character to check.</param>
+    /// <returns><c>true</c> for a letter, digit, asterisk or underscore; otherwise, <c>false</c>.</returns>
     private static bool IsNameCharacter(char value) => char.IsLetterOrDigit(value) || value is '*' or '_';
 
     /// <summary>Reads named attributes from a tag.</summary>
-    /// <param name="source">The attribute source.</param>
-    /// <returns>The parsed attributes.</returns>
+    /// <param name="source">The text after the tag name that contains name and value pairs.</param>
+    /// <returns>The attributes keyed by name without regard to case. The last value for a repeated name wins.</returns>
     private static Dictionary<string, string> ParseAttributes(string source)
     {
         var attributes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -156,11 +157,11 @@ internal sealed class BbCodeParser
         return attributes;
     }
 
-    /// <summary>Reads a raw-code node and advances beyond its closing tag.</summary>
+    /// <summary>Copies the contents of a raw-text tag without parsing them.</summary>
     /// <param name="source">The complete BBCode source.</param>
-    /// <param name="node">The raw tag node.</param>
-    /// <param name="index">The current source index.</param>
-    /// <returns>The index after the raw node.</returns>
+    /// <param name="node">The open raw-text node that receives the literal content.</param>
+    /// <param name="index">The offset just after the opening tag.</param>
+    /// <returns>The offset after the closing tag, or the source length if the tag does not close.</returns>
     private static int ReadRawNode(string source, BbCodeNode node, int index)
     {
         var closingTag = $"[/{node.Name}]";
@@ -172,8 +173,8 @@ internal sealed class BbCodeParser
 
     /// <summary>Reads an attribute name and advances the index.</summary>
     /// <param name="source">The attribute source.</param>
-    /// <param name="index">The current index.</param>
-    /// <returns>The attribute name.</returns>
+    /// <param name="index">The offset to read, advanced to the first character not in the name.</param>
+    /// <returns>The name, or an empty string if no name begins at the offset.</returns>
     private static string ReadAttributeName(string source, ref int index)
     {
         var start = index;
@@ -187,10 +188,10 @@ internal sealed class BbCodeParser
 
     /// <summary>Reads one named attribute.</summary>
     /// <param name="source">The remaining attribute source.</param>
-    /// <param name="index">The current index.</param>
-    /// <param name="name">The attribute name.</param>
-    /// <param name="value">The attribute value.</param>
-    /// <returns><see langword="true"/> when an attribute was read.</returns>
+    /// <param name="index">The offset to scan. On success it advances past the value.</param>
+    /// <param name="name">Receives the attribute name if present.</param>
+    /// <param name="value">Receives the value without quotes, or an empty string when none was read.</param>
+    /// <returns><c>true</c> if a name and equals sign were found; otherwise, <c>false</c>.</returns>
     private static bool TryReadAttribute(string source, ref int index, out string name, out string value)
     {
         SkipWhitespace(source, ref index);
@@ -215,8 +216,8 @@ internal sealed class BbCodeParser
 
     /// <summary>Reads a quoted or unquoted attribute value.</summary>
     /// <param name="source">The attribute source.</param>
-    /// <param name="index">The current index.</param>
-    /// <returns>The attribute value.</returns>
+    /// <param name="index">The offset to scan, advanced past the closing quote or to the next unquoted space.</param>
+    /// <returns>The value text without quotes, or an empty string when the offset is at the end.</returns>
     private static string ReadAttributeValue(string source, ref int index)
     {
         if (index >= source.Length)
@@ -245,8 +246,8 @@ internal sealed class BbCodeParser
     /// <summary>Finds the end of an attribute value.</summary>
     /// <param name="source">The attribute source.</param>
     /// <param name="index">The first value character.</param>
-    /// <param name="quote">The quote delimiter, or a null character.</param>
-    /// <returns>The exclusive end position.</returns>
+    /// <param name="quote">The closing quote character, or a null character to stop at whitespace instead.</param>
+    /// <returns>The offset of the closing quote or first unquoted space. If neither appears, returns the source length.</returns>
     private static int FindAttributeValueEnd(string source, int index, char quote)
     {
         while (index < source.Length && (quote == '\0' ? !char.IsWhiteSpace(source[index]) : source[index] != quote))
@@ -259,7 +260,7 @@ internal sealed class BbCodeParser
 
     /// <summary>Advances past whitespace.</summary>
     /// <param name="source">The source text.</param>
-    /// <param name="index">The current index.</param>
+    /// <param name="index">The offset to scan, advanced to the next non-whitespace character or to the end.</param>
     private static void SkipWhitespace(string source, ref int index)
     {
         while (index < source.Length && char.IsWhiteSpace(source[index]))
@@ -271,9 +272,9 @@ internal sealed class BbCodeParser
     /// <summary>Reads a tag at a source position.</summary>
     /// <param name="source">The complete source.</param>
     /// <param name="index">The opening-bracket position.</param>
-    /// <param name="tag">The parsed tag.</param>
-    /// <param name="nextIndex">The first position after the tag.</param>
-    /// <returns><see langword="true"/> when a valid tag was found.</returns>
+    /// <param name="tag">Receives the parsed tag on success.</param>
+    /// <param name="nextIndex">Receives the offset after the closing bracket, or the input offset on failure.</param>
+    /// <returns><c>true</c> if both brackets surround a valid tag name; otherwise, <c>false</c>.</returns>
     private static bool TryReadTag(string source, int index, out ParsedTag tag, out int nextIndex)
     {
         tag = default;
@@ -311,8 +312,8 @@ internal sealed class BbCodeParser
     }
 
     /// <summary>Removes matching quote characters around a shorthand value.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The unquoted value.</returns>
+    /// <param name="value">The text after the equals sign in a shorthand tag.</param>
+    /// <returns>The inner text if both ends use the same quote character; otherwise, the input unchanged.</returns>
     private static string Unquote(string value) =>
         value.Length >= 2 && ((value[0] == '"' && value[^1] == '"') || (value[0] == '\'' && value[^1] == '\''))
             ? value[1..^1]
@@ -322,10 +323,10 @@ internal sealed class BbCodeParser
     private readonly struct ParsedTag
     {
         /// <summary>Initializes a new instance of the <see cref="ParsedTag"/> struct.</summary>
-        /// <param name="name">The tag name.</param>
-        /// <param name="value">The shorthand value.</param>
-        /// <param name="attributes">The named attributes.</param>
-        /// <param name="raw">The raw tag.</param>
+        /// <param name="name">The normalized tag name.</param>
+        /// <param name="value">The text after an equals sign directly following the tag name, or null if absent.</param>
+        /// <param name="attributes">The parsed name and value pairs.</param>
+        /// <param name="raw">The exact source text, including the outer brackets.</param>
         /// <param name="isClosing">Whether the tag closes a scope.</param>
         /// <param name="isSelfClosing">Whether the tag is self-closing.</param>
         internal ParsedTag(
@@ -344,16 +345,16 @@ internal sealed class BbCodeParser
             IsSelfClosing = isSelfClosing;
         }
 
-        /// <summary>Gets the tag name.</summary>
+        /// <summary>Gets the normalized name used to match opening and closing tags.</summary>
         internal string Name { get; }
 
-        /// <summary>Gets the shorthand value.</summary>
+        /// <summary>Gets the text after a shorthand equals sign, or <see langword="null"/> if absent.</summary>
         internal string? Value { get; }
 
-        /// <summary>Gets the named attributes.</summary>
+        /// <summary>Gets the attribute values keyed by their names.</summary>
         internal IDictionary<string, string> Attributes { get; }
 
-        /// <summary>Gets the raw tag.</summary>
+        /// <summary>Gets the tag's exact source text, including the brackets.</summary>
         internal string Raw { get; }
 
         /// <summary>Gets a value indicating whether the tag closes a scope.</summary>

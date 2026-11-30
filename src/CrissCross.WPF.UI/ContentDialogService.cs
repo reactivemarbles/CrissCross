@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents a contract with the service that creates <see cref="ContentDialog"/>.</summary>
+/// <summary>Shows <see cref="ContentDialog"/> instances inside a configured content presenter.</summary>
 /// <example>
 /// <code lang="xml">
 /// &lt;ContentPresenter x:Name="RootContentDialogPresenter" Grid.Row="0" /&gt;
@@ -18,22 +18,22 @@ namespace CrissCross.WPF.UI;
 /// <code lang="csharp">
 /// IContentDialogService contentDialogService = new ContentDialogService();
 /// contentDialogService.SetContentPresenter(RootContentDialogPresenter);
-/// <summary>Represents the ContentDialogService member.</summary>
-/// await _contentDialogService.ShowAsync(
+/// await contentDialogService.ShowAsync(
 ///     new ContentDialog(){
 ///         Title = "CrissCross Dialog?",
 ///         Content = "Async Dialog!",
 ///         PrimaryButtonText = "Save",
 ///         SecondaryButtonText = "Don't Save",
 ///         CloseButtonText = "Cancel"
-///     }
+///     },
+///     cancellationToken
 /// );
 /// </code>
 /// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ContentDialogService : IContentDialogService
 {
-    /// <summary>Stores the _contentPresenter value.</summary>
+    /// <summary>The presenter that hosts dialogs for this service.</summary>
     private ContentPresenter? _contentPresenter;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
@@ -44,6 +44,7 @@ public class ContentDialogService : IContentDialogService
     public void SetContentPresenter(ContentPresenter contentPresenter) => _contentPresenter = contentPresenter;
 
     /// <inheritdoc/>
+    /// <exception cref="ArgumentNullException">The service has no configured presenter.</exception>
     public ContentPresenter GetContentPresenter() =>
         _contentPresenter switch
         {
@@ -52,6 +53,8 @@ public class ContentDialogService : IContentDialogService
         };
 
     /// <inheritdoc/>
+    /// <exception cref="ArgumentNullException">The service has no configured presenter or <paramref name="dialog"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The dialog specifies a different presenter from the one configured for this service.</exception>
     public Task<ContentDialogResult> ShowAsync(ContentDialog dialog, CancellationToken cancellationToken)
     {
         if (_contentPresenter is null)

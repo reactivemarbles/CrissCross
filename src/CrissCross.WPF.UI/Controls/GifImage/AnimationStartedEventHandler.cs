@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the AnimationStartedEventHandler member.</summary>
-/// <param name="d">The d value.</param>
-/// <param name="e">The event arguments.</param>
+/// <summary>Handles the routed event raised when GIF playback starts.</summary>
+/// <param name="d">The WPF object handling the event.</param>
+/// <param name="e">The event data that identifies the animation source.</param>
 public delegate void AnimationStartedEventHandler(DependencyObject d, AnimationStartedEventArgs e);

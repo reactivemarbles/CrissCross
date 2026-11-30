@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the AnimationCompletedEventHandler member.</summary>
-/// <param name="d">The d value.</param>
-/// <param name="e">The event arguments.</param>
+/// <summary>Handles the routed event raised when GIF playback reaches its repeat limit.</summary>
+/// <param name="d">The object receiving the routed completion event.</param>
+/// <param name="e">The event data that identifies the source image.</param>
 public delegate void AnimationCompletedEventHandler(DependencyObject d, AnimationCompletedEventArgs e);

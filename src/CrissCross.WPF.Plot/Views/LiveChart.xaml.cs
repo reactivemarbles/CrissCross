@@ -122,6 +122,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
     /// <summary>Toggles the plot settings popup.</summary>
     /// <param name="sender">The settings button.</param>
     /// <param name="e">The click event.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void PlotSettings_Click(object sender, RoutedEventArgs e) => OpenPlotSettings();
 
     /// <summary>Binds the selected chart object to the right properties panel.</summary>
@@ -237,6 +238,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
     }
 
     /// <summary>Turns the pointer value markers on if they are off, and off if they are on.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ExecuteMarkerOnOff() => SetPointerValues(!ViewModel!.CrossHairEnabled);
 
     /// <summary>Sets pointer markers for all supported series.</summary>
@@ -271,14 +273,10 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
     /// <summary>Locks or unlocks the plot as requested, prepares the next request and refreshes the plot.</summary>
     private void ExecuteLockUnlock()
     {
+        SetPlotLocked(_needLock);
         if (_needLock)
         {
-            LockedPlotSetup();
             EnsureAutoScaleAfterLock();
-        }
-        else
-        {
-            UnockedPlotSetup();
         }
 
         _needLock = !(_needLock && _locked);
@@ -288,15 +286,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
     /// <summary>Applies automatic or manual scaling as requested, locks the plot if it is unlocked, and refreshes it.</summary>
     private void ExecuteManAutoScale()
     {
-        if (_needAutoScale)
-        {
-            AutoScaledSetup();
-        }
-        else
-        {
-            ManualScaledSetup();
-        }
-
+        SetAutoScale(_needAutoScale);
         _needAutoScale = !(_needAutoScale && _autoScaled);
         if (!_locked)
         {
@@ -307,62 +297,56 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         ViewModel!.WpfPlot1vm?.Refresh();
     }
 
-    /// <summary>Locks the plot: turns on continuous automatic scaling and turns off user input. It does nothing if the plot is locked.</summary>
-    private void LockedPlotSetup()
+    /// <summary>Changes whether the plot accepts user input.</summary>
+    /// <param name="locked">True to disable input and keep the plot scaling automatically.</param>
+    private void SetPlotLocked(bool locked)
     {
-        if (_locked)
+        if (_locked == locked)
         {
             return;
         }
 
-        ViewModel!.WpfPlot1vm!.Plot.Axes.ContinuouslyAutoscale = true;
-        ViewModel!.WpfPlot1vm?.UserInputProcessor.Disable();
-        _locked = true;
+        var plot = ViewModel!.WpfPlot1vm!;
+        plot.Plot.Axes.ContinuouslyAutoscale = locked;
+        if (locked)
+        {
+            plot.UserInputProcessor.Disable();
+        }
+        else
+        {
+            plot.UserInputProcessor.Enable();
+        }
+
+        _locked = locked;
     }
 
-    /// <summary>Unlocks the plot: turns off continuous automatic scaling and turns on user input. It does nothing if the plot is unlocked.</summary>
-    private void UnockedPlotSetup()
+    /// <summary>Changes which axes keep scaling to fit the data.</summary>
+    /// <param name="enabled">True to scale all axes. False to fix the Y limits at -50 and 50 and scale only X.</param>
+    private void SetAutoScale(bool enabled)
     {
-        if (!_locked)
+        if (_autoScaled == enabled)
         {
             return;
         }
 
-        ViewModel!.WpfPlot1vm!.Plot.Axes.ContinuouslyAutoscale = false;
-        ViewModel!.WpfPlot1vm?.UserInputProcessor.Enable();
-        _locked = false;
-    }
-
-    /// <summary>Switches from automatic to manual scaling: Y limits are set to -50 and 50, and only the X axis is fitted to the data.</summary>
-    private void ManualScaledSetup()
-    {
-        if (!_autoScaled)
+        var model = ViewModel!;
+        var axes = model.WpfPlot1vm!.Plot.Axes;
+        axes.ContinuouslyAutoscale = true;
+        if (enabled)
         {
-            return;
+            axes.ContinuousAutoscaleAction = LiveChartViewModel.AutoScaleAll();
+        }
+        else
+        {
+            foreach (var verticalAxis in model.YAxisList)
+            {
+                axes.SetLimitsY(-ManualScaleBoundary, ManualScaleBoundary, verticalAxis);
+            }
+
+            axes.ContinuousAutoscaleAction = LiveChartViewModel.AutoScaleX(xaxis: model.XAxis1);
         }
 
-        ViewModel!.WpfPlot1vm!.Plot.Axes.ContinuouslyAutoscale = true;
-        foreach (var verticalAxis in ViewModel.YAxisList)
-        {
-            ViewModel!.WpfPlot1vm?.Plot.Axes.SetLimitsY(-ManualScaleBoundary, ManualScaleBoundary, verticalAxis);
-        }
-
-        ViewModel.WpfPlot1vm!.Plot.Axes.ContinuousAutoscaleAction = LiveChartViewModel.AutoScaleX(
-            xaxis: ViewModel!.XAxis1);
-        _autoScaled = false;
-    }
-
-    /// <summary>Switches to automatic scaling, which keeps all axes fitted to the data. It does nothing if that mode is selected.</summary>
-    private void AutoScaledSetup()
-    {
-        if (_autoScaled)
-        {
-            return;
-        }
-
-        ViewModel!.WpfPlot1vm!.Plot.Axes.ContinuouslyAutoscale = true;
-        ViewModel.WpfPlot1vm!.Plot.Axes.ContinuousAutoscaleAction = LiveChartViewModel.AutoScaleAll();
-        _autoScaled = true;
+        _autoScaled = enabled;
     }
 
     /// <summary>Rebuilds the Y axes from <c>YAxisName</c>. It does nothing without a view model, or if the names or colors are missing or empty.</summary>

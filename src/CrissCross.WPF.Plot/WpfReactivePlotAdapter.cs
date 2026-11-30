@@ -65,7 +65,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     private PlotXAxisKind? _signalXAxisKind;
 
     /// <summary>Stores whether the adapter has been disposed.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Stores whether source defaults have been applied.</summary>
     private bool _settingsInitialized;
@@ -179,12 +179,11 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Removes the series while rendering is excluded.</summary>
     private void DisposeCore()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
 
-        _disposed = true;
         _settings.PropertyChanged -= SettingsChanged;
         _chart.PropertyChanged -= ChartSettingsChanged;
         _ = _chart.SeriesSettings.Remove(_settings);
@@ -278,8 +277,9 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
 
     /// <summary>Throws when the adapter has been disposed.</summary>
     /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void EnsureNotDisposed() =>
-        ThrowHelper.ThrowIfDisposed(_disposed, this);
+        ThrowHelper.ThrowIfDisposed(Volatile.Read(ref _disposed) != 0, this);
 
     /// <summary>Clears the series for clear and replace updates.</summary>
     /// <param name="update">The update to inspect.</param>
@@ -320,6 +320,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
 
     /// <summary>Applies a signal XY update after preparing snapshot values.</summary>
     /// <param name="update">The signal XY data to draw.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ApplySignalXySnapshot(ReactivePlotUpdate update) =>
         ApplySignalXy(PrepareSnapshotUpdate(update));
 
@@ -461,7 +462,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     {
         lock (_plotSync)
         {
-            if (!_settingsInitialized || _disposed)
+            if (!_settingsInitialized || Volatile.Read(ref _disposed) != 0)
             {
                 return;
             }
@@ -499,7 +500,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Redraws retained snapshot data without awaiting another source emission.</summary>
     private void ReapplyRetainedData()
     {
-        if (_retainedX.Count == 0 || _disposed)
+        if (_retainedX.Count == 0 || Volatile.Read(ref _disposed) != 0)
         {
             return;
         }
@@ -622,12 +623,14 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
 
     /// <summary>Applies a data logger update.</summary>
     /// <param name="update">The data logger values to send.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ApplyDataLogger(ReactivePlotUpdate update) =>
         _dataLoggerSubject?.OnNext(
             (update.Key.Name, CopyToList(update.Y), update.Key.Axis, Math.Min(update.MaxPoints ?? int.MaxValue, GetPointLimit())));
 
     /// <summary>Applies a streamer update.</summary>
     /// <param name="update">The streaming data to send.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ApplyStreamer(ReactivePlotUpdate update) =>
         _streamerSubject?.OnNext((update.Key.Name, CopyToList(update.Y), CopyToList(update.X), update.Key.Axis));
 

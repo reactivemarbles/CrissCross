@@ -8,15 +8,15 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the CancellationExtensions member.</summary>
+/// <summary>Lets a caller stop waiting for a task without canceling the task itself.</summary>
 internal static class CancellationExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="cancellationToken">The cancellationToken value.</param>
+    /// <summary>Extends cancellation tokens with a task that observes cancellation.</summary>
+    /// <param name="cancellationToken">The token to observe.</param>
     extension(CancellationToken cancellationToken)
     {
-        /// <summary>Provides the WhenCanceled member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Creates a task that waits for the token to be canceled.</summary>
+        /// <returns>A task that enters the canceled state when the token is canceled.</returns>
         internal Task WhenCanceled()
         {
             var tcs = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -37,26 +37,26 @@ internal static class CancellationExtensions
         }
     }
 
-    /// <summary>Provides extension members.</summary>
-    /// <param name="task">The task value.</param>
+    /// <summary>Extends a task that has no result with a way to stop waiting for it.</summary>
+    /// <param name="task">The operation to observe. The wait does not change the operation.</param>
     extension(Task task)
     {
-        /// <summary>Provides the WithCancellationToken member.</summary>
-        /// <param name="cancellationToken">The cancellationToken value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Waits until the task finishes or the token is canceled, without observing the task's outcome.</summary>
+        /// <param name="cancellationToken">The token that ends the wait.</param>
+        /// <returns>A task that completes after either input finishes. It does not pass on failure or cancellation.</returns>
         internal async Task WithCancellationToken(CancellationToken cancellationToken) =>
             await Task.WhenAny(task, cancellationToken.WhenCanceled());
     }
 
-    /// <summary>Provides extension members.</summary>
-    /// <typeparam name="T">The type.</typeparam>
-    /// <param name="task">The task value.</param>
+    /// <summary>Extends a task with a result so its caller can stop waiting for it.</summary>
+    /// <typeparam name="T">The type of result produced by the operation.</typeparam>
+    /// <param name="task">The operation to observe. The wait does not cancel the operation.</param>
     extension<T>(Task<T> task)
     {
-        /// <summary>Provides the WithCancellationToken member.</summary>
-        /// <param name="cancellationToken">The cancellationToken value.</param>
-        /// <returns>The result.</returns>
-        /// <exception cref="OperationCanceledException">The operation cannot complete.</exception>
+        /// <summary>Waits for a task's result unless the caller cancels the wait first.</summary>
+        /// <param name="cancellationToken">The token that can end the wait.</param>
+        /// <returns>A task that passes on the operation's result or error if it finishes first.</returns>
+        /// <exception cref="OperationCanceledException">The token ends the wait, or the original task is canceled.</exception>
         internal async Task<T> WithCancellationToken(CancellationToken cancellationToken)
         {
             var firstTaskToFinish = await Task.WhenAny(task, cancellationToken.WhenCanceled());

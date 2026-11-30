@@ -8,18 +8,18 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifBlockKind member.</summary>
+/// <summary>Groups GIF blocks by what they tell the decoder to do.</summary>
 internal enum GifBlockKind
 {
-    /// <summary>Represents the Control value.</summary>
+    /// <summary>Settings that apply to the next block that draws a graphic.</summary>
     Control = 0,
 
-    /// <summary>Represents the GraphicRendering value.</summary>
+    /// <summary>A block that describes a visible image or plain text.</summary>
     GraphicRendering = 1,
 
-    /// <summary>Represents the SpecialPurpose value.</summary>
+    /// <summary>Extra information, such as a comment or an application extension.</summary>
     SpecialPurpose = 2,
 
-    /// <summary>Represents the Other value.</summary>
+    /// <summary>A structural block, such as the GIF header or trailer.</summary>
     Other = 3,
 }

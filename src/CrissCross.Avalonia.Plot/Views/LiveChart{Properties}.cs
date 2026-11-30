@@ -35,8 +35,8 @@ public partial class LiveChart
     }
 
     /// <summary>Gets or sets the reactive plot sources that feed data to this chart.</summary>
-    /// <remarks>A reactive plot source is a data feed that sends plot updates through an observable. All sources use the same update format.</remarks>
     /// <value>The sources to connect, or <see langword="null"/> when the chart has none. The settings popup shows feed delivery options only when this is set.</value>
+    /// <remarks>A reactive plot source is a data feed that sends plot updates through an observable. All sources use the same update format.</remarks>
     public IEnumerable<IReactivePlotSource>? ReactivePlotSources
     {
         get => GetValue(ReactivePlotSourcesProperty)!;
@@ -46,21 +46,21 @@ public partial class LiveChart
     /// <summary>Gets or sets the width of the chart's right column as a <see cref="GridLength"/> value.</summary>
     public GridLength RightWidth
     {
-        get => GetValue(RightWidthProperty)!;
+        get => GetValue(RightWidthProperty);
         set => _ = SetValue(RightWidthProperty, value);
     }
 
     /// <summary>Gets or sets the width, in device-independent units (pixels), of the legend area.</summary>
     public double LegendWidth
     {
-        get => GetValue(LegendWidthProperty)!;
+        get => GetValue(LegendWidthProperty);
         set => _ = SetValue(LegendWidthProperty, value);
     }
 
     /// <summary>Gets or sets the number of samples to use in calculations or data processing.</summary>
     public int NSamples
     {
-        get => GetValue(NSamplesProperty)!;
+        get => GetValue(NSamplesProperty);
         set => _ = SetValue(NSamplesProperty, value);
     }
 
@@ -69,7 +69,7 @@ public partial class LiveChart
     /// Setting this property changes the frequency value that the control holds.</remarks>
     public int Frequency
     {
-        get => GetValue(FrequencyProperty)!;
+        get => GetValue(FrequencyProperty);
         set => _ = SetValue(FrequencyProperty, value);
     }
 
@@ -87,7 +87,7 @@ public partial class LiveChart
     /// The <see cref="LegendPosition"/> enumeration defines the available positions.</remarks>
     public LegendPosition LegendPosition
     {
-        get => GetValue(LegendPositionProperty)!;
+        get => GetValue(LegendPositionProperty);
         set => _ = SetValue(LegendPositionProperty, value);
     }
 
@@ -210,7 +210,7 @@ public partial class LiveChart
     /// <value>A positive number of points. It applies when <see cref="UseFixedNumberOfPoints"/> is <see langword="true"/>.</value>
     public int NumberPointsPlotted
     {
-        get => GetValue(NumberPointsPlottedProperty)!;
+        get => GetValue(NumberPointsPlottedProperty);
         set => _ = SetValue(NumberPointsPlottedProperty, value);
     }
 
@@ -220,7 +220,7 @@ public partial class LiveChart
     /// accuracy. When <see langword="false"/>, other factors may decide the number of points.</remarks>
     public bool UseFixedNumberOfPoints
     {
-        get => GetValue(UseFixedNumberOfPointsProperty)!;
+        get => GetValue(UseFixedNumberOfPointsProperty);
         set => _ = SetValue(UseFixedNumberOfPointsProperty, value);
     }
 

@@ -220,8 +220,7 @@ public partial class SignalUI : RxObject, IPlottableUI
         _uniqueTimeBuffer.Clear();
     }
 
-    /// <summary>Adds a new data logger to the plot and stores it in <see cref="PlotLine"/>.
-    /// The line is 1 wide, and the view slides to show a width of 100.</summary>
+    /// <summary>Adds a new data logger to the plot and stores it in <see cref="PlotLine"/>. The line is 1 wide, and the view slides to show a width of 100.</summary>
     /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
     public void CreateDataLogger(string color)
     {
@@ -234,10 +233,11 @@ public partial class SignalUI : RxObject, IPlottableUI
     }
 
     /// <summary>Subscribes to a data stream and adds its points to the signal.</summary>
-    /// <remarks>Points with an X value that was added before are skipped. The new points in each batch are sorted by X value.
-    /// Batches that arrive while the chart settings are paused are discarded. The stream is subscribed to again after an error.</remarks>
     /// <param name="observable">The data stream. Value holds the Y values and DateTime holds the X values.
     /// Items with an empty name, a null or empty list or different list sizes are ignored.</param>
+    /// <remarks>Points with an X value that was added before are skipped. The new points in each batch are sorted by X value.
+    /// Batches that arrive while the chart settings are paused are discarded. The stream is subscribed to again after an error.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateSignal(
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable) =>
         observable

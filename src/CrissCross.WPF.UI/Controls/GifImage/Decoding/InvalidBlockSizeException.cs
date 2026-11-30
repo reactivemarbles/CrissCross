@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Represents InvalidBlockSizeException.</summary>
+/// <summary>Reports that a GIF block declares a size other than the size its format requires.</summary>
 /// <seealso cref="GifDecoderException" />
 [Serializable]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -18,13 +18,13 @@ public class InvalidBlockSizeException : GifDecoderException
     public InvalidBlockSizeException() { }
 
     /// <summary>Initializes a new instance of the <see cref="InvalidBlockSizeException"/> class.</summary>
-    /// <param name="message">The message value.</param>
+    /// <param name="message">The message describing the unexpected block size.</param>
     public InvalidBlockSizeException(string message)
         : base(message) { }
 
     /// <summary>Initializes a new instance of the <see cref="InvalidBlockSizeException"/> class.</summary>
-    /// <param name="message">The message value.</param>
-    /// <param name="inner">The inner value.</param>
+    /// <param name="message">The message describing the unexpected block size.</param>
+    /// <param name="inner">The underlying exception that caused this error.</param>
     public InvalidBlockSizeException(string message, Exception inner)
         : base(message, inner) { }
 

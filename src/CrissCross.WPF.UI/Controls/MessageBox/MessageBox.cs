@@ -12,7 +12,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Customized window for notifications.</summary>
+/// <summary>Shows a message in a WPF window and reports which button closed it.</summary>
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(MessageBox), "MessageBox.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -116,6 +116,7 @@ public class MessageBox : System.Windows.Window
     private const double HorizontalMarginMultiplier = 2.0;
 
     /// <summary>Initializes a new instance of the <see cref="MessageBox"/> class.</summary>
+    /// <remarks>The window starts as topmost. Show it with one of the asynchronous dialog methods.</remarks>
     public MessageBox()
     {
         Topmost = true;
@@ -129,7 +130,8 @@ public class MessageBox : System.Windows.Window
         };
     }
 
-    /// <summary>Gets or sets whether to show the Title in TitleBar.</summary>
+    /// <summary>Gets or sets a value indicating whether the title appears in the title bar.</summary>
+    /// <value>True to show the title. The default is true.</value>
     public bool ShowTitle
     {
         get => (bool)GetValue(ShowTitleProperty);
@@ -137,13 +139,15 @@ public class MessageBox : System.Windows.Window
     }
 
     /// <summary>Gets or sets the text to display on the primary button.</summary>
+    /// <value>The label. The default is an empty string.</value>
     public string PrimaryButtonText
     {
         get => (string)GetValue(PrimaryButtonTextProperty);
         set => SetValue(PrimaryButtonTextProperty, value);
     }
 
-    /// <summary>Gets or sets the text to be displayed on the secondary button.</summary>
+    /// <summary>Gets or sets the text to display on the secondary button.</summary>
+    /// <value>The label. The default is an empty string.</value>
     public string SecondaryButtonText
     {
         get => (string)GetValue(SecondaryButtonTextProperty);
@@ -151,27 +155,28 @@ public class MessageBox : System.Windows.Window
     }
 
     /// <summary>Gets or sets the text to display on the close button.</summary>
+    /// <value>The label. The default is <c>Close</c>.</value>
     public string CloseButtonText
     {
         get => (string)GetValue(CloseButtonTextProperty);
         set => SetValue(CloseButtonTextProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="SymbolRegular"/> on the primary button.</summary>
+    /// <summary>Gets or sets the icon shown on the primary button, or null for no icon.</summary>
     public IconElement? PrimaryButtonIcon
     {
         get => (IconElement?)GetValue(PrimaryButtonIconProperty);
         set => SetValue(PrimaryButtonIconProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="SymbolRegular"/> on the secondary button.</summary>
+    /// <summary>Gets or sets the icon shown on the secondary button, or null for no icon.</summary>
     public IconElement? SecondaryButtonIcon
     {
         get => (IconElement?)GetValue(SecondaryButtonIconProperty);
         set => SetValue(SecondaryButtonIconProperty, value);
     }
 
-    /// <summary>Gets or sets the <see cref="SymbolRegular"/> on the close button.</summary>
+    /// <summary>Gets or sets the icon shown on the close button, or null for no icon.</summary>
     public IconElement? CloseButtonIcon
     {
         get => (IconElement?)GetValue(CloseButtonIconProperty);
@@ -199,27 +204,24 @@ public class MessageBox : System.Windows.Window
         set => SetValue(CloseButtonAppearanceProperty, value);
     }
 
-    /// <summary>Gets or sets whether the MessageBox primary button is enabled.</summary>
+    /// <summary>Gets or sets a value indicating whether the user can activate the secondary button.</summary>
     public bool IsSecondaryButtonEnabled
     {
         get => (bool)GetValue(IsSecondaryButtonEnabledProperty);
         set => SetValue(IsSecondaryButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets whether the MessageBox secondary button is enabled.</summary>
+    /// <summary>Gets or sets a value indicating whether the user can activate the primary button.</summary>
     public bool IsPrimaryButtonEnabled
     {
         get => (bool)GetValue(IsPrimaryButtonEnabledProperty);
         set => SetValue(IsPrimaryButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets the command triggered after clicking the button on the Footer.</summary>
+    /// <summary>Gets the command that accepts a footer button selection and closes the window.</summary>
     public IReactiveCommand TemplateButtonCommand => (IReactiveCommand)GetValue(TemplateButtonCommandProperty);
 
-    /// <summary>Gets or sets the TCS.</summary>
-    /// <value>
-    /// The TCS.
-    /// </value>
+    /// <summary>Gets or sets the completion source for the current message box result.</summary>
     protected TaskCompletionSource<MessageBoxResult>? Tcs { get; set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
@@ -242,25 +244,24 @@ public class MessageBox : System.Windows.Window
     public new void Close() =>
         throw new InvalidOperationException($"Use {nameof(Close)} with MessageBoxResult instead");
 
-    /// <summary>Displays a message box.</summary>
-    /// <returns>
-    ///   <see cref="MessageBoxResult" />.
-    /// </returns>
-    /// <exception cref="TaskCanceledException">Thrown if the operation is canceled.</exception>
+    /// <summary>Displays the message box as a modal window.</summary>
+    /// <returns>A task that supplies the selected result, or none if the window closes without a selection.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync() => ShowDialogAsync(true, CancellationToken.None);
 
-    /// <summary>Shows the message box asynchronously.</summary>
-    /// <param name="showAsDialog">Whether to show a modal dialog.</param>
-    /// <returns>The selected result.</returns>
+    /// <summary>Shows the message box and waits for its result.</summary>
+    /// <param name="showAsDialog">True to block interaction with other windows until the box closes. False to keep them available.</param>
+    /// <returns>A task that supplies the selected result, or none if the window closes without a selection.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync(bool showAsDialog) =>
         ShowDialogAsync(showAsDialog, CancellationToken.None);
 
-    /// <summary>Shows the message box asynchronously.</summary>
-    /// <param name="showAsDialog">Whether to show a modal dialog.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The selected result.</returns>
+    /// <summary>Shows the message box and lets the caller cancel the wait for a result.</summary>
+    /// <param name="showAsDialog">True to show a modal window. False to keep other windows available.</param>
+    /// <param name="cancellationToken">A token that cancels the result task without closing the window.</param>
+    /// <returns>A task that supplies the selected result, or none if the window closes without a selection.</returns>
+    /// <exception cref="OperationCanceledException">The caller cancels the wait for the result.</exception>
+    /// <remarks>In modal mode, WPF does not return from showing the window until it closes.</remarks>
     public async Task<MessageBoxResult> ShowDialogAsync(bool showAsDialog, CancellationToken cancellationToken)
     {
         Tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -293,8 +294,8 @@ public class MessageBox : System.Windows.Window
         }
     }
 
-    /// <summary>Occurs after Loading event.</summary>
-    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
+    /// <summary>Fits the message box to its contents and centers it when it loads.</summary>
+    /// <exception cref="InvalidOperationException">The startup location is not one of the supported WPF settings.</exception>
     protected virtual void OnLoaded()
     {
         var rootElement = (UIElement)GetVisualChild(0)!;
@@ -345,9 +346,8 @@ public class MessageBox : System.Windows.Window
         ResizeHeight(rootElement);
     }
 
-    /// <summary>Raises the <see cref="E:Closing" /> event.</summary>
-    /// <param name="e">The <see cref="System.ComponentModel.CancelEventArgs"/> instance containing the event
-    /// data.</param>
+    /// <summary>Reports no selection if the window closes without a button result.</summary>
+    /// <param name="e">The closing event data. If a handler cancels closing, the result stays unchanged.</param>
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
@@ -360,7 +360,7 @@ public class MessageBox : System.Windows.Window
         _ = Tcs?.TrySetResult(MessageBoxResult.None);
     }
 
-    /// <summary>Centers the window on screen.</summary>
+    /// <summary>Centers the window within the primary screen.</summary>
     protected virtual void CenterWindowOnScreen()
     {
         var screenWidth = SystemParameters.PrimaryScreenWidth;
@@ -370,8 +370,8 @@ public class MessageBox : System.Windows.Window
         SetCurrentValue(TopProperty, (screenHeight / CenterOffsetDivisor) - (Height / CenterOffsetDivisor));
     }
 
-    /// <summary>Occurs after the <see cref="MessageBoxButton"/> is clicked.</summary>
-    /// <param name="button">The MessageBox button.</param>
+    /// <summary>Completes the result for the selected button, then asks WPF to close the window.</summary>
+    /// <param name="button">The selected button. The close button produces no selection.</param>
     protected virtual void OnButtonClick(MessageBoxButton button)
     {
         var result = button switch
@@ -385,11 +385,9 @@ public class MessageBox : System.Windows.Window
         base.Close();
     }
 
-    /// <summary>
-    /// Mirrors WPF's CanCenterOverWPFOwner checks using public window state; see
-    /// https://source.dot.net/#PresentationFramework/System/Windows/Window.cs,e679e433777b21b8.
-    /// </summary>
-    /// <returns><c>true</c> when the window can center over the WPF owner; otherwise, <c>false</c>.</returns>
+    /// <summary>Checks whether the owner has position and size information for centering.</summary>
+    /// <returns>True when the owner's position is known and it has a presentation source or explicit dimensions.</returns>
+    /// <remarks>Based on WPF's check at https://source.dot.net/#PresentationFramework/System/Windows/Window.cs,e679e433777b21b8.</remarks>
     private bool CanCenterOverWPFOwner()
     {
         var owner = Owner;
@@ -400,7 +398,7 @@ public class MessageBox : System.Windows.Window
             && !double.IsNaN(owner.Top);
     }
 
-    /// <summary>Provides the CenterWindowOnOwner member.</summary>
+    /// <summary>Centers the message box inside its owner's bounds.</summary>
     private void CenterWindowOnOwner()
     {
         var left = Owner.Left + ((Owner.Width - Width) / CenterOffsetDivisor);
@@ -410,15 +408,15 @@ public class MessageBox : System.Windows.Window
         SetCurrentValue(TopProperty, top);
     }
 
-    /// <summary>Provides the RemoveTitleBarAndApplyMica member.</summary>
+    /// <summary>Requests removal of the standard title bar contents and applies the Mica system backdrop.</summary>
     private void RemoveTitleBarAndApplyMica()
     {
         _ = UnsafeNativeMethods.RemoveWindowTitlebarContents(this);
         _ = WindowBackdrop.ApplyBackdrop(this, WindowBackdropType.Mica);
     }
 
-    /// <summary>Provides the ResizeWidth member.</summary>
-    /// <param name="element">The element value.</param>
+    /// <summary>Reduces the width to its limit and measures the height of the reflowed content.</summary>
+    /// <param name="element">The template root to lay out at the new width.</param>
     private void ResizeWidth(UIElement element)
     {
         if (Width <= MaxWidth)
@@ -439,8 +437,8 @@ public class MessageBox : System.Windows.Window
         SetCurrentValue(MaxHeightProperty, Height);
     }
 
-    /// <summary>Provides the ResizeHeight member.</summary>
-    /// <param name="element">The element value.</param>
+    /// <summary>Reduces the height to its limit and measures the width of the reflowed content.</summary>
+    /// <param name="element">The template root to lay out at the new height.</param>
     private void ResizeHeight(UIElement element)
     {
         if (Height <= MaxHeight)

@@ -8,18 +8,19 @@ namespace CrissCross.Reactive.WPF.UI.UIExtensions;
 namespace CrissCross.WPF.UI.UIExtensions;
 #endif
 
-/// <summary>Provides the RgbColorSlider member.</summary>
+/// <summary>Shows a color gradient for opacity or for the red, green, and blue (RGB) components.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class RgbColorSlider : PreviewColorSlider
 {
-    /// <summary>Provides the SliderArgbTypeProperty member.</summary>
+    /// <summary>Identifies the dependency property for <see cref="SliderArgbType"/>.</summary>
     public static readonly DependencyProperty SliderArgbTypeProperty = DependencyProperty.Register(
         nameof(SliderArgbType),
         typeof(string),
         typeof(RgbColorSlider),
         new(string.Empty));
 
-    /// <summary>Gets or sets SliderArgbType.</summary>
+    /// <summary>Gets or sets the component that varies across the slider's color gradient.</summary>
+    /// <value>Use <c>A</c> for opacity, <c>R</c> for red, <c>G</c> for green, or <c>B</c> for blue. Other values show the current color only.</value>
     public string SliderArgbType
     {
         get => (string)GetValue(SliderArgbTypeProperty);
@@ -40,9 +41,9 @@ public sealed class RgbColorSlider : PreviewColorSlider
         SetBackgroundGradient([new GradientStop(colorStart, 0.0), new GradientStop(colorEnd, 1)]);
     }
 
-    /// <summary>Provides the GetColorForSelectedArgb member.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Builds a preview color by replacing the component selected for this slider.</summary>
+    /// <param name="value">The replacement component from 0 to 255.</param>
+    /// <returns>The preview with the other components unchanged, or the original color if no component matches.</returns>
     private Color GetColorForSelectedArgb(int value)
     {
         var a = (byte)(CurrentColorState.A * ColorChannelScale);

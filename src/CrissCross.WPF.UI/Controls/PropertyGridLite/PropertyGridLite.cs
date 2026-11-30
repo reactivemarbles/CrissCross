@@ -120,28 +120,28 @@ public class PropertyGridLite : Control
         ResetChangesCommand.Execute(state);
     }
 
-    /// <summary>Provides the InspectorCommand member.</summary>
+    /// <summary>Wraps a property inspector action with an availability check.</summary>
     /// <param name="execute">The command action.</param>
     /// <param name="canExecute">The command guard.</param>
     private sealed class InspectorCommand(Action execute, Func<bool> canExecute) : ICommand
     {
-        /// <summary>Stores the _execute value.</summary>
+        /// <summary>The inspector action to run on accepted requests.</summary>
         private readonly Action _execute = execute;
 
-        /// <summary>Stores the _canExecute value.</summary>
+        /// <summary>The check that allows or rejects execution.</summary>
         private readonly Func<bool> _canExecute = canExecute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the inspector action runs.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the action may run.</summary>
+        /// <param name="parameter">The command argument. The check ignores it.</param>
+        /// <returns><c>true</c> if the check allows execution; otherwise, <c>false</c>.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter.</param>
+        /// <summary>Runs the inspector action only when its availability check passes.</summary>
+        /// <param name="parameter">The command argument. The action ignores it.</param>
         public void Execute(object? parameter)
         {
             if (!CanExecute(parameter))

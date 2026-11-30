@@ -8,18 +8,19 @@ namespace CrissCross.Reactive.WPF.UI.UIExtensions;
 namespace CrissCross.WPF.UI.UIExtensions;
 #endif
 
-/// <summary>Provides the HslColorSlider member.</summary>
+/// <summary>Shows a color gradient for a hue, saturation, or lightness (HSL) component.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class HslColorSlider : PreviewColorSlider
 {
-    /// <summary>Provides the SliderHslTypeProperty member.</summary>
+    /// <summary>Identifies the dependency property for <see cref="SliderHslType"/>.</summary>
     public static readonly DependencyProperty SliderHslTypeProperty = DependencyProperty.Register(
         nameof(SliderHslType),
         typeof(string),
         typeof(HslColorSlider),
         new(string.Empty));
 
-    /// <summary>Gets or sets SliderHslType.</summary>
+    /// <summary>Gets or sets the component that varies across the slider's color gradient.</summary>
+    /// <value>Use <c>H</c> for hue, <c>S</c> for saturation, or <c>L</c> for lightness. Other values show the current color only.</value>
     public string SliderHslType
     {
         get => (string)GetValue(SliderHslTypeProperty);
@@ -70,9 +71,9 @@ public sealed class HslColorSlider : PreviewColorSlider
         SetBackgroundGradient([new GradientStop(fallbackColorStart, 0.0), new GradientStop(fallbackColorEnd, 1)]);
     }
 
-    /// <summary>Provides the GetColorForSelectedArgb member.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Builds a preview color by replacing one HSL component.</summary>
+    /// <param name="value">A hue angle in degrees, or a byte from 0 to 255 for saturation or lightness.</param>
+    /// <returns>The preview with unchanged opacity, or the current color when no component matches.</returns>
     private Color GetColorForSelectedArgb(int value)
     {
         switch (SliderHslType)

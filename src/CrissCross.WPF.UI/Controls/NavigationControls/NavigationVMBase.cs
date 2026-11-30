@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents NavigationVMBase.</summary>
+/// <summary>Provides shared item, expansion, and filtering properties for WPF navigation controls.</summary>
 /// <seealso cref="System.Windows.Controls.Control" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class NavigationVMBase : System.Windows.Controls.Control
@@ -34,10 +34,8 @@ public class NavigationVMBase : System.Windows.Controls.Control
         typeof(NavigationVMBase),
         new(string.Empty, FilterChanged));
 
-    /// <summary>Gets or sets the items source.</summary>
-    /// <value>
-    /// The items source.
-    /// </value>
+    /// <summary>Gets or sets the items shown by the navigation control.</summary>
+    /// <value>The items to display. Assigning a new source applies any nonempty filter.</value>
     [Bindable(true)]
     [Category("Content")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -47,10 +45,8 @@ public class NavigationVMBase : System.Windows.Controls.Control
         set => SetValue(ItemsSourceProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether this instance is expanded.</summary>
-    /// <value>
-    ///   <c>true</c> if this instance is expanded; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether the navigation control is expanded.</summary>
+    /// <value>True for the expanded state. The default is true.</value>
     [Bindable(true)]
     [Category("Control")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -60,10 +56,8 @@ public class NavigationVMBase : System.Windows.Controls.Control
         set => SetValue(IsExpandedProperty, value);
     }
 
-    /// <summary>Gets or sets the filter.</summary>
-    /// <value>
-    /// The filter.
-    /// </value>
+    /// <summary>Gets or sets text used to filter navigation item names.</summary>
+    /// <value>A case-sensitive substring. An empty string shows every item. Null leaves visibility unchanged.</value>
     [Bindable(true)]
     [Category("Control")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -77,9 +71,9 @@ public class NavigationVMBase : System.Windows.Controls.Control
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the FilterChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Applies the new text filter to the existing items while keeping unnamed items visible.</summary>
+    /// <param name="d">The navigation control whose filter changed.</param>
+    /// <param name="e">The change data. Values other than strings leave the items unchanged.</param>
     private static void FilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationVMBase navigation || navigation.ItemsSource is null || e.NewValue is not string filter)
@@ -97,9 +91,9 @@ public class NavigationVMBase : System.Windows.Controls.Control
         }
     }
 
-    /// <summary>Provides the ItemsSourceChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Applies the existing nonempty filter to the newly assigned items.</summary>
+    /// <param name="d">The navigation control that received a new item source.</param>
+    /// <param name="e">The change data that identifies the new source.</param>
     private static void ItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationVMBase navigation || e.NewValue is not IEnumerable<NavigationModel>)

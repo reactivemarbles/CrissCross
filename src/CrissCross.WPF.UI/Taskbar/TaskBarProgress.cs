@@ -139,8 +139,8 @@ public static class TaskBarProgress
             total);
     }
 
-    /// <summary>Gets a value indicating whether the current operating system supports task bar manipulation.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Checks whether Windows supports taskbar progress indicators.</summary>
+    /// <returns>True on Windows 7 or newer; otherwise, false.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsSupported() => Win32.Utilities.IsOSWindows7OrNewer;
 }

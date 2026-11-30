@@ -8,9 +8,9 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Allows to get the assembly through <see cref="Assembly"/>.</summary>
+/// <summary>Provides a reference to this library's assembly.</summary>
 public static class UiAssembly
 {
-    /// <summary>Gets the assembly.</summary>
+    /// <summary>Gets the assembly that defines the WPF UI controls.</summary>
     public static Assembly Assembly => typeof(UiAssembly).Assembly;
 }

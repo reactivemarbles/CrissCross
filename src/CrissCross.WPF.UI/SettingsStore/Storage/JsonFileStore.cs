@@ -13,16 +13,15 @@ namespace CrissCross.Reactive.WPF.UI.Storage;
 namespace CrissCross.WPF.UI.Storage;
 #endif
 
-/// <summary>An implementation of IStore that saves data to a json file.</summary>
-/// <param name="storeFolderPath">The folder inside which the json files for tracked objects will be stored.</param>
+/// <summary>Saves each tracked object's state in a separate JSON file.</summary>
+/// <param name="storeFolderPath">The folder that holds the JSON files.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="JsonFileStore"/> class.
-/// Creates a JsonFileStore that will store files in the specified folder.
 /// </remarks>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class JsonFileStore(string storeFolderPath) : IStore
 {
-    /// <summary>Provides the SerializerOptions member.</summary>
+    /// <summary>Configures settings serialization, including writing IP addresses as strings.</summary>
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         WriteIndented = true,
@@ -31,24 +30,17 @@ public class JsonFileStore(string storeFolderPath) : IStore
         Converters = { new IPAddressJsonConverter(), },
     };
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonFileStore"/> class.
-    /// Creates a JsonFileStore that will store files in a per-user folder (%appdata%\[companyname]\[productname]).
-    /// </summary>
+    /// <summary>Initializes a new instance of the <see cref="JsonFileStore"/> class.</summary>
     /// <remarks>
-    /// CompanyName and ProductName are read from the entry assembly's attributes.
+    /// Stores files in the current user's application data folder, under the company and title from the entry assembly when available.
     /// </remarks>
     public JsonFileStore()
         : this(true) { }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="JsonFileStore"/> class.
-    /// Creates a JsonFileStore that will store files in a per-user or per-machine folder. (%appdata% or
-    /// %allusersprofile% + \[companyname]\[productname]).
-    /// </summary>
-    /// <param name="perUser">Specified if a per-user or per-machine folder will be used for storing the data.</param>
+    /// <summary>Initializes a new instance of the <see cref="JsonFileStore"/> class.</summary>
+    /// <param name="perUser">Use the current user's application data folder if true, or the shared application data folder if false.</param>
     /// <remarks>
-    /// CompanyName and ProductName are read from the entry assembly's attributes.
+    /// Uses the company and title from the entry assembly as subfolders when available.
     /// </remarks>
     public JsonFileStore(bool perUser)
         : this(
@@ -58,7 +50,7 @@ public class JsonFileStore(string storeFolderPath) : IStore
                     : Environment.SpecialFolder.CommonApplicationData)) { }
 
     /// <summary>Initializes a new instance of the <see cref="JsonFileStore"/> class.</summary>
-    /// <param name="folder">The folder inside which the json files for tracked objects will be stored.</param>
+    /// <param name="folder">The system folder under which to store files, using the entry assembly's company and title as subfolders when available.</param>
     public JsonFileStore(Environment.SpecialFolder folder)
         : this(ConstructPath(folder)) { }
 
@@ -69,11 +61,10 @@ public class JsonFileStore(string storeFolderPath) : IStore
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Loads values from the json file into a dictionary.</summary>
-    /// <param name="id">The identifier.</param>
-    /// <returns>
-    /// A Dictionary of string and object.
-    /// </returns>
+    /// <summary>Loads the saved values from the tracked object's JSON file.</summary>
+    /// <param name="id">The tracked object's ID, used as the file name without the .json extension.</param>
+    /// <returns>A case-insensitive dictionary of values by name, or an empty dictionary if no file exists.</returns>
+    /// <remarks>If reading or parsing fails, the store logs the error to debug output and returns any values it has already read.</remarks>
     public IDictionary<string, object?> GetData(string id)
     {
         var filePath = GetfilePath(id);
@@ -106,9 +97,10 @@ public class JsonFileStore(string storeFolderPath) : IStore
         return result;
     }
 
-    /// <summary>Stores the values as a json file.</summary>
-    /// <param name="id">The identifier.</param>
-    /// <param name="values">The values.</param>
+    /// <summary>Writes the named values and their runtime types to a JSON file, replacing the previous file.</summary>
+    /// <param name="id">The tracked object's ID, used as the file name without the .json extension.</param>
+    /// <param name="values">The values to save, keyed by name.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="id"/> or <paramref name="values"/> is null.</exception>
     public void SetData(string id, IDictionary<string, object?> values)
     {
         ThrowHelper.ThrowIfNull(id, nameof(id));
@@ -158,8 +150,8 @@ public class JsonFileStore(string storeFolderPath) : IStore
         File.WriteAllBytes(filePath, ms.ToArray());
     }
 
-    /// <summary>Lists the ids.</summary>
-    /// <returns>A string array.</returns>
+    /// <summary>Lists the IDs of tracked objects with a JSON file in the store folder.</summary>
+    /// <returns>The file names without the .json extension.</returns>
     public IEnumerable<string> ListIds()
     {
         List<string> identifiers = [];
@@ -171,12 +163,12 @@ public class JsonFileStore(string storeFolderPath) : IStore
         return identifiers;
     }
 
-    /// <summary>Clears the data.</summary>
-    /// <param name="id">The identifier.</param>
+    /// <summary>Deletes the JSON file for a tracked object.</summary>
+    /// <param name="id">The tracked object's ID, used as the file name without the .json extension.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ClearData(string id) => File.Delete(GetfilePath(id));
 
-    /// <summary>Clears all.</summary>
+    /// <summary>Deletes all JSON files in the store folder.</summary>
     public void ClearAll()
     {
         foreach (var id in ListIds())
@@ -185,9 +177,9 @@ public class JsonFileStore(string storeFolderPath) : IStore
         }
     }
 
-    /// <summary>Provides the DeserializeUnknown member.</summary>
-    /// <param name="element">The element value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads a JSON value when no runtime type is available.</summary>
+    /// <param name="element">The JSON value to read.</param>
+    /// <returns>A string, number, Boolean, list, or dictionary, or null for null or unrecognized values.</returns>
     private static object? DeserializeUnknown(JsonElement element) =>
         element.ValueKind switch
         {
@@ -230,8 +222,8 @@ public class JsonFileStore(string storeFolderPath) : IStore
     }
 
     /// <summary>Deserializes a JSON number.</summary>
-    /// <param name="element">The element value.</param>
-    /// <returns>The deserialized number.</returns>
+    /// <param name="element">The JSON number to read.</param>
+    /// <returns>A 64-bit integer if possible, otherwise a double-precision value, or null if neither conversion succeeds.</returns>
     private static object? DeserializeNumber(JsonElement element)
     {
         if (element.TryGetInt64(out var longValue))
@@ -326,9 +318,9 @@ public class JsonFileStore(string storeFolderPath) : IStore
         return !string.IsNullOrEmpty(name);
     }
 
-    /// <summary>Provides the ConstructPath member.</summary>
-    /// <param name="baseFolder">The baseFolder value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Builds the store path using the entry assembly's company and title when available.</summary>
+    /// <param name="baseFolder">The system folder in which to place the store.</param>
+    /// <returns>The combined folder path.</returns>
     private static string ConstructPath(Environment.SpecialFolder baseFolder)
     {
         var companyPart = string.Empty;
@@ -355,15 +347,16 @@ public class JsonFileStore(string storeFolderPath) : IStore
         return Path.Combine(Environment.GetFolderPath(baseFolder), companyPart + appNamePart);
     }
 
-    /// <summary>Provides the GetfilePath member.</summary>
-    /// <param name="id">The id value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Builds the path to the JSON file for a tracked object.</summary>
+    /// <param name="id">The tracked object's ID.</param>
+    /// <returns>The file path in the store folder.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private string GetfilePath(string id) => Path.Combine(FolderPath, $"{id}.json");
 
-    /// <summary>Provides the IPAddressJsonConverter member.</summary>
+    /// <summary>Writes IP addresses as JSON strings and reads valid address strings back as IP addresses.</summary>
     private sealed class IPAddressJsonConverter : JsonConverter<IPAddress>
     {
+        /// <inheritdoc/>
         public override IPAddress? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             if (reader.TokenType != JsonTokenType.String)
@@ -375,6 +368,7 @@ public class JsonFileStore(string storeFolderPath) : IStore
             return !string.IsNullOrEmpty(s) && IPAddress.TryParse(s, out var ip) ? ip : null;
         }
 
+        /// <inheritdoc/>
         public override void Write(Utf8JsonWriter writer, IPAddress value, JsonSerializerOptions options) =>
             writer.WriteStringValue(value?.ToString());
     }

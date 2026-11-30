@@ -8,29 +8,29 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents a contract with a Window that contains INavigationView.</summary>
+/// <summary>Hosts a navigation view in a window and controls how it resolves pages.</summary>
 public interface INavigationWindow
 {
-    /// <summary>Provides direct access to the control responsible for navigation.</summary>
-    /// <returns>Instance of the <see cref="INavigationView"/> control.</returns>
+    /// <summary>Gets the navigation control hosted in the window.</summary>
+    /// <returns>The view that changes the active page.</returns>
     INavigationView GetNavigation();
 
-    /// <summary>Lets you navigate to the selected page based on it's type. Should be used with IPageService.</summary>
-    /// <param name="pageType">The pageType value.</param>
-    /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
+    /// <summary>Navigates to a page by type.</summary>
+    /// <param name="pageType">The type of page to resolve through the configured page service.</param>
+    /// <returns><see langword="true"/> if the view navigates to the page; otherwise, <see langword="false"/>.</returns>
     bool Navigate(Type pageType);
 
-    /// <summary>Lets you attach the service provider that delivers page instances to INavigationView.</summary>
-    /// <param name="serviceProvider">The serviceProvider value.</param>
+    /// <summary>Sets the dependency injection provider for the navigation view.</summary>
+    /// <param name="serviceProvider">The provider that resolves registered page instances.</param>
     void SetServiceProvider(IServiceProvider serviceProvider);
 
-    /// <summary>Lets you attach the service that delivers page instances to <see cref="INavigationView"/>.</summary>
-    /// <param name="pageService">The pageService value.</param>
+    /// <summary>Sets the page service used by the navigation view.</summary>
+    /// <param name="pageService">The service that supplies page instances.</param>
     void SetPageService(IPageService pageService);
 
-    /// <summary>Triggers the command to open a window.</summary>
+    /// <summary>Shows the navigation window.</summary>
     void ShowWindow();
 
-    /// <summary>Triggers the command to close a window.</summary>
+    /// <summary>Closes the navigation window.</summary>
     void CloseWindow();
 }

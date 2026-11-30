@@ -10,14 +10,14 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents DualPickerControlBase.</summary>
+/// <summary>Tracks a secondary color and a hint color alongside the main picker color.</summary>
 /// <seealso cref="PickerControlBase" />
 /// <seealso cref="ISecondColorStorage" />
 /// <seealso cref="IHintColorStateStorage" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class DualPickerControlBase : PickerControlBase, ISecondColorStorage, IHintColorStateStorage
 {
-    /// <summary>The second color state property.</summary>
+    /// <summary>Property for <see cref="SecondColorState"/>.</summary>
     public static readonly DependencyProperty SecondColorStateProperty = DependencyProperty.Register(
         nameof(SecondColorState),
         typeof(ColorState),
@@ -26,14 +26,14 @@ public partial class DualPickerControlBase : PickerControlBase, ISecondColorStor
             new ColorState(new(1, 1, 1), 1, new(0, 0, 1), new(0, 0, 1)),
             OnSecondColorStatePropertyChange));
 
-    /// <summary>The secondary color property.</summary>
+    /// <summary>Property for <see cref="SecondaryColor"/>.</summary>
     public static readonly DependencyProperty SecondaryColorProperty = DependencyProperty.Register(
         nameof(SecondaryColor),
         typeof(Color),
         typeof(DualPickerControlBase),
         new(Colors.White, OnSecondaryColorPropertyChange));
 
-    /// <summary>The hint color state property.</summary>
+    /// <summary>Property for <see cref="HintColorState"/>.</summary>
     public static readonly DependencyProperty HintColorStateProperty = DependencyProperty.Register(
         nameof(HintColorState),
         typeof(ColorState),
@@ -42,94 +42,78 @@ public partial class DualPickerControlBase : PickerControlBase, ISecondColorStor
             new ColorState(new(0, 0, 0), 0, new(0, 0, 0), new(0, 0, 0)),
             OnHintColorStatePropertyChange));
 
-    /// <summary>The hint color property.</summary>
+    /// <summary>Property for <see cref="HintColor"/>.</summary>
     public static readonly DependencyProperty HintColorProperty = DependencyProperty.Register(
         nameof(HintColor),
         typeof(Color),
         typeof(DualPickerControlBase),
         new(Colors.Transparent, OnHintColorPropertyChanged));
 
-    /// <summary>The use hint color property.</summary>
+    /// <summary>Property for <see cref="UseHintColor"/>.</summary>
     public static readonly DependencyProperty UseHintColorProperty = DependencyProperty.Register(
         nameof(UseHintColor),
         typeof(bool),
         typeof(DualPickerControlBase),
         new(false));
 
-    /// <summary>Stores the _secondColorDecorator value.</summary>
+    /// <summary>Connects the secondary color's change notifications to the picker state.</summary>
     private SecondColorDecorator _secondColorDecorator = null!;
 
-    /// <summary>Stores the _hintColorDecorator value.</summary>
+    /// <summary>Connects the hint color's change notifications to the picker state.</summary>
     private HintColorDecorator _hintColorDecorator = null!;
 
-    /// <summary>Stores the _ignoreSecondaryColorChange value.</summary>
+    /// <summary>Skips notifications that would write the secondary color back to its dependency property.</summary>
     private bool _ignoreSecondaryColorChange;
 
-    /// <summary>Stores the _ignoreSecondaryColorPropertyChange value.</summary>
+    /// <summary>Skips the secondary dependency property callback while the notifying color writes to it.</summary>
     private bool _ignoreSecondaryColorPropertyChange;
 
-    /// <summary>Stores the _ignoreHintNotifyableColorChange value.</summary>
+    /// <summary>Skips notifications that would write the hint color back to its dependency property.</summary>
     private bool _ignoreHintNotifyableColorChange;
 
-    /// <summary>Stores the _ignoreHintColorPropertyChange value.</summary>
+    /// <summary>Skips the hint dependency property callback while the notifying color writes to it.</summary>
     private bool _ignoreHintColorPropertyChange;
 
-    /// <summary>Gets or sets the state of the second color.</summary>
-    /// <value>
-    /// The state of the second color.
-    /// </value>
+    /// <summary>Gets or sets the full picker state for the secondary color.</summary>
+    /// <value>The color channels and opacity for the secondary swatch. The default is opaque white.</value>
     public ColorState SecondColorState
     {
         get => (ColorState)GetValue(SecondColorStateProperty);
         set => SetValue(SecondColorStateProperty, value);
     }
 
-    /// <summary>Gets or sets the color of the second.</summary>
-    /// <value>
-    /// The color of the second.
-    /// </value>
+    /// <summary>Gets or sets the secondary color object that reports channel changes.</summary>
     public NotifyableColor SecondColor { get; set; } = null!;
 
-    /// <summary>Gets or sets the color of the secondary.</summary>
-    /// <value>
-    /// The color of the secondary.
-    /// </value>
+    /// <summary>Gets or sets the secondary color for binding from other controls.</summary>
+    /// <value>The WPF color. Assigning it updates the notifying color's channels. The default is white.</value>
     public Color SecondaryColor
     {
         get => (Color)GetValue(SecondaryColorProperty);
         set => SetValue(SecondaryColorProperty, value);
     }
 
-    /// <summary>Gets or sets the state of the hint color.</summary>
-    /// <value>
-    /// The state of the hint color.
-    /// </value>
+    /// <summary>Gets or sets the full picker state for the hint color.</summary>
+    /// <value>The color channels and opacity for the hint swatch. The default has zero opacity.</value>
     public ColorState HintColorState
     {
         get => (ColorState)GetValue(HintColorStateProperty);
         set => SetValue(HintColorStateProperty, value);
     }
 
-    /// <summary>Gets or sets the color of the hint notifyable.</summary>
-    /// <value>
-    /// The color of the hint notifyable.
-    /// </value>
+    /// <summary>Gets or sets the hint color object that reports channel changes.</summary>
     public NotifyableColor HintNotifyableColor { get; set; } = null!;
 
-    /// <summary>Gets or sets the color of the hint.</summary>
-    /// <value>
-    /// The color of the hint.
-    /// </value>
+    /// <summary>Gets or sets the hint color for binding from other controls.</summary>
+    /// <value>The WPF color. Assigning it updates the notifying color's channels. The default is transparent.</value>
     public Color HintColor
     {
         get => (Color)GetValue(HintColorProperty);
         set => SetValue(HintColorProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether [use hint color].</summary>
-    /// <value>
-    ///   <c>true</c> if [use hint color]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether the display shows the optional hint swatch.</summary>
+    /// <value>True to show the hint swatch in the color display; otherwise, false. The default is false.</value>
     public bool UseHintColor
     {
         get => (bool)GetValue(UseHintColorProperty);
@@ -140,29 +124,29 @@ public partial class DualPickerControlBase : PickerControlBase, ISecondColorStor
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Swaps the colors.</summary>
+    /// <summary>Exchanges the full states of the main and secondary colors. The hint color stays the same.</summary>
     public void SwapColors() => (SecondColorState, ColorState) = (ColorState, SecondColorState);
 
-    /// <summary>Sets the color of the main color from hint.</summary>
+    /// <summary>Copies the full hint color state to the main color.</summary>
     public void SetMainColorFromHintColor() => ColorState = HintColorState;
 
-    /// <summary>Provides the OnSecondColorStatePropertyChange member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Notifies bindings that the secondary color state has changed.</summary>
+    /// <param name="d">The picker whose secondary state changed.</param>
+    /// <param name="args">The property change containing the old state for comparison.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnSecondColorStatePropertyChange(DependencyObject d, DependencyPropertyChangedEventArgs args) =>
         ((DualPickerControlBase)d).SecondColor.UpdateEverything((ColorState)args.OldValue);
 
-    /// <summary>Provides the OnHintColorStatePropertyChange member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Notifies bindings that the hint color state has changed.</summary>
+    /// <param name="d">The picker whose hint state changed.</param>
+    /// <param name="args">The property change containing the old state for comparison.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnHintColorStatePropertyChange(DependencyObject d, DependencyPropertyChangedEventArgs args) =>
         ((DualPickerControlBase)d).HintNotifyableColor.UpdateEverything((ColorState)args.OldValue);
 
-    /// <summary>Provides the OnHintColorPropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Copies the new hint color into the notifying color's channels without writing it back.</summary>
+    /// <param name="d">The picker whose hint color changed.</param>
+    /// <param name="args">The property change containing the new color.</param>
     private static void OnHintColorPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs args)
     {
         var sender = (DualPickerControlBase)d;
@@ -180,9 +164,9 @@ public partial class DualPickerControlBase : PickerControlBase, ISecondColorStor
         sender._ignoreHintNotifyableColorChange = false;
     }
 
-    /// <summary>Provides the OnSecondaryColorPropertyChange member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Copies the new secondary color into the notifying color's channels without writing it back.</summary>
+    /// <param name="d">The picker whose secondary color changed.</param>
+    /// <param name="args">The property change containing the new color.</param>
     private static void OnSecondaryColorPropertyChange(DependencyObject d, DependencyPropertyChangedEventArgs args)
     {
         var sender = (DualPickerControlBase)d;

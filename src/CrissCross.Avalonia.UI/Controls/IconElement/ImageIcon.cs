@@ -19,10 +19,7 @@ public class ImageIcon : IconElement
     public static readonly StyledProperty<IImage?> SourceProperty =
         AvaloniaProperty.Register<ImageIcon, IImage?>(nameof(Source));
 
-    /// <summary>
-    /// Initializes static members of the <see cref="ImageIcon"/> class.
-    /// It makes the icon redraw when its source changes.
-    /// </summary>
+    /// <summary>Initializes static members of the <see cref="ImageIcon"/> class. It makes the icon redraw when its source changes.</summary>
     static ImageIcon() => AffectsRender<ImageIcon>(SourceProperty);
 
     /// <summary>Gets or sets the image to show. The default is null, which draws nothing. The image size sets the preferred size of the icon.</summary>

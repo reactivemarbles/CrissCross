@@ -8,14 +8,25 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/Benchmarks/">
-    <Project Path="CrissCross.Avalonia.Benchmarks/CrissCross.Avalonia.Benchmarks.csproj" />
-    <Project Path="CrissCross.MAUI.Benchmarks/CrissCross.MAUI.Benchmarks.csproj" />
-    <Project Path="CrissCross.WinForms.Benchmarks/CrissCross.WinForms.Benchmarks.csproj" />
-    <Project Path="CrissCross.WPF.Benchmarks/CrissCross.WPF.Benchmarks.csproj" />
+    <Project Path="benchmarks/CrissCross.Avalonia.Benchmarks/CrissCross.Avalonia.Benchmarks.csproj" />
+    <Project Path="benchmarks/CrissCross.MAUI.Benchmarks/CrissCross.MAUI.Benchmarks.csproj" />
+    <Project Path="benchmarks/CrissCross.Plot.Benchmarks/CrissCross.Plot.Benchmarks.csproj" />
+    <Project Path="benchmarks/CrissCross.WinForms.Benchmarks/CrissCross.WinForms.Benchmarks.csproj" />
+    <Project Path="benchmarks/CrissCross.WPF.Benchmarks/CrissCross.WPF.Benchmarks.csproj" />
   </Folder>
   <Folder Name="/Examples/">
-    <Project Path="CrissCross.Avalonia.Plot.Example/CrissCross.Avalonia.Plot.Example.csproj" />
-    <Project Path="CrissCross.Avalonia.Test.Android/CrissCross.Avalonia.Example.Android.csproj">
+    <Project Path="examples/CrissCross.Avalonia.Plot.Example/CrissCross.Avalonia.Plot.Example.csproj" />
+    <Project Path="examples/CrissCross.Avalonia.Test.Android/CrissCross.Avalonia.Example.Android.csproj">
+      <Deploy Solution="*|ARM" />
+      <Deploy Solution="*|iPhone" />
+      <Deploy Solution="*|iPhoneSimulator" />
+      <Deploy Solution="*|x64" />
+      <Deploy Solution="*|x86" />
+      <Deploy Solution="Debug|Any CPU" />
+    </Project>
+    <Project Path="examples/CrissCross.Avalonia.Test.Browser/CrissCross.Avalonia.Example.Browser.csproj" />
+    <Project Path="examples/CrissCross.Avalonia.Test.Desktop/CrissCross.Avalonia.Example.Desktop.csproj" />
+    <Project Path="examples/CrissCross.Avalonia.Test.iOS/CrissCross.Avalonia.Example.iOS.csproj">
       <Build Solution="Release|Any CPU" Project="false" />
       <Deploy Solution="*|ARM" />
       <Deploy Solution="*|iPhone" />
@@ -24,55 +35,27 @@
       <Deploy Solution="*|x86" />
       <Deploy Solution="Debug|Any CPU" />
     </Project>
-    <Project Path="CrissCross.Avalonia.Test.Browser/CrissCross.Avalonia.Example.Browser.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="CrissCross.Avalonia.Test.Desktop/CrissCross.Avalonia.Example.Desktop.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="CrissCross.Avalonia.Test.iOS/CrissCross.Avalonia.Example.iOS.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-      <Deploy Solution="*|ARM" />
-      <Deploy Solution="*|iPhone" />
-      <Deploy Solution="*|iPhoneSimulator" />
-      <Deploy Solution="*|x64" />
-      <Deploy Solution="*|x86" />
-      <Deploy Solution="Debug|Any CPU" />
-    </Project>
-    <Project Path="CrissCross.Avalonia.Test/CrissCross.Avalonia.Example.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="CrissCross.Avalonia.UI.Gallery/CrissCross.Avalonia.UI.Gallery.csproj" />
-    <Project Path="CrissCross.Maui.Plot.Example/CrissCross.Maui.Plot.Example.csproj">
+    <Project Path="examples/CrissCross.Avalonia.Test/CrissCross.Avalonia.Example.csproj" />
+    <Project Path="examples/CrissCross.Avalonia.UI.Gallery/CrissCross.Avalonia.UI.Gallery.csproj" />
+    <Project Path="examples/CrissCross.Maui.Plot.Example/CrissCross.Maui.Plot.Example.csproj">
       <Deploy Solution="*|Any CPU" />
     </Project>
-    <Project Path="CrissCross.MAUI.Test/CrissCross.MAUI.Example.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
+    <Project Path="examples/CrissCross.MAUI.Test/CrissCross.MAUI.Example.csproj">
       <Deploy />
     </Project>
-    <Project Path="CrissCross.Maui.UI.Gallery/CrissCross.Maui.UI.Gallery.csproj">
+    <Project Path="examples/CrissCross.Maui.UI.Gallery/CrissCross.Maui.UI.Gallery.csproj">
       <Deploy Solution="*|Any CPU" />
     </Project>
-    <Project Path="CrissCross.WinForms.Test/CrissCross.WinForms.Example.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="CrissCross.WPF.Plot.Test/CrissCross.WPF.Plot.Example.csproj" />
-    <Project Path="CrissCross.WPF.Test/CrissCross.WPF.Example.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="CrissCross.WPF.UI.CC_Nav.Test/CrissCross.WPF.UI.CC_Nav.Example.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="CrissCross.WPF.UI.Gallery/CrissCross.WPF.UI.Gallery.csproj" />
-    <Project Path="CrissCross.WPF.UI.Test/CrissCross.WPF.UI.Example.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="CrissCross.WPF.WebView2.Test/CrissCross.WPF.WebView2.Example.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-    </Project>
-    <Project Path="samples/NavigationModes/CrissCross.NavigationModes.Example.csproj" />
-    <Project Path="samples/RichTextBoxParity/AvaloniaDemo/RichTextBoxParity.AvaloniaDemo.csproj" />
-    <Project Path="samples/RichTextBoxParity/WpfDemo/WpfDemo.csproj" />
+    <Project Path="examples/CrissCross.WinForms.Test/CrissCross.WinForms.Example.csproj" />
+    <Project Path="examples/CrissCross.WPF.Plot.Test/CrissCross.WPF.Plot.Example.csproj" />
+    <Project Path="examples/CrissCross.WPF.Test/CrissCross.WPF.Example.csproj" />
+    <Project Path="examples/CrissCross.WPF.UI.CC_Nav.Test/CrissCross.WPF.UI.CC_Nav.Example.csproj" />
+    <Project Path="examples/CrissCross.WPF.UI.Gallery/CrissCross.WPF.UI.Gallery.csproj" />
+    <Project Path="examples/CrissCross.WPF.UI.Test/CrissCross.WPF.UI.Example.csproj" />
+    <Project Path="examples/CrissCross.WPF.WebView2.Test/CrissCross.WPF.WebView2.Example.csproj" />
+    <Project Path="examples/NavigationModes/CrissCross.NavigationModes.Example.csproj" />
+    <Project Path="examples/RichTextBoxParity/AvaloniaDemo/RichTextBoxParity.AvaloniaDemo.csproj" />
+    <Project Path="examples/RichTextBoxParity/WpfDemo/WpfDemo.csproj" />
   </Folder>
   <Folder Name="/SolutionSettings/">
     <File Path="../.editorconfig" />
@@ -107,20 +90,17 @@
     <Project Path="CrissCross.WPF.WebView2.Reactive/CrissCross.WPF.WebView2.Reactive.csproj" />
   </Folder>
   <Folder Name="/Tests/">
-    <Project Path="Tests/CrissCross.Avalonia.Plot.Reactive.Tests/CrissCross.Avalonia.Plot.Reactive.Tests.csproj" />
-    <Project Path="Tests/CrissCross.Avalonia.Plot.Tests/CrissCross.Avalonia.Plot.Tests.csproj" />
-    <Project Path="Tests/CrissCross.Maui.Plot.Reactive.Tests/CrissCross.Maui.Plot.Reactive.Tests.csproj" />
-    <Project Path="Tests/CrissCross.Maui.Plot.Tests/CrissCross.Maui.Plot.Tests.csproj" />
-    <Project Path="Tests/CrissCross.NavigationView.Tests/CrissCross.NavigationView.Tests.csproj" />
-    <Project Path="Tests/CrissCross.Reactive.Tests/CrissCross.Reactive.Tests.csproj" />
-    <Project Path="Tests/CrissCross.Tests/CrissCross.Tests.csproj" />
-    <Project Path="Tests/CrissCross.WPF.Plot.Reactive.Tests/CrissCross.WPF.Plot.Reactive.Tests.csproj" />
-    <Project Path="Tests/CrissCross.WPF.Plot.Tests/CrissCross.WPF.Plot.Tests.csproj" />
-    <Project Path="Tests/CrissCross.WPF.UI.Gallery.Tests/CrissCross.WPF.UI.Gallery.Tests.csproj" />
+    <Project Path="tests/CrissCross.Avalonia.Plot.Reactive.Tests/CrissCross.Avalonia.Plot.Reactive.Tests.csproj" />
+    <Project Path="tests/CrissCross.Avalonia.Plot.Tests/CrissCross.Avalonia.Plot.Tests.csproj" />
+    <Project Path="tests/CrissCross.Maui.Plot.Reactive.Tests/CrissCross.Maui.Plot.Reactive.Tests.csproj" />
+    <Project Path="tests/CrissCross.Maui.Plot.Tests/CrissCross.Maui.Plot.Tests.csproj" />
+    <Project Path="tests/CrissCross.NavigationView.Tests/CrissCross.NavigationView.Tests.csproj" />
+    <Project Path="tests/CrissCross.Reactive.Tests/CrissCross.Reactive.Tests.csproj" />
+    <Project Path="tests/CrissCross.Tests/CrissCross.Tests.csproj" />
+    <Project Path="tests/CrissCross.WPF.Plot.Reactive.Tests/CrissCross.WPF.Plot.Reactive.Tests.csproj" />
+    <Project Path="tests/CrissCross.WPF.Plot.Tests/CrissCross.WPF.Plot.Tests.csproj" />
+    <Project Path="tests/CrissCross.WPF.UI.Gallery.Tests/CrissCross.WPF.UI.Gallery.Tests.csproj" />
   </Folder>
-  <Project Path="../build/_build.csproj">
-    <Build Project="false" />
-  </Project>
   <Project Path="CrissCross.Avalonia.UI/CrissCross.Avalonia.UI.csproj" />
   <Project Path="CrissCross.Avalonia/CrissCross.Avalonia.csproj" />
   <Project Path="CrissCross.Maui.UI/CrissCross.Maui.UI.csproj" />

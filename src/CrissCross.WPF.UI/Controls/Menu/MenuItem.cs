@@ -8,14 +8,14 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Extended MenuItem with SymbolRegular properties.</summary>
+/// <summary>Displays a CrissCross icon alongside a WPF menu item.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class MenuItem : System.Windows.Controls.MenuItem
 {
-    /// <summary>Provides the MenuItem member.</summary>
+    /// <summary>Initializes static members of the <see cref="MenuItem"/> class.</summary>
     static MenuItem() => IconProperty.OverrideMetadata(typeof(MenuItem), new FrameworkPropertyMetadata(null));
 
-    /// <summary>Gets or sets displayed <see cref="IconElement"/>.</summary>
+    /// <summary>Gets or sets the icon shown beside the item. No icon is assigned by default.</summary>
     public new IconElement Icon
     {
         get => (IconElement)GetValue(IconProperty);

@@ -15,7 +15,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents PersonPicture.</summary>
+/// <summary>Shows a person or group as a profile image, initials or a default icon, with an optional badge.</summary>
 /// <seealso cref="Control" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class PersonPicture : Control, IDisposable
@@ -59,31 +59,31 @@ public partial class PersonPicture : Control, IDisposable
     /// <summary>The visual state used when no badge is displayed.</summary>
     private const string NoBadgeVisualState = "NoBadge";
 
-    /// <summary>Provides the ResourceAccessor member.</summary>
+    /// <summary>Finds localized names for the picture and its badge.</summary>
     private static readonly ResourceAccessor ResourceAccessor = new(typeof(PersonPicture));
 
-    /// <summary>Stores the _m_initialsTextBlock value.</summary>
+    /// <summary>The template element that displays the initials.</summary>
     private TextBlock? _m_initialsTextBlock;
 
-    /// <summary>Stores the _m_badgeNumberTextBlock value.</summary>
+    /// <summary>The template element that displays the badge count.</summary>
     private TextBlock? _m_badgeNumberTextBlock;
 
-    /// <summary>Stores the _m_badgeGlyphIcon value.</summary>
+    /// <summary>The template icon that displays a badge glyph.</summary>
     private FontIcon? _m_badgeGlyphIcon;
 
-    /// <summary>Stores the _m_badgeImageBrush value.</summary>
+    /// <summary>The brush used to fill the badge with an image.</summary>
     private ImageBrush? _m_badgeImageBrush;
 
-    /// <summary>Stores the _m_badgingEllipse value.</summary>
+    /// <summary>The template ellipse used to draw the badge.</summary>
     private Ellipse? _m_badgingEllipse;
 
-    /// <summary>Stores the _m_badgingBackgroundEllipse value.</summary>
+    /// <summary>The template ellipse behind the badge.</summary>
     private Ellipse? _m_badgingBackgroundEllipse;
 
-    /// <summary>Stores the _m_displayNameInitials value.</summary>
+    /// <summary>The initials derived from the display name, used when explicit initials are empty.</summary>
     private string? _m_displayNameInitials;
 
-    /// <summary>Stores the _disposed value.</summary>
+    /// <summary>Prevents event handlers from being detached twice.</summary>
     private int _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="PersonPicture"/> class.</summary>
@@ -143,8 +143,8 @@ public partial class PersonPicture : Control, IDisposable
         SizeChanged -= OnSizeChanged;
     }
 
-    /// <summary>Static helper after fields / ctor per SA12 series preference for fields, ctors, methods.</summary>
-    /// <param name="numericValue">The numericvalue.</param>
+    /// <summary>Chooses the localized count wording for a badge.</summary>
+    /// <param name="numericValue">The badge count used to select a plural form.</param>
     /// <returns>The localized badge text for the numeric value.</returns>
     private static string? GetLocalizedPluralBadgeItemStringResource(int numericValue)
     {
@@ -182,8 +182,8 @@ public partial class PersonPicture : Control, IDisposable
         };
     }
 
-    /// <summary>Helper to determine the initials that should be shown.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Chooses explicit initials before those derived from the display name.</summary>
+    /// <returns>The non-empty initials, or null if neither source supplies them.</returns>
     private string? GetInitials() =>
         (Initials, _m_displayNameInitials) switch
         {
@@ -192,8 +192,8 @@ public partial class PersonPicture : Control, IDisposable
             _ => null,
         };
 
-    /// <summary>Helper to determine the image source that should be shown.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the image to show for the person.</summary>
+    /// <returns>The configured profile picture, or null if none is set.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ImageSource? GetImageSource() => ProfilePicture;
 
@@ -392,8 +392,8 @@ public partial class PersonPicture : Control, IDisposable
         AutomationProperties.SetName(this, automationName);
     }
 
-    /// <summary>Provides the PrivateOnPropertyChanged member.</summary>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Refreshes the badge, initials, image or accessible name according to the property that changed.</summary>
+    /// <param name="args">The property change data identifying which part to refresh.</param>
     private void PrivateOnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
         var property = args.Property;
@@ -416,7 +416,7 @@ public partial class PersonPicture : Control, IDisposable
         }
     }
 
-    /// <summary>DependencyProperty changed event handlers.</summary>
+    /// <summary>Derives new initials from the display name and refreshes the picture.</summary>
     private void OnDisplayNameChanged()
     {
         _m_displayNameInitials = InitialsGeneratorExtensions.InitialsFromDisplayName(DisplayName);
@@ -424,7 +424,7 @@ public partial class PersonPicture : Control, IDisposable
         UpdateIfReady();
     }
 
-    /// <summary>Event handlers.</summary>
+    /// <summary>Keeps the picture square and adjusts the size of its initials and badge.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)
@@ -478,9 +478,9 @@ public partial class PersonPicture : Control, IDisposable
         _m_badgeGlyphIcon.FontSize = Math.Max(1.0, _m_badgingEllipse.Height * BadgeFontSizeRatio);
     }
 
-    /// <summary>Provides the OnUnloaded member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Disposes the picture when it leaves the visual tree.</summary>
+    /// <param name="sender">The picture that unloaded.</param>
+    /// <param name="e">The routed unload event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnUnloaded(object sender, RoutedEventArgs e) => Dispose();
 }

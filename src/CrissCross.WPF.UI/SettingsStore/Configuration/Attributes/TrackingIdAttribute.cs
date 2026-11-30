@@ -8,9 +8,9 @@ namespace CrissCross.Reactive.WPF.UI.Configuration.Attributes;
 namespace CrissCross.WPF.UI.Configuration.Attributes;
 #endif
 
-/// <summary>Represents TrackingIdAttribute.</summary>
-/// <param name="namespace">The namespace.</param>
-/// <param name="includeType">if set to <c>true</c> [include type].</param>
+/// <summary>Marks the property whose value identifies an object's stored settings.</summary>
+/// <param name="namespace">An optional namespace associated with the identifier.</param>
+/// <param name="includeType">Whether to request including the target type in the identifier. Defaults to false.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="TrackingIdAttribute"/> class.
 /// </remarks>
@@ -19,16 +19,10 @@ namespace CrissCross.WPF.UI.Configuration.Attributes;
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class TrackingIdAttribute(object? @namespace = null, bool includeType = false) : Attribute
 {
-    /// <summary>Gets a value indicating whether [include type].</summary>
-    /// <value>
-    ///   <c>true</c> if [include type]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets a value indicating whether the attribute requests including the target type in the identifier.</summary>
     public bool IncludeType { get; } = includeType;
 
-    /// <summary>Gets the namespace.</summary>
-    /// <value>
-    /// The namespace.
-    /// </value>
+    /// <summary>Gets the optional namespace associated with the identifier.</summary>
     public object? Namespace { get; } = @namespace;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>

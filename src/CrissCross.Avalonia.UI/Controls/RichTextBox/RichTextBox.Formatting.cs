@@ -36,10 +36,10 @@ public partial class RichTextBox
     public void ToggleStrikethrough() => ToggleStrikethroughCommand.Execute(null);
 
     /// <summary>Applies a font family to the selected content. With no selection, it applies to text typed next.</summary>
-    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     /// <param name="fontFamily">The font family name.</param>
     /// <exception cref="ArgumentNullException"><paramref name="fontFamily"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="fontFamily"/> is empty or white space.</exception>
+    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     public void SetSelectionFontFamily(string fontFamily)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fontFamily);
@@ -47,9 +47,9 @@ public partial class RichTextBox
     }
 
     /// <summary>Applies a font size to the selected content. With no selection, it applies to text typed next.</summary>
-    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     /// <param name="fontSize">The font size in pixels. It must be finite and above 0.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="fontSize"/> is 0, negative, infinite or not a number.</exception>
+    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     public void SetSelectionFontSize(double fontSize)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fontSize);

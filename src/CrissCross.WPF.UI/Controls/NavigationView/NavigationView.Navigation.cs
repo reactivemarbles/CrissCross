@@ -13,30 +13,30 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents NavigationView.</summary>
+/// <summary>Resolves destinations and manages the navigation journal and breadcrumb trail.</summary>
 /// <seealso cref="System.Windows.Controls.Control" />
 /// <seealso cref="INavigationView" />
 public partial class NavigationView
 {
-    /// <summary>The journal.</summary>
+    /// <summary>The identifiers of visited items in journal order.</summary>
     private readonly List<string> _journal = [with(capacity: 50)];
 
-    /// <summary>The navigation stack.</summary>
+    /// <summary>The active path shown in the breadcrumb trail.</summary>
     private readonly ObservableCollection<INavigationViewItem> _navigationStack = [];
 
-    /// <summary>Stores the _cache value.</summary>
+    /// <summary>Reuses page instances when no service creates them and the item permits caching.</summary>
     private readonly NavigationCache _cache = new();
 
-    /// <summary>Stores the complex navigation stack history.</summary>
+    /// <summary>Saves breadcrumb paths for destinations that may be revisited through the journal.</summary>
     private readonly Dictionary<INavigationViewItem, List<INavigationViewItem?[]>> _complexNavigationStackHistory = [];
 
-    /// <summary>Stores the _serviceProvider value.</summary>
+    /// <summary>The first service consulted to resolve a destination page.</summary>
     private IServiceProvider? _serviceProvider;
 
-    /// <summary>Stores the _pageService value.</summary>
+    /// <summary>The page loader used when there is no service provider.</summary>
     private IPageService? _pageService;
 
-    /// <summary>Stores the _currentIndexInJournal value.</summary>
+    /// <summary>The zero-based position of the current journal entry, or -1 if the journal is empty.</summary>
     private int _currentIndexInJournal = -1;
 
     /// <inheritdoc />
@@ -143,9 +143,9 @@ public partial class NavigationView
         _complexNavigationStackHistory.Clear();
     }
 
-    /// <summary>Provides the ApplyAttachedProperties member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
-    /// <param name="pageInstance">The pageInstance value.</param>
+    /// <summary>Uses the page's attached header as the item's label if one is set.</summary>
+    /// <param name="viewItem">The navigation item to relabel.</param>
+    /// <param name="pageInstance">The page that may expose an attached header.</param>
     private static void ApplyAttachedProperties(INavigationViewItem viewItem, object pageInstance)
     {
         if (
@@ -158,11 +158,11 @@ public partial class NavigationView
         viewItem.Content = headerContent;
     }
 
-    /// <summary>Provides the TryToNavigateWithoutINavigationViewItem member.</summary>
-    /// <param name="pageType">The pageType value.</param>
-    /// <param name="addToNavigationStack">The addToNavigationStack value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates an item for a page that has no registered destination.</summary>
+    /// <param name="pageType">The destination page type.</param>
+    /// <param name="addToNavigationStack">True to extend the active breadcrumb trail; false to switch its root.</param>
+    /// <param name="dataContext">The optional data context to give the page.</param>
+    /// <returns>True if navigation succeeds and the new item is registered; otherwise, false.</returns>
     private bool TryToNavigateWithoutINavigationViewItem(
         Type pageType,
         bool addToNavigationStack,
@@ -181,14 +181,14 @@ public partial class NavigationView
         return true;
     }
 
-    /// <summary>Provides the NavigateInternal member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <param name="addToNavigationStack">The addToNavigationStack value.</param>
-    /// <param name="isBackwardsNavigated">The isBackwardsNavigated value.</param>
-    /// <param name="isJournalNavigation">The isJournalNavigation value.</param>
-    /// <param name="journalIndex">The journalIndex value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Opens a destination unless navigation is cancelled or repeats the current item outside the journal.</summary>
+    /// <param name="viewItem">The item that identifies the destination page.</param>
+    /// <param name="dataContext">The optional data context to give a page that supports it.</param>
+    /// <param name="addToNavigationStack">True to extend the breadcrumb trail; false to switch its root.</param>
+    /// <param name="isBackwardsNavigated">True to restore a saved trail when revisiting an earlier destination.</param>
+    /// <param name="isJournalNavigation">True to move the journal index rather than add a new entry.</param>
+    /// <param name="journalIndex">The destination's index when moving within the journal.</param>
+    /// <returns>True if the destination was accepted or an existing journal entry was selected; otherwise, false.</returns>
     private bool NavigateInternal(
         INavigationViewItem viewItem,
         object? dataContext = null,
@@ -248,10 +248,10 @@ public partial class NavigationView
         return true;
     }
 
-    /// <summary>Provides the AddToJournal member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
-    /// <param name="isJournalNavigation">The isJournalNavigation value.</param>
-    /// <param name="journalIndex">The journalIndex value.</param>
+    /// <summary>Updates the journal and refreshes the back button state.</summary>
+    /// <param name="viewItem">The destination item whose identifier is recorded for a new visit.</param>
+    /// <param name="isJournalNavigation">True to select an existing entry rather than record a visit.</param>
+    /// <param name="journalIndex">The new position when selecting an existing entry.</param>
     private void AddToJournal(INavigationViewItem viewItem, bool isJournalNavigation, int journalIndex)
     {
         if (isJournalNavigation)
@@ -274,11 +274,11 @@ public partial class NavigationView
 #endif
     }
 
-    /// <summary>Provides the GetNavigationItemInstance member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when <c>serviceProvider.GetService(targetPageType)</c> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentNullException">Thrown when <c>_cache.Remember(targetPageType, viewItem.NavigationCacheMode, ComputeCachedNavigationInstance)</c> is <see langword="null"/>.</exception>
+    /// <summary>Resolves the page from the service provider, page service or cache, in that order.</summary>
+    /// <param name="viewItem">The item that specifies the page type and cache policy.</param>
+    /// <returns>The page instance for the destination.</returns>
+    /// <exception cref="InvalidOperationException">The configured provider or page service returned no page.</exception>
+    /// <exception cref="ArgumentNullException">The item has no page type, or the cache returned no page.</exception>
     private object GetNavigationItemInstance(INavigationViewItem viewItem)
     {
         ThrowHelper.ThrowIfNull(viewItem.TargetPageType, "viewItem.TargetPageType");
@@ -297,9 +297,9 @@ public partial class NavigationView
         object? ComputeCachedNavigationInstance() => GetPageInstanceFromCache(targetPageType);
     }
 
-    /// <summary>Provides the GetPageInstanceFromCache member.</summary>
-    /// <param name="targetPageType">The targetPageType value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Resolves or creates a page to use when the cache has no instance.</summary>
+    /// <param name="targetPageType">The page type to resolve, or null to skip creation.</param>
+    /// <returns>The resolved page, or null if no type was supplied.</returns>
     private object? GetPageInstanceFromCache(Type? targetPageType)
     {
         return targetPageType is null ? default : ResolvePageInstance(targetPageType);
@@ -320,9 +320,9 @@ public partial class NavigationView
         }
     }
 
-    /// <summary>Provides the UpdateContent member.</summary>
-    /// <param name="content">The content value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
+    /// <summary>Sets any supplied data context and tells the content presenter to show the page.</summary>
+    /// <param name="content">The page or element to display, or null to clear the frame.</param>
+    /// <param name="dataContext">The data context for a framework element. Pass null to keep its existing context.</param>
     private void UpdateContent(object? content, object? dataContext = null)
     {
         if (dataContext is not null && content is FrameworkElement frameworkViewContent)
@@ -333,10 +333,10 @@ public partial class NavigationView
         _ = NavigationViewContentPresenter.Navigate(content);
     }
 
-    /// <summary>Provides the AddToNavigationStack member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
-    /// <param name="addToNavigationStack">The addToNavigationStack value.</param>
-    /// <param name="isBackwardsNavigated">The isBackwardsNavigated value.</param>
+    /// <summary>Updates the active breadcrumb path to end at the destination.</summary>
+    /// <param name="viewItem">The new destination item.</param>
+    /// <param name="addToNavigationStack">True to append an item if missing; false to switch the root if needed.</param>
+    /// <param name="isBackwardsNavigated">True to restore the destination's saved path before updating it.</param>
     private void AddToNavigationStack(
         INavigationViewItem viewItem,
         bool addToNavigationStack,
@@ -361,8 +361,8 @@ public partial class NavigationView
         ClearNavigationStack(viewItem);
     }
 
-    /// <summary>Provides the UpdateCurrentNavigationStackItem member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
+    /// <summary>Switches to a new breadcrumb root while preserving a multi-item path for a later visit.</summary>
+    /// <param name="viewItem">The destination to use as root if it is not on the active path.</param>
     private void UpdateCurrentNavigationStackItem(INavigationViewItem viewItem)
     {
         if (_navigationStack.Contains(viewItem))
@@ -388,8 +388,8 @@ public partial class NavigationView
         ClearNavigationStack(1);
     }
 
-    /// <summary>Provides the RecreateNavigationStackFromHistory member.</summary>
-    /// <param name="item">The item value.</param>
+    /// <summary>Restores and removes the latest saved breadcrumb path for the destination.</summary>
+    /// <param name="item">The destination whose breadcrumb path is being restored.</param>
     private void RecreateNavigationStackFromHistory(INavigationViewItem item)
     {
         if (!_complexNavigationStackHistory.TryGetValue(item, out var historyList) || historyList.Count == 0)
@@ -423,8 +423,8 @@ public partial class NavigationView
         AddToNavigationStack(item, true, false);
     }
 
-    /// <summary>Provides the AddToNavigationStackHistory member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
+    /// <summary>Saves the active path before its final destination so a later visit can restore it.</summary>
+    /// <param name="viewItem">The item marking where to start the saved path. If absent, start at the root.</param>
     private void AddToNavigationStackHistory(INavigationViewItem viewItem)
     {
         var lastItem = _navigationStack[^1];
@@ -481,8 +481,8 @@ public partial class NavigationView
         System.Array.Clear(latestHistory, i, latestHistory.Length - i);
     }
 
-    /// <summary>Provides the ClearNavigationStack member.</summary>
-    /// <param name="navigationStackItemIndex">The navigationStackItemIndex value.</param>
+    /// <summary>Removes the specified breadcrumb item and all items after it.</summary>
+    /// <param name="navigationStackItemIndex">The zero-based index at which to start removing items.</param>
     private void ClearNavigationStack(int navigationStackItemIndex)
     {
         var navigationStackCount = _navigationStack.Count;
@@ -499,8 +499,8 @@ public partial class NavigationView
         }
     }
 
-    /// <summary>Provides the ClearNavigationStack member.</summary>
-    /// <param name="item">The item value.</param>
+    /// <summary>Saves the active path and trims its entries after the destination.</summary>
+    /// <param name="item">The last destination to keep on the active path.</param>
     private void ClearNavigationStack(INavigationViewItem item)
     {
         var navigationStackCount = _navigationStack.Count;
@@ -520,8 +520,8 @@ public partial class NavigationView
         ClearNavigationStack(index);
     }
 
-    /// <summary>Provides the ReplaceFirstElementInNavigationStack member.</summary>
-    /// <param name="newItem">The newItem value.</param>
+    /// <summary>Deactivates the current breadcrumb root and activates its replacement.</summary>
+    /// <param name="newItem">The item that becomes the first entry on the path.</param>
     private void ReplaceFirstElementInNavigationStack(INavigationViewItem newItem)
     {
         _navigationStack[0].Deactivate(this);

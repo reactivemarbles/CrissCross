@@ -14,10 +14,10 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Label 0x01.</summary>
+/// <summary>Describes a GIF plain text grid and the text to draw in it.</summary>
 internal sealed class GifPlainTextExtension : GifExtension
 {
-    /// <summary>Provides the ExtensionLabel member.</summary>
+    /// <summary>The extension label that marks a GIF plain text block.</summary>
     internal const int ExtensionLabel = 0x01;
 
     /// <summary>The plain text extension block size.</summary>
@@ -53,45 +53,45 @@ internal sealed class GifPlainTextExtension : GifExtension
     /// <summary>Initializes a new instance of the <see cref="GifPlainTextExtension"/> class.</summary>
     private GifPlainTextExtension() { }
 
-    /// <summary>Gets the BlockSize value.</summary>
+    /// <summary>Gets the size of the fixed fields, which must be 12 bytes.</summary>
     internal int BlockSize { get; private set; }
 
-    /// <summary>Gets the Left value.</summary>
+    /// <summary>Gets the left edge of the text grid in pixels from the left edge of the canvas.</summary>
     internal int Left { get; private set; }
 
-    /// <summary>Gets the Top value.</summary>
+    /// <summary>Gets the top edge of the text grid in pixels from the top of the canvas.</summary>
     internal int Top { get; private set; }
 
-    /// <summary>Gets the Width value.</summary>
+    /// <summary>Gets the width of the text grid in pixels.</summary>
     internal int Width { get; private set; }
 
-    /// <summary>Gets the Height value.</summary>
+    /// <summary>Gets the height of the text grid in pixels.</summary>
     internal int Height { get; private set; }
 
-    /// <summary>Gets the CellWidth value.</summary>
+    /// <summary>Gets the width of one character cell in pixels.</summary>
     internal int CellWidth { get; private set; }
 
-    /// <summary>Gets the CellHeight value.</summary>
+    /// <summary>Gets the height of one character cell in pixels.</summary>
     internal int CellHeight { get; private set; }
 
-    /// <summary>Gets the ForegroundColorIndex value.</summary>
+    /// <summary>Gets the shared palette index of the text color.</summary>
     internal int ForegroundColorIndex { get; private set; }
 
-    /// <summary>Gets the BackgroundColorIndex value.</summary>
+    /// <summary>Gets the shared palette index of the text grid's background color.</summary>
     internal int BackgroundColorIndex { get; private set; }
 
-    /// <summary>Gets the Text value.</summary>
+    /// <summary>Gets the decoded text, or null before the extension is read.</summary>
     internal string? Text { get; private set; }
 
-    /// <summary>Gets the Extensions value.</summary>
+    /// <summary>Gets a read-only copy of the control extensions that apply to the text.</summary>
     internal IList<GifExtension>? Extensions { get; private set; }
 
     internal override GifBlockKind Kind => GifBlockKind.GraphicRendering;
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <param name="controlExtensions">The controlExtensions value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the grid, text and control settings for a plain text extension.</summary>
+    /// <param name="stream">The GIF stream positioned just after the plain text extension label.</param>
+    /// <param name="controlExtensions">The control extensions collected for this rendering block.</param>
+    /// <returns>A task that yields the decoded text extension.</returns>
     internal static new async Task<GifPlainTextExtension> ReadAsync(
         Stream stream,
         IEnumerable<GifExtension> controlExtensions)
@@ -101,10 +101,11 @@ internal sealed class GifPlainTextExtension : GifExtension
         return plainText;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <param name="controlExtensions">The controlExtensions value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Validates the fixed fields, reads the text sub-blocks and copies the control settings.</summary>
+    /// <param name="stream">The GIF stream positioned at the block size byte.</param>
+    /// <param name="controlExtensions">The control extensions to copy into this rendering block.</param>
+    /// <returns>A task that completes after reading the text and recording its settings.</returns>
+    /// <exception cref="InvalidBlockSizeException">The extension's fixed fields do not occupy 12 bytes.</exception>
     private async Task ReadInternalAsync(Stream stream, IEnumerable<GifExtension> controlExtensions)
     {
         // Note: at this point, the label (0x01) has already been read

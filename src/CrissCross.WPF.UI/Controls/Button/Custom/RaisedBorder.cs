@@ -11,47 +11,47 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents AICSBorder.</summary>
+/// <summary>Draws two rounded outlines around content to give the border a raised appearance.</summary>
 /// <seealso cref="System.Windows.Controls.ContentControl" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class RaisedBorder : ContentControl
 {
-    /// <summary>The corner radius1 property.</summary>
+    /// <summary>Property for <see cref="CornerRadius1"/>.</summary>
     public static readonly DependencyProperty CornerRadius1Property = DependencyProperty.Register(
         nameof(CornerRadius1),
         typeof(CornerRadius),
         typeof(RaisedBorder),
         new(new CornerRadius(10.0)));
 
-    /// <summary>The corner radius2 property.</summary>
+    /// <summary>Property for <see cref="CornerRadius2"/>.</summary>
     public static readonly DependencyProperty CornerRadius2Property = DependencyProperty.Register(
         nameof(CornerRadius2),
         typeof(CornerRadius),
         typeof(RaisedBorder),
         new(new CornerRadius(20.0)));
 
-    /// <summary>The glare brush property.</summary>
+    /// <summary>Property for <see cref="GlareBrush"/>.</summary>
     public static readonly DependencyProperty GlareBrushProperty = DependencyProperty.Register(
         nameof(GlareBrush),
         typeof(Brush),
         typeof(RaisedBorder),
         new(null));
 
-    /// <summary>The glare opacity mask property.</summary>
+    /// <summary>Property for <see cref="GlareOpacityMask"/>.</summary>
     public static readonly DependencyProperty GlareOpacityMaskProperty = DependencyProperty.Register(
         nameof(GlareOpacityMask),
         typeof(Brush),
         typeof(RaisedBorder),
         new(null));
 
-    /// <summary>The minor border brush1 property.</summary>
+    /// <summary>Property for <see cref="MinorBorderBrush1"/>.</summary>
     public static readonly DependencyProperty MinorBorderBrush1Property = DependencyProperty.Register(
         nameof(MinorBorderBrush1),
         typeof(Brush),
         typeof(RaisedBorder),
         new(null));
 
-    /// <summary>The minor border thickness1 property.</summary>
+    /// <summary>Property for <see cref="MinorBorderThickness1"/>.</summary>
     public static readonly DependencyProperty MinorBorderThickness1Property = DependencyProperty.Register(
         nameof(MinorBorderThickness1),
         typeof(Thickness),
@@ -68,60 +68,48 @@ public class RaisedBorder : ContentControl
         ClipToBounds = true;
     }
 
-    /// <summary>Gets or sets the corner radius1.</summary>
-    /// <value>
-    /// The corner radius1.
-    /// </value>
+    /// <summary>Gets or sets the corner radii of the outer outline.</summary>
+    /// <value>The radii in device-independent pixels. Each corner defaults to 10.</value>
     public CornerRadius CornerRadius1
     {
         get => (CornerRadius)GetValue(CornerRadius1Property);
         set => SetValue(CornerRadius1Property, value);
     }
 
-    /// <summary>Gets or sets the corner radius2.</summary>
-    /// <value>
-    /// The corner radius2.
-    /// </value>
+    /// <summary>Gets or sets the corner radii of the inner outline and content clip.</summary>
+    /// <value>The radii in device-independent pixels. Each corner defaults to 20.</value>
     public CornerRadius CornerRadius2
     {
         get => (CornerRadius)GetValue(CornerRadius2Property);
         set => SetValue(CornerRadius2Property, value);
     }
 
-    /// <summary>Gets or sets the glare brush.</summary>
-    /// <value>
-    /// The glare brush.
-    /// </value>
+    /// <summary>Gets or sets the brush drawn over the content to create a highlight.</summary>
+    /// <value>The highlight brush, or null to omit the highlight.</value>
     public Brush GlareBrush
     {
         get => (Brush)GetValue(GlareBrushProperty);
         set => SetValue(GlareBrushProperty, value);
     }
 
-    /// <summary>Gets or sets the glare opacity mask.</summary>
-    /// <value>
-    /// The glare opacity mask.
-    /// </value>
+    /// <summary>Gets or sets the mask that controls which parts of the highlight are visible.</summary>
+    /// <value>The opacity mask, or null to draw the highlight without a mask.</value>
     public Brush GlareOpacityMask
     {
         get => (Brush)GetValue(GlareOpacityMaskProperty);
         set => SetValue(GlareOpacityMaskProperty, value);
     }
 
-    /// <summary>Gets or sets the minor border brush1.</summary>
-    /// <value>
-    /// The minor border brush1.
-    /// </value>
+    /// <summary>Gets or sets the brush drawn between the inner outline and the content.</summary>
+    /// <value>The inner brush, or null to draw that layer without a brush.</value>
     public Brush MinorBorderBrush1
     {
         get => (Brush)GetValue(MinorBorderBrush1Property);
         set => SetValue(MinorBorderBrush1Property, value);
     }
 
-    /// <summary>Gets or sets the minor border thickness1.</summary>
-    /// <value>
-    /// The minor border thickness1.
-    /// </value>
+    /// <summary>Gets or sets the thickness added inside the main border on each edge.</summary>
+    /// <value>The extra thickness in device-independent pixels. The default is zero.</value>
     public Thickness MinorBorderThickness1
     {
         get => (Thickness)GetValue(MinorBorderThickness1Property);
@@ -132,23 +120,17 @@ public class RaisedBorder : ContentControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Invoked whenever the effective value of any dependency property on this <see
-    /// cref="T:System.Windows.FrameworkElement" /> has been updated. The specific dependency property that changed is
-    /// reported in the arguments parameter. Overrides <see
-    /// cref="M:System.Windows.DependencyObject.OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs)"
-    /// />.</summary>
-    /// <param name="e">The event data that describes the property that changed, as well as old and new values.</param>
+    /// <summary>Requests a redraw after any effective dependency property value changes.</summary>
+    /// <param name="e">The changed property and its old and new values.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
         InvalidateVisual();
     }
 
-    /// <summary>When overridden in a derived class, participates in rendering operations that are directed by the
-    /// layout system. The rendering instructions for this element are not used directly when this method is invoked,
-    /// and are instead preserved for later asynchronous use by layout and drawing.</summary>
-    /// <param name="drawingContext">The drawing instructions for a specific element. This context is provided to the
-    /// layout system.</param>
+    /// <summary>Records the two rounded outlines and fits the content clip and padding inside them.</summary>
+    /// <param name="drawingContext">The context that keeps the drawing instructions for the layout system.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="drawingContext"/> is null.</exception>
     protected override void OnRender(DrawingContext drawingContext)
     {
         ThrowHelper.ThrowIfNull(drawingContext, nameof(drawingContext));
@@ -189,29 +171,26 @@ public class RaisedBorder : ContentControl
         base.OnRender(drawingContext);
     }
 
-    /// <summary>Returns a value that indicates whether serialization processes should serialize the value for the
-    /// provided dependency property.</summary>
-    /// <param name="dp">The identifier for the dependency property that should be serialized.</param>
-    /// <returns>
-    /// true if the dependency property that is supplied should be value-serialized; otherwise, false.
-    /// </returns>
+    /// <summary>Excludes the style when serializing the border.</summary>
+    /// <param name="dp">The dependency property to check.</param>
+    /// <returns>False for the style property. For other properties, the base class decides.</returns>
     protected override bool ShouldSerializeProperty(DependencyProperty dp) => dp != StyleProperty && base.ShouldSerializeProperty(dp);
 
-    /// <summary>Provides the CreateGeometryForPath member.</summary>
-    /// <param name="width">The width value.</param>
-    /// <param name="height">The height value.</param>
-    /// <param name="cornerRadius">The cornerRadius value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates a closed outline without an inset.</summary>
+    /// <param name="width">The full width in device-independent pixels.</param>
+    /// <param name="height">The full height in device-independent pixels.</param>
+    /// <param name="cornerRadius">The requested radius at each corner.</param>
+    /// <returns>The outline with corner radii scaled to fit the available bounds.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static PathGeometry CreateGeometryForPath(double width, double height, CornerRadius cornerRadius) =>
         CreateGeometryForPath(width, height, cornerRadius, new(0));
 
-    /// <summary>Provides the CreateGeometryForPath member.</summary>
-    /// <param name="actualWidth">The actualWidth value.</param>
-    /// <param name="actualHeight">The actualHeight value.</param>
-    /// <param name="cornerRadius">The cornerRadius value.</param>
-    /// <param name="borderThickness">The borderThickness value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates a closed outline inset from the outer bounds.</summary>
+    /// <param name="actualWidth">The full width before the inset, in device-independent pixels.</param>
+    /// <param name="actualHeight">The full height before the inset, in device-independent pixels.</param>
+    /// <param name="cornerRadius">The requested radius at each corner.</param>
+    /// <param name="borderThickness">The inset from each edge, in device-independent pixels.</param>
+    /// <returns>The inset outline with corner radii scaled to fit the remaining space.</returns>
     private static PathGeometry CreateGeometryForPath(
         double actualWidth,
         double actualHeight,
@@ -290,7 +269,7 @@ public class RaisedBorder : ContentControl
             Math.Max(0, cornerRadius.BottomLeft * scale));
     }
 
-    /// <summary>Provides the CreateControlTemplate member.</summary>
+    /// <summary>Installs a template with separate layers for the content and the glare highlight.</summary>
     private void CreateControlTemplate()
     {
         var template = new ControlTemplate(GetType());

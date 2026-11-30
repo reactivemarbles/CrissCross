@@ -8,16 +8,16 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Extensions for the <see cref="INavigationService"/>.</summary>
+/// <summary>Configures the navigation pane through the navigation service.</summary>
 public static class NavigationServiceExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="navigationService">The navigationService value.</param>
+    /// <summary>Adds configuration for the navigation pane.</summary>
+    /// <param name="navigationService">The service that locates the navigation control.</param>
     extension(INavigationService navigationService)
     {
-        /// <summary>Sets the pane display mode of the navigation service.</summary>
-        /// <param name="paneDisplayMode">The pane display mode.</param>
-        /// <returns>Same <see cref="INavigationService"/> so multiple calls can be chained.</returns>
+        /// <summary>Sets the pane display mode if the service has a navigation control.</summary>
+        /// <param name="paneDisplayMode">The mode that controls the layout of the navigation pane.</param>
+        /// <returns>The same service for chaining, or <see langword="null"/> if the caller supplied no service.</returns>
         public INavigationService? SetPaneDisplayMode(NavigationViewPaneDisplayMode paneDisplayMode)
         {
             var navigationControl = navigationService?.GetNavigationControl();

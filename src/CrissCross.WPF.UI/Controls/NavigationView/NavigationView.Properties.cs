@@ -208,13 +208,13 @@ public partial class NavigationView
         typeof(NavigationView),
         new FrameworkPropertyMetadata(default(Thickness)));
 
-    /// <summary>Stores the _menuItems value.</summary>
+    /// <summary>The fallback main menu collection used when the dependency property supplies none.</summary>
     private ObservableCollection<object>? _menuItems;
 
-    /// <summary>Stores the _footerMenuItems value.</summary>
+    /// <summary>The fallback footer collection used when the dependency property supplies none.</summary>
     private ObservableCollection<object>? _footerMenuItems;
 
-    /// <summary>Gets or sets whether enables or disables debugging messages for this control.</summary>
+    /// <summary>Gets or sets a value indicating whether debug builds log navigation details.</summary>
     public bool EnableDebugMessages
     {
         get => (bool)GetValue(EnableDebugMessagesProperty);
@@ -443,9 +443,9 @@ public partial class NavigationView
         set => SetValue(FrameMarginProperty, value);
     }
 
-    /// <summary>Provides the OnMenuItemsSourceChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Replaces the main menu with entries from the changed source.</summary>
+    /// <param name="d">The navigation view whose main menu source changed.</param>
+    /// <param name="e">The change. The new source can be a collection, a single item or null.</param>
     private static void OnMenuItemsSourceChanged(DependencyObject? d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationView navigationView)
@@ -468,9 +468,9 @@ public partial class NavigationView
         }
     }
 
-    /// <summary>Provides the OnFooterMenuItemsSourceChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Replaces the footer menu with entries from the changed source.</summary>
+    /// <param name="d">The navigation view whose footer source changed.</param>
+    /// <param name="e">The change. The new source can be a collection, a single item or null.</param>
     private static void OnFooterMenuItemsSourceChanged(DependencyObject? d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationView navigationView)
@@ -493,9 +493,9 @@ public partial class NavigationView
         }
     }
 
-    /// <summary>Provides the OnPaneDisplayModePropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Notifies the view after its pane layout changes.</summary>
+    /// <param name="d">The navigation view whose layout changed.</param>
+    /// <param name="e">The property change. The view reads its current mode directly.</param>
     private static void OnPaneDisplayModePropertyChanged(DependencyObject? d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -507,9 +507,9 @@ public partial class NavigationView
         navigationView.OnPaneDisplayModeChanged();
     }
 
-    /// <summary>Provides the OnItemTemplatePropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Notifies the view after its menu item template changes.</summary>
+    /// <param name="d">The navigation view whose template changed.</param>
+    /// <param name="e">The property change. The view reads the new template directly.</param>
     private static void OnItemTemplatePropertyChanged(DependencyObject? d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -521,9 +521,9 @@ public partial class NavigationView
         navigationView.OnItemTemplateChanged();
     }
 
-    /// <summary>Provides the IsPaneOpenChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Raises the pane event and updates menus, the title bar margin and the visual state.</summary>
+    /// <param name="d">The navigation view whose pane opened or closed.</param>
+    /// <param name="e">The old and new open states.</param>
     private static void IsPaneOpenChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationView navigationView)
@@ -554,9 +554,9 @@ public partial class NavigationView
         UpdateVisualState(navigationView);
     }
 
-    /// <summary>Provides the OnTitleBarPropertyChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Adjusts the frame and search box margins when a title bar is assigned or removed.</summary>
+    /// <param name="d">The navigation view whose title bar changed.</param>
+    /// <param name="e">The old and new title bars, either of which may be null.</param>
     private static void OnTitleBarPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationView navigationView)
@@ -593,9 +593,9 @@ public partial class NavigationView
         navigationView.AutoSuggestBox.SetCurrentValue(MarginProperty, autoSuggestBoxMargin);
     }
 
-    /// <summary>Provides the OnAutoSuggestBoxPropertyChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Connects a new search box to navigation suggestions and events. Setting it to null detaches the old box.</summary>
+    /// <param name="d">The view whose search box changed.</param>
+    /// <param name="e">The old and new search boxes, either of which may be null.</param>
     private static void OnAutoSuggestBoxPropertyChangedCallback(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -631,9 +631,9 @@ public partial class NavigationView
         autoSuggestBox.Margin = autoSuggestBoxMargin;
     }
 
-    /// <summary>Provides the OnBreadcrumbBarPropertyChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Connects a new breadcrumb bar to the active path. Setting it to null removes the old bar's click handler.</summary>
+    /// <param name="d">The view whose breadcrumb bar changed.</param>
+    /// <param name="e">The old and new breadcrumb bars, either of which may be null.</param>
     private static void OnBreadcrumbBarPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationView navigationView)
@@ -658,9 +658,9 @@ public partial class NavigationView
         breadcrumbBar.ItemClicked += navigationView.BreadcrumbBarOnItemClicked;
     }
 
-    /// <summary>Provides the OnMenuItems_CollectionChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Applies the template and registers destinations for new entries in the menu.</summary>
+    /// <param name="sender">The changed menu collection.</param>
+    /// <param name="e">The change containing the new entries, if any.</param>
     private void OnMenuItems_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.NewItems is null)
@@ -672,9 +672,9 @@ public partial class NavigationView
         AddItemsToDictionaries(e.NewItems);
     }
 
-    /// <summary>Provides the OnFooterMenuItems_CollectionChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Registers and styles new footer menu items using the same rules as the main menu.</summary>
+    /// <param name="sender">The changed footer menu collection.</param>
+    /// <param name="e">The change containing the new entries, if any.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnFooterMenuItems_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         OnMenuItems_CollectionChanged(sender, e);

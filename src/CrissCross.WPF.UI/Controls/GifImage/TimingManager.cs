@@ -11,32 +11,32 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the TimingManager member.</summary>
-/// <param name="repeatBehavior">The repeatBehavior value.</param>
+/// <summary>Waits between GIF frames and tracks when playback reaches its repeat limit.</summary>
+/// <param name="repeatBehavior">The initial playback limit as a duration, count or continuous repeat.</param>
 internal sealed class TimingManager(RepeatBehavior repeatBehavior)
 {
-    /// <summary>Stores the _timeSpans value.</summary>
+    /// <summary>The frame delays in playback order.</summary>
     private readonly List<TimeSpan> _timeSpans = [];
 
-    /// <summary>Stores the _completedTask value.</summary>
+    /// <summary>A completed wait used when playback is not paused.</summary>
     private readonly Task _completedTask = Task.CompletedTask;
 
-    /// <summary>Stores the _current value.</summary>
+    /// <summary>The zero-based index of the frame whose delay is next.</summary>
     private int _current;
 
-    /// <summary>Stores the _count value.</summary>
+    /// <summary>The number of completed passes through the frame list.</summary>
     private int _count;
 
-    /// <summary>Stores the _elapsed value.</summary>
+    /// <summary>The sum of the completed frame delays. It excludes time spent paused.</summary>
     private TimeSpan _elapsed;
 
-    /// <summary>Stores the _pauseCompletionSource value.</summary>
+    /// <summary>The signal that releases the pause wait when playback resumes.</summary>
     private TaskCompletionSource<int>? _pauseCompletionSource;
 
-    /// <summary>Provides the Completed member.</summary>
+    /// <summary>Occurs when advancing after a frame delay reaches the configured playback limit.</summary>
     internal event EventHandler? Completed;
 
-    /// <summary>Gets or sets RepeatBehavior.</summary>
+    /// <summary>Gets or sets the playback limit. Changes take effect when the next frame delay starts.</summary>
     internal RepeatBehavior RepeatBehavior { get; set; } = repeatBehavior;
 
     /// <summary>Gets a value indicating whether playback is complete.</summary>
@@ -55,17 +55,18 @@ internal sealed class TimingManager(RepeatBehavior repeatBehavior)
         }
     }
 
-    /// <summary>Gets the IsPaused value.</summary>
+    /// <summary>Gets a value indicating whether the next advance waits for playback to resume.</summary>
     internal bool IsPaused { get; private set; }
 
-    /// <summary>Provides the Add member.</summary>
-    /// <param name="timeSpan">The timeSpan value.</param>
+    /// <summary>Appends a frame delay to the playback sequence.</summary>
+    /// <param name="timeSpan">How long to hold the frame before advancing.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void Add(TimeSpan timeSpan) => _timeSpans.Add(timeSpan);
 
-    /// <summary>Provides the NextAsync member.</summary>
-    /// <param name="cancellationToken">The cancellationToken value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Waits for the current frame's delay and advances if the repeat setting allows it.</summary>
+    /// <param name="cancellationToken">Cancels the pause wait or frame delay.</param>
+    /// <returns>A task that yields true to play the next frame, or false when playback ends.</returns>
+    /// <remarks>Add at least one frame delay before advancing for the first time.</remarks>
     internal async Task<bool> NextAsync(CancellationToken cancellationToken)
     {
         if (IsComplete)
@@ -111,7 +112,7 @@ internal sealed class TimingManager(RepeatBehavior repeatBehavior)
         return true;
     }
 
-    /// <summary>Provides the Reset member.</summary>
+    /// <summary>Resets playback to the first frame and clears its progress. It does not resume a pause.</summary>
     internal void Reset()
     {
         _current = 0;
@@ -120,7 +121,7 @@ internal sealed class TimingManager(RepeatBehavior repeatBehavior)
         IsComplete = false;
     }
 
-    /// <summary>Provides the Pause member.</summary>
+    /// <summary>Pauses the next advance without interrupting a frame delay in progress.</summary>
     internal void Pause()
     {
         if (IsPaused)
@@ -132,7 +133,7 @@ internal sealed class TimingManager(RepeatBehavior repeatBehavior)
         _pauseCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
-    /// <summary>Provides the Resume member.</summary>
+    /// <summary>Releases an advance waiting for playback to resume.</summary>
     internal void Resume()
     {
         if (!IsPaused)
@@ -145,13 +146,13 @@ internal sealed class TimingManager(RepeatBehavior repeatBehavior)
         IsPaused = false;
     }
 
-    /// <summary>Provides the OnCompleted member.</summary>
+    /// <summary>Notifies listeners that the playback limit has been reached.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnCompleted() => Completed?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>Provides the IsPausedAsync member.</summary>
-    /// <param name="cancellationToken">The cancellationToken value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Waits for playback to resume if it is paused.</summary>
+    /// <param name="cancellationToken">Cancels this wait without resuming playback.</param>
+    /// <returns>A task that completes once playback resumes, or immediately if playback is not paused.</returns>
     private Task IsPausedAsync(CancellationToken cancellationToken)
     {
         var tcs = _pauseCompletionSource;

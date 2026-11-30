@@ -10,58 +10,58 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents a contract with a service that provides methods for manipulating the taskbar.</summary>
+/// <summary>Reads and updates progress indicators on Windows taskbar buttons.</summary>
 public interface ITaskBarService
 {
-    /// <summary>Gets taskbar state of the selected window handle.</summary>
-    /// <param name="windowHandle">The windowHandle value.</param>
-    /// <returns>The current state of system TaskBar.</returns>
+    /// <summary>Gets the progress state recorded for a native window handle.</summary>
+    /// <param name="windowHandle">The handle of the window whose taskbar button to query.</param>
+    /// <returns>The recorded state, or <see cref="TaskBarProgressState.None"/> if none was set.</returns>
     TaskBarProgressState GetState(IntPtr windowHandle);
 
-    /// <summary>Gets taskbar state of the selected window.</summary>
-    /// <param name="window">The window value.</param>
-    /// <returns>The current state of system TaskBar.</returns>
+    /// <summary>Gets the progress state recorded for a WPF window.</summary>
+    /// <param name="window">The window whose taskbar button to query.</param>
+    /// <returns>The recorded state, or <see cref="TaskBarProgressState.None"/> if the window is null or has no recorded state.</returns>
     TaskBarProgressState GetState(Window? window);
 
-    /// <summary>Sets taskbar state of the selected window handle.</summary>
-    /// <param name="windowHandle">The windowHandle value.</param>
-    /// <param name="taskBarProgressState">The taskBarProgressState value.</param>
+    /// <summary>Changes the taskbar progress state for a native window handle.</summary>
+    /// <param name="windowHandle">The handle of the window whose taskbar button to update.</param>
+    /// <param name="taskBarProgressState">The state to display, such as normal, paused, or error.</param>
     /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
     bool SetState(IntPtr windowHandle, TaskBarProgressState taskBarProgressState);
 
-    /// <summary>Sets taskbar state of the selected window.</summary>
-    /// <param name="window">The window value.</param>
-    /// <param name="taskBarProgressState">The taskBarProgressState value.</param>
+    /// <summary>Changes the taskbar progress state for a WPF window.</summary>
+    /// <param name="window">The window whose taskbar button to update.</param>
+    /// <param name="taskBarProgressState">The state to display, such as normal, paused, or error.</param>
     /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
     bool SetState(Window? window, TaskBarProgressState taskBarProgressState);
 
-    /// <summary>Sets taskbar value of the selected window handle.</summary>
-    /// <param name="windowHandle">The windowHandle value.</param>
-    /// <param name="taskBarProgressState">The taskBarProgressState value.</param>
-    /// <param name="current">The current value.</param>
-    /// <param name="total">The total value.</param>
+    /// <summary>Sets both the progress amount and display state for a native window handle.</summary>
+    /// <param name="windowHandle">The handle of the window whose taskbar button to update.</param>
+    /// <param name="taskBarProgressState">The display state to apply.</param>
+    /// <param name="current">The completed units of work.</param>
+    /// <param name="total">The total units of work at completion.</param>
     /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
     bool SetValue(IntPtr windowHandle, TaskBarProgressState taskBarProgressState, int current, int total);
 
-    /// <summary>Sets taskbar value of the selected window handle.</summary>
-    /// <param name="windowHandle">The windowHandle value.</param>
-    /// <param name="current">The current value.</param>
-    /// <param name="max">The max value.</param>
+    /// <summary>Sets progress for a native window handle using its recorded state or normal if no state was set.</summary>
+    /// <param name="windowHandle">The handle of the window whose taskbar button to update.</param>
+    /// <param name="current">The completed units of work.</param>
+    /// <param name="max">The total units of work at completion.</param>
     /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
     bool SetValue(IntPtr windowHandle, int current, int max);
 
-    /// <summary>Sets taskbar value of the selected window.</summary>
-    /// <param name="window">The window value.</param>
-    /// <param name="taskBarProgressState">The taskBarProgressState value.</param>
-    /// <param name="current">The current value.</param>
-    /// <param name="total">The total value.</param>
+    /// <summary>Sets both the progress amount and display state for a WPF window.</summary>
+    /// <param name="window">The window whose taskbar button to update.</param>
+    /// <param name="taskBarProgressState">The display state to apply.</param>
+    /// <param name="current">The completed units of work.</param>
+    /// <param name="total">The total units of work at completion.</param>
     /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
     bool SetValue(Window? window, TaskBarProgressState taskBarProgressState, int current, int total);
 
-    /// <summary>Sets taskbar value of the selected window.</summary>
-    /// <param name="window">The window value.</param>
-    /// <param name="current">The current value.</param>
-    /// <param name="total">The total value.</param>
+    /// <summary>Sets progress for a WPF window using its recorded state or normal if no state was set.</summary>
+    /// <param name="window">The window whose taskbar button to update.</param>
+    /// <param name="current">The completed units of work.</param>
+    /// <param name="total">The total units of work at completion.</param>
     /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
     bool SetValue(Window? window, int current, int total);
 }

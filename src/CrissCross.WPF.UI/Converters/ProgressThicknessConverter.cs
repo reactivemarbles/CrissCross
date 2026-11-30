@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Converters;
 namespace CrissCross.WPF.UI.Converters;
 #endif
 
-/// <summary>Provides the ProgressThicknessConverter member.</summary>
+/// <summary>Scales a progress indicator's thickness to one eighth of its height.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class ProgressThicknessConverter : IValueConverter
 {
@@ -25,24 +25,24 @@ public sealed class ProgressThicknessConverter : IValueConverter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the Convert member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Calculates the thickness from the supplied height.</summary>
+    /// <param name="value">The height as a double, in device-independent pixels.</param>
+    /// <param name="targetType">The unused target property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns>One eighth of the height, or 12 if the source is not a double.</returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         // TODO: It's too hardcoded, we should define better formula.
         return value is double height ? height / HeightDivisor : DefaultThickness;
     }
 
-    /// <summary>Provides the ConvertBack member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Leaves the source height unchanged when thickness changes.</summary>
+    /// <param name="value">The target thickness. It is ignored.</param>
+    /// <param name="targetType">The unused source property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns><see cref="Binding.DoNothing"/> to skip the source update.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         Binding.DoNothing;

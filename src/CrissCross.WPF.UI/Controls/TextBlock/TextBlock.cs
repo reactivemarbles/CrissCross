@@ -15,7 +15,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Extended TextBlock with additional parameters like FontTypography.</summary>
+/// <summary>Displays text using the typography and color styles from the active theme.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class TextBlock : System.Windows.Controls.TextBlock
 {
@@ -37,20 +37,14 @@ public class TextBlock : System.Windows.Controls.TextBlock
             TextColor.Primary,
             static (o, args) => ((TextBlock)o).OnAppearanceChanged((TextColor)args.NewValue)));
 
-    /// <summary>Gets or sets the font typography.</summary>
-    /// <value>
-    /// The font typography.
-    /// </value>
+    /// <summary>Gets or sets the theme's text style. The default is the body style.</summary>
     public FontTypography FontTypography
     {
         get => (FontTypography)GetValue(FontTypographyProperty);
         set => SetValue(FontTypographyProperty, value);
     }
 
-    /// <summary>Gets or sets the appearance.</summary>
-    /// <value>
-    /// The appearance.
-    /// </value>
+    /// <summary>Gets or sets the text's color role in the theme. The default is primary text.</summary>
     public TextColor Appearance
     {
         get => (TextColor)GetValue(AppearanceProperty);
@@ -61,14 +55,14 @@ public class TextBlock : System.Windows.Controls.TextBlock
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnFontTypographyChanged member.</summary>
-    /// <param name="newTypography">The newTypography value.</param>
+    /// <summary>Sets a dynamic style reference for the selected typography.</summary>
+    /// <param name="newTypography">The text style to look up in the theme.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnFontTypographyChanged(FontTypography newTypography) =>
         SetResourceReference(StyleProperty, newTypography.ToResourceValue());
 
-    /// <summary>Provides the OnAppearanceChanged member.</summary>
-    /// <param name="textColor">The textColor value.</param>
+    /// <summary>Sets a dynamic foreground reference for the selected color role.</summary>
+    /// <param name="textColor">The text color role to look up in the theme.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnAppearanceChanged(TextColor textColor) =>
         SetResourceReference(ForegroundProperty, textColor.ToResourceValue());

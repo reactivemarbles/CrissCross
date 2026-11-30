@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Ala Pa**one color card.</summary>
+/// <summary>Displays a color swatch with a title and subtitle.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class CardColor : System.Windows.Controls.Control
 {
@@ -61,35 +61,35 @@ public class CardColor : System.Windows.Controls.Control
         set => SetValue(TitleProperty, value);
     }
 
-    /// <summary>Gets or sets text displayed under main <see cref="Title"/>.</summary>
+    /// <summary>Gets or sets the text shown below the title. The default is an empty string.</summary>
     public string Subtitle
     {
         get => (string)GetValue(SubtitleProperty);
         set => SetValue(SubtitleProperty, value);
     }
 
-    /// <summary>Gets or sets the font size of <see cref="Subtitle"/>.</summary>
+    /// <summary>Gets or sets the subtitle font size in device-independent pixels. The default is 11.</summary>
     public double SubtitleFontSize
     {
         get => (double)GetValue(SubtitleFontSizeProperty);
         set => SetValue(SubtitleFontSizeProperty, value);
     }
 
-    /// <summary>Gets or sets the displayed <see cref="CardBrush"/>.</summary>
+    /// <summary>Gets or sets the solid color for the swatch. Changing it replaces <see cref="CardBrush"/>.</summary>
     public Color Color
     {
         get => (Color)GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>Gets or sets the displayed <see cref="CardBrush"/>.</summary>
+    /// <summary>Gets or sets a brush for the swatch. Changing it replaces <see cref="CardBrush"/> without changing <see cref="Color"/>.</summary>
     public Brush Brush
     {
         get => (Brush)GetValue(BrushProperty);
         set => SetValue(BrushProperty, value);
     }
 
-    /// <summary>Gets the <see cref="System.Windows.Media.Brush"/> displayed in <see cref="CardColor"/>.</summary>
+    /// <summary>Gets the brush the swatch displays. The default is transparent.</summary>
     public Brush CardBrush
     {
         get => (Brush)GetValue(CardBrushProperty);
@@ -100,18 +100,18 @@ public class CardColor : System.Windows.Controls.Control
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Virtual method triggered when <see cref="Subtitle"/> is changed.</summary>
+    /// <summary>Lets a derived control respond to subtitle changes. The default implementation does nothing.</summary>
     protected virtual void OnSubtitlePropertyChanged() { }
 
-    /// <summary>Virtual method triggered when <see cref="Color"/> is changed.</summary>
+    /// <summary>Updates the swatch to use a solid brush in the new color.</summary>
     protected virtual void OnColorPropertyChanged() => CardBrush = new SolidColorBrush(Color);
 
-    /// <summary>Virtual method triggered when <see cref="Brush"/> is changed.</summary>
+    /// <summary>Updates the swatch to use the new brush.</summary>
     protected virtual void OnBrushPropertyChanged() => CardBrush = Brush;
 
-    /// <summary>Provides the OnSubtitlePropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Notifies the card when its subtitle changes.</summary>
+    /// <param name="d">The card whose subtitle changed.</param>
+    /// <param name="e">The property change. The callback does not use its contents.</param>
     private static void OnSubtitlePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -123,9 +123,9 @@ public class CardColor : System.Windows.Controls.Control
         cardColor.OnSubtitlePropertyChanged();
     }
 
-    /// <summary>Provides the OnColorPropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Notifies the card when its solid swatch color changes.</summary>
+    /// <param name="d">The card whose color changed.</param>
+    /// <param name="e">The property change. The callback does not use its contents.</param>
     private static void OnColorPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -137,9 +137,9 @@ public class CardColor : System.Windows.Controls.Control
         cardColor.OnColorPropertyChanged();
     }
 
-    /// <summary>Provides the OnBrushPropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Notifies the card when its swatch brush changes.</summary>
+    /// <param name="d">The card whose brush changed.</param>
+    /// <param name="e">The property change. The callback does not use its contents.</param>
     private static void OnBrushPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;

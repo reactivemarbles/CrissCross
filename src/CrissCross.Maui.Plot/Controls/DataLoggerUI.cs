@@ -149,8 +149,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
-    /// It plots the values from the observable as they arrive.</summary>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It plots the values from the observable as they arrive.</summary>
     /// <param name="plot">The plot that receives the data logger.</param>
     /// <param name="observable">The data source. <c>X</c> holds the values to append and <c>NPoints</c> the number of points to keep.</param>
     /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
@@ -164,8 +163,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
-    /// It plots the values from the observable as they arrive.</summary>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It plots the values from the observable as they arrive.</summary>
     /// <param name="plot">The plot that receives the data logger.</param>
     /// <param name="observable">The data source. <c>X</c> holds the values to append and <c>NPoints</c> the number of points to keep.</param>
     /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
@@ -181,8 +179,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
-    /// It plots the values from the observable as they arrive.</summary>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It plots the values from the observable as they arrive.</summary>
     /// <param name="plot">The plot that receives the data logger.</param>
     /// <param name="observable">The data source. <c>X</c> holds the values to append and <c>NPoints</c> the number of points to keep.</param>
     /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>

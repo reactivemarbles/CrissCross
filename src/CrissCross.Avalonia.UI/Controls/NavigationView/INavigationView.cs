@@ -44,10 +44,7 @@ public interface INavigationView
     /// <summary>Occurs when a new navigation is requested. A handler can cancel the navigation.</summary>
     event EventHandler<NavigatingCancelEventArgs>? Navigating;
 
-    /// <summary>
-    /// Occurs when a navigation to a page has been accepted.
-    /// <see cref="NavigationView"/> raises it just before it shows the new page.
-    /// </summary>
+    /// <summary>Occurs when a navigation to a page has been accepted. <see cref="NavigationView"/> raises it just before it shows the new page.</summary>
     event EventHandler<NavigatedEventArgs>? Navigated;
 
     /// <summary>Gets or sets the header content.</summary>
@@ -90,10 +87,7 @@ public interface INavigationView
     /// <summary>Gets or sets a value indicating whether the button that opens and closes the pane is visible. <see cref="NavigationView"/> defaults to true.</summary>
     bool IsPaneToggleVisible { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether the NavigationView pane is expanded to its full width.
-    /// <see cref="NavigationView"/> defaults to true.
-    /// </summary>
+    /// <summary>Gets or sets a value indicating whether the NavigationView pane is expanded to its full width. <see cref="NavigationView"/> defaults to true.</summary>
     bool IsPaneOpen { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the pane is shown. <see cref="NavigationView"/> defaults to true.</summary>
@@ -174,10 +168,7 @@ public interface INavigationView
     /// <returns><see langword="true"/> if the navigation happened; otherwise <see langword="false"/>.</returns>
     bool NavigateWithHierarchy(Type pageType);
 
-    /// <summary>
-    /// Navigates to a page as part of a page hierarchy, and gives the page a data context.
-    /// <see cref="NavigationView"/> treats this the same as <c>Navigate</c>.
-    /// </summary>
+    /// <summary>Navigates to a page as part of a page hierarchy, and gives the page a data context. <see cref="NavigationView"/> treats this the same as <c>Navigate</c>.</summary>
     /// <param name="pageType">The type of the page to show.</param>
     /// <param name="dataContext">The data context for the page. Null leaves the page's data context unchanged.</param>
     /// <returns><see langword="true"/> if the navigation happened; otherwise <see langword="false"/>.</returns>

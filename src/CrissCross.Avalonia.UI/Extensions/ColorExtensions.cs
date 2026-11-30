@@ -131,5 +131,4 @@ public static class ColorExtensions
         /// <returns>The color, or null if parsing fails.</returns>
         public Color? FromHex() => Color.TryParse(hex, out var color) ? color : null;
     }
-
 }

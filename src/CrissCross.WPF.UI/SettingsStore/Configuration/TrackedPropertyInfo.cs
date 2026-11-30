@@ -8,13 +8,11 @@ namespace CrissCross.Reactive.WPF.UI.Configuration;
 namespace CrissCross.WPF.UI.Configuration;
 #endif
 
-/// <summary>An object that decribes the tracking information for a target object's property.</summary>
-/// <param name="Getter"> Gets function that gets the value of the property. </param>
-/// <param name="Setter"> Gets action that sets the value of the property. </param>
-/// <param name="IsDefaultSpecified"> Gets a value indicating whether indicates if a default value is provided for the
-/// property. </param>
-/// <param name="DefaultValue"> Gets the value that will be applied to a tracked property if no existing persisted data
-/// is found. </param>
+/// <summary>Describes how to read, write and restore a tracked property.</summary>
+/// <param name="Getter">Reads the current property value from the tracked object.</param>
+/// <param name="Setter">Writes a property value to the tracked object.</param>
+/// <param name="IsDefaultSpecified">Whether a default was supplied, even if that default is null.</param>
+/// <param name="DefaultValue">The value to restore when no saved value exists and a default was supplied.</param>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed record TrackedPropertyInfo(
     Func<object, object?>? Getter,
@@ -23,15 +21,15 @@ public sealed record TrackedPropertyInfo(
     object? DefaultValue)
 {
     /// <summary>Initializes a new instance of the <see cref="TrackedPropertyInfo"/> class.</summary>
-    /// <param name="getter">The getter value.</param>
-    /// <param name="setter">The setter value.</param>
+    /// <param name="getter">Reads the property from the tracked object.</param>
+    /// <param name="setter">Writes the property on the tracked object.</param>
     internal TrackedPropertyInfo(Func<object, object?>? getter, Action<object, object?>? setter)
         : this(getter, setter, false, null) { }
 
     /// <summary>Initializes a new instance of the <see cref="TrackedPropertyInfo"/> class.</summary>
-    /// <param name="getter">The getter value.</param>
-    /// <param name="setter">The setter value.</param>
-    /// <param name="defaultValue">The defaultvalue.</param>
+    /// <param name="getter">Reads the property from the tracked object.</param>
+    /// <param name="setter">Writes the property on the tracked object.</param>
+    /// <param name="defaultValue">The value to restore when the settings store has no saved value.</param>
     internal TrackedPropertyInfo(Func<object, object?>? getter, Action<object, object?>? setter, object? defaultValue)
         : this(getter, setter, true, defaultValue) { }
 

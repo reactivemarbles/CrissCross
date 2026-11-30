@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Presents regional busy state over arbitrary content without replacing the content layout.</summary>
+/// <summary>Shows that part of a view is busy without replacing its content or changing its layout.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class BusyOverlay : System.Windows.Controls.ContentControl
 {
@@ -26,7 +26,8 @@ public class BusyOverlay : System.Windows.Controls.ContentControl
         typeof(BusyOverlay),
         new(false));
 
-    /// <summary>Gets or sets the busy operation displayed by the overlay.</summary>
+    /// <summary>Gets or sets the operation shown by the overlay.</summary>
+    /// <value>The operation, or null if there is none. Assigning an operation sets <see cref="IsBusy"/> to its active state at that time.</value>
     public BusyOperation? Operation
     {
         get => (BusyOperation?)GetValue(OperationProperty);
@@ -44,9 +45,9 @@ public class BusyOverlay : System.Windows.Controls.ContentControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnOperationChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Updates the overlay's visibility when the operation is replaced.</summary>
+    /// <param name="dependencyObject">The overlay whose operation changed.</param>
+    /// <param name="args">The change data containing the new operation, if one was assigned.</param>
     private static void OnOperationChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         if (dependencyObject is not BusyOverlay overlay)

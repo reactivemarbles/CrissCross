@@ -8,12 +8,9 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Enables showing messages on ModernWindow.</summary>
+/// <summary>Identifies the host window for message boxes requested by a view or view model.</summary>
 public interface ICanShowMessages
 {
-    /// <summary>Gets the owner.</summary>
-    /// <value>
-    /// The owner.
-    /// </value>
+    /// <summary>Gets the name of the window registered to display this requester's message boxes.</summary>
     string Owner { get; }
 }

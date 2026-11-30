@@ -18,12 +18,12 @@ namespace CrissCross.WPF.UI.Controls;
 /// <summary>Internal activator for creating content instances of the navigation view items.</summary>
 internal static class NavigationViewActivator
 {
-    /// <summary>Creates new instance of type derived from <see cref="FrameworkElement"/>.</summary>
-    /// <param name="pageType"><see cref="FrameworkElement"/> to instantiate.</param>
-    /// <param name="dataContext">Additional context to set.</param>
-    /// <returns>Instance of the <see cref="FrameworkElement"/> object or <see langword="null"/>.</returns>
-    /// <exception cref="InvalidCastException">Thrown when <c>!typeof(FrameworkElement).IsAssignableFrom(pageType)</c>.</exception>
-    /// <exception cref="InvalidOperationException">Thrown when <c>FindParameterlessConstructor(pageType)</c> is <see langword="null"/>.</exception>
+    /// <summary>Creates a page using its available constructors and the configured services.</summary>
+    /// <param name="pageType">The type of page to instantiate.</param>
+    /// <param name="dataContext">The optional context that can supply a constructor argument or be assigned to the page.</param>
+    /// <returns>The created page, a placeholder in the designer, or null if no element is returned.</returns>
+    /// <exception cref="InvalidCastException">The page type does not derive from <see cref="FrameworkElement"/>.</exception>
+    /// <exception cref="InvalidOperationException">No public constructor can be called with the available arguments.</exception>
     internal static FrameworkElement? CreateInstance(Type pageType, object? dataContext = null)
     {
         if (!typeof(FrameworkElement).IsAssignableFrom(pageType))
@@ -130,18 +130,18 @@ internal static class NavigationViewActivator
          do not navigate initially or use Cache or Precache.
          """;
 
-    /// <summary>Provides the ResolveConstructorParameter member.</summary>
-    /// <param name="parameterType">The parameter type.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Uses the data context for an exact type match, then checks the shared service provider.</summary>
+    /// <param name="parameterType">The constructor parameter's declared type.</param>
+    /// <param name="dataContext">The optional context to check before the service provider.</param>
+    /// <returns>The matching argument, or null if no value can be resolved.</returns>
     private static object? ResolveConstructorParameter(Type parameterType, object? dataContext) => dataContext is not null && dataContext.GetType() == parameterType
         ? dataContext
         : ControlsServices.ControlsServiceProvider?.GetService(parameterType);
 
-    /// <summary>Picks a constructor which has the most satisfiable arguments count.</summary>
-    /// <param name="parameterfullCtors">The parameterfullCtors value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Picks the constructor with the fewest parameters among those whose arguments can all be resolved.</summary>
+    /// <param name="parameterfullCtors">The constructors to examine. Constructors without parameters are skipped.</param>
+    /// <param name="dataContext">The optional value that can satisfy parameters of its exact type.</param>
+    /// <returns>The chosen constructor, or null if none can be called.</returns>
     private static ConstructorInfo? FitBestConstructor(ConstructorInfo[] parameterfullCtors, object? dataContext)
     {
         ConstructorInfo? selectedConstructor = null;
@@ -174,10 +174,10 @@ internal static class NavigationViewActivator
         return selectedConstructor;
     }
 
-    /// <summary>Provides the InvokeElementConstructor member.</summary>
-    /// <param name="ctor">The ctor value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Resolves the selected constructor's arguments and invokes it.</summary>
+    /// <param name="ctor">The constructor with parameters that can be supplied.</param>
+    /// <param name="dataContext">The optional value that can satisfy parameters of its exact type.</param>
+    /// <returns>The created element, or null if the result is not a framework element.</returns>
     private static FrameworkElement? InvokeElementConstructor(ConstructorInfo ctor, object? dataContext)
     {
         var parameters = ctor.GetParameters();
@@ -191,10 +191,10 @@ internal static class NavigationViewActivator
     }
 #endif
 
-    /// <summary>Provides the InvokeElementConstructor member.</summary>
-    /// <param name="pageType">The page type.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Tries to construct a page using a single argument of the context's exact runtime type.</summary>
+    /// <param name="pageType">The page type to inspect for a public constructor.</param>
+    /// <param name="dataContext">The context passed as the constructor argument.</param>
+    /// <returns>The created element, or null if no constructor matches or the result is not a framework element.</returns>
     private static FrameworkElement? InvokeElementConstructor(Type pageType, object? dataContext)
     {
         var ctor = dataContext is null
@@ -204,16 +204,16 @@ internal static class NavigationViewActivator
         return ctor is null ? null : ctor.Invoke([dataContext]) as FrameworkElement;
     }
 
-    /// <summary>Provides the FindParameterlessConstructor member.</summary>
-    /// <param name="pageType">The page type.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Finds a public constructor that takes no arguments.</summary>
+    /// <param name="pageType">The type to inspect, or null to skip the lookup.</param>
+    /// <returns>The matching constructor, or null if none exists.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ConstructorInfo? FindParameterlessConstructor(Type? pageType) =>
         pageType?.GetConstructor(Type.EmptyTypes);
 
-    /// <summary>Provides the SetDataContext member.</summary>
-    /// <param name="element">The element value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
+    /// <summary>Sets the element's data context only when both arguments are present.</summary>
+    /// <param name="element">The created page, which may be null.</param>
+    /// <param name="dataContext">The context to assign. Null leaves the existing context unchanged.</param>
     private static void SetDataContext(FrameworkElement? element, object? dataContext)
     {
         if (element is null || dataContext is null)

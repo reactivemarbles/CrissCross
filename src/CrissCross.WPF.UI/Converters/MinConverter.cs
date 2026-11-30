@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Converters;
 namespace CrissCross.WPF.UI.Converters;
 #endif
 
-/// <summary>Provides the MinConverter member.</summary>
+/// <summary>Chooses the smallest value from several binding sources.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class MinConverter : IMultiValueConverter
 {
@@ -18,13 +18,13 @@ public sealed class MinConverter : IMultiValueConverter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the Convert member.</summary>
-    /// <param name="values">The values value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when <c>values.Length == 0</c>.</exception>
+    /// <summary>Compares the source values using the default object comparer.</summary>
+    /// <param name="values">The values to compare. Supply at least one mutually comparable value.</param>
+    /// <param name="targetType">The unused target property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns>The smallest value, or the first of equal smallest values.</returns>
+    /// <exception cref="InvalidOperationException">No values were supplied.</exception>
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
         if (values.Length == 0)
@@ -44,12 +44,12 @@ public sealed class MinConverter : IMultiValueConverter
         return minimum;
     }
 
-    /// <summary>Provides the ConvertBack member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetTypes">The targetTypes value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Skips updates to the source values.</summary>
+    /// <param name="value">The target value. It is ignored.</param>
+    /// <param name="targetTypes">The unused source property types.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns>An array containing a single <see cref="Binding.DoNothing"/> value.</returns>
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
         [Binding.DoNothing];
 }

@@ -27,40 +27,40 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
     /// <summary>The offset from the end of the stack to the previous entry.</summary>
     private const int PreviousEntryOffset = 2;
 
-    /// <summary>Stores the can Navigate Back Subject value.</summary>
+    /// <summary>Publishes changes to whether the history contains an earlier entry.</summary>
     private readonly Signal<bool?> _canNavigateBackSubject = new();
 
     /// <summary>Stores the resolved views in the same order as the public navigation stack.</summary>
     private readonly List<IViewFor?> _navigationViews = [];
 
-    /// <summary>Stores the current View Model value.</summary>
+    /// <summary>Publishes view models as navigation activates them.</summary>
     private readonly Signal<INotifiyRoutableViewModel> _currentViewModel = new();
 
-    /// <summary>Stores the active View Model value.</summary>
+    /// <summary>Stores the active view model used as the source of new navigation requests.</summary>
     private IRxObject? _activeViewModel;
 
-    /// <summary>Stores the current View value.</summary>
+    /// <summary>Stores the view selected for display or for the pending navigation.</summary>
     private IViewFor? _currentView;
 
-    /// <summary>Stores the last View value.</summary>
+    /// <summary>Stores the view that was current before the latest forward request.</summary>
     private IViewFor? _lastView;
 
-    /// <summary>Stores the navigate Back value.</summary>
+    /// <summary>Tracks whether the pending request returns to an earlier entry.</summary>
     private bool _navigateBack;
 
-    /// <summary>Stores the reset Stack value.</summary>
+    /// <summary>Tracks whether accepting the pending request clears history first.</summary>
     private bool _resetStack;
 
-    /// <summary>Stores the to View Model value.</summary>
+    /// <summary>Stores the destination view model for the pending request.</summary>
     private IRxObject? _toViewModel;
 
-    /// <summary>Stores the content value.</summary>
+    /// <summary>Stores the control currently attached to the host.</summary>
     private Control? _content;
 
     /// <summary>Stores the navigation result subscription.</summary>
     private IDisposable? _navigationResultSubscription;
 
-    /// <summary>Stores the disposed value.</summary>
+    /// <summary>Tracks whether the host has released its resources.</summary>
     private bool _disposedValue;
 
     /// <summary>Initializes static members of the <see cref="ViewModelRoutedViewHost"/> class.</summary>
@@ -90,48 +90,35 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         });
     }
 
-    /// <summary>Gets or sets the view  AppLocator.</summary>
+    /// <summary>Gets or sets the locator used to resolve a WinForms view for a view model.</summary>
+    /// <value>The locator. The constructor starts with the locator registered in the application service locator.</value>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public IViewLocator? ViewLocator { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
-    /// <value>
-    /// <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether the host can return to an earlier history entry.</summary>
+    /// <value><see langword="true"/> when there is an earlier entry. This does not enable back navigation.</value>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public bool? CanNavigateBack { get; set; }
 
-    /// <summary>Gets the can navigate back observable.</summary>
-    /// <value>
-    /// The can navigate back observable.
-    /// </value>
+    /// <summary>Gets the stream that emits back availability after navigation or a back request.</summary>
     public IObservable<bool?> CanNavigateBackObservable => _canNavigateBackSubject;
 
-    /// <summary>Gets the current view model.</summary>
-    /// <value>
-    /// The current view model.
-    /// </value>
+    /// <summary>Gets the stream of view models as navigation activates them.</summary>
     public IObservable<INotifiyRoutableViewModel> CurrentViewModel => _currentViewModel.Publish().RefCount();
 
-    /// <summary>Gets or sets the name of the host.</summary>
-    /// <value>
-    /// The name of the host.
-    /// </value>
+    /// <summary>Gets or sets the logical name used to route requests to this host.</summary>
+    /// <value>The name under which this host is registered. Set it before calling <see cref="Setup"/>.</value>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public string HostName { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
-    /// <value>
-    /// <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether the host accepts back requests.</summary>
+    /// <value>Only <see langword="true"/> allows a back request. A value of <see langword="false"/> also trims history when the host refreshes.</value>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public bool? NavigateBackIsEnabled { get; set; }
 
-    /// <summary>Gets or sets the content.</summary>
-    /// <value>
-    /// The content.
-    /// </value>
+    /// <summary>Gets or sets the control shown by the host.</summary>
+    /// <value>The control to dock so it fills the host, or <see langword="null"/> to clear the displayed controls.</value>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public Control? Content
     {
@@ -151,19 +138,14 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         }
     }
 
-    /// <summary>Gets the navigation stack.</summary>
-    /// <value>
-    /// The navigation stack.
-    /// </value>
+    /// <summary>Gets the observable history of view model types, oldest first.</summary>
     public ObservableCollection<Type?> NavigationStack { get; } = [];
 
-    /// <summary>Gets a value indicating whether [requires setup].</summary>
-    /// <value>
-    /// <c>true</c> if [requires setup]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets a value indicating whether this host needs a setup call to subscribe to navigation results.</summary>
+    /// <value>Always <see langword="true"/>.</value>
     public bool RequiresSetup => true;
 
-    /// <summary>Clears the history.</summary>
+    /// <summary>Clears both navigation history and cached views without removing the displayed control.</summary>
     public void ClearHistory()
     {
         NavigationStack.Clear();
@@ -172,17 +154,17 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
 
     /// <summary>Navigates a view model instance whose type is known at compile time.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <param name="viewModel">The destination view model.</param>
+    /// <param name="contract">The optional contract that selects a view registration.</param>
+    /// <param name="parameter">The optional data passed to navigation callbacks.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => NavigateTyped(viewModel, contract, parameter);
 
-    /// <summary>Navigates the ViewModel contract.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <summary>Finds a view from the view model's runtime type and requests navigation.</summary>
+    /// <param name="viewModel">The destination view model.</param>
+    /// <param name="contract">The optional contract that selects a view registration.</param>
+    /// <param name="parameter">The optional data passed to navigation callbacks.</param>
 #if NET8_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
@@ -193,8 +175,9 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
     public void Navigate(IRxObject viewModel, string? contract, object? parameter) =>
         NavigateRuntime(viewModel, contract, parameter);
 
-    /// <summary>Navigates the resolved ViewModel/View pair.</summary>
-    /// <param name="resolution">The resolved navigation pair.</param>
+    /// <summary>Requests navigation using an already resolved view and view model.</summary>
+    /// <param name="resolution">The destination view, view model, and navigation data.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="resolution"/> is null.</exception>
     public void Navigate(NavigationResolution resolution)
     {
         ThrowHelper.ThrowIfNull(resolution, nameof(resolution));
@@ -203,9 +186,9 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
 
     /// <summary>Navigates a view model instance whose type is known at compile time and resets history.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <param name="viewModel">The destination view model.</param>
+    /// <param name="contract">The optional contract that selects a view registration.</param>
+    /// <param name="parameter">The optional data passed to navigation callbacks.</param>
     public void NavigateAndReset<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject
     {
@@ -213,10 +196,10 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         NavigateTyped(viewModel, contract, parameter);
     }
 
-    /// <summary>Navigates the and reset.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <summary>Resolves a view at runtime and clears history if the navigation proceeds.</summary>
+    /// <param name="viewModel">The destination view model.</param>
+    /// <param name="contract">The optional contract that selects a view registration.</param>
+    /// <param name="parameter">The optional data passed to navigation callbacks.</param>
 #if NET8_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
@@ -229,8 +212,9 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         NavigateRuntime(viewModel, contract, parameter);
     }
 
-    /// <summary>Navigates the resolved ViewModel/View pair and resets history.</summary>
-    /// <param name="resolution">The resolved navigation pair.</param>
+    /// <summary>Requests navigation to a resolved view and clears history if the navigation proceeds.</summary>
+    /// <param name="resolution">The destination view, view model, and navigation data.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="resolution"/> is null.</exception>
     public void NavigateAndReset(NavigationResolution resolution)
     {
         ThrowHelper.ThrowIfNull(resolution, nameof(resolution));
@@ -238,9 +222,9 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         InternalNavigate(resolution.ViewModel, resolution.View, resolution.Parameter);
     }
 
-    /// <summary>Navigates back.</summary>
-    /// <param name="parameter">The parameter.</param>
-    /// <returns>The target ViewModel.</returns>
+    /// <summary>Requests a return to the previous entry if back navigation is enabled and history permits it.</summary>
+    /// <param name="parameter">The optional data passed to navigation callbacks.</param>
+    /// <returns>The stored destination view model, which can be null. This result does not confirm that the request completed.</returns>
     public IRxObject? NavigateBack(object? parameter = null)
     {
         if (NavigateBackIsEnabled == true && CanNavigateBack == true && NavigationStack.Count > 1)
@@ -273,7 +257,7 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         return _toViewModel;
     }
 
-    /// <summary>Refreshes this instance.</summary>
+    /// <summary>Restores missing content and trims history to the latest entry when back navigation is disabled.</summary>
     void IViewModelRoutedViewHost.Refresh()
     {
         // Keep existing view
@@ -298,9 +282,9 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         }
     }
 
-    /// <summary>Setups this instance.</summary>
-    /// <exception cref="ArgumentNullException">Navigation Host Name not set.</exception>
-    /// <exception cref="ArgumentException">Thrown when <c>string.IsNullOrWhiteSpace(HostName)</c>.</exception>
+    /// <summary>Subscribes to this host's navigation results and observes them on the main thread.</summary>
+    /// <exception cref="ArgumentException">The host name is null, empty, or whitespace.</exception>
+    /// <remarks>If the name is not registered, the method does not subscribe.</remarks>
     public void Setup()
     {
 #if NET8_0_OR_GREATER
@@ -482,11 +466,11 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         }
     }
 
-    /// <summary>Runs typed navigation for a supplied view model instance.</summary>
+    /// <summary>Resolves a view by its compile-time view model type and publishes the request.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The navigation contract.</param>
-    /// <param name="parameter">The navigation parameter.</param>
+    /// <param name="viewModel">The destination view model, or null to resolve a view by type alone.</param>
+    /// <param name="contract">The optional contract that selects a view registration.</param>
+    /// <param name="parameter">The optional data passed to navigation callbacks.</param>
     private void NavigateTyped<T>(T? viewModel, string? contract, object? parameter)
         where T : class, IRxObject
     {
@@ -518,10 +502,10 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         }
     }
 
-    /// <summary>Runs the internal Navigate operation.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The navigation contract.</param>
-    /// <param name="parameter">The navigation parameter.</param>
+    /// <summary>Resolves a view from the runtime view model and publishes the request.</summary>
+    /// <param name="viewModel">The destination view model.</param>
+    /// <param name="contract">The optional contract that selects a view registration.</param>
+    /// <param name="parameter">The optional data passed to navigation callbacks.</param>
 #if NET8_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
@@ -553,10 +537,10 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         }
     }
 
-    /// <summary>Runs the internal Navigate operation for an already resolved ViewModel/View pair.</summary>
-    /// <param name="viewModel">The view model.</param>
+    /// <summary>Attaches the view model to a pre-resolved view and publishes the navigation request.</summary>
+    /// <param name="viewModel">The destination view model to assign to the view.</param>
     /// <param name="view">The resolved view.</param>
-    /// <param name="parameter">The navigation parameter.</param>
+    /// <param name="parameter">The optional data passed to navigation callbacks.</param>
     private void InternalNavigate(IRxObject viewModel, IViewFor view, object? parameter)
     {
         _toViewModel = viewModel;
@@ -581,8 +565,8 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
         }
     }
 
-    /// <summary>Gets the disposable collection for this navigation host.</summary>
-    /// <returns>The host disposable collection.</returns>
+    /// <summary>Gets or creates the resource collection keyed by this host's name.</summary>
+    /// <returns>The collection supplied to navigation callbacks to track view resources.</returns>
     private CompositeDisposable GetCurrentViewDisposable()
     {
         if (ViewModelRoutedViewHostMixins.CurrentViewDisposable.TryGetValue(HostName, out var disposable))

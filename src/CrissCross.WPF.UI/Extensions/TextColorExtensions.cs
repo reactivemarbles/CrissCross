@@ -8,18 +8,15 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Provides the TextColorExtensions member.</summary>
+/// <summary>Maps text color roles to WPF brush resources.</summary>
 public static class TextColorExtensions
 {
-    /// <summary>Provides extension members for text colors.</summary>
-    /// <param name="textColor">The textColor value.</param>
+    /// <summary>Looks up the brush name for a text color role.</summary>
+    /// <param name="textColor">The role to look up, such as primary or disabled text.</param>
     extension(TextColor textColor)
     {
-        /// <summary>Converts the text color type enumeration to the name of the resource that represents it.</summary>
-        /// <returns>
-        /// Name of the resource matching the <see cref="TextColor" />. <see cref="ArgumentOutOfRangeException" />
-        /// otherwise.
-        /// </returns>
+        /// <summary>Gets the resource key for the role's text brush.</summary>
+        /// <returns>The name to use when looking up the brush in a resource dictionary.</returns>
         /// <exception cref="ArgumentOutOfRangeException">The value has no matching resource.</exception>
         public string ToResourceValue() =>
             textColor switch

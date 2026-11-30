@@ -62,10 +62,10 @@ public sealed partial record ReactivePlotSource(
     }
 
     /// <summary>Creates a signal source from a stream of values with tick times. Each item adds points to the series.</summary>
-    /// <remarks>An item with a blank name uses the chart type name as its series name. Null values become an empty list.</remarks>
     /// <param name="updates">The stream of tuples. Value holds the Y values, DateTime holds the X values as ticks, and Axis is the Y-axis index.</param>
     /// <returns>A signal source whose X-axis kind is <see cref="PlotXAxisKind.Ticks"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="updates"/> is null.</exception>
+    /// <remarks>An item with a blank name uses the chart type name as its series name. Null values become an empty list.</remarks>
     public static IReactivePlotSource FromSignalTicks(
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> updates)
     {
@@ -89,10 +89,10 @@ public sealed partial record ReactivePlotSource(
     }
 
     /// <summary>Creates a signal source from a stream of points with numeric X values. Each item adds points to the series.</summary>
-    /// <remarks>An item with a blank name uses the chart type name as its series name. Null values become an empty list.</remarks>
     /// <param name="updates">The stream of tuples. Value holds the Y values, X holds the numeric X values, and Axis is the Y-axis index.</param>
     /// <returns>A signal source whose X-axis kind is <see cref="PlotXAxisKind.Numeric"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="updates"/> is null.</exception>
+    /// <remarks>An item with a blank name uses the chart type name as its series name. Null values become an empty list.</remarks>
     public static IReactivePlotSource FromSignalPoints(
         IObservable<(string? Name, IList<double>? Value, IList<double> X, int Axis)> updates)
     {
@@ -116,10 +116,10 @@ public sealed partial record ReactivePlotSource(
     }
 
     /// <summary>Creates a scatter source from a stream of points. Each item replaces all points in the series.</summary>
-    /// <remarks>An item with a blank name uses the chart type name as its series name. Null X values become an empty list.</remarks>
     /// <param name="updates">The stream of tuples that hold the series name, the X values, the Y values and the Y-axis index.</param>
     /// <returns>A scatter source whose X-axis kind is <see cref="PlotXAxisKind.Numeric"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="updates"/> is null.</exception>
+    /// <remarks>An item with a blank name uses the chart type name as its series name. Null X values become an empty list.</remarks>
     public static IReactivePlotSource FromScatterPoints(
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> updates)
     {
@@ -143,15 +143,15 @@ public sealed partial record ReactivePlotSource(
     }
 
     /// <summary>Creates a data logger source from a stream of values. Each item adds points to the series.</summary>
-    /// <remarks>
-    /// The X values are positions 0, 1, 2 and so on, and they start at 0 again for each item.
-    /// An item with a blank name uses the chart type name as its series name.
-    /// </remarks>
     /// <param name="updates">
     /// The stream of tuples that hold the series name, the Y values, the Y-axis index and the most points to keep. A point limit of 0 or less means no limit.
     /// </param>
     /// <returns>A data logger source whose X-axis kind is <see cref="PlotXAxisKind.Numeric"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="updates"/> is null.</exception>
+    /// <remarks>
+    /// The X values are positions 0, 1, 2 and so on, and they start at 0 again for each item.
+    /// An item with a blank name uses the chart type name as its series name.
+    /// </remarks>
     public static IReactivePlotSource FromDataLoggerPoints(
         IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)> updates)
     {
@@ -177,10 +177,10 @@ public sealed partial record ReactivePlotSource(
     }
 
     /// <summary>Creates a streamer source from a stream of points. Each item adds points to the series.</summary>
-    /// <remarks>An item with a blank name uses the chart type name as its series name. Null Y values become an empty list.</remarks>
     /// <param name="updates">The stream of tuples that hold the series name, the Y values, the X values and the Y-axis index.</param>
     /// <returns>A streamer source whose X-axis kind is <see cref="PlotXAxisKind.Numeric"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="updates"/> is null.</exception>
+    /// <remarks>An item with a blank name uses the chart type name as its series name. Null Y values become an empty list.</remarks>
     public static IReactivePlotSource FromStreamerPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> updates)
     {
@@ -204,13 +204,13 @@ public sealed partial record ReactivePlotSource(
     }
 
     /// <summary>Creates a SignalXY source from a stream of data snapshots. Each item replaces all points in the series.</summary>
+    /// <param name="updates">The stream of tuples that hold the series name, the Y values, the X values and the Y-axis index.</param>
+    /// <returns>A SignalXY source whose X-axis kind is <see cref="PlotXAxisKind.Numeric"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="updates"/> is null.</exception>
     /// <remarks>
     /// SignalXY is the chart type that draws a signal from paired X and Y values.
     /// An item with a blank name uses the chart type name as its series name. Null Y values become an empty list.
     /// </remarks>
-    /// <param name="updates">The stream of tuples that hold the series name, the Y values, the X values and the Y-axis index.</param>
-    /// <returns>A SignalXY source whose X-axis kind is <see cref="PlotXAxisKind.Numeric"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="updates"/> is null.</exception>
     public static IReactivePlotSource FromSignalXyPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> updates)
     {

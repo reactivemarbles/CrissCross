@@ -4,16 +4,16 @@ The gallery/example projects are deterministic manual-QA surfaces and developer 
 
 ## Projects
 
-- `src/CrissCross.WPF.UI.Gallery/CrissCross.WPF.UI.Gallery.csproj`
+- `src/examples/CrissCross.WPF.UI.Gallery/CrissCross.WPF.UI.Gallery.csproj`
   - Windows desktop WPF gallery.
   - Demonstrates ViewModel-based navigation through `NavigationVMLeft` and registered `IViewFor<TViewModel>` mappings.
   - Demonstrates View-based navigation through the breadcrumb/navigation window APIs already used by the gallery shell.
   - Includes the `FeaturePlaygroundView` page for new shared controls, async reactive commands, activation/disposal, and shared WPF styles/themes.
   - Includes a navigable `ControlCatalogView` that instantiates the remaining safely constructible public WPF controls. It intentionally excludes windows/window chrome, navigation hosts that own a shell, resource dictionaries, event arguments, converters, parser/decoder types, template settings, and abstract/helper base types.
-- `src/CrissCross.Avalonia.UI.Gallery/CrissCross.Avalonia.UI.Gallery.csproj`
+- `src/examples/CrissCross.Avalonia.UI.Gallery/CrissCross.Avalonia.UI.Gallery.csproj`
   - Cross-platform Avalonia desktop gallery.
   - Demonstrates `NavigationWindow<MainViewModel>` hosting, ViewModel-based navigation commands, ReactiveUI view location, and the same feature playground concepts.
-- `src/CrissCross.MAUI.Test/CrissCross.MAUI.Example.csproj`
+- `src/examples/CrissCross.MAUI.Test/CrissCross.MAUI.Example.csproj`
   - MAUI example app extended with a `ControlsGalleryView` page.
   - Demonstrates MAUI UI controls, `CrissCrossMauiUi.xaml` shared resources, touch-first layout, platform-specific behavior notes, and navigation from the existing main page.
 
@@ -46,9 +46,9 @@ Run individual galleries:
 
 ```bash
 cd /mnt/c/Projects/GitHub/ReactiveMarbles/CrissCross/src
-"/mnt/c/Program Files/dotnet/dotnet.exe" run --project CrissCross.WPF.UI.Gallery/CrissCross.WPF.UI.Gallery.csproj -c Release
-"/mnt/c/Program Files/dotnet/dotnet.exe" run --project CrissCross.Avalonia.UI.Gallery/CrissCross.Avalonia.UI.Gallery.csproj -c Release
-"/mnt/c/Program Files/dotnet/dotnet.exe" build CrissCross.MAUI.Test/CrissCross.MAUI.Example.csproj -c Release -f net10.0-windows10.0.19041.0
+"/mnt/c/Program Files/dotnet/dotnet.exe" run --project examples/CrissCross.WPF.UI.Gallery/CrissCross.WPF.UI.Gallery.csproj -c Release -f net11.0-windows10.0.19041.0
+"/mnt/c/Program Files/dotnet/dotnet.exe" run --project examples/CrissCross.Avalonia.UI.Gallery/CrissCross.Avalonia.UI.Gallery.csproj -c Release -f net11.0
+"/mnt/c/Program Files/dotnet/dotnet.exe" build examples/CrissCross.MAUI.Test/CrissCross.MAUI.Example.csproj -c Release -f net11.0-windows10.0.19041.0
 ```
 
 The MAUI Android target requires installed Android workloads/emulator/device. The Windows target is the deterministic validation path on this development machine.

@@ -8,23 +8,18 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents ContentDialogClosingEventArgs.</summary>
-/// <param name="routedEvent">The routedEvent value.</param>
-/// <param name="source">The source value.</param>
+/// <summary>Lets event handlers inspect the proposed result and keep the dialog open if needed.</summary>
+/// <param name="routedEvent">The closing event that carries the proposed result.</param>
+/// <param name="source">The dialog that is about to close.</param>
 /// <seealso cref="RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ContentDialogClosingEventArgs(RoutedEvent routedEvent, object source) : RoutedEventArgs(routedEvent, source)
 {
-    /// <summary>Gets the result.</summary>
-    /// <value>
-    /// The result.
-    /// </value>
+    /// <summary>Gets the result that the dialog will return if this close request goes ahead.</summary>
     public required ContentDialogResult Result { get; init; }
 
-    /// <summary>Gets or sets whether this ContentDialogClosingEventArgs is cancel.</summary>
-    /// <value>
-    ///   <c>true</c> if cancel; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether to keep the dialog open.</summary>
+    /// <value>True to cancel this close request. False to let it proceed.</value>
     public bool Cancel { get; set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>

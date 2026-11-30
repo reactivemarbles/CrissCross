@@ -30,10 +30,10 @@ internal static class Utilities
     private const string CurrentVersionRegistryPath = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
 #endif
 
-    /// <summary>Stores the _platform value.</summary>
+    /// <summary>Holds the operating system platform used to check for Windows NT.</summary>
     private static readonly PlatformID _platform = Environment.OSVersion.Platform;
 
-    /// <summary>Stores the _version value.</summary>
+    /// <summary>Holds the operating system version used to check for Windows features.</summary>
     private static readonly Version _version =
 #if NET5_0_OR_GREATER
     Environment.OSVersion.Version;
@@ -81,9 +81,9 @@ internal static class Utilities
         }
     }
 
-    /// <summary>Provides the SafeDispose member.</summary>
-    /// <typeparam name="T">The type.</typeparam>
-    /// <param name="disposable">The disposable value.</param>
+    /// <summary>Resets a disposable reference to its default value, then disposes the original value if it is not null.</summary>
+    /// <typeparam name="T">The type of the object to dispose.</typeparam>
+    /// <param name="disposable">The variable that holds the object to dispose.</param>
     internal static void SafeDispose<T>(ref T disposable)
         where T : IDisposable
     {
@@ -99,9 +99,9 @@ internal static class Utilities
         t.Dispose();
     }
 
-    /// <summary>Provides the SafeRelease member.</summary>
-    /// <typeparam name="T">The type.</typeparam>
-    /// <param name="comObject">The comObject value.</param>
+    /// <summary>Clears a COM reference, then releases it if it is not null.</summary>
+    /// <typeparam name="T">The reference type of the COM object.</typeparam>
+    /// <param name="comObject">The variable that holds the COM object to release.</param>
     internal static void SafeRelease<T>(ref T comObject)
         where T : class
     {
@@ -169,7 +169,7 @@ internal static class Utilities
     /// <summary>Tries to get a registry key value.</summary>
     /// <param name="path">The registry path.</param>
     /// <param name="key">The registry key.</param>
-    /// <param name="value">The registry value.</param>
+    /// <param name="value">Receives the registry entry's value on success, or null otherwise.</param>
     /// <returns><c>true</c> if the registry value was found; otherwise, <c>false</c>.</returns>
     private static bool TryGetRegistryKey(string path, string key, out object? value)
     {

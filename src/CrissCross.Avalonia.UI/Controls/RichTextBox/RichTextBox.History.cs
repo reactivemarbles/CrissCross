@@ -352,8 +352,8 @@ public partial class RichTextBox
     }
 
     /// <summary>Toggles a format on the selection, or on text typed next when there is no selection.</summary>
-    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     /// <param name="formatType">The format to toggle.</param>
+    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     private void ApplyFormattingToSelection(TextFormatType formatType)
     {
         if (!IsFormattingEnabled || IsReadOnlyInternal)
@@ -380,10 +380,10 @@ public partial class RichTextBox
     }
 
     /// <summary>Applies a CSS style to the selection, or to text typed next when there is no selection.</summary>
-    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     /// <param name="style">The CSS declarations to apply.</param>
     /// <exception cref="ArgumentNullException"><paramref name="style"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="style"/> is empty or white space.</exception>
+    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     private void ApplySpanStyleToSelection(string style)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(style);

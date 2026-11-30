@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a command-aware button that can project execution state, progress, and error content.</summary>
+/// <summary>Shows a command's state, progress, and error content on a button.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class CommandButton : Button
 {
@@ -48,6 +48,7 @@ public class CommandButton : Button
         new(null));
 
     /// <summary>Gets or sets the command execution state displayed by the button.</summary>
+    /// <value>The displayed state. The default is idle.</value>
     public CommandButtonState State
     {
         get => (CommandButtonState)GetValue(StateProperty);
@@ -55,13 +56,15 @@ public class CommandButton : Button
     }
 
     /// <summary>Gets or sets a value indicating whether the command is executing.</summary>
+    /// <remarks>Changing this property to true sets the displayed state to executing. Changing it to false does not reset the displayed state.</remarks>
     public bool IsExecuting
     {
         get => (bool)GetValue(IsExecutingProperty);
         set => SetValue(IsExecutingProperty, value);
     }
 
-    /// <summary>Gets or sets optional normalized progress from 0.0 to 1.0.</summary>
+    /// <summary>Gets or sets the fraction of work completed.</summary>
+    /// <value>A fraction from 0 to 1, or null when no progress value is available.</value>
     public double? Progress
     {
         get => (double?)GetValue(ProgressProperty);
@@ -69,13 +72,15 @@ public class CommandButton : Button
     }
 
     /// <summary>Gets or sets the content shown while the command is executing.</summary>
+    /// <value>The content to display during execution. The default is <c>Working...</c>.</value>
     public object? ExecutingContent
     {
         get => GetValue(ExecutingContentProperty);
         set => SetValue(ExecutingContentProperty, value);
     }
 
-    /// <summary>Gets or sets optional content shown for a failed command.</summary>
+    /// <summary>Gets or sets the content shown for a failed command.</summary>
+    /// <value>The failure content, or null to leave it unset.</value>
     public object? ErrorContent
     {
         get => GetValue(ErrorContentProperty);
@@ -86,9 +91,9 @@ public class CommandButton : Button
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnIsExecutingChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Switches the button to the executing state when execution starts.</summary>
+    /// <param name="dependencyObject">The object that received the change. The callback acts only on command buttons.</param>
+    /// <param name="args">The property change data that indicates whether the command is executing.</param>
     private static void OnIsExecutingChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         if (dependencyObject is not CommandButton button || args.NewValue is false)

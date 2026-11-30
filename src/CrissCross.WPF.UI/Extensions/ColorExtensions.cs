@@ -10,7 +10,8 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Adds an extension for <see cref="Color"/> that allows manipulation with HSL and HSV color spaces.</summary>
+/// <summary>Converts colors to brushes and adjusts hue, saturation, lightness and brightness.</summary>
+/// <remarks>HSL means hue, saturation and lightness. HSV means hue, saturation and value, also called brightness.</remarks>
 public static class ColorExtensions
 {
     /// <summary>Maximum <see cref="byte"/> size with the current <see cref="float"/> precision.</summary>
@@ -78,16 +79,16 @@ public static class ColorExtensions
     extension(Color color)
     {
         /// <summary>Creates a <see cref="SolidColorBrush"/> from a <see cref="Color"/>.</summary>
-        /// <returns>Brush converted to color.</returns>
+        /// <returns>A new brush that uses the original color.</returns>
         public SolidColorBrush ToBrush() => new(color);
 
-        /// <summary>Creates a SolidColorBrush from a Color with defined brush opacity.</summary>
-        /// <param name="opacity">Degree of opacity.</param>
-        /// <returns>Brush converted to color with modified opacity.</returns>
+        /// <summary>Creates a solid brush with a separate opacity setting.</summary>
+        /// <param name="opacity">The brush opacity from 0 for transparent to 1 for opaque.</param>
+        /// <returns>A new brush with the supplied opacity and the color's original alpha channel.</returns>
         public SolidColorBrush ToBrush(double opacity) => new() { Color = color, Opacity = opacity };
 
-        /// <summary>Gets <see cref="Color"/> luminance based on HSL space.</summary>
-        /// <returns>A double.</returns>
+        /// <summary>Reads the color's lightness in HSL.</summary>
+        /// <returns>The lightness as a percentage from 0 to 100.</returns>
         public double GetLuminance()
         {
             (var _, var _, var luminance) = color.ToHsl();
@@ -95,8 +96,8 @@ public static class ColorExtensions
             return (double)luminance;
         }
 
-        /// <summary>Gets <see cref="Color"/> brightness based on HSV space.</summary>
-        /// <returns>A double.</returns>
+        /// <summary>Reads the color's brightness in HSV.</summary>
+        /// <returns>The brightest red, green or blue channel as a percentage from 0 to 100.</returns>
         public double GetBrightness()
         {
             (var _, var _, var brightness) = color.ToHsv();
@@ -104,8 +105,8 @@ public static class ColorExtensions
             return (double)brightness;
         }
 
-        /// <summary>Gets <see cref="Color"/> hue based on HSV space.</summary>
-        /// <returns>A double.</returns>
+        /// <summary>Reads the color's hue in HSV.</summary>
+        /// <returns>The hue angle in degrees. Gray returns zero.</returns>
         public double GetHue()
         {
             (var hue, var _, var _) = color.ToHsv();
@@ -113,8 +114,8 @@ public static class ColorExtensions
             return (double)hue;
         }
 
-        /// <summary>Gets <see cref="Color"/> saturation based on HSV space.</summary>
-        /// <returns>A double.</returns>
+        /// <summary>Reads the color's saturation in HSV.</summary>
+        /// <returns>The saturation as a percentage from 0 to 100.</returns>
         public double GetSaturation()
         {
             (var _, var saturation, var _) = color.ToHsv();
@@ -122,11 +123,10 @@ public static class ColorExtensions
             return (double)saturation;
         }
 
-        /// <summary>Allows to change the luminance by a factor based on the HSL color space.</summary>
-        /// <param name="factor">The value of the luminance change factor from <see langword="100"/> to <see
-        /// langword="-100"/>.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>factor &gt; MaximumPercentage || factor &lt; MinimumAdjustmentPercentage</c>.</exception>
+        /// <summary>Adds to the color's lightness in HSL.</summary>
+        /// <param name="factor">The change in percentage points, from -100 to 100.</param>
+        /// <returns>The adjusted color with the original alpha channel. Lightness is limited to 0 through 100.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">The adjustment is outside the allowed range.</exception>
         public Color UpdateLuminance(float factor)
         {
             if (factor > MaximumPercentage || factor < MinimumAdjustmentPercentage)
@@ -141,11 +141,10 @@ public static class ColorExtensions
             return Color.FromArgb(color.A, ToColorByte(red), ToColorByte(green), ToColorByte(blue));
         }
 
-        /// <summary>Allows to change the saturation by a factor based on the HSL color space.</summary>
-        /// <param name="factor">The value of the saturation change factor from <see langword="100"/> to <see
-        /// langword="-100"/>.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>factor &gt; MaximumPercentage || factor &lt; MinimumAdjustmentPercentage</c>.</exception>
+        /// <summary>Adds to the color's saturation in HSL.</summary>
+        /// <param name="factor">The change in percentage points, from -100 to 100.</param>
+        /// <returns>The adjusted color with the original alpha channel. Saturation is limited to 0 through 100.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">The adjustment is outside the allowed range.</exception>
         public Color UpdateSaturation(float factor)
         {
             if (factor > MaximumPercentage || factor < MinimumAdjustmentPercentage)
@@ -160,11 +159,10 @@ public static class ColorExtensions
             return Color.FromArgb(color.A, ToColorByte(red), ToColorByte(green), ToColorByte(blue));
         }
 
-        /// <summary>Allows to change the brightness by a factor based on the HSV color space.</summary>
-        /// <param name="factor">The value of the brightness change factor from <see langword="100"/> to <see
-        /// langword="-100"/>.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>factor &gt; MaximumPercentage || factor &lt; MinimumAdjustmentPercentage</c>.</exception>
+        /// <summary>Adds to the color's brightness in HSV.</summary>
+        /// <param name="factor">The change in percentage points, from -100 to 100.</param>
+        /// <returns>The adjusted color with the original alpha channel. Brightness is limited to 0 through 100.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">The adjustment is outside the allowed range.</exception>
         public Color UpdateBrightness(float factor)
         {
             if (factor > MaximumPercentage || factor < MinimumAdjustmentPercentage)
@@ -179,27 +177,26 @@ public static class ColorExtensions
             return Color.FromArgb(color.A, ToColorByte(red), ToColorByte(green), ToColorByte(blue));
         }
 
-        /// <summary>Provides the Update member.</summary>
-        /// <param name="brightnessFactor">The value of the brightness change factor from <see langword="100"/> to <see
-        /// langword="-100"/>.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <summary>Adds to the color's brightness without applying a saturation or lightness adjustment.</summary>
+        /// <param name="brightnessFactor">The change in percentage points, from -100 to 100.</param>
+        /// <returns>The new color with the original alpha channel.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Color Update(float brightnessFactor) => color.Update(brightnessFactor, 0, 0);
 
         /// <summary>Updates the color brightness and saturation.</summary>
-        /// <param name="brightnessFactor">The brightness change factor.</param>
-        /// <param name="saturationFactor">The saturation change factor.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <param name="brightnessFactor">The brightness change in percentage points, from -100 to 100.</param>
+        /// <param name="saturationFactor">The saturation change in percentage points, from -100 to 100.</param>
+        /// <returns>The new color with the original alpha channel.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Color Update(float brightnessFactor, float saturationFactor) =>
             color.Update(brightnessFactor, saturationFactor, 0);
 
-        /// <summary>Updates the color brightness, saturation, and luminance.</summary>
-        /// <param name="brightnessFactor">The brightness change factor.</param>
-        /// <param name="saturationFactor">The saturation change factor.</param>
-        /// <param name="luminanceFactor">The luminance change factor.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>brightnessFactor &gt; MaximumPercentage || brightnessFactor &lt; MinimumAdjustmentPercentage</c>.</exception>
+        /// <summary>Adjusts brightness and saturation in HSV, then applies a lightness adjustment in HSL if requested.</summary>
+        /// <param name="brightnessFactor">The brightness change in percentage points, from -100 to 100.</param>
+        /// <param name="saturationFactor">The saturation change in percentage points, from -100 to 100.</param>
+        /// <param name="luminanceFactor">The lightness change in percentage points, from -100 to 100. Zero skips the HSL step.</param>
+        /// <returns>The new color with the original alpha channel.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Any adjustment is outside the allowed range.</exception>
         public Color Update(float brightnessFactor, float saturationFactor, float luminanceFactor)
         {
             if (brightnessFactor > MaximumPercentage || brightnessFactor < MinimumAdjustmentPercentage)
@@ -238,13 +235,8 @@ public static class ColorExtensions
             return Color.FromArgb(color.A, ToColorByte(red), ToColorByte(green), ToColorByte(blue));
         }
 
-        /// <summary>
-        /// HSL representation models the way different paints mix together to create colour in the real world,
-        /// with the lightness dimension resembling the varying amounts of black or white paint in the mixture.
-        /// </summary>
-        /// <returns>
-        ///   <see langword="float" /> hue, <see langword="float" /> saturation, <see langword="float" /> lightness.
-        /// </returns>
+        /// <summary>Converts color bytes to hue, saturation and lightness without using the alpha channel.</summary>
+        /// <returns>The hue angle in degrees, followed by saturation and lightness as percentages.</returns>
         public (float Hue, float Saturation, float Lightness) ToHsl()
         {
             int red = color.R;
@@ -290,10 +282,8 @@ public static class ColorExtensions
             return (hue * HueSectorAngle, saturation * MaximumPercentage, lightness * MaximumPercentage);
         }
 
-        /// <summary>HSV representation models how colors appear under light.</summary>
-        /// <returns>
-        ///   <see langword="float" /> hue, <see langword="float" /> saturation, <see langword="float" /> brightness.
-        /// </returns>
+        /// <summary>Converts color bytes to hue, saturation and brightness without using the alpha channel.</summary>
+        /// <returns>The hue angle in degrees, followed by saturation and brightness as percentages.</returns>
         public (float Hue, float Saturation, float Value) ToHsv()
         {
             int red = color.R;
@@ -338,16 +328,15 @@ public static class ColorExtensions
         }
     }
 
-    /// <summary>Provides extension members for <see cref="float"/>.</summary>
-    /// <param name="hue">The float to extend.</param>
+    /// <summary>Converts hue and two color components to red, green and blue channels.</summary>
+    /// <param name="hue">The hue angle in degrees.</param>
     extension(float hue)
     {
-        /// <summary>Converts the color values stored as HSL to RGB.</summary>
-        /// <param name="saturation">The saturation.</param>
-        /// <param name="lightness">The lightness.</param>
-        /// <returns>
-        /// RGB value.
-        /// </returns>
+        /// <summary>Converts hue, saturation and lightness to red, green and blue channels.</summary>
+        /// <param name="saturation">The saturation percentage.</param>
+        /// <param name="lightness">The lightness percentage for a nonzero saturation.</param>
+        /// <returns>The red, green and blue channel integers. This method does not clamp them to byte range.</returns>
+        /// <remarks>When saturation is near zero, this method treats lightness as a fraction from 0 to 1 rather than a percentage.</remarks>
         public (int R, int G, int B) FromHslToRgb(float saturation, float lightness)
         {
             if (AlmostEquals(saturation, 0, ColorComparisonTolerance))
@@ -368,12 +357,10 @@ public static class ColorExtensions
                 CalcHslChannel(hueAngle - OneThirdHue, saturation, lightness));
         }
 
-        /// <summary>Converts the color values stored as HSV (HSB) to RGB.</summary>
-        /// <param name="saturation">The saturation.</param>
-        /// <param name="brightness">The brightness.</param>
-        /// <returns>
-        /// A RGB Value.
-        /// </returns>
+        /// <summary>Converts hue, saturation and brightness to red, green and blue channels.</summary>
+        /// <param name="saturation">The saturation percentage. Near-zero values give a gray.</param>
+        /// <param name="brightness">The brightness percentage.</param>
+        /// <returns>The three channel integers. With percentages from 0 to 100, they range from 0 to 255.</returns>
         public (int R, int G, int B) FromHsvToRgb(float saturation, float brightness)
         {
             if (AlmostEquals(saturation, 0, ColorComparisonTolerance))
@@ -383,11 +370,11 @@ public static class ColorExtensions
                 return (channel, channel, channel);
             }
 
-            hue /= FullHueAngle;
+            var normalizedHue = hue / FullHueAngle;
             brightness /= MaximumPercentage;
             saturation /= MaximumPercentage;
 
-            var hueAngle = (hue - (float)Math.Floor(hue)) * HueSectorCount;
+            var hueAngle = (normalizedHue - (float)Math.Floor(normalizedHue)) * HueSectorCount;
             var f = hueAngle - (float)Math.Floor(hueAngle);
 
             var p = brightness * (1.0F - saturation);
@@ -420,11 +407,11 @@ public static class ColorExtensions
     /// <returns>The byte-range channel.</returns>
     private static int ToHsvChannel(float channel) => (int)((channel * ByteMax) + ChannelRoundingOffset);
 
-    /// <summary>Calculates the color component for HSL.</summary>
-    /// <param name="color">The color value.</param>
-    /// <param name="saturation">The saturation value.</param>
-    /// <param name="lightness">The lightness value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Calculates one color channel from its position in the hue rotation.</summary>
+    /// <param name="color">The hue fraction for the channel, offset by a third of a turn for red or blue.</param>
+    /// <param name="saturation">The saturation fraction from 0 to 1.</param>
+    /// <param name="lightness">The lightness fraction from 0 to 1.</param>
+    /// <returns>The resulting channel as an integer scaled to the byte range.</returns>
     private static int CalcHslChannel(float color, float saturation, float lightness)
     {
         float num1;
@@ -462,11 +449,11 @@ public static class ColorExtensions
             : (int)(num2 * ByteMax);
     }
 
-    /// <summary>Whether the floating point number is about the same.</summary>
-    /// <param name="numberOne">The numberOne value.</param>
-    /// <param name="numberTwo">The numberTwo value.</param>
-    /// <param name="precision">The precision value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Compares two numbers using an absolute tolerance.</summary>
+    /// <param name="numberOne">The number to test.</param>
+    /// <param name="numberTwo">The center of the tolerance range.</param>
+    /// <param name="precision">The distance allowed on either side. A nonpositive value uses the smallest positive float.</param>
+    /// <returns>True if the first number falls within the inclusive range; otherwise, false.</returns>
     private static bool AlmostEquals(float numberOne, float numberTwo, float precision = 0)
     {
         if (precision <= 0)
@@ -477,9 +464,9 @@ public static class ColorExtensions
         return numberOne >= (numberTwo - precision) && numberOne <= (numberTwo + precision);
     }
 
-    /// <summary>Absolute percentage.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Clamps a number to the normal percentage range.</summary>
+    /// <param name="value">The proposed percentage.</param>
+    /// <returns>0 below the range, 100 above the range, or the original value otherwise.</returns>
     private static float ToPercentage(float value) =>
         value switch
         {
@@ -488,9 +475,9 @@ public static class ColorExtensions
             _ => value,
         };
 
-    /// <summary>Absolute byte.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Clamps an integer to the range of a color byte.</summary>
+    /// <param name="value">The proposed color channel.</param>
+    /// <returns>The value as a byte, limited to 0 through 255.</returns>
     private static byte ToColorByte(int value)
     {
         if (value > byte.MaxValue)

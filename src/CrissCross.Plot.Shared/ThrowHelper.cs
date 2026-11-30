@@ -25,6 +25,7 @@ internal static class ThrowHelper
     /// <summary>Throws when a required value is null.</summary>
     /// <param name="value">The value to validate.</param>
     /// <param name="paramName">The parameter name.</param>
+    /// <exception cref="ArgumentNullException">The value is null.</exception>
 #if NET6_0_OR_GREATER
     internal static void ThrowIfNull([NotNull] object? value, string paramName) =>
         ArgumentNullException.ThrowIfNull(value, paramName);
@@ -58,6 +59,7 @@ internal static class ThrowHelper
     /// <summary>Throws when an object has already been disposed.</summary>
     /// <param name="condition">A value indicating whether the object is disposed.</param>
     /// <param name="instance">The disposed object instance.</param>
+    /// <exception cref="ObjectDisposedException">The condition is true.</exception>
 #if NET8_0_OR_GREATER
     internal static void ThrowIfDisposed(bool condition, object instance) =>
         ObjectDisposedException.ThrowIf(condition, instance);

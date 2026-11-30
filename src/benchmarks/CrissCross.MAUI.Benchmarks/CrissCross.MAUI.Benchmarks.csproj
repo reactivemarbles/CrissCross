@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-windows10.0.19041.0;net11.0-windows10.0.19041.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <UseMaui>true</UseMaui>
+    <OutputType>Exe</OutputType>
+    <WindowsPackageType>None</WindowsPackageType>
+    <EnablePreviewMsixTooling>false</EnablePreviewMsixTooling>
+    <SelfContained>false</SelfContained>
+    <!-- Added AnyCPU so solution configs like Debug|Any CPU / Release|Any CPU become valid -->
+    <Platforms>x64;arm64;AnyCPU</Platforms>
+    <!-- Keep default target when not explicitly selecting platform -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <!-- Explicit property groups for AnyCPU to satisfy solution configuration entries -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.Maui.Controls" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\CrissCross.MAUI\CrissCross.MAUI.csproj" />
+    <ProjectReference Include="..\..\CrissCross\CrissCross.csproj" />
+  </ItemGroup>
+</Project>

@@ -53,6 +53,7 @@ internal static class AvaPlotExtensions
     {
         /// <summary>Gets the Avalonia cursor represented by the plot cursor.</summary>
         /// <returns>The corresponding Avalonia cursor.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">The cursor value is not defined.</exception>
         internal AvaCursor GetCursor() => cursor switch
         {
             PlotCursor.Arrow => new(StandardCursorType.Arrow),

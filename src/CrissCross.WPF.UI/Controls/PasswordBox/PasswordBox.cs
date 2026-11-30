@@ -12,8 +12,8 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>The modified password control. TextProperty contains asterisks OR raw password if IsPasswordRevealed is set
-/// to true, PasswordProperty always contains raw password.</summary>
+/// <summary>Edits a password with optional reveal and a configurable mask character.</summary>
+/// <remarks>The password property always holds plain text. The text property exposes it only while the password is revealed.</remarks>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class PasswordBox : TextBox
 {
@@ -52,10 +52,10 @@ public partial class PasswordBox : TextBox
         typeof(EventHandler<RoutedEventArgs>),
         typeof(PasswordBox));
 
-    /// <summary>Stores the _passwordHelper value.</summary>
+    /// <summary>Reconstructs the password from edits to the masked text.</summary>
     private PasswordHelper _passwordHelper = null!;
 
-    /// <summary>Stores the _lockUpdatingContents value.</summary>
+    /// <summary>Prevents a content update from handling the property changes that it causes.</summary>
     private int _lockUpdatingContents;
 
     /// <summary>Initializes a new instance of the <see cref="PasswordBox"/> class.</summary>
@@ -71,14 +71,14 @@ public partial class PasswordBox : TextBox
         remove => RemoveHandler(PasswordChangedEvent, value);
     }
 
-    /// <summary>Gets or sets currently typed text represented by asterisks.</summary>
+    /// <summary>Gets or sets the unmasked password. The value is plain text even when the control masks it.</summary>
     public string Password
     {
         get => (string)GetValue(PasswordProperty);
         set => SetValue(PasswordProperty, value);
     }
 
-    /// <summary>Gets or sets character used to mask the password.</summary>
+    /// <summary>Gets or sets the character used to mask the password. The default is an asterisk.</summary>
     public char PasswordChar
     {
         get => (char)GetValue(PasswordCharProperty);
@@ -92,7 +92,7 @@ public partial class PasswordBox : TextBox
         private set => SetValue(IsPasswordRevealedProperty, value);
     }
 
-    /// <summary>Gets or sets the GetValue value.</summary>
+    /// <summary>Gets or sets a value indicating whether the template enables the reveal button.</summary>
     public bool RevealButtonEnabled
     {
         get => (bool)GetValue(RevealButtonEnabledProperty);
@@ -139,7 +139,7 @@ public partial class PasswordBox : TextBox
         Volatile.Write(ref _lockUpdatingContents, 0);
     }
 
-    /// <summary>Called when [password reveal mode changed].</summary>
+    /// <summary>Switches the display between the unmasked password and the mask characters.</summary>
     protected virtual void OnPasswordRevealModeChanged()
     {
         Volatile.Write(ref _lockUpdatingContents, 1);
@@ -175,18 +175,18 @@ public partial class PasswordBox : TextBox
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnPasswordPropertyChanged(PasswordBox control) => control.OnPasswordChanged();
 
-    /// <summary>Called if the character is changed in the during the run.</summary>
-    /// <param name="control">The password box.</param>
+    /// <summary>Notifies the box when the mask character changes.</summary>
+    /// <param name="control">The box that owns the mask setting.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnPasswordCharPropertyChanged(PasswordBox control) => control.OnPasswordCharChanged();
 
-    /// <summary>Called if the reveal mode is changed in the during the run.</summary>
-    /// <param name="control">The password box.</param>
+    /// <summary>Notifies the box when the reveal state changes.</summary>
+    /// <param name="control">The box that owns the reveal state.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnPasswordRevealModePropertyChanged(PasswordBox control) => control.OnPasswordRevealModeChanged();
 
-    /// <summary>Provides the UpdateTextContents member.</summary>
-    /// <param name="isTriggeredByTextInput">The isTriggeredByTextInput value.</param>
+    /// <summary>Synchronizes the password and displayed text without reentering an active update.</summary>
+    /// <param name="isTriggeredByTextInput"><c>true</c> to read the edit from the text box; otherwise, <c>false</c> to use the password property.</param>
     private void UpdateTextContents(bool isTriggeredByTextInput)
     {
         if (Volatile.Read(ref _lockUpdatingContents) != 0)
@@ -239,21 +239,21 @@ public partial class PasswordBox : TextBox
         Volatile.Write(ref _lockUpdatingContents, 0);
     }
 
-    /// <summary>Provides the PasswordHelper member.</summary>
-    /// <param name="passwordBox">The passwordBox value.</param>
+    /// <summary>Applies edits from a masked text box to its unmasked password.</summary>
+    /// <param name="passwordBox">The box that supplies the edit, caret position and mask character.</param>
     private sealed class PasswordHelper(PasswordBox passwordBox)
     {
-        /// <summary>Stores the _currentText value.</summary>
+        /// <summary>The edited text, which can contain both mask characters and new input.</summary>
         private string _currentText = string.Empty;
 
-        /// <summary>Stores the _newPasswordvalue.</summary>
+        /// <summary>The password being reconstructed from the edit.</summary>
         private string _newPasswordValue = string.Empty;
 
-        /// <summary>Stores the _currentPassword value.</summary>
+        /// <summary>The unmasked password before applying the edit.</summary>
         private string _currentPassword = string.Empty;
 
-        /// <summary>Provides the GetNewPassword member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Applies deleted, inserted or replaced text to the unmasked password.</summary>
+        /// <returns>The password after applying the edit.</returns>
         public string GetNewPassword()
         {
             _currentPassword = GetPassword();
@@ -302,13 +302,13 @@ public partial class PasswordBox : TextBox
             return _newPasswordValue;
         }
 
-        /// <summary>Provides the GetPassword member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Reads the unmasked password from the control.</summary>
+        /// <returns>The current password, or an empty string if none is set.</returns>
         public string GetPassword() => passwordBox.Password ?? string.Empty;
 
-        /// <summary>Provides the UpdatePasswordWithInputCharacter member.</summary>
-        /// <param name="insertIndex">The insertIndex value.</param>
-        /// <param name="insertValue">The insertvalue.</param>
+        /// <summary>Replaces a character for an edit of the same length, or inserts new text for a longer edit.</summary>
+        /// <param name="insertIndex">The zero-based insertion position in the password.</param>
+        /// <param name="insertValue">The text to insert at that position.</param>
         private void UpdatePasswordWithInputCharacter(int insertIndex, string insertValue)
         {
             Debug.Assert(_currentText == passwordBox.Text, "_currentText == _passwordBox.Text");
@@ -324,8 +324,8 @@ public partial class PasswordBox : TextBox
             }
         }
 
-        /// <summary>Provides the IsDeleteOption member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the edit shortened the displayed text.</summary>
+        /// <returns><c>true</c> if the edited text is shorter than the prior password; otherwise, <c>false</c>.</returns>
         private bool IsDeleteOption()
         {
             Debug.Assert(_currentText == passwordBox.Text, "_currentText == _passwordBox.Text");

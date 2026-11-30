@@ -12,7 +12,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Displays the rating scale with interactions.</summary>
+/// <summary>Shows a five-star rating and lets the user choose it with the pointer or arrow keys.</summary>
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(RatingControl), "RatingControl.bmp")]
 [TemplatePart(Name = "PART_Star1", Type = typeof(SymbolIcon))]
@@ -81,44 +81,44 @@ public class RatingControl : System.Windows.Controls.ContentControl
     /// <summary>Provides the fifth star index.</summary>
     private const int FifthStarIndex = 4;
 
-    /// <summary>Provides the MaxValue member.</summary>
+    /// <summary>The fixed upper limit used by input and rendering.</summary>
     private const double MaxValue = StarCount;
 
-    /// <summary>Provides the MinValue member.</summary>
+    /// <summary>The lower limit, which represents no selected stars.</summary>
     private const double MinValue = 0.0D;
 
-    /// <summary>Provides the OffsetTolerance member.</summary>
+    /// <summary>The percentage points added to the pointer offset before it is rounded to a rating unit.</summary>
     private const int OffsetTolerance = 8;
 
-    /// <summary>Provides the StarSymbol member.</summary>
+    /// <summary>The symbol used for empty and fully filled stars.</summary>
     private const SymbolRegular StarSymbol = SymbolRegular.Star28;
 
-    /// <summary>Provides the StarHalfSymbol member.</summary>
+    /// <summary>The symbol used for a half-filled star.</summary>
     private const SymbolRegular StarHalfSymbol = SymbolRegular.StarHalf28;
 
-    /// <summary>Stores the _symbolIconStarOne value.</summary>
+    /// <summary>The first star from the current template.</summary>
     private SymbolIcon? _symbolIconStarOne;
 
-    /// <summary>Stores the _symbolIconStarTwo value.</summary>
+    /// <summary>The second star from the current template.</summary>
     private SymbolIcon? _symbolIconStarTwo;
 
-    /// <summary>Stores the _symbolIconStarThree value.</summary>
+    /// <summary>The third star from the current template.</summary>
     private SymbolIcon? _symbolIconStarThree;
 
-    /// <summary>Stores the _symbolIconStarFour value.</summary>
+    /// <summary>The fourth star from the current template.</summary>
     private SymbolIcon? _symbolIconStarFour;
 
-    /// <summary>Stores the _symbolIconStarFive value.</summary>
+    /// <summary>The fifth star from the current template.</summary>
     private SymbolIcon? _symbolIconStarFive;
 
-    /// <summary>Occurs after the user selects the rating.</summary>
+    /// <summary>Occurs when the rating changes to a different value.</summary>
     public event EventHandler<RoutedEventArgs> ValueChanged
     {
         add => AddHandler(ValueChangedEvent, value);
         remove => RemoveHandler(ValueChangedEvent, value);
     }
 
-    /// <summary>Provides the StarValue member.</summary>
+    /// <summary>Describes how much of one star is filled.</summary>
     private enum StarValue
     {
         /// <summary>Represents the Empty value.</summary>
@@ -131,21 +131,21 @@ public class RatingControl : System.Windows.Controls.ContentControl
         Filled = 2,
     }
 
-    /// <summary>Gets or sets the rating value.</summary>
+    /// <summary>Gets or sets the rating. The control clamps it to the range from zero to five.</summary>
     public double Value
     {
         get => (double)GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
-    /// <summary>Gets or sets the maximum allowed rating value.</summary>
+    /// <summary>Gets or sets the configured maximum rating. The current input handling still uses the fixed five-star limit.</summary>
     public int MaxRating
     {
         get => (int)GetValue(MaxRatingProperty);
         set => SetValue(MaxRatingProperty, value);
     }
 
-    /// <summary>Gets or sets the GetValue value.</summary>
+    /// <summary>Gets or sets a value indicating whether the user can select half stars.</summary>
     public bool HalfStarEnabled
     {
         get => (bool)GetValue(HalfStarEnabledProperty);
@@ -190,7 +190,7 @@ public class RatingControl : System.Windows.Controls.ContentControl
     }
 
     /// <summary>Is called when <see cref="Value" /> changes.</summary>
-    /// <param name="oldValue">The old value.</param>
+    /// <param name="oldValue">The prior rating used to decide whether to raise the change event.</param>
     protected virtual void OnValueChanged(double oldValue)
     {
         if (Value > MaxValue)
@@ -290,9 +290,9 @@ public class RatingControl : System.Windows.Controls.ContentControl
         Value -= HalfStarEnabled ? HalfStarValue : 1;
     }
 
-    /// <summary>Provides the OnValuePropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes the prior rating to the control so it can validate the new one and refresh its stars.</summary>
+    /// <param name="d">The rating control whose value changed.</param>
+    /// <param name="e">The old and new property values.</param>
     private static void OnValuePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not RatingControl ratingControl)
@@ -303,14 +303,14 @@ public class RatingControl : System.Windows.Controls.ContentControl
         ratingControl.OnValueChanged((double)e.OldValue);
     }
 
-    /// <summary>Provides the UpdateStarsOnMousePreview member.</summary>
-    /// <param name="offsetPercentage">The offsetPercentage value.</param>
+    /// <summary>Previews the stars under the pointer without committing a rating.</summary>
+    /// <param name="offsetPercentage">The pointer offset as a percentage of the control width.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateStarsOnMousePreview(double offsetPercentage) =>
         SetStarsPresence(ExtractValueFromOffset(offsetPercentage));
 
-    /// <summary>Provides the UpdateStarsOnMouseClick member.</summary>
-    /// <param name="offsetPercentage">The offsetPercentage value.</param>
+    /// <summary>Commits the rating represented by the clicked position.</summary>
+    /// <param name="offsetPercentage">The click offset as a percentage of the control width.</param>
     private void UpdateStarsOnMouseClick(double offsetPercentage)
     {
         var currentValue = ExtractValueFromOffset(offsetPercentage);
@@ -318,12 +318,12 @@ public class RatingControl : System.Windows.Controls.ContentControl
         Value = currentValue / (double)RatingUnitsPerStar;
     }
 
-    /// <summary>Provides the UpdateStarsFromValue member.</summary>
+    /// <summary>Shows the committed rating instead of the current pointer preview.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateStarsFromValue() => SetStarsPresence(ExtractValueFromOffset(Value * PercentageScale / MaxValue));
 
-    /// <summary>Provides the SetStarsPresence member.</summary>
-    /// <param name="index">The index value.</param>
+    /// <summary>Fills the stars up to the given count of half-star units.</summary>
+    /// <param name="index">The number of half-star units to show.</param>
     private void SetStarsPresence(int index)
     {
         for (var starIndex = FirstStarIndex; starIndex < StarCount; starIndex++)
@@ -343,9 +343,9 @@ public class RatingControl : System.Windows.Controls.ContentControl
         }
     }
 
-    /// <summary>Provides the UpdateStar member.</summary>
-    /// <param name="starIndex">The starIndex value.</param>
-    /// <param name="starValue">The starvalue.</param>
+    /// <summary>Updates the glyph and fill of one template star, if present.</summary>
+    /// <param name="starIndex">The zero-based position of the star.</param>
+    /// <param name="starValue">The requested empty, half-filled or filled state.</param>
     private void UpdateStar(int starIndex, StarValue starValue)
     {
         var selectedIcon = starIndex switch
@@ -366,9 +366,9 @@ public class RatingControl : System.Windows.Controls.ContentControl
         selectedIcon.Symbol = starValue == StarValue.HalfFilled ? StarHalfSymbol : StarSymbol;
     }
 
-    /// <summary>Provides the ExtractValueFromOffset member.</summary>
-    /// <param name="offset">The offset value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a position across the control into selectable rating units.</summary>
+    /// <param name="offset">The horizontal position as a percentage of the width.</param>
+    /// <returns>The count in half-star units. With half stars disabled, the result represents whole stars only.</returns>
     private int ExtractValueFromOffset(double offset)
     {
         var starValue = (int)(offset + OffsetTolerance) / PercentagePerRatingUnit;

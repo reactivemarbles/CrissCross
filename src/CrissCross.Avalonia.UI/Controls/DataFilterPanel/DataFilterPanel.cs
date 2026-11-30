@@ -72,10 +72,7 @@ public class DataFilterPanel : TemplatedControl
         ClearCommand = new PanelCommand(ClearFilters, () => FilterState?.CanClear == true);
     }
 
-    /// <summary>
-    /// Gets or sets the shared filter panel state that the control displays.
-    /// If it is null, <see cref="ApplyCommand"/> and <see cref="ClearCommand"/> cannot run.
-    /// </summary>
+    /// <summary>Gets or sets the shared filter panel state that the control displays. If it is null, <see cref="ApplyCommand"/> and <see cref="ClearCommand"/> cannot run.</summary>
     public DataFilterPanelState? FilterState
     {
         get => GetValue(FilterStateProperty);
@@ -163,10 +160,7 @@ public class DataFilterPanel : TemplatedControl
         ApplyFiltersCommand.Execute(queryState);
     }
 
-    /// <summary>
-    /// Asks <see cref="ClearFiltersCommand"/> to clear the current filters.
-    /// Nothing happens if the command is not set or says it cannot run.
-    /// </summary>
+    /// <summary>Asks <see cref="ClearFiltersCommand"/> to clear the current filters. Nothing happens if the command is not set or says it cannot run.</summary>
     public void ClearFilters()
     {
         var state = FilterState;

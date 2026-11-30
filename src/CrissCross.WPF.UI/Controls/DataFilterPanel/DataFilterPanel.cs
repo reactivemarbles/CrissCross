@@ -12,7 +12,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a descriptor-driven filter editor surface for grids and lists.</summary>
+/// <summary>Edits filters for a grid or list. The panel uses filter definitions to show the available actions.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class DataFilterPanel : Control
 {
@@ -79,7 +79,8 @@ public class DataFilterPanel : Control
         ClearCommand = new PanelCommand(ClearFilters, () => FilterState?.CanClear == true);
     }
 
-    /// <summary>Gets or sets the shared filter panel state projected by the control.</summary>
+    /// <summary>Gets or sets the state that holds the available filters and currently selected filters.</summary>
+    /// <value>The shared state for the filter panel, or null when no state is assigned.</value>
     public DataFilterPanelState? FilterState
     {
         get => (DataFilterPanelState?)GetValue(FilterStateProperty);
@@ -87,20 +88,23 @@ public class DataFilterPanel : Control
     }
 
     /// <summary>Gets or sets the query text included when applying filters.</summary>
+    /// <value>The search text, or null when the query has no search text.</value>
     public string? SearchText
     {
         get => (string?)GetValue(SearchTextProperty);
         set => SetValue(SearchTextProperty, value);
     }
 
-    /// <summary>Gets or sets the optional result count included with the emitted query state.</summary>
+    /// <summary>Gets or sets the result count to copy into the next query snapshot.</summary>
+    /// <value>The result count supplied by the caller, or null when no count is available.</value>
     public int? ResultCount
     {
         get => (int?)GetValue(ResultCountProperty);
         set => SetValue(ResultCountProperty, value);
     }
 
-    /// <summary>Gets or sets the latest query state emitted by the panel.</summary>
+    /// <summary>Gets or sets the most recent query snapshot. Applying filters replaces it even if no apply command runs.</summary>
+    /// <value>The query snapshot, or null before the panel submits any query.</value>
     public SearchQueryState? SubmittedQueryState
     {
         get => (SearchQueryState?)GetValue(SubmittedQueryStateProperty);
@@ -108,50 +112,52 @@ public class DataFilterPanel : Control
     }
 
     /// <summary>Gets or sets the command invoked when filters are applied.</summary>
+    /// <value>A command that receives the query snapshot, or null to submit the snapshot without invoking a command.</value>
     public ICommand? ApplyFiltersCommand
     {
         get => (ICommand?)GetValue(ApplyFiltersCommandProperty);
         set => SetValue(ApplyFiltersCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when filters are cleared.</summary>
+    /// <summary>Gets or sets the command that handles a request to clear the filters.</summary>
+    /// <value>A command that receives the current filter state, or null if nothing handles the request.</value>
     public ICommand? ClearFiltersCommand
     {
         get => (ICommand?)GetValue(ClearFiltersCommandProperty);
         set => SetValue(ClearFiltersCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when a descriptor should add or edit a filter.</summary>
+    /// <summary>Gets or sets the command for adding or editing a filter. It receives the selected filter definition.</summary>
     public ICommand? AddFilterCommand
     {
         get => (ICommand?)GetValue(AddFilterCommandProperty);
         set => SetValue(AddFilterCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when an active filter token should be removed.</summary>
+    /// <summary>Gets or sets the command for removing a filter. It receives the selected active filter token.</summary>
     public ICommand? RemoveFilterCommand
     {
         get => (ICommand?)GetValue(RemoveFilterCommandProperty);
         set => SetValue(RemoveFilterCommandProperty, value);
     }
 
-    /// <summary>Gets the command that applies current filters.</summary>
+    /// <summary>Gets the command that applies filters when the shared state has pending edits and is not busy.</summary>
     public ICommand ApplyCommand { get; }
 
-    /// <summary>Gets the command that clears current filters.</summary>
+    /// <summary>Gets the command that requests to clear filters when at least one is active and the state is not busy.</summary>
     public ICommand ClearCommand { get; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Creates a search query snapshot from the current filter state.</summary>
-    /// <returns>The query state snapshot.</returns>
+    /// <summary>Builds a query snapshot without submitting it.</summary>
+    /// <returns>The search text, result count, and filters. With no filter state, the snapshot contains only the text and count.</returns>
     public SearchQueryState CreateQueryState() =>
         FilterState?.ToSearchQueryState(SearchText, ResultCount)
         ?? new SearchQueryState(SearchText, submittedText: SearchText, resultCount: ResultCount);
 
-    /// <summary>Applies the current filters and emits a query-state snapshot.</summary>
+    /// <summary>Publishes a query snapshot. It then passes the snapshot to the apply command if that command can run.</summary>
     public void ApplyFilters()
     {
         var queryState = CreateQueryState();
@@ -165,7 +171,7 @@ public class DataFilterPanel : Control
         ApplyFiltersCommand.Execute(queryState);
     }
 
-    /// <summary>Clears current filters through the configured command hook.</summary>
+    /// <summary>Passes the current filter state to the clear command if that command can run.</summary>
     public void ClearFilters()
     {
         var state = FilterState;
@@ -177,28 +183,28 @@ public class DataFilterPanel : Control
         ClearFiltersCommand.Execute(state);
     }
 
-    /// <summary>Provides the PanelCommand member.</summary>
-    /// <param name="execute">The action to execute when the command runs.</param>
-    /// <param name="canExecute">The predicate used to determine whether the command can run.</param>
+    /// <summary>Wraps a parameterless panel action as a WPF command.</summary>
+    /// <param name="execute">The action to invoke when the command can run.</param>
+    /// <param name="canExecute">The function that checks whether the action is available.</param>
     private sealed class PanelCommand(Action execute, Func<bool> canExecute) : ICommand
     {
-        /// <summary>Stores the _execute value.</summary>
+        /// <summary>The panel action to invoke.</summary>
         private readonly Action _execute = execute;
 
-        /// <summary>Stores the _canExecute value.</summary>
+        /// <summary>The availability check for the action.</summary>
         private readonly Func<bool> _canExecute = canExecute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the action completes so WPF can check availability again.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the panel action can run.</summary>
+        /// <param name="parameter">The WPF command argument. The availability check does not use it.</param>
+        /// <returns>True if the availability check allows the action. Otherwise, false.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter.</param>
+        /// <summary>Runs the action if available. It then asks WPF to check availability again.</summary>
+        /// <param name="parameter">The WPF command argument. The action does not use it.</param>
         public void Execute(object? parameter)
         {
             if (!CanExecute(parameter))

@@ -8,21 +8,16 @@ namespace CrissCross.Reactive.WPF.UI.Configuration;
 namespace CrissCross.WPF.UI.Configuration;
 #endif
 
-/// <summary>Event args for a tracking operation. Enables the handler to cancel the operation and modify the data that
-/// will be persisted/applied.</summary>
-/// <param name="Property">The property that is being persisted or applied to.</param>
-/// <param name="Value">The value that is being persited or applied.</param>
+/// <summary>Describes a property value before the settings store saves or restores it.</summary>
+/// <param name="Property">The storage name of the tracked property.</param>
+/// <param name="Value">The property value that the operation will save or restore.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="PropertyOperationData"/> class.
-/// Creates a new instance of PropertyData.
 /// </remarks>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed record PropertyOperationData(string Property, object? Value)
 {
-    /// <summary>Gets the value.</summary>
-    /// <value>
-    ///   <c>true</c> if cancel; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets a value indicating whether to cancel this property operation.</summary>
     public bool Cancel { get; init; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>

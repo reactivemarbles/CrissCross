@@ -95,9 +95,7 @@ public class PasswordBox : TextBox
         private set => SetValue(IsPasswordRevealedProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether to reveal the password. Use this property in XAML. Setting it also sets <see cref="IsPasswordRevealed"/>.
-    /// </summary>
+    /// <summary>Gets or sets a value indicating whether to reveal the password. Use this property in XAML. Setting it also sets <see cref="IsPasswordRevealed"/>.</summary>
     public new bool RevealPassword
     {
         get => GetValue(RevealPasswordProperty);

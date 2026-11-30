@@ -12,7 +12,7 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("OHLC: {Open}")]
 public struct OHLC : IEquatable<OHLC>
 {
-    /// <summary>Initializes a new instance of the <see cref="OHLC"/> struct. The start is <see cref="System.DateTime.MinValue"/> and the duration is one day.</summary>
+    /// <summary>Initializes a new instance of the <see cref="OHLC"/> struct. The start is <see cref="DateTime.MinValue"/> and the duration is one day.</summary>
     /// <param name="open">The opening price.</param>
     /// <param name="high">The highest price.</param>
     /// <param name="low">The lowest price.</param>

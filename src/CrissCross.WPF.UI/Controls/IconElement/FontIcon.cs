@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents an icon that uses a glyph from the specified font.</summary>
+/// <summary>Draws an icon using text from the selected font. The text supplies the icon shape, or glyph.</summary>
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(FontIcon), "FontIcon.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -57,6 +57,7 @@ public class FontIcon : IconElement
         new FrameworkPropertyMetadata(string.Empty, OnGlyphChanged));
 
     /// <summary>Gets or sets the font family used to render the icon glyph.</summary>
+    /// <value>The icon font. It starts with the system message font.</value>
     [Bindable(true)]
     [Category("Appearance")]
     [Localizability(LocalizationCategory.Font)]
@@ -67,6 +68,7 @@ public class FontIcon : IconElement
     }
 
     /// <summary>Gets or sets the font size used to render the icon glyph.</summary>
+    /// <value>The size in device-independent units. It can inherit from the parent.</value>
     [TypeConverter(typeof(FontSizeConverter))]
     [Bindable(true)]
     [Category("Appearance")]
@@ -78,6 +80,7 @@ public class FontIcon : IconElement
     }
 
     /// <summary>Gets or sets the font style used to render the icon glyph.</summary>
+    /// <value>The style, such as italic. The default is normal.</value>
     [Bindable(true)]
     [Category("Appearance")]
     public FontStyle FontStyle
@@ -87,6 +90,7 @@ public class FontIcon : IconElement
     }
 
     /// <summary>Gets or sets the font weight used to render the icon glyph.</summary>
+    /// <value>The weight, such as bold. The default is normal.</value>
     [Bindable(true)]
     [Category("Appearance")]
     public FontWeight FontWeight
@@ -95,23 +99,24 @@ public class FontIcon : IconElement
         set => SetValue(FontWeightProperty, value);
     }
 
-    /// <summary>Gets or sets the character code that identifies the icon glyph.</summary>
-    /// <returns>The hexadecimal character code for the icon glyph.</returns>
+    /// <summary>Gets or sets the text to draw from the selected font.</summary>
+    /// <value>The glyph text, not a string of hexadecimal digits. The default is an empty string.</value>
     public string? Glyph
     {
         get => (string?)GetValue(GlyphProperty);
         set => SetValue(GlyphProperty, value);
     }
 
-    /// <summary>Gets or sets the text block.</summary>
+    /// <summary>Gets or sets the child that draws the glyph, or null before the child is created.</summary>
     protected TextBlock? TextBlock { get; set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Initializes the children.</summary>
-    /// <returns>A UIElement.</returns>
+    /// <summary>Creates a centered text block that draws the glyph using the icon's font settings.</summary>
+    /// <returns>The text block used to display the icon.</returns>
+    /// <remarks>If the font size is still the system message size, the icon looks for a default icon size or a font size from its parent.</remarks>
     protected override UIElement InitializeChildren()
     {
         if (DoubleComparison.AreClose(FontSize, SystemFonts.MessageFontSize))
@@ -152,9 +157,9 @@ public class FontIcon : IconElement
         return TextBlock;
     }
 
-    /// <summary>Provides the OnFontFamilyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the font family if the icon has created its text block.</summary>
+    /// <param name="d">The icon whose font family changed.</param>
+    /// <param name="e">The change data that supplies the new font family.</param>
     private static void OnFontFamilyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var self = (FontIcon)d;
@@ -166,9 +171,9 @@ public class FontIcon : IconElement
         self.TextBlock.FontFamily = (FontFamily)e.NewValue;
     }
 
-    /// <summary>Provides the OnFontSizeChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the font size if the icon has created its text block.</summary>
+    /// <param name="d">The icon whose font size changed.</param>
+    /// <param name="e">The change data that supplies the new size.</param>
     private static void OnFontSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var self = (FontIcon)d;
@@ -180,9 +185,9 @@ public class FontIcon : IconElement
         self.TextBlock.FontSize = (double)e.NewValue;
     }
 
-    /// <summary>Provides the OnFontStyleChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the font style if the icon has created its text block.</summary>
+    /// <param name="d">The icon whose font style changed.</param>
+    /// <param name="e">The change data that supplies the new style.</param>
     private static void OnFontStyleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var self = (FontIcon)d;
@@ -194,9 +199,9 @@ public class FontIcon : IconElement
         self.TextBlock.FontStyle = (FontStyle)e.NewValue;
     }
 
-    /// <summary>Provides the OnFontWeightChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the font weight if the icon has created its text block.</summary>
+    /// <param name="d">The icon whose font weight changed.</param>
+    /// <param name="e">The change data that supplies the new weight.</param>
     private static void OnFontWeightChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var self = (FontIcon)d;
@@ -208,9 +213,9 @@ public class FontIcon : IconElement
         self.TextBlock.FontWeight = (FontWeight)e.NewValue;
     }
 
-    /// <summary>Provides the OnGlyphChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the displayed glyph if the icon has created its text block.</summary>
+    /// <param name="d">The icon whose glyph changed.</param>
+    /// <param name="e">The change data that supplies the new glyph text.</param>
     private static void OnGlyphChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var self = (FontIcon)d;

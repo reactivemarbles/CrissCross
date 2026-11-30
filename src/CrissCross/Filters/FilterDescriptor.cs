@@ -13,7 +13,7 @@ namespace CrissCross.Reactive;
 namespace CrissCross;
 #endif
 
-/// <summary>Describes a field that can participate in descriptor-driven data filtering.</summary>
+/// <summary>Defines how a filter field is shown, edited, and compared.</summary>
 [System.Diagnostics.DebuggerDisplay("FilterDescriptor: {Key}")]
 public sealed class FilterDescriptor
 {
@@ -24,11 +24,18 @@ public sealed class FilterDescriptor
     private const string DisplayTextFormat = "{0} {1} {2}";
 #endif
 
-    /// <inheritdoc />
+    /// <summary>Initializes a new instance of the <see cref="FilterDescriptor"/> class.</summary>
+    /// <param name="key">The stable field identifier.</param>
+    /// <param name="displayName">The field label shown to the user.</param>
+    /// <param name="editorKind">The editor and its default set of operators.</param>
     public FilterDescriptor(string key, string displayName, FilterEditorKind editorKind)
         : this(key, displayName, editorKind, null, null, null, false) { }
 
-    /// <inheritdoc />
+    /// <summary>Initializes a new instance of the <see cref="FilterDescriptor"/> class.</summary>
+    /// <param name="key">The stable field identifier.</param>
+    /// <param name="displayName">The field label shown to the user.</param>
+    /// <param name="editorKind">The editor used for this field.</param>
+    /// <param name="supportedOperators">The available operators in order of preference. Null or empty uses the editor defaults.</param>
     public FilterDescriptor(
         string key,
         string displayName,
@@ -36,7 +43,12 @@ public sealed class FilterDescriptor
         IReadOnlyList<FilterOperator>? supportedOperators)
         : this(key, displayName, editorKind, supportedOperators, null, null, false) { }
 
-    /// <inheritdoc />
+    /// <summary>Initializes a new instance of the <see cref="FilterDescriptor"/> class.</summary>
+    /// <param name="key">The stable field identifier.</param>
+    /// <param name="displayName">The field label shown to the user.</param>
+    /// <param name="editorKind">The editor used for this field.</param>
+    /// <param name="supportedOperators">The available operators in order of preference. Null or empty uses the editor defaults.</param>
+    /// <param name="choices">The fixed values offered by an editor with a choice list, or null for no fixed list.</param>
     public FilterDescriptor(
         string key,
         string displayName,
@@ -45,7 +57,13 @@ public sealed class FilterDescriptor
         IReadOnlyList<object?>? choices)
         : this(key, displayName, editorKind, supportedOperators, choices, null, false) { }
 
-    /// <inheritdoc />
+    /// <summary>Initializes a new instance of the <see cref="FilterDescriptor"/> class.</summary>
+    /// <param name="key">The stable field identifier.</param>
+    /// <param name="displayName">The field label shown to the user.</param>
+    /// <param name="editorKind">The editor used for this field.</param>
+    /// <param name="supportedOperators">The available operators in order of preference. Null or empty uses the editor defaults.</param>
+    /// <param name="choices">The fixed values offered by an editor with a choice list, or null for no fixed list.</param>
+    /// <param name="defaultValue">The initial filter value, or null to leave it unset.</param>
     public FilterDescriptor(
         string key,
         string displayName,
@@ -59,10 +77,10 @@ public sealed class FilterDescriptor
     /// <param name="key">The stable field key.</param>
     /// <param name="displayName">The user-facing field name.</param>
     /// <param name="editorKind">The editor kind used by platform presenters.</param>
-    /// <param name="supportedOperators">The supported comparison operators.</param>
-    /// <param name="choices">The optional explicit choices for enum-like fields.</param>
-    /// <param name="defaultValue">The optional default value.</param>
-    /// <param name="isRequired">A value indicating whether the filter requires a value before apply.</param>
+    /// <param name="supportedOperators">The available operators in order of preference. Null or empty uses the editor defaults.</param>
+    /// <param name="choices">The fixed values offered by an editor with a choice list, or null for no fixed list.</param>
+    /// <param name="defaultValue">The initial filter value, or null to leave it unset.</param>
+    /// <param name="isRequired">Whether the filter needs a value before the application applies it.</param>
     public FilterDescriptor(
         string key,
         string displayName,
@@ -101,7 +119,7 @@ public sealed class FilterDescriptor
     /// <summary>Gets the optional default value.</summary>
     public object? DefaultValue { get; }
 
-    /// <summary>Gets a value indicating whether the filter requires a value before apply.</summary>
+    /// <summary>Gets a value indicating whether the filter needs a value before the application applies it.</summary>
     public bool IsRequired { get; }
 
     /// <summary>Gets the first supported operator used when callers do not specify one.</summary>
@@ -127,23 +145,24 @@ public sealed class FilterDescriptor
     }
 
     /// <summary>Creates a removable filter token using the descriptor's default operator.</summary>
-    /// <param name="value">The filter value.</param>
-    /// <returns>The filter token projected from this descriptor.</returns>
+    /// <param name="value">The value to compare the field against.</param>
+    /// <returns>A token with the field key, default operator, value, and display text.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public FilterToken CreateToken(object? value) => CreateToken(value, null, true);
 
     /// <summary>Creates a removable filter token using the supplied operator.</summary>
-    /// <param name="value">The filter value.</param>
-    /// <param name="operator">The optional operator; the default operator is used when omitted.</param>
-    /// <returns>The filter token projected from this descriptor.</returns>
+    /// <param name="value">The value to compare the field against.</param>
+    /// <param name="operator">The comparison operator, or null to use the first supported operator.</param>
+    /// <returns>A token with the field key, chosen operator and value, and display text.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public FilterToken CreateToken(object? value, FilterOperator? @operator) => CreateToken(value, @operator, true);
 
     /// <summary>Creates a filter token for this descriptor.</summary>
-    /// <param name="value">The filter value.</param>
-    /// <param name="operator">The optional operator; the default operator is used when omitted.</param>
-    /// <param name="isRemovable">A value indicating whether the token may be removed.</param>
-    /// <returns>The filter token projected from this descriptor.</returns>
+    /// <param name="value">The value to compare the field against.</param>
+    /// <param name="operator">The comparison operator, or null to use the first supported operator.</param>
+    /// <param name="isRemovable">Whether to let the user remove the token.</param>
+    /// <returns>A token with the field key, chosen operator and value, and display text.</returns>
+    /// <remarks>This method does not check an explicit operator against <see cref="SupportedOperators"/>.</remarks>
     public FilterToken CreateToken(object? value, FilterOperator? @operator, bool isRemovable)
     {
         var resolvedOperator = @operator ?? DefaultOperator;
@@ -152,8 +171,8 @@ public sealed class FilterDescriptor
 
     /// <summary>Creates display text for a filter value and operator.</summary>
     /// <param name="operator">The comparison operator.</param>
-    /// <param name="value">The filter value.</param>
-    /// <returns>The user-facing display text.</returns>
+    /// <param name="value">The value to show after the comparison operator.</param>
+    /// <returns>A label that joins the field name, comparison phrase, and formatted value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string CreateDisplayText(FilterOperator @operator, object? value) =>
         string.Format(
@@ -164,8 +183,8 @@ public sealed class FilterDescriptor
             FormatValue(value));
 
     /// <summary>Gets the default operators for an editor kind.</summary>
-    /// <param name="editorKind">The editor kind.</param>
-    /// <returns>The default operators.</returns>
+    /// <param name="editorKind">The editor that sets the list of available comparisons.</param>
+    /// <returns>A nonempty list with the default operator first.</returns>
     private static IReadOnlyList<FilterOperator> GetDefaultOperators(FilterEditorKind editorKind) =>
         editorKind switch
         {
@@ -192,8 +211,8 @@ public sealed class FilterDescriptor
         };
 
     /// <summary>Gets display text for an operator.</summary>
-    /// <param name="operator">The operator.</param>
-    /// <returns>The display text.</returns>
+    /// <param name="operator">The comparison operator to describe.</param>
+    /// <returns>A short comparison phrase, or the enum text for an unrecognized operator.</returns>
     private static string GetOperatorDisplayText(FilterOperator @operator) =>
         @operator switch
         {
@@ -211,8 +230,8 @@ public sealed class FilterDescriptor
         };
 
     /// <summary>Formats a filter value for display.</summary>
-    /// <param name="value">The filter value.</param>
-    /// <returns>The formatted value.</returns>
+    /// <param name="value">The comparison value to display.</param>
+    /// <returns>Culture-invariant text, or an empty string for null. Dates use the format <c>yyyy-MM-dd HH:mm</c>.</returns>
     private static string FormatValue(object? value) =>
         value switch
         {

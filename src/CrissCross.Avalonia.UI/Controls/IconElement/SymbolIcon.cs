@@ -31,10 +31,7 @@ public class SymbolIcon : FontIcon
     /// <summary>The font size used by the constructor that takes only a symbol.</summary>
     private const double DefaultFontSize = 14D;
 
-    /// <summary>
-    /// Initializes static members of the <see cref="SymbolIcon"/> class.
-    /// It updates the glyph when the symbol or filled setting changes.
-    /// </summary>
+    /// <summary>Initializes static members of the <see cref="SymbolIcon"/> class. It updates the glyph when the symbol or filled setting changes.</summary>
     static SymbolIcon()
     {
         _ = SymbolProperty.Changed.AddClassHandler<SymbolIcon>(static (x, _) => x.OnGlyphChanged());
@@ -75,10 +72,7 @@ public class SymbolIcon : FontIcon
         FontSize = fontSize;
     }
 
-    /// <summary>
-    /// Gets or sets the <see cref="SymbolRegular"/> to show. The default is <see cref="SymbolRegular.Empty"/>.
-    /// Changing it replaces the glyph.
-    /// </summary>
+    /// <summary>Gets or sets the <see cref="SymbolRegular"/> to show. The default is <see cref="SymbolRegular.Empty"/>. Changing it replaces the glyph.</summary>
     public SymbolRegular Symbol
     {
         get => GetValue(SymbolProperty);

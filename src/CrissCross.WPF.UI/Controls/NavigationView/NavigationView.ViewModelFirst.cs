@@ -11,28 +11,24 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>
-/// Partial ViewModel-first integration for <see cref="NavigationView"/>.
-/// Enables automatic activation/highlighting of items when ViewModel-based navigation occurs
-/// via CrissCross navigation hosts.
-/// </summary>
+/// <summary>Highlights matching menu items after navigation through a CrissCross host.</summary>
 public partial class NavigationView : IUseHostedNavigation, IDisposable
 {
-    /// <summary>Stores the _disposed value.</summary>
+    /// <summary>Prevents multiple calls from disposing the navigation resources twice.</summary>
     private int _disposed;
 
-    /// <summary>Stores the _viewModelNavigationSubscriptions value.</summary>
+    /// <summary>Tracks whether the view model selection handler has been installed.</summary>
     private CompositeDisposable? _viewModelNavigationSubscriptions;
 
-    /// <summary>Disposes resources.</summary>
+    /// <summary>Releases the disposable resources owned by the navigation view.</summary>
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Core dispose pattern.</summary>
-    /// <param name="disposing">True if disposing.</param>
+    /// <summary>Marks the view disposed and releases managed navigation resources when requested.</summary>
+    /// <param name="disposing">True to release managed resources; otherwise, false.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -49,9 +45,9 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
         _viewModelNavigationSubscriptions = null;
     }
 
-    /// <summary>Provides the EnumerateWithChildren member.</summary>
-    /// <param name="item">The item value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Walks a menu branch starting at the supplied item.</summary>
+    /// <param name="item">The root of the branch.</param>
+    /// <returns>The root and its navigation descendants in depth-first order.</returns>
     private static IEnumerable<INavigationViewItem> EnumerateWithChildren(INavigationViewItem item)
     {
         yield return item;
@@ -74,7 +70,7 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
         }
     }
 
-    /// <summary>Initializes ViewModel-first wiring (called lazily at first navigation).</summary>
+    /// <summary>Installs a navigation handler that schedules menu selection from the page's view model type.</summary>
     private void EnsureViewModelFirstWiring()
     {
         if (_viewModelNavigationSubscriptions is not null)
@@ -108,8 +104,8 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
         };
     }
 
-    /// <summary>Activates the first navigation item whose TargetViewModelType matches the supplied type.</summary>
-    /// <param name="viewModelType">The ViewModel type.</param>
+    /// <summary>Activates the first item targeting the exact type and clears other active items.</summary>
+    /// <param name="viewModelType">The runtime view model type to match.</param>
     private void ActivateItemForViewModel(Type viewModelType)
     {
         List<INavigationViewItem> allItems = [];
@@ -153,8 +149,8 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
         OnSelectionChanged();
     }
 
-    /// <summary>Provides the HasAnyViewModelTargets member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Checks both menus and their children for view model destinations.</summary>
+    /// <returns>True if any navigation item specifies a target view model type; otherwise, false.</returns>
     private bool HasAnyViewModelTargets()
     {
         foreach (var item in EnumerateAllItems())
@@ -168,8 +164,8 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
         return false;
     }
 
-    /// <summary>Provides the EnumerateAllItems member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Walks both menu trees.</summary>
+    /// <returns>All main and footer navigation items, including descendants, with the main menu first.</returns>
     private IEnumerable<INavigationViewItem> EnumerateAllItems()
     {
         foreach (var candidate in MenuItems)

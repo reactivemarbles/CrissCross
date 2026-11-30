@@ -23,9 +23,7 @@ internal static class UxTheme
         /// <summary>Width of left border that retains its size.</summary>
         public int cxLeftWidth;
 
-        ///<summary>
-        /// Width of right border that retains its size.
-        /// </summary>
+        /// <summary>Width of the right border that retains its size.</summary>
         public int cxRightWidth;
 
         /// <summary>Height of top border that retains its size.</summary>
@@ -42,7 +40,7 @@ internal static class UxTheme
         WTA_NONCLIENT = 1,
     }
 
-    /// <summary>WindowThemeNonClientAttributes member.</summary>
+    /// <summary>Flags that control how Windows draws the caption and system menu.</summary>
     [Flags]
     public enum WTNCA : uint
     {
@@ -85,10 +83,10 @@ internal static class UxTheme
     }
 
     /// <summary>Sets attributes to control how visual styles are applied to a specified window.</summary>
-    /// <param name="hWnd">The hWnd value.</param>
-    /// <param name="eAttribute">The eAttribute value.</param>
-    /// <param name="pvAttribute">The pvAttribute value.</param>
-    /// <param name="cbAttribute">The cbAttribute value.</param>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="eAttribute">The kind of window theme attribute to set.</param>
+    /// <param name="pvAttribute">The options that specify which flags to change and how to change them.</param>
+    /// <param name="cbAttribute">The size of the options structure in bytes.</param>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.UxTheme, PreserveSig = false)]
     public static extern void SetWindowThemeAttribute(

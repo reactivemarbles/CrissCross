@@ -10,35 +10,35 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Set of extensions for the enumeration of icons to facilitate their management and replacement.</summary>
+/// <summary>Finds matching filled and regular icons and returns their font glyphs.</summary>
 public static class SymbolExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="icon">The icon value.</param>
+    /// <summary>Adds conversions for filled icons.</summary>
+    /// <param name="icon">The filled icon to convert.</param>
     extension(SymbolFilled icon)
     {
-        /// <summary>Replaces <see cref="SymbolFilled" /> with <see cref="SymbolRegular" />.</summary>
-        /// <returns>SymbolRegular.</returns>
+        /// <summary>Looks up a regular icon with the same name as the filled icon.</summary>
+        /// <returns>The regular symbol returned by the glyph lookup.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public SymbolRegular Swap() => SymbolGlyph.Parse(icon.ToString());
 
-        /// <summary>Converts <see cref="SymbolFilled" /> to <see langword="string" /> based on the ID.</summary>
-        /// <returns>A string.</returns>
+        /// <summary>Converts the filled icon's numeric ID to text for the symbol font.</summary>
+        /// <returns>The glyph string without trailing null characters.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetString() => Encoding.Unicode.GetString(BitConverter.GetBytes((int)icon)).TrimEnd('\0');
     }
 
-    /// <summary>Provides extension members.</summary>
-    /// <param name="icon">The icon value.</param>
+    /// <summary>Adds conversions for regular icons.</summary>
+    /// <param name="icon">The regular icon to convert.</param>
     extension(SymbolRegular icon)
     {
-        /// <summary>Replaces <see cref="SymbolRegular" /> with <see cref="SymbolFilled" />.</summary>
-        /// <returns>SymbolFilled.</returns>
+        /// <summary>Looks up a filled icon with the same name as the regular icon.</summary>
+        /// <returns>The filled symbol returned by the glyph lookup.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public SymbolFilled Swap() => SymbolGlyph.ParseFilled(icon.ToString());
 
-        /// <summary>Converts <see cref="SymbolRegular" /> to <see langword="string" /> based on the ID.</summary>
-        /// <returns>A string.</returns>
+        /// <summary>Converts the regular icon's numeric ID to text for the symbol font.</summary>
+        /// <returns>The glyph string without trailing null characters.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetString() => Encoding.Unicode.GetString(BitConverter.GetBytes((int)icon)).TrimEnd('\0');
     }

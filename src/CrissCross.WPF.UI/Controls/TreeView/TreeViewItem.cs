@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Extended TreeViewItem with SymbolRegular properties.</summary>
+/// <summary>Shows an optional CrissCross icon beside a WPF tree item.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class TreeViewItem : System.Windows.Controls.TreeViewItem
 {
@@ -19,22 +19,15 @@ public class TreeViewItem : System.Windows.Controls.TreeViewItem
         typeof(TreeViewItem),
         new(null, IconPropertyChanged));
 
-    /// <summary>
-    /// Identifies the IconVisibility dependency property, which determines whether the icon associated with the
-    /// TreeViewItem is visible.
-    /// </summary>
-    /// <remarks>The IconVisibilityProperty is used to control the display state of the icon within a
-    /// TreeViewItem. By default, the icon is collapsed. Setting this property to <see cref="Visibility.Visible"/> will
-    /// display the icon, while <see cref="Visibility.Collapsed"/> or <see cref="Visibility.Hidden"/> will hide it. This
-    /// property can be used in styles, templates, or code to customize the appearance of TreeViewItem
-    /// controls.</remarks>
+    /// <summary>Identifies the dependency property that controls whether the icon is shown.</summary>
+    /// <remarks>Styles, templates, and code can set this property. The default collapses the icon. Hidden keeps its layout space.</remarks>
     public static readonly DependencyProperty IconVisibilityProperty = DependencyProperty.Register(
         nameof(IconVisibility),
         typeof(Visibility),
         typeof(TreeViewItem),
         new(Visibility.Collapsed));
 
-    /// <summary>Gets or sets displayed <see cref="IconElement"/>.</summary>
+    /// <summary>Gets or sets the icon shown beside this item. Null collapses the icon.</summary>
     [Bindable(true)]
     [Category("Appearance")]
     public IconElement? Icon
@@ -66,9 +59,9 @@ public class TreeViewItem : System.Windows.Controls.TreeViewItem
     /// <inheritdoc/>
     protected override bool IsItemItsOwnContainerOverride(object item) => item is TreeViewItem;
 
-    /// <summary>Provides the IconPropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Shows the icon when one is assigned and collapses it when none is assigned.</summary>
+    /// <param name="d">The object whose icon changed. The callback acts only on CrissCross tree items.</param>
+    /// <param name="e">The change data that supplies the new icon.</param>
     private static void IconPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not TreeViewItem item)

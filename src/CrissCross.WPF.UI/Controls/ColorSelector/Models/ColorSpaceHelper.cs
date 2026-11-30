@@ -8,7 +8,10 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Provides the ColorSpaceHelper member.</summary>
+/// <summary>
+/// Converts colors between red, green, and blue (RGB), hue, saturation, and value (HSV),
+/// and hue, saturation, and lightness (HSL).
+/// </summary>
 internal static class ColorSpaceHelper
 {
     /// <summary>The hue-sector offset used when blue is the largest RGB component.</summary>
@@ -47,11 +50,14 @@ internal static class ColorSpaceHelper
     /// <summary>The integer hue sector for purple in RGB conversion switch expressions.</summary>
     private const int PurpleHueSector = 4;
 
-    /// <summary>Converts RGB to HSV, returns -1 for undefined channels.</summary>
-    /// <param name="r">Red channel.</param>
-    /// <param name="g">Green channel.</param>
-    /// <param name="b">Blue channel.</param>
-    /// <returns>Values in order: Hue (0-360 or -1), Saturation (0-1 or -1), Value (0-1).</returns>
+    /// <summary>Converts RGB to HSV. It uses -1 for a component with no defined value.</summary>
+    /// <param name="r">Red intensity from 0 to 1.</param>
+    /// <param name="g">Green intensity from 0 to 1.</param>
+    /// <param name="b">Blue intensity from 0 to 1.</param>
+    /// <returns>
+    /// Hue in degrees, then saturation and value from 0 to 1. Gray has no hue.
+    /// Black has neither hue nor saturation.
+    /// </returns>
     internal static Tuple<double, double, double> RgbToHsv(double r, double g, double b)
     {
         double min;
@@ -99,11 +105,14 @@ internal static class ColorSpaceHelper
         return new(h, s, v);
     }
 
-    /// <summary>Converts RGB to HSL, returns -1 for undefined channels.</summary>
-    /// <param name="r">Red channel.</param>
-    /// <param name="g">Green channel.</param>
-    /// <param name="b">Blue channel.</param>
-    /// <returns>Values in order: Hue (0-360 or -1), Saturation (0-1 or -1), Lightness (0-1).</returns>
+    /// <summary>Converts RGB to HSL. It uses -1 for a component with no defined value.</summary>
+    /// <param name="r">Red intensity from 0 to 1.</param>
+    /// <param name="g">Green intensity from 0 to 1.</param>
+    /// <param name="b">Blue intensity from 0 to 1.</param>
+    /// <returns>
+    /// Hue in degrees, then saturation and lightness from 0 to 1. Gray has no hue.
+    /// Black has neither hue nor saturation.
+    /// </returns>
     internal static Tuple<double, double, double> RgbToHsl(double r, double g, double b)
     {
         double h;
@@ -153,10 +162,10 @@ internal static class ColorSpaceHelper
     }
 
     /// <summary>Converts HSV to RGB.</summary>
-    /// <param name="h">Hue, 0-360.</param>
-    /// <param name="s">Saturation, 0-1.</param>
-    /// <param name="v">Value, 0-1.</param>
-    /// <returns>Values (0-1) in order: R, G, B.</returns>
+    /// <param name="h">Hue in degrees from 0 to 360. An angle of 360 maps to 0.</param>
+    /// <param name="s">Saturation from 0 to 1. At 0 the hue has no effect.</param>
+    /// <param name="v">Value from 0 to 1.</param>
+    /// <returns>Red, green, and blue intensities from 0 to 1, in that order.</returns>
     internal static Tuple<double, double, double> HsvToRgb(double h, double s, double v)
     {
         if (s == 0)
@@ -189,10 +198,10 @@ internal static class ColorSpaceHelper
     }
 
     /// <summary>Converts HSV to HSL.</summary>
-    /// <param name="h">Hue, 0-360.</param>
-    /// <param name="s">Saturation, 0-1.</param>
-    /// <param name="v">Value, 0-1.</param>
-    /// <returns>Values in order: Hue (same), Saturation (0-1 or -1), Lightness (0-1).</returns>
+    /// <param name="h">Hue in degrees from 0 to 360.</param>
+    /// <param name="s">Saturation from 0 to 1.</param>
+    /// <param name="v">Value from 0 to 1.</param>
+    /// <returns>The same hue, then saturation and lightness from 0 to 1. Black and white return -1 for saturation.</returns>
     internal static Tuple<double, double, double> HsvToHsl(double h, double s, double v)
     {
         var hsl_l = v * (1 - (s / LightnessScale));
@@ -205,10 +214,10 @@ internal static class ColorSpaceHelper
     }
 
     /// <summary>Converts HSL to RGB.</summary>
-    /// <param name="h">Hue, 0-360.</param>
-    /// <param name="s">Saturation, 0-1.</param>
-    /// <param name="l">Lightness, 0-1.</param>
-    /// <returns>Values (0-1) in order: R, G, B.</returns>
+    /// <param name="h">Hue in degrees. Use an angle from 0 up to, but not including, 360.</param>
+    /// <param name="s">Saturation from 0 to 1.</param>
+    /// <param name="l">Lightness from 0 to 1.</param>
+    /// <returns>Red, green, and blue intensities from 0 to 1, in that order.</returns>
     internal static Tuple<double, double, double> HslToRgb(double h, double s, double l)
     {
         var hueCircleSegment = (int)(h / DegreesPerHueSector);
@@ -248,10 +257,10 @@ internal static class ColorSpaceHelper
     }
 
     /// <summary>Converts HSL to HSV.</summary>
-    /// <param name="h">Hue, 0-360.</param>
-    /// <param name="s">Saturation, 0-1.</param>
-    /// <param name="l">Lightness, 0-1.</param>
-    /// <returns>Values in order: Hue (same), Saturation (0-1 or -1), Value (0-1).</returns>
+    /// <param name="h">Hue in degrees from 0 to 360.</param>
+    /// <param name="s">Saturation from 0 to 1.</param>
+    /// <param name="l">Lightness from 0 to 1.</param>
+    /// <returns>The same hue, then saturation and value from 0 to 1. Black returns -1 for saturation.</returns>
     internal static Tuple<double, double, double> HslToHsv(double h, double s, double l)
     {
         var hsv_v = l + (s * Math.Min(l, 1 - l));

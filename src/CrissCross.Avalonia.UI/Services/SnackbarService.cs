@@ -39,10 +39,10 @@ public class SnackbarService : ISnackbarService
         _presenter ?? throw new InvalidOperationException("The SnackbarPresenter has not been set.");
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException">No snackbar presenter has been set.</exception>
     /// <remarks>
     /// The service reuses one snackbar and shows it at once, ahead of any queue. A zero <paramref name="timeout"/> uses <see cref="DefaultTimeOut"/>.
     /// </remarks>
-    /// <exception cref="ArgumentNullException">No snackbar presenter has been set.</exception>
     public void Show(
         string title,
         string message,

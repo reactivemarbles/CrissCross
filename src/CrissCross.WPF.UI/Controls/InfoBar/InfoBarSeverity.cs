@@ -8,21 +8,18 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents InfoBarSeverity.</summary>
+/// <summary>Describes the type of message shown by an information bar.</summary>
 public enum InfoBarSeverity
 {
     /// <summary>Indicates the InfoBar is displaying general information that requires the user's attention.</summary>
     Informational = 0,
 
-    /// <summary>
-    /// Communicates that the InfoBar is displaying information regarding a long-running and/or background task
-    /// that has completed successfully.
-    /// </summary>
+    /// <summary>Reports a successful task, including background work.</summary>
     Success = 1,
 
-    /// <summary>Provides the Warning member.</summary>
+    /// <summary>Warns about a problem or a condition that may need attention.</summary>
     Warning = 2,
 
-    /// <summary>Provides the Error member.</summary>
+    /// <summary>Reports a failure.</summary>
     Error = 3,
 }

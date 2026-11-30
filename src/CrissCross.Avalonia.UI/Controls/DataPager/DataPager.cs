@@ -63,10 +63,7 @@ public class DataPager : TemplatedControl
             () => PaginationState?.CanGoLast == true);
     }
 
-    /// <summary>
-    /// Gets or sets the shared pagination state that the control displays.
-    /// If it is null, the four page commands cannot run.
-    /// </summary>
+    /// <summary>Gets or sets the shared pagination state that the control displays. If it is null, the four page commands cannot run.</summary>
     public PaginationState? PaginationState
     {
         get => GetValue(PaginationStateProperty);
@@ -137,10 +134,7 @@ public class DataPager : TemplatedControl
         return new(clampedPageIndex, pageSize, SortKey, SortDescending, QueryState);
     }
 
-    /// <summary>
-    /// Creates a page request, stores it in <see cref="CurrentRequest"/> and passes it to <see cref="PageRequestCommand"/>.
-    /// The command runs only if it is set and says it can run.
-    /// </summary>
+    /// <summary>Creates a page request, stores it in <see cref="CurrentRequest"/> and passes it to <see cref="PageRequestCommand"/>. The command runs only if it is set and says it can run.</summary>
     /// <param name="pageIndex">The page to move to, counting from zero. <see cref="CreateRequest"/> limits the value.</param>
     /// <exception cref="ArgumentException"><see cref="PaginationState"/> reports fewer than one total page.</exception>
     public void MoveToPage(int pageIndex)

@@ -22,7 +22,7 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Interaction logic for MessageBox.xaml.</summary>
+/// <summary>Shows message requests in a window overlay and returns a standard or custom button result.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class MessageBoxAsync : IListenForMessages
 {
@@ -47,58 +47,58 @@ public partial class MessageBoxAsync : IListenForMessages
     /// <summary>Identifies the read-only Buttons dependency property.</summary>
     private static readonly DependencyPropertyKey ButtonsPropertyKey;
 
-    /// <summary>Stores the _closeOkCommand value.</summary>
+    /// <summary>Records the standard OK result.</summary>
     private readonly ReactiveCommand<Unit, MessageBoxResult>? _closeOkCommand;
 
-    /// <summary>Stores the _custom0Command value.</summary>
+    /// <summary>Records the result of the first custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom0Command;
 
-    /// <summary>Stores the _custom1Command value.</summary>
+    /// <summary>Records the result of the second custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom1Command;
 
-    /// <summary>Stores the _custom2Command value.</summary>
+    /// <summary>Records the result of the third custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom2Command;
 
-    /// <summary>Stores the _custom3Command value.</summary>
+    /// <summary>Records the result of the fourth custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom3Command;
 
-    /// <summary>Stores the _custom4Command value.</summary>
+    /// <summary>Records the result of the fifth custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom4Command;
 
-    /// <summary>Stores the _custom5Command value.</summary>
+    /// <summary>Records the result of the sixth custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom5Command;
 
-    /// <summary>Stores the _custom6Command value.</summary>
+    /// <summary>Records the result of the seventh custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom6Command;
 
-    /// <summary>Stores the _custom7Command value.</summary>
+    /// <summary>Records the result of the eighth custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom7Command;
 
-    /// <summary>Stores the _custom8Command value.</summary>
+    /// <summary>Records the result of the ninth custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom8Command;
 
-    /// <summary>Stores the _custom9Command value.</summary>
+    /// <summary>Records the result of the tenth custom button.</summary>
     private readonly ReactiveCommand<Unit, CustomMessageBoxResult>? _custom9Command;
 
-    /// <summary>Stores the _customMessageBoxResult value.</summary>
+    /// <summary>Holds the custom button result while the request waits for a selection.</summary>
     private CustomMessageBoxResult _customMessageBoxResult;
 
-    /// <summary>Stores the _messageBoxResult value.</summary>
+    /// <summary>Holds the standard button result while the request waits for a selection.</summary>
     private MessageBoxResult _messageBoxResult;
 
-    /// <summary>Stores the _cancelButton value.</summary>
+    /// <summary>The reusable Cancel button, created on first use.</summary>
     private Button? _cancelButton;
 
-    /// <summary>Stores the _closeButton value.</summary>
+    /// <summary>The reusable Close button, created on first use.</summary>
     private Button? _closeButton;
 
-    /// <summary>Stores the _noButton value.</summary>
+    /// <summary>The reusable No button, created on first use.</summary>
     private Button? _noButton;
 
-    /// <summary>Stores the _okbutton value.</summary>
+    /// <summary>The reusable OK button, created on first use.</summary>
     private Button? _okbutton;
 
-    /// <summary>Stores the _yesButton value.</summary>
+    /// <summary>The reusable Yes button, created on first use.</summary>
     private Button? _yesButton;
 
     /// <summary>Initializes static members of the <see cref="MessageBoxAsync" /> class.</summary>
@@ -142,83 +142,74 @@ public partial class MessageBoxAsync : IListenForMessages
         };
     }
 
-    /// <summary>Gets the dialog buttons.</summary>
+    /// <summary>Gets the live collection of buttons displayed by the overlay.</summary>
     public ObservableCollection<Button> Buttons => (ObservableCollection<Button>)GetValue(ButtonsProperty);
 
-    /// <summary>Gets the close window command that sets the dialog result to a null value.</summary>
+    /// <summary>Gets the command that answers the current standard request with Cancel.</summary>
     public ICommand CloseCommand { get; }
 
-    /// <summary>Gets the close window command that sets the dialog result to false.</summary>
+    /// <summary>Gets the command that answers the current standard request with No.</summary>
     public ICommand CloseFalseCommand { get; }
 
-    /// <summary>Gets the close window command that sets the dialog result to True.</summary>
+    /// <summary>Gets the command that answers the current standard request with Yes.</summary>
     public ICommand CloseTrueCommand { get; }
 
-    /// <summary>Gets the Cancel button.</summary>
+    /// <summary>Gets the Cancel button, which responds to Escape when shown.</summary>
     public Button CancelButton => _cancelButton ??= CreateDialogButton("Cancel", false, true, CloseCommand);
 
-    /// <summary>Gets the Close button.</summary>
+    /// <summary>Gets the default Close button. It reports Cancel.</summary>
     public Button CloseButton => _closeButton ??= CreateDialogButton("Close", true, false, CloseCommand);
 
-    /// <summary>Gets the Yes button.</summary>
+    /// <summary>Gets the default Yes button for questions.</summary>
     public Button YesButton => _yesButton ??= CreateDialogButton("Yes", true, false, CloseTrueCommand);
 
-    /// <summary>Gets the No button.</summary>
+    /// <summary>Gets the No button, which can act as the escape action.</summary>
     public Button NoButton => _noButton ??= CreateDialogButton("No", false, true, CloseFalseCommand);
 
-    /// <summary>Gets the OK button.</summary>
+    /// <summary>Gets the default OK button for acknowledgments.</summary>
     public Button OkButton => _okbutton ??= CreateDialogButton("Ok", true, false, _closeOkCommand);
 
-    /// <summary>Gets the custom button0.</summary>
-    /// <value>The custom button0.</value>
+    /// <summary>Gets the first custom button, which is also the default action.</summary>
+    /// <value>Null until a request creates this button.</value>
     public Button? CustomButton0 { get; private set; }
 
-    /// <summary>Gets the custom button1.</summary>
-    /// <value>The custom button1.</value>
+    /// <summary>Gets the second custom button from the latest request to supply one.</summary>
     public Button? CustomButton1 { get; private set; }
 
-    /// <summary>Gets the custom button2.</summary>
-    /// <value>The custom button2.</value>
+    /// <summary>Gets the third custom button from the latest request to supply one.</summary>
     public Button? CustomButton2 { get; private set; }
 
-    /// <summary>Gets the custom button3.</summary>
-    /// <value>The custom button3.</value>
+    /// <summary>Gets the fourth custom button from the latest request to supply one.</summary>
     public Button? CustomButton3 { get; private set; }
 
-    /// <summary>Gets the custom button4.</summary>
-    /// <value>The custom button4.</value>
+    /// <summary>Gets the fifth custom button from the latest request to supply one.</summary>
     public Button? CustomButton4 { get; private set; }
 
-    /// <summary>Gets the custom button5.</summary>
-    /// <value>The custom button5.</value>
+    /// <summary>Gets the sixth custom button from the latest request to supply one.</summary>
     public Button? CustomButton5 { get; private set; }
 
-    /// <summary>Gets the custom button6.</summary>
-    /// <value>The custom button6.</value>
+    /// <summary>Gets the seventh custom button from the latest request to supply one.</summary>
     public Button? CustomButton6 { get; private set; }
 
-    /// <summary>Gets the custom button7.</summary>
-    /// <value>The custom button7.</value>
+    /// <summary>Gets the eighth custom button from the latest request to supply one.</summary>
     public Button? CustomButton7 { get; private set; }
 
-    /// <summary>Gets the custom button8.</summary>
-    /// <value>The custom button8.</value>
+    /// <summary>Gets the ninth custom button from the latest request to supply one.</summary>
     public Button? CustomButton8 { get; private set; }
 
-    /// <summary>Gets the custom button9.</summary>
-    /// <value>The custom button9.</value>
+    /// <summary>Gets the tenth custom button from the latest request to supply one.</summary>
     public Button? CustomButton9 { get; private set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Creates the dialog button.</summary>
-    /// <param name="content">The content.</param>
-    /// <param name="isDefault">if set to <c>true</c> [is default].</param>
-    /// <param name="isCancel">if set to <c>true</c> [is cancel].</param>
-    /// <param name="command">The command.</param>
-    /// <returns>A Button.</returns>
+    /// <summary>Creates a message box button with consistent spacing and minimum size.</summary>
+    /// <param name="content">The label shown on the button.</param>
+    /// <param name="isDefault">True to make this the default action.</param>
+    /// <param name="isCancel">True to use this button as the escape action.</param>
+    /// <param name="command">The optional command to run when the button is activated.</param>
+    /// <returns>The configured button.</returns>
     private static Button CreateDialogButton(string content, bool isDefault, bool isCancel, ICommand? command) =>
         new()
         {
@@ -231,10 +222,10 @@ public partial class MessageBoxAsync : IListenForMessages
             Margin = new(DialogButtonLeftMargin, 0, 0, 0),
         };
 
-    /// <summary>Messages the box show.</summary>
-    /// <param name="request">The custom message request.</param>
-    /// <returns>A Value.</returns>
-    /// <exception cref="ArgumentException">Thrown when <c>request.Buttons.Count == 0</c>.</exception>
+    /// <summary>Shows an overlay with custom buttons once the previous message is no longer visible.</summary>
+    /// <param name="request">The title, formatted message, and button labels. Only the first ten labels are used.</param>
+    /// <returns>A task that supplies the selected custom button result after the overlay hides.</returns>
+    /// <exception cref="ArgumentException">The request does not supply any custom buttons.</exception>
     private async Task<CustomMessageBoxResult> MessageBoxShow(CustomMessageBoxRequest request)
     {
         if (request.Buttons.Count == 0)
@@ -277,11 +268,11 @@ public partial class MessageBoxAsync : IListenForMessages
         return customMessageBoxResult;
     }
 
-    /// <summary>Displays a dismiss-able message-box. Click outside of the message area to dismiss.</summary>
+    /// <summary>Shows an overlay with standard buttons once the previous message is no longer visible.</summary>
     /// <param name="bbcode">The text. Use BBCode to style the text.</param>
-    /// <param name="title">The title.</param>
-    /// <param name="button">The buttons to show.</param>
-    /// <returns>Task of MessageBoxResult.</returns>
+    /// <param name="title">The heading, or an empty string for no heading.</param>
+    /// <param name="button">The standard set of buttons. By default, only OK is shown.</param>
+    /// <returns>A task that supplies the standard button result after the overlay hides.</returns>
     private async Task<MessageBoxResult> MessageBoxShow(
         string bbcode,
         string title = "",
@@ -322,9 +313,9 @@ public partial class MessageBoxAsync : IListenForMessages
         return messageBoxResult;
     }
 
-    /// <summary>Provides the GetButtons member.</summary>
-    /// <param name="buttonLabels">The custom button labels.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates up to ten custom buttons and sets the first as the default action.</summary>
+    /// <param name="buttonLabels">The labels in the order they should appear.</param>
+    /// <returns>The buttons in display order, each linked to its corresponding custom result.</returns>
     private List<Button> GetButtons(IReadOnlyList<string> buttonLabels)
     {
         var result = new List<Button>();
@@ -353,10 +344,10 @@ public partial class MessageBoxAsync : IListenForMessages
         return result;
     }
 
-    /// <summary>Gets the buttons.</summary>
-    /// <param name="button">The button.</param>
-    /// <returns>A IEnumerable of Buttons.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Selects the reusable buttons for a standard message request.</summary>
+    /// <param name="button">The set of buttons requested by the caller.</param>
+    /// <returns>The buttons in display order.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The requested button set is not supported.</exception>
     private List<Button> GetButtons(MessageBoxButton button) =>
         button switch
         {

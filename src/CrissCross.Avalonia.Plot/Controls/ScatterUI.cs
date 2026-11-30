@@ -70,8 +70,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
-    /// It redraws the scatter plot for each stream value. Manual scaling is off.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. It redraws the scatter plot for each stream value. Manual scaling is off.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="observable">The stream of series name, X values, Y values and Y axis index.</param>
     /// <param name="color">The hexadecimal color code of the series.</param>
@@ -120,8 +119,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
-    /// It draws a fixed set of points and enables automatic scaling.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. It draws a fixed set of points and enables automatic scaling.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="data">The series name, X values, Y values and Y axis index. Each X value needs a matching Y value.</param>
     /// <param name="color">The hexadecimal color code of the series.</param>
@@ -134,8 +132,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
-    /// It draws a fixed set of points with manual scaling off.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. It draws a fixed set of points with manual scaling off.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="data">The series name, X values, Y values and Y axis index. Each X value needs a matching Y value.</param>
     /// <param name="color">The hexadecimal color code of the series.</param>
@@ -150,8 +147,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
-    /// It draws a fixed set of points once.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. It draws a fixed set of points once.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="data">The series name, X values, Y values and Y axis index. Each X value needs a matching Y value.</param>
     /// <param name="color">The hexadecimal color code of the series.</param>
@@ -269,6 +265,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
     /// If manual or automatic scaling is set, the axis limits fit the data with a margin of 1. The chart refreshes unless the series is paused.
     /// </summary>
     /// <param name="observable">The stream of series data. Values without a name, or without equal and non-empty X and Y lists, are ignored.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateScatter(IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable) =>
         observable
             .Where(static data =>

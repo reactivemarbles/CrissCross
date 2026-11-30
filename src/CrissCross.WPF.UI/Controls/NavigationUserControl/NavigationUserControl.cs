@@ -17,7 +17,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>A reactive UserControl that hosts a ViewModelRoutedViewHost for ViewModel-based navigation.</summary>
+/// <summary>Hosts a navigation region that selects views by view model.</summary>
 /// <seealso cref="UserControl" />
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IUseNavigation" />
@@ -29,20 +29,20 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation, IActivatableView
 {
-    /// <summary>The navigate back is enabled property.</summary>
+    /// <summary>Property for <see cref="NavigateBackIsEnabled"/>.</summary>
     public static readonly DependencyProperty NavigateBackIsEnabledProperty = DependencyProperty.Register(
         nameof(NavigateBackIsEnabled),
         typeof(bool?),
         typeof(NavigationUserControl),
         new(true, OnNavigateBackIsEnabledChanged));
 
-    /// <summary>The navigation frame property.</summary>
+    /// <summary>Property for <see cref="NavigationFrame"/>.</summary>
     public static readonly DependencyProperty NavigationFrameProperty = DependencyProperty.Register(
         nameof(NavigationFrame),
         typeof(ViewModelRoutedViewHost),
         typeof(NavigationUserControl));
 
-    /// <summary>The transition property.</summary>
+    /// <summary>Property for <see cref="Transition"/>.</summary>
     public static readonly DependencyProperty TransitionProperty = DependencyProperty.Register(
         nameof(Transition),
         typeof(TransitionType),
@@ -52,24 +52,24 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
     /// <summary>Initializes a new instance of the <see cref="NavigationUserControl"/> class.</summary>
     public NavigationUserControl() => Loaded += (_, _) => EnsureHost();
 
-    /// <summary>Gets an observable indicating whether the host can navigate back.</summary>
+    /// <summary>Gets the stream that reports whether the host can navigate back. Read this property after the control loads.</summary>
     public IObservable<bool?> CanNavigateBack => NavigationFrame.CanNavigateBackObservable;
 
-    /// <summary>Gets or sets a value indicating whether navigating back is enabled.</summary>
+    /// <summary>Gets or sets the host's back navigation setting. The default is true.</summary>
     public bool? NavigateBackIsEnabled
     {
         get => (bool?)GetValue(NavigateBackIsEnabledProperty);
         set => SetValue(NavigateBackIsEnabledProperty, value);
     }
 
-    /// <summary>Gets the navigation host control.</summary>
+    /// <summary>Gets the host created when the control loads.</summary>
     public ViewModelRoutedViewHost NavigationFrame
     {
         get => (ViewModelRoutedViewHost)GetValue(NavigationFrameProperty);
         private set => SetValue(NavigationFrameProperty, value);
     }
 
-    /// <summary>Gets or sets the transition used when switching views.</summary>
+    /// <summary>Gets or sets the transition used when switching views. The default is a fade.</summary>
     public TransitionType Transition
     {
         get => (TransitionType)GetValue(TransitionProperty);
@@ -80,9 +80,9 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnNavigateBackIsEnabledChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a change to the back navigation setting to the host once it exists.</summary>
+    /// <param name="d">The control whose setting changed.</param>
+    /// <param name="e">The property change containing the new setting, which may be null.</param>
     private static void OnNavigateBackIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationUserControl nuc || nuc.NavigationFrame is null)
@@ -93,9 +93,9 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
         nuc.NavigationFrame.NavigateBackIsEnabled = (bool?)e.NewValue;
     }
 
-    /// <summary>Provides the OnTransitionChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a change to the transition to the host once it exists.</summary>
+    /// <param name="d">The control whose transition changed.</param>
+    /// <param name="e">The property change containing the new transition.</param>
     private static void OnTransitionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NavigationUserControl nuc || nuc.NavigationFrame is null)
@@ -106,7 +106,7 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
         nuc.NavigationFrame.Transition = (TransitionType)e.NewValue;
     }
 
-    /// <summary>Provides the EnsureHost member.</summary>
+    /// <summary>Creates the host if needed, uses it as content if the slot is empty, and registers it as the main host.</summary>
     private void EnsureHost()
     {
         var navigateBackIsEnabled = NavigateBackIsEnabled;

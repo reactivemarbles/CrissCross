@@ -16,9 +16,7 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>
-/// Streams live data to a plot that holds a fixed number of points. New values push the oldest values out of view.
-/// </summary>
+/// <summary>Streams live data to a plot that holds a fixed number of points. New values push the oldest values out of view.</summary>
 /// <remarks>This class runs only on Windows. It reads from an observable data stream and updates the plot on the main user interface thread.
 /// It stores automatic scaling, manual scaling and fixed point settings. You can change the appearance through the chart settings.
 /// Dispose of the object when you no longer need it, to release the chart settings and subscriptions.</remarks>
@@ -186,9 +184,10 @@ public partial class StreamerUI : RxObject, IPlottableUI
     }
 
     /// <summary>Subscribes to a data stream and adds its Y values to the streamer.</summary>
+    /// <param name="observable">The data stream. Items with an empty name, a null or empty list or different list sizes are ignored.</param>
     /// <remarks>If a batch is larger than the streamer, only its newest values are added. The X values are checked but not plotted.
     /// Batches that arrive while the chart settings are paused are discarded. The stream is subscribed to again after an error.</remarks>
-    /// <param name="observable">The data stream. Items with an empty name, a null or empty list or different list sizes are ignored.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateStreamerFixedPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> observable) =>
         observable

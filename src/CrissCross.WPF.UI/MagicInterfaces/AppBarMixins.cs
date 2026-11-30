@@ -11,44 +11,42 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>App Bar Mixins.</summary>
+/// <summary>Lets a view control the application bar and lets the host register the controls and actions it provides.</summary>
 public static class AppBarMixins
 {
-    /// <summary>Stores the _setAppBarIsStickyFunc value.</summary>
+    /// <summary>The handler that sets whether the application bar stays open.</summary>
     private static readonly SingleAssign<Action<bool>> _setAppBarIsStickyFunc = new();
 
-    /// <summary>Stores the _getAppBarIsStickyFunc value.</summary>
+    /// <summary>The handler that reports whether the application bar stays open.</summary>
     private static readonly SingleAssign<Func<bool>> _getAppBarIsStickyFunc = new();
 
-    /// <summary>Stores the _showAppBarFunc value.</summary>
+    /// <summary>The handler that opens the application bar.</summary>
     private static readonly SingleAssign<Action<bool>> _showAppBarFunc = new();
 
-    /// <summary>Stores the _hideAppBarFunc value.</summary>
+    /// <summary>The handler that closes the application bar.</summary>
     private static readonly SingleAssign<Action> _hideAppBarFunc = new();
 
-    /// <summary>Stores the _getAppBarLeftFunc value.</summary>
+    /// <summary>The provider for controls on the left side of the application bar.</summary>
     private static readonly SingleAssign<Func<ObservableCollection<FrameworkElement>>> _getAppBarLeftFunc = new();
 
-    /// <summary>Stores the _getAppBarRightFunc value.</summary>
+    /// <summary>The provider for controls on the right side of the application bar.</summary>
     private static readonly SingleAssign<Func<ObservableCollection<FrameworkElement>>> _getAppBarRightFunc = new();
 
-    /// <summary>Stores the _getNavBarLeftFunc value.</summary>
+    /// <summary>The provider for controls on the left side of the navigation bar.</summary>
     private static readonly SingleAssign<Func<ObservableCollection<FrameworkElement>>> _getNavBarLeftFunc = new();
 
-    /// <summary>Stores the _getNavBarFunc value.</summary>
+    /// <summary>The provider for controls in the navigation bar.</summary>
     private static readonly SingleAssign<Func<ObservableCollection<FrameworkElement>>> _getNavBarFunc = new();
 
-    /// <summary>Stores the _getMainMenuFunc value.</summary>
+    /// <summary>The provider for controls in the main menu.</summary>
     private static readonly SingleAssign<Func<ObservableCollection<FrameworkElement>>> _getMainMenuFunc = new();
 
-    /// <summary>Provides extension members.</summary>
-    /// <param name="dummy">The dummy value.</param>
+    /// <summary>Exposes host controls and actions to views that can control the application bar.</summary>
+    /// <param name="dummy">The view that requests an application bar operation.</param>
     extension(IControlAppBar dummy)
     {
-        /// <summary>Gets the Applications Left AppBar container.</summary>
-        /// <returns>
-        /// ObservableCollection of FrameworkElement.
-        /// </returns>
+        /// <summary>Gets the controls on the left side of the application bar.</summary>
+        /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? AppBarLeft()
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -56,10 +54,8 @@ public static class AppBarMixins
             return _getAppBarLeftFunc.Value?.Invoke();
         }
 
-        /// <summary>Menus the link groups.</summary>
-        /// <returns>
-        /// A Value.
-        /// </returns>
+        /// <summary>Gets the main menu controls.</summary>
+        /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? MainMenu()
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -67,10 +63,8 @@ public static class AppBarMixins
             return _getMainMenuFunc.Value?.Invoke();
         }
 
-        /// <summary>Navs the bar left.</summary>
-        /// <returns>
-        /// A Value.
-        /// </returns>
+        /// <summary>Gets the controls on the left side of the navigation bar.</summary>
+        /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? NavBarLeft()
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -78,10 +72,8 @@ public static class AppBarMixins
             return _getNavBarLeftFunc.Value?.Invoke();
         }
 
-        /// <summary>Gets the Applications Right AppBar container.</summary>
-        /// <returns>
-        /// ObservableCollection of FrameworkElement.
-        /// </returns>
+        /// <summary>Gets the controls on the right side of the application bar.</summary>
+        /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? AppBarRight()
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -89,10 +81,8 @@ public static class AppBarMixins
             return _getAppBarRightFunc.Value?.Invoke();
         }
 
-        /// <summary>Navs the bar right.</summary>
-        /// <returns>
-        /// A Value.
-        /// </returns>
+        /// <summary>Gets the navigation bar controls.</summary>
+        /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? NavBar()
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -100,12 +90,12 @@ public static class AppBarMixins
             return _getNavBarFunc.Value?.Invoke();
         }
 
-        /// <summary>Shows the application bar.</summary>
+        /// <summary>Opens the application bar without keeping it open.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ShowAppBar() => dummy.ShowAppBar(false);
 
         /// <summary>Shows the application bar.</summary>
-        /// <param name="isSticky">if set to <c>true</c> [is sticky].</param>
+        /// <param name="isSticky"><see langword="true"/> to keep the bar open; otherwise, <see langword="false"/>.</param>
         public void ShowAppBar(bool isSticky)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -121,8 +111,8 @@ public static class AppBarMixins
             _hideAppBarFunc.Value?.Invoke();
         }
 
-        /// <summary>Sets the AppBar is sticky.</summary>
-        /// <param name="value">if set to <c>true</c> [value].</param>
+        /// <summary>Sets whether the application bar stays open.</summary>
+        /// <param name="value"><see langword="true"/> to keep the bar open; otherwise, <see langword="false"/>.</param>
         public void AppBarIsSticky(bool value)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -130,10 +120,8 @@ public static class AppBarMixins
             _setAppBarIsStickyFunc.Value?.Invoke(value);
         }
 
-        /// <summary>Gets the AppBar is sticky.</summary>
-        /// <returns>
-        /// bool.
-        /// </returns>
+        /// <summary>Gets whether the application bar stays open.</summary>
+        /// <returns>The host's setting, or <see langword="null"/> if no provider is registered.</returns>
         public bool? AppBarIsSticky()
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -142,13 +130,13 @@ public static class AppBarMixins
         }
     }
 
-    /// <summary>Provides extension members.</summary>
-    /// <param name="dummy">The dummy value.</param>
+    /// <summary>Registers host actions and control collections. Each registration keeps the first handler supplied.</summary>
+    /// <param name="dummy">The host that supplies application and navigation bar controls.</param>
     extension(IHaveAppBar dummy)
     {
-        /// <summary>Applications the bar is sticky listener.</summary>
-        /// <param name="getValue">The get value.</param>
-        /// <param name="setValue">The set value.</param>
+        /// <summary>Registers handlers for reading and changing whether the application bar stays open.</summary>
+        /// <param name="getValue">Returns whether the bar stays open.</param>
+        /// <param name="setValue">Changes whether the bar stays open.</param>
         public void AppBarIsStickyListener(Func<bool> getValue, Action<bool> setValue)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -157,8 +145,8 @@ public static class AppBarMixins
             _getAppBarIsStickyFunc.Assign(getValue);
         }
 
-        /// <summary>Navs the bar right listener.</summary>
-        /// <param name="getValue">The get value.</param>
+        /// <summary>Registers the provider for navigation bar controls.</summary>
+        /// <param name="getValue">Returns the host's navigation bar controls.</param>
         public void NavBarListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -166,8 +154,8 @@ public static class AppBarMixins
             _getNavBarFunc.Assign(getValue);
         }
 
-        /// <summary>Menus the link groups listener.</summary>
-        /// <param name="getValue">The get value.</param>
+        /// <summary>Registers the provider for main menu controls.</summary>
+        /// <param name="getValue">Returns the host's main menu controls.</param>
         public void MainMenuListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -175,8 +163,8 @@ public static class AppBarMixins
             _getMainMenuFunc.Assign(getValue);
         }
 
-        /// <summary>Navs the bar left listener.</summary>
-        /// <param name="getValue">The get value.</param>
+        /// <summary>Registers the provider for controls on the left side of the navigation bar.</summary>
+        /// <param name="getValue">Returns the controls on that side.</param>
         public void NavBarLeftListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -184,8 +172,8 @@ public static class AppBarMixins
             _getNavBarLeftFunc.Assign(getValue);
         }
 
-        /// <summary>Applications the bar left listener.</summary>
-        /// <param name="getValue">The get value.</param>
+        /// <summary>Registers the provider for controls on the left side of the application bar.</summary>
+        /// <param name="getValue">Returns the controls on that side.</param>
         public void AppBarLeftListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -193,8 +181,8 @@ public static class AppBarMixins
             _getAppBarLeftFunc.Assign(getValue);
         }
 
-        /// <summary>Applications the bar right listener.</summary>
-        /// <param name="getValue">The get value.</param>
+        /// <summary>Registers the provider for controls on the right side of the application bar.</summary>
+        /// <param name="getValue">Returns the controls on that side.</param>
         public void AppBarRightListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -202,8 +190,8 @@ public static class AppBarMixins
             _getAppBarRightFunc.Assign(getValue);
         }
 
-        /// <summary>Shows the application bar listener.</summary>
-        /// <param name="e">The e.</param>
+        /// <summary>Registers the handler that opens the application bar.</summary>
+        /// <param name="e">Opens the bar. Its argument indicates whether the bar should stay open.</param>
         public void ShowAppBarListener(Action<bool> e)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
@@ -211,8 +199,8 @@ public static class AppBarMixins
             _showAppBarFunc.Assign(e);
         }
 
-        /// <summary>Hides the application bar listener.</summary>
-        /// <param name="e">The e.</param>
+        /// <summary>Registers the handler that closes the application bar.</summary>
+        /// <param name="e">Closes the bar when called.</param>
         public void HideAppBarListener(Action e)
         {
             ThrowHelper.ThrowIfNull(dummy, nameof(dummy));

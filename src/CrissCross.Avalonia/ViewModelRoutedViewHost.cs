@@ -270,15 +270,12 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     }
 
     /// <summary>Requests navigation to the previous entry in the history.</summary>
-    /// <remarks>
-    /// The request happens only when <see cref="NavigateBackIsEnabled"/> and <see cref="CanNavigateBack"/> are <c>true</c> and the history has more than one entry.
-    /// The previous view model comes from the application locator.
-    /// </remarks>
     /// <param name="parameter">Extra data passed with the navigation events. It may be <see langword="null"/>.</param>
     /// <returns>
     /// The target view model. When no request is made, it is the target of the latest earlier request. It is <see langword="null"/> when there is no target.
     /// </returns>
     /// <exception cref="ArgumentException">A request is made and neither <see cref="HostName"/> nor <see cref="Name"/> is set.</exception>
+    /// <remarks>The request needs back navigation to be enabled and at least two history entries. It resolves the previous view model through the application locator.</remarks>
     public IRxObject? NavigateBack(object? parameter = null)
     {
         if (NavigateBackIsEnabled == true && CanNavigateBack == true && NavigationStack.Count > 1)

@@ -8,41 +8,37 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents a contract with a service that provides tools for manipulating the theme.</summary>
+/// <summary>Reads the Windows theme and changes the application's theme and accent colors.</summary>
 public interface IThemeService
 {
-    /// <summary>Gets current application theme.</summary>
-    /// <returns>Currently set application theme.</returns>
+    /// <summary>Gets the theme in use by the application.</summary>
+    /// <returns>The active application theme, which may differ from the Windows theme.</returns>
     ApplicationTheme GetTheme();
 
-    /// <summary>Gets current system theme.</summary>
-    /// <returns>Currently set Windows theme.</returns>
+    /// <summary>Gets the current Windows theme as an application theme.</summary>
+    /// <returns>The application theme that corresponds to the Windows setting.</returns>
     ApplicationTheme GetSystemTheme();
 
-    /// <summary>Gets current system theme.</summary>
-    /// <returns>Currently set Windows theme using system enumeration.</returns>
+    /// <summary>Gets the current Windows theme without converting it to an application theme.</summary>
+    /// <returns>The Windows theme as a system theme value.</returns>
     SystemTheme GetNativeSystemTheme();
 
-    /// <summary>Sets current application theme.</summary>
-    /// <param name="applicationTheme">The applicationTheme value.</param>
+    /// <summary>Changes the application's active theme.</summary>
+    /// <param name="applicationTheme">The theme to apply to the application.</param>
     /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
     bool SetTheme(ApplicationTheme applicationTheme);
 
-    /// <summary>Sets currently used Windows OS accent.</summary>
+    /// <summary>Applies the current Windows accent color to the application.</summary>
     /// <returns><see langword="true"/> if the operation succeeds. <see langword="false"/> otherwise.</returns>
     bool SetSystemAccent();
 
-    /// <summary>Sets current application accent.</summary>
-    /// <param name="accentColor">The accentColor value.</param>
-    /// <returns>
-    ///   <see langword="true" /> if the operation succeeds. <see langword="false" /> otherwise.
-    /// </returns>
+    /// <summary>Applies a color to the application's accent resources.</summary>
+    /// <param name="accentColor">The color to use as the application accent.</param>
+    /// <returns><see langword="true"/> if the operation succeeds; otherwise, <see langword="false"/>.</returns>
     bool SetAccent(Color accentColor);
 
-    /// <summary>Sets current application accent.</summary>
-    /// <param name="accentSolidBrush">The accentSolidBrush value.</param>
-    /// <returns>
-    ///   <see langword="true" /> if the operation succeeds. <see langword="false" /> otherwise.
-    /// </returns>
+    /// <summary>Applies a solid brush's color to the application's accent resources.</summary>
+    /// <param name="accentSolidBrush">The brush that supplies the accent color and opacity.</param>
+    /// <returns><see langword="true"/> if the operation succeeds; otherwise, <see langword="false"/>.</returns>
     bool SetAccent(SolidColorBrush accentSolidBrush);
 }

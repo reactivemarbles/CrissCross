@@ -10,64 +10,64 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Extensions for the <see cref="ISnackbarService"/>.</summary>
+/// <summary>Shows brief snackbar messages with optional icons, styles, and timeouts.</summary>
 public static class SnackbarServiceExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="snackbarService">The snackbarService value.</param>
+    /// <summary>Adds shortcuts that fill in common snackbar settings.</summary>
+    /// <param name="snackbarService">The service that displays the message. A null service does nothing.</param>
     extension(ISnackbarService snackbarService)
     {
-        /// <summary>Shows the snackbar. If it is already visible, firstly hides it for a moment, changes its content,
-        /// and then shows it again.</summary>
-        /// <param name="title">Name displayed on top of snackbar.</param>
-        /// <param name="message">Message inside the snackbar.</param>
+        /// <summary>Shows a snackbar with the secondary style, no icon, and the service's default timeout.</summary>
+        /// <param name="title">The heading above the message.</param>
+        /// <param name="message">The text shown in the snackbar body.</param>
+        /// <remarks>If a snackbar is visible, the service hides it before showing this message.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Show(string title, string message) =>
             snackbarService?.Show(title, message, ControlAppearance.Secondary, null, snackbarService.DefaultTimeOut);
 
-        /// <summary>Shows the snackbar. If it is already visible, firstly hides it for a moment, changes its content,
-        /// and then shows it again.</summary>
-        /// <param name="title">Name displayed on top of snackbar.</param>
-        /// <param name="message">Message inside the snackbar.</param>
-        /// <param name="appearance">Display style.</param>
+        /// <summary>Shows a styled snackbar with no icon and the service's default timeout.</summary>
+        /// <param name="title">The heading above the message.</param>
+        /// <param name="message">The text shown in the snackbar body.</param>
+        /// <param name="appearance">The visual style of the snackbar.</param>
+        /// <remarks>If a snackbar is visible, the service hides it before showing this message.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Show(string title, string message, ControlAppearance appearance) =>
             snackbarService?.Show(title, message, appearance, null, snackbarService.DefaultTimeOut);
 
-        /// <summary>Shows the snackbar. If it is already visible, firstly hides it for a moment, changes its content,
-        /// and then shows it again.</summary>
-        /// <param name="title">Name displayed on top of snackbar.</param>
-        /// <param name="message">Message inside the snackbar.</param>
-        /// <param name="icon">Additional icon on the left.</param>
+        /// <summary>Shows a snackbar with an icon, the secondary style, and the service's default timeout.</summary>
+        /// <param name="title">The heading above the message.</param>
+        /// <param name="message">The text shown in the snackbar body.</param>
+        /// <param name="icon">The icon shown to the left of the text.</param>
+        /// <remarks>If a snackbar is visible, the service hides it before showing this message.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Show(string title, string message, IconElement icon) =>
             snackbarService?.Show(title, message, ControlAppearance.Secondary, icon, snackbarService.DefaultTimeOut);
 
-        /// <summary>Shows the snackbar. If it is already visible, firstly hides it for a moment, changes its content,
-        /// and then shows it again.</summary>
-        /// <param name="title">Name displayed on top of snackbar.</param>
-        /// <param name="message">Message inside the snackbar.</param>
-        /// <param name="timeout">The time after which the snackbar should disappear.</param>
+        /// <summary>Shows a snackbar with the secondary style, no icon, and a custom timeout.</summary>
+        /// <param name="title">The heading above the message.</param>
+        /// <param name="message">The text shown in the snackbar body.</param>
+        /// <param name="timeout">How long the snackbar stays visible before it hides.</param>
+        /// <remarks>If a snackbar is visible, the service hides it before showing this message.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Show(string title, string message, TimeSpan timeout) =>
             snackbarService?.Show(title, message, ControlAppearance.Secondary, null, timeout);
 
-        /// <summary>Shows the snackbar. If it is already visible, firstly hides it for a moment, changes its content,
-        /// and then shows it again.</summary>
-        /// <param name="title">Name displayed on top of snackbar.</param>
-        /// <param name="message">Message inside the snackbar.</param>
-        /// <param name="appearance">Display style.</param>
-        /// <param name="timeout">The time after which the snackbar should disappear.</param>
+        /// <summary>Shows a styled snackbar with no icon and a custom timeout.</summary>
+        /// <param name="title">The heading above the message.</param>
+        /// <param name="message">The text shown in the snackbar body.</param>
+        /// <param name="appearance">The visual style of the snackbar.</param>
+        /// <param name="timeout">How long the snackbar stays visible before it hides.</param>
+        /// <remarks>If a snackbar is visible, the service hides it before showing this message.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Show(string title, string message, ControlAppearance appearance, TimeSpan timeout) =>
             snackbarService?.Show(title, message, appearance, null, timeout);
 
-        /// <summary>Shows the snackbar. If it is already visible, firstly hides it for a moment, changes its content,
-        /// and then shows it again.</summary>
-        /// <param name="title">Name displayed on top of snackbar.</param>
-        /// <param name="message">Message inside the snackbar.</param>
-        /// <param name="icon">Additional icon on the left.</param>
-        /// <param name="timeout">The time after which the snackbar should disappear.</param>
+        /// <summary>Shows a snackbar with an icon, the secondary style, and a custom timeout.</summary>
+        /// <param name="title">The heading above the message.</param>
+        /// <param name="message">The text shown in the snackbar body.</param>
+        /// <param name="icon">The icon shown to the left of the text.</param>
+        /// <param name="timeout">How long the snackbar stays visible before it hides.</param>
+        /// <remarks>If a snackbar is visible, the service hides it before showing this message.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Show(string title, string message, IconElement icon, TimeSpan timeout) =>
             snackbarService?.Show(title, message, ControlAppearance.Secondary, icon, timeout);

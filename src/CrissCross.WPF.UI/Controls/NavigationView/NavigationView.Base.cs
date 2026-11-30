@@ -14,36 +14,35 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a container that enables navigation of app content. It has a header, a view for the main
-/// content, and a menu pane for navigation commands.</summary>
+/// <summary>Displays pages with a header, a destination menu and optional search and breadcrumbs.</summary>
 [ToolboxItem(true)]
 [System.Drawing.ToolboxBitmap(typeof(NavigationView), "NavigationView.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class NavigationView : System.Windows.Controls.Control, INavigationView
 {
-    /// <summary>The header content property.</summary>
+    /// <summary>The attached property that supplies a page title for the navigation item.</summary>
     public static readonly DependencyProperty HeaderContentProperty = DependencyProperty.RegisterAttached(
         "HeaderContent",
         typeof(object),
         typeof(NavigationView),
         new FrameworkPropertyMetadata(null));
 
-    /// <summary>Provides the titleBarPaneOpenMargin member.</summary>
+    /// <summary>The title bar's left clearance when the pane is open.</summary>
     private static readonly Thickness titleBarPaneOpenMargin = new(35, 0, 0, 0);
 
-    /// <summary>Provides the titleBarPaneCompactMargin member.</summary>
+    /// <summary>The title bar's left clearance when the pane is compact.</summary>
     private static readonly Thickness titleBarPaneCompactMargin = new(55, 0, 0, 0);
 
-    /// <summary>Provides the autoSuggestBoxMargin member.</summary>
+    /// <summary>The default search box margins when a title bar is present.</summary>
     private static readonly Thickness autoSuggestBoxMargin = new(8, 8, 8, 16);
 
-    /// <summary>Provides the frameMargin member.</summary>
+    /// <summary>The top space reserved above the frame for the title bar.</summary>
     private static readonly Thickness frameMargin = new(0, 50, 0, 0);
 
-    /// <summary>Provides the MenuItemsPropertyKey member.</summary>
+    /// <summary>The key used to initialize the read-only main menu collection property.</summary>
     private static readonly DependencyPropertyKey MenuItemsPropertyKey;
 
-    /// <summary>Provides the FooterMenuItemsPropertyKey member.</summary>
+    /// <summary>The key used to initialize the read-only footer menu collection property.</summary>
     private static readonly DependencyPropertyKey FooterMenuItemsPropertyKey;
 
     /// <summary>The page identifier or target tag navigation views dictionary.</summary>
@@ -52,10 +51,10 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
     /// <summary>The page type navigation views dictionary.</summary>
     private readonly Dictionary<Type, INavigationViewItem> _pageTypeNavigationViewsDictionary = [];
 
-    /// <summary>Stores the _autoSuggestBoxItems value.</summary>
+    /// <summary>The labels available as search suggestions.</summary>
     private readonly ObservableCollection<string> _autoSuggestBoxItems = [];
 
-    /// <summary>Stores the _breadcrumbBarItems value.</summary>
+    /// <summary>The current navigation path projected into breadcrumb labels and identifiers.</summary>
     private readonly ObservableCollection<NavigationViewBreadcrumbItem> _breadcrumbBarItems = [];
 
     /// <summary>Initializes static members of the <see cref="NavigationView"/> class.</summary>
@@ -109,23 +108,23 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Gets the content of the header.</summary>
-    /// <param name="target">The target.</param>
-    /// <returns>An object.</returns>
+    /// <summary>Reads the attached header content from a page.</summary>
+    /// <param name="target">The page that may supply a header.</param>
+    /// <returns>The attached content, or null if none is set.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static object? GetHeaderContent(FrameworkElement target) => target?.GetValue(HeaderContentProperty);
 
-    /// <summary>Sets the content of the header.</summary>
-    /// <param name="target">The target.</param>
-    /// <param name="headerContent">Content of the header.</param>
+    /// <summary>Sets the attached header content that navigation can use to label the page.</summary>
+    /// <param name="target">The page that supplies the header.</param>
+    /// <param name="headerContent">The content to display in its navigation item.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetHeaderContent(FrameworkElement target, object headerContent) =>
         target?.SetValue(HeaderContentProperty, headerContent);
 
     ////internal void ToggleAllExpands()
     ////    // TODO: When shift clicked on navigationviewitem
-    /// <summary>Provides the OnNavigationViewItemClick member.</summary>
-    /// <param name="navigationViewItem">The navigationViewItem value.</param>
+    /// <summary>Raises the item-invoked event and tries to open the clicked item's page.</summary>
+    /// <param name="navigationViewItem">The item the user selected.</param>
     internal void OnNavigationViewItemClick(NavigationViewItem navigationViewItem)
     {
         OnItemInvoked();
@@ -133,8 +132,8 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         _ = NavigateInternal(navigationViewItem);
     }
 
-    /// <summary>Updates the state of the visual.</summary>
-    /// <param name="navigationView">The navigation view.</param>
+    /// <summary>Applies the open or compact visual state in layouts that support both states.</summary>
+    /// <param name="navigationView">The view whose pane state controls the visual state.</param>
     protected static void UpdateVisualState(NavigationView navigationView)
     {
         // Skip display modes that don't have multiple states
@@ -167,9 +166,9 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         AddItemsToDictionaries();
     }
 
-    /// <summary>This virtual method is called when this element is detached form a loaded tree.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Detaches event handlers and clears destination lookups and history when the view unloads.</summary>
+    /// <param name="sender">The view leaving the visual tree.</param>
+    /// <param name="e">The unload event data.</param>
     protected virtual void OnUnloaded(object sender, RoutedEventArgs e)
     {
         // Do not remove Loaded handler so re-load works after reattachment
@@ -222,11 +221,8 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         AutoSuggestBoxSymbolButton.Click -= AutoSuggestBoxSymbolButtonOnClick;
     }
 
-    /// <summary>Invoked when an unhandled <see cref="E:System.Windows.Input.Mouse.MouseDown" />Ã¯Â¿Â½attached event reaches
-    /// an element in its route that is derived from this class. Implement this method to add class handling for this
-    /// event.</summary>
-    /// <param name="e">The <see cref="T:System.Windows.Input.MouseButtonEventArgs" /> that contains the event data.
-    /// This event data reports details about the mouse button that was pressed and the handled state.</param>
+    /// <summary>Attempts back navigation when the first side mouse button is pressed.</summary>
+    /// <param name="e">The mouse event marked handled for that button.</param>
     protected override void OnMouseDown(MouseButtonEventArgs e)
     {
         // Back button
@@ -239,35 +235,35 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         base.OnMouseDown(e);
     }
 
-    /// <summary>This virtual method is called when ActualWidth or ActualHeight (or both) changed.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="SizeChangedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Lets derived views respond to a change in rendered width or height.</summary>
+    /// <param name="sender">The view whose size changed.</param>
+    /// <param name="e">The old and new sizes.</param>
     protected virtual void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
         // TODO: Update reveal
     }
 
-    /// <summary>This virtual method is called when <see cref="BackButton" /> is clicked.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Attempts to move to the previous journal entry when the back button is clicked.</summary>
+    /// <param name="sender">The back button.</param>
+    /// <param name="e">The click event data.</param>
     protected virtual void OnBackButtonClick(object sender, RoutedEventArgs e) => GoBack();
 
-    /// <summary>This virtual method is called when <see cref="ToggleButton" /> is clicked.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Opens a closed pane or closes an open pane when the toggle button is clicked.</summary>
+    /// <param name="sender">The pane toggle button.</param>
+    /// <param name="e">The click event data.</param>
     protected virtual void OnToggleButtonClick(object sender, RoutedEventArgs e) => IsPaneOpen = !IsPaneOpen;
 
-    /// <summary>This virtual method is called when <see cref="AutoSuggestBoxSymbolButton" /> is clicked.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Toggles the pane and tries to focus the search box.</summary>
+    /// <param name="sender">The search symbol button.</param>
+    /// <param name="e">The click event data.</param>
     protected virtual void AutoSuggestBoxSymbolButtonOnClick(object sender, RoutedEventArgs e)
     {
         IsPaneOpen = !IsPaneOpen;
         AutoSuggestBox?.Focus();
     }
 
-    /// <summary>This virtual method is called when <see cref="PaneDisplayMode"/> is changed.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Hides the back and pane toggle buttons in the left fluent layout.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The pane display mode is not supported.</exception>
     protected virtual void OnPaneDisplayModeChanged()
     {
         if (PaneDisplayMode == NavigationViewPaneDisplayMode.LeftFluent)
@@ -288,12 +284,12 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         throw new ArgumentOutOfRangeException(nameof(PaneDisplayMode), PaneDisplayMode, null);
     }
 
-    /// <summary>This virtual method is called when <see cref="ItemTemplate"/> is changed.</summary>
+    /// <summary>Applies the changed item template to the main and footer menus.</summary>
     protected virtual void OnItemTemplateChanged() => UpdateMenuItemsTemplate();
 
-    /// <summary>Breadcrumbs the bar on item clicked.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The <see cref="BreadcrumbBarItemClickedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Tries to open the page identified by the selected breadcrumb.</summary>
+    /// <param name="sender">The breadcrumb bar that raised the event.</param>
+    /// <param name="e">The event data containing the selected breadcrumb item.</param>
     protected virtual void BreadcrumbBarOnItemClicked(object? sender, BreadcrumbBarItemClickedEventArgs e)
     {
         if (e?.Item is not NavigationViewBreadcrumbItem item)
@@ -304,8 +300,8 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         _ = Navigate(item.PageId);
     }
 
-    /// <summary>Adds the items to dictionaries.</summary>
-    /// <param name="list">The list.</param>
+    /// <summary>Registers menu items and their descendants by identifier, tag and page type without replacing existing keys.</summary>
+    /// <param name="list">The menu items to register.</param>
     protected virtual void AddItemsToDictionaries(IEnumerable list)
     {
         if (list is null)
@@ -344,15 +340,15 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         }
     }
 
-    /// <summary>Adds the items to dictionaries.</summary>
+    /// <summary>Registers both the main and footer items in the destination lookups.</summary>
     protected virtual void AddItemsToDictionaries()
     {
         AddItemsToDictionaries(MenuItems);
         AddItemsToDictionaries(FooterMenuItems);
     }
 
-    /// <summary>Adds the items to automatic suggest box items.</summary>
-    /// <param name="list">The list.</param>
+    /// <summary>Adds nonblank labels for menu items with page types, including descendants.</summary>
+    /// <param name="list">The menu items to search for labels.</param>
     protected virtual void AddItemsToAutoSuggestBoxItems(IEnumerable list)
     {
         if (list is null)
@@ -381,17 +377,17 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         }
     }
 
-    /// <summary>Adds the items to automatic suggest box items.</summary>
+    /// <summary>Adds search suggestions from both the main and footer menus.</summary>
     protected virtual void AddItemsToAutoSuggestBoxItems()
     {
         AddItemsToAutoSuggestBoxItems(MenuItems);
         AddItemsToAutoSuggestBoxItems(FooterMenuItems);
     }
 
-    /// <summary>Navigates to menu item from automatic suggest box.</summary>
-    /// <param name="list">The list.</param>
-    /// <param name="selectedSuggestBoxItem">The selected suggest box item.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Finds the first menu item with the selected label, tries to open its page and focuses the item.</summary>
+    /// <param name="list">The menu items to search, including their descendants.</param>
+    /// <param name="selectedSuggestBoxItem">The exact label of the selected suggestion.</param>
+    /// <returns>True if a matching item was found, even if navigation was cancelled; otherwise, false.</returns>
     protected virtual bool NavigateToMenuItemFromAutoSuggestBox(IEnumerable list, string selectedSuggestBoxItem)
     {
         if (list is null)
@@ -424,8 +420,8 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         return false;
     }
 
-    /// <summary>Updates the menu items template.</summary>
-    /// <param name="list">The list.</param>
+    /// <summary>Applies the view's non-null item template to navigation items in the list.</summary>
+    /// <param name="list">The items to check for a template update.</param>
     protected virtual void UpdateMenuItemsTemplate(IList list)
     {
         if (list is null)
@@ -449,14 +445,14 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         }
     }
 
-    /// <summary>Updates the menu items template.</summary>
+    /// <summary>Applies the item template to the main and footer menus.</summary>
     protected virtual void UpdateMenuItemsTemplate()
     {
         UpdateMenuItemsTemplate(MenuItems);
         UpdateMenuItemsTemplate(FooterMenuItems);
     }
 
-    /// <summary>Closes the navigation view item menus.</summary>
+    /// <summary>Closes the item menus when the pane closes and preserves the current destination or its parent as active.</summary>
     protected virtual void CloseNavigationViewItemMenus()
     {
         if (_journal.Count == 0 || IsPaneOpen)
@@ -478,8 +474,8 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         currentItem.NavigationViewItemParent?.Activate(this);
     }
 
-    /// <summary>Deactivates the menu items.</summary>
-    /// <param name="list">The list.</param>
+    /// <summary>Clears the active state of the navigation items in the list.</summary>
+    /// <param name="list">The items to deactivate.</param>
     protected void DeactivateMenuItems(IEnumerable list)
     {
         if (list is null)
@@ -496,7 +492,7 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         }
     }
 
-    /// <summary>Provides the OnLoaded member.</summary>
+    /// <summary>Reattaches the menu and size handlers and refreshes the pane's visual state.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -521,7 +517,7 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         UpdateVisualState((NavigationView)sender);
     }
 
-    /// <summary>Provides the UpdateAutoSuggestBoxSuggestions member.</summary>
+    /// <summary>Rebuilds the suggestion list from the menus when the view has a search box.</summary>
     private void UpdateAutoSuggestBoxSuggestions()
     {
         if (AutoSuggestBox is null)
@@ -557,9 +553,9 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         _ = NavigateToMenuItemFromAutoSuggestBox(FooterMenuItems, selectedSuggestBoxItem);
     }
 
-    /// <summary>Provides the AutoSuggestBoxOnQuerySubmitted member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Tries to open the first suggestion that contains every query word, ignoring case.</summary>
+    /// <param name="sender">The search box that raised the event.</param>
+    /// <param name="args">The submitted query text.</param>
     private void AutoSuggestBoxOnQuerySubmitted(object? sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
         var suggestions = new List<string>();
@@ -598,10 +594,10 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
         _ = NavigateToMenuItemFromAutoSuggestBox(FooterMenuItems, element);
     }
 
-    /// <summary>Provides the NavigationStackOnCollectionChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Mirrors additions, removals, root replacement and resets in the breadcrumb list.</summary>
+    /// <param name="sender">The active path collection.</param>
+    /// <param name="e">The change to mirror. Moving an item is ignored.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The collection notification has an unknown action.</exception>
     [DebuggerStepThrough]
     private void NavigationStackOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {

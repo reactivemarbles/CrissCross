@@ -8,8 +8,8 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decompression;
 namespace CrissCross.WPF.UI.Controls.Decompression;
 #endif
 
-/// <summary>Provides the BitReader member.</summary>
-/// <param name="buffer">The buffer value.</param>
+/// <summary>Reads packed GIF codes from the least significant bit first.</summary>
+/// <param name="buffer">The bytes containing the packed codes.</param>
 internal sealed class BitReader(byte[] buffer)
 {
     /// <summary>The number of bits in the local read window.</summary>
@@ -24,18 +24,19 @@ internal sealed class BitReader(byte[] buffer)
     /// <summary>The byte-aligned bit position mask.</summary>
     private const int ByteAlignedBitPositionMask = 0x07;
 
-    /// <summary>Stores the _bytePosition value.</summary>
+    /// <summary>The offset of the first byte in the current read window, or -1 before the first read.</summary>
     private int _bytePosition = -1;
 
-    /// <summary>Stores the _bitPosition value.</summary>
+    /// <summary>The number of bits consumed from the current read window.</summary>
     private int _bitPosition;
 
-    /// <summary>Stores the _currentvalue.</summary>
+    /// <summary>The unread bits of the current window, shifted down to start at bit zero.</summary>
     private int _currentValue = -1;
 
-    /// <summary>Provides the ReadBits member.</summary>
-    /// <param name="bitCount">The bitCount value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the next packed code and advances by its bit width.</summary>
+    /// <param name="bitCount">The code width in bits. GIF codes are at most 12 bits wide.</param>
+    /// <returns>The bits as a nonnegative integer.</returns>
+    /// <remarks>This method does not return an end-of-stream marker. The decoder must look for the stop code.</remarks>
     internal int ReadBits(int bitCount)
     {
         // The following code assumes it's running on a little-endian architecture.
@@ -63,8 +64,8 @@ internal sealed class BitReader(byte[] buffer)
         return value;
     }
 
-    /// <summary>Provides the ReadInt32 member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Loads up to four bytes at the current byte offset, least significant byte first.</summary>
+    /// <returns>The packed window, with missing bytes left as zero.</returns>
     private int ReadInt32()
     {
         var value = 0;

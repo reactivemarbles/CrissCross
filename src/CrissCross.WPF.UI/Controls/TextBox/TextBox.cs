@@ -239,11 +239,11 @@ public class TextBox : System.Windows.Controls.TextBox
         OnClearButtonClick();
     }
 
-    /// <summary>Called when [placeholder enabled changed].</summary>
+    /// <summary>Checks whether the placeholder should appear after its enabled setting changes.</summary>
     protected virtual void OnPlaceholderEnabledChanged() => SetPlaceholderTextVisibility();
 
-    /// <summary>Provides the OnPlaceholderEnabledChanged member.</summary>
-    /// <param name="d">The d value.</param>
+    /// <summary>Notifies a text box that its placeholder setting changed.</summary>
+    /// <param name="d">The object that received the change. The callback acts only on text boxes.</param>
     /// <param name="_">Unused event arguments required by the dependency property callback.</param>
     private static void OnPlaceholderEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs _)
     {

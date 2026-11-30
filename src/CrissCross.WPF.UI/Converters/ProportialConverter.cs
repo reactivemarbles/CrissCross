@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Converters;
 namespace CrissCross.WPF.UI.Converters;
 #endif
 
-/// <summary>Provides the ProportialConverter member.</summary>
+/// <summary>Scales a value in proportion to the available size.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class ProportialConverter : IMultiValueConverter
 {
@@ -27,12 +27,12 @@ public sealed class ProportialConverter : IMultiValueConverter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the Convert member.</summary>
-    /// <param name="values">The values value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Multiplies the first value by the ratio of available size to the scale divisor.</summary>
+    /// <param name="values">At least three inputs in order: the value to scale, available size, and a nonzero divisor. Each must be a double.</param>
+    /// <param name="targetType">The unused target property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns>The scaled value, or zero if any of the three inputs is not a double.</returns>
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
         values[PrimaryValueIndex] switch
         {
@@ -42,12 +42,12 @@ public sealed class ProportialConverter : IMultiValueConverter
             _ => 0,
         };
 
-    /// <summary>Provides the ConvertBack member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetTypes">The targetTypes value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Skips updates to the inputs that produced the scaled value.</summary>
+    /// <param name="value">The target value. It is ignored.</param>
+    /// <param name="targetTypes">The unused source property types.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns>An array containing a single <see cref="Binding.DoNothing"/> value.</returns>
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
         [Binding.DoNothing];
 }

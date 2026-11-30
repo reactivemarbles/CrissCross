@@ -77,7 +77,7 @@ internal static class User32
         CONTEXTHELP = 0xF180,
         SEPARATOR = 0xF00F,
 
-        /// <summary>SCF_ISSECURE member.</summary>
+        /// <summary>Indicates that the screen saver requested by the system command is secure.</summary>
         F_ISSECURE = 0x00000001,
         ICON = MINIMIZE,
         ZOOM = MAXIMIZE,
@@ -253,7 +253,7 @@ internal static class User32
         ACCENT_INVALID_STATE = 5
     }
 
-    /// <summary>NativeMonitorInfo member.</summary>
+    /// <summary>Holds a monitor's bounds, work area and flags in virtual-screen coordinates.</summary>
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     public sealed class NativeMonitorInfo
     {
@@ -263,7 +263,7 @@ internal static class User32
         public Int32 Flags;
     }
 
-    /// <summary>NativeRectangle member.</summary>
+    /// <summary>Represents a Windows rectangle using integer coordinates for its four edges.</summary>
     [Serializable, StructLayout(LayoutKind.Sequential)]
     public struct NativeRectangle
     {
@@ -341,7 +341,7 @@ internal static class User32
         // REMOVE = 2,
     }
 
-    /// <summary>MSGFLTINFO member.</summary>
+    /// <summary>Reports the extended result of changing a window's message filter.</summary>
     public enum MSGFLTINFO
     {
         NONE = 0,
@@ -1215,12 +1215,12 @@ internal static class User32
     /// offset into the extra window memory.
     /// <para>Note: This function has been superseded by the <see cref="SetWindowLongPtr"/> function. To write code that
     /// is compatible with both 32-bit and 64-bit versions of Windows, use the SetWindowLongPtr function.</para>
-    /// <para>Unicode declaration for <see cref="GetWindowLongPtr"/></para>
+    /// <para>Calls the Unicode entry point.</para>
     /// </summary>
-    /// <param name="dwNewLong">The replacement value.</param>
     /// <param name="hWnd">A handle to the window and, indirectly, the class to which the window belongs.</param>
     /// <param name="nIndex">The zero-based offset to the value to be set. Valid values are in the range zero through
     /// the number of bytes of extra window memory, minus the size of an integer.</param>
+    /// <param name="dwNewLong">The 32-bit value to write at the selected index.</param>
     /// <returns>If the function succeeds, the return value is the previous value of the specified 32-bit
     /// integer.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -1232,12 +1232,12 @@ internal static class User32
     /// offset into the extra window memory.
     /// <para>Note: This function has been superseded by the <see cref="SetWindowLongPtr"/> function. To write code that
     /// is compatible with both 32-bit and 64-bit versions of Windows, use the SetWindowLongPtr function.</para>
-    /// <para>ANSI declaration for <see cref="GetWindowLongPtr"/></para>
+    /// <para>Calls the ANSI entry point.</para>
     /// </summary>
-    /// <param name="dwNewLong">The replacement value.</param>
     /// <param name="hWnd">A handle to the window and, indirectly, the class to which the window belongs.</param>
     /// <param name="nIndex">The zero-based offset to the value to be set. Valid values are in the range zero through
     /// the number of bytes of extra window memory, minus the size of an integer.</param>
+    /// <param name="dwNewLong">The 32-bit value to write at the selected index.</param>
     /// <returns>If the function succeeds, the return value is the previous value of the specified 32-bit
     /// integer.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -1250,10 +1250,10 @@ internal static class User32
     /// <para>Note: This function has been superseded by the <see cref="SetWindowLongPtr"/> function. To write code that
     /// is compatible with both 32-bit and 64-bit versions of Windows, use the SetWindowLongPtr function.</para>
     /// </summary>
-    /// <param name="dwNewLong">The replacement value.</param>
     /// <param name="hWnd">A handle to the window and, indirectly, the class to which the window belongs.</param>
     /// <param name="nIndex">The zero-based offset to the value to be set. Valid values are in the range zero through
     /// the number of bytes of extra window memory, minus the size of an integer.</param>
+    /// <param name="dwNewLong">The 32-bit value to write at the selected index.</param>
     /// <returns>If the function succeeds, the return value is the previous value of the specified 32-bit
     /// integer.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -1265,12 +1265,10 @@ internal static class User32
     /// offset into the extra window memory.
     /// <para>Note: This function has been superseded by the <see cref="SetWindowLongPtr"/> function. To write code that
     /// is compatible with both 32-bit and 64-bit versions of Windows, use the SetWindowLongPtr function.</para>
-    /// <para>ANSI declaration for <see cref="GetWindowLongPtr"/></para>
     /// </summary>
-    /// <param name="dwNewLong">The replacement value.</param>
-    /// <param name="hWnd">A handle to the window and, indirectly, the class to which the window belongs.</param>
-    /// <param name="nIndex">The zero-based offset to the value to be set. Valid values are in the range zero through
-    /// the number of bytes of extra window memory, minus the size of an integer.</param>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="nIndex">The predefined window attribute to change.</param>
+    /// <param name="dwNewLong">The 32-bit value to assign to that attribute.</param>
     /// <returns>If the function succeeds, the return value is the previous value of the specified 32-bit
     /// integer.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -1282,12 +1280,10 @@ internal static class User32
     /// offset into the extra window memory.
     /// <para>Note: This function has been superseded by the <see cref="SetWindowLongPtr"/> function. To write code that
     /// is compatible with both 32-bit and 64-bit versions of Windows, use the SetWindowLongPtr function.</para>
-    /// <para>ANSI declaration for <see cref="GetWindowLongPtr"/></para>
     /// </summary>
-    /// <param name="dwNewLong">New window style.</param>
-    /// <param name="hWnd">A handle to the window and, indirectly, the class to which the window belongs.</param>
-    /// <param name="nIndex">The zero-based offset to the value to be set. Valid values are in the range zero through
-    /// the number of bytes of extra window memory, minus the size of an integer.</param>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="nIndex">The predefined window attribute to change.</param>
+    /// <param name="dwNewLong">The window style flags to assign to that attribute.</param>
     /// <returns>If the function succeeds, the return value is the previous value of the specified 32-bit
     /// integer.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -1299,9 +1295,9 @@ internal static class User32
     /// extra window memory.
     /// <para>Unicode declaration for <see cref="SetWindowLongPtr"/></para>
     /// </summary>
-    /// <param name="dwNewLong">The replacement value.</param>
-    /// <param name="hWnd">A handle to the window and, indirectly, the class to which the window belongs.</param>
-    /// <param name="nIndex">The zero-based offset to the value to be set.</param>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="nIndex">A window attribute constant or a zero-based byte offset into extra window memory.</param>
+    /// <param name="dwNewLong">The pointer-sized value to write at the selected index.</param>
     /// <returns>If the function succeeds, the return value is the previous value of the specified offset.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32, CharSet = CharSet.Auto)]
@@ -1312,9 +1308,9 @@ internal static class User32
     /// extra window memory.
     /// <para>ANSI declaration for <see cref="SetWindowLongPtr"/></para>
     /// </summary>
-    /// <param name="dwNewLong">The replacement value.</param>
-    /// <param name="hWnd">A handle to the window and, indirectly, the class to which the window belongs.</param>
-    /// <param name="nIndex">The zero-based offset to the value to be set.</param>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="nIndex">A window attribute constant or a zero-based byte offset into extra window memory.</param>
+    /// <param name="dwNewLong">The pointer-sized value to write at the selected index.</param>
     /// <returns>If the function succeeds, the return value is the previous value of the specified offset.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32, CharSet = CharSet.Auto)]
@@ -1322,15 +1318,19 @@ internal static class User32
 
     /// <summary>Changes an attribute of the specified window. The function also sets a value at the specified offset in
     /// the extra window memory.</summary>
-    /// <param name="dwNewLong">The replacement value.</param>
-    /// <param name="hWnd">A handle to the window and, indirectly, the class to which the window belongs.</param>
-    /// <param name="nIndex">The zero-based offset to the value to be set.</param>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="nIndex">A window attribute constant or a zero-based byte offset into extra window memory.</param>
+    /// <param name="dwNewLong">The pointer-sized value to write at the selected index.</param>
     /// <returns>If the function succeeds, the return value is the previous value of the specified offset.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32, CharSet = CharSet.Auto)]
     public static extern IntPtr SetWindowLongPtr([In] IntPtr hWnd, [In] int nIndex, [In] IntPtr dwNewLong);
 
-    /// <summary>Changes an attribute of the specified window.</summary>
+    /// <summary>Writes a 32-bit value to a window attribute or to extra window memory.</summary>
+    /// <param name="hWnd">The handle of the window to update.</param>
+    /// <param name="nIndex">A window attribute constant or a zero-based byte offset into extra window memory.</param>
+    /// <param name="dwNewLong">The value to write at the selected index.</param>
+    /// <returns>The previous value, or zero on failure.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32, CharSet = CharSet.Auto, SetLastError = true)]
     public static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
@@ -1410,17 +1410,17 @@ internal static class User32
     [DllImport(Libraries.User32)]
     public static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint dwFlags);
 
-    /// <summary>Gets the monitor information.</summary>
-    /// <param name="hMonitor">The h monitor.</param>
-    /// <param name="lpmi">The lpmi.</param>
-    /// <returns></returns>
+    /// <summary>Retrieves the bounds, work area and flags of a display monitor.</summary>
+    /// <param name="hMonitor">The handle of the monitor to query.</param>
+    /// <param name="lpmi">Receives the monitor information. Set its size before calling.</param>
+    /// <returns><see langword="true"/> if the query succeeds; otherwise, <see langword="false"/>.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32)]
     public static extern bool GetMonitorInfo(IntPtr hMonitor, NativeMonitorInfo lpmi);
 
     /// <summary>Retrieves the specified system metric or system configuration setting. Note that all dimensions
     /// retrieved by GetSystemMetrics are in pixels.</summary>
-    /// <param name="nIndex">The nIndex value.</param>
+    /// <param name="nIndex">The system metric or configuration setting to query.</param>
     /// <returns>If the function succeeds, the return value is the requested system metric or configuration
     /// setting.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -1491,61 +1491,49 @@ internal static class User32
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetCursorPos([Out] out WinDef.POINT lpPoint);
 
-    /// <summary>
-    /// <summary>Provides the UnionRect member.</summary>
-    /// </summary>
-    /// <param name="rc1"></param>
-    /// <param name="rc2"></param>
-    /// <param name="rcDst"></param>
-    /// <returns></returns>
+    /// <summary>Finds the smallest rectangle that contains both nonempty input rectangles.</summary>
+    /// <param name="rcDst">Receives the bounding rectangle, or an empty rectangle if both inputs are empty.</param>
+    /// <param name="rc1">The first input rectangle.</param>
+    /// <param name="rc2">The second input rectangle.</param>
+    /// <returns><see langword="true"/> if the bounding rectangle is not empty; otherwise, <see langword="false"/>.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32)]
     public static extern bool UnionRect(out WinDef.RECT rcDst, ref WinDef.RECT rc1, ref WinDef.RECT rc2);
 
-    /// <summary>
-    /// <summary>Provides the IntersectRect member.</summary>
-    /// </summary>
-    /// <param name="rc1"></param>
-    /// <param name="rc2"></param>
-    /// <param name="rcDest"></param>
-    /// <returns></returns>
+    /// <summary>Finds the area shared by two rectangles.</summary>
+    /// <param name="rcDest">Receives the intersection, or an empty rectangle if the inputs do not overlap.</param>
+    /// <param name="rc1">The first input rectangle.</param>
+    /// <param name="rc2">The second input rectangle.</param>
+    /// <returns><see langword="true"/> if the rectangles overlap; otherwise, <see langword="false"/>.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32, SetLastError = true)]
     public static extern bool IntersectRect(ref WinDef.RECT rcDest, ref WinDef.RECT rc1, ref WinDef.RECT rc2);
 
-    /// <summary>
-    /// <summary>Provides the GetShellWindow member.</summary>
-    /// </summary>
-    /// <returns></returns>
+    /// <summary>Gets the desktop window owned by the Windows shell.</summary>
+    /// <returns>The shell's desktop window handle, or zero if the shell is not running.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32)]
     public static extern IntPtr GetShellWindow();
 
-    /// <summary>
-    /// <summary>Provides the MapVirtualKey member.</summary>
-    /// </summary>
-    /// <param name="nMapType"></param>
-    /// <param name="nVirtKey"></param>
-    /// <returns></returns>
+    /// <summary>Translates between virtual-key codes, hardware scan codes and character values.</summary>
+    /// <param name="nVirtKey">The virtual-key or scan code, depending on the translation requested.</param>
+    /// <param name="nMapType">The Windows mapping constant that selects the translation.</param>
+    /// <returns>The translated code or character value, or zero if there is no translation.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32, CharSet = CharSet.Unicode)]
     public static extern int MapVirtualKey(int nVirtKey, int nMapType);
 
-    /// <summary>
-    /// <summary>Provides the GetSysColor member.</summary>
-    /// </summary>
-    /// <param name="nIndex"></param>
-    /// <returns></returns>
+    /// <summary>Gets the current Windows color for a display element.</summary>
+    /// <param name="nIndex">The Windows system color index for the display element.</param>
+    /// <returns>The color as a Windows COLORREF value, or zero if the index is unsupported.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32)]
     public static extern int GetSysColor(int nIndex);
 
-    /// <summary>
-    /// <summary>Provides the GetSystemMenu member.</summary>
-    /// </summary>
-    /// <param name="bRevert"></param>
-    /// <param name="hWnd"></param>
-    /// <returns></returns>
+    /// <summary>Gets a window's system menu for editing, or resets it to the default menu.</summary>
+    /// <param name="hWnd">The window whose system menu to access.</param>
+    /// <param name="bRevert"><see langword="true"/> to reset the menu; <see langword="false"/> to get an editable copy.</param>
+    /// <returns>The editable menu handle, or zero when resetting it.</returns>
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport(Libraries.User32)]
     public static extern IntPtr GetSystemMenu(

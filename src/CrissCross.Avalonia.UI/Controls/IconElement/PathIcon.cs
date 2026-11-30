@@ -19,10 +19,7 @@ public class PathIcon : IconElement
     public static readonly StyledProperty<Geometry?> DataProperty =
         AvaloniaProperty.Register<PathIcon, Geometry?>(nameof(Data));
 
-    /// <summary>
-    /// Initializes static members of the <see cref="PathIcon"/> class.
-    /// It makes the icon redraw when its data changes.
-    /// </summary>
+    /// <summary>Initializes static members of the <see cref="PathIcon"/> class. It makes the icon redraw when its data changes.</summary>
     static PathIcon() => AffectsRender<PathIcon>(DataProperty);
 
     /// <summary>

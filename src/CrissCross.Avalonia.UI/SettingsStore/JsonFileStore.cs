@@ -57,13 +57,13 @@ public class JsonFileStore : IStore
     public string FolderPath { get; set; }
 
     /// <inheritdoc/>
+    /// <exception cref="NotSupportedException">The JSON serializer does not support a saved value type.</exception>
     /// <remarks>
     /// Names are matched without regard to letter case. A missing file gives an empty dictionary.
     /// File access errors and invalid JSON are ignored, and the result holds only the entries read before the error.
     /// A value that cannot be converted from JSON is returned as <see langword="null"/>.
     /// When the saved type cannot be found, numbers become <see cref="long"/> or <see cref="double"/>, objects become dictionaries and arrays become lists.
     /// </remarks>
-    /// <exception cref="NotSupportedException">The JSON serializer does not support a saved value type.</exception>
     public IDictionary<string, object?> GetData(string id)
     {
         var filePath = GetFilePath(id);
@@ -108,9 +108,9 @@ public class JsonFileStore : IStore
     }
 
     /// <inheritdoc/>
-    /// <remarks>This method creates the folder if needed and replaces any existing file. It saves each value with its type name. File errors are not caught.</remarks>
     /// <exception cref="ArgumentNullException"><paramref name="id"/> or <paramref name="values"/> is <see langword="null"/>.</exception>
     /// <exception cref="NotSupportedException">The JSON serializer does not support the type of a value.</exception>
+    /// <remarks>This method creates the folder if needed and replaces any existing file. It saves each value with its type name. File errors are not caught.</remarks>
     public void SetData(string id, IDictionary<string, object?> values)
     {
         ArgumentNullException.ThrowIfNull(id);

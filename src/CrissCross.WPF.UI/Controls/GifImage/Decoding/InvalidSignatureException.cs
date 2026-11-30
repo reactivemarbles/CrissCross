@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Represents InvalidSignatureException.</summary>
+/// <summary>Reports that the first three bytes of the file are not the GIF signature.</summary>
 /// <seealso cref="GifDecoderException" />
 [Serializable]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -18,13 +18,13 @@ public class InvalidSignatureException : GifDecoderException
     public InvalidSignatureException() { }
 
     /// <summary>Initializes a new instance of the <see cref="InvalidSignatureException"/> class.</summary>
-    /// <param name="message">The message value.</param>
+    /// <param name="message">The message describing the signature the decoder found.</param>
     public InvalidSignatureException(string message)
         : base(message) { }
 
     /// <summary>Initializes a new instance of the <see cref="InvalidSignatureException"/> class.</summary>
-    /// <param name="message">The message value.</param>
-    /// <param name="inner">The inner value.</param>
+    /// <param name="message">The message describing the signature the decoder found.</param>
+    /// <param name="inner">The underlying exception that caused this error.</param>
     public InvalidSignatureException(string message, Exception inner)
         : base(message, inner) { }
 

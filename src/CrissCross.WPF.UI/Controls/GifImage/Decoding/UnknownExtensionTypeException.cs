@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Represents UnknownExtensionTypeException.</summary>
+/// <summary>Reports that the GIF decoder did not recognize the label that identifies an extension's type.</summary>
 /// <seealso cref="GifDecoderException" />
 [Serializable]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -18,13 +18,13 @@ public class UnknownExtensionTypeException : GifDecoderException
     public UnknownExtensionTypeException() { }
 
     /// <summary>Initializes a new instance of the <see cref="UnknownExtensionTypeException"/> class.</summary>
-    /// <param name="message">The message value.</param>
+    /// <param name="message">The message describing the unrecognized extension label.</param>
     public UnknownExtensionTypeException(string message)
         : base(message) { }
 
     /// <summary>Initializes a new instance of the <see cref="UnknownExtensionTypeException"/> class.</summary>
-    /// <param name="message">The message value.</param>
-    /// <param name="inner">The inner value.</param>
+    /// <param name="message">The message describing the unrecognized extension label.</param>
+    /// <param name="inner">The underlying exception that caused this error.</param>
     public UnknownExtensionTypeException(string message, Exception inner)
         : base(message, inner) { }
 

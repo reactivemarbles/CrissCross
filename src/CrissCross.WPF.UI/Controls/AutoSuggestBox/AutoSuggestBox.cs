@@ -17,9 +17,11 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a text control that makes suggestions to users as they enter text using a keyboard. The app is
-/// notified when text has been changed by the user and is responsible for providing relevant suggestions for this
-/// control to display.</summary>
+/// <summary>Shows search suggestions as the user types into a text box.</summary>
+/// <remarks>
+/// Supply <see cref="OriginalItemsSource"/> to use the built-in filter.
+/// Handle <see cref="TextChanged"/> to supply suggestions yourself.
+/// </remarks>
 /// <example>
 /// <code lang="xml">
 /// &lt;ui:AutoSuggestBox x:Name="AutoSuggestBox" PlaceholderText="Search"&gt;
@@ -116,25 +118,25 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         typeof(EventHandler<AutoSuggestBoxTextChangedEventArgs>),
         typeof(AutoSuggestBox));
 
-    /// <summary>The element text box.</summary>
+    /// <summary>The template part name for the editable text box.</summary>
     private const string ElementTextBox = "PART_TextBox";
 
-    /// <summary>The element suggestions popup.</summary>
+    /// <summary>The template part name for the popup that contains suggestions.</summary>
     private const string ElementSuggestionsPopup = "PART_SuggestionsPopup";
 
-    /// <summary>The element suggestions list.</summary>
+    /// <summary>The template part name for the list of available suggestions.</summary>
     private const string ElementSuggestionsList = "PART_SuggestionsList";
 
-    /// <summary>Stores the _changingTextAfterSuggestionChosen value.</summary>
+    /// <summary>Marks a text change that came from selecting a suggestion.</summary>
     private bool _changingTextAfterSuggestionChosen;
 
-    /// <summary>Stores the _isChangedTextOutSideOfTextBox value.</summary>
+    /// <summary>Marks a text change that came from setting the dependency property in code.</summary>
     private bool _isChangedTextOutSideOfTextBox;
 
-    /// <summary>Stores the _selectedItem value.</summary>
+    /// <summary>The most recent selection, retained if the list clears its selection.</summary>
     private object? _selectedItem;
 
-    /// <summary>Stores the _isHwndHookSubscribed value.</summary>
+    /// <summary>Tracks the native message listener. A null value means the template has not been applied.</summary>
     private bool? _isHwndHookSubscribed;
 
     /// <summary>Initializes a new instance of the <see cref="AutoSuggestBox"/> class.</summary>
@@ -153,42 +155,44 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         SetValue(FocusCommandProperty, ReactiveCommand.Create(Focus));
     }
 
-    /// <summary>Occurs when the user submits a search query.</summary>
+    /// <summary>Occurs when the user presses Enter in the text box to submit the current query.</summary>
     public event EventHandler<AutoSuggestBoxQuerySubmittedEventArgs> QuerySubmitted
     {
         add => AddHandler(QuerySubmittedEvent, value);
         remove => RemoveHandler(QuerySubmittedEvent, value);
     }
 
-    /// <summary>Event occurs when the user selects an item from the recommended ones.</summary>
+    /// <summary>Occurs when a list action chooses a suggestion, before the control can copy it into the text box.</summary>
     public event EventHandler<AutoSuggestBoxSuggestionChosenEventArgs> SuggestionChosen
     {
         add => AddHandler(SuggestionChosenEvent, value);
         remove => RemoveHandler(SuggestionChosenEvent, value);
     }
 
-    /// <summary>Raised after the text content of the editable control component is updated.</summary>
+    /// <summary>Occurs when the editable text changes. The event reports what caused the change.</summary>
     public event EventHandler<AutoSuggestBoxTextChangedEventArgs> TextChanged
     {
         add => AddHandler(TextChangedEvent, value);
         remove => RemoveHandler(TextChangedEvent, value);
     }
 
-    /// <summary>Gets or sets your items here if you want to use the default filtering.</summary>
+    /// <summary>Gets or sets the unfiltered suggestions for the built-in text search.</summary>
+    /// <value>The source list. The default is an empty list.</value>
     public IList OriginalItemsSource
     {
         get => (IList)GetValue(OriginalItemsSourceProperty);
         set => SetValue(OriginalItemsSourceProperty, value);
     }
 
-    /// <summary>Gets or sets whether the drop-down portion of the AutoSuggestBox is open.</summary>
+    /// <summary>Gets or sets a value indicating whether the suggestions popup is open.</summary>
     public bool IsSuggestionListOpen
     {
         get => (bool)GetValue(IsSuggestionListOpenProperty);
         set => SetValue(IsSuggestionListOpenProperty, value);
     }
 
-    /// <summary>Gets or sets the text that is shown in the control.</summary>
+    /// <summary>Gets or sets the editable text. The default template binds it in both directions.</summary>
+    /// <value>The text shown in the default text box. The default is an empty string.</value>
     /// <remarks>
     /// This property is not typically set in XAML.
     /// </remarks>
@@ -198,52 +202,52 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         set => SetValue(TextProperty, value);
     }
 
-    /// <summary>Gets or sets the placeholder text to be displayed in the control.</summary>
-    /// <remarks>
-    /// The placeholder text to be displayed in the control. The default is an empty string.
-    /// </remarks>
+    /// <summary>Gets or sets the hint shown when the text box is empty.</summary>
+    /// <value>The hint to show. The default is an empty string.</value>
     public string PlaceholderText
     {
         get => (string)GetValue(PlaceholderTextProperty);
         set => SetValue(PlaceholderTextProperty, value);
     }
 
-    /// <summary>Gets or sets the maximum height for the drop-down portion of the AutoSuggestBox control.</summary>
+    /// <summary>Gets or sets the maximum suggestions list height in device-independent units.</summary>
+    /// <value>The height limit. The default style sets it to 240.</value>
     public double MaxSuggestionListHeight
     {
         get => (double)GetValue(MaxSuggestionListHeightProperty);
         set => SetValue(MaxSuggestionListHeightProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether items in the view will trigger an update of the editable text
-    /// part of the <see cref="AutoSuggestBox"/> when clicked.</summary>
+    /// <summary>Gets or sets a value indicating whether a chosen suggestion replaces the editable text.</summary>
+    /// <value><c>true</c> to replace the text, the default. A handled selection event prevents the replacement.</value>
     public bool UpdateTextOnSelect
     {
         get => (bool)GetValue(UpdateTextOnSelectProperty);
         set => SetValue(UpdateTextOnSelectProperty, value);
     }
 
-    /// <summary>Gets or sets displayed <see cref="IconElement"/>.</summary>
+    /// <summary>Gets or sets the icon displayed beside the editable text.</summary>
     public IconElement? Icon
     {
         get => (IconElement?)GetValue(IconProperty);
         set => SetValue(IconProperty, value);
     }
 
-    /// <summary>Gets command used for focusing control.</summary>
+    /// <summary>Gets the command that moves keyboard focus to the editable text box.</summary>
     public ICommand FocusCommand => (ICommand)GetValue(FocusCommandProperty);
 
-    /// <summary>Gets or sets the text box.</summary>
+    /// <summary>Gets or sets the editable text box supplied by the template.</summary>
     private TextBox? TextBox { get; set; }
 
-    /// <summary>Gets or sets the suggestions list.</summary>
+    /// <summary>Gets or sets the list view supplied by the template.</summary>
     private ListView? SuggestionsList { get; set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Called when [apply template].</summary>
+    /// <summary>Finds the required template parts and attaches their input handlers.</summary>
+    /// <remarks>The template must supply a text box, a popup and a list view under their required part names.</remarks>
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -260,12 +264,12 @@ public class AutoSuggestBox : ItemsControl, IIconControl
     /// <returns><c>true</c> when focus is applied to the inner text box; otherwise, <c>false</c>.</returns>
     public new bool Focus() => TextBox?.Focus() == true;
 
-    /// <summary>Gets the template child.</summary>
-    /// <typeparam name="T">The type.</typeparam>
-    /// <param name="name">The name.</param>
-    /// <param name="typeHint">The typed template-child hint.</param>
-    /// <returns>The child.</returns>
-    /// <exception cref="ArgumentNullException">name.</exception>
+    /// <summary>Finds a named template part and verifies its type.</summary>
+    /// <typeparam name="T">The expected type of the template part.</typeparam>
+    /// <param name="name">The template part name to look up.</param>
+    /// <param name="typeHint">A hint for inferring the type. The lookup does not read the value.</param>
+    /// <returns>The matching template part.</returns>
+    /// <exception cref="ArgumentNullException">The named part is missing or is not of type <typeparamref name="T"/>.</exception>
     protected T GetTemplateChild<T>(string name, T? typeHint)
         where T : DependencyObject
     {
@@ -278,7 +282,7 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         return dependencyObject;
     }
 
-    /// <summary>Acquires the template resources.</summary>
+    /// <summary>Attaches handlers to the loaded template parts and listens for native window changes.</summary>
     protected virtual void AcquireTemplateResources()
     {
         // Unsubscribe each handler before subscription, to prevent memory leak from double subscriptions.
@@ -315,7 +319,7 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         _isHwndHookSubscribed = true;
     }
 
-    /// <summary>Releases the template resources.</summary>
+    /// <summary>Detaches the input handlers and releases the native window listener.</summary>
     protected virtual void ReleaseTemplateResources()
     {
         if (TextBox is not null)
@@ -342,8 +346,8 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         _isHwndHookSubscribed = false;
     }
 
-    /// <summary>Method for <see cref="QuerySubmitted"/>.</summary>
-    /// <param name="queryText">Currently submitted query text.</param>
+    /// <summary>Raises <see cref="QuerySubmitted"/> with the text to search for.</summary>
+    /// <param name="queryText">The text the user submitted.</param>
     protected virtual void OnQuerySubmitted(string queryText)
     {
         var args = new AutoSuggestBoxQuerySubmittedEventArgs(QuerySubmittedEvent, this) { QueryText = queryText };
@@ -351,8 +355,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         RaiseEvent(args);
     }
 
-    /// <summary>Method for <see cref="SuggestionChosen"/>.</summary>
-    /// <param name="selectedItem">Currently selected item.</param>
+    /// <summary>Raises <see cref="SuggestionChosen"/> and can copy the suggestion's display text into the text box.</summary>
+    /// <param name="selectedItem">The suggestion the user chose.</param>
+    /// <remarks>To keep the current text, handle the event or disable <see cref="UpdateTextOnSelect"/>.</remarks>
     protected virtual void OnSuggestionChosen(object selectedItem)
     {
         var args = new AutoSuggestBoxSuggestionChosenEventArgs(SuggestionChosenEvent, this) { SelectedItem = selectedItem, };
@@ -367,9 +372,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         UpdateTexBoxTextAfterSelection(selectedItem);
     }
 
-    /// <summary>Method for <see cref="TextChanged"/>.</summary>
-    /// <param name="reason">Data for the text changed event.</param>
-    /// <param name="text">Changed text.</param>
+    /// <summary>Raises <see cref="TextChanged"/> and filters suggestions for unhandled changes from user input.</summary>
+    /// <param name="reason">What caused the text to change.</param>
+    /// <param name="text">The text after the change.</param>
     protected virtual void OnTextChanged(AutoSuggestionBoxTextChangeReason reason, string text)
     {
         var args = new AutoSuggestBoxTextChangedEventArgs(TextChangedEvent, this) { Reason = reason, Text = text };
@@ -384,9 +389,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         DefaultFiltering(text);
     }
 
-    /// <summary>Provides the TextPropertyChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Copies a changed dependency property value into the template text box.</summary>
+    /// <param name="d">The suggestion box whose text property changed.</param>
+    /// <param name="e">The change data, including the new text.</param>
     private static void TextPropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var self = (AutoSuggestBox)d;
@@ -409,9 +414,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         self._isChangedTextOutSideOfTextBox = false;
     }
 
-    /// <summary>Provides the TextBoxOnPreviewKeyDown member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Closes suggestions on Escape, submits on Enter, or focuses the open list on Down Arrow.</summary>
+    /// <param name="sender">The editable text box that received the keystroke.</param>
+    /// <param name="e">The key event data.</param>
     private void TextBoxOnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key is Key.Escape)
@@ -438,9 +443,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         _ = SuggestionsList?.Focus();
     }
 
-    /// <summary>Provides the TextBoxOnLostKeyboardFocus member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Closes suggestions unless keyboard focus moves from the text box to a list view.</summary>
+    /// <param name="sender">The editable text box that lost focus.</param>
+    /// <param name="e">The focus change data, including the new target.</param>
     private void TextBoxOnLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (e.NewFocus is ListView)
@@ -451,9 +456,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         SetCurrentValue(IsSuggestionListOpenProperty, false);
     }
 
-    /// <summary>Provides the TextBoxOnTextChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Reports the change, clears the selected suggestion and opens the list for user input.</summary>
+    /// <param name="sender">The editable text box whose content changed.</param>
+    /// <param name="e">The text change event data.</param>
     private void TextBoxOnTextChanged(object sender, TextChangedEventArgs e)
     {
         var changeReason = AutoSuggestionBoxTextChangeReason.UserInput;
@@ -480,9 +485,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         SetCurrentValue(IsSuggestionListOpenProperty, true);
     }
 
-    /// <summary>Provides the SuggestionsListOnLostKeyboardFocus member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Closes the suggestions popup unless keyboard focus moves to a list item.</summary>
+    /// <param name="sender">The suggestions list that lost focus.</param>
+    /// <param name="e">The focus change data, including the new target.</param>
     private void SuggestionsListOnLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (e.NewFocus is ListViewItem)
@@ -493,9 +498,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         SetCurrentValue(IsSuggestionListOpenProperty, false);
     }
 
-    /// <summary>Provides the SuggestionsListOnPreviewKeyDown member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Closes the popup and chooses the selected suggestion when the user presses Enter.</summary>
+    /// <param name="sender">The suggestions list that received the keystroke.</param>
+    /// <param name="e">The key event data.</param>
     private void SuggestionsListOnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key is not Key.Enter)
@@ -508,9 +513,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         OnSelectedChanged(SuggestionsList!.SelectedItem);
     }
 
-    /// <summary>Provides the SuggestionsListOnPreviewMouseLeftButtonUp member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Closes the popup on mouse release if the list has cleared its selection, then uses the last selected item if present.</summary>
+    /// <param name="sender">The suggestions list that received the mouse event.</param>
+    /// <param name="e">The mouse button release event data.</param>
     private void SuggestionsListOnPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         if (SuggestionsList?.SelectedItem is not null)
@@ -528,9 +533,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         OnSuggestionChosen(_selectedItem);
     }
 
-    /// <summary>Provides the SuggestionsListOnSelectionChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Processes a new suggestion selection. Clearing the selection has no effect.</summary>
+    /// <param name="sender">The suggestions list whose selection changed.</param>
+    /// <param name="e">The selection change event data.</param>
     private void SuggestionsListOnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (SuggestionsList?.SelectedItem is null)
@@ -541,13 +546,13 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         OnSelectedChanged(SuggestionsList.SelectedItem);
     }
 
-    /// <summary>Provides the Hook member.</summary>
-    /// <param name="hwnd">The hwnd value.</param>
-    /// <param name="msg">The msg value.</param>
-    /// <param name="wparam">The wparam value.</param>
-    /// <param name="lparam">The lparam value.</param>
-    /// <param name="handled">The handled value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Closes the suggestions popup when the native window changes position or activation state.</summary>
+    /// <param name="hwnd">The native window handle. The callback ignores it.</param>
+    /// <param name="msg">The Windows message identifier.</param>
+    /// <param name="wparam">The first native message argument. The callback ignores it.</param>
+    /// <param name="lparam">The second native message argument. The callback ignores it.</param>
+    /// <param name="handled">The message's handled flag. The callback leaves it unchanged.</param>
+    /// <returns>A zero native result.</returns>
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr wparam, IntPtr lparam, ref bool handled)
     {
         _ = hwnd;
@@ -566,8 +571,8 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         return IntPtr.Zero;
     }
 
-    /// <summary>Provides the OnSelectedChanged member.</summary>
-    /// <param name="selectedObj">The selectedObj value.</param>
+    /// <summary>Raises the chosen event and remembers the item after the list clears its selection.</summary>
+    /// <param name="selectedObj">The item selected in the suggestions list.</param>
     private void OnSelectedChanged(object selectedObj)
     {
         OnSuggestionChosen(selectedObj);
@@ -575,8 +580,8 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         _selectedItem = selectedObj;
     }
 
-    /// <summary>Provides the UpdateTexBoxTextAfterSelection member.</summary>
-    /// <param name="selectedObj">The selectedObj value.</param>
+    /// <summary>Copies the suggestion's display text into the text box as a selection change.</summary>
+    /// <param name="selectedObj">The suggestion whose text replaces the editable text.</param>
     private void UpdateTexBoxTextAfterSelection(object selectedObj)
     {
         _changingTextAfterSuggestionChosen = true;
@@ -586,8 +591,8 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         _changingTextAfterSuggestionChosen = false;
     }
 
-    /// <summary>Provides the DefaultFiltering member.</summary>
-    /// <param name="text">The text value.</param>
+    /// <summary>Shows items whose display text contains every space-separated search term, ignoring case.</summary>
+    /// <param name="text">The search text. Empty text restores the full source list.</param>
     private void DefaultFiltering(string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -616,9 +621,9 @@ public class AutoSuggestBox : ItemsControl, IIconControl
         SetCurrentValue(ItemsSourceProperty, suitableItems);
     }
 
-    /// <summary>Provides the GetStringFromObj member.</summary>
-    /// <param name="obj">The obj value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Finds display text from the named display property or the item's string representation.</summary>
+    /// <param name="obj">The suggestion to display or compare during filtering.</param>
+    /// <returns>The display text, or <see langword="null"/> if the item provides no string representation.</returns>
     private string? GetStringFromObj(object obj)
     {
         var text = string.Empty;

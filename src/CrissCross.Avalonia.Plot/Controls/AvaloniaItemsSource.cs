@@ -72,6 +72,7 @@ internal sealed class AvaloniaItemsSource<T>(QuaternaryList<T> items) : IList, I
     }
 
     /// <inheritdoc/>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public IEnumerator GetEnumerator() => ((IEnumerable)items).GetEnumerator();
 
     /// <inheritdoc/>

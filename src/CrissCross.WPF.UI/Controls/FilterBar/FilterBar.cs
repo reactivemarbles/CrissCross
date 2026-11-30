@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents active filter tokens associated with a <see cref="SearchBox"/>.</summary>
+/// <summary>Shows active search filters as individual items.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class FilterBar : ItemsControl
 {
@@ -60,9 +60,9 @@ public class FilterBar : ItemsControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnQueryStateChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Uses the new search state's active filters as the source for the displayed items.</summary>
+    /// <param name="dependencyObject">The filter bar whose search state changed.</param>
+    /// <param name="args">The property change data. A null state leaves the item source unchanged.</param>
     private static void OnQueryStateChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         if (dependencyObject is not FilterBar filterBar || args.NewValue is not SearchQueryState state)

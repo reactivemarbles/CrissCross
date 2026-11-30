@@ -8,12 +8,9 @@ namespace CrissCross.Reactive;
 namespace CrissCross;
 #endif
 
-/// <summary>I Use Navigation.</summary>
+/// <summary>Identifies the navigation host that receives an object's navigation requests.</summary>
 public interface IUseNavigation : IAmBuilt
 {
-    /// <summary>Gets the name.</summary>
-    /// <value>
-    /// The name.
-    /// </value>
+    /// <summary>Gets the logical name used to look up the registered navigation host.</summary>
     new string? Name { get; }
 }

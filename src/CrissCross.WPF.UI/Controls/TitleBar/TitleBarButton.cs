@@ -50,13 +50,13 @@ public class TitleBarButton : Button
         typeof(TitleBarButton),
         new FrameworkPropertyMetadata(SystemColors.ControlTextBrush, FrameworkPropertyMetadataOptions.Inherits));
 
-    /// <summary>Stores the _defaultBackgroundBrush value.</summary>
+    /// <summary>The transparent background used when the pointer is not over the button.</summary>
     private readonly Brush _defaultBackgroundBrush = Brushes.Transparent; // TODO: Should it be transparent?
 
-    /// <summary>Stores the _returnvalue.</summary>
+    /// <summary>The native hit-test code that identifies this button's role.</summary>
     private User32.WM_NCHITTEST _returnValue;
 
-    /// <summary>Stores the _isClickedDown value.</summary>
+    /// <summary>Tracks whether the button received a native mouse press that has not triggered a click.</summary>
     private bool _isClickedDown;
 
     /// <summary>Initializes a new instance of the <see cref="TitleBarButton"/> class.</summary>
@@ -156,11 +156,11 @@ public class TitleBarButton : Button
         _isClickedDown = false;
     }
 
-    /// <summary>Provides the ReactToHwndHook member.</summary>
-    /// <param name="msg">The msg value.</param>
-    /// <param name="messageParameter">The message parameter value.</param>
-    /// <param name="returnIntPtr">The returnIntPtr value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Updates hover and press state for native mouse messages and clicks after a release over the button.</summary>
+    /// <param name="msg">The native window message.</param>
+    /// <param name="messageParameter">The native message parameter containing mouse coordinates for hit tests.</param>
+    /// <param name="returnIntPtr">Receives the button's native hit-test code, or zero for other messages.</param>
+    /// <returns><see langword="true"/> if the button handles the message; otherwise, <see langword="false"/>.</returns>
     internal bool ReactToHwndHook(User32.WM msg, IntPtr messageParameter, out IntPtr returnIntPtr)
     {
         returnIntPtr = IntPtr.Zero;
@@ -176,9 +176,9 @@ public class TitleBarButton : Button
         };
     }
 
-    /// <summary>Provides the ButtonTypePropertyCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the native hit-test code when the button role changes.</summary>
+    /// <param name="d">The button whose role changed.</param>
+    /// <param name="e">The dependency property change that supplies the new role.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ButtonTypePropertyCallback(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((TitleBarButton)d).UpdateReturnValue((TitleBarButtonType)e.NewValue);
 
@@ -216,14 +216,14 @@ public class TitleBarButton : Button
         return true;
     }
 
-    /// <summary>Provides the TitleBarButton_Unloaded member.</summary>
+    /// <summary>Stops listening for foreground brush changes when the button unloads.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void TitleBarButton_Unloaded() =>
         DependencyPropertyDescriptor
             .FromProperty(ButtonsForegroundProperty, typeof(Brush))
             .RemoveValueChanged(this, OnButtonsForegroundChanged);
 
-    /// <summary>Provides the TitleBarButton_Loaded member.</summary>
+    /// <summary>Applies the current foreground brush and starts listening for changes when the button loads.</summary>
     private void TitleBarButton_Loaded()
     {
         RenderButtonsForeground = ButtonsForeground;
@@ -232,16 +232,16 @@ public class TitleBarButton : Button
             .AddValueChanged(this, OnButtonsForegroundChanged);
     }
 
-    /// <summary>Provides the OnButtonsForegroundChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Applies the normal or hover foreground brush when the normal brush changes.</summary>
+    /// <param name="sender">The source of the foreground change.</param>
+    /// <param name="e">The foreground change event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnButtonsForegroundChanged(object? sender, EventArgs e) =>
         SetCurrentValue(RenderButtonsForegroundProperty, IsHovered ? MouseOverButtonsForeground : ButtonsForeground);
 
-    /// <summary>Provides the UpdateReturnValue member.</summary>
-    /// <param name="buttonType">The buttonType value.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Maps a title bar button role to its native hit-test code.</summary>
+    /// <param name="buttonType">The role to map. Restore and maximize use the same native code.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="buttonType"/> is not a defined button role.</exception>
     private void UpdateReturnValue(TitleBarButtonType buttonType) =>
         _returnValue = buttonType switch
         {

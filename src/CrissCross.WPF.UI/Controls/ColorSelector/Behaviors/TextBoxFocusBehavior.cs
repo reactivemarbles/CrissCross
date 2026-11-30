@@ -11,46 +11,47 @@ namespace CrissCross.Reactive.WPF.UI.Behaviors;
 namespace CrissCross.WPF.UI.Behaviors;
 #endif
 
-/// <summary>Provides the TextBoxFocusBehavior member.</summary>
+/// <summary>Adds text selection and focus shortcuts to a text box.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class TextBoxFocusBehavior : Behavior<TextBox>
 {
-    /// <summary>Provides the SelectOnMouseClickProperty member.</summary>
+    /// <summary>Property for <see cref="SelectOnMouseClick"/>.</summary>
     public static readonly DependencyProperty SelectOnMouseClickProperty = DependencyProperty.Register(
         nameof(SelectOnMouseClick),
         typeof(bool),
         typeof(TextBoxFocusBehavior),
         new(true));
 
-    /// <summary>Provides the ConfirmOnEnterProperty member.</summary>
+    /// <summary>Property for <see cref="ConfirmOnEnter"/>.</summary>
     public static readonly DependencyProperty ConfirmOnEnterProperty = DependencyProperty.Register(
         nameof(ConfirmOnEnter),
         typeof(bool),
         typeof(TextBoxFocusBehavior),
         new(true));
 
-    /// <summary>Provides the DeselectOnFocusLossProperty member.</summary>
+    /// <summary>Property for <see cref="DeselectOnFocusLoss"/>.</summary>
     public static readonly DependencyProperty DeselectOnFocusLossProperty = DependencyProperty.Register(
         nameof(DeselectOnFocusLoss),
         typeof(bool),
         typeof(TextBoxFocusBehavior),
         new(true));
 
-    /// <summary>Gets or sets SelectOnMouseClick.</summary>
+    /// <summary>Gets or sets a value indicating whether a click selects all text. The default is true.</summary>
+    /// <remarks>Pressing Tab to focus the text box selects all text even when this property is false.</remarks>
     public bool SelectOnMouseClick
     {
         get => (bool)GetValue(SelectOnMouseClickProperty);
         set => SetValue(SelectOnMouseClickProperty, value);
     }
 
-    /// <summary>Gets or sets ConfirmOnEnter.</summary>
+    /// <summary>Gets or sets a value indicating whether Enter ends editing by clearing keyboard focus. The default is true.</summary>
     public bool ConfirmOnEnter
     {
         get => (bool)GetValue(ConfirmOnEnterProperty);
         set => SetValue(ConfirmOnEnterProperty, value);
     }
 
-    /// <summary>Gets or sets DeselectOnFocusLoss.</summary>
+    /// <summary>Gets or sets a value indicating whether the selection clears when focus leaves. The default is true.</summary>
     public bool DeselectOnFocusLoss
     {
         get => (bool)GetValue(DeselectOnFocusLossProperty);
@@ -83,9 +84,9 @@ public sealed class TextBoxFocusBehavior : Behavior<TextBox>
         AssociatedObject.KeyUp -= AssociatedObject_KeyUp;
     }
 
-    /// <summary>Converts number to proper format if enter is clicked and moves focus to next object.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Leaves the text box when Enter is released and confirmation is enabled.</summary>
+    /// <param name="sender">The text box that raised the event.</param>
+    /// <param name="e">The key release data used to check for Enter.</param>
     private void AssociatedObject_KeyUp(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter || !ConfirmOnEnter)
@@ -96,7 +97,7 @@ public sealed class TextBoxFocusBehavior : Behavior<TextBox>
         RemoveFocus();
     }
 
-    /// <summary>Provides the RemoveFocus member.</summary>
+    /// <summary>Sets logical focus to the nearest focusable parent and clears keyboard focus.</summary>
     private void RemoveFocus()
     {
         var scope = FocusManager.GetFocusScope(AssociatedObject);
@@ -111,9 +112,9 @@ public sealed class TextBoxFocusBehavior : Behavior<TextBox>
         Keyboard.ClearFocus();
     }
 
-    /// <summary>Provides the AssociatedObjectGotKeyboardFocus member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Selects all text on keyboard focus when click selection is enabled or Tab is pressed.</summary>
+    /// <param name="sender">The text box that gained keyboard focus.</param>
+    /// <param name="e">The focus change data used to test whether Tab is down.</param>
     private void AssociatedObjectGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (!SelectOnMouseClick && !e.KeyboardDevice.IsKeyDown(Key.Tab))
@@ -124,9 +125,9 @@ public sealed class TextBoxFocusBehavior : Behavior<TextBox>
         AssociatedObject.SelectAll();
     }
 
-    /// <summary>Provides the AssociatedObjectGotMouseCapture member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Selects all text on mouse capture if click selection is enabled.</summary>
+    /// <param name="sender">The text box that captured the mouse.</param>
+    /// <param name="e">The capture notification. The handler does not use it.</param>
     private void AssociatedObjectGotMouseCapture(object sender, MouseEventArgs e)
     {
         if (!SelectOnMouseClick)
@@ -137,9 +138,9 @@ public sealed class TextBoxFocusBehavior : Behavior<TextBox>
         AssociatedObject.SelectAll();
     }
 
-    /// <summary>Provides the AssociatedObject_LostFocus member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Clears the selection and moves the caret to the start when focus leaves, if enabled.</summary>
+    /// <param name="sender">The text box that lost focus.</param>
+    /// <param name="e">The focus notification. The handler does not use it.</param>
     private void AssociatedObject_LostFocus(object sender, RoutedEventArgs e)
     {
         if (!DeselectOnFocusLoss)
@@ -150,9 +151,9 @@ public sealed class TextBoxFocusBehavior : Behavior<TextBox>
         AssociatedObject.Select(0, 0);
     }
 
-    /// <summary>Provides the AssociatedObjectPreviewMouseLeftButtonDown member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Focuses the text box on the first left click and handles the event when click selection is enabled.</summary>
+    /// <param name="sender">The text box that received the click.</param>
+    /// <param name="e">The click event marked handled if the text box did not have keyboard focus.</param>
     private void AssociatedObjectPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (!SelectOnMouseClick)

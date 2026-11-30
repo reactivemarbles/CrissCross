@@ -17,7 +17,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Reactive Tree Item.</summary>
+/// <summary>Represents a tree node that reports selection and expansion changes.</summary>
 /// <seealso cref="RxObject" />
 [System.Diagnostics.DebuggerDisplay("ReactiveTreeItem: {ViewModel}")]
 public abstract partial class ReactiveTreeItem : RxObject
@@ -25,7 +25,7 @@ public abstract partial class ReactiveTreeItem : RxObject
     /// <summary>Stores the child collection.</summary>
     private readonly ReactiveList<ReactiveTreeItem> _children = [];
 
-    /// <summary>Stores the _parent value.</summary>
+    /// <summary>The parent node, or null for a root or a node whose parent has not been linked.</summary>
     private ReactiveTreeItem? _parent;
 
     /// <summary>Indicates whether initial parent links have been established.</summary>
@@ -53,19 +53,14 @@ public abstract partial class ReactiveTreeItem : RxObject
     protected ReactiveTreeItem() { }
 
     /// <summary>Initializes a new instance of the <see cref="ReactiveTreeItem"/> class.</summary>
-    /// <param name="children">The children.</param>
+    /// <param name="children">The initial child nodes. Their parent links are set when the child collection is first read.</param>
     protected ReactiveTreeItem(IEnumerable<ReactiveTreeItem> children) => _children.AddRange(children);
 
-    /// <summary>Gets the view model.</summary>
-    /// <value>
-    /// The view model.
-    /// </value>
+    /// <summary>Gets the data shown for this node.</summary>
     public abstract object ViewModel { get; }
 
-    /// <summary>Gets the children.</summary>
-    /// <value>
-    /// The children.
-    /// </value>
+    /// <summary>Gets the live list of direct children. First access sets the initial parent links.</summary>
+    /// <remarks>Use <see cref="AddChild"/> to add a node and update its parent link together.</remarks>
     public ReactiveList<ReactiveTreeItem> Children
     {
         get
@@ -75,8 +70,9 @@ public abstract partial class ReactiveTreeItem : RxObject
         }
     }
 
-    /// <summary>Adds the child.</summary>
-    /// <param name="child">The child.</param>
+    /// <summary>Sets a node's parent to this item and adds it to the list of children.</summary>
+    /// <param name="child">The node to attach to this item.</param>
+    /// <exception cref="ArgumentNullException">The child is null.</exception>
     public void AddChild(ReactiveTreeItem child)
     {
         ThrowHelper.ThrowIfNull(child, nameof(child));
@@ -85,18 +81,18 @@ public abstract partial class ReactiveTreeItem : RxObject
         Children.Add(child);
     }
 
-    /// <summary>Removes the selected child and its children.</summary>
+    /// <summary>Removes this node and its subtree from its parent. A root has no parent to remove it from.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveChild() => _parent?.Children.Remove(this);
 
-    /// <summary>Expands the path.</summary>
+    /// <summary>Expands this node and each of its ancestors.</summary>
     public void ExpandPath()
     {
         IsExpanded = true;
         _parent?.ExpandPath();
     }
 
-    /// <summary>Collapses the path.</summary>
+    /// <summary>Collapses this node and each of its ancestors.</summary>
     public void CollapsePath()
     {
         IsExpanded = false;

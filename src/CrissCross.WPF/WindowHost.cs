@@ -15,30 +15,31 @@ namespace CrissCross.Reactive.WPF;
 namespace CrissCross.WPF;
 #endif
 
-/// <summary>Window Host.</summary>
+/// <summary>Hosts a WPF window as a native child window inside another WPF window.</summary>
 /// <typeparam name="TWindow">The type of the window to host.</typeparam>
 /// <seealso cref="HwndHost" />
 [System.Diagnostics.DebuggerDisplay("WindowHost: {WindowHandle}")]
 public class WindowHost<TWindow> : HwndHost
     where TWindow : Window, new()
 {
-    /// <summary>Stores the gWLSTYLE value.</summary>
+    /// <summary>Selects the window style when updating the native window.</summary>
     private const int GWLSTYLE = -0x10;
 
-    /// <summary>Stores the wSCHILD value.</summary>
+    /// <summary>Marks the hosted window as a native child window.</summary>
     private const uint WSCHILD = 0x40000000U;
 
     /// <summary>Stores the non-owning window handle wrapper.</summary>
     private readonly WindowSafeHandle _windowHandle = new();
 
     /// <summary>Initializes a new instance of the <see cref="WindowHost{TWindow}" /> class.</summary>
-    /// <param name="name">The name.</param>
+    /// <param name="name">The name to assign to the new hosted window.</param>
     public WindowHost(string name)
         : this(name, null) { }
 
     /// <summary>Initializes a new instance of the <see cref="WindowHost{TWindow}"/> class.</summary>
-    /// <param name="name">The name.</param>
-    /// <param name="window">The window.</param>
+    /// <param name="name">The name to assign to the hosted window.</param>
+    /// <param name="window">The window to host, or null to create one.</param>
+    /// <remarks>Sets up and shows the window without a frame or taskbar button.</remarks>
     public WindowHost(string name, TWindow? window)
     {
         Window = window ??= new();
@@ -60,13 +61,10 @@ public class WindowHost<TWindow> : HwndHost
     /// </value>
     public SafeHandle WindowHandle => _windowHandle;
 
-    /// <summary>Gets the window.</summary>
-    /// <value>
-    /// The window.
-    /// </value>
+    /// <summary>Gets the hosted child window.</summary>
     public TWindow Window { get; }
 
-    /// <summary>Closes this instance.</summary>
+    /// <summary>Closes the child window and releases the host's handle wrapper.</summary>
     public void Close()
     {
         Window.Close();
@@ -74,11 +72,9 @@ public class WindowHost<TWindow> : HwndHost
         _windowHandle.Dispose();
     }
 
-    /// <summary>When overridden in a derived class, creates the window to be hosted.</summary>
-    /// <param name="hwndParent">The window handle of the parent window.</param>
-    /// <returns>
-    /// The handle to the child Win32 window to create.
-    /// </returns>
+    /// <summary>Sets the hosted window's native style and parent so it can appear as a child window.</summary>
+    /// <param name="hwndParent">The native handle of the parent window.</param>
+    /// <returns>The native child window handle, or a default handle if the child handle is invalid.</returns>
     protected override HandleRef BuildWindowCore(HandleRef hwndParent)
     {
         HandleRef href = default;
@@ -93,8 +89,8 @@ public class WindowHost<TWindow> : HwndHost
         return href;
     }
 
-    /// <summary>When overridden in a derived class, destroys the hosted window.</summary>
-    /// <param name="hwnd">A structure that contains the window handle.</param>
+    /// <summary>Changes the hosted window's native parent if the supplied handle differs from the hosted window's handle.</summary>
+    /// <param name="hwnd">The native handle supplied by the caller.</param>
     protected override void DestroyWindowCore(HandleRef hwnd)
     {
         if (_windowHandle.Matches(hwnd.Handle))
@@ -116,7 +112,7 @@ public class WindowHost<TWindow> : HwndHost
         base.Dispose(disposing);
     }
 
-    /// <summary>Runs the hide From Alt Tab operation.</summary>
+    /// <summary>Captures the native handle and hides the child window from the Alt+Tab switcher after it loads.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The routed event arguments.</param>
     private void HideFromAltTab(object sender, RoutedEventArgs e)

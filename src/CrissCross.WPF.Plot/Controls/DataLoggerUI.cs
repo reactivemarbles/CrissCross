@@ -16,9 +16,7 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>
-/// Shows a growing data series on a plot and updates it as new data arrives. It suits continuous live data.
-/// </summary>
+/// <summary>Shows a growing data series on a plot and updates it as new data arrives. It suits continuous live data.</summary>
 /// <remarks>This class runs only on Windows. It reads data from an observable stream and draws it with a WpfPlot and a DataLogger.
 /// A DataLogger is a plot item that collects points as they arrive. The class stores automatic and manual scaling settings.
 /// Each data item states how many points to keep. Updates are applied on the main user interface thread.
@@ -232,10 +230,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     }
 
     /// <summary>Subscribes to a data stream and adds its values to the data logger.</summary>
+    /// <param name="observable">The data stream. Items with an empty name, no values or an NPoints of 0 or less are ignored.</param>
     /// <remarks>Old points are removed so that no more than NPoints remain, with an upper limit of 100,000,000.
     /// The plot is not refreshed while the chart settings are paused, but data is still added.
     /// The stream is subscribed to again after an error. Disposing this object ends the subscription.</remarks>
-    /// <param name="observable">The data stream. Items with an empty name, no values or an NPoints of 0 or less are ignored.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int NPoints)> observable) =>
         observable
             .ObserveOn(RxSchedulers.TaskpoolScheduler)

@@ -9,23 +9,23 @@ namespace CrissCross.Reactive.WPF.UI.Designer;
 namespace CrissCross.WPF.UI.Designer;
 #endif
 
-/// <summary>Helper class for Visual Studio designer.</summary>
+/// <summary>Distinguishes running in a XAML designer from running under a debugger.</summary>
 public static class DesignerHelper
 {
-    /// <summary>Stores the _isValueAlreadyValidated value.</summary>
+    /// <summary>Marks the cached design-mode result as ready to read.</summary>
     private static int _isValueAlreadyValidated;
 
-    /// <summary>Stores the _isInDesignMode value.</summary>
+    /// <summary>The design-mode setting read from WPF metadata.</summary>
     private static bool _isInDesignMode;
 
-    /// <summary>Gets a value indicating whether the project is currently in design mode.</summary>
+    /// <summary>Gets a value indicating whether WPF reports design mode. The result is cached.</summary>
     public static bool IsInDesignMode => IsCurrentAppInDebugMode();
 
-    /// <summary>Gets a value indicating whether the project is currently debugged.</summary>
+    /// <summary>Gets a value indicating whether a debugger is attached to the process.</summary>
     public static bool IsDebugging => Debugger.IsAttached;
 
-    /// <summary>Provides the IsCurrentAppInDebugMode member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Reads and caches the default design-mode flag from WPF.</summary>
+    /// <returns>True when the flag indicates design mode; otherwise, false.</returns>
     private static bool IsCurrentAppInDebugMode()
     {
         if (Volatile.Read(ref _isValueAlreadyValidated) != 0)

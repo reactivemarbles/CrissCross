@@ -79,8 +79,7 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class that follows pointer coordinates.
-    /// Automatic scaling is enabled.</summary>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class that follows pointer coordinates. Automatic scaling is enabled.</summary>
     /// <param name="plot">The plot that receives the signal.</param>
     /// <param name="data">The name, Y values (<c>Value</c>), ascending X values (<c>DateTime</c>) and axis number. The axis number is not used.</param>
     /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>

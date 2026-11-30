@@ -11,25 +11,26 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decompression;
 namespace CrissCross.WPF.UI.Controls.Decompression;
 #endif
 
-/// <summary>Provides the LzwDecompressStream member.</summary>
-/// <param name="compressedBuffer">The compressedBuffer value.</param>
-/// <param name="minimumCodeLength">The minimumCodeLength value.</param>
+/// <summary>Reads GIF palette indices from data compressed with Lempel-Ziv-Welch (LZW) coding.</summary>
+/// <param name="compressedBuffer">The frame's compressed bytes with the GIF sub-block lengths removed.</param>
+/// <param name="minimumCodeLength">The initial code size from the GIF frame, in bits. The first codes use one additional bit.</param>
+/// <remarks>The stream does not seek or accept writes.</remarks>
 [System.Diagnostics.DebuggerDisplay("LzwDecompressStream: {CanRead}")]
 public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCodeLength) : Stream
 {
-    /// <summary>Stores the _reader value.</summary>
+    /// <summary>Reads packed codes from the compressed data.</summary>
     private readonly BitReader _reader = new(compressedBuffer);
 
-    /// <summary>Stores the _codeTable value.</summary>
+    /// <summary>Maps each code to its decoded byte sequence or a control marker.</summary>
     private readonly CodeTable _codeTable = new(minimumCodeLength);
 
-    /// <summary>Stores the _prevCode value.</summary>
+    /// <summary>The preceding data code, or -1 before the first data code or after a table reset.</summary>
     private int _prevCode = -1;
 
-    /// <summary>Stores the _remainingBytes value.</summary>
+    /// <summary>Decoded bytes that did not fit in the caller's last read request.</summary>
     private byte[]? _remainingBytes;
 
-    /// <summary>Stores the _endOfStream value.</summary>
+    /// <summary>Records whether decoding reached the GIF stop code.</summary>
     private int _endOfStream;
 
     /// <inheritdoc />
@@ -38,7 +39,8 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
     /// <inheritdoc />
     public override bool CanSeek => false;
 
-    /// <inheritdoc />
+    /// <summary>Gets a value indicating whether the stream reports that it can write.</summary>
+    /// <value>Always true, even though <see cref="Write(byte[], int, int)"/> throws.</value>
     public override bool CanWrite => true;
 
     /// <inheritdoc />
@@ -60,7 +62,11 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
     /// <inheritdoc />
     public override void SetLength(long value) => throw new NotSupportedException();
 
-    /// <inheritdoc />
+    /// <summary>Decodes GIF palette indices into a buffer.</summary>
+    /// <param name="buffer">The array that receives the decoded indices.</param>
+    /// <param name="offset">The zero-based index at which to start writing.</param>
+    /// <param name="count">The maximum number of bytes to write.</param>
+    /// <returns>The number of bytes written. The result is zero after the decoder reaches the stop code.</returns>
     public override int Read(byte[] buffer, int offset, int count)
     {
         ValidateReadArgs(buffer, offset, count);
@@ -90,16 +96,20 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
         return read;
     }
 
-    /// <inheritdoc />
+    /// <summary>Rejects writes to the decompression stream.</summary>
+    /// <param name="buffer">The input array. This method does not read it.</param>
+    /// <param name="offset">The start index. This method does not use it.</param>
+    /// <param name="count">The number of bytes to write. This method does not use it.</param>
+    /// <exception cref="NotSupportedException">The decompression stream does not accept writes.</exception>
     public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
-    /// <summary>Provides the CopySequenceToBuffer member.</summary>
-    /// <param name="sequence">The sequence value.</param>
-    /// <param name="buffer">The buffer value.</param>
-    /// <param name="offset">The offset value.</param>
-    /// <param name="count">The count value.</param>
-    /// <param name="read">The read value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Fills as much of the requested buffer range as possible from a decoded sequence.</summary>
+    /// <param name="sequence">The decoded bytes to copy. Must not be null.</param>
+    /// <param name="buffer">The array that receives the decoded bytes.</param>
+    /// <param name="offset">The zero-based start of the requested range in the array.</param>
+    /// <param name="count">The maximum number of bytes the range can receive.</param>
+    /// <param name="read">The count written so far. The method adds the copied byte count to it.</param>
+    /// <returns>A copy of the bytes that did not fit, or null if all bytes fit.</returns>
     private static byte[]? CopySequenceToBuffer(byte[]? sequence, byte[] buffer, int offset, int count, ref int read)
     {
         var bytesToRead = Math.Min(sequence!.Length, count - read);
@@ -116,11 +126,13 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
         return remainingBytes;
     }
 
-    /// <summary>Provides the ValidateReadArgs member.</summary>
-    /// <param name="buffer">The buffer value.</param>
-    /// <param name="offset">The offset value.</param>
-    /// <param name="count">The count value.</param>
-    /// <exception cref="ArgumentException">An argument is not valid.</exception>
+    /// <summary>Checks that the requested output range fits in the buffer when validation is compiled in.</summary>
+    /// <param name="buffer">The destination array.</param>
+    /// <param name="offset">The zero-based start of the output range.</param>
+    /// <param name="count">The maximum number of bytes to write.</param>
+    /// <exception cref="ArgumentNullException">The destination array is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The offset or count is negative.</exception>
+    /// <exception cref="ArgumentException">The requested range extends past the end of the array.</exception>
     [Conditional("DISABLED")]
     private static void ValidateReadArgs(byte[] buffer, int offset, int count)
     {
@@ -138,18 +150,18 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
         throw new ArgumentException("Buffer is to small to receive the requested data");
     }
 
-    /// <summary>Provides the InitCodeTable member.</summary>
+    /// <summary>Resets the code table and forgets the previous code after a clear marker.</summary>
     private void InitCodeTable()
     {
         _codeTable.Reset();
         _prevCode = -1;
     }
 
-    /// <summary>Provides the FlushRemainingBytes member.</summary>
-    /// <param name="buffer">The buffer value.</param>
-    /// <param name="offset">The offset value.</param>
-    /// <param name="count">The count value.</param>
-    /// <param name="read">The read value.</param>
+    /// <summary>Copies pending decoded bytes before reading another code.</summary>
+    /// <param name="buffer">The array that receives the decoded bytes.</param>
+    /// <param name="offset">The zero-based start of the requested range in the array.</param>
+    /// <param name="count">The maximum number of bytes the range can receive.</param>
+    /// <param name="read">The count written so far. The method adds the copied byte count to it.</param>
     private void FlushRemainingBytes(byte[] buffer, int offset, int count, ref int read)
     {
         // If we read too many bytes last time, copy them first.
@@ -161,13 +173,13 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
         _remainingBytes = CopySequenceToBuffer(_remainingBytes, buffer, offset, count, ref read);
     }
 
-    /// <summary>Provides the ProcessCode member.</summary>
-    /// <param name="code">The code value.</param>
-    /// <param name="buffer">The buffer value.</param>
-    /// <param name="offset">The offset value.</param>
-    /// <param name="count">The count value.</param>
-    /// <param name="read">The read value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Handles a control code or decodes a data code and updates the table.</summary>
+    /// <param name="code">The next packed code read from the frame.</param>
+    /// <param name="buffer">The array that receives decoded bytes.</param>
+    /// <param name="offset">The zero-based start of the requested range in the array.</param>
+    /// <param name="count">The maximum number of bytes the range can receive.</param>
+    /// <param name="read">The count written so far. The method adds the copied byte count to it.</param>
+    /// <returns>True for a data or clear code; false for the stop code.</returns>
     private bool ProcessCode(int code, byte[] buffer, int offset, int count, ref int read)
     {
         if (code < _codeTable.Count)
@@ -204,17 +216,17 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
         return true;
     }
 
-    /// <summary>Provides the Sequence member.</summary>
+    /// <summary>Stores the bytes for a data code or identifies a GIF control code.</summary>
     internal readonly struct Sequence : IEquatable<Sequence>
     {
         /// <summary>Initializes a new instance of the <see cref="Sequence"/> struct.</summary>
-        /// <param name="bytes">The bytes value.</param>
+        /// <param name="bytes">The decoded bytes. The sequence keeps the supplied array without copying it.</param>
         internal Sequence(byte[] bytes)
             : this() => Bytes = bytes;
 
         /// <summary>Initializes a new instance of the <see cref="Sequence"/> struct.</summary>
-        /// <param name="isClearCode">The isClearCode value.</param>
-        /// <param name="isStopCode">The isStopCode value.</param>
+        /// <param name="isClearCode">True to mark a code that resets the table; otherwise, false.</param>
+        /// <param name="isStopCode">True to mark the end of the compressed data; otherwise, false.</param>
         private Sequence(bool isClearCode, bool isStopCode)
             : this()
         {
@@ -222,19 +234,19 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
             IsStopCode = isStopCode;
         }
 
-        /// <summary>Gets the ClearCode value.</summary>
+        /// <summary>Gets the entry that resets the decoder's code table.</summary>
         internal static Sequence ClearCode { get; } = new(true, false);
 
-        /// <summary>Gets the StopCode value.</summary>
+        /// <summary>Gets the entry that marks the end of compressed data.</summary>
         internal static Sequence StopCode { get; } = new(false, true);
 
-        /// <summary>Gets the Bytes value.</summary>
+        /// <summary>Gets the decoded bytes, or null for a clear or stop marker.</summary>
         internal byte[]? Bytes { get; }
 
-        /// <summary>Gets the IsClearCode value.</summary>
+        /// <summary>Gets a value indicating whether the entry resets the code table.</summary>
         internal bool IsClearCode { get; }
 
-        /// <summary>Gets the IsStopCode value.</summary>
+        /// <summary>Gets a value indicating whether the entry stops decoding.</summary>
         internal bool IsStopCode { get; }
 
         /// <inheritdoc />
@@ -261,9 +273,9 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
         }
 #endif
 
-        /// <summary>Provides the Append member.</summary>
-        /// <param name="b">The b value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Extends a data sequence without changing its current byte array.</summary>
+        /// <param name="b">The byte to place after the existing bytes.</param>
+        /// <returns>A new sequence containing the copied bytes and the appended byte.</returns>
         internal Sequence Append(byte b)
         {
             var bytes = new byte[Bytes!.Length + 1];
@@ -273,29 +285,29 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
         }
     }
 
-    /// <summary>Provides the CodeTable member.</summary>
+    /// <summary>Tracks decoded sequences and the number of bits needed to read the next code.</summary>
     internal sealed class CodeTable
     {
-        /// <summary>Provides the MaxCodeLength member.</summary>
+        /// <summary>The largest GIF code width in bits.</summary>
         private const int MaxCodeLength = 12;
 
         /// <summary>The number of reserved clear and stop codes in the GIF LZW table.</summary>
         private const int ReservedCodeCount = 2;
 
-        /// <summary>Stores the _minimumCodeLength value.</summary>
+        /// <summary>The frame's starting code size, before adding a bit for the control codes.</summary>
         private readonly int _minimumCodeLength;
 
-        /// <summary>Stores the _table value.</summary>
+        /// <summary>The decoded byte sequences and control markers in code order.</summary>
         private readonly Sequence[] _table;
 
-        /// <summary>Stores the _count value.</summary>
+        /// <summary>The next free entry in the table.</summary>
         private int _count;
 
-        /// <summary>Stores the _codeLength value.</summary>
+        /// <summary>The width in bits of the next code.</summary>
         private int _codeLength;
 
         /// <summary>Initializes a new instance of the <see cref="CodeTable"/> class.</summary>
-        /// <param name="minimumCodeLength">The minimumCodeLength value.</param>
+        /// <param name="minimumCodeLength">The code size from the GIF frame, in bits.</param>
         internal CodeTable(int minimumCodeLength)
         {
             _minimumCodeLength = minimumCodeLength;
@@ -312,14 +324,14 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
             Add(Sequence.StopCode);
         }
 
-        /// <summary>Gets Count.</summary>
+        /// <summary>Gets the number of entries in use, including the clear and stop codes.</summary>
         internal int Count
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => _count;
         }
 
-        /// <summary>Gets CodeLength.</summary>
+        /// <summary>Gets the current code width in bits.</summary>
         internal int CodeLength
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -332,7 +344,7 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
             get => _table[index];
         }
 
-        /// <summary>Provides the Reset member.</summary>
+        /// <summary>Returns the active table to its single-byte entries and control codes.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void Reset()
         {
@@ -340,8 +352,8 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
             _codeLength = _minimumCodeLength + 1;
         }
 
-        /// <summary>Provides the Add member.</summary>
-        /// <param name="sequence">The sequence value.</param>
+        /// <summary>Adds an entry if there is room and increases the code width when needed.</summary>
+        /// <param name="sequence">The decoded byte sequence or control marker for the next free code.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void Add(Sequence sequence)
         {

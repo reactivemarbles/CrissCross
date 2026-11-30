@@ -15,94 +15,94 @@ namespace CrissCross.WPF.UI.Controls;
 /// <summary>Contains CircularGauge state and dependency-property wrappers.</summary>
 public sealed partial class CircularGauge
 {
-    /// <summary>Provides the pointer template part name.</summary>
+    /// <summary>The name of the pointer path in the gauge template.</summary>
     private const string Pointer = nameof(Pointer);
 
-    /// <summary>Provides the foreground pointer z-index.</summary>
+    /// <summary>The layer that keeps the pointer above ticks and range segments.</summary>
     private const int PointerZIndex = 100_000;
 
-    /// <summary>Provides the pointer cap z-index.</summary>
+    /// <summary>The layer just above the pointer where its cap appears.</summary>
     private const int PointerCapZIndex = PointerZIndex + 1;
 
-    /// <summary>Provides the first range gradient stop offset.</summary>
+    /// <summary>The gradient position of the range light's highlight.</summary>
     private const double RangeGradientStartOffset = 0.2;
 
-    /// <summary>Provides the middle range gradient stop offset.</summary>
+    /// <summary>The gradient position where the color reaches the full range color.</summary>
     private const double RangeGradientMiddleOffset = 0.5;
 
-    /// <summary>Provides the final range gradient stop offset.</summary>
+    /// <summary>The gradient position that holds the full range color toward the end.</summary>
     private const double RangeGradientEndOffset = 0.8;
 
-    /// <summary>Provides the full semi-circle angle in degrees.</summary>
+    /// <summary>The degrees in a half turn, used to convert angles to radians.</summary>
     private const double SemiCircleDegrees = 180.0;
 
-    /// <summary>Provides the center render transform origin coordinate.</summary>
+    /// <summary>The midpoint on each axis for centered render transforms.</summary>
     private const double CenterOrigin = 0.5;
 
-    /// <summary>Provides the value detection poll interval.</summary>
+    /// <summary>The delay between reading change checks, in milliseconds.</summary>
     private const int DetectionPollIntervalMilliseconds = 500;
 
-    /// <summary>Provides the number of detection polls per timeout unit.</summary>
+    /// <summary>The number of reading change checks per second.</summary>
     private const int DetectionPollsPerTimeoutUnit = 2;
 
-    /// <summary>Provides the range segment opacity.</summary>
+    /// <summary>The uniform opacity used for all three range paths.</summary>
     private const double RangeSegmentOpacity = 0.65;
 
-    /// <summary>Provides the range segment stroke thickness.</summary>
+    /// <summary>The stroke width used to outline a range segment.</summary>
     private const double RangeSegmentStrokeThickness = 0.25;
 
-    /// <summary>Provides the range segment z-index.</summary>
+    /// <summary>The layer for range paths beneath the pointer.</summary>
     private const int RangeSegmentZIndex = 150;
 
-    /// <summary>Provides the AnimatingSpeedFactor member.</summary>
+    /// <summary>The animation duration in milliseconds per degree of pointer movement.</summary>
     private const int AnimatingSpeedFactor = 6;
 
-    /// <summary>Stores the _ht value.</summary>
+    /// <summary>The generated ticks and labels, tracked so a redraw can remove them.</summary>
     private readonly Hashtable _ht = [];
 
-    /// <summary>Stores the _lockObject value.</summary>
+    /// <summary>Serializes pointer and reading updates made by property callbacks.</summary>
     private readonly object _lockObject = new();
 
-    /// <summary>Stores the _arcradius1 value.</summary>
+    /// <summary>The outer radius of the range segments.</summary>
     private double _arcradius1;
 
-    /// <summary>Stores the _arcradius2 value.</summary>
+    /// <summary>The inner radius of the range segments.</summary>
     private double _arcradius2;
 
-    /// <summary>Stores the _detectValuesChanging value.</summary>
+    /// <summary>Controls whether the reading change loop continues.</summary>
     private bool _detectValuesChanging;
 
-    /// <summary>Stores the _lightIndicator value.</summary>
+    /// <summary>The template light whose color shows the reading's range.</summary>
     private Ellipse? _lightIndicator;
 
-    /// <summary>Stores the _numberOfMinorpoints value.</summary>
+    /// <summary>The minor tick index within the current major division.</summary>
     private int _numberOfMinorpoints;
 
-    /// <summary>Stores the _numberOfpoints value.</summary>
+    /// <summary>The index used to identify generated major ticks and labels.</summary>
     private int _numberOfpoints;
 
-    /// <summary>Stores the _oldcurrRealworldunit value.</summary>
+    /// <summary>The prior pointer angle offset from the scale start.</summary>
     private double _oldcurrRealworldunit;
 
-    /// <summary>Stores the _pointer value.</summary>
+    /// <summary>The template path that rotates to show the reading.</summary>
     private Path? _pointer;
 
-    /// <summary>Stores the _pointerCap value.</summary>
+    /// <summary>The template cap drawn over the pointer pivot.</summary>
     private Ellipse? _pointerCap;
 
-    /// <summary>Stores the _rangeIndicator1 value.</summary>
+    /// <summary>The path from the minimum to the start of the optimal range.</summary>
     private Path? _rangeIndicator1;
 
-    /// <summary>Stores the _rangeIndicator2 value.</summary>
+    /// <summary>The path that spans the optimal range.</summary>
     private Path? _rangeIndicator2;
 
-    /// <summary>Stores the _rangeIndicator3 value.</summary>
+    /// <summary>The path from the end of the optimal range to the maximum.</summary>
     private Path? _rangeIndicator3;
 
-    /// <summary>Stores the _rootGrid value.</summary>
+    /// <summary>The template grid that receives generated scale and range elements.</summary>
     private Grid? _rootGrid;
 
-    /// <summary>Stores the _valueChanged value.</summary>
+    /// <summary>Records whether a reading changed since the preceding detection check.</summary>
     private bool _valueChanged;
 
     /// <summary>Initializes static members of the <see cref="CircularGauge"/> class.</summary>
@@ -111,7 +111,8 @@ public sealed partial class CircularGauge
             typeof(CircularGauge),
             new FrameworkPropertyMetadata(typeof(CircularGauge)));
 
-    /// <summary>Gets or sets /Sets Above Optimal Range Color.</summary>
+    /// <summary>Gets or sets the brush for readings above the optimal range.</summary>
+    /// <remarks>Use a solid brush when the range light is present. The light uses the brush's color.</remarks>
     [Description("Gets/Sets Above Optimal Range Color")]
     public Brush AboveOptimalRangeColor
     {
@@ -119,7 +120,8 @@ public sealed partial class CircularGauge
         set => SetValue(AboveOptimalRangeColorProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets Below Optimal Range Color.</summary>
+    /// <summary>Gets or sets the brush for readings below the optimal range.</summary>
+    /// <remarks>Use a solid brush when the range light is present. The light uses the brush's color.</remarks>
     [Description("Gets/Sets Below Optimal Range Color")]
     public Brush BelowOptimalRangeColor
     {
@@ -127,8 +129,8 @@ public sealed partial class CircularGauge
         set => SetValue(BelowOptimalRangeColorProperty, value);
     }
 
-    /// <summary>Gets or sets the decimals.</summary>
-    /// <value>The decimals.</value>
+    /// <summary>Gets or sets the number of decimal places in the displayed reading.</summary>
+    /// <value>The precision of the value text. The default is two decimal places.</value>
     [Description("Gets or sets the decimals.")]
     [Category("CrissCross Important")]
     public int Decimals
@@ -137,8 +139,8 @@ public sealed partial class CircularGauge
         set => SetValue(DecimalsProperty, value);
     }
 
-    /// <summary>Gets or sets the detection time out.</summary>
-    /// <value>The detection timeout.</value>
+    /// <summary>Gets or sets how many seconds a reading can remain unchanged before showing an error.</summary>
+    /// <value>The wait in seconds. The default is one second, checked in half-second steps.</value>
     [Description(
         "Gets or sets the detection time out, so the value hasn't changed for a period and thus an error will show.")]
     [Category("CrissCross Detection")]
@@ -148,8 +150,8 @@ public sealed partial class CircularGauge
         set => SetValue(DetectionTimeOutProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether [detect value or error].</summary>
-    /// <value><c>true</c> if [detect value or error]; otherwise, <c>false</c>.</value>
+    /// <summary>Gets or sets a value indicating whether to check for a reading that stops changing.</summary>
+    /// <value><c>true</c> to start detection; otherwise, <c>false</c>, the default.</value>
     [Description(
         "Gets or sets a value indicating whether to start checking if the value is changing or it has an error.")]
     [Category("CrissCross Detection")]
@@ -159,7 +161,7 @@ public sealed partial class CircularGauge
         set => SetValue(DetectValueOrErrorProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets Dial Text.</summary>
+    /// <summary>Gets or sets the label shown on the dial. The default is CrissCross.</summary>
     [Description("Gets/Sets Dial Text")]
     [Category("CrissCross Dial Text")]
     public string DialText
@@ -168,7 +170,7 @@ public sealed partial class CircularGauge
         set => SetValue(DialTextProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets Dial Text Font Size.</summary>
+    /// <summary>Gets or sets the dial label font size in device-independent units.</summary>
     [Description("Gets/Sets Dial Text Font Size")]
     [Category("CrissCross Dial Text")]
     public double DialTextFontSize
@@ -177,7 +179,7 @@ public sealed partial class CircularGauge
         set => SetValue(DialTextFontSizeProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets Dial Text Font Size.</summary>
+    /// <summary>Gets or sets the reading's font size in device-independent units.</summary>
     [Description("Gets/Sets Value Text Font Size")]
     [Category("CrissCross Dial Text")]
     public double ValueTextFontSize
@@ -186,7 +188,7 @@ public sealed partial class CircularGauge
         set => SetValue(ValueTextFontSizeProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets Dial Text Offset.</summary>
+    /// <summary>Gets or sets the vertical offset of the dial text from its template position.</summary>
     [Description("Gets/Sets Dial Text Offset")]
     [Category("CrissCross Dial Text")]
     public double DialTextOffset
@@ -195,8 +197,7 @@ public sealed partial class CircularGauge
         set => SetValue(DialTextOffsetProperty, value);
     }
 
-    /// <summary>Gets or sets the display alignment.</summary>
-    /// <value>The display alignment.</value>
+    /// <summary>Gets or sets the text alignment used in the reading display. The default is centered.</summary>
     [Description("Gets or sets the display alignment.")]
     [Category("CrissCross Important")]
     public TextAlignment DisplayAlignment
@@ -205,8 +206,7 @@ public sealed partial class CircularGauge
         set => SetValue(DisplayAlignmentProperty, value);
     }
 
-    /// <summary>Gets or sets the display border colour.</summary>
-    /// <value>The display border colour.</value>
+    /// <summary>Gets or sets the border brush around the numerical reading.</summary>
     [Description("Gets or sets the display border colour.")]
     public Brush DisplayBorderColour
     {
@@ -214,8 +214,8 @@ public sealed partial class CircularGauge
         set => SetValue(DisplayBorderColourProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether [display value].</summary>
-    /// <value><c>true</c> if [display value]; otherwise, <c>false</c>.</value>
+    /// <summary>Gets or sets the visibility of the numerical reading.</summary>
+    /// <value>The default is visible.</value>
     [Description("Gets or sets a value indicating whether [display value].")]
     [Category("CrissCross Important")]
     public Visibility DisplayValue
@@ -224,8 +224,8 @@ public sealed partial class CircularGauge
         set => SetValue(DisplayValueProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets the error.</summary>
-    /// <value>The error.</value>
+    /// <summary>Gets or sets a value indicating whether the template shows the separate error status.</summary>
+    /// <value><c>true</c> to show the error status; otherwise, <c>false</c>, the default.</value>
     [Description("Gets or sets the error")]
     [Category("CrissCross")]
     public bool Error
@@ -234,7 +234,7 @@ public sealed partial class CircularGauge
         set => SetValue(ErrorProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Image offset.</summary>
+    /// <summary>Gets or sets the offset passed to the dial image's positioning transform.</summary>
     [Description("Gets/Sets the Image offset")]
     [Category("CrissCross Image")]
     public double ImageOffset
@@ -243,7 +243,7 @@ public sealed partial class CircularGauge
         set => SetValue(ImageOffsetProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Image width and height.</summary>
+    /// <summary>Gets or sets the dial image's width and height in device-independent units.</summary>
     [Description("Gets/Sets the Image width and height")]
     [Category("CrissCross Image")]
     public Size ImageSize
@@ -252,7 +252,7 @@ public sealed partial class CircularGauge
         set => SetValue(ImageSizeProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Gauge image source.</summary>
+    /// <summary>Gets or sets the source of the image shown on the dial.</summary>
     [Description("Gets/Sets the Gauge image source")]
     [Category("CrissCross Image")]
     public ImageSource ImageSource
@@ -261,7 +261,7 @@ public sealed partial class CircularGauge
         set => SetValue(ImageSourceProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the number of major divisions on the scale.</summary>
+    /// <summary>Gets or sets the number of major divisions on the scale. The default is ten.</summary>
     [Description("Gets/Sets the number of major divisions on the scale")]
     [Category("CrissCross")]
     public double MajorDivisionsCount
@@ -270,7 +270,7 @@ public sealed partial class CircularGauge
         set => SetValue(MajorDivisionsCountProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Major Tick Size.</summary>
+    /// <summary>Gets or sets the width and height of the numbered ticks in device-independent units.</summary>
     [Description("Gets/Sets the Major Tick Size")]
     [Category("CrissCross")]
     public Size MajorTickSize
@@ -279,7 +279,7 @@ public sealed partial class CircularGauge
         set => SetValue(MajorTickSizeProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Maximum Value.</summary>
+    /// <summary>Gets or sets the upper limit of the scale. The default is 1,000.</summary>
     [Description("Gets/Sets the Maximum Value")]
     [Category("CrissCross Important")]
     public double MaxValue
@@ -288,7 +288,7 @@ public sealed partial class CircularGauge
         set => SetValue(MaxValueProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the number of minor divisions on the scale.</summary>
+    /// <summary>Gets or sets the number of subdivisions in each major division. The default is five.</summary>
     [Description("Gets/Sets the number of minor divisions on the scale")]
     [Category("CrissCross")]
     public double MinorDivisionsCount
@@ -297,7 +297,7 @@ public sealed partial class CircularGauge
         set => SetValue(MinorDivisionsCountProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Minor Tick Size.</summary>
+    /// <summary>Gets or sets the width and height of ticks between the numbered ticks.</summary>
     [Description("Gets/Sets the Minor Tick Size")]
     [Category("CrissCross")]
     public Size MinorTickSize
@@ -306,7 +306,7 @@ public sealed partial class CircularGauge
         set => SetValue(MinorTickSizeProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Minimum Value.</summary>
+    /// <summary>Gets or sets the lower limit of the scale. The default is zero.</summary>
     [Description("Gets/Sets the Minimum Value")]
     [Category("CrissCross Important")]
     public double MinValue
@@ -319,7 +319,8 @@ public sealed partial class CircularGauge
         }
     }
 
-    /// <summary>Gets or sets /Sets Optimal Range Color.</summary>
+    /// <summary>Gets or sets the brush for readings within the optimal range.</summary>
+    /// <remarks>Use a solid brush when the range light is present. The light uses the brush's color.</remarks>
     [Description("Gets/Sets Optimal Range Color")]
     public Brush OptimalRangeColor
     {
@@ -327,7 +328,7 @@ public sealed partial class CircularGauge
         set => SetValue(OptimalRangeColorProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Optimal range end value.</summary>
+    /// <summary>Gets or sets the inclusive upper bound for the optimal range.</summary>
     [Description("Gets/Sets the Optimal range end value")]
     [Category("CrissCross Important")]
     public double OptimalRangeEndValue
@@ -336,7 +337,7 @@ public sealed partial class CircularGauge
         set => SetValue(OptimalRangeEndValueProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Optimal Range Start Value.</summary>
+    /// <summary>Gets or sets the inclusive lower bound for the optimal range.</summary>
     [Description("Gets/Sets the Optimal Range Start Value")]
     [Category("CrissCross Important")]
     public double OptimalRangeStartValue
@@ -345,7 +346,7 @@ public sealed partial class CircularGauge
         set => SetValue(OptimalRangeStartValueProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Pointer cap radius.</summary>
+    /// <summary>Gets or sets the radius of the cap over the pointer pivot.</summary>
     [Description("Gets/Sets the Pointer cap radius")]
     [Category("CrissCross Pointer")]
     public double PointerCapRadius
@@ -354,7 +355,7 @@ public sealed partial class CircularGauge
         set => SetValue(PointerCapRadiusProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Pointer Length.</summary>
+    /// <summary>Gets or sets the pointer length in device-independent units.</summary>
     [Description("Gets/Sets the Pointer Length")]
     [Category("CrissCross Pointer")]
     public double PointerLength
@@ -363,7 +364,7 @@ public sealed partial class CircularGauge
         set => SetValue(PointerLengthProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Pointer Thickness.</summary>
+    /// <summary>Gets or sets the pointer thickness in device-independent units.</summary>
     [Description("Gets/Sets the Pointer Thickness")]
     [Category("CrissCross Pointer")]
     public double PointerThickness
@@ -372,7 +373,7 @@ public sealed partial class CircularGauge
         set => SetValue(PointerThicknessProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Minimum Value.</summary>
+    /// <summary>Gets or sets the gauge radius, which determines the dial center.</summary>
     [Description("Gets/Sets the Minimum Value")]
     [Category("CrissCross")]
     public double Radius
@@ -381,7 +382,7 @@ public sealed partial class CircularGauge
         set => SetValue(RadiusProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Range Indicator Light offset.</summary>
+    /// <summary>Gets or sets the position offset of the light that shows the current range.</summary>
     [Description("Gets/Sets the Range Indicator Light offset")]
     [Category("CrissCross")]
     public double RangeIndicatorLightOffset
@@ -390,7 +391,7 @@ public sealed partial class CircularGauge
         set => SetValue(RangeIndicatorLightOffsetProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets Range Indicator Light Radius.</summary>
+    /// <summary>Gets or sets the radius of the light that shows the current range.</summary>
     [Description("Gets/Sets Range Indicator Light Radius")]
     [Category("CrissCross")]
     public double RangeIndicatorLightRadius
@@ -399,8 +400,7 @@ public sealed partial class CircularGauge
         set => SetValue(RangeIndicatorLightRadiusProperty, value);
     }
 
-    /// <summary>Gets or sets the range indicator light visible.</summary>
-    /// <value>The range indicator light visible.</value>
+    /// <summary>Gets or sets the range light's visibility. The light is visible by default.</summary>
     [Description("Gets/Sets the Range Indicator Light Visible value")]
     [Category("CrissCross")]
     public Visibility RangeIndicatorLightVisible
@@ -409,7 +409,7 @@ public sealed partial class CircularGauge
         set => SetValue(RangeIndicatorLightVisibleProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Range Indicator Radius.</summary>
+    /// <summary>Gets or sets the inner radius of the colored range segments.</summary>
     [Description("Gets/Sets the Range Indicator Radius")]
     [Category("CrissCross")]
     public double RangeIndicatorRadius
@@ -418,7 +418,7 @@ public sealed partial class CircularGauge
         set => SetValue(RangeIndicatorRadiusProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Range Indicator Thickness.</summary>
+    /// <summary>Gets or sets how far the colored range segments extend beyond their inner radius.</summary>
     [Description("Gets/Sets the Range Indicator Thickness")]
     [Category("CrissCross")]
     public double RangeIndicatorThickness
@@ -427,7 +427,8 @@ public sealed partial class CircularGauge
         set => SetValue(RangeIndicatorThicknessProperty, value);
     }
 
-    /// <summary>Gets or sets the GetValue value.</summary>
+    /// <summary>Gets or sets a value indicating whether the pointer moves to the scale start when the template loads.</summary>
+    /// <value><c>true</c> to reset the pointer, the default; otherwise, <c>false</c>.</value>
     [Description("Gets/Sets option to reset the pointer to minimum on start up, Default is true")]
     [Category("CrissCross Pointer")]
     public bool ResetPointerOnStartUp
@@ -436,7 +437,7 @@ public sealed partial class CircularGauge
         set => SetValue(ResetPointerOnStartUpProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Scale Label Foreground.</summary>
+    /// <summary>Gets or sets the brush used for both scale ticks and their labels.</summary>
     [Description("Gets/Sets the Scale Label Foreground")]
     public Brush ScaleForeground
     {
@@ -444,7 +445,7 @@ public sealed partial class CircularGauge
         set => SetValue(ScaleForegroundProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Scale Label Font Size.</summary>
+    /// <summary>Gets or sets the scale label font size in device-independent units.</summary>
     [Description("Gets/Sets the Scale Label Font Size")]
     [Category("CrissCross Scale")]
     public double ScaleLabelFontSize
@@ -453,7 +454,7 @@ public sealed partial class CircularGauge
         set => SetValue(ScaleLabelFontSizeProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Scale Label Radius.</summary>
+    /// <summary>Gets or sets the distance from the dial center to the scale labels.</summary>
     [Description("Gets/Sets the Scale Label Radius")]
     [Category("CrissCross Scale")]
     public double ScaleLabelRadius
@@ -462,7 +463,7 @@ public sealed partial class CircularGauge
         set => SetValue(ScaleLabelRadiusProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Scale Label Size.</summary>
+    /// <summary>Gets or sets the width and height assigned to each scale label.</summary>
     [Description("Gets/Sets the Scale Label Size")]
     [Category("CrissCross Scale")]
     public Size ScaleLabelSize
@@ -471,7 +472,7 @@ public sealed partial class CircularGauge
         set => SetValue(ScaleLabelSizeProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the Scale radius.</summary>
+    /// <summary>Gets or sets the distance from the dial center to the scale ticks.</summary>
     [Description("Gets/Sets the Scale radius")]
     [Category("CrissCross Scale")]
     public double ScaleRadius
@@ -480,7 +481,7 @@ public sealed partial class CircularGauge
         set => SetValue(ScaleRadiusProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the scale start angle.</summary>
+    /// <summary>Gets or sets the angle at the scale's minimum, in degrees. The default is 120 degrees.</summary>
     [Description("Gets/Sets the scale start angle")]
     [Category("CrissCross Scale")]
     public double ScaleStartAngle
@@ -489,7 +490,7 @@ public sealed partial class CircularGauge
         set => SetValue(ScaleStartAngleProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the scale sweep angle.</summary>
+    /// <summary>Gets or sets the angle covered by the scale, in degrees. The default is 300 degrees.</summary>
     [Description("Gets/Sets the scale sweep angle")]
     [Category("CrissCross Scale")]
     public double ScaleSweepAngle
@@ -498,7 +499,7 @@ public sealed partial class CircularGauge
         set => SetValue(ScaleSweepAngleProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets scale value precision.</summary>
+    /// <summary>Gets or sets how many decimal places the gauge keeps when calculating the spacing between scale values.</summary>
     [Description("Gets/Sets scale value precision")]
     [Category("CrissCross Scale")]
     public int ScaleValuePrecision
@@ -507,8 +508,8 @@ public sealed partial class CircularGauge
         set => SetValue(ScaleValuePrecisionProperty, value);
     }
 
-    /// <summary>Gets or sets the show error.</summary>
-    /// <value>The show error.</value>
+    /// <summary>Gets or sets the visibility of the red error indicator used by reading detection.</summary>
+    /// <value>The indicator is collapsed by default.</value>
     [Description("Gets or sets the show error red cross")]
     [Category("CrissCross")]
     public Visibility ShowError
@@ -517,8 +518,7 @@ public sealed partial class CircularGauge
         set => SetValue(ShowErrorProperty, value);
     }
 
-    /// <summary>Gets or sets the unit.</summary>
-    /// <value>The unit.</value>
+    /// <summary>Gets or sets the unit text shown with the reading. The default is an empty string.</summary>
     [Description("Gets or sets the unit")]
     [Category("CrissCross Important")]
     public string Unit
@@ -527,7 +527,7 @@ public sealed partial class CircularGauge
         set => SetValue(UnitProperty, value);
     }
 
-    /// <summary>Gets or sets /Sets the current value.</summary>
+    /// <summary>Gets or sets the current reading. The dial limits pointer movement to its displayed range.</summary>
     [Description("Gets/Sets the current value")]
     [Category("CrissCross Important")]
     public double Value
@@ -536,8 +536,7 @@ public sealed partial class CircularGauge
         set => SetValue(ValueProperty, value);
     }
 
-    /// <summary>Gets or sets the value background.</summary>
-    /// <value>The value background.</value>
+    /// <summary>Gets or sets the brush behind the numerical reading.</summary>
     public Brush ValueBackground
     {
         get => (Brush)GetValue(ValueBackgroundProperty);

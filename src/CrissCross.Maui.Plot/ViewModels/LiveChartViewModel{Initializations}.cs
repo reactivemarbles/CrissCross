@@ -255,9 +255,9 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Adds each line in <see cref="AxisLinesUI"/> to the plot.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The Y axis index of a line does not exist in <see cref="YAxisList"/>.</exception>
     /// <remarks>The method attaches each line to its Y axis and to the bottom X axis. It does nothing when there are no
     /// axis lines.</remarks>
-    /// <exception cref="ArgumentOutOfRangeException">The Y axis index of a line does not exist in <see cref="YAxisList"/>.</exception>
     public void InitializeAxisLines()
     {
         if (AxisLinesUI is null)

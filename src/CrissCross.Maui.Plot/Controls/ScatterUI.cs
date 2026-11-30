@@ -74,8 +74,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
-    /// It redraws the scatter plot when the observable sends data.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. It redraws the scatter plot when the observable sends data.</summary>
     /// <param name="plot">The plot that receives the scatter plot.</param>
     /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
     /// <param name="color">The initial color as a hexadecimal code, such as "#FF0000".</param>
@@ -89,8 +88,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
-    /// It redraws the scatter plot when the observable sends data.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. It redraws the scatter plot when the observable sends data.</summary>
     /// <param name="plot">The plot that receives the scatter plot.</param>
     /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
     /// <param name="color">The initial color as a hexadecimal code, such as "#FF0000".</param>
@@ -215,11 +213,11 @@ public partial class ScatterUI : RxObject, IPlottableUI
     /// <summary>Replaces the current scatter plot data with the specified X and Y coordinate values.</summary>
     /// <param name="x">The X values.</param>
     /// <param name="y">The Y values. It needs at least as many items as <paramref name="x"/>; extra items are ignored.</param>
-    /// <remarks>The new plot shows markers without a connecting line and keeps the axes of the plot it replaces.
-    /// The method does not refresh the plot control.</remarks>
     /// <exception cref="ArgumentNullException"><paramref name="x"/> or <paramref name="y"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="y"/> is a list with fewer items than <paramref name="x"/>.</exception>
     /// <exception cref="IndexOutOfRangeException"><paramref name="y"/> is an array with fewer items than <paramref name="x"/>.</exception>
+    /// <remarks>The new plot shows markers without a connecting line and keeps the axes of the plot it replaces.
+    /// The method does not refresh the plot control.</remarks>
     public void InsertData(IList<double> x, IList<double> y)
     {
         ThrowHelper.ThrowIfNull(x, nameof(x));

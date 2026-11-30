@@ -8,20 +8,14 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Represents ColorRoutedEventArgs.</summary>
-/// <param name="routedEvent">The routed event.</param>
-/// <param name="color">The color.</param>
-/// <remarks>
-/// Initializes a new instance of the <see cref="ColorRoutedEventArgs"/> class.
-/// </remarks>
+/// <summary>Carries the color reported by a WPF routed event.</summary>
+/// <param name="routedEvent">The event that reports the color, such as a picker's color change event.</param>
+/// <param name="color">The color to report to event handlers.</param>
 /// <seealso cref="RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ColorRoutedEventArgs(RoutedEvent routedEvent, Color color) : RoutedEventArgs(routedEvent)
 {
-    /// <summary>Gets the color.</summary>
-    /// <value>
-    /// The color.
-    /// </value>
+    /// <summary>Gets the color carried by the event, including its opacity.</summary>
     public Color Color { get; } = color;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>

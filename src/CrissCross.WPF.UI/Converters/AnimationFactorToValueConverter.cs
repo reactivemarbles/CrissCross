@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Converters;
 namespace CrissCross.WPF.UI.Converters;
 #endif
 
-/// <summary>Provides the AnimationFactorToValueConverter member.</summary>
+/// <summary>Scales an animation's final value by its current progress.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class AnimationFactorToValueConverter : IMultiValueConverter
 {
@@ -18,12 +18,12 @@ public sealed class AnimationFactorToValueConverter : IMultiValueConverter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the Convert member.</summary>
-    /// <param name="values">The values value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Multiplies the full value by the animation factor.</summary>
+    /// <param name="values">Two doubles in order: the full value, then the factor.</param>
+    /// <param name="targetType">The target type supplied by WPF. The converter does not use it.</param>
+    /// <param name="parameter">Pass <c>negative</c> to reverse the sign of the factor. Other values leave it unchanged.</param>
+    /// <param name="culture">The binding culture. It does not affect this calculation.</param>
+    /// <returns>The scaled value, or zero when either of the first two entries is not a double.</returns>
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
         if (values[0] is not double completeValue)
@@ -44,12 +44,12 @@ public sealed class AnimationFactorToValueConverter : IMultiValueConverter
         return factor * completeValue;
     }
 
-    /// <summary>Provides the ConvertBack member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetTypes">The targetTypes value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Declines reverse conversion because a scaled value does not identify both original inputs.</summary>
+    /// <param name="value">The target value supplied by WPF. The converter does not read it.</param>
+    /// <param name="targetTypes">The requested source types, which do not affect the result.</param>
+    /// <param name="parameter">The converter argument, which is ignored.</param>
+    /// <param name="culture">The binding culture, which is ignored.</param>
+    /// <returns>A single <see cref="Binding.DoNothing"/> marker to leave the source unchanged.</returns>
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
         [Binding.DoNothing];
 }

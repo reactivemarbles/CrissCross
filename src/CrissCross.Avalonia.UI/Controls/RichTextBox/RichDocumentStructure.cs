@@ -42,13 +42,13 @@ internal static class RichDocumentStructure
     }
 
     /// <summary>Splits a document into sections that cover its body text. Content outside a section element gets the default page settings.</summary>
-    /// <remarks>Only <c>section</c> elements with a <c>data-section-id</c> attribute that are not inside another such element start a section.</remarks>
     /// <param name="html">The document HTML.</param>
     /// <param name="size">The default page size.</param>
     /// <param name="padding">The default margins.</param>
     /// <returns>The sections in document order. There is always at least one.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The default or a section page size or margin leaves no valid printable area.</exception>
     /// <exception cref="FormatException">A section page size or margin attribute cannot be read.</exception>
+    /// <remarks>Only <c>section</c> elements with a <c>data-section-id</c> attribute that are not inside another such element start a section.</remarks>
     internal static List<Section> ReadSections(string html, Size size, in Thickness padding)
     {
         ValidateGeometry(size, padding);

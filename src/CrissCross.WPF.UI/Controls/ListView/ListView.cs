@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Extends ListView adding customized support for GridView vs Default view states.</summary>
+/// <summary>Switches between regular list styling and grid styling based on the current WPF view.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ListView : System.Windows.Controls.ListView, IDisposable
 {
@@ -22,20 +22,21 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
         typeof(ListView),
         new FrameworkPropertyMetadata(ListViewViewState.Default, OnViewStateChanged));
 
-    /// <summary>Stores the _unloadedDisposable value.</summary>
+    /// <summary>Holds the subscription to the first unload event.</summary>
     private readonly SerialDisposable _unloadedDisposable = new();
 
-    /// <summary>Stores the _descriptor value.</summary>
+    /// <summary>The property descriptor used to listen for changes to the WPF view.</summary>
     private DependencyPropertyDescriptor? _descriptor;
 
-    /// <summary>Stores the _disposed value.</summary>
+    /// <summary>Prevents cleanup from running more than once.</summary>
     private int _disposed;
 
-    /// <summary>Provides the ListView member.</summary>
+    /// <summary>Initializes static members of the <see cref="ListView"/> class.</summary>
     static ListView() =>
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ListView), new FrameworkPropertyMetadata(typeof(ListView)));
 
     /// <summary>Initializes a new instance of the <see cref="ListView"/> class.</summary>
+    /// <remarks>The list starts tracking its view on first load and removes the listener on first unload.</remarks>
     public ListView() => _ = Observable
             .FromEventPattern<RoutedEventHandler, RoutedEventArgs>(h => Loaded += h, h => Loaded -= h)
             .Take(1)
@@ -52,19 +53,19 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Disposes managed / unmanaged resources.</summary>
+    /// <summary>Removes the view change and unload listeners.</summary>
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Called when <see cref="ViewState"/> changes. Override to react to changes.</summary>
-    /// <param name="e">Property changed arguments.</param>
+    /// <summary>Lets a derived list respond when the visual state changes.</summary>
+    /// <param name="e">The old and new visual states.</param>
     protected virtual void OnViewStateChanged(DependencyPropertyChangedEventArgs e) { }
 
-    /// <summary>Protected dispose pattern implementation.</summary>
-    /// <param name="disposing">If true, dispose managed resources.</param>
+    /// <summary>Releases view tracking when the list is explicitly disposed.</summary>
+    /// <param name="disposing">True to remove the managed subscriptions. False leaves them untouched.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -82,9 +83,9 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
         _descriptor = null;
     }
 
-    /// <summary>Provides the OnViewStateChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a visual state change to a list's override.</summary>
+    /// <param name="d">The object whose visual state changed.</param>
+    /// <param name="e">The change data passed to the list.</param>
     private static void OnViewStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not ListView lv)
@@ -95,7 +96,7 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
         lv.OnViewStateChanged(e);
     }
 
-    /// <summary>Provides the OnLoadedReactive member.</summary>
+    /// <summary>Starts tracking view changes and selects the initial visual state on first load.</summary>
     private void OnLoadedReactive()
     {
         _descriptor = DependencyPropertyDescriptor.FromProperty(
@@ -111,7 +112,7 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
         UpdateViewState();
     }
 
-    /// <summary>Provides the OnUnloadedReactive member.</summary>
+    /// <summary>Stops tracking the view and releases the unload subscription.</summary>
     private void OnUnloadedReactive()
     {
         _descriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
@@ -119,13 +120,13 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
         _unloadedDisposable.Disposable = null;
     }
 
-    /// <summary>Provides the OnViewPropertyChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Refreshes the visual state when the assigned WPF view changes.</summary>
+    /// <param name="sender">The object that reported the change. The handler reads its own view.</param>
+    /// <param name="e">The event data, which the handler does not read.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnViewPropertyChanged(object? sender, EventArgs e) => UpdateViewState();
 
-    /// <summary>Provides the UpdateViewState member.</summary>
+    /// <summary>Selects grid styling for a grid view and default styling for any other view.</summary>
     private void UpdateViewState()
     {
         var viewState =

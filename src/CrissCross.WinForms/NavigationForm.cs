@@ -18,22 +18,20 @@ namespace CrissCross.WinForms;
 [System.Diagnostics.DebuggerDisplay("NavigationForm: {NavigateBackIsEnabled}")]
 public partial class NavigationForm : Form, ISetNavigation, IUseNavigation
 {
-    /// <summary>Stores the navigation Host Name value.</summary>
+    /// <summary>Stores the logical name used to route requests to this form.</summary>
     private string? _navigationHostName;
 
-    /// <summary>Stores the navigation Frame Dock value.</summary>
+    /// <summary>Stores how the navigation frame fills or attaches to the form.</summary>
     private DockStyle _navigationFrameDock = DockStyle.Fill;
 
-    /// <summary>Stores the navigate Back Is Enabled value.</summary>
+    /// <summary>Stores whether the form lets the user go back.</summary>
     private bool _navigateBackIsEnabled = true;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationForm"/> class.</summary>
     public NavigationForm() => InitializeComponent();
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
-    /// <value>
-    ///   <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether the navigation frame accepts back requests.</summary>
+    /// <value><see langword="true"/> to allow back requests, the default; otherwise, <see langword="false"/>.</value>
     [Category("CrissCross")]
     [Description("A value indicating if Navigating back is enabled.")]
     [Bindable(true)]
@@ -49,10 +47,8 @@ public partial class NavigationForm : Form, ISetNavigation, IUseNavigation
         }
     }
 
-    /// <summary>Gets or sets the navigation frame dock.</summary>
-    /// <value>
-    /// The navigation frame dock.
-    /// </value>
+    /// <summary>Gets or sets how the navigation frame docks inside the form.</summary>
+    /// <value>The docking style. The default fills the form.</value>
     [Category("CrissCross")]
     [Description("A value indicating the dock style.")]
     [Bindable(true)]
@@ -68,13 +64,12 @@ public partial class NavigationForm : Form, ISetNavigation, IUseNavigation
         }
     }
 
-    /// <summary>Gets the can navigate back.</summary>
-    /// <value>
-    /// The can navigate back.
-    /// </value>
+    /// <summary>Gets a stream that reports when the frame has an earlier entry in its navigation history.</summary>
+    /// <value>The stream maps a null frame status to false. It does not report whether back navigation is enabled.</value>
     public IObservable<bool> CanNavigateBack => NavigationFrame.CanNavigateBackObservable.Select(static x => x == true);
 
     /// <summary>Gets or sets the stable routed navigation host name.</summary>
+    /// <value>The name used to target this form. A blank name falls back to the form's control name.</value>
     [Category("CrissCross")]
     [Description("The logical navigation host name.")]
     [Bindable(true)]
@@ -90,10 +85,7 @@ public partial class NavigationForm : Form, ISetNavigation, IUseNavigation
         }
     }
 
-    /// <summary>Gets the navigation frame.</summary>
-    /// <value>
-    /// The navigation frame.
-    /// </value>
+    /// <summary>Gets the frame that displays the active view and tracks the form's navigation history.</summary>
     public ViewModelRoutedViewHost NavigationFrame { get; } = new();
 
     /// <inheritdoc/>
@@ -102,8 +94,8 @@ public partial class NavigationForm : Form, ISetNavigation, IUseNavigation
     /// <inheritdoc/>
     string? IUseNavigation.Name => HostName;
 
-    /// <summary>Raises the <see cref="E:System.Windows.Forms.Form.Load" /> event.</summary>
-    /// <param name="e">An <see cref="T:System.EventArgs" /> that contains the event data.</param>
+    /// <summary>Configures and attaches the navigation frame before raising the form's load event.</summary>
+    /// <param name="e">The load event arguments.</param>
     protected override void OnLoad(EventArgs e)
     {
         SuspendLayout();
@@ -127,8 +119,8 @@ public partial class NavigationForm : Form, ISetNavigation, IUseNavigation
         base.OnLoad(e);
     }
 
-    /// <summary>Runs the resolve Navigation Host Name operation.</summary>
-    /// <returns>The resolved host name.</returns>
+    /// <summary>Chooses the configured name, the form name, or a generated name for this instance.</summary>
+    /// <returns>A nonblank name for the navigation host.</returns>
     private string ResolveNavigationHostName()
     {
         if (!string.IsNullOrWhiteSpace(_navigationHostName))

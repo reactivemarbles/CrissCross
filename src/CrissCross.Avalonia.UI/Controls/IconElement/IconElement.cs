@@ -21,10 +21,7 @@ public class IconElement : Control
     public static readonly StyledProperty<IBrush?> ForegroundProperty =
         TextElement.ForegroundProperty.AddOwner<IconElement>();
 
-    /// <summary>
-    /// Initializes static members of the <see cref="IconElement"/> class.
-    /// It stops icons from taking keyboard focus by default.
-    /// </summary>
+    /// <summary>Initializes static members of the <see cref="IconElement"/> class. It stops icons from taking keyboard focus by default.</summary>
     static IconElement() => FocusableProperty.OverrideDefaultValue<IconElement>(false);
 
     /// <summary>Gets or sets the brush used to draw the icon.</summary>

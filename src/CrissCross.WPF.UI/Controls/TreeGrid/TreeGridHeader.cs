@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Work in progress.</summary>
+/// <summary>Describes a tree grid column's label and group.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class TreeGridHeader : FrameworkElement
 {
@@ -26,14 +26,14 @@ public class TreeGridHeader : FrameworkElement
         typeof(TreeGridHeader),
         new(string.Empty));
 
-    /// <summary>Gets or sets the title that will be displayed.</summary>
+    /// <summary>Gets or sets the label stored in the element's WPF name.</summary>
     public string Title
     {
         get => (string)GetValue(NameProperty);
         set => SetValue(NameProperty, value);
     }
 
-    /// <summary>Gets or sets the column group name.</summary>
+    /// <summary>Gets or sets the name that identifies the column group.</summary>
     [Localizability(LocalizationCategory.NeverLocalize)]
     [MergableProperty(false)]
     public string Group
@@ -46,7 +46,7 @@ public class TreeGridHeader : FrameworkElement
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>This virtual method is called when <see cref="Title"/> is changed.</summary>
+    /// <summary>Uses the trimmed, lowercase title as the group if no group is set and the title is nonempty.</summary>
     protected virtual void OnTitleChanged()
     {
         var title = Title;
@@ -59,8 +59,8 @@ public class TreeGridHeader : FrameworkElement
         Group = title.ToLower().Trim();
     }
 
-    /// <summary>Provides the OnTitleChanged member.</summary>
-    /// <param name="d">The d value.</param>
+    /// <summary>Notifies the header when its registered title property changes.</summary>
+    /// <param name="d">The object on which the registered title changed.</param>
     /// <param name="_">Unused event arguments required by the dependency property callback.</param>
     private static void OnTitleChanged(DependencyObject d, DependencyPropertyChangedEventArgs _)
     {

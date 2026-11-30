@@ -62,8 +62,7 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
-    /// Manual scaling is off and the series does not follow the pointer.</summary>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class. Manual scaling is off and the series does not follow the pointer.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
     /// <param name="color">The hexadecimal color code of the series.</param>
@@ -94,8 +93,7 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
-    /// The series does not follow the pointer.</summary>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class. The series does not follow the pointer.</summary>
     /// <param name="plot">The plot control that shows the series.</param>
     /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
     /// <param name="color">The hexadecimal color code of the series.</param>

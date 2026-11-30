@@ -8,15 +8,15 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents NumericPushButtonExtensions.</summary>
+/// <summary>Formats the contents of a numeric push button.</summary>
 public static class NumericPushButtonExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="this">The extension value.</param>
+    /// <summary>Formats a button's displayed reading and units.</summary>
+    /// <param name="this">The button to update, or null to leave everything unchanged.</param>
     extension(NumericPushButton? @this)
     {
-        /// <summary>Updates the content of the spin button.</summary>
-        /// <returns>A Value.</returns>
+        /// <summary>Displays the rounded value with its units on the configured line.</summary>
+        /// <returns>The same button, or null if no button was supplied.</returns>
         public NumericPushButton? UpdateSpinButtonContent()
         {
             if (@this is not null)

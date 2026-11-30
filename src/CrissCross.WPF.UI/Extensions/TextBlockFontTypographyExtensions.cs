@@ -8,18 +8,15 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Provides the TextBlockFontTypographyExtensions member.</summary>
+/// <summary>Maps typography presets to WPF text block style resources.</summary>
 public static class TextBlockFontTypographyExtensions
 {
-    /// <summary>Provides extension members for font typography values.</summary>
-    /// <param name="typography">The typography value.</param>
+    /// <summary>Looks up the style name for a typography preset.</summary>
+    /// <param name="typography">The typography preset to look up.</param>
     extension(FontTypography typography)
     {
-        /// <summary>Converts the typography type enumeration to the name of the resource that represents it.</summary>
-        /// <returns>
-        /// Name of the resource matching the <see cref="FontTypography" />. <see cref="ArgumentOutOfRangeException" />
-        /// otherwise.
-        /// </returns>
+        /// <summary>Gets the resource key for the preset's text block style.</summary>
+        /// <returns>The name to use when looking up the style in a resource dictionary.</returns>
         /// <exception cref="ArgumentOutOfRangeException">The value has no matching resource.</exception>
         public string ToResourceValue() =>
             typography switch

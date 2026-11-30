@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Interaction logic for DateTimePicker.xaml.</summary>
+/// <summary>Lets the user choose a calendar date and time from a popup.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class DateTimePicker : UserControl
 {
@@ -39,7 +39,7 @@ public partial class DateTimePicker : UserControl
         typeof(DateTimePicker),
         new(SystemTimeProvider.System.GetLocalNow(), DateTimePickerCallbacks.DateChanged));
 
-    /// <summary>Provides the DateTimeFormat member.</summary>
+    /// <summary>The display format for the date and the 24-hour time.</summary>
     private const string DateTimeFormat = "dd.MM.yyyy HH:mm";
 
     /// <summary>Initializes a new instance of the <see cref="DateTimePicker"/> class.</summary>
@@ -51,33 +51,28 @@ public partial class DateTimePicker : UserControl
         CalDisplay.SelectedDate = TimeProvider.GetUtcNow().UtcDateTime;
     }
 
-    /// <summary>Gets or sets the source of current time used by this control.</summary>
+    /// <summary>Gets or sets the clock used to check whether a selected time has passed.</summary>
+    /// <value>The clock. The default is the system clock.</value>
     public SystemTimeProvider TimeProvider { get; set; } = SystemTimeProvider.System;
 
-    /// <summary>Gets or sets the selected date.</summary>
-    /// <value>
-    /// The selected date.
-    /// </value>
+    /// <summary>Gets or sets the selected date and time.</summary>
+    /// <value>The selection with its time offset. The dependency property binds in both directions by default.</value>
     public DateTimeOffset SelectedDate
     {
         get => (DateTimeOffset)GetValue(SelectedDateProperty);
         set => SetValue(SelectedDateProperty, value);
     }
 
-    /// <summary>Gets or sets the display date start.</summary>
-    /// <value>
-    /// The display date start.
-    /// </value>
+    /// <summary>Gets or sets the start of the selectable date range.</summary>
+    /// <value>The earliest allowed date and time. The default is the minimum date-time offset.</value>
     public DateTimeOffset DisplayDateStart
     {
         get => (DateTimeOffset)GetValue(DisplayDateStartProperty);
         set => SetValue(DisplayDateStartProperty, value);
     }
 
-    /// <summary>Gets or sets the display date end.</summary>
-    /// <value>
-    /// The display date end.
-    /// </value>
+    /// <summary>Gets or sets the end of the selectable date range.</summary>
+    /// <value>The latest allowed date and time. Changing the range raises the end to the start if needed.</value>
     public DateTimeOffset DisplayDateEnd
     {
         get => (DateTimeOffset)GetValue(DisplayDateEndProperty);
@@ -88,9 +83,9 @@ public partial class DateTimePicker : UserControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the SaveTime_Click member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the selection from the popup controls and closes the popup.</summary>
+    /// <param name="sender">The button that requested the save.</param>
+    /// <param name="e">The routed click event data.</param>
     protected void SaveTime_Click(object sender, RoutedEventArgs e)
     {
         CalDisplay_SelectedDatesChanged(SaveTime, EventArgs.Empty);
@@ -108,9 +103,9 @@ public partial class DateTimePicker : UserControl
         SelectedDate = DisplayDateEnd < SelectedDate ? DisplayDateEnd : SelectedDate;
     }
 
-    /// <summary>Provides the CalDisplay_SelectedDatesChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Combines the calendar day with the adjusted clock time and updates the selection and display.</summary>
+    /// <param name="sender">The control that triggered the update, if any.</param>
+    /// <param name="e">The data for the triggering event.</param>
     private void CalDisplay_SelectedDatesChanged(object? sender, EventArgs e)
     {
         var timeSpan = CoerceSelectedTime(GetSelectedTime());
@@ -126,8 +121,8 @@ public partial class DateTimePicker : UserControl
         SelectedDate = new(date);
     }
 
-    /// <summary>Gets the selected time.</summary>
-    /// <returns>The selected time.</returns>
+    /// <summary>Reads the hour and minute fields.</summary>
+    /// <returns>The selected time of day. Each unselected field contributes zero.</returns>
     private TimeSpan GetSelectedTime()
     {
         var hours = (Hours?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "0";
@@ -135,21 +130,21 @@ public partial class DateTimePicker : UserControl
         return TimeSpan.Parse($"{hours}:{minutes}");
     }
 
-    /// <summary>Coerces the selected time when today's selected time has passed.</summary>
-    /// <param name="timeSpan">The selected time.</param>
-    /// <returns>The coerced selected time.</returns>
+    /// <summary>Moves a time in the past to the next whole hour if the chosen day is today.</summary>
+    /// <param name="timeSpan">The time selected in the hour and minute fields.</param>
+    /// <returns>The selection if it is allowed. Otherwise, the next whole hour, measured from midnight.</returns>
     private TimeSpan CoerceSelectedTime(TimeSpan timeSpan) =>
         ShouldUseSelectedTime(timeSpan) ? timeSpan : TimeSpan.FromHours(TimeProvider.GetLocalNow().Hour + 1);
 
-    /// <summary>Determines whether the selected time can be used as-is.</summary>
-    /// <param name="timeSpan">The selected time.</param>
-    /// <returns><c>true</c> when the selected time can be used as-is; otherwise, <c>false</c>.</returns>
+    /// <summary>Checks whether the selected time needs adjustment.</summary>
+    /// <param name="timeSpan">The time selected in the hour and minute fields.</param>
+    /// <returns><c>true</c> if the calendar day is not today or the time has not passed; otherwise, <c>false</c>.</returns>
     private bool ShouldUseSelectedTime(TimeSpan timeSpan) =>
         !DateTimePickerCallbacks.IsSameDate(CalDisplay.SelectedDate!.Value, TimeProvider.GetLocalNow().Date) || timeSpan.CompareTo(TimeProvider.GetLocalNow().TimeOfDay) >= 0;
 
-    /// <summary>Provides the Time_SelectionChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the displayed selection when the hour or minute changes.</summary>
+    /// <param name="sender">The time selector whose value changed.</param>
+    /// <param name="e">The selection change data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Time_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
         CalDisplay_SelectedDatesChanged(sender, e);

@@ -9,26 +9,23 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Single Assign Single Assign.</summary>
-/// <typeparam name="T">The Type.</typeparam>
+/// <summary>Accepts one assignment and ignores all later attempts to replace it.</summary>
+/// <typeparam name="T">The type of value to hold.</typeparam>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class SingleAssign<T>
 {
-    /// <summary>Stores the _assigned value.</summary>
+    /// <summary>Tracks whether an assignment has already claimed the slot.</summary>
     private int _assigned;
 
-    /// <summary>Gets the value.</summary>
-    /// <value>
-    /// The value.
-    /// </value>
+    /// <summary>Gets the assigned value, or the default for <typeparamref name="T"/> before assignment.</summary>
     public T? Value { get; private set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Assigns the specified value.</summary>
-    /// <param name="value">The value.</param>
+    /// <summary>Stores the value if no earlier call has claimed the slot.</summary>
+    /// <param name="value">The value to store. A null value still counts as an assignment.</param>
     public void Assign(T? value)
     {
         if (Interlocked.Exchange(ref _assigned, 1) != 0)

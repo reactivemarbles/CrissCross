@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents VisualStateGroupListener.</summary>
+/// <summary>Tracks the active state of a WPF visual state group without adding a visible element.</summary>
 /// <seealso cref="FrameworkElement" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class VisualStateGroupListener : FrameworkElement
@@ -29,7 +29,7 @@ public class VisualStateGroupListener : FrameworkElement
         typeof(VisualStateGroupListener),
         new(OnListenerChanged));
 
-    /// <summary>Provides the CurrentStateNamePropertyKey member.</summary>
+    /// <summary>The key that lets the listener update its read-only current state name.</summary>
     public static readonly DependencyPropertyKey CurrentStateNamePropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(CurrentStateName),
         typeof(string),
@@ -39,25 +39,19 @@ public class VisualStateGroupListener : FrameworkElement
     /// <summary>The current state name property.</summary>
     public static readonly DependencyProperty CurrentStateNameProperty = CurrentStateNamePropertyKey.DependencyProperty;
 
-    /// <summary>Provides the VisualStateGroupListener member.</summary>
+    /// <summary>Initializes static members of the <see cref="VisualStateGroupListener"/> class.</summary>
     static VisualStateGroupListener() => VisibilityProperty.OverrideMetadata(
             typeof(VisualStateGroupListener),
             new FrameworkPropertyMetadata(Visibility.Collapsed));
 
-    /// <summary>Gets or sets the group.</summary>
-    /// <value>
-    /// The group.
-    /// </value>
+    /// <summary>Gets or sets the group whose state changes the listener follows.</summary>
     public VisualStateGroup Group
     {
         get => (VisualStateGroup)GetValue(GroupProperty);
         set => SetValue(GroupProperty, value);
     }
 
-    /// <summary>Gets the name of the current state.</summary>
-    /// <value>
-    /// The name of the current state.
-    /// </value>
+    /// <summary>Gets the active state name, or null when no state is active.</summary>
     public string CurrentStateName
     {
         get => (string)GetValue(CurrentStateNameProperty);
@@ -68,9 +62,10 @@ public class VisualStateGroupListener : FrameworkElement
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Gets the listener.</summary>
-    /// <param name="group">The group.</param>
-    /// <returns>Visual State Group Listener.</returns>
+    /// <summary>Reads the listener attached to the group.</summary>
+    /// <param name="group">The visual state group to read.</param>
+    /// <returns>The attached listener, or null when the group has none.</returns>
+    /// <exception cref="ArgumentNullException">The group is null.</exception>
     public static VisualStateGroupListener GetListener(VisualStateGroup group)
     {
         ThrowHelper.ThrowIfNull(group, nameof(group));
@@ -78,9 +73,10 @@ public class VisualStateGroupListener : FrameworkElement
         return (VisualStateGroupListener)group.GetValue(ListenerProperty);
     }
 
-    /// <summary>Sets the listener.</summary>
-    /// <param name="group">The group.</param>
-    /// <param name="value">The value.</param>
+    /// <summary>Attaches a listener to the visual state group.</summary>
+    /// <param name="group">The group to track.</param>
+    /// <param name="value">The listener that should track the group's current state.</param>
+    /// <exception cref="ArgumentNullException">The group is null.</exception>
     public static void SetListener(VisualStateGroup group, VisualStateGroupListener value)
     {
         ThrowHelper.ThrowIfNull(group, nameof(group));
@@ -88,16 +84,16 @@ public class VisualStateGroupListener : FrameworkElement
         group.SetValue(ListenerProperty, value);
     }
 
-    /// <summary>Provides the OnGroupChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a group assignment to the listener so it can update its subscriptions.</summary>
+    /// <param name="d">The listener whose group changed.</param>
+    /// <param name="e">The change data with the previous and replacement groups.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnGroupChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((VisualStateGroupListener)d).OnGroupChanged((VisualStateGroup)e.OldValue, (VisualStateGroup)e.NewValue);
 
-    /// <summary>Provides the OnListenerChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Detaches the prior listener and assigns the group to the replacement listener.</summary>
+    /// <param name="d">The group whose attached listener changed.</param>
+    /// <param name="e">The change data with the previous and replacement listeners.</param>
     private static void OnListenerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (e.OldValue is VisualStateGroupListener oldListener)
@@ -113,9 +109,9 @@ public class VisualStateGroupListener : FrameworkElement
         newListener.Group = (VisualStateGroup)d;
     }
 
-    /// <summary>Provides the OnGroupChanged member.</summary>
-    /// <param name="oldGroup">The oldGroup value.</param>
-    /// <param name="newGroup">The newGroup value.</param>
+    /// <summary>Moves the state-change subscription and updates the reported name.</summary>
+    /// <param name="oldGroup">The prior group to stop observing, or null if none.</param>
+    /// <param name="newGroup">The replacement group to observe, or null to clear the state name.</param>
     private void OnGroupChanged(VisualStateGroup oldGroup, VisualStateGroup newGroup)
     {
         if (oldGroup is not null)
@@ -131,15 +127,15 @@ public class VisualStateGroupListener : FrameworkElement
         UpdateCurrentStateName(newGroup?.CurrentState);
     }
 
-    /// <summary>Provides the OnCurrentStateChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the reported name when the observed group enters a new state.</summary>
+    /// <param name="sender">The group that reports the transition.</param>
+    /// <param name="e">The transition data that identifies the new state.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnCurrentStateChanged(object? sender, VisualStateChangedEventArgs e) =>
         UpdateCurrentStateName(e.NewState);
 
-    /// <summary>Provides the UpdateCurrentStateName member.</summary>
-    /// <param name="currentState">The currentState value.</param>
+    /// <summary>Sets the reported state name or clears it if there is no current state.</summary>
+    /// <param name="currentState">The active state, or null when no state is active.</param>
     private void UpdateCurrentStateName(VisualState? currentState)
     {
         if (currentState is not null)

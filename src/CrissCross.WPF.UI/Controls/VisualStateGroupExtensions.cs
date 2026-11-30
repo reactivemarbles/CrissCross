@@ -11,29 +11,29 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides visual state group extension members.</summary>
+/// <summary>Finds WPF visual states and manages the storyboards that draw them.</summary>
 internal static class VisualStateGroupExtensions
 {
-    /// <summary>Provides the CurrentStoryboardsProperty member.</summary>
+    /// <summary>The attached property that tracks the active storyboards for each group.</summary>
     private static readonly DependencyProperty CurrentStoryboardsProperty = DependencyProperty.RegisterAttached(
         "CurrentStoryboards",
         typeof(Collection<Storyboard>),
         typeof(VisualStateGroupExtensions));
 
-    /// <summary>Stores the _setCurrentState value.</summary>
+    /// <summary>Resolves the WPF state setter once, the first time it is needed.</summary>
     private static readonly Lazy<Action<VisualStateGroup, VisualState>> _setCurrentState = new(
         CreateSetCurrentStateDelegate);
 
-    /// <summary>Gets the IsSupported value.</summary>
+    /// <summary>Gets a value indicating whether this WPF runtime exposes a usable state setter.</summary>
     internal static bool IsSupported => _setCurrentState.Value is not null;
 
     /// <summary>Provides extension members for <see cref="VisualStateGroup"/>.</summary>
     /// <param name="group">The VisualStateGroup to extend.</param>
     extension(VisualStateGroup group)
     {
-        /// <summary>Provides the SetCurrentState member.</summary>
-        /// <param name="value">The value.</param>
-        /// <exception cref="InvalidOperationException">Thrown when <c>!IsSupported</c>.</exception>
+        /// <summary>Records the visual state as current without starting a storyboard.</summary>
+        /// <param name="value">The state to record for the group.</param>
+        /// <exception cref="InvalidOperationException">No state setter is available on this WPF runtime.</exception>
         internal void SetCurrentState(VisualState value)
         {
             if (!IsSupported)
@@ -44,9 +44,9 @@ internal static class VisualStateGroupExtensions
             _setCurrentState.Value(group, value);
         }
 
-        /// <summary>Provides the GetState member.</summary>
-        /// <param name="stateName">The stateName value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Searches the group's states by name.</summary>
+        /// <param name="stateName">The exact, case-sensitive state name.</param>
+        /// <returns>The first matching state, or null if the name is absent.</returns>
         internal VisualState GetState(string stateName)
         {
             for (var stateIndex = 0; stateIndex < group.States.Count; ++stateIndex)
@@ -61,9 +61,9 @@ internal static class VisualStateGroupExtensions
             return null!;
         }
 
-        /// <summary>Provides the StartNewThenStopOld member.</summary>
-        /// <param name="element">The element value.</param>
-        /// <param name="newStoryboards">The newStoryboards value.</param>
+        /// <summary>Replaces the group's animations. WPF removes the old clocks on the next timing tick.</summary>
+        /// <param name="element">The element that owns the storyboards.</param>
+        /// <param name="newStoryboards">The new storyboards to start and track. Null entries are skipped.</param>
         internal void StartNewThenStopOld(FrameworkElement element, params Storyboard[] newStoryboards)
         {
             var currentStoryboards = GetCurrentStoryboards(group);
@@ -104,7 +104,7 @@ internal static class VisualStateGroupExtensions
         }
 
         /// <summary>Gets the currently running storyboards for the visual state group.</summary>
-        /// <returns>The result.</returns>
+        /// <returns>The live collection of active storyboards. An empty collection is created if needed.</returns>
         internal Collection<Storyboard> GetCurrentStoryboards()
         {
             var currentStoryboards = (Collection<Storyboard>)group.GetValue(CurrentStoryboardsProperty);
@@ -118,8 +118,8 @@ internal static class VisualStateGroupExtensions
         }
     }
 
-    /// <summary>Provides the CreateSetCurrentStateDelegate member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Tries to bind to WPF's internal setter for the current state.</summary>
+    /// <returns>The setter delegate, or null if the runtime does not expose a usable setter.</returns>
     private static Action<VisualStateGroup, VisualState> CreateSetCurrentStateDelegate()
     {
         try

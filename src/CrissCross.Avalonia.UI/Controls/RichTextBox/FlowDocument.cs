@@ -16,9 +16,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>
-/// A rich text document that wraps a <see cref="RichTextDocument"/> and presents its content as blocks and inline elements.
-/// </summary>
+/// <summary>A rich text document that wraps a <see cref="RichTextDocument"/> and presents its content as blocks and inline elements.</summary>
 [System.Diagnostics.DebuggerDisplay("FlowDocument: {Blocks}")]
 public sealed class FlowDocument
 {

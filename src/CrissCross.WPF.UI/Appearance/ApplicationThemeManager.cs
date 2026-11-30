@@ -11,8 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Appearance;
 namespace CrissCross.WPF.UI.Appearance;
 #endif
 
-/// <summary>Allows to manage the application theme by swapping resource dictionaries containing dynamic resources with
-/// color information.</summary>
+/// <summary>Changes the app's theme by replacing the resource dictionary that supplies its colors.</summary>
 /// <example>
 /// <code lang="csharp">
 /// ApplicationThemeManager.Apply(
@@ -28,22 +27,22 @@ namespace CrissCross.WPF.UI.Appearance;
 /// }
 /// </code>
 /// <code>
-/// ApplicationThemeManager.Changed += (theme, accent) =>
+/// ApplicationThemeManager.Changed += (_, args) =>
 /// {
-///     Debug.WriteLine($"Application theme changed to {theme.ToString()}");
+///     Debug.WriteLine($"Application theme changed to {args.CurrentApplicationTheme}");
 /// };
 /// </code>
 /// </example>
 public static class ApplicationThemeManager
 {
-    /// <summary>Provides the LibraryNamespace member.</summary>
+    /// <summary>The assembly name fragment used to recognize this library's resource dictionaries.</summary>
 #if REACTIVE_SHIM
     internal const string LibraryNamespace = "crisscross.wpf.ui.reactive;";
 #else
     internal const string LibraryNamespace = "crisscross.wpf.ui;";
 #endif
 
-    /// <summary>Provides the ThemesDictionaryPath member.</summary>
+    /// <summary>The base pack URI for the library's theme dictionaries.</summary>
 #if REACTIVE_SHIM
     internal const string ThemesDictionaryPath =
         "pack://application:,,,/CrissCross.WPF.UI.Reactive;component/Resources/Theme/";
@@ -52,7 +51,7 @@ public static class ApplicationThemeManager
         "pack://application:,,,/CrissCross.WPF.UI;component/Resources/Theme/";
 #endif
 
-    /// <summary>Provides the ThemeDictionaryLookup member.</summary>
+    /// <summary>The path fragment used to find the active theme dictionary.</summary>
     private const string ThemeDictionaryLookup = "/resources/theme/";
 
     /// <summary>The WPF appearance resource namespace.</summary>
@@ -62,38 +61,38 @@ public static class ApplicationThemeManager
     private const string AppearanceResourceNamespace = "CrissCross.WPF.UI.Appearance";
 #endif
 
-    /// <summary>Stores the _cachedApplicationTheme value.</summary>
+    /// <summary>The last applied or detected app theme.</summary>
     private static ApplicationTheme _cachedApplicationTheme;
 
-    /// <summary>Event triggered when the application's theme is changed.</summary>
+    /// <summary>Occurs after the app's theme dictionary has been replaced.</summary>
     public static event EventHandler<ThemeChangedEventArgs>? Changed;
 
-    /// <summary>Gets the IsHighContrast value.</summary>
-    /// <returns><see langword="true"/> if application uses high contrast theme.</returns>
+    /// <summary>Checks the cached app theme without reading the system settings.</summary>
+    /// <returns><c>true</c> if the cached theme is high contrast; otherwise, <c>false</c>.</returns>
     public static bool IsHighContrast() => _cachedApplicationTheme == ApplicationTheme.HighContrast;
 
-    /// <summary>Gets a value that indicates whether the Windows is currently using the high contrast theme.</summary>
-    /// <returns><see langword="true"/> if system uses high contrast theme.</returns>
+    /// <summary>Checks the Windows high contrast setting.</summary>
+    /// <returns><c>true</c> if Windows uses high contrast; otherwise, <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsSystemHighContrast() => SystemThemeManager.HighContrast;
 
-    /// <summary>Changes the current application theme.</summary>
-    /// <param name="applicationTheme">Theme to set.</param>
+    /// <summary>Applies a theme with the Mica backdrop and refreshes the accent colors.</summary>
+    /// <param name="applicationTheme">The theme to apply to the app.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(ApplicationTheme applicationTheme) =>
         Apply(applicationTheme, WindowBackdropType.Mica, true);
 
-    /// <summary>Applies the requested theme and background effect.</summary>
-    /// <param name="applicationTheme">Theme to set.</param>
-    /// <param name="backgroundEffect">Whether the custom background effect should be applied.</param>
+    /// <summary>Applies a theme with the requested backdrop and refreshes the accent colors.</summary>
+    /// <param name="applicationTheme">The theme to apply to the app.</param>
+    /// <param name="backgroundEffect">The backdrop for the main window after the theme changes.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(ApplicationTheme applicationTheme, WindowBackdropType backgroundEffect) =>
         Apply(applicationTheme, backgroundEffect, true);
 
     /// <summary>Applies the requested theme and background effect.</summary>
-    /// <param name="applicationTheme">Theme to set.</param>
-    /// <param name="backgroundEffect">Whether the custom background effect should be applied.</param>
-    /// <param name="updateAccent">Whether the color accents should be changed.</param>
+    /// <param name="applicationTheme">The theme to apply. Use <see cref="ApplicationTheme.Unknown"/> to leave the theme dictionary unchanged.</param>
+    /// <param name="backgroundEffect">The backdrop for the main window after the theme changes.</param>
+    /// <param name="updateAccent"><c>true</c> to refresh the accent colors from Windows; otherwise, <c>false</c>.</param>
     public static void Apply(ApplicationTheme applicationTheme, WindowBackdropType backgroundEffect, bool updateAccent)
     {
         if (updateAccent)
@@ -151,8 +150,8 @@ public static class ApplicationThemeManager
         WindowBackgroundManager.UpdateBackground(mainWindow, applicationTheme, backgroundEffect);
     }
 
-    /// <summary>Applies Resources in the <paramref name="frameworkElement" />.</summary>
-    /// <param name="frameworkElement">The framework element.</param>
+    /// <summary>Copies app resources to an element and replaces its existing library dictionaries.</summary>
+    /// <param name="frameworkElement">The element that receives the resources. The method ignores <see langword="null"/>.</param>
     public static void Apply(FrameworkElement frameworkElement)
     {
         if (frameworkElement is null)
@@ -194,12 +193,12 @@ public static class ApplicationThemeManager
         }
     }
 
-    /// <summary>Applies the system theme.</summary>
+    /// <summary>Matches the app theme and accent colors to the current Windows settings.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ApplySystemTheme() => ApplySystemTheme(true);
 
-    /// <summary>Applies the system theme.</summary>
-    /// <param name="updateAccent">if set to <c>true</c> [update accent].</param>
+    /// <summary>Matches the app theme to the current Windows settings.</summary>
+    /// <param name="updateAccent"><c>true</c> to also use the Windows accent color; otherwise, <c>false</c>.</param>
     public static void ApplySystemTheme(bool updateAccent)
     {
         SystemThemeManager.UpdateSystemThemeCache();
@@ -220,8 +219,8 @@ public static class ApplicationThemeManager
         Apply(themeToSet, WindowBackdropType.Mica, updateAccent);
     }
 
-    /// <summary>Gets currently set application theme.</summary>
-    /// <returns><see cref="ApplicationTheme.Unknown"/> if something goes wrong.</returns>
+    /// <summary>Returns the cached app theme or looks it up in the theme dictionary.</summary>
+    /// <returns>The app theme, or <see cref="ApplicationTheme.Unknown"/> if the dictionary does not identify one.</returns>
     public static ApplicationTheme GetAppTheme()
     {
         if (_cachedApplicationTheme == ApplicationTheme.Unknown)
@@ -232,13 +231,13 @@ public static class ApplicationThemeManager
         return _cachedApplicationTheme;
     }
 
-    /// <summary>Gets currently set system theme.</summary>
-    /// <returns><see cref="SystemTheme.Unknown"/> if something goes wrong.</returns>
+    /// <summary>Returns the cached Windows theme. Reads the Windows settings if the cache has no theme.</summary>
+    /// <returns>The Windows theme from the theme file or personalization settings.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static SystemTheme GetSystemTheme() => SystemThemeManager.GetCachedSystemTheme();
 
-    /// <summary>Gets a value that indicates whether the application is matching the system theme.</summary>
-    /// <returns><see langword="true"/> if the application has the same theme as the system.</returns>
+    /// <summary>Checks whether the app and Windows use the same kind of theme.</summary>
+    /// <returns><c>true</c> if both use light, dark or high contrast; otherwise, <c>false</c>.</returns>
     public static bool IsAppMatchesSystem()
     {
         var appApplicationTheme = GetAppTheme();
@@ -253,9 +252,7 @@ public static class ApplicationThemeManager
     }
 
     /// <summary>Checks if the application and the operating system are currently working in a dark theme.</summary>
-    /// <returns>
-    ///   <c>true</c> if [is matched dark]; otherwise, <c>false</c>.
-    /// </returns>
+    /// <returns><c>true</c> if the app uses Dark and Windows uses Dark, Captured Motion or Glow; otherwise, <c>false</c>.</returns>
     public static bool IsMatchedDark()
     {
         var appApplicationTheme = GetAppTheme();
@@ -266,9 +263,7 @@ public static class ApplicationThemeManager
     }
 
     /// <summary>Checks if the application and the operating system are currently working in a light theme.</summary>
-    /// <returns>
-    ///   <c>true</c> if [is matched light]; otherwise, <c>false</c>.
-    /// </returns>
+    /// <returns><c>true</c> if the app uses Light and Windows uses Light, Flow or Sunrise; otherwise, <c>false</c>.</returns>
     public static bool IsMatchedLight()
     {
         var appApplicationTheme = GetAppTheme();
@@ -278,7 +273,7 @@ public static class ApplicationThemeManager
             && sysTheme is SystemTheme.Light or SystemTheme.Flow or SystemTheme.Sunrise;
     }
 
-    /// <summary>Tries to guess the currently set application theme.</summary>
+    /// <summary>Updates the cached app theme if its resource dictionary URI identifies a theme.</summary>
     private static void FetchApplicationTheme()
     {
         ResourceDictionaryManager appDictionaries = new(LibraryNamespace);

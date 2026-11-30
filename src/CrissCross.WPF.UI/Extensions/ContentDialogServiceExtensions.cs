@@ -11,28 +11,28 @@ namespace CrissCross.Reactive.WPF.UI.Extensions;
 namespace CrissCross.WPF.UI.Extensions;
 #endif
 
-/// <summary>Content Dialog Service Extensions.</summary>
+/// <summary>Builds standard dialogs and shows them through a content dialog service.</summary>
 public static class ContentDialogServiceExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="dialogService">The dialogService value.</param>
+    /// <summary>Adds shortcuts for common dialogs.</summary>
+    /// <param name="dialogService">The service that hosts the dialogs.</param>
     extension(IContentDialogService dialogService)
     {
-        /// <summary>Shows the simple alert-like dialog.</summary>
-        /// <param name="title">The title.</param>
-        /// <param name="message">The message.</param>
-        /// <param name="closeButtonText">The close button text.</param>
-        /// <returns>Result of the life cycle of the <see cref="ContentDialog"/>.</returns>
+        /// <summary>Shows an alert with a close button.</summary>
+        /// <param name="title">The heading shown above the message.</param>
+        /// <param name="message">The text shown in the dialog body.</param>
+        /// <param name="closeButtonText">The label for the close button.</param>
+        /// <returns>A task whose result indicates how the dialog closed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Task<ContentDialogResult> ShowAlertAsync(string title, string message, string closeButtonText) =>
             dialogService.ShowAlertAsync(title, message, closeButtonText, CancellationToken.None);
 
-        /// <summary>Shows an alert asynchronously.</summary>
-        /// <param name="title">The title.</param>
-        /// <param name="message">The message.</param>
-        /// <param name="closeButtonText">The close button text.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>Result of the life cycle of the <see cref="ContentDialog"/>.</returns>
+        /// <summary>Shows an alert with a close button and lets the caller request cancellation.</summary>
+        /// <param name="title">The heading shown above the message.</param>
+        /// <param name="message">The text shown in the dialog body.</param>
+        /// <param name="closeButtonText">The label for the close button.</param>
+        /// <param name="cancellationToken">The token passed to the service to cancel the dialog.</param>
+        /// <returns>A task whose result indicates how the dialog closed.</returns>
         public Task<ContentDialogResult> ShowAlertAsync(
             string title,
             string message,
@@ -50,17 +50,18 @@ public static class ContentDialogServiceExtensions
             return dialogService.ShowAsync(dialog, cancellationToken);
         }
 
-        /// <summary>Shows simple dialog.</summary>
-        /// <param name="options">Set of parameters of the basic dialog box.</param>
-        /// <returns>Result of the life cycle of the <see cref="ContentDialog"/>.</returns>
+        /// <summary>Shows a dialog with the supplied heading, content, and button labels.</summary>
+        /// <param name="options">The values to copy to the dialog.</param>
+        /// <returns>A task whose result indicates how the dialog closed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Task<ContentDialogResult> ShowSimpleDialogAsync(SimpleContentDialogCreateOptions options) =>
             dialogService.ShowSimpleDialogAsync(options, CancellationToken.None);
 
-        /// <summary>Shows a simple dialog asynchronously.</summary>
-        /// <param name="options">The dialog options.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>Result of the life cycle of the <see cref="ContentDialog"/>.</returns>
+        /// <summary>Shows a configured dialog and lets the caller request cancellation.</summary>
+        /// <param name="options">The heading, content, and button labels to copy to the dialog.</param>
+        /// <param name="cancellationToken">The token passed to the service to cancel the dialog.</param>
+        /// <returns>A task whose result indicates how the dialog closed.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="options"/> or the dialog service is null.</exception>
         public Task<ContentDialogResult> ShowSimpleDialogAsync(
             SimpleContentDialogCreateOptions options,
             CancellationToken cancellationToken)

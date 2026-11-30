@@ -285,7 +285,7 @@ Then update `LiveChart.AssignLiveChartData(...)` and existing property setters t
 
 Create a new test project rather than using the WPF example app:
 
-- Project path: `src/Tests/CrissCross.WPF.Plot.Tests/CrissCross.WPF.Plot.Tests.csproj`
+- Project path: `src/tests/CrissCross.WPF.Plot.Tests/CrissCross.WPF.Plot.Tests.csproj`
 - Target framework: `net10.0-windows10.0.19041.0`
 - `UseWPF`: `true`
 - References: `CrissCross.WPF.Plot.csproj`

@@ -8,17 +8,14 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents NavigatedEventArgs.</summary>
-/// <param name="routedEvent">The routedEvent value.</param>
-/// <param name="source">The source value.</param>
+/// <summary>Identifies the page accepted by a navigation request.</summary>
+/// <param name="routedEvent">The routed <c>Navigated</c> event identifier.</param>
+/// <param name="source">The object that raised the event.</param>
 /// <seealso cref="RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class NavigatedEventArgs(RoutedEvent routedEvent, object source) : RoutedEventArgs(routedEvent, source)
 {
-    /// <summary>Gets the page.</summary>
-    /// <value>
-    /// The page.
-    /// </value>
+    /// <summary>Gets the page that the navigation request accepted.</summary>
     public required object Page { get; init; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>

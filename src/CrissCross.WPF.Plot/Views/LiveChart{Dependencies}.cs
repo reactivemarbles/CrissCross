@@ -351,6 +351,7 @@ public partial class LiveChart
 
     /// <summary>Applies the reactive plot sources.</summary>
     /// <param name="sources">The sources to bind.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ApplyReactivePlotSources(IEnumerable<IReactivePlotSource>? sources) =>
         ChangeReactivePlotSources(sources);
 
@@ -387,10 +388,12 @@ public partial class LiveChart
 
     /// <summary>Applies the chart title.</summary>
     /// <param name="title">The chart title.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ApplyTitle(string title) => ViewModel?.Title = title;
 
     /// <summary>Applies the legend position.</summary>
     /// <param name="position">The legend position.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ApplyLegendPosition(LegendPosition position) => ViewModel?.LegendPosition = position;
 
     /// <summary>Sets whether the chart and its view model show a fixed number of points.</summary>

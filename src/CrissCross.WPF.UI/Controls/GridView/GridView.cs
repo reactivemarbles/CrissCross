@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Extends <see cref="System.Windows.Controls.GridView"/> to use Wpf.Ui custom styles.</summary>
+/// <summary>Uses the CrissCross style for column headers in a list view.</summary>
 /// <example>
 /// To use this enhanced GridView in a ListView:
 /// <code lang="xml">
@@ -35,7 +35,8 @@ public class GridView : System.Windows.Controls.GridView
         "pack://application:,,,/CrissCross.WPF.UI;component/Controls/GridView/GridViewColumnHeader.xaml";
 #endif
 
-    /// <summary>Provides the GridView member.</summary>
+    /// <summary>Initializes static members of the <see cref="GridView"/> class.</summary>
+    /// <remarks>Loads the default column header style from the library's resource dictionary.</remarks>
     static GridView()
     {
         ResourceDictionary resourceDict = new() { Source = new(GridViewColumnHeaderUri), };

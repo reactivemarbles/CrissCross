@@ -13,46 +13,46 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents CommonRepeatButtonBase.</summary>
+/// <summary>Applies an embedded style to a repeat button and updates its outline for focus and hover.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class CommonRepeatButtonBase : RepeatButton
 {
-    /// <summary>The corner radius1 property.</summary>
+    /// <summary>Property for <see cref="CornerRadius1"/>.</summary>
     public static readonly DependencyProperty CornerRadius1Property = DependencyProperty.Register(
         nameof(CornerRadius1),
         typeof(CornerRadius),
         typeof(CommonRepeatButtonBase),
         new(new CornerRadius(3.0)));
 
-    /// <summary>The corner radius2 property.</summary>
+    /// <summary>Property for <see cref="CornerRadius2"/>.</summary>
     public static readonly DependencyProperty CornerRadius2Property = DependencyProperty.Register(
         nameof(CornerRadius2),
         typeof(CornerRadius),
         typeof(CommonRepeatButtonBase),
         new(new CornerRadius(2.0)));
 
-    /// <summary>The focus border thickness property.</summary>
+    /// <summary>Property for <see cref="FocusBorderThickness"/>.</summary>
     public static readonly DependencyProperty FocusBorderThicknessProperty = DependencyProperty.Register(
         nameof(FocusBorderThickness),
         typeof(Thickness),
         typeof(CommonRepeatButtonBase),
         new(new Thickness(2.0)));
 
-    /// <summary>The focus brush property.</summary>
+    /// <summary>Property for <see cref="FocusBrush"/>.</summary>
     public static readonly DependencyProperty FocusBrushProperty = DependencyProperty.Register(
         nameof(FocusBrush),
         typeof(Brush),
         typeof(CommonRepeatButtonBase),
         new(Brushes.Orange));
 
-    /// <summary>The glare brush property.</summary>
+    /// <summary>Property for <see cref="GlareBrush"/>.</summary>
     public static readonly DependencyProperty GlareBrushProperty = DependencyProperty.Register(
         nameof(GlareBrush),
         typeof(Brush),
         typeof(CommonRepeatButtonBase),
         new(null));
 
-    /// <summary>The minor border brush1 property.</summary>
+    /// <summary>Property for <see cref="MinorBorderBrush1"/>.</summary>
     public static readonly DependencyProperty MinorBorderBrush1Property = DependencyProperty.Register(
         nameof(MinorBorderBrush1),
         typeof(Brush),
@@ -60,7 +60,7 @@ public class CommonRepeatButtonBase : RepeatButton
         new(
             new LinearGradientBrush(SystemColors.ControlDarkDarkColor, SystemColors.ControlDarkDarkColor, 45)));
 
-    /// <summary>The minor border thickness1 property.</summary>
+    /// <summary>Property for <see cref="MinorBorderThickness1"/>.</summary>
     public static readonly DependencyProperty MinorBorderThickness1Property = DependencyProperty.Register(
         nameof(MinorBorderThickness1),
         typeof(Thickness),
@@ -74,7 +74,8 @@ public class CommonRepeatButtonBase : RepeatButton
     private const double HoverIndicatorBorderSize = 2D;
 
     /// <summary>Initializes a new instance of the <see cref="CommonRepeatButtonBase"/> class.</summary>
-    /// <param name="styleName">Name of the style.</param>
+    /// <param name="styleName">The manifest resource name of the style, without the .xaml extension.</param>
+    /// <remarks>If the style cannot be loaded, the button does not attach its load and enabled-state handlers.</remarks>
     protected CommonRepeatButtonBase(string styleName)
     {
         try
@@ -100,70 +101,56 @@ public class CommonRepeatButtonBase : RepeatButton
         Loaded += CommonRepeatButtonBase_Loaded;
     }
 
-    /// <summary>Gets or sets the corner radius1.</summary>
-    /// <value>
-    /// The corner radius1.
-    /// </value>
+    /// <summary>Gets or sets the outer corner radii supplied to the repeat button style.</summary>
+    /// <value>The radii in device-independent pixels. Each corner defaults to 3.</value>
     public CornerRadius CornerRadius1
     {
         get => (CornerRadius)GetValue(CornerRadius1Property);
         set => SetValue(CornerRadius1Property, value);
     }
 
-    /// <summary>Gets or sets the corner radius2.</summary>
-    /// <value>
-    /// The corner radius2.
-    /// </value>
+    /// <summary>Gets or sets the inner corner radii supplied to the repeat button style.</summary>
+    /// <value>The radii in device-independent pixels. Each corner defaults to 2.</value>
     public CornerRadius CornerRadius2
     {
         get => (CornerRadius)GetValue(CornerRadius2Property);
         set => SetValue(CornerRadius2Property, value);
     }
 
-    /// <summary>Gets or sets the focus border thickness.</summary>
-    /// <value>
-    /// The focus border thickness.
-    /// </value>
+    /// <summary>Gets or sets the hover outline thickness that also sets the basis for the focus outline.</summary>
+    /// <value>The thickness on each edge in device-independent pixels. Each edge defaults to 2.</value>
     public Thickness FocusBorderThickness
     {
         get => (Thickness)GetValue(FocusBorderThicknessProperty);
         set => SetValue(FocusBorderThicknessProperty, value);
     }
 
-    /// <summary>Gets or sets the focus brush.</summary>
-    /// <value>
-    /// The focus brush.
-    /// </value>
+    /// <summary>Gets or sets the brush supplied to the style for the focus outline.</summary>
+    /// <value>The focus brush. The default is orange.</value>
     public Brush FocusBrush
     {
         get => (Brush)GetValue(FocusBrushProperty);
         set => SetValue(FocusBrushProperty, value);
     }
 
-    /// <summary>Gets or sets the glare brush.</summary>
-    /// <value>
-    /// The glare brush.
-    /// </value>
+    /// <summary>Gets or sets the brush supplied to the style for the glare highlight.</summary>
+    /// <value>The highlight brush, or null if no brush is set.</value>
     public Brush GlareBrush
     {
         get => (Brush)GetValue(GlareBrushProperty);
         set => SetValue(GlareBrushProperty, value);
     }
 
-    /// <summary>Gets or sets the minor border brush1.</summary>
-    /// <value>
-    /// The minor border brush1.
-    /// </value>
+    /// <summary>Gets or sets the brush supplied to the style for the inner border.</summary>
+    /// <value>The default brush uses the system dark control color.</value>
     public Brush MinorBorderBrush1
     {
         get => (Brush)GetValue(MinorBorderBrush1Property);
         set => SetValue(MinorBorderBrush1Property, value);
     }
 
-    /// <summary>Gets or sets the minor border thickness1.</summary>
-    /// <value>
-    /// The minor border thickness1.
-    /// </value>
+    /// <summary>Gets or sets the thickness supplied to the style for the inner border.</summary>
+    /// <value>The thickness in device-independent pixels. The default is zero.</value>
     public Thickness MinorBorderThickness1
     {
         get => (Thickness)GetValue(MinorBorderThickness1Property);
@@ -174,9 +161,10 @@ public class CommonRepeatButtonBase : RepeatButton
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Controls the style.</summary>
-    /// <param name="styleName">Name of the style.</param>
-    /// <returns>A Style.</returns>
+    /// <summary>Loads a repeat button style from an embedded XAML resource.</summary>
+    /// <param name="styleName">The manifest resource name, without the .xaml extension.</param>
+    /// <returns>The loaded style, or null if the resource is missing or cannot be loaded.</returns>
+    /// <remarks>If loading throws an exception, the method shows the error in a message box.</remarks>
     protected static Style? ControlStyle(string styleName)
     {
         Style? style = null;
@@ -201,25 +189,24 @@ public class CommonRepeatButtonBase : RepeatButton
         }
     }
 
-    /// <summary>Raises the LostFocus routed event by using the event data that is provided.</summary>
-    /// <param name="e">A <see cref="T:System.Windows.RoutedEventArgs" /> that contains event data. This event data must
-    /// contain the identifier for the <see cref="E:System.Windows.UIElement.LostFocus" /> event.</param>
+    /// <summary>Clears the focus outline after the base class handles focus loss.</summary>
+    /// <param name="e">The routed event data for lost focus.</param>
     protected override void OnLostFocus(RoutedEventArgs e)
     {
         base.OnLostFocus(e);
         SetIndicatorBorderSize(0);
     }
 
-    /// <summary>Reports when the mouse enters an element.</summary>
-    /// <param name="e">The event data for a <see cref="E:System.Windows.UIElement.MouseEnter" /> event.</param>
+    /// <summary>Shows the hover outline when the pointer enters the button.</summary>
+    /// <param name="e">The mouse-enter event data.</param>
     protected override void OnMouseEnter(MouseEventArgs e)
     {
         base.OnMouseEnter(e);
         SetIndicatorBorderSize(HoverIndicatorBorderSize);
     }
 
-    /// <summary>Reports when the mouse leaves an element.</summary>
-    /// <param name="e">The event data for a <see cref="E:System.Windows.UIElement.MouseLeave" /> event.</param>
+    /// <summary>Restores the focus outline if the button has focus, or clears the outline otherwise.</summary>
+    /// <param name="e">The mouse-leave event data.</param>
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         base.OnMouseLeave(e);
@@ -233,17 +220,14 @@ public class CommonRepeatButtonBase : RepeatButton
         }
     }
 
-    /// <summary>Returns a value that indicates whether serialization processes should serialize the value for the
-    /// provided dependency property.</summary>
-    /// <param name="dp">The identifier for the dependency property that should be serialized.</param>
-    /// <returns>
-    /// true if the dependency property that is supplied should be value-serialized; otherwise, false.
-    /// </returns>
+    /// <summary>Excludes the style when serializing the repeat button.</summary>
+    /// <param name="dp">The dependency property to check.</param>
+    /// <returns>False for the style property. For other properties, the base class decides.</returns>
     protected override bool ShouldSerializeProperty(DependencyProperty dp) => dp != StyleProperty && base.ShouldSerializeProperty(dp);
 
-    /// <summary>Provides the CommonButtonBase_IsEnabledChanged member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Dims the button through its template border when it is disabled. Clears the dimming when enabled.</summary>
+    /// <param name="sender">The button that raised the event.</param>
+    /// <param name="e">The property change. The handler reads the enabled state from the button.</param>
     private void CommonButtonBase_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         _ = sender;
@@ -253,14 +237,14 @@ public class CommonRepeatButtonBase : RepeatButton
         border?.Background = IsEnabled ? null : new SolidColorBrush(Color.FromArgb(0x55, 0, 0, 0));
     }
 
-    /// <summary>Provides the CommonRepeatButtonBase_Loaded member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Clears the template outline when the button loads.</summary>
+    /// <param name="sender">The button that loaded.</param>
+    /// <param name="e">The load notification. The handler does not use it.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void CommonRepeatButtonBase_Loaded(object sender, RoutedEventArgs e) => SetIndicatorBorderSize(0);
 
-    /// <summary>Provides the SetIndicatorBorderSize member.</summary>
-    /// <param name="size">The size value.</param>
+    /// <summary>Applies the outline for the given state if the template contains a hint border.</summary>
+    /// <param name="size">Pass 0 to clear the outline, 1 for the focus outline, or another value for the hover outline.</param>
     private void SetIndicatorBorderSize(double size)
     {
         var border = UserHintBorder();
@@ -291,8 +275,8 @@ public class CommonRepeatButtonBase : RepeatButton
         border.Margin = DoubleComparison.AreClose(border.BorderThickness.Left, 1D) ? new(1) : new(0);
     }
 
-    /// <summary>Gets the focused border thickness.</summary>
-    /// <returns>The focused border thickness.</returns>
+    /// <summary>Calculates the focus outline from the configured border thickness.</summary>
+    /// <returns>On each edge, the configured thickness minus 2 if it exceeds 2; otherwise, 1.</returns>
     private Thickness GetFocusedBorderThickness() =>
         new(
             FocusBorderThickness.Left <= FocusBorderInset ? 1 : (FocusBorderThickness.Left - FocusBorderInset),
@@ -300,8 +284,8 @@ public class CommonRepeatButtonBase : RepeatButton
             FocusBorderThickness.Right <= FocusBorderInset ? 1 : (FocusBorderThickness.Right - FocusBorderInset),
             FocusBorderThickness.Bottom <= FocusBorderInset ? 1 : (FocusBorderThickness.Bottom - FocusBorderInset));
 
-    /// <summary>Provides the UserHintBorder member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Finds the template border that shows the outline and disabled shading.</summary>
+    /// <returns>The named border, or null if the template has no matching border.</returns>
     private System.Windows.Controls.Border? UserHintBorder() => Template is null
         ? null
         : Template.FindName("PART_UserHintBorder", this) as System.Windows.Controls.Border;

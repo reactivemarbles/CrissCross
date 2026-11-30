@@ -35,16 +35,16 @@ public class SplitButton : Button, IDisposable
     /// <summary>Template element represented by the <c>ToggleButton</c> name.</summary>
     private const string TemplateElementToggleButton = "ToggleButton";
 
-    /// <summary>Stores the _contextMenu value.</summary>
+    /// <summary>The context menu opened by the drop-down part.</summary>
     private ContextMenu? _contextMenu;
 
-    /// <summary>Stores the _disposedvalue.</summary>
+    /// <summary>Prevents repeated disposal from detaching the same handler twice.</summary>
     private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="SplitButton"/> class.</summary>
     public SplitButton() => Unloaded += OnUnloaded;
 
-    /// <summary>Gets or sets the flyout associated with this button.</summary>
+    /// <summary>Gets or sets the flyout. The drop-down part uses a context menu.</summary>
     [Bindable(true)]
     public object? Flyout
     {
@@ -52,10 +52,9 @@ public class SplitButton : Button, IDisposable
         set => SetValue(FlyoutProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the drop-down for a button is currently open.</summary>
-    /// <returns>
-    /// <see langword="true" /> if the drop-down is open; otherwise, <see langword="false" />. The default is <see
-    /// langword="false" />.</returns>
+    /// <summary>Gets or sets a value indicating whether the drop-down is open.</summary>
+    /// <value>The state reported by the menu. The initial value is <c>false</c>.</value>
+    /// <remarks>The base control does not open or close the menu when this property is assigned.</remarks>
     [Bindable(true)]
     [Browsable(false)]
     [Category("Appearance")]
@@ -72,7 +71,8 @@ public class SplitButton : Button, IDisposable
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <inheritdoc />
+    /// <summary>Attaches the open-menu action to the toggle button in the template.</summary>
+    /// <exception cref="InvalidOperationException">The template does not contain the required toggle button.</exception>
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -92,7 +92,7 @@ public class SplitButton : Button, IDisposable
         }
     }
 
-    /// <summary>Provides the Dispose member.</summary>
+    /// <summary>Detaches the unload handler.</summary>
     public void Dispose()
     {
         // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
@@ -100,29 +100,28 @@ public class SplitButton : Button, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Called when [context menu closed].</summary>
+    /// <summary>Marks the drop-down as closed when the menu closes.</summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
     protected virtual void OnContextMenuClosed(object sender, RoutedEventArgs e) =>
         SetCurrentValue(IsDropDownOpenProperty, false);
 
-    /// <summary>Called when [context menu opened].</summary>
+    /// <summary>Marks the drop-down as open when the menu opens.</summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
     protected virtual void OnContextMenuOpened(object sender, RoutedEventArgs e) =>
         SetCurrentValue(IsDropDownOpenProperty, true);
 
-    /// <summary>Called when [is drop down open changed].</summary>
-    /// <param name="currentValue">if set to <c>true</c> [current value].</param>
+    /// <summary>Lets subclasses respond to an open-state change. The base method takes no action.</summary>
+    /// <param name="currentValue">The new open state.</param>
     protected virtual void OnIsDropDownOpenChanged(bool currentValue) { }
 
-    /// <summary>Triggered when the control is unloaded. Releases resource bindings.</summary>
+    /// <summary>Detaches the click handler from the template toggle button.</summary>
     protected virtual void ReleaseTemplateResources() =>
         SplitButtonToggleButton.Click -= OnSplitButtonToggleButtonOnClick;
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release
-    /// only unmanaged resources.</param>
+    /// <summary>Marks the button disposed and can detach its unload handler.</summary>
+    /// <param name="disposing"><c>true</c> to detach the managed handler; otherwise, <c>false</c>.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
@@ -139,8 +138,8 @@ public class SplitButton : Button, IDisposable
         // TODO: set large fields to null
     }
 
-    /// <summary>Called when [flyout changed callback].</summary>
-    /// <param name="value">The value.</param>
+    /// <summary>Records a context menu and listens for its open and close events.</summary>
+    /// <param name="value">The new flyout. Values other than context menus are ignored.</param>
     protected virtual void OnFlyoutChangedCallback(object value)
     {
         if (value is not ContextMenu contextMenu)
@@ -153,9 +152,9 @@ public class SplitButton : Button, IDisposable
         _contextMenu.Closed += OnContextMenuClosed;
     }
 
-    /// <summary>Provides the OnIsDropDownOpenChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes the new open state to the control's override.</summary>
+    /// <param name="d">The split button whose open state changed.</param>
+    /// <param name="e">The property change data containing the new state.</param>
     private static void OnIsDropDownOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not SplitButton dropDownButton)
@@ -166,9 +165,9 @@ public class SplitButton : Button, IDisposable
         dropDownButton.OnIsDropDownOpenChanged(e.NewValue is bool value && value);
     }
 
-    /// <summary>Provides the OnFlyoutChangedCallback member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes the new flyout to the control's menu setup method.</summary>
+    /// <param name="d">The split button whose flyout changed.</param>
+    /// <param name="e">The property change data containing the new flyout.</param>
     private static void OnFlyoutChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not SplitButton dropDownButton)
@@ -179,9 +178,9 @@ public class SplitButton : Button, IDisposable
         dropDownButton.OnFlyoutChangedCallback(e.NewValue);
     }
 
-    /// <summary>Provides the OnSplitButtonToggleButtonOnClick member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Opens the context menu below the control at no less than the control's width.</summary>
+    /// <param name="sender">The template toggle button that opened the menu.</param>
+    /// <param name="e">The routed click event data.</param>
     private void OnSplitButtonToggleButtonOnClick(object sender, RoutedEventArgs e)
     {
         if (sender is not ToggleButton || _contextMenu is null)
@@ -197,9 +196,9 @@ public class SplitButton : Button, IDisposable
         _contextMenu.SetCurrentValue(ContextMenu.IsOpenProperty, true);
     }
 
-    /// <summary>Provides the OnUnloaded member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Releases the template click handler when the control unloads.</summary>
+    /// <param name="sender">The split button that unloaded.</param>
+    /// <param name="e">The routed unload event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnUnloaded(object sender, RoutedEventArgs e) => ReleaseTemplateResources();
 }

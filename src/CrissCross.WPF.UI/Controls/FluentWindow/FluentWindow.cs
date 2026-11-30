@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>A custom WinUI Window with more convenience methods.</summary>
+/// <summary>Provides a WPF window with Fluent chrome, corner options and Windows backdrop effects.</summary>
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(FluentWindow), "FluentWindow.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -41,7 +41,7 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
     /// <summary>The resize border thickness used when resize is enabled.</summary>
     private const double ResizeBorderThickness = 4D;
 
-    /// <summary>Stores the _interopHelper value.</summary>
+    /// <summary>The helper that supplies the native window handle after creation.</summary>
     private WindowInteropHelper? _interopHelper;
 
     /// <summary>Initializes static members of the <see cref="FluentWindow"/> class.</summary>
@@ -53,42 +53,41 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
     /// <summary>Initializes a new instance of the <see cref="FluentWindow"/> class.</summary>
     public FluentWindow() => SetResourceReference(StyleProperty, typeof(FluentWindow));
 
-    /// <summary>Gets or sets a value determining corner preference for current <see cref="Window"/>.</summary>
+    /// <summary>Gets or sets the requested native window corner shape. The default requests rounded corners.</summary>
     public WindowCornerPreference WindowCornerPreference
     {
         get => (WindowCornerPreference)GetValue(WindowCornerPreferenceProperty);
         set => SetValue(WindowCornerPreferenceProperty, value);
     }
 
-    /// <summary>Gets or sets a value determining preferred backdrop type for current <see cref="Window"/>.</summary>
+    /// <summary>Gets or sets the requested Windows backdrop effect. The default is no effect.</summary>
+    /// <remarks>A non-default effect needs title-bar extension and operating system support. High contrast uses no backdrop.</remarks>
     public WindowBackdropType WindowBackdropType
     {
         get => (WindowBackdropType)GetValue(WindowBackdropTypeProperty);
         set => SetValue(WindowBackdropTypeProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets a value that specifies whether the default title
-    /// bar of the window should be hidden to create space for app content.</summary>
+    /// <summary>Gets or sets a value indicating whether a backdrop may extend into the title bar.</summary>
+    /// <remarks>The default window chrome uses a custom title bar regardless of this setting.</remarks>
     public bool ExtendsContentIntoTitleBar
     {
         get => (bool)GetValue(ExtendsContentIntoTitleBarProperty);
         set => SetValue(ExtendsContentIntoTitleBarProperty, value);
     }
 
-    /// <summary>Gets the owner.</summary>
-    /// <value>
-    /// The owner.
-    /// </value>
+    /// <summary>Gets the window name used to identify the owner of messages.</summary>
     string ICanShowMessages.Owner => Name;
 
-    /// <summary>Gets contains helper for accessing this window handle.</summary>
+    /// <summary>Gets the helper that exposes this window's native handle.</summary>
     protected WindowInteropHelper InteropHelper => _interopHelper ??= new WindowInteropHelper(this);
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <inheritdoc />
+    /// <summary>Applies the corner shape, custom chrome and backdrop when the native window is created.</summary>
+    /// <param name="e">The event data for source initialization.</param>
     protected override void OnSourceInitialized(EventArgs e)
     {
         OnCornerPreferenceChanged(default, WindowCornerPreference);
@@ -98,9 +97,9 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
         base.OnSourceInitialized(e);
     }
 
-    /// <summary>This virtual method is called when <see cref="WindowCornerPreference" /> is changed.</summary>
-    /// <param name="oldValue">The old value.</param>
-    /// <param name="newValue">The new value.</param>
+    /// <summary>Applies the requested corner preference once the native window exists.</summary>
+    /// <param name="oldValue">The prior corner preference. The base method ignores it.</param>
+    /// <param name="newValue">The preference to pass to Windows.</param>
     protected virtual void OnCornerPreferenceChanged(WindowCornerPreference oldValue, WindowCornerPreference newValue)
     {
         if (InteropHelper.Handle == IntPtr.Zero)
@@ -111,11 +110,10 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
         _ = UnsafeNativeMethods.ApplyWindowCornerPreference(InteropHelper.Handle, newValue);
     }
 
-    /// <summary>This virtual method is called when <see cref="WindowBackdropType" /> is changed.</summary>
-    /// <param name="oldValue">The old value.</param>
-    /// <param name="newValue">The new value.</param>
-    /// <exception cref="InvalidOperationException">Cannot apply backdrop effect if {nameof(ExtendsContentIntoTitleBar)}
-    /// is false.</exception>
+    /// <summary>Applies a supported backdrop to the native window or removes it in high contrast.</summary>
+    /// <param name="oldValue">The prior backdrop preference. The base method ignores it.</param>
+    /// <param name="newValue">The requested backdrop to apply.</param>
+    /// <exception cref="InvalidOperationException">A backdrop is requested for an open window without <see cref="ExtendsContentIntoTitleBar"/> enabled.</exception>
     protected virtual void OnBackdropTypeChanged(WindowBackdropType oldValue, WindowBackdropType newValue)
     {
         if (Appearance.ApplicationThemeManager.GetAppTheme() == Appearance.ApplicationTheme.HighContrast)
@@ -149,9 +147,9 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
         _ = WindowBackdrop.RemoveTitlebarBackground(this);
     }
 
-    /// <summary>This virtual method is called when <see cref="ExtendsContentIntoTitleBar" /> is changed.</summary>
-    /// <param name="oldValue">if set to <c>true</c> [old value].</param>
-    /// <param name="newValue">if set to <c>true</c> [new value].</param>
+    /// <summary>Installs the custom window chrome and removes the native title-bar contents.</summary>
+    /// <param name="oldValue">The prior extension setting. The base method ignores it.</param>
+    /// <param name="newValue">The new extension setting. The base method uses the same chrome for either setting.</param>
     protected virtual void OnExtendsContentIntoTitleBarChanged(bool oldValue, bool newValue)
     {
         WindowStyle = WindowStyle.SingleBorderWindow;
@@ -171,9 +169,9 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
         _ = UnsafeNativeMethods.RemoveWindowTitlebarContents(this);
     }
 
-    /// <summary>Private <see cref="WindowCornerPreference"/> property callback.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a corner preference change to the window's override.</summary>
+    /// <param name="d">The window whose corner preference changed.</param>
+    /// <param name="e">The old and new corner preferences.</param>
     private static void OnCornerPreferenceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not FluentWindow window)
@@ -189,9 +187,9 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
         window.OnCornerPreferenceChanged((WindowCornerPreference)e.OldValue, (WindowCornerPreference)e.NewValue);
     }
 
-    /// <summary>Private <see cref="WindowBackdropType"/> property callback.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a backdrop preference change to the window's override.</summary>
+    /// <param name="d">The window whose backdrop preference changed.</param>
+    /// <param name="e">The old and new backdrop preferences.</param>
     private static void OnBackdropTypeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not FluentWindow window)
@@ -207,9 +205,9 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
         window.OnBackdropTypeChanged((WindowBackdropType)e.OldValue, (WindowBackdropType)e.NewValue);
     }
 
-    /// <summary>Private <see cref="ExtendsContentIntoTitleBar"/> property callback.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a title-bar extension change to the window's override.</summary>
+    /// <param name="d">The window whose extension setting changed.</param>
+    /// <param name="e">The old and new extension settings.</param>
     private static void OnExtendsContentIntoTitleBarChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not FluentWindow window)

@@ -91,6 +91,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Replaces the chart content with scatter plot lines on a date and time X axis. At most 16 lines are created.</summary>
     /// <param name="observables">One stream for each line, giving the series name, X values (<c>Value</c>), Y values (<c>DateTime</c>) and Y axis index.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is <see langword="null"/>.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeScatterPlotLines(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -102,6 +103,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Replaces the chart content with scatter plot lines on a numeric X axis. At most 16 lines are created.</summary>
     /// <param name="observables">One stream for each line, giving the series name, X values, Y values and Y axis index.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is <see langword="null"/>.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForScatterObservablesPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -113,6 +115,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Replaces the chart content with live signal plot lines on a date and time X axis. At most 16 lines are created.</summary>
     /// <param name="observables">One stream for each line, giving the series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is <see langword="null"/>.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeSignalPlotLines(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -125,6 +128,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
     /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The Y axis index is not a valid position in <see cref="YAxisList"/>.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeSignalPlotLines(
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data) =>
         InitializeGenericPlotLines(
@@ -139,6 +143,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Replaces the chart content with data logger plot lines on a numeric X axis. At most 16 lines are created.</summary>
     /// <param name="observables">One stream for each line, giving the series name, values, Y axis index and the maximum number of points to keep.</param>
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is <see langword="null"/>.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeDataLoggerPlotLinesWithPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>> observables) =>
         InitializeGenericPlotLines(
@@ -154,6 +159,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
     /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The Y axis index is not a valid position in <see cref="YAxisList"/>.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalPoints(
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data) =>
         InitializeGenericPlotLines(
@@ -170,6 +176,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="data">One item for each line, giving the series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
     /// <exception cref="ArgumentNullException"><paramref name="data"/>, or the Y or X values of an item, is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A Y axis index is not a valid position in <see cref="YAxisList"/>.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalPoints(
         IEnumerable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> data) =>
         InitializeGenericPlotLines(
@@ -189,6 +196,7 @@ public partial class LiveChartViewModel : RxObject
     /// <exception cref="ArgumentNullException"><paramref name="observables"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0.</exception>
     /// <exception cref="OverflowException"><see cref="NumberPointsPlotted"/> is negative.</exception>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalObservablesPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>> observables,
         int fs,
@@ -248,9 +256,8 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Adds the lines in <see cref="AxisLinesUI"/> to the plot.</summary>
-    /// <remarks>This method assigns the appropriate X and Y axes to each axis line. Each item must already have a line.
-    /// If no axis lines are present, the method performs no action.</remarks>
     /// <exception cref="ArgumentOutOfRangeException">An axis line has a Y axis index that is not a valid position in <see cref="YAxisList"/>.</exception>
+    /// <remarks>Each item must already have a line. If the collection is empty, the plot stays unchanged.</remarks>
     public void InitializeAxisLines()
     {
         if (AxisLinesUI is null)
@@ -389,6 +396,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Assigns the default Y axis.</summary>
     /// <param name="line">The plottable line.</param>
     /// <param name="lineUI">The plot UI element.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void AssignDefaultYAxis(IPlottable line, IPlottableUI lineUI) => AssignYAxis(0, line, lineUI);
 
     /// <summary>Gets a visible Y axis by index.</summary>
@@ -425,6 +433,7 @@ public partial class LiveChartViewModel : RxObject
     /// in the current mouse coordinates being emitted to observers. The observable sequence automatically retries on
     /// transient errors and disposes of its subscription when the parent disposables are disposed. This method should
     /// be called during view model initialization to ensure mouse coordinate updates are available.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void InitializeMouseObservable() =>
         EventSignal
             .From<EventHandler<PointerEventArgs>, PointerEventArgs>(

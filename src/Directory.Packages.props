@@ -80,6 +80,10 @@
   <ItemGroup Label="ReactiveUI Binding">
     <PackageVersion Include="ReactiveUI.Binding" Version="$(BindingVersion)" />
     <PackageVersion Include="ReactiveUI.Binding.Reactive" Version="$(BindingVersion)" />
+    <PackageVersion Include="ReactiveUI.Binding.Avalonia" Version="$(BindingVersion)" />
+    <PackageVersion Include="ReactiveUI.Binding.Avalonia.Reactive" Version="$(BindingVersion)" />
+    <PackageVersion Include="ReactiveUI.Binding.WinForms" Version="$(BindingVersion)" />
+    <PackageVersion Include="ReactiveUI.Binding.WinForms.Reactive" Version="$(BindingVersion)" />
     <PackageVersion Include="ReactiveUI.Binding.Wpf" Version="$(BindingVersion)" />
     <PackageVersion Include="ReactiveUI.Binding.Wpf.Reactive" Version="$(BindingVersion)" />
   </ItemGroup>

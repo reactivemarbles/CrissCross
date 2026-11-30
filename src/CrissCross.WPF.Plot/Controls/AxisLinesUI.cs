@@ -75,8 +75,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a moving line on Y axis 0, in blue, with the label "---".</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a moving line on Y axis 0, in blue, with the label "---".</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
     /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
@@ -90,8 +89,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a moving line in blue, with the label "---".</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a moving line in blue, with the label "---".</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
     /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
@@ -107,8 +105,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a moving line with the label "---".</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a moving line with the label "---".</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
     /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
@@ -126,8 +123,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a line at position 0 and lets the data stream move it.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a line at position 0 and lets the data stream move it.</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
     /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
@@ -163,8 +159,7 @@ public partial class AxisLinesUI : RxObject
         }
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a fixed horizontal line on Y axis 0, in blue, with the label "---".</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a fixed horizontal line on Y axis 0, in blue, with the label "---".</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="position">The Y value, in plot coordinates, where the line is drawn.</param>
     /// <param name="linePattern">The dash pattern of the line.</param>
@@ -173,8 +168,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a fixed line on Y axis 0, in blue, with the label "---".</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a fixed line on Y axis 0, in blue, with the label "---".</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="position">The position in plot coordinates: a Y value for a horizontal line, or an X value for a vertical line.</param>
     /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
@@ -184,8 +178,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a fixed line in blue, with the label "---".</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a fixed line in blue, with the label "---".</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="position">The position in plot coordinates: a Y value for a horizontal line, or an X value for a vertical line.</param>
     /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
@@ -196,8 +189,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a fixed line with the label "---".</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a fixed line with the label "---".</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="position">The position in plot coordinates: a Y value for a horizontal line, or an X value for a vertical line.</param>
     /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
@@ -209,8 +201,7 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
-    /// It adds a fixed line at the given position.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class. It adds a fixed line at the given position.</summary>
     /// <param name="plot">The plot control that shows the line.</param>
     /// <param name="position">The position in plot coordinates: a Y value for a horizontal line, or an X value for a vertical line.</param>
     /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
@@ -255,10 +246,12 @@ public partial class AxisLinesUI : RxObject
 
     /// <summary>Adds a vertical line to the plot at X position 0, and stores it in <see cref="AxisLine"/>.</summary>
     /// <remarks>The current chart settings give the color and width. The line shows the text in the LabelText property.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void CreateVerticalLine() => CreateVerticalLine(0.0);
 
     /// <summary>Adds a vertical line to the plot at the given position, and stores it in <see cref="AxisLine"/>.</summary>
     /// <param name="position">The X value, in plot coordinates, where the line is drawn.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void CreateVerticalLine(double position)
     {
         var color = CrissCross.Plot.Color.FromColor(System.Drawing.Color.FromName(ChartSettings.Color!));
@@ -269,10 +262,12 @@ public partial class AxisLinesUI : RxObject
     /// <summary>Adds a horizontal line to the plot at Y position 0, and stores it in <see cref="AxisLine"/>.</summary>
     /// <remarks>The current chart settings give the color and width. The label uses the LabelText property and is centred.
     /// The LinePattern1 property gives the dash pattern. Use this method to mark a value or limit on the plot.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void CreateHorizontalLine() => CreateHorizontalLine(0.0);
 
     /// <summary>Adds a horizontal line to the plot at the given position, and stores it in <see cref="AxisLine"/>.</summary>
     /// <param name="position">The Y value, in plot coordinates, where the line is drawn.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void CreateHorizontalLine(double position)
     {
         var color = CrissCross.Plot.Color.FromColor(System.Drawing.Color.FromName(ChartSettings.Color!));
@@ -283,9 +278,10 @@ public partial class AxisLinesUI : RxObject
     }
 
     /// <summary>Subscribes to a data stream that moves the line and renames it.</summary>
+    /// <param name="observable">The stream of names and positions. Items with an empty name or a null position are ignored.</param>
     /// <remarks>The plot is refreshed after each move unless the chart settings are paused. Each call adds another subscription.
     /// Disposing this object ends the subscriptions. A line must exist before the stream sends a valid item.</remarks>
-    /// <param name="observable">The stream of names and positions. Items with an empty name or a null position are ignored.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateAxisLineSubscription(IObservable<(string? Name, double? Position)> observable) =>
         observable
             .SubscribeOn(RxSchedulers.TaskpoolScheduler) // Procesa en un hilo de fondo

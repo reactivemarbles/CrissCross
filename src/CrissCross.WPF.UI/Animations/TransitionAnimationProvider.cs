@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Animations;
 namespace CrissCross.WPF.UI.Animations;
 #endif
 
-/// <summary>Provides tools for <see cref="FrameworkElement"/> animation.</summary>
+/// <summary>Animates elements as they enter a frame when the device supports hardware acceleration.</summary>
 /// <example>
 /// <code lang="csharp">
 /// TransitionAnimationProvider.ApplyTransition(MyFrameworkElement, Transition.FadeIn, 500);
@@ -18,30 +18,30 @@ namespace CrissCross.WPF.UI.Animations;
 /// </example>
 public static class TransitionAnimationProvider
 {
-    /// <summary>Provides the default deceleration ratio.</summary>
+    /// <summary>The fraction of each animation spent slowing down.</summary>
     private const double DefaultDecelerationRatio = 0.7D;
 
-    /// <summary>Provides the minimum supported transition duration in milliseconds.</summary>
+    /// <summary>The shortest transition the provider will run, in milliseconds.</summary>
     private const int MinimumDurationMilliseconds = 10;
 
-    /// <summary>Provides the maximum supported transition duration in milliseconds.</summary>
+    /// <summary>The longest transition the provider will run, in milliseconds.</summary>
     private const int MaximumDurationMilliseconds = 10_000;
 
-    /// <summary>Provides the vertical slide distance in device-independent pixels.</summary>
+    /// <summary>The distance a vertical slide starts below the final position, in device-independent pixels.</summary>
     private const double VerticalSlideOffset = 30D;
 
-    /// <summary>Provides the horizontal slide distance in device-independent pixels.</summary>
+    /// <summary>The distance a horizontal slide starts from the final position, in device-independent pixels.</summary>
     private const double HorizontalSlideOffset = 50D;
 
-    /// <summary>Provides the centered transform-origin coordinate.</summary>
+    /// <summary>The midpoint of the element on each transform axis.</summary>
     private const double TransformOriginCenter = 0.5D;
 
-    /// <summary>Attempts to apply an animation effect while adding content to the frame.</summary>
-    /// <param name="element">Currently rendered element.</param>
-    /// <param name="type">Selected transition type.</param>
-    /// <param name="duration">Transition duration.</param>
-    /// <returns>Returns <see langword="true"/> if the transition was applied. Otherwise <see
-    /// langword="false"/>.</returns>
+    /// <summary>Starts the requested entrance animation on a WPF element.</summary>
+    /// <param name="element">The element to animate. It must be a <see cref="UIElement"/>.</param>
+    /// <param name="type">The entrance animation. Use <see cref="Transition.None"/> to skip it.</param>
+    /// <param name="duration">The duration in milliseconds. The method caps it at 10,000 milliseconds.</param>
+    /// <returns><c>true</c> if the animation starts; otherwise, <c>false</c>.</returns>
+    /// <remarks>The method skips animations shorter than 10 milliseconds or when hardware acceleration is unavailable.</remarks>
     public static bool ApplyTransition(object element, Transition type, int duration)
     {
         if (type == Transition.None)
@@ -83,7 +83,7 @@ public static class TransitionAnimationProvider
         };
     }
 
-    /// <summary>Applies a transition action and returns a handled result.</summary>
+    /// <summary>Runs the animation selected for the transition.</summary>
     /// <param name="uiElement">The animated UI element.</param>
     /// <param name="duration">The animation duration.</param>
     /// <param name="transition">The transition action.</param>
@@ -94,9 +94,9 @@ public static class TransitionAnimationProvider
         return true;
     }
 
-    /// <summary>Provides the FadeInTransition member.</summary>
-    /// <param name="animatedUiElement">The animatedUiElement value.</param>
-    /// <param name="duration">The duration value.</param>
+    /// <summary>Fades the element from transparent to opaque.</summary>
+    /// <param name="animatedUiElement">The element whose opacity changes.</param>
+    /// <param name="duration">The time from transparent to opaque.</param>
     private static void FadeInTransition(UIElement animatedUiElement, Duration duration)
     {
         var opacityDoubleAnimation = new DoubleAnimation { Duration = duration, DecelerationRatio = DefaultDecelerationRatio, From = 0.0, To = 1.0, };
@@ -104,9 +104,9 @@ public static class TransitionAnimationProvider
         animatedUiElement.BeginAnimation(UIElement.OpacityProperty, opacityDoubleAnimation);
     }
 
-    /// <summary>Provides the FadeInWithSlideTransition member.</summary>
-    /// <param name="animatedUiElement">The animatedUiElement value.</param>
-    /// <param name="duration">The duration value.</param>
+    /// <summary>Fades in the element as it slides up from below.</summary>
+    /// <param name="animatedUiElement">The element whose opacity and vertical position change.</param>
+    /// <param name="duration">The time for both animations.</param>
     private static void FadeInWithSlideTransition(UIElement animatedUiElement, Duration duration)
     {
         var translateDoubleAnimation = new DoubleAnimation { Duration = duration, DecelerationRatio = DefaultDecelerationRatio, From = VerticalSlideOffset, To = 0, };
@@ -130,9 +130,9 @@ public static class TransitionAnimationProvider
         animatedUiElement.BeginAnimation(UIElement.OpacityProperty, opacityDoubleAnimation);
     }
 
-    /// <summary>Provides the SlideBottomTransition member.</summary>
-    /// <param name="animatedUiElement">The animatedUiElement value.</param>
-    /// <param name="duration">The duration value.</param>
+    /// <summary>Slides the element into place from below.</summary>
+    /// <param name="animatedUiElement">The element whose vertical position changes.</param>
+    /// <param name="duration">The time to reach the final position.</param>
     private static void SlideBottomTransition(UIElement animatedUiElement, Duration duration)
     {
         var translateDoubleAnimation = new DoubleAnimation { Duration = duration, DecelerationRatio = DefaultDecelerationRatio, From = VerticalSlideOffset, To = 0, };
@@ -152,9 +152,9 @@ public static class TransitionAnimationProvider
         animatedUiElement.RenderTransform.BeginAnimation(TranslateTransform.YProperty, translateDoubleAnimation);
     }
 
-    /// <summary>Provides the SlideRightTransition member.</summary>
-    /// <param name="animatedUiElement">The animatedUiElement value.</param>
-    /// <param name="duration">The duration value.</param>
+    /// <summary>Slides the element into place from the right.</summary>
+    /// <param name="animatedUiElement">The element whose horizontal position changes.</param>
+    /// <param name="duration">The time to reach the final position.</param>
     private static void SlideRightTransition(UIElement animatedUiElement, Duration duration)
     {
         var translateDoubleAnimation = new DoubleAnimation { Duration = duration, DecelerationRatio = DefaultDecelerationRatio, From = HorizontalSlideOffset, To = 0, };
@@ -174,9 +174,9 @@ public static class TransitionAnimationProvider
         animatedUiElement.RenderTransform.BeginAnimation(TranslateTransform.XProperty, translateDoubleAnimation);
     }
 
-    /// <summary>Provides the SlideLeftTransition member.</summary>
-    /// <param name="animatedUiElement">The animatedUiElement value.</param>
-    /// <param name="duration">The duration value.</param>
+    /// <summary>Slides the element into place from the left.</summary>
+    /// <param name="animatedUiElement">The element whose horizontal position changes.</param>
+    /// <param name="duration">The time to reach the final position.</param>
     private static void SlideLeftTransition(UIElement animatedUiElement, Duration duration)
     {
         var translateDoubleAnimation = new DoubleAnimation { Duration = duration, DecelerationRatio = DefaultDecelerationRatio, From = -HorizontalSlideOffset, To = 0, };

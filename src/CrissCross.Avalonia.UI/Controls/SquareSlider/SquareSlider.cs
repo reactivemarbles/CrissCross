@@ -68,8 +68,8 @@ public class SquareSlider : TemplatedControl
     private bool _isDragging;
 
     /// <summary>Gets or sets the X value (0.0 to 1.0 by default). The default value is 0.5.</summary>
-    /// <remarks>The setter limits the value to the range from <see cref="MinimumX"/> to <see cref="MaximumX"/>.</remarks>
     /// <exception cref="ArgumentException">The value is set while <see cref="MinimumX"/> is greater than <see cref="MaximumX"/>.</exception>
+    /// <remarks>The setter limits the value to the range from <see cref="MinimumX"/> to <see cref="MaximumX"/>.</remarks>
     public double ValueX
     {
         get => GetValue(ValueXProperty);
@@ -77,8 +77,8 @@ public class SquareSlider : TemplatedControl
     }
 
     /// <summary>Gets or sets the Y value (0.0 to 1.0 by default). The default value is 0.5.</summary>
-    /// <remarks>The setter limits the value to the range from <see cref="MinimumY"/> to <see cref="MaximumY"/>.</remarks>
     /// <exception cref="ArgumentException">The value is set while <see cref="MinimumY"/> is greater than <see cref="MaximumY"/>.</exception>
+    /// <remarks>The setter limits the value to the range from <see cref="MinimumY"/> to <see cref="MaximumY"/>.</remarks>
     public double ValueY
     {
         get => GetValue(ValueYProperty);

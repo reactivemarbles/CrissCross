@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Custom <see cref="ScrollViewer"/> with events depending on actions taken by the user.</summary>
+/// <summary>Reports recent horizontal and vertical scrolling separately.</summary>
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(DynamicScrollViewer), "DynamicScrollViewer.bmp")]
 [DefaultEvent("ScrollChangedEvent")]
@@ -52,48 +52,48 @@ public class DynamicScrollViewer : PassiveScrollViewer
     /// <summary>The timeout used when the requested delay is too large.</summary>
     private const int MaximumScrollDelayMilliseconds = 1000;
 
-    /// <summary>Stores the _verticalIdentifier value.</summary>
+    /// <summary>Identifies the latest vertical scroll check.</summary>
     private readonly EventIdentifier _verticalIdentifier = new();
 
-    /// <summary>Stores the _horizontalIdentifier value.</summary>
+    /// <summary>Identifies the latest horizontal scroll check.</summary>
     private readonly EventIdentifier _horizontalIdentifier = new();
 
-    /// <summary>Due to the large number of triggered events, we limit the complex logic of DependencyProperty</summary>
+    /// <summary>Caches the vertical state to avoid reading the dependency property on each scroll event.</summary>
     private bool _scrollingVertically;
 
-    /// <summary>Stores the _scrollingHorizontally value.</summary>
+    /// <summary>Caches the horizontal state to avoid reading the dependency property on each scroll event.</summary>
     private bool _scrollingHorizontally;
 
-    /// <summary>Stores the _timeout value.</summary>
+    /// <summary>The inactivity delay cached for vertical scroll checks, in milliseconds.</summary>
     private int _timeout = 1200;
 
-    /// <summary>Stores the _minimalChange value.</summary>
+    /// <summary>The minimum offset change cached for scroll events.</summary>
     private double _minimalChange = 40D;
 
-    /// <summary>Gets or sets a value indicating whether gets or sets information whether the user was scrolling
-    /// vertically for the last few seconds.</summary>
+    /// <summary>Gets or sets a value indicating whether recent vertical scrolling keeps the axis active.</summary>
     public bool IsScrollingVertically
     {
         get => (bool)GetValue(IsScrollingVerticallyProperty);
         set => SetValue(IsScrollingVerticallyProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets information whether the user was scrolling
-    /// horizontally for the last few seconds.</summary>
+    /// <summary>Gets or sets a value indicating whether recent horizontal scrolling keeps the axis active.</summary>
     public bool IsScrollingHorizontally
     {
         get => (bool)GetValue(IsScrollingHorizontallyProperty);
         set => SetValue(IsScrollingHorizontallyProperty, value);
     }
 
-    /// <summary>Gets or sets the value required for the scroll to show automatically.</summary>
+    /// <summary>Gets or sets the offset threshold that a single scroll event must exceed to mark an axis active.</summary>
+    /// <value>The threshold in the viewer's scroll units. The default is 40.</value>
     public double MinimalChange
     {
         get => (double)GetValue(MinimalChangeProperty);
         set => SetValue(MinimalChangeProperty, value);
     }
 
-    /// <summary>Gets or sets time after which the scroll is to be hidden.</summary>
+    /// <summary>Gets or sets the inactivity delay in milliseconds before clearing a scrolling flag.</summary>
+    /// <value>The default is 1,200 milliseconds. Values of 10,000 milliseconds or more use a 1,000 millisecond delay.</value>
     public int Timeout
     {
         get => (int)GetValue(TimeoutProperty);
@@ -104,12 +104,9 @@ public class DynamicScrollViewer : PassiveScrollViewer
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnScrollChanged member.</summary>
-    /// <param name="e">ScrollChangedEventArgs containing information about the change in scrolling state.</param>
-    /// <remarks>
-    /// OnScrollChanged fires the ScrollChangedEvent. Overriders of this method should call
-    /// base.OnScrollChanged(args) if they want the event to be fired.
-    /// </remarks>
+    /// <summary>Updates each axis whose offset change exceeds the threshold after raising the scroll event.</summary>
+    /// <param name="e">The scroll event data, including both offset changes.</param>
+    /// <remarks>Overrides should call the base method to keep the scroll event and axis updates.</remarks>
     protected override void OnScrollChanged(ScrollChangedEventArgs e)
     {
         base.OnScrollChanged(e);
@@ -127,9 +124,9 @@ public class DynamicScrollViewer : PassiveScrollViewer
         _ = UpdateVerticalScrollingStateAsync();
     }
 
-    /// <summary>Provides the IsScrollingVerticallyProperty_OnChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Copies the vertical scrolling property to the cached state.</summary>
+    /// <param name="d">The viewer whose vertical state changed.</param>
+    /// <param name="e">The property change data.</param>
     private static void IsScrollingVerticallyProperty_OnChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e)
@@ -143,9 +140,9 @@ public class DynamicScrollViewer : PassiveScrollViewer
         scroll._scrollingVertically = scroll.IsScrollingVertically;
     }
 
-    /// <summary>Provides the IsScrollingHorizontally_OnChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Copies the horizontal scrolling property to the cached state.</summary>
+    /// <param name="d">The viewer whose horizontal state changed.</param>
+    /// <param name="e">The property change data.</param>
     private static void IsScrollingHorizontally_OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -157,9 +154,9 @@ public class DynamicScrollViewer : PassiveScrollViewer
         scroll._scrollingHorizontally = scroll.IsScrollingHorizontally;
     }
 
-    /// <summary>Provides the MinimalChangeProperty_OnChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Copies the offset threshold to the cache used by scroll events.</summary>
+    /// <param name="d">The viewer whose threshold changed.</param>
+    /// <param name="e">The property change data.</param>
     private static void MinimalChangeProperty_OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -171,9 +168,9 @@ public class DynamicScrollViewer : PassiveScrollViewer
         scroll._minimalChange = scroll.MinimalChange;
     }
 
-    /// <summary>Provides the TimeoutProperty_OnChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Copies the inactivity delay to the cache used by vertical scroll checks.</summary>
+    /// <param name="d">The viewer whose delay changed.</param>
+    /// <param name="e">The property change data.</param>
     private static void TimeoutProperty_OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         _ = e;
@@ -185,8 +182,8 @@ public class DynamicScrollViewer : PassiveScrollViewer
         scroll._timeout = scroll.Timeout;
     }
 
-    /// <summary>Updates vertical scrolling state after the configured inactivity delay.</summary>
-    /// <returns>A task representing the asynchronous operation.</returns>
+    /// <summary>Marks vertical scrolling active, then clears it if no later check replaced this one.</summary>
+    /// <returns>A task that ends after the inactivity check. Negative delays skip the wait.</returns>
     private async Task UpdateVerticalScrollingStateAsync()
     {
         // TODO: Optimize
@@ -214,8 +211,8 @@ public class DynamicScrollViewer : PassiveScrollViewer
         IsScrollingVertically = false;
     }
 
-    /// <summary>Updates horizontal scrolling state after the configured inactivity delay.</summary>
-    /// <returns>A task representing the asynchronous operation.</returns>
+    /// <summary>Marks horizontal scrolling active, then clears it if no later check replaced this one.</summary>
+    /// <returns>A task that ends after the inactivity check.</returns>
     private async Task UpdateHorizontalScrollingStateAsync()
     {
         // TODO: Optimize

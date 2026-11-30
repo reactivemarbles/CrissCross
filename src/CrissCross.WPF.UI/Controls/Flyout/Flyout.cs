@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents the Flyout type.</summary>
+/// <summary>Displays its content in a popup and raises routed events when the popup opens or closes.</summary>
 [TemplatePart(Name = "PART_Popup", Type = typeof(Popup))]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Flyout : System.Windows.Controls.ContentControl
@@ -44,20 +44,20 @@ public class Flyout : System.Windows.Controls.ContentControl
         typeof(EventHandler<RoutedEventArgs>),
         typeof(Flyout));
 
-    /// <summary>Provides the ElementPopup member.</summary>
+    /// <summary>The template part name for the popup.</summary>
     private const string ElementPopup = "PART_Popup";
 
-    /// <summary>Stores the _popup value.</summary>
+    /// <summary>The popup found in the active template, if any.</summary>
     private Popup? _popup;
 
-    /// <summary>Event triggered when <see cref="Flyout" /> is opened.</summary>
+    /// <summary>Occurs when the template popup opens.</summary>
     public event EventHandler<RoutedEventArgs> Opened
     {
         add => AddHandler(OpenedEvent, value);
         remove => RemoveHandler(OpenedEvent, value);
     }
 
-    /// <summary>Event triggered when <see cref="Flyout" /> is opened.</summary>
+    /// <summary>Occurs after the template popup closes and the flyout resets its open state.</summary>
     public event EventHandler<RoutedEventArgs> Closed
     {
         add => AddHandler(ClosedEvent, value);
@@ -71,11 +71,8 @@ public class Flyout : System.Windows.Controls.ContentControl
         set => SetValue(IsOpenProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the orientation of the <see cref="Flyout" /> control when the control opens,
-    /// and specifies the behavior of the <see cref="T:System.Windows.Controls.Primitives.Popup" />
-    /// control when it overlaps screen boundaries.
-    /// </summary>
+    /// <summary>Gets or sets where the popup opens. The default is above its placement target.</summary>
+    /// <remarks>The placement mode also controls how WPF positions the popup at screen boundaries.</remarks>
     [Bindable(true)]
     [Category("Layout")]
     public PlacementMode Placement
@@ -88,10 +85,7 @@ public class Flyout : System.Windows.Controls.ContentControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>
-    /// Invoked whenever application code or an internal process,
-    /// such as a rebuilding layout pass, calls the ApplyTemplate method.
-    /// </summary>
+    /// <summary>Replaces the open and close subscriptions when WPF applies a new template.</summary>
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -113,7 +107,7 @@ public class Flyout : System.Windows.Controls.ContentControl
         _popup.Closed += OnPopupClosed;
     }
 
-    /// <summary>Shows this instance.</summary>
+    /// <summary>Opens the flyout without replacing a binding on its open state.</summary>
     public void Show()
     {
         if (IsOpen)
@@ -124,7 +118,7 @@ public class Flyout : System.Windows.Controls.ContentControl
         SetCurrentValue(IsOpenProperty, true);
     }
 
-    /// <summary>Hides this instance.</summary>
+    /// <summary>Closes the flyout without replacing a binding on its open state.</summary>
     public void Hide()
     {
         if (!IsOpen)
@@ -135,27 +129,27 @@ public class Flyout : System.Windows.Controls.ContentControl
         SetCurrentValue(IsOpenProperty, false);
     }
 
-    /// <summary>Called when [popup opened].</summary>
-    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+    /// <summary>Raises the flyout's routed open event.</summary>
+    /// <param name="e">The template popup's open event data.</param>
     protected virtual void OnPopupOpened(EventArgs e) => RaiseEvent(new(OpenedEvent, this));
 
-    /// <summary>Called when [popup closed].</summary>
-    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+    /// <summary>Resets the open state and raises the flyout's routed close event.</summary>
+    /// <param name="e">The template popup's close event data.</param>
     protected virtual void OnPopupClosed(EventArgs e)
     {
         Hide();
         RaiseEvent(new(ClosedEvent, this));
     }
 
-    /// <summary>Provides the OnPopupOpened member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Forwards the template popup's open event to the flyout.</summary>
+    /// <param name="sender">The popup that opened.</param>
+    /// <param name="e">The original open event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnPopupOpened(object? sender, EventArgs e) => OnPopupOpened(e);
 
-    /// <summary>Provides the OnPopupClosed member.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Forwards the template popup's close event to the flyout.</summary>
+    /// <param name="sender">The popup that closed.</param>
+    /// <param name="e">The original close event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnPopupClosed(object? sender, EventArgs e) => OnPopupClosed(e);
 }

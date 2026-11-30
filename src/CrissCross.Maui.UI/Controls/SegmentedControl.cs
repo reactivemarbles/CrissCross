@@ -8,10 +8,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>
-/// Shows a horizontal row of buttons, one for each segment in a <see cref="SegmentedSelectionState"/>.
-/// Tapping a button selects that segment.
-/// </summary>
+/// <summary>Shows a horizontal row of buttons that change the selected segment.</summary>
 [System.Diagnostics.DebuggerDisplay("SegmentedControl: {State}")]
 public class SegmentedControl : HorizontalStackLayout
 {

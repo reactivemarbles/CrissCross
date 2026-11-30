@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Control that draws a symmetrical arc with rounded edges.</summary>
+/// <summary>Draws an arc between two angles, with rounded stroke ends by default.</summary>
 /// <example>
 /// <code lang="xml">
 /// &lt;ui:Arc
@@ -58,38 +58,38 @@ public class Arc : System.Windows.Shapes.Shape
     /// <summary>The divisor used to convert a diameter to a radius.</summary>
     private const double RadiusDivisor = 2D;
 
-    /// <summary>Stores the _rootLayout value.</summary>
+    /// <summary>The single layout child, created when the arc first needs it.</summary>
     private System.Windows.Controls.Viewbox? _rootLayout;
 
-    /// <summary>Initializes static members of the Arc class.</summary>
+    /// <summary>Initializes static members of the <see cref="Arc"/> class.</summary>
     static Arc() =>
         StrokeStartLineCapProperty.OverrideMetadata(
             typeof(Arc),
             new FrameworkPropertyMetadata(PenLineCap.Round, PropertyChangedCallback));
 
-    /// <summary>Gets or sets the initial angle from which the arc will be drawn.</summary>
+    /// <summary>Gets or sets the arc's start angle in degrees. The default is zero.</summary>
     public double StartAngle
     {
         get => (double)GetValue(StartAngleProperty);
         set => SetValue(StartAngleProperty, value);
     }
 
-    /// <summary>Gets or sets the final angle from which the arc will be drawn.</summary>
+    /// <summary>Gets or sets the arc's end angle in degrees. The default is zero.</summary>
     public double EndAngle
     {
         get => (double)GetValue(EndAngleProperty);
         set => SetValue(EndAngleProperty, value);
     }
 
-    /// <summary>Gets or sets the direction to where the arc will be drawn.</summary>
+    /// <summary>Gets or sets the direction of the arc. The default is clockwise.</summary>
     public SweepDirection SweepDirection
     {
         get => (SweepDirection)GetValue(SweepDirectionProperty);
         set => SetValue(SweepDirectionProperty, value);
     }
 
-    /// <summary>Gets a value indicating whether one of the two larger arc sweeps is chosen; otherwise, if is <see
-    /// langword="false"/>, one of the smaller arc sweeps is chosen.</summary>
+    /// <summary>Gets a value indicating whether the larger arc sweep is selected.</summary>
+    /// <value><c>true</c> when the start and end angles differ by more than 180 degrees; otherwise, <c>false</c>.</value>
     public bool IsLargeArc { get; internal set; }
 
     /// <inheritdoc />
@@ -99,9 +99,9 @@ public class Arc : System.Windows.Shapes.Shape
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Event triggered when one of the key parameters is changed. Forces the geometry to be redrawn.</summary>
-    /// <param name="d">The d.</param>
-    /// <param name="e">The <see cref="DependencyPropertyChangedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Recalculates the sweep size and schedules a redraw after an arc property changes.</summary>
+    /// <param name="d">The object whose property changed. The callback ignores objects other than arcs.</param>
+    /// <param name="e">The dependency property change data.</param>
     protected static void PropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not Arc control)
@@ -113,12 +113,9 @@ public class Arc : System.Windows.Shapes.Shape
         control.InvalidateVisual();
     }
 
-    /// <summary>
-    /// Get the geometry that defines this shape.
-    /// <para><see href="https://stackoverflow.com/a/36756365/13224348">Based on Mark Feldman
-    /// implementation.</see></para>
-    /// </summary>
-    /// <returns>A Geometry.</returns>
+    /// <summary>Creates the arc geometry for the current angles, render size and stroke thickness.</summary>
+    /// <returns>The open arc path, offset by half the stroke thickness.</returns>
+    /// <remarks><see href="https://stackoverflow.com/a/36756365/13224348">Based on Mark Feldman's implementation.</see></remarks>
     protected Geometry DefinedGeometry()
     {
         var geometryStream = new StreamGeometry();
@@ -145,13 +142,10 @@ public class Arc : System.Windows.Shapes.Shape
         return geometryStream;
     }
 
-    /// <summary>
-    /// Draws a point on the coordinates of the given angle.
-    /// <para><see href="https://stackoverflow.com/a/36756365/13224348">Based on Mark Feldman
-    /// implementation.</see></para>
-    /// </summary>
-    /// <param name="angle">The angle at which to create the point.</param>
-    /// <returns>A Point.</returns>
+    /// <summary>Calculates a point on the arc using the current sweep direction and render size.</summary>
+    /// <param name="angle">The angle in degrees. A full turn is 360 degrees.</param>
+    /// <returns>The local coordinates of the point before the stroke offset.</returns>
+    /// <remarks><see href="https://stackoverflow.com/a/36756365/13224348">Based on Mark Feldman's implementation.</see></remarks>
     protected Point PointAtAngle(double angle)
     {
         if (SweepDirection == SweepDirection.Counterclockwise)
@@ -188,14 +182,10 @@ public class Arc : System.Windows.Shapes.Shape
             clockwiseVerticalRadius - (clockwiseVerticalRadius * Math.Sin(-clockwiseRadAngle)));
     }
 
-    /// <summary>Overrides <see cref="M:System.Windows.Media.Visual.GetVisualChild(System.Int32)" />, and returns a
-    /// child at the specified index from a collection of child elements.</summary>
-    /// <param name="index">The zero-based index of the requested child element in the collection.</param>
-    /// <returns>
-    /// The requested child element. This should not return null; if the provided index is out of range, an exception is
-    /// thrown.
-    /// </returns>
-    /// <exception cref="System.ArgumentOutOfRangeException">index - Arc should have only 1 child.</exception>
+    /// <summary>Returns the arc's single layout child and creates it if needed.</summary>
+    /// <param name="index">The child index. Use zero.</param>
+    /// <returns>The arc's layout child.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not zero.</exception>
     protected override Visual? GetVisualChild(int index)
     {
         if (index != 0)
@@ -208,13 +198,9 @@ public class Arc : System.Windows.Shapes.Shape
         return _rootLayout;
     }
 
-    /// <summary>When overridden in a derived class, measures the size in layout required for child elements and
-    /// determines a size for the <see cref="T:System.Windows.FrameworkElement" />-derived class.</summary>
-    /// <param name="constraint">The available size that this element can give to child elements. Infinity can be
-    /// specified as a value to indicate that the element will size to whatever content is available.</param>
-    /// <returns>
-    /// The size that this element determines it needs during layout, based on its calculations of child element sizes.
-    /// </returns>
+    /// <summary>Measures the layout child within the space the parent offers.</summary>
+    /// <param name="constraint">The available size. An infinite dimension does not constrain that axis.</param>
+    /// <returns>The size requested by the layout child.</returns>
     protected override Size MeasureOverride(Size constraint)
     {
         EnsureRootLayout();
@@ -223,13 +209,9 @@ public class Arc : System.Windows.Shapes.Shape
         return _rootLayout.DesiredSize;
     }
 
-    /// <summary>Arranges a <see cref="T:System.Windows.Shapes.Shape" /> by evaluating its <see
-    /// cref="P:System.Windows.Shapes.Shape.RenderedGeometry" /> and <see cref="P:System.Windows.Shapes.Shape.Stretch"
-    /// /> properties.</summary>
-    /// <param name="finalSize">The final evaluated size of the <see cref="T:System.Windows.Shapes.Shape" />.</param>
-    /// <returns>
-    /// The final size of the arranged <see cref="T:System.Windows.Shapes.Shape" /> element.
-    /// </returns>
+    /// <summary>Arranges the layout child at the origin using the final size.</summary>
+    /// <param name="finalSize">The size assigned by the parent layout.</param>
+    /// <returns>The assigned size, unchanged.</returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
         EnsureRootLayout();
@@ -238,9 +220,9 @@ public class Arc : System.Windows.Shapes.Shape
         return finalSize;
     }
 
-    /// <summary>Overrides the default OnRender method to draw the <see cref="Arc" /> element.</summary>
-    /// <param name="drawingContext">A <see cref="DrawingContext" /> object that is drawn during the rendering pass of
-    /// this <see cref="System.Windows.Shapes.Shape" />.</param>
+    /// <summary>Draws the arc with the configured stroke after the base shape renders.</summary>
+    /// <param name="drawingContext">The context that receives the drawing commands.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="drawingContext"/> is <see langword="null"/>.</exception>
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
@@ -251,7 +233,7 @@ public class Arc : System.Windows.Shapes.Shape
         drawingContext.DrawGeometry(Stroke, pen, DefinedGeometry());
     }
 
-    /// <summary>Provides the EnsureRootLayout member.</summary>
+    /// <summary>Creates the layout child once and enables device-pixel snapping on it.</summary>
     private void EnsureRootLayout()
     {
         if (_rootLayout is not null)

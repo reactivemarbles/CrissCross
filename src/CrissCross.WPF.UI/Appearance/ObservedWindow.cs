@@ -10,18 +10,18 @@ namespace CrissCross.Reactive.WPF.UI.Appearance;
 namespace CrissCross.WPF.UI.Appearance;
 #endif
 
-/// <summary>Provides the ObservedWindow member.</summary>
+/// <summary>Holds the theme settings and message source for a watched window.</summary>
 internal sealed class ObservedWindow
 {
-    /// <summary>Stores the _source value.</summary>
+    /// <summary>The source that delivers native window messages.</summary>
     private readonly HwndSource _source;
 
     /// <summary>Initializes a new instance of the <see cref="ObservedWindow"/> class.</summary>
-    /// <param name="handle">The handle value.</param>
-    /// <param name="backdrop">The backdrop value.</param>
-    /// <param name="forceBackgroundReplace">The forceBackgroundReplace value.</param>
-    /// <param name="updateAccents">The updateAccents value.</param>
-    /// <exception cref="InvalidOperationException">Thrown when <c>windowSource</c> is <see langword="null"/>.</exception>
+    /// <param name="handle">The native handle of the window to watch.</param>
+    /// <param name="backdrop">The background effect requested for this window.</param>
+    /// <param name="forceBackgroundReplace"><c>true</c> to record a request to replace the existing background; otherwise, <c>false</c>.</param>
+    /// <param name="updateAccents"><c>true</c> to refresh app accent colors on a theme change; otherwise, <c>false</c>.</param>
+    /// <exception cref="InvalidOperationException">The handle has no WPF window source.</exception>
     internal ObservedWindow(IntPtr handle, WindowBackdropType backdrop, bool forceBackgroundReplace, bool updateAccents)
     {
         Handle = handle;
@@ -34,26 +34,26 @@ internal sealed class ObservedWindow
         _source = windowSource ?? throw new InvalidOperationException("Unable to determine the window source.");
     }
 
-    /// <summary>Gets the RootVisual value.</summary>
+    /// <summary>Gets the WPF window at the root of the message source, if one is present.</summary>
     internal Window? RootVisual => (Window?)_source.RootVisual;
 
-    /// <summary>Gets the Handle value.</summary>
+    /// <summary>Gets the native handle used to identify this window in message callbacks.</summary>
     internal IntPtr Handle { get; }
 
-    /// <summary>Gets the Backdrop value.</summary>
+    /// <summary>Gets the background effect to use when applying the theme.</summary>
     internal WindowBackdropType Backdrop { get; }
 
-    /// <summary>Gets the ForceBackgroundReplace value.</summary>
+    /// <summary>Gets a value indicating whether registration requested background replacement.</summary>
     internal bool ForceBackgroundReplace { get; }
 
-    /// <summary>Gets the UpdateAccents value.</summary>
+    /// <summary>Gets a value indicating whether a theme change should refresh app accent colors.</summary>
     internal bool UpdateAccents { get; }
 
-    /// <summary>Gets the HasHook value.</summary>
+    /// <summary>Gets a value indicating whether the source has a registered message callback.</summary>
     internal bool HasHook { get; private set; }
 
-    /// <summary>Provides the AddHook member.</summary>
-    /// <param name="hook">The hook value.</param>
+    /// <summary>Registers a callback for messages sent to this window.</summary>
+    /// <param name="hook">The callback to register with the native message source.</param>
     internal void AddHook(HwndSourceHook hook)
     {
         _source.AddHook(hook);
@@ -61,8 +61,8 @@ internal sealed class ObservedWindow
         HasHook = true;
     }
 
-    /// <summary>Provides the RemoveHook member.</summary>
-    /// <param name="hook">The hook value.</param>
+    /// <summary>Stops forwarding this window's messages to the callback.</summary>
+    /// <param name="hook">The callback to remove from the native message source.</param>
     internal void RemoveHook(HwndSourceHook hook)
     {
         _source.RemoveHook(hook);

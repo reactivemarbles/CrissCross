@@ -8,19 +8,19 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents PersonPictureTemplateSettings.</summary>
+/// <summary>Supplies the resolved picture brush and initials to a person picture template.</summary>
 /// <seealso cref="DependencyObject" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class PersonPictureTemplateSettings : DependencyObject
 {
-    /// <summary>Provides the ActualImageBrushPropertyKey member.</summary>
+    /// <summary>The key the picture uses to publish its resolved image brush.</summary>
     public static readonly DependencyPropertyKey ActualImageBrushPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(ActualImageBrush),
         typeof(ImageBrush),
         typeof(PersonPictureTemplateSettings),
         null);
 
-    /// <summary>Provides the ActualInitialsPropertyKey member.</summary>
+    /// <summary>The key the picture uses to publish its resolved initials.</summary>
     public static readonly DependencyPropertyKey ActualInitialsPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(ActualInitials),
         typeof(string),
@@ -33,20 +33,14 @@ public sealed class PersonPictureTemplateSettings : DependencyObject
     /// <summary>The actual initials property.</summary>
     public static readonly DependencyProperty ActualInitialsProperty = ActualInitialsPropertyKey.DependencyProperty;
 
-    /// <summary>Gets the actual image brush.</summary>
-    /// <value>
-    /// The actual image brush.
-    /// </value>
+    /// <summary>Gets the brush the template uses to draw the profile picture, if one is available.</summary>
     public ImageBrush ActualImageBrush
     {
         get => (ImageBrush)GetValue(ActualImageBrushProperty);
         internal set => SetValue(ActualImageBrushPropertyKey, value);
     }
 
-    /// <summary>Gets the actual initials.</summary>
-    /// <value>
-    /// The actual initials.
-    /// </value>
+    /// <summary>Gets the initials chosen for display, or null when neither supplied nor derived initials are available.</summary>
     public string? ActualInitials
     {
         get => (string)GetValue(ActualInitialsProperty);

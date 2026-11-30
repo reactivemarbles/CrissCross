@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Converters;
 namespace CrissCross.WPF.UI.Converters;
 #endif
 
-/// <summary>Provides the BackButtonVisibilityToVisibilityConverter member.</summary>
+/// <summary>Converts a navigation back-button setting to a visibility value for a binding.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class BackButtonVisibilityToVisibilityConverter : IValueConverter
 {
@@ -19,12 +19,12 @@ public sealed class BackButtonVisibilityToVisibilityConverter : IValueConverter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the Convert member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Collapses the button for unsupported input or an explicit collapsed setting.</summary>
+    /// <param name="value">The back-button visibility setting.</param>
+    /// <param name="targetType">The expected binding target type. The converter does not use it.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. Visibility does not depend on it.</param>
+    /// <returns>Collapsed for an invalid input or a collapsed setting; visible for all other settings.</returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not NavigationViewBackButtonVisible backButtonVisibility
         ? Visibility.Collapsed
         : backButtonVisibility switch
@@ -33,12 +33,12 @@ public sealed class BackButtonVisibilityToVisibilityConverter : IValueConverter
                 _ => (object)Visibility.Visible,
             };
 
-    /// <summary>Provides the ConvertBack member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Leaves the back-button setting unchanged when the target changes.</summary>
+    /// <param name="value">The target visibility. It is ignored.</param>
+    /// <param name="targetType">The unused source property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns><see cref="Binding.DoNothing"/> to skip the source update.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         Binding.DoNothing;

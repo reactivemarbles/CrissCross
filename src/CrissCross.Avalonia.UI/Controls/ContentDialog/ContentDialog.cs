@@ -176,10 +176,7 @@ public class ContentDialog : ContentControl
         remove => RemoveHandler(OpenedEvent, value);
     }
 
-    /// <summary>
-    /// Occurs after the dialog starts to close, but before it is closed.
-    /// A handler can set <see cref="ContentDialogClosingEventArgs.Cancel"/> to keep the dialog open.
-    /// </summary>
+    /// <summary>Occurs after the dialog starts to close, but before it is closed. A handler can set <see cref="ContentDialogClosingEventArgs.Cancel"/> to keep the dialog open.</summary>
     public event EventHandler<ContentDialogClosingEventArgs>? Closing
     {
         add => AddHandler(ClosingEvent, value);
@@ -340,10 +337,7 @@ public class ContentDialog : ContentControl
         set => SetValue(IsFooterVisibleProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the content presenter that hosts the dialog while it is shown.
-    /// You must set this before calling <c>ShowAsync</c>.
-    /// </summary>
+    /// <summary>Gets or sets the content presenter that hosts the dialog while it is shown. You must set this before calling <c>ShowAsync</c>.</summary>
     public ContentPresenter? ContentPresenter { get; set; }
 
     /// <summary>Shows the dialog in the <see cref="ContentPresenter"/> and waits for it to be hidden.</summary>

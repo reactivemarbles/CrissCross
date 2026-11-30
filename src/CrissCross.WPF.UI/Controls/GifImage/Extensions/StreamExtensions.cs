@@ -8,20 +8,20 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Extensions;
 namespace CrissCross.WPF.UI.Controls.Extensions;
 #endif
 
-/// <summary>Provides the StreamExtensions member.</summary>
+/// <summary>Provides stream operations used to load and decode GIF images.</summary>
 internal static class StreamExtensions
 {
-    /// <summary>Provides extension members.</summary>
-    /// <param name="stream">The stream value.</param>
+    /// <summary>Adds exact reads and copy progress reporting to streams.</summary>
+    /// <param name="stream">The stream to read, write or wrap, depending on the operation.</param>
     extension(Stream stream)
     {
-        /// <summary>Provides the ReadAllAsync member.</summary>
-        /// <param name="buffer">The buffer value.</param>
-        /// <param name="offset">The offset value.</param>
-        /// <param name="count">The count value.</param>
-        /// <param name="cancellationToken">The cancellationToken value.</param>
-        /// <returns>The result.</returns>
-        /// <exception cref="EndOfStreamException">Thrown when <c>n == 0</c>.</exception>
+        /// <summary>Reads exactly the requested number of bytes, retrying partial reads.</summary>
+        /// <param name="buffer">The array that receives the bytes.</param>
+        /// <param name="offset">The zero-based starting index in the array.</param>
+        /// <param name="count">The number of bytes to read.</param>
+        /// <param name="cancellationToken">Cancels a pending read.</param>
+        /// <returns>A task that completes when the requested range is filled.</returns>
+        /// <exception cref="EndOfStreamException">The stream ends before the requested number of bytes is read.</exception>
         internal async Task ReadAllAsync(
             byte[] buffer,
             int offset,
@@ -39,11 +39,11 @@ internal static class StreamExtensions
             }
         }
 
-        /// <summary>Provides the ReadAll member.</summary>
-        /// <param name="buffer">The buffer value.</param>
-        /// <param name="offset">The offset value.</param>
-        /// <param name="count">The count value.</param>
-        /// <exception cref="EndOfStreamException">Thrown when <c>n == 0</c>.</exception>
+        /// <summary>Reads exactly the requested number of bytes before returning.</summary>
+        /// <param name="buffer">The array that receives the bytes.</param>
+        /// <param name="offset">The zero-based starting index in the array.</param>
+        /// <param name="count">The number of bytes to read.</param>
+        /// <exception cref="EndOfStreamException">The stream ends before the requested number of bytes is read.</exception>
         internal void ReadAll(byte[] buffer, int offset, int count)
         {
             var n = 0;
@@ -57,9 +57,9 @@ internal static class StreamExtensions
             }
         }
 
-        /// <summary>Provides the ReadByteAsync member.</summary>
-        /// <param name="cancellationToken">The cancellationToken value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reads one byte asynchronously.</summary>
+        /// <param name="cancellationToken">Cancels a pending read.</param>
+        /// <returns>A task that yields the byte from 0 to 255, or -1 at the end of the stream.</returns>
         internal async Task<int> ReadByteAsync(CancellationToken cancellationToken = default)
         {
             var buffer = new byte[1];
@@ -71,16 +71,16 @@ internal static class StreamExtensions
             };
         }
 
-        /// <summary>Provides the AsBuffered member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Wraps the source in a buffered stream if needed.</summary>
+        /// <returns>The source if buffered, or a wrapper that closes the source when disposed.</returns>
         internal Stream AsBuffered() => stream is BufferedStream bs ? bs : new BufferedStream(stream);
 
-        /// <summary>Provides the CopyToAsync member.</summary>
-        /// <param name="destination">The destination value.</param>
-        /// <param name="progress">The progress value.</param>
-        /// <param name="bufferSize">The bufferSize value.</param>
-        /// <param name="cancellationToken">The cancellationToken value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Copies the remaining bytes to another stream without closing either stream.</summary>
+        /// <param name="destination">The stream that receives the copied bytes at its current position.</param>
+        /// <param name="progress">Receives the total number of bytes copied after each write. May be null.</param>
+        /// <param name="bufferSize">The copy buffer size in bytes. The default is 81,920.</param>
+        /// <param name="cancellationToken">Cancels pending reads or writes.</param>
+        /// <returns>A task that completes after the last write.</returns>
         internal async Task CopyToAsync(
             Stream destination,
             IProgress<long> progress,
@@ -102,12 +102,12 @@ internal static class StreamExtensions
             }
         }
 
-        /// <summary>Provides the ReadBufferAsync member.</summary>
-        /// <param name="buffer">The buffer value.</param>
-        /// <param name="offset">The offset value.</param>
-        /// <param name="count">The count value.</param>
-        /// <param name="cancellationToken">The cancellationToken value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Makes a single asynchronous read into the requested array range.</summary>
+        /// <param name="buffer">The array that receives the bytes.</param>
+        /// <param name="offset">The zero-based starting index in the array.</param>
+        /// <param name="count">The maximum number of bytes to read.</param>
+        /// <param name="cancellationToken">Cancels a pending read.</param>
+        /// <returns>A task that yields the number of bytes read. A read can return less than requested.</returns>
 #if NET472 || NET48 || NET481
         internal Task<int> ReadBufferAsync(
             byte[] buffer,
@@ -122,12 +122,12 @@ internal static class StreamExtensions
             CancellationToken cancellationToken = default) => stream.ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
 #endif
 
-        /// <summary>Provides the WriteBufferAsync member.</summary>
-        /// <param name="buffer">The buffer value.</param>
-        /// <param name="offset">The offset value.</param>
-        /// <param name="count">The count value.</param>
-        /// <param name="cancellationToken">The cancellationToken value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Writes an array range to the current stream position.</summary>
+        /// <param name="buffer">The source array containing the bytes to write.</param>
+        /// <param name="offset">The zero-based index of the first byte to write.</param>
+        /// <param name="count">The number of bytes to write.</param>
+        /// <param name="cancellationToken">Cancels a pending write.</param>
+        /// <returns>A task that completes when the range has been written.</returns>
 #if NET472 || NET48 || NET481
         internal Task WriteBufferAsync(
             byte[] buffer,

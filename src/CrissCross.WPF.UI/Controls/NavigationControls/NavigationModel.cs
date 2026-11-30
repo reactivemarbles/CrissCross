@@ -14,17 +14,17 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents NavigationModel.</summary>
+/// <summary>Describes a navigation item that opens a view or toggles the expanded state of its group.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class NavigationModel : RxObject
 {
-    /// <summary>Stores the _viewModel value.</summary>
+    /// <summary>The destination view model type, or null for an item that does not navigate.</summary>
     private readonly Type? _viewModel;
 
-    /// <summary>Stores the _navigationModels value.</summary>
+    /// <summary>The items whose selection or expansion state this item can update.</summary>
     private readonly ICollection<NavigationModel> _navigationModels;
 
-    /// <summary>Stores the _navigationService value.</summary>
+    /// <summary>The service or breadcrumb bar that receives navigation requests.</summary>
     private readonly IUseHostedNavigation _navigationService;
 
     /// <summary>Stores the name visibility.</summary>
@@ -39,24 +39,17 @@ public partial class NavigationModel : RxObject
     /// <summary>Stores the expander vertical alignment.</summary>
     private VerticalAlignment _isExpanderVerticalAlignment;
 
-    /// <summary>Gets or sets the name.</summary>
-    /// <value>
-    /// The name.
-    /// </value>
+    /// <summary>Gets or sets the label shown for the item and passed to breadcrumb navigation.</summary>
+    /// <value>The display name. It starts empty.</value>
     [Reactive]
     private string _name = string.Empty;
 
-    /// <summary>Gets or sets the icon.</summary>
-    /// <value>
-    /// The icon.
-    /// </value>
+    /// <summary>Gets or sets the icon shown for the item, or null when there is no icon.</summary>
     [Reactive]
     private IconElement? _icon;
 
-    /// <summary>Gets or sets the view.</summary>
-    /// <value>
-    /// The view.
-    /// </value>
+    /// <summary>Gets or sets a value indicating whether this item controls expansion instead of displaying a regular label.</summary>
+    /// <value>True for an expander. If the item also has a destination view model, its command navigates to that destination.</value>
     [Reactive]
     private bool _isExpander;
 
@@ -67,34 +60,35 @@ public partial class NavigationModel : RxObject
     [Reactive]
     private bool _isSelected;
 
-    /// <summary>Stores the _isExpanded value.</summary>
+    /// <summary>Gets or sets a value indicating whether the item is expanded. It starts expanded.</summary>
     [Reactive]
     private bool _isExpanded = true;
 
-    /// <summary>Stores the _navigationHost value.</summary>
+    /// <summary>Gets or sets the target host name for navigation that does not use a breadcrumb bar.</summary>
+    /// <value>The host name. The default is <c>mainWindow</c>.</value>
     [Reactive]
     private string _navigationHost = "mainWindow";
 
-    /// <summary>Stores the _visibility value.</summary>
+    /// <summary>Gets or sets the item's visibility, including changes made by the navigation filter.</summary>
     [Reactive]
     private Visibility _visibility;
 
-    /// <summary>Stores the _parameter value.</summary>
+    /// <summary>Gets or sets the optional argument passed to the destination during navigation.</summary>
     [Reactive]
     private object? _parameter;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationModel" /> class.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="navigationModels">The navigation models.</param>
-    /// <exception cref="System.ArgumentNullException">navigationModels.</exception>
+    /// <param name="viewModel">The destination view model type, or null for an item that does not navigate.</param>
+    /// <param name="navigationModels">The group of items to update on selection or expansion.</param>
+    /// <exception cref="ArgumentNullException">The navigation item group is null.</exception>
     public NavigationModel(Type? viewModel, ICollection<NavigationModel> navigationModels)
         : this(viewModel, navigationModels, null) { }
 
     /// <summary>Initializes a new instance of the <see cref="NavigationModel"/> class.</summary>
-    /// <param name="viewModel">The view model type.</param>
-    /// <param name="navigationModels">The navigation models.</param>
-    /// <param name="navigationService">The navigation service.</param>
-    /// <exception cref="ArgumentNullException">Thrown when <c>navigationModels</c> is <see langword="null"/>.</exception>
+    /// <param name="viewModel">The destination view model type, or null for an item that does not navigate.</param>
+    /// <param name="navigationModels">The group of items to update on selection or expansion.</param>
+    /// <param name="navigationService">The service to use for navigation. Null uses this item's default routing.</param>
+    /// <exception cref="ArgumentNullException">The navigation item group is null.</exception>
     public NavigationModel(
         Type? viewModel,
         ICollection<NavigationModel> navigationModels,
@@ -107,7 +101,7 @@ public partial class NavigationModel : RxObject
         InitializeObservableProperties();
     }
 
-    /// <summary>Gets the command that invokes navigation for this model.</summary>
+    /// <summary>Gets the command that navigates to the destination or toggles expansion for an expander with no destination.</summary>
     public ReactiveCommand<Unit, Unit> NavigateCommand { get; }
 
     /// <summary>Gets the name visibility.</summary>
@@ -142,10 +136,8 @@ public partial class NavigationModel : RxObject
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Determines whether [is name visible].</summary>
-    /// <returns>
-    ///   <c>true</c> if [is name visible]; otherwise, <c>false</c>.
-    /// </returns>
+    /// <summary>Tracks when the item should display its name.</summary>
+    /// <returns>A stream that shows the name for expanded regular items. Otherwise, it collapses the name.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<Visibility> ObserveIsNameVisible() =>
         this.WhenAnyValue(
@@ -153,20 +145,20 @@ public partial class NavigationModel : RxObject
             static x => x.IsExpander,
             static (isExpanded, isExpander) => isExpanded && !isExpander ? Visibility.Visible : Visibility.Collapsed);
 
-    /// <summary>Provides the IsSelectedVisible member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Maps selection changes to the selection indicator's visibility.</summary>
+    /// <returns>A stream that shows the indicator for a selected item and hides it otherwise.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<Visibility> ObserveIsSelectedVisible() =>
         this.WhenAnyValue(static x => x.IsSelected).Select(static x => x ? Visibility.Visible : Visibility.Hidden);
 
-    /// <summary>Provides the IsExpanderHorizontalAlignment member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Tracks horizontal alignment for expander and regular items.</summary>
+    /// <returns>A stream that aligns an expander to the left and stretches a regular item.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<HorizontalAlignment> ObserveIsExpanderHorizontalAlignment() =>
         this.WhenAnyValue(static x => x.IsExpander).Select(static x => x ? HorizontalAlignment.Left : HorizontalAlignment.Stretch);
 
-    /// <summary>Provides the IsExpanderVerticalAlignment member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Tracks vertical alignment for expander and regular items.</summary>
+    /// <returns>A stream that aligns an expander to the top and stretches a regular item.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<VerticalAlignment> ObserveIsExpanderVerticalAlignment() =>
         this.WhenAnyValue(static x => x.IsExpander).Select(static x => x ? VerticalAlignment.Top : VerticalAlignment.Stretch);
@@ -184,7 +176,7 @@ public partial class NavigationModel : RxObject
             .DisposeWith(Disposables);
     }
 
-    /// <summary>Provides the Navigate member.</summary>
+    /// <summary>Navigates then marks the destination selected. An expander with no destination toggles each item instead.</summary>
     private void Navigate()
     {
         if (_viewModel is null)

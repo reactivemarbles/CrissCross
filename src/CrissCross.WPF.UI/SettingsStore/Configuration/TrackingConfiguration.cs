@@ -12,7 +12,7 @@ namespace CrissCross.Reactive.WPF.UI.Configuration;
 namespace CrissCross.WPF.UI.Configuration;
 #endif
 
-/// <summary>A TrackingConfiguration is an object that determines how a target object will be tracked.</summary>
+/// <summary>Configures which properties to save, how to identify the object and when to save its settings.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class TrackingConfiguration : ITrackingConfiguration
 {
@@ -40,30 +40,30 @@ public class TrackingConfiguration : ITrackingConfiguration
         new(4, nameof(ApplyingFailedLog)),
         "Applying tracking failed for property {PropertyName}.");
 
-    /// <summary>Stores the _idFunc value.</summary>
+    /// <summary>Builds the storage key for a tracked object.</summary>
     private Func<object, string>? _idFunc;
 
-    /// <summary>Stores the _canPersistFunc value.</summary>
+    /// <summary>Decides whether to save an object's settings. By default, all objects can be saved.</summary>
     private Func<object, bool> _canPersistFunc = static _ => true;
 
-    /// <summary>Stores the _applyingPropertyAction value.</summary>
+    /// <summary>The action to call before restoring a stored property value.</summary>
     private Action<object, PropertyOperationData>? _applyingPropertyAction;
 
-    /// <summary>Stores the _persistingPropertyAction value.</summary>
+    /// <summary>The action to call before saving a property value.</summary>
     private Action<object, PropertyOperationData>? _persistingPropertyAction;
 
-    /// <summary>Stores the _appliedAction value.</summary>
+    /// <summary>The action to call after applying settings or defaults.</summary>
     private Action<object>? _appliedAction;
 
-    /// <summary>Stores the _persistedAction value.</summary>
+    /// <summary>The action to call after saving settings.</summary>
     private Action<object>? _persistedAction;
 
     /// <summary>Initializes a new instance of the <see cref="TrackingConfiguration"/> class.</summary>
     internal TrackingConfiguration() { }
 
     /// <summary>Initializes a new instance of the <see cref="TrackingConfiguration"/> class.</summary>
-    /// <param name="tracker">The tracker value.</param>
-    /// <param name="targetType">The targetType value.</param>
+    /// <param name="tracker">The owner of the configuration and its settings store.</param>
+    /// <param name="targetType">The type to inspect for tracking attributes.</param>
     internal TrackingConfiguration(Tracker tracker, Type targetType)
     {
         TargetType = targetType;
@@ -74,8 +74,8 @@ public class TrackingConfiguration : ITrackingConfiguration
     }
 
     /// <summary>Initializes a new instance of the <see cref="TrackingConfiguration"/> class.</summary>
-    /// <param name="baseConfig">The baseConfig value.</param>
-    /// <param name="targetType">The targetType value.</param>
+    /// <param name="baseConfig">The configuration that supplies the tracker, key function, callbacks, properties and save triggers.</param>
+    /// <param name="targetType">The type to inspect for additional tracking attributes.</param>
     internal TrackingConfiguration(TrackingConfiguration baseConfig, Type targetType)
     {
         TargetType = targetType;
@@ -98,102 +98,72 @@ public class TrackingConfiguration : ITrackingConfiguration
         ReadAttributes();
     }
 
-    /// <summary>Gets the type of the target.</summary>
-    /// <value>
-    /// The type of the target.
-    /// </value>
+    /// <inheritdoc/>
     public Type? TargetType { get; }
 
-    /// <summary>Gets the StateTracker that owns this tracking configuration.</summary>
+    /// <inheritdoc/>
     public Tracker? Tracker { get; }
 
-    /// <summary>Gets or sets the value.</summary>
-    /// <value>
-    /// The tracked properties.
-    /// </value>
+    /// <inheritdoc/>
     public Dictionary<string, TrackedPropertyInfo> TrackedProperties { get; } = [];
 
-    /// <summary>Gets or sets the value.</summary>
+    /// <inheritdoc/>
     public List<Trigger> PersistTriggers { get; } = [];
 
-    /// <summary>Gets or sets the stop tracking trigger.</summary>
-    /// <value>
-    /// The stop tracking trigger.
-    /// </value>
+    /// <inheritdoc/>
     public Trigger? StopTrackingTrigger { get; set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Allows value conversion and cancallation when applying a stored value to a property.</summary>
-    /// <param name="action">The action.</param>
-    /// <returns>ITracking Configuration.</returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration WhenApplyingProperty(Action<object, PropertyOperationData> action)
     {
         _applyingPropertyAction = action;
         return this;
     }
 
-    /// <summary>Provides the WhenAppliedState member.</summary>
-    /// <param name="action">The action.</param>
-    /// <returns>ITracking Configuration.</returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration WhenAppliedState(Action<object> action)
     {
         _appliedAction = action;
         return this;
     }
 
-    /// <summary>Allows value conversion and cancallation when persisting a property of the target object.</summary>
-    /// <param name="action">The action.</param>
-    /// <returns>ITracking Configuration.</returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration WhenPersistingProperty(Action<object, PropertyOperationData> action)
     {
         _persistingPropertyAction = action;
         return this;
     }
 
-    /// <summary>Whens the persisted.</summary>
-    /// <param name="action">The action.</param>
-    /// <returns>ITracking Configuration.</returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration WhenPersisted(Action<object> action)
     {
         _persistedAction = obj => action(obj);
         return this;
     }
 
-    /// <summary>Ases the generic.</summary>
-    /// <typeparam name="T">THe type.</typeparam>
-    /// <param name="request">The typed tracking request.</param>
-    /// <returns>Tracking Configuration.</returns>
+    /// <summary>Wraps this configuration in an interface that accepts a specific object type.</summary>
+    /// <typeparam name="T">The type of object to track.</typeparam>
+    /// <param name="request">The request that identifies the tracked type.</param>
+    /// <returns>A typed configuration backed by this configuration.</returns>
     public TrackingConfiguration<T> AsGeneric<T>(TrackingRequest<T> request) => new(this);
 
-    /// <summary>Gets the store identifier.</summary>
-    /// <param name="target">The target.</param>
-    /// <returns>A string.</returns>
+    /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetStoreId(object target) => _idFunc!(target);
 
-    /// <summary>Identifiers the specified identifier function.</summary>
-    /// <param name="idFunc">The provided function will be used to get an identifier for a target object in order to
-    /// identify the data that belongs to it.</param>
-    /// <returns>ITrackingConfiguration.</returns>
+    /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration Id(Func<object, string> idFunc) => Id(idFunc, null, true);
 
-    /// <summary>Identifiers the specified identifier function.</summary>
-    /// <param name="idFunc">The identifier function.</param>
-    /// <param name="namespace">The optional namespace.</param>
-    /// <returns>ITrackingConfiguration.</returns>
+    /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration Id(Func<object, string> idFunc, object? @namespace) => Id(idFunc, @namespace, true);
 
-    /// <summary>Identifiers the specified identifier function.</summary>
-    /// <param name="idFunc">The identifier function.</param>
-    /// <param name="namespace">Serves to distinguish objects with the same ids that are used in different
-    /// contexts.</param>
-    /// <param name="includeType">Whether the type name is included in the identifier.</param>
-    /// <returns>ITrackingConfiguration.</returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration Id(Func<object, string> idFunc, object? @namespace, bool includeType)
     {
         _idFunc = target =>
@@ -216,27 +186,14 @@ public class TrackingConfiguration : ITrackingConfiguration
         return this;
     }
 
-    /// <summary>Determines whether this instance can persist the specified can persist function.</summary>
-    /// <param name="canPersistFunc">The can persist function.</param>
-    /// <returns>ITracking Configuration.</returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration CanPersist(Func<object, bool> canPersistFunc)
     {
         _canPersistFunc = canPersistFunc;
         return this;
     }
 
-    /// <summary>Provides the PersistOn member.</summary>
-    /// <param name="eventNames">The names of the events that will cause the target object's data to be
-    /// persisted.</param>
-    /// <returns>
-    /// ITrackingConfiguration.
-    /// </returns>
-    /// <remarks>
-    /// Automatically persist a target object when it fires the specified name.
-    /// </remarks>
-    /// <example>
-    /// For a Window object, "LocationChanged" and/or "SizeChanged" would be appropriate.
-    /// </example>
+    /// <inheritdoc/>
     public ITrackingConfiguration PersistOn(params string[] eventNames)
     {
         ThrowHelper.ThrowIfNull(eventNames, nameof(eventNames));
@@ -249,75 +206,52 @@ public class TrackingConfiguration : ITrackingConfiguration
         return this;
     }
 
-    /// <summary>Provides the PersistOn member.</summary>
-    /// <param name="eventName">Name of the event.</param>
-    /// <param name="eventSourceObject">If not provided.</param>
-    /// <returns>
-    /// ITrackingConfiguration.
-    /// </returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration PersistOn(string eventName, object eventSourceObject)
     {
         _ = PersistOn(eventName, _ => eventSourceObject);
         return this;
     }
 
-    /// <summary>Provides the PersistOn member.</summary>
-    /// <param name="eventName">The name of the event that should trigger persisting stete.</param>
-    /// <param name="eventSourceGetter">The event source getter.</param>
-    /// <returns>
-    /// ITrackingConfiguration.
-    /// </returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration PersistOn(string eventName, Func<object, object> eventSourceGetter)
     {
         PersistTriggers.Add(new(eventName, target => eventSourceGetter(target)));
         return this;
     }
 
-    /// <summary>Stop tracking the target when it fires the specified event.</summary>
-    /// <param name="eventName">Name of the event.</param>
-    /// <returns>ITrackingConfiguration.</returns>
+    /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration StopTrackingOn(string eventName) => StopTrackingOn(eventName, static target => target);
 
-    /// <summary>Stop tracking the target when the specified eventSource object fires the specified event.</summary>
-    /// <param name="eventName">Name of the event.</param>
-    /// <param name="eventSource">The event source.</param>
-    /// <returns>ITrackingConfiguration.</returns>
+    /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration StopTrackingOn(string eventName, object eventSource) =>
         StopTrackingOn(eventName, _ => eventSource);
 
-    /// <summary>Stop tracking the target when the specified eventSource object fires the specified event.</summary>
-    /// <param name="eventName">Name of the event.</param>
-    /// <param name="eventSourceGetter">The event source getter.</param>
-    /// <returns>ITracking Configuration.</returns>
+    /// <inheritdoc/>
     public ITrackingConfiguration StopTrackingOn(string eventName, Func<object, object> eventSourceGetter)
     {
         StopTrackingTrigger = new(eventName, target => eventSourceGetter(target));
         return this;
     }
 
-    /// <summary>
-    /// Set up tracking for the specified property. Allows supplying a name for the property.
-    /// This overload is used when the target object has a list of child objects whose properties
-    /// it wishes to track. Each child object's properties can be tracked with a different name,
-    /// e.g. by including the index in the name.
-    /// </summary>
-    /// <typeparam name="T">Type of target object.</typeparam>
-    /// <typeparam name="TProperty">The tracked property type.</typeparam>
-    /// <param name="propertyAccessExpression">The expression that points to the property to track. Supports accessing
-    /// properties of nested objects.</param>
-    /// <returns>ITracking Configuration.</returns>
+    /// <summary>Tracks a property using its full access expression as the storage name.</summary>
+    /// <typeparam name="T">The tracked object type.</typeparam>
+    /// <typeparam name="TProperty">The property type.</typeparam>
+    /// <param name="propertyAccessExpression">An expression that selects a writable property, including one on a nested object.</param>
+    /// <returns>This configuration.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration Property<T, TProperty>(Expression<Func<T, TProperty?>> propertyAccessExpression) =>
         Property(null, propertyAccessExpression, false, default);
 
-    /// <summary>Sets up tracking for the specified property.</summary>
-    /// <typeparam name="T">Type of target object.</typeparam>
-    /// <typeparam name="TProperty">The tracked property type.</typeparam>
-    /// <param name="propertyAccessExpression">The expression that points to the property to track.</param>
-    /// <param name="name">Name to use when tracking the property's data.</param>
-    /// <returns>ITracking Configuration.</returns>
+    /// <summary>Tracks a property under an optional storage name.</summary>
+    /// <typeparam name="T">The tracked object type.</typeparam>
+    /// <typeparam name="TProperty">The property type.</typeparam>
+    /// <param name="propertyAccessExpression">An expression that selects a writable property, including one on a nested object.</param>
+    /// <param name="name">The storage name, or null to use the full access expression.</param>
+    /// <returns>This configuration.</returns>
+    /// <remarks>For child objects in a list, include the child's index in the storage name to keep each child's settings separate.</remarks>
     public ITrackingConfiguration Property<T, TProperty>(
         Expression<Func<T, TProperty?>> propertyAccessExpression,
         string? name)
@@ -327,31 +261,24 @@ public class TrackingConfiguration : ITrackingConfiguration
         return Property(name, propertyAccessExpression, false, default);
     }
 
-    /// <summary>
-    /// Set up tracking for the specified property. Allows supplying a name for the property.
-    /// This overload is used when the target object has a list of child objects whose properties
-    /// it wishes to track. Each child object's properties can be tracked with a different name,
-    /// e.g. by including the index in the name.
-    /// </summary>
-    /// <typeparam name="T">Type of target object.</typeparam>
-    /// <typeparam name="TProperty">The tracked property type.</typeparam>
-    /// <param name="propertyAccessExpression">The expression that points to the property to track. Supports accessing
-    /// properties of nested objects.</param>
-    /// <param name="defaultValue">If there is no value in the store for the property, the defaultValue will be
-    /// used.</param>
-    /// <returns>ITrackingConfiguration.</returns>
+    /// <summary>Tracks a property using its full access expression as the storage name and supplies a default.</summary>
+    /// <typeparam name="T">The tracked object type.</typeparam>
+    /// <typeparam name="TProperty">The property type.</typeparam>
+    /// <param name="propertyAccessExpression">An expression that selects a writable property, including one on a nested object.</param>
+    /// <param name="defaultValue">The value to restore when the settings store has no saved value.</param>
+    /// <returns>This configuration.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration Property<T, TProperty>(
         Expression<Func<T, TProperty?>> propertyAccessExpression,
         TProperty defaultValue) => Property(propertyAccessExpression, defaultValue, null);
 
-    /// <summary>Sets up tracking for the specified property and default value.</summary>
-    /// <typeparam name="T">Type of target object.</typeparam>
-    /// <typeparam name="TProperty">The tracked property type.</typeparam>
-    /// <param name="propertyAccessExpression">The expression that points to the property to track.</param>
-    /// <param name="defaultValue">The default property value.</param>
-    /// <param name="name">Name to use when tracking the property's data.</param>
-    /// <returns>ITrackingConfiguration.</returns>
+    /// <summary>Tracks a property under an optional storage name and supplies a default.</summary>
+    /// <typeparam name="T">The tracked object type.</typeparam>
+    /// <typeparam name="TProperty">The property type.</typeparam>
+    /// <param name="propertyAccessExpression">An expression that selects a writable property, including one on a nested object.</param>
+    /// <param name="defaultValue">The value to restore when the settings store has no saved value.</param>
+    /// <param name="name">The storage name, or null to use the full access expression.</param>
+    /// <returns>This configuration.</returns>
     public ITrackingConfiguration Property<T, TProperty>(
         Expression<Func<T, TProperty?>> propertyAccessExpression,
         TProperty defaultValue,
@@ -371,12 +298,12 @@ public class TrackingConfiguration : ITrackingConfiguration
         return Property(name, propertyAccessExpression, true, defaultValue);
     }
 
-    /// <summary>Set up tracking for one or more properties. The expression should be an anonymous type projection (e.g.
-    /// x => new { x.MyProp1, x.MyProp2 }).</summary>
-    /// <typeparam name="T">Type of target object.</typeparam>
-    /// <param name="projection">A projection of properties to track. Allows providing nested object properties.</param>
-    /// <returns>ITrackingConfiguration.</returns>
-    /// <exception cref="ArgumentException">Thrown when <c>projection?.Body.NodeType != ExpressionType.New</c>.</exception>
+    /// <summary>Tracks the writable properties selected by an anonymous type expression.</summary>
+    /// <typeparam name="T">The tracked object type.</typeparam>
+    /// <param name="projection">An expression that selects properties, including nested properties.</param>
+    /// <returns>This configuration.</returns>
+    /// <exception cref="ArgumentException">The expression is null or does not construct an anonymous type.</exception>
+    /// <example><c>x =&gt; new { x.Height, x.Width }</c> tracks height and width.</example>
     public ITrackingConfiguration Properties<T>(Expression<Func<T, object>> projection)
     {
         if (projection?.Body.NodeType != ExpressionType.New)
@@ -440,7 +367,7 @@ public class TrackingConfiguration : ITrackingConfiguration
         return this;
     }
 
-    /// <summary>Provides the Persist member.</summary>
+    /// <summary>Saves the tracked properties unless the configured save condition rejects the object.</summary>
     /// <param name="target">The target object.</param>
     internal void Persist(object target)
     {
@@ -533,7 +460,7 @@ public class TrackingConfiguration : ITrackingConfiguration
         OnStateApplied(target);
     }
 
-    /// <summary>Provides the StopTracking member.</summary>
+    /// <summary>Unsubscribes from tracking events and removes the object from the tracker.</summary>
     /// <param name="target">The target object.</param>
     internal void StopTracking(object target)
     {
@@ -549,7 +476,7 @@ public class TrackingConfiguration : ITrackingConfiguration
         Tracker?.RemoveFromList(target);
     }
 
-    /// <summary>Provides the StartTracking member.</summary>
+    /// <summary>Subscribes to the configured events that save settings or end tracking.</summary>
     /// <param name="target">The target object.</param>
     internal void StartTracking(object target)
     {
@@ -565,12 +492,12 @@ public class TrackingConfiguration : ITrackingConfiguration
 
     /// <summary>Configures tracking for a property expression.</summary>
     /// <typeparam name="T">The tracked object type.</typeparam>
-    /// <typeparam name="TProperty">The TProperty type.</typeparam>
-    /// <param name="name">The name value.</param>
-    /// <param name="propertyAccessExpression">The propertyAccessExpression value.</param>
-    /// <param name="defaultSpecified">The defaultSpecified value.</param>
-    /// <param name="defaultValue">The defaultvalue.</param>
-    /// <returns>The result.</returns>
+    /// <typeparam name="TProperty">The property type.</typeparam>
+    /// <param name="name">The storage name, or null to use the full access expression.</param>
+    /// <param name="propertyAccessExpression">The expression used to build the property getter and setter.</param>
+    /// <param name="defaultSpecified">Whether the caller supplied a default, even if it is null.</param>
+    /// <param name="defaultValue">The value to restore if no saved value exists and a default was supplied.</param>
+    /// <returns>This configuration.</returns>
     internal ITrackingConfiguration Property<T, TProperty>(
         string? name,
         Expression<Func<T, TProperty?>>? propertyAccessExpression,
@@ -614,22 +541,22 @@ public class TrackingConfiguration : ITrackingConfiguration
         return this;
     }
 
-    /// <summary>Provides the SetValue member.</summary>
-    /// <param name="target">The target object.</param>
-    /// <param name="pi">The pi value.</param>
-    /// <param name="value">The value.</param>
+    /// <summary>Converts a stored value to the property's type and writes it to the object.</summary>
+    /// <param name="target">The tracked object to update.</param>
+    /// <param name="pi">The reflected property to write.</param>
+    /// <param name="value">The stored value before conversion.</param>
     private static void SetValue(object target, PropertyInfo pi, object? value)
     {
         var valueToWrite = Convert(value, pi.Name, pi.PropertyType);
         pi.SetValue(target, valueToWrite);
     }
 
-    /// <summary>Provides the Convert member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="propertyName">The propertyName value.</param>
-    /// <param name="t">The t value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="ArgumentException">Thrown when <c>t?.IsValueType == true</c>.</exception>
+    /// <summary>Converts a stored value using a type converter, an enum conversion or a standard .NET conversion.</summary>
+    /// <param name="value">The stored value to convert.</param>
+    /// <param name="propertyName">The property name to report if the value cannot be null.</param>
+    /// <param name="t">The destination type, or null to return the value unchanged.</param>
+    /// <returns>The converted value, or the original value if it already fits the destination type.</returns>
+    /// <exception cref="ArgumentException"><paramref name="value"/> is null and the destination is a value type.</exception>
     private static object? Convert(object? value, string? propertyName, Type? t)
     {
         if (value is null)
@@ -693,7 +620,7 @@ public class TrackingConfiguration : ITrackingConfiguration
         }
     }
 
-    /// <summary>Provides the ReadAttributes member.</summary>
+    /// <summary>Reads tracking identifiers, tracked properties and event triggers from the target type's attributes.</summary>
     private void ReadAttributes()
     {
         if (TargetType is null)
@@ -709,7 +636,7 @@ public class TrackingConfiguration : ITrackingConfiguration
 
     /// <summary>Configures the property that determines each tracked object identity.</summary>
     /// <param name="properties">The target properties.</param>
-    /// <exception cref="InvalidOperationException">Thrown when <c>keyProperty is not null</c>.</exception>
+    /// <exception cref="InvalidOperationException">More than one property carries a tracking identifier attribute.</exception>
     private void ConfigureTrackingId(IEnumerable<PropertyInfo> properties)
     {
         PropertyInfo? keyProperty = null;
@@ -773,11 +700,11 @@ public class TrackingConfiguration : ITrackingConfiguration
         }
     }
 
-    /// <summary>Provides the OnApplyingProperty member.</summary>
-    /// <param name="target">The target object.</param>
-    /// <param name="property">The property value.</param>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Calls the registered action before restoring a stored property.</summary>
+    /// <param name="target">The tracked object to update.</param>
+    /// <param name="property">The storage name of the property.</param>
+    /// <param name="value">The value to restore.</param>
+    /// <returns>Whether to proceed with restoring the property.</returns>
     private bool OnApplyingProperty(object target, string property, ref object? value)
     {
         var args = new PropertyOperationData(property, value);
@@ -786,16 +713,16 @@ public class TrackingConfiguration : ITrackingConfiguration
         return !args.Cancel;
     }
 
-    /// <summary>Provides the OnStateApplied member.</summary>
+    /// <summary>Calls the registered action after applying stored settings or defaults.</summary>
     /// <param name="target">The target object.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnStateApplied(object target) => _appliedAction?.Invoke(target);
 
-    /// <summary>Provides the OnPersistingProperty member.</summary>
-    /// <param name="target">The target object.</param>
-    /// <param name="property">The property value.</param>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Calls the registered action before saving a property.</summary>
+    /// <param name="target">The tracked object whose property to save.</param>
+    /// <param name="property">The storage name of the property.</param>
+    /// <param name="value">The value to save.</param>
+    /// <returns>Whether to proceed with saving the property.</returns>
     private bool OnPersistingProperty(object target, string property, ref object? value)
     {
         var args = new PropertyOperationData(property, value);
@@ -804,7 +731,7 @@ public class TrackingConfiguration : ITrackingConfiguration
         return !args.Cancel;
     }
 
-    /// <summary>Provides the OnStatePersisted member.</summary>
+    /// <summary>Calls the registered action after saving settings.</summary>
     /// <param name="target">The target object.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnStatePersisted(object target) => _persistedAction?.Invoke(target);

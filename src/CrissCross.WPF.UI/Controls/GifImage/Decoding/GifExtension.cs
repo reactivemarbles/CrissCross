@@ -8,17 +8,18 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifExtension member.</summary>
+/// <summary>Represents a labeled GIF extension, such as frame controls, a comment, or application data.</summary>
 internal abstract class GifExtension : GifBlock
 {
-    /// <summary>Provides the ExtensionIntroducer member.</summary>
+    /// <summary>The byte that introduces every GIF extension.</summary>
     internal const int ExtensionIntroducer = 0x21;
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <param name="controlExtensions">The controlExtensions value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="EndOfStreamException">Thrown when <c>label &lt; 0</c>.</exception>
+    /// <summary>Reads the extension label and decodes the corresponding extension.</summary>
+    /// <param name="stream">The GIF stream just after the extension introducer.</param>
+    /// <param name="controlExtensions">The pending control extensions to give to a plain-text block.</param>
+    /// <returns>A task that supplies the parsed extension.</returns>
+    /// <exception cref="EndOfStreamException">The stream ends before it supplies the extension label.</exception>
+    /// <exception cref="UnknownExtensionTypeException">The label does not identify a supported extension.</exception>
     internal static new async Task<GifExtension> ReadAsync(Stream stream, IEnumerable<GifExtension> controlExtensions)
     {
         // Note: at this point, the Extension Introducer (0x21) has already been read

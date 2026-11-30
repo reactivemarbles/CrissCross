@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Appearance;
 namespace CrissCross.WPF.UI.Appearance;
 #endif
 
-/// <summary>Provides information about Windows system themes.</summary>
+/// <summary>Reads the Windows theme and caches the result for later calls.</summary>
 /// <example>
 /// <code lang="csharp">
 /// var currentWindowTheme = SystemThemeManager.GetCachedSystemTheme();
@@ -37,7 +37,7 @@ public static class SystemThemeManager
         ("themec.theme", SystemTheme.Sunrise),
         ("themed.theme", SystemTheme.Flow),];
 
-    /// <summary>Stores the _cachedTheme value.</summary>
+    /// <summary>The most recent Windows theme detected from the registry.</summary>
     private static SystemTheme _cachedTheme;
 
     /// <summary>Gets the Windows glass color.</summary>
@@ -46,9 +46,8 @@ public static class SystemThemeManager
     /// <summary>Gets a value indicating whether the system is currently using the high contrast theme.</summary>
     public static bool HighContrast => SystemParameters.HighContrast;
 
-    /// <summary>Returns the Windows theme retrieved from the registry. If it has not been cached before, invokes the
-    /// <see cref="UpdateSystemThemeCache"/> and then returns the currently obtained theme.</summary>
-    /// <returns>Currently cached Windows theme.</returns>
+    /// <summary>Returns the cached Windows theme, reading the registry if the cache has no theme.</summary>
+    /// <returns>The detected Windows theme.</returns>
     public static SystemTheme GetCachedSystemTheme()
     {
         if (_cachedTheme != SystemTheme.Unknown)
@@ -61,11 +60,11 @@ public static class SystemThemeManager
         return _cachedTheme;
     }
 
-    /// <summary>Refreshes the currently saved system theme.</summary>
+    /// <summary>Reads the Windows theme from the registry again and replaces the cached theme.</summary>
     public static void UpdateSystemThemeCache() => _cachedTheme = GetCurrentSystemTheme();
 
-    /// <summary>Provides the GetCurrentSystemTheme member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Looks up the Windows theme file. Falls back to personalization settings if the file does not identify a theme.</summary>
+    /// <returns>The mapped theme, or light or dark from the personalization settings.</returns>
     private static SystemTheme GetCurrentSystemTheme()
     {
         var currentTheme =
@@ -97,8 +96,8 @@ public static class SystemThemeManager
         return mapping.Theme;
     }
 
-    /// <summary>Gets a system theme from personalization registry values.</summary>
-    /// <returns>The system theme.</returns>
+    /// <summary>Reads the Windows app color setting before falling back to the system color setting.</summary>
+    /// <returns>Dark if the chosen setting is zero. Otherwise, light.</returns>
     private static SystemTheme GetThemeFromPersonalization()
     {
         var rawAppsUseLightTheme = Registry.GetValue(

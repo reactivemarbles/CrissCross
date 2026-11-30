@@ -10,10 +10,10 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifTrailer member.</summary>
+/// <summary>Marks the end of a GIF data stream.</summary>
 internal sealed class GifTrailer : GifBlock
 {
-    /// <summary>Provides the TrailerByte member.</summary>
+    /// <summary>The byte that marks the end of the GIF data stream.</summary>
     internal const int TrailerByte = 0x3B;
 
     /// <summary>Initializes a new instance of the <see cref="GifTrailer"/> class.</summary>
@@ -21,8 +21,8 @@ internal sealed class GifTrailer : GifBlock
 
     internal override GifBlockKind Kind => GifBlockKind.Other;
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Creates the trailer block after the caller has read its marker byte.</summary>
+    /// <returns>A completed task containing the trailer block.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task<GifTrailer> ReadAsync() => Task.FromResult(new GifTrailer());
 }

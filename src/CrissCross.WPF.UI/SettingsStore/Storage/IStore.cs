@@ -8,27 +8,27 @@ namespace CrissCross.Reactive.WPF.UI.Storage;
 namespace CrissCross.WPF.UI.Storage;
 #endif
 
-/// <summary>Represents IStore.</summary>
+/// <summary>Stores named values for tracked objects, identified by ID.</summary>
 public interface IStore
 {
-    /// <summary>Lists the ids.</summary>
-    /// <returns>A string array.</returns>
+    /// <summary>Lists the IDs with saved state.</summary>
+    /// <returns>The saved IDs.</returns>
     IEnumerable<string> ListIds();
 
-    /// <summary>Sets the data.</summary>
-    /// <param name="id">The id value.</param>
-    /// <param name="values">The values value.</param>
+    /// <summary>Saves the named values for a tracked object.</summary>
+    /// <param name="id">The ID of the tracked object.</param>
+    /// <param name="values">The values to save, keyed by name.</param>
     void SetData(string id, IDictionary<string, object?> values);
 
-    /// <summary>Gets the data.</summary>
-    /// <param name="id">The id value.</param>
-    /// <returns>A string array.</returns>
+    /// <summary>Loads the saved values for a tracked object.</summary>
+    /// <param name="id">The ID of the tracked object.</param>
+    /// <returns>The saved values, keyed by name.</returns>
     IDictionary<string, object?> GetData(string id);
 
-    /// <summary>Clears the data.</summary>
-    /// <param name="id">The id value.</param>
+    /// <summary>Removes the saved values for a tracked object.</summary>
+    /// <param name="id">The ID of the tracked object.</param>
     void ClearData(string id);
 
-    /// <summary>Clears all.</summary>
+    /// <summary>Removes the saved values for every tracked object in this store.</summary>
     void ClearAll();
 }

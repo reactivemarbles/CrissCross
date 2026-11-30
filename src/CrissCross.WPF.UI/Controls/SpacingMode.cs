@@ -14,10 +14,10 @@ public enum SpacingMode
     /// <summary>Spacing is disabled and all items will be arranged as closely as possible.</summary>
     None = 0,
 
-    /// <summary>Provides the Uniform member.</summary>
+    /// <summary>Shares the spare space equally between items and at both ends of the row.</summary>
     Uniform = 1,
 
-    /// <summary>Provides the BetweenItemsOnly member.</summary>
+    /// <summary>Uses spare space only for gaps between the items.</summary>
     BetweenItemsOnly = 2,
 
     /// <summary>The remaining space is evenly distributed between start and end of each row.</summary>

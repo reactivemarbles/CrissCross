@@ -18,7 +18,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Interaction logic for ReactiveTreeView.xaml.</summary>
+/// <summary>Displays a tree whose root items follow the active view model.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class ReactiveTreeView : IViewFor<ReactiveTreeViewModel>
 {
@@ -30,7 +30,7 @@ public partial class ReactiveTreeView : IViewFor<ReactiveTreeViewModel>
         new(null));
 
     ////https://stackoverflow.com/questions/459375/customizing-the-treeview-to-allow-multi-select
-    /// <summary>Provides the ReactiveTreeView member.</summary>
+    /// <summary>Initializes static members of the <see cref="ReactiveTreeView"/> class.</summary>
     static ReactiveTreeView() =>
         AppLocator.CurrentMutable.Register<IViewFor<ReactiveTreeViewModel>>(static () => new ReactiveTreeView());
 
@@ -50,7 +50,7 @@ public partial class ReactiveTreeView : IViewFor<ReactiveTreeViewModel>
         set => SetValue(ViewModelProperty, value);
     }
 
-    /// <summary>Gets the binding root view model.</summary>
+    /// <summary>Gets the model available to reactive bindings, or null when none is assigned.</summary>
     public ReactiveTreeViewModel? BindingRoot => ViewModel;
 
     /// <inheritdoc/>
@@ -64,8 +64,8 @@ public partial class ReactiveTreeView : IViewFor<ReactiveTreeViewModel>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Connects the tree items to the active view model.</summary>
-    /// <param name="disposables">The activation disposables.</param>
+    /// <summary>Updates the displayed root items from the view model during activation.</summary>
+    /// <param name="disposables">The collection that releases the item binding when the view deactivates.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnActivated(ActivationDisposable disposables) =>
         this.WhenAnyValue(static v => v.ViewModel)

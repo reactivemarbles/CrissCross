@@ -8,10 +8,10 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the INavigableView member.</summary>
-/// <typeparam name="T">The T type.</typeparam>
+/// <summary>Exposes the view model for a view that can be reached through navigation.</summary>
+/// <typeparam name="T">The type of view model that the view exposes.</typeparam>
 public interface INavigableView<out T>
 {
-    /// <summary>Gets viewModel used by the view.</summary>
+    /// <summary>Gets the view model that supplies the view's state or actions.</summary>
     T ViewModel { get; }
 }

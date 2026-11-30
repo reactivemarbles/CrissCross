@@ -227,8 +227,8 @@ public static class WindowBackdrop
 
     /// <summary>Applies a Windows 11 backdrop effect to the selected handle.</summary>
     /// <param name="windowHandle">The window handle.</param>
-    /// <param name="backdropType">Type of the backdrop.</param>
-    /// <returns>The result.</returns>
+    /// <param name="backdropType">The system effect to apply. An unsupported choice disables the backdrop.</param>
+    /// <returns>True if Windows accepts the selected backdrop attribute. Otherwise, false.</returns>
     private static bool ApplyWindows11Backdrop(IntPtr windowHandle, WindowBackdropType backdropType) =>
         backdropType switch
         {
@@ -239,10 +239,10 @@ public static class WindowBackdrop
             _ => ApplyDwmwWindowAttrubute(windowHandle, Dwmapi.DWMSBT.DWMSBT_DISABLE),
         };
 
-    /// <summary>Provides the ApplyDwmwWindowAttrubute member.</summary>
+    /// <summary>Asks the Desktop Window Manager to apply a system backdrop to a valid window.</summary>
     /// <param name="windowHandle">The window handle.</param>
-    /// <param name="dwmSbt">The dwmSbt value.</param>
-    /// <returns>The result.</returns>
+    /// <param name="dwmSbt">The Windows constant for the requested backdrop.</param>
+    /// <returns>True if the window exists and Windows accepts the attribute. Otherwise, false.</returns>
     private static bool ApplyDwmwWindowAttrubute(IntPtr windowHandle, Dwmapi.DWMSBT dwmSbt)
     {
         if (windowHandle == IntPtr.Zero)
@@ -266,9 +266,9 @@ public static class WindowBackdrop
         return dwmApiResult == HRESULT.S_OK;
     }
 
-    /// <summary>Provides the ApplyLegacyMicaBackdrop member.</summary>
+    /// <summary>Enables Mica using the legacy window attribute.</summary>
     /// <param name="windowHandle">The window handle.</param>
-    /// <returns>The result.</returns>
+    /// <returns>True if Windows accepts the attribute. Otherwise, false.</returns>
     private static bool ApplyLegacyMicaBackdrop(IntPtr windowHandle)
     {
         var backdropPvAttribute = 1; // Enable
@@ -283,9 +283,9 @@ public static class WindowBackdrop
         return dwmApiResult == HRESULT.S_OK;
     }
 
-    /// <summary>Provides the RestoreContentBackground member.</summary>
+    /// <summary>Restores an opaque window background after removing a backdrop.</summary>
     /// <param name="windowHandle">The window handle.</param>
-    /// <returns>The result.</returns>
+    /// <returns>True if the handle identifies an existing window. Otherwise, false.</returns>
     private static bool RestoreContentBackground(IntPtr windowHandle)
     {
         if (windowHandle == IntPtr.Zero)
@@ -324,8 +324,8 @@ public static class WindowBackdrop
         return true;
     }
 
-    /// <summary>Provides the GetFallbackBackgroundBrush member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Selects a solid background color for the current application theme.</summary>
+    /// <returns>A new brush for the active light, dark, or system high-contrast theme.</returns>
     private static SolidColorBrush GetFallbackBackgroundBrush() =>
         ApplicationThemeManager.GetAppTheme() switch
         {

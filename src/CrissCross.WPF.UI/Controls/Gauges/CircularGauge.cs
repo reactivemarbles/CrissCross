@@ -260,7 +260,7 @@ public sealed partial class CircularGauge : Control
         typeof(CircularGauge),
         new(8D));
 
-    /// <summary>Provides the Register member.</summary>
+    /// <summary>Identifies the property that resets the pointer to the start of the scale when the template loads.</summary>
     public static readonly DependencyProperty ResetPointerOnStartUpProperty = DependencyProperty.Register(
         nameof(ResetPointerOnStartUp),
         typeof(bool),

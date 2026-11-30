@@ -21,37 +21,35 @@ public class IconSourceElementConverter : IValueConverter
 
     /// <summary>Converts a value to an <see cref="IconElement" />.</summary>
     /// <param name="_">Unused dependency object required by the coercion callback signature.</param>
-    /// <param name="baseValue">The base value to convert.</param>
-    /// <returns>
-    /// The converted IconElement.
-    /// </returns>
+    /// <param name="baseValue">The value supplied to the dependency property.</param>
+    /// <returns>An icon created from the source, or the original value if it is not an icon source element.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static object ConvertToIconElement(DependencyObject _, object baseValue) => ConvertToIconElement(baseValue);
 
     /// <summary>Converts a value to an <see cref="IconElement"/>.</summary>
-    /// <param name="value">The value to convert.</param>
-    /// <param name="targetType">The type of the binding target property.</param>
-    /// <param name="parameter">The converter parameter.</param>
-    /// <param name="culture">The culture to use in the converter.</param>
-    /// <returns>The converted <see cref="IconElement"/>.</returns>
+    /// <param name="value">The bound value to check for an icon source element.</param>
+    /// <param name="targetType">The unused target property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns>A new icon created from the source, or the original value if it is not an icon source element.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         ConvertToIconElement(value);
 
-    /// <summary>Converts an <see cref="IconElement"/> back to an IconSourceElement.</summary>
-    /// <param name="value">The value to convert.</param>
-    /// <param name="targetType">The type of the binding target property.</param>
-    /// <param name="parameter">The converter parameter.</param>
-    /// <param name="culture">The culture to use in the converter.</param>
-    /// <returns>The converted IconSourceElement.</returns>
+    /// <summary>Leaves the icon source unchanged when the target changes.</summary>
+    /// <param name="value">The target icon. It is ignored.</param>
+    /// <param name="targetType">The unused source property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns><see cref="Binding.DoNothing"/> to skip the source update.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         Binding.DoNothing;
 
-    /// <summary>Provides the ConvertToIconElement member.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="ArgumentException">Thrown when <c>iconSourceElement.IconSource is null</c>.</exception>
+    /// <summary>Creates an icon from an icon source element.</summary>
+    /// <param name="value">The value supplied to the icon property.</param>
+    /// <returns>The generated icon, or the original value if it is not an icon source element.</returns>
+    /// <exception cref="ArgumentException">The icon source element has no source.</exception>
     private static object ConvertToIconElement(object value)
     {
         if (value is not IconSourceElement iconSourceElement)

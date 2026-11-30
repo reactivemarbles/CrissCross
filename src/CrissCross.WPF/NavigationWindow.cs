@@ -19,7 +19,7 @@ namespace CrissCross.Reactive.WPF;
 namespace CrissCross.WPF;
 #endif
 
-/// <summary>Navigation Window.</summary>
+/// <summary>Displays views selected through a routed navigation host.</summary>
 /// <seealso cref="Window" />
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IUseNavigation" />
@@ -47,19 +47,18 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         typeof(NavigationWindow),
         new(TransitionType.Fade));
 
-    /// <summary>Stores the navigation Host Name value.</summary>
+    /// <summary>Holds the explicit or generated name of the routed navigation host.</summary>
     private string? _navigationHostName;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationWindow"/> class.</summary>
     public NavigationWindow() => DefaultStyleKey = typeof(NavigationWindow);
 
-    /// <summary>Gets the can navigate back.</summary>
-    /// <value>
-    /// The can navigate back.
-    /// </value>
+    /// <summary>Gets an observable that reports whether the route history has a previous view.</summary>
+    /// <remarks>Access this property after the window template has created the navigation host.</remarks>
     public IObservable<bool?> CanNavigateBack => NavigationFrame.CanNavigateBackObservable;
 
-    /// <summary>Gets or sets the stable routed navigation host name.</summary>
+    /// <summary>Gets or sets the stable name used to route requests to this window's navigation host.</summary>
+    /// <remarks>If no name is set, the host uses the window's name or generates one when the template is applied.</remarks>
     public string? HostName
     {
         get => _navigationHostName ?? Name;
@@ -75,9 +74,9 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         }
     }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
+    /// <summary>Gets or sets a value indicating whether the window permits backward navigation.</summary>
     /// <value>
-    ///   <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
+    /// The desired setting. The default is true.
     /// </value>
     public bool? NavigateBackIsEnabled
     {
@@ -85,20 +84,14 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         set => SetValue(NavigateBackIsEnabledProperty, value);
     }
 
-    /// <summary>Gets the navigation frame.</summary>
-    /// <value>
-    /// The navigation frame.
-    /// </value>
+    /// <summary>Gets the routed view host supplied by the window template.</summary>
     public ViewModelRoutedViewHost NavigationFrame
     {
         get => (ViewModelRoutedViewHost)GetValue(NavigationFrameProperty);
         private set => SetValue(NavigationFrameProperty, value);
     }
 
-    /// <summary>Gets or sets the transition.</summary>
-    /// <value>
-    /// The transition.
-    /// </value>
+    /// <summary>Gets or sets the view transition, which defaults to a fade.</summary>
     public TransitionType Transition
     {
         get => (TransitionType)GetValue(TransitionProperty);
@@ -111,7 +104,8 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     /// <inheritdoc/>
     string? IUseNavigation.Name => HostName;
 
-    /// <inheritdoc/>
+    /// <summary>Finds and registers the routed view host when WPF applies the window template.</summary>
+    /// <exception cref="InvalidOperationException">The template does not define a <see cref="ViewModelRoutedViewHost"/> named NavigationFrame.</exception>
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -130,8 +124,8 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         base.OnClosed(e);
     }
 
-    /// <summary>Runs the configure Navigation Host operation.</summary>
-    /// <param name="host">The navigation host.</param>
+    /// <summary>Assigns a stable route name to the host and registers it as this window's main navigation host.</summary>
+    /// <param name="host">The routed view host to configure.</param>
     private void ConfigureNavigationHost(ViewModelRoutedViewHost host)
     {
         var hostName = ResolveNavigationHostName();
@@ -146,8 +140,8 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         this.SetMainNavigationHost(host);
     }
 
-    /// <summary>Runs the resolve Navigation Host Name operation.</summary>
-    /// <returns>The resolved host name.</returns>
+    /// <summary>Chooses the name for routing requests to this window.</summary>
+    /// <returns>The configured host name, the window name, or a generated fallback, in that order.</returns>
     private string ResolveNavigationHostName()
     {
         if (!string.IsNullOrWhiteSpace(_navigationHostName))

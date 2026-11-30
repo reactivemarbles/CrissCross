@@ -85,6 +85,7 @@ public partial class LiveChart
     /// <summary>Returns choices for a settings enumeration.</summary>
     /// <typeparam name="T">The enumeration type.</typeparam>
     /// <returns>The available values.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static T[] GetSettingsChoices<T>()
         where T : struct, Enum =>
 #if NET6_0_OR_GREATER

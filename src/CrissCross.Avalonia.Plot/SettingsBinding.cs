@@ -23,6 +23,8 @@ internal static class SettingsBinding
     /// <param name="source">The settings object.</param>
     /// <param name="property">The property to edit.</param>
     /// <returns>The compiled binding.</returns>
+    /// <exception cref="ArgumentNullException">The source or property name is null.</exception>
+    /// <exception cref="ArgumentException">The editor does not support the source type or property.</exception>
     internal static CompiledBindingExtension Create(object source, string property)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -40,6 +42,7 @@ internal static class SettingsBinding
     /// <param name="source">The settings source.</param>
     /// <param name="property">The edited property.</param>
     /// <returns>The compiled binding.</returns>
+    /// <exception cref="ArgumentException">The editor does not support the settings property.</exception>
     private static CompiledBindingExtension CreateChart(LiveChart source, string property) => property switch
     {
         nameof(LiveChart.TitleContent) => CreateProperty(source, property, static item => item.TitleContent, static (item, value) => item.TitleContent = value),
@@ -53,6 +56,7 @@ internal static class SettingsBinding
     /// <param name="source">The settings source.</param>
     /// <param name="property">The edited property.</param>
     /// <returns>The compiled binding.</returns>
+    /// <exception cref="ArgumentException">The editor does not support the series property.</exception>
     private static CompiledBindingExtension CreateSeries(ReactivePlotSeriesSettings source, string property) => property switch
     {
         nameof(ReactivePlotSeriesSettings.SeriesLabel) => CreateProperty(source, property, static item => item.SeriesLabel, static (item, value) => item.SeriesLabel = value),
@@ -76,6 +80,7 @@ internal static class SettingsBinding
     /// <param name="source">The settings source.</param>
     /// <param name="property">The edited property.</param>
     /// <returns>The compiled binding.</returns>
+    /// <exception cref="ArgumentException">The editor does not support the chart object property.</exception>
     private static CompiledBindingExtension CreateObject(ChartObjects source, string property) => property switch
     {
         nameof(ChartObjects.IsChecked) => CreateProperty(source, property, static item => item.IsChecked, static (item, value) => item.IsChecked = value),

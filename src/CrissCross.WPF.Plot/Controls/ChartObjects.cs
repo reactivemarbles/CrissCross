@@ -193,11 +193,11 @@ public partial class ChartObjects : RxObject, IAppearance
     }
 
     /// <summary>Keeps a plot item in step with these settings, and refreshes the plot when line width, color or visibility changes.</summary>
-    /// <remarks>The current settings are applied at once. The method also keeps the checked state and visibility in step,
-    /// and shows or hides the cursor elements. The subscriptions end when this object is disposed.</remarks>
     /// <typeparam name="T">The type of the plot item. It must have a line and a marker.</typeparam>
     /// <param name="plot">The plot control to refresh.</param>
     /// <param name="plotable">The plot item that receives the line width, color and visibility.</param>
+    /// <remarks>The current settings are applied at once. The method also keeps the checked state and visibility in step,
+    /// and shows or hides the cursor elements. The subscriptions end when this object is disposed.</remarks>
     public void AppearanceSubsriptions<T>(WpfPlot plot, T plotable)
         where T : IHasLine, IHasMarker, IPlottable
     {

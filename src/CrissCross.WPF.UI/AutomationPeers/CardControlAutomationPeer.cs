@@ -11,26 +11,29 @@ namespace CrissCross.Reactive.WPF.UI.AutomationPeers;
 namespace CrissCross.WPF.UI.AutomationPeers;
 #endif
 
-/// <summary>Provides the CardControlAutomationPeer member.</summary>
-/// <param name="owner">The owner value.</param>
+/// <summary>Exposes a card as a pane to assistive technology.</summary>
+/// <param name="owner">The card whose header can supply its accessible label or name.</param>
 internal sealed class CardControlAutomationPeer(CardControl owner) : FrameworkElementAutomationPeer(owner)
 {
-    /// <summary>Gets the control pattern for the <see cref="T:System.Windows.UIElement" /> that is associated with this
-    /// <see cref="T:System.Windows.Automation.Peers.UIElementAutomationPeer" />.</summary>
-    /// <param name="patternInterface">A value from the enumeration.</param>
-    /// <returns>
-    /// An object that implements the <see cref="T:System.Windows.Automation.Provider.ISynchronizedInputProvider" />
-    /// interface if <paramref name="patternInterface" /> is <see
-    /// cref="F:System.Windows.Automation.Peers.PatternInterface.SynchronizedInput" />; otherwise, null.
-    /// </returns>
+    /// <summary>Returns the card peer for the item container pattern.</summary>
+    /// <param name="patternInterface">The requested UI Automation pattern.</param>
+    /// <returns>This peer for <see cref="PatternInterface.ItemContainer"/>. Other requests use the base peer's result.</returns>
     public override object GetPattern(PatternInterface patternInterface) => patternInterface == PatternInterface.ItemContainer ? this : base.GetPattern(patternInterface);
 
+    /// <summary>Returns the class name exposed to automation clients.</summary>
+    /// <returns>The name <c>CardControl</c>.</returns>
     protected override string GetClassNameCore() => "CardControl";
 
+    /// <summary>Classifies the card for automation clients.</summary>
+    /// <returns>The pane control type.</returns>
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
 
+    /// <summary>Uses a header element as the card's accessible label when available.</summary>
+    /// <returns>The header's automation peer, or the base peer's label when the header is not a UI element.</returns>
     protected override AutomationPeer GetLabeledByCore() => owner.Header is UIElement element ? CreatePeerForElement(element) : base.GetLabeledByCore();
 
+    /// <summary>Uses the base name, the card's automation name, or the header's automation name or text, in that order.</summary>
+    /// <returns>The first non-empty accessible name, or an empty string if none is set.</returns>
     protected override string GetNameCore()
     {
         var result = base.GetNameCore() ?? string.Empty;

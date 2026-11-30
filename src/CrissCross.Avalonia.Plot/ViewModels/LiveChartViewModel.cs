@@ -264,10 +264,10 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Replaces the bottom axis with the current settings.</summary>
+    /// <exception cref="NullReferenceException"><see cref="AvaPlot1vm"/> is <see langword="null"/>.</exception>
     /// <remarks>Call this method to reset the bottom axis of the plot, typically when axis configuration or
     /// appearance needs to be refreshed. The method also updates the axis color to match the current settings.
     /// <see cref="AvaPlot1vm"/> must be set before the call.</remarks>
-    /// <exception cref="NullReferenceException"><see cref="AvaPlot1vm"/> is <see langword="null"/>.</exception>
     public void CreateAxisWithPoints()
     {
         AvaPlot1vm?.Plot.Axes.Remove(AvaPlot1vm.Plot.Axes.Bottom);
@@ -626,6 +626,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Logs a failure while publishing the current mouse location.</summary>
     /// <param name="exception">The publishing failure.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void LogMouseLocationError(Exception exception) => MouseLocationErrorLog(Logger, exception);
 
     /// <summary>

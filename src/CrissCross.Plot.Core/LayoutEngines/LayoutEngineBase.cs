@@ -10,28 +10,6 @@ namespace CrissCross.Plot.LayoutEngines;
     Justification = "This public base type is inherited by public layout-engine implementations.")]
 public class LayoutEngineBase
 {
-    /// <summary>Measures every panel and clamps its measured size to the panel limits.</summary>
-    /// <param name="panels">The panels to measure.</param>
-    /// <param name="paint">The paint object used for measurement.</param>
-    /// <returns>The measured size of each panel.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1473",
-        Justification = "Exact equality identifies fixed-size panels; a tolerance changes distinct bounds.")]
-    internal static Dictionary<IPanel, float> MeasurePanels(IEnumerable<IPanel> panels, Paint paint)
-    {
-        Dictionary<IPanel, float> measuredPanels = new();
-
-        foreach (var panel in panels)
-        {
-            measuredPanels[panel] = panel.MinimumSize == panel.MaximumSize
-                ? panel.MinimumSize
-                : NumericConversion.Clamp(panel.Measure(paint), panel.MinimumSize, panel.MaximumSize);
-        }
-
-        return measuredPanels;
-    }
-
     /// <summary>Calculates sequential offsets for panels in their original order.</summary>
     /// <param name="panels">The panels whose offsets are calculated.</param>
     /// <param name="sizes">The size of each panel.</param>
@@ -75,5 +53,27 @@ public class LayoutEngineBase
         CalculateOffsets(bottomPanels, panelSizes, panelOffsets);
         CalculateOffsets(topPanels, panelSizes, panelOffsets);
         return panelOffsets;
+    }
+
+    /// <summary>Measures every panel and clamps its measured size to the panel limits.</summary>
+    /// <param name="panels">The panels to measure.</param>
+    /// <param name="paint">The paint object used for measurement.</param>
+    /// <returns>The measured size of each panel.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST1473",
+        Justification = "Exact equality identifies fixed-size panels; a tolerance changes distinct bounds.")]
+    internal virtual Dictionary<IPanel, float> MeasurePanels(IEnumerable<IPanel> panels, Paint paint)
+    {
+        Dictionary<IPanel, float> measuredPanels = new();
+
+        foreach (var panel in panels)
+        {
+            measuredPanels[panel] = panel.MinimumSize == panel.MaximumSize
+                ? panel.MinimumSize
+                : NumericConversion.Clamp(panel.Measure(paint), panel.MinimumSize, panel.MaximumSize);
+        }
+
+        return measuredPanels;
     }
 }

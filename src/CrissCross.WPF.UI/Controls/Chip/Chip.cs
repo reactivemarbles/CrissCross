@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a compact selectable or removable chip/tag surface.</summary>
+/// <summary>Shows a compact label with an optional icon and actions to select or remove it.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Chip : Control
 {
@@ -63,21 +63,21 @@ public class Chip : Control
         typeof(Chip),
         new(null));
 
-    /// <summary>Gets or sets the shared chip model.</summary>
+    /// <summary>Gets or sets the model copied to the chip when assigned. A null model leaves the chip unchanged.</summary>
     public ChipModel? Model
     {
         get => (ChipModel?)GetValue(ModelProperty);
         set => SetValue(ModelProperty, value);
     }
 
-    /// <summary>Gets or sets the chip text.</summary>
+    /// <summary>Gets or sets the label shown on the chip. The default is an empty string.</summary>
     public string? Text
     {
         get => (string?)GetValue(TextProperty);
         set => SetValue(TextProperty, value);
     }
 
-    /// <summary>Gets or sets the chip icon content.</summary>
+    /// <summary>Gets or sets the icon content shown beside the label. The default is no icon.</summary>
     public object? Icon
     {
         get => GetValue(IconProperty);
@@ -116,9 +116,9 @@ public class Chip : Control
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnModelChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Copies the new model's values to the chip without replacing property bindings.</summary>
+    /// <param name="dependencyObject">The chip whose model changed.</param>
+    /// <param name="args">The property change. If it contains no new model, the chip keeps its current values.</param>
     private static void OnModelChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         if (dependencyObject is not Chip chip || args.NewValue is not ChipModel model)

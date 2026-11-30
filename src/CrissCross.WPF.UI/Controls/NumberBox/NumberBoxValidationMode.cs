@@ -8,12 +8,13 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the NumberBoxValidationMode member.</summary>
+/// <summary>Identifies the requested policy for invalid input in a number box.</summary>
+/// <remarks>The built-in number box validation does not use this setting to choose its behavior.</remarks>
 public enum NumberBoxValidationMode
 {
-    /// <summary>Input validation is disabled.</summary>
+    /// <summary>Requests that invalid input be replaced by the displayed value.</summary>
     InvalidInputOverwritten = 0,
 
-    /// <summary>Invalid input is replaced by <see cref="NumberBox"/> PlaceholderText text.</summary>
+    /// <summary>Requests that invalid input be left alone.</summary>
     Disabled = 1,
 }

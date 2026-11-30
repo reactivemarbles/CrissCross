@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Converters;
 namespace CrissCross.WPF.UI.Converters;
 #endif
 
-/// <summary>Provides the LeftSplitCornerRadiusConverter member.</summary>
+/// <summary>Keeps the outer corner radii for the left part of a split control.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class LeftSplitCornerRadiusConverter : IValueConverter
 {
@@ -19,22 +19,22 @@ public sealed class LeftSplitCornerRadiusConverter : IValueConverter
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the Convert member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Sets both right corner radii to zero.</summary>
+    /// <param name="value">The corner radii of the whole control.</param>
+    /// <param name="targetType">The unused target property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns>The radii with square right corners, or the original value if it is not a corner radius.</returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not CornerRadius cornerRadius
         ? value
         : new CornerRadius(cornerRadius.TopLeft, 0, 0, cornerRadius.BottomLeft);
 
-    /// <summary>Provides the ConvertBack member.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="targetType">The targetType value.</param>
-    /// <param name="parameter">The parameter.</param>
-    /// <param name="culture">The culture value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Leaves the full corner radii unchanged when the left part changes.</summary>
+    /// <param name="value">The radii of the left part. They are ignored.</param>
+    /// <param name="targetType">The unused source property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="culture">The binding culture. The converter does not use it.</param>
+    /// <returns><see cref="Binding.DoNothing"/> to skip the source update.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         Binding.DoNothing;

@@ -13,7 +13,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Interaction logic for NumberPad.</summary>
+/// <summary>Opens a numeric keypad over its owner and applies the owner's input limits.</summary>
 public partial class NumberPad : IDisposable
 {
     /// <summary>The hide mask property.</summary>
@@ -58,31 +58,30 @@ public partial class NumberPad : IDisposable
     /// <summary>Index of the left margin in the stored margin array.</summary>
     private const int MarginLeftIndex = 2;
 
-    /// <summary>Stores the _disposables value.</summary>
+    /// <summary>Owns the event subscriptions that end when the keypad closes.</summary>
     private readonly CompositeDisposable _disposables = [];
 
-    /// <summary>Stores the _margin value.</summary>
+    /// <summary>The stored positioning offsets for the keypad grid.</summary>
     private readonly double[] _margin = new double[KeypadMarginCount];
 
-    /// <summary>Stores the _owner value.</summary>
+    /// <summary>The button that supplies input settings and receives the edited value.</summary>
     private readonly INumberPadButton _owner;
 
-    /// <summary>Stores the _limitsTimer value.</summary>
+    /// <summary>The timer used to clear the input limit warning.</summary>
     private DispatcherTimer _limitsTimer = null!;
 
-    /// <summary>Stores the _currentvalue.</summary>
+    /// <summary>The editable number text, including any sign or separator.</summary>
     private string? _currentValue;
 
-    /// <summary>Stores the _disposedvalue.</summary>
+    /// <summary>Prevents a second disposal from closing the keypad again.</summary>
     private int _disposedValue;
 
-    /// <summary>Stores the _hasFocus value.</summary>
+    /// <summary>Tracks whether the numeric editor handles the keyboard input itself.</summary>
     private bool _hasFocus;
 
     /// <summary>Initializes a new instance of the <see cref="NumberPad"/> class.</summary>
-    /// <param name="newOwner">The new owner.</param>
-    /// <exception cref="ArgumentNullException">newOwner.</exception>
-    /// <exception cref="ArgumentNullException">A ArgumentNullException.</exception>
+    /// <param name="newOwner">The button that owns this keypad and receives its input.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="newOwner"/> is null.</exception>
     public NumberPad(INumberPadButton newOwner)
     {
         _owner = newOwner ?? throw new ArgumentNullException(nameof(newOwner));
@@ -92,16 +91,15 @@ public partial class NumberPad : IDisposable
         InitializeComponent();
     }
 
-    /// <summary>Gets or sets a value indicating whether [hide mask].</summary>
-    /// <value><c>true</c> if [hide mask]; otherwise, <c>false</c>.</value>
+    /// <summary>Gets or sets a value indicating whether to hide the overlay behind the keypad.</summary>
+    /// <value><c>true</c> to hide the overlay; otherwise, <c>false</c>, the default.</value>
     public bool HideMask
     {
         get => (bool)GetValue(HideMaskProperty);
         set => SetValue(HideMaskProperty, value);
     }
 
-    /// <summary>Gets or sets the color of the mask.</summary>
-    /// <value>The color of the mask.</value>
+    /// <summary>Gets or sets the brush for the overlay behind the keypad. The default is black.</summary>
     [Description("Sets MaskColor of the Keypad")]
     [Category("Brush")]
     public Brush MaskColor
@@ -110,10 +108,8 @@ public partial class NumberPad : IDisposable
         set => SetValue(MaskColorProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether [use criss cross theme manager].</summary>
-    /// <value>
-    ///   <c>true</c> if [use criss cross theme manager]; otherwise, <c>false</c>.
-    /// </value>
+    /// <summary>Gets or sets whether the keypad follows the CrissCross system theme watcher.</summary>
+    /// <value><c>true</c> to register, <c>false</c> to stop watching at load, or null to leave registration unchanged.</value>
     [Description("Gets or sets a value indicating whether to use CrissCross Theme Manager or not")]
     [Category("Common")]
     public bool? UseCrissCrossThemeManager
@@ -122,7 +118,7 @@ public partial class NumberPad : IDisposable
         set => SetValue(UseCrissCrossThemeManagerProperty, value);
     }
 
-    /// <summary>Provides the Dispose member.</summary>
+    /// <summary>Stops the limits timer, releases event subscriptions and closes the keypad.</summary>
     public void Dispose()
     {
         Dispose(true);
@@ -163,9 +159,9 @@ public partial class NumberPad : IDisposable
     }
 
     /// <summary>Gets the initial value for the configured range.</summary>
-    /// <param name="minimum">The minimum value.</param>
-    /// <param name="maximum">The maximum value.</param>
-    /// <returns>The initial value.</returns>
+    /// <param name="minimum">The optional lower limit.</param>
+    /// <param name="maximum">The optional upper limit.</param>
+    /// <returns>The positive lower limit or negative upper limit, if present. Otherwise, returns zero.</returns>
     private static double GetInitialValue(double? minimum, double? maximum)
     {
         if (minimum > 0)
@@ -176,9 +172,9 @@ public partial class NumberPad : IDisposable
         return maximum < 0 ? maximum.GetValueOrDefault() : 0;
     }
 
-    /// <summary>Provides the UpdateMask member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Updates the overlay background when the brush changes.</summary>
+    /// <param name="d">The keypad whose overlay brush changed.</param>
+    /// <param name="e">The change data containing the new brush.</param>
     private static void UpdateMask(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NumberPad c)
@@ -190,9 +186,9 @@ public partial class NumberPad : IDisposable
         c.Mask.Background = (Brush)e.NewValue;
     }
 
-    /// <summary>Provides the UpdateTheme member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Registers the keypad with the theme watcher or schedules its removal on load.</summary>
+    /// <param name="d">The keypad whose theme setting changed.</param>
+    /// <param name="e">The change data containing the new theme setting.</param>
     private static void UpdateTheme(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not NumberPad c || e.NewValue is not bool useTheme)
@@ -336,22 +332,22 @@ public partial class NumberPad : IDisposable
         _owner.IsEnabled = true;
     }
 
-    /// <summary>Provides the FadeIn member.</summary>
+    /// <summary>Makes the keypad visible and moves focus to it.</summary>
     private void FadeIn()
     {
         Visibility = Visibility.Visible;
         _ = Focus();
     }
 
-    /// <summary>Provides the FadeOut member.</summary>
+    /// <summary>Collapses the keypad and disposes it.</summary>
     private void FadeOut()
     {
         Visibility = Visibility.Collapsed;
         Dispose();
     }
 
-    /// <summary>Provides the InvertValue member.</summary>
-    /// <param name="key">The key value.</param>
+    /// <summary>Toggles the sign in the edit text and applies it if it parses as a number.</summary>
+    /// <param name="key">The minus sign used to switch between negative and positive input.</param>
     private void InvertValue(string key)
     {
         _currentValue = _currentValue?.Contains(key) == true ? _currentValue?.Remove(0, 1) : $"{key}{Value.Value}";
@@ -364,7 +360,7 @@ public partial class NumberPad : IDisposable
         Value.Value = value;
     }
 
-    /// <summary>Provides the Showkeypad member.</summary>
+    /// <summary>Shows the keypad, resets the edit value and positions it beside the owner button when possible.</summary>
     private void Showkeypad()
     {
         Mask.Visibility = (Debugger.IsAttached || HideMask) ? Visibility.Collapsed : Visibility.Visible;
@@ -394,8 +390,8 @@ public partial class NumberPad : IDisposable
         WGrid.Margin = new(_margin[MarginLeftIndex], _margin[MarginTopIndex], 0, 0);
     }
 
-    /// <summary>Provides the Window_PreviewKeyDown member.</summary>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Handles digit, sign, decimal, accept and cancel keys while the keypad is open.</summary>
+    /// <param name="e">The pressed key and its routed event data.</param>
     private void Window_PreviewKeyDown(KeyEventArgs e)
     {
         if (GetDigitFromKey(e.Key) is { } digit)

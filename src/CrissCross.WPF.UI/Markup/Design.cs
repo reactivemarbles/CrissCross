@@ -10,16 +10,16 @@ namespace CrissCross.Reactive.WPF.UI.Markup;
 namespace CrissCross.WPF.UI.Markup;
 #endif
 
-/// <summary>Represents Design.</summary>
+/// <summary>Applies design-time brushes in the XAML designer without changing the runtime appearance.</summary>
 public static class Design
 {
-    /// <summary>Provides the DesignProcessName member.</summary>
+    /// <summary>The process name prefix used to detect Visual Studio.</summary>
     private const string DesignProcessName = "devenv";
 
-    /// <summary>Stores the _inDesignMode value.</summary>
+    /// <summary>The cached design mode result, or null before the first check.</summary>
     private static bool? _inDesignMode;
 
-    /// <summary>Gets the background property.</summary>
+    /// <summary>Gets the attached property that holds a design-time background brush.</summary>
     public static DependencyProperty BackgroundProperty { get; } =
         DependencyProperty.RegisterAttached(
             "Background",
@@ -27,7 +27,7 @@ public static class Design
             typeof(Design),
             new(OnBackgroundPropertyChanged));
 
-    /// <summary>Gets the foreground property.</summary>
+    /// <summary>Gets the attached property that holds a design-time foreground brush.</summary>
     public static DependencyProperty ForegroundProperty { get; } =
         DependencyProperty.RegisterAttached(
             "Foreground",
@@ -35,8 +35,7 @@ public static class Design
             typeof(Design),
             new(OnForegroundPropertyChanged));
 
-    /// <summary>Gets a value indicating whether indicates whether or not the framework is in design-time mode.
-    /// (Caliburn.Micro implementation).</summary>
+    /// <summary>Gets a value indicating whether WPF reports design mode or the process name identifies Visual Studio.</summary>
     private static bool InDesignMode
     {
         get
@@ -65,35 +64,35 @@ public static class Design
         }
     }
 
-    /// <summary>Gets the background.</summary>
-    /// <param name="dependencyObject">The dependency object.</param>
-    /// <returns>A Brush.</returns>
+    /// <summary>Gets the design-time background brush.</summary>
+    /// <param name="dependencyObject">The object whose attached brush to read.</param>
+    /// <returns>The attached brush, or <see langword="null"/> if none is set.</returns>
     public static Brush? GetBackground(DependencyObject dependencyObject) =>
         dependencyObject?.GetValue(BackgroundProperty) as Brush;
 
-    /// <summary>Sets the background.</summary>
-    /// <param name="dependencyObject">The dependency object.</param>
-    /// <param name="value">The value.</param>
+    /// <summary>Sets the background brush to apply in the XAML designer.</summary>
+    /// <param name="dependencyObject">The object on which to set the attached brush.</param>
+    /// <param name="value">The brush to apply, or <see langword="null"/> for no brush.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetBackground(DependencyObject dependencyObject, Brush? value) =>
         dependencyObject?.SetValue(BackgroundProperty, value);
 
-    /// <summary>Gets the foreground.</summary>
-    /// <param name="dependencyObject">The dependency object.</param>
-    /// <returns>A Brush.</returns>
+    /// <summary>Gets the design-time foreground brush.</summary>
+    /// <param name="dependencyObject">The object whose attached brush to read.</param>
+    /// <returns>The attached brush, or <see langword="null"/> if none is set.</returns>
     public static Brush? GetForeground(DependencyObject dependencyObject) =>
         dependencyObject?.GetValue(ForegroundProperty) as Brush;
 
-    /// <summary>Sets the foreground.</summary>
-    /// <param name="dependencyObject">The dependency object.</param>
-    /// <param name="value">The value.</param>
+    /// <summary>Sets the foreground brush to apply in the XAML designer.</summary>
+    /// <param name="dependencyObject">The object on which to set the attached brush.</param>
+    /// <param name="value">The brush to apply, or <see langword="null"/> for no brush.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetForeground(DependencyObject dependencyObject, Brush? value) =>
         dependencyObject?.SetValue(ForegroundProperty, value);
 
-    /// <summary>Provides the OnBackgroundPropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Copies the attached brush to the object's background property in design mode.</summary>
+    /// <param name="d">The object whose attached background changed.</param>
+    /// <param name="e">The change that supplies the new brush.</param>
     private static void OnBackgroundPropertyChanged(DependencyObject? d, DependencyPropertyChangedEventArgs e)
     {
         if (!InDesignMode)
@@ -104,9 +103,9 @@ public static class Design
         d?.GetType()?.GetProperty("Background")?.SetValue(d, e.NewValue, null);
     }
 
-    /// <summary>Provides the OnForegroundPropertyChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Copies the attached brush to the object's foreground property in design mode.</summary>
+    /// <param name="d">The object whose attached foreground changed.</param>
+    /// <param name="e">The change that supplies the new brush.</param>
     private static void OnForegroundPropertyChanged(DependencyObject? d, DependencyPropertyChangedEventArgs e)
     {
         if (!InDesignMode)

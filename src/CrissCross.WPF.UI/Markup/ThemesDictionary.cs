@@ -10,8 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Markup;
 namespace CrissCross.WPF.UI.Markup;
 #endif
 
-/// <summary>Provides a dictionary implementation that contains theme resources used by components and other elements of
-/// a WPF application.</summary>
+/// <summary>Loads the built-in resources for a light, dark or high-contrast WPF theme.</summary>
 /// <example>
 /// <code lang="xml">
 /// &lt;Application
@@ -35,7 +34,8 @@ public class ThemesDictionary : ResourceDictionary
     /// <summary>Initializes a new instance of the <see cref="ThemesDictionary"/> class.</summary>
     public ThemesDictionary() => SetSourceBasedOnSelectedTheme(GetSystemApplicationTheme());
 
-    /// <summary>Gets or sets the default application theme.</summary>
+    /// <summary>Gets or sets the application theme.</summary>
+    /// <remarks>Reading this property reports the Windows theme. Setting it loads resources for the requested theme.</remarks>
     public ApplicationTheme Theme
     {
         get => GetSystemApplicationTheme();
@@ -46,8 +46,8 @@ public class ThemesDictionary : ResourceDictionary
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the GetSystemApplicationTheme member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Maps the current Windows theme to a packaged application theme.</summary>
+    /// <returns>The dark or high-contrast theme when Windows uses one; otherwise, the light theme.</returns>
     private static ApplicationTheme GetSystemApplicationTheme() =>
         ApplicationThemeManager.GetSystemTheme() switch
         {
@@ -68,8 +68,8 @@ public class ThemesDictionary : ResourceDictionary
             _ => "HCBlack",
         };
 
-    /// <summary>Provides the SetSourceBasedOnSelectedTheme member.</summary>
-    /// <param name="selectedApplicationTheme">The selectedApplicationTheme value.</param>
+    /// <summary>Sets the resource dictionary source to the requested packaged theme.</summary>
+    /// <param name="selectedApplicationTheme">The requested theme, or <see langword="null"/> to use the light theme.</param>
     private void SetSourceBasedOnSelectedTheme(ApplicationTheme? selectedApplicationTheme)
     {
         var themeName = selectedApplicationTheme switch

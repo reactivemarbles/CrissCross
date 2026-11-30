@@ -1,0 +1,2467 @@
+CrissCross | Third-party software and artwork
+==========================================
+
+The repository's LICENSE covers CrissCross itself. The following notices identify
+code and artwork included in the source tree, then list the NuGet packages
+used by the libraries, examples, tests, benchmarks and release tooling.
+The MIT license for CrissCross does not replace any third-party terms.
+
+1. Code and artwork in this repository
+-------------------------------------
+
+ScottPlot | src/CrissCross.Plot.Core
+CrissCross adapts ScottPlot source. The ScottPlot MIT license and the
+individual licenses for its color maps, palettes, sample data and algorithms
+appear below as distributed with that source. https://github.com/ScottPlot/ScottPlot
+
+WPF UI | src/CrissCross.WPF.UI
+WPF controls and theme code, including NavigationView and SystemThemeWatcher,
+are adapted from WPF UI. https://github.com/lepoco/wpfui
+
+BBCode.WPF | src/CrissCross.WPF.UI/Controls/BBCodeBlock
+The WPF BBCode control retains Chris Pulman's original XAML namespace.
+https://github.com/ChrisPulman/BBCode.WPF
+
+VirtualizingWrapPanel | src/CrissCross.WPF.UI/Controls
+VirtualizingGridView and ItemRange credit S. Bäumlisberger's implementation.
+https://github.com/sbaeumlisberger/VirtualizingWrapPanel
+
+XamlAnimatedGif | src/CrissCross.WPF.UI/Controls/GifImage
+The GIF decoder, animation and rendering code adapts XamlAnimatedGif by
+Thomas Levesque and contributors. Apache License 2.0.
+https://github.com/XamlAnimatedGif/XamlAnimatedGif
+
+Fluent System Icons | src/CrissCross.WPF.UI/Resources/Fonts
+Microsoft's FluentSystemIcons-Filled.ttf and FluentSystemIcons-Regular.ttf
+supply the WPF symbol glyphs. https://github.com/microsoft/fluentui-system-icons
+
+Modern UI Icons | src/CrissCross.WPF.UI/Controls/AppBarButton/Assets/AppBar
+The embedded appbar.*.xaml artwork comes from Austin Andrews and the Windows
+Icons contributors. Their terms and individual artist credits are reproduced
+below. https://github.com/Templarian/WindowsIcons/tree/master/WindowsPhone
+
+Material Design Icons | src/CrissCross.WPF.UI/Controls/AppBarButton/Assets/svg
+The embedded mdi-* SVG artwork comes from Pictogrammers and contributors.
+The collection's license distinguishes icons covered by Apache 2.0 from
+icons redistributed under other terms. https://github.com/Templarian/MaterialDesign-SVG
+
+Open Sans | src/examples/CrissCross.MAUI.Test/Resources/Fonts
+The MAUI example includes Regular and SemiBold, version 1.10. Their embedded
+font records state: Regular, digitized data copyright © 2010-2011, Google
+Corporation. SemiBold, digitized data copyright © 2011, Google Corporation.
+Both name the Apache License, Version 2.0. Open Sans is a trademark of Google.
+
+Example artwork | Avalonia browser and .NET MAUI examples
+The Avalonia browser example shows the Avalonia logo. The MAUI example includes
+the dotnet bot illustration. The .NET Foundation publishes the .NET artwork
+and brand guidance at https://github.com/dotnet/brand. Names and logos identify
+their respective projects; inclusion does not imply endorsement.
+
+2. NuGet packages
+----------------
+
+Each entry gives an exact package version, its license declaration and the
+version-specific NuGet page. Versions come from Linux and Windows restores,
+including Apple targets, and the tools and Debug references specified by the
+repository. A named license file refers to the file inside
+that package. Copyright notices below come from the publisher's metadata.
+Packages may contain further notices for native assets. Keep those notices
+with the assets when distributing them. A reference does not mean CrissCross
+embeds the package, and no single target uses every package listed here.
+
+Library projects, including their build dependencies
+
+AngleSharp 1.11.0 | MIT
+  Copyright 2013-2026, AngleSharp.
+  https://www.nuget.org/packages/AngleSharp/1.11.0
+Avalonia.Angle.Windows.Natives 2.1.27548.20260419 | Package file: LICENSE
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Angle.Windows.Natives/2.1.27548.20260419
+Avalonia.BuildServices 12.0.0 | MIT
+  Copyright 2023-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.BuildServices/12.0.0
+Avalonia.Desktop 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Desktop/12.2.0
+Avalonia.FreeDesktop.AtSpi 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.FreeDesktop.AtSpi/12.2.0
+Avalonia.FreeDesktop 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.FreeDesktop/12.2.0
+Avalonia.HarfBuzz 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.HarfBuzz/12.2.0
+Avalonia.Native 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Native/12.2.0
+Avalonia.Remote.Protocol 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Remote.Protocol/12.2.0
+Avalonia.Skia 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Skia/12.2.0
+Avalonia.Themes.Fluent 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Themes.Fluent/12.2.0
+Avalonia.Win32 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Win32/12.2.0
+Avalonia.X11 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.X11/12.2.0
+Avalonia 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia/12.2.0
+CP.Extensions.Hosting.Avalonia 7.0.1 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/CP.Extensions.Hosting.Avalonia/7.0.1
+CP.Extensions.Hosting.MainUIThread 7.0.1 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/CP.Extensions.Hosting.MainUIThread/7.0.1
+CP.Extensions.Hosting.ReactiveUI.Avalonia 7.0.1 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/CP.Extensions.Hosting.ReactiveUI.Avalonia/7.0.1
+CP.Extensions.Hosting.ReactiveUI.WinForms 7.0.1 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/CP.Extensions.Hosting.ReactiveUI.WinForms/7.0.1
+CP.Extensions.Hosting.ReactiveUI.Wpf 7.0.1 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/CP.Extensions.Hosting.ReactiveUI.Wpf/7.0.1
+CP.Extensions.Hosting.WinForms 7.0.1 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/CP.Extensions.Hosting.WinForms/7.0.1
+CP.Extensions.Hosting.Wpf 7.0.1 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/CP.Extensions.Hosting.Wpf/7.0.1
+CP.Xaml.Converters 2.0.0 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/CP.Xaml.Converters/2.0.0
+GoogleGson 2.13.1.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/GoogleGson/2.13.1.1
+GoogleGson 2.14.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/GoogleGson/2.14.0.1
+HarfBuzzSharp.NativeAssets.Android 15.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Android/15.0.0
+HarfBuzzSharp.NativeAssets.iOS 15.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.iOS/15.0.0
+HarfBuzzSharp.NativeAssets.Linux 15.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Linux/15.0.0
+HarfBuzzSharp.NativeAssets.MacCatalyst 15.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.MacCatalyst/15.0.0
+HarfBuzzSharp.NativeAssets.macOS 15.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.macOS/15.0.0
+HarfBuzzSharp.NativeAssets.macOS 8.3.1.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.macOS/8.3.1.3
+HarfBuzzSharp.NativeAssets.WebAssembly 15.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.WebAssembly/15.0.0
+HarfBuzzSharp.NativeAssets.Win32 15.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Win32/15.0.0
+HarfBuzzSharp.NativeAssets.Win32 8.3.1.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Win32/8.3.1.3
+HarfBuzzSharp 15.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp/15.0.0
+HarfBuzzSharp 8.3.1.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp/8.3.1.3
+Markdig 1.6.0 | BSD-2-Clause
+  Alexandre Mutel
+  https://www.nuget.org/packages/Markdig/1.6.0
+MicroCom.Runtime 0.11.7 | MIT
+  Copyright 2021 © Nikita Tsukanov
+  https://www.nuget.org/packages/MicroCom.Runtime/0.11.7
+Microsoft.Bcl.AsyncInterfaces 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Bcl.AsyncInterfaces/11.0.0
+Microsoft.Bcl.TimeProvider 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Bcl.TimeProvider/11.0.0
+Microsoft.Build.Tasks.Git 11.0.100 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Build.Tasks.Git/11.0.100
+Microsoft.CodeAnalysis.Analyzers 5.9.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.CodeAnalysis.Analyzers/5.9.0
+Microsoft.CodeAnalysis.Common 5.12.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.CodeAnalysis.Common/5.12.0
+Microsoft.CodeAnalysis.CSharp 5.12.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp/5.12.0
+Microsoft.Extensions.Configuration.Abstractions 10.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Abstractions/10.0.0
+Microsoft.Extensions.Configuration.Abstractions 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Abstractions/10.0.15
+Microsoft.Extensions.Configuration.Binder 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Binder/10.0.15
+Microsoft.Extensions.Configuration.Binder 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Binder/11.0.0
+Microsoft.Extensions.Configuration.CommandLine 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.CommandLine/10.0.15
+Microsoft.Extensions.Configuration.CommandLine 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.CommandLine/11.0.0
+Microsoft.Extensions.Configuration.EnvironmentVariables 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.15
+Microsoft.Extensions.Configuration.EnvironmentVariables 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.EnvironmentVariables/11.0.0
+Microsoft.Extensions.Configuration.FileExtensions 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.FileExtensions/10.0.15
+Microsoft.Extensions.Configuration.FileExtensions 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.FileExtensions/11.0.0
+Microsoft.Extensions.Configuration.Json 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Json/10.0.15
+Microsoft.Extensions.Configuration.Json 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Json/11.0.0
+Microsoft.Extensions.Configuration.UserSecrets 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.UserSecrets/10.0.15
+Microsoft.Extensions.Configuration.UserSecrets 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration.UserSecrets/11.0.0
+Microsoft.Extensions.Configuration 10.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration/10.0.0
+Microsoft.Extensions.Configuration 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration/10.0.15
+Microsoft.Extensions.Configuration 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Configuration/11.0.0
+Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection.Abstractions/10.0.15
+Microsoft.Extensions.DependencyInjection 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection/10.0.15
+Microsoft.Extensions.DependencyInjection 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection/11.0.0
+Microsoft.Extensions.Diagnostics.Abstractions 10.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Diagnostics.Abstractions/10.0.0
+Microsoft.Extensions.Diagnostics.Abstractions 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Diagnostics.Abstractions/10.0.15
+Microsoft.Extensions.Diagnostics 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Diagnostics/10.0.15
+Microsoft.Extensions.Diagnostics 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Diagnostics/11.0.0
+Microsoft.Extensions.FileProviders.Abstractions 10.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.FileProviders.Abstractions/10.0.0
+Microsoft.Extensions.FileProviders.Abstractions 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.FileProviders.Abstractions/10.0.15
+Microsoft.Extensions.FileProviders.Physical 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.FileProviders.Physical/10.0.15
+Microsoft.Extensions.FileProviders.Physical 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.FileProviders.Physical/11.0.0
+Microsoft.Extensions.FileSystemGlobbing 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.FileSystemGlobbing/10.0.15
+Microsoft.Extensions.FileSystemGlobbing 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.FileSystemGlobbing/11.0.0
+Microsoft.Extensions.Hosting.Abstractions 10.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Hosting.Abstractions/10.0.0
+Microsoft.Extensions.Hosting.Abstractions 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Hosting.Abstractions/10.0.15
+Microsoft.Extensions.Hosting 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Hosting/10.0.15
+Microsoft.Extensions.Hosting 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Hosting/11.0.0
+Microsoft.Extensions.Logging.Abstractions 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/10.0.15
+Microsoft.Extensions.Logging.Configuration 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.Configuration/10.0.15
+Microsoft.Extensions.Logging.Configuration 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.Configuration/11.0.0
+Microsoft.Extensions.Logging.Console 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.Console/10.0.15
+Microsoft.Extensions.Logging.Console 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.Console/11.0.0
+Microsoft.Extensions.Logging.Debug 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.Debug/10.0.15
+Microsoft.Extensions.Logging.Debug 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.Debug/11.0.0
+Microsoft.Extensions.Logging.EventLog 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.EventLog/10.0.15
+Microsoft.Extensions.Logging.EventLog 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.EventLog/11.0.0
+Microsoft.Extensions.Logging.EventSource 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.EventSource/10.0.15
+Microsoft.Extensions.Logging.EventSource 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.EventSource/11.0.0
+Microsoft.Extensions.Logging 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging/10.0.15
+Microsoft.Extensions.Logging 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging/11.0.0
+Microsoft.Extensions.Options.ConfigurationExtensions 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Options.ConfigurationExtensions/10.0.15
+Microsoft.Extensions.Options.ConfigurationExtensions 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Options.ConfigurationExtensions/11.0.0
+Microsoft.Extensions.Options 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Options/10.0.15
+Microsoft.Extensions.Primitives 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Primitives/10.0.15
+Microsoft.Graphics.Win2D 1.4.0 | http://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Graphics.Win2D/1.4.0
+Microsoft.IO.RecyclableMemoryStream 3.0.1 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.IO.RecyclableMemoryStream/3.0.1
+Microsoft.Maui.Controls.Build.Tasks 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Controls.Build.Tasks/10.0.130
+Microsoft.Maui.Controls.Build.Tasks 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Controls.Build.Tasks/11.0.10
+Microsoft.Maui.Controls.Core 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Controls.Core/10.0.130
+Microsoft.Maui.Controls.Core 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Controls.Core/11.0.10
+Microsoft.Maui.Controls.Xaml 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Controls.Xaml/10.0.130
+Microsoft.Maui.Controls.Xaml 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Controls.Xaml/11.0.10
+Microsoft.Maui.Controls 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Controls/10.0.130
+Microsoft.Maui.Controls 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Controls/11.0.10
+Microsoft.Maui.Core 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Core/10.0.130
+Microsoft.Maui.Core 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Core/11.0.10
+Microsoft.Maui.Essentials 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Essentials/10.0.130
+Microsoft.Maui.Essentials 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Essentials/11.0.10
+Microsoft.Maui.Graphics.Win2D.WinUI.Desktop 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Graphics.Win2D.WinUI.Desktop/10.0.130
+Microsoft.Maui.Graphics.Win2D.WinUI.Desktop 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Graphics.Win2D.WinUI.Desktop/11.0.10
+Microsoft.Maui.Graphics 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Graphics/10.0.130
+Microsoft.Maui.Graphics 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Graphics/11.0.10
+Microsoft.Maui.Resizetizer 10.0.130 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Resizetizer/10.0.130
+Microsoft.Maui.Resizetizer 11.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Maui.Resizetizer/11.0.10
+Microsoft.NET.ILLink.Tasks 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NET.ILLink.Tasks/10.0.15
+Microsoft.NET.ILLink.Tasks 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NET.ILLink.Tasks/11.0.0
+Microsoft.NETCore.Platforms 1.1.0 | http://go.microsoft.com/fwlink/?LinkId=329770
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NETCore.Platforms/1.1.0
+Microsoft.NETFramework.ReferenceAssemblies.net47 1.0.3 | https://github.com/Microsoft/dotnet/blob/master/LICENSE
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net47/1.0.3
+Microsoft.NETFramework.ReferenceAssemblies.net471 1.0.3 | https://github.com/Microsoft/dotnet/blob/master/LICENSE
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net471/1.0.3
+Microsoft.NETFramework.ReferenceAssemblies.net472 1.0.3 | https://github.com/Microsoft/dotnet/blob/master/LICENSE
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net472/1.0.3
+Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3 | https://github.com/Microsoft/dotnet/blob/master/LICENSE
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net48/1.0.3
+Microsoft.NETFramework.ReferenceAssemblies.net481 1.0.3 | https://github.com/Microsoft/dotnet/blob/master/LICENSE
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net481/1.0.3
+Microsoft.NETFramework.ReferenceAssemblies 1.0.3 | https://github.com/Microsoft/dotnet/blob/master/LICENSE
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies/1.0.3
+Microsoft.SourceLink.Common 11.0.100 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.SourceLink.Common/11.0.100
+Microsoft.SourceLink.GitHub 11.0.100 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.SourceLink.GitHub/11.0.100
+Microsoft.Web.WebView2 1.0.4370.26 | Package file: LICENSE.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26
+Microsoft.Windows.AI.MachineLearning 2.1.74 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Windows.AI.MachineLearning/2.1.74
+Microsoft.Windows.SDK.BuildTools.MSIX 1.7.20250829.1 | Package file: sdk_license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools.MSIX/1.7.20250829.1
+Microsoft.Windows.SDK.BuildTools.MSIX 1.7.251221100 | Package file: sdk_license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools.MSIX/1.7.251221100
+Microsoft.Windows.SDK.BuildTools.WinApp 0.7.1 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools.WinApp/0.7.1
+Microsoft.Windows.SDK.BuildTools 10.0.26100.8249 | https://aka.ms/WinSDKLicenseURL
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools/10.0.26100.8249
+Microsoft.Windows.SDK.BuildTools 10.0.28000.2705 | https://aka.ms/WinSDKLicenseURL
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools/10.0.28000.2705
+Microsoft.WindowsAppSDK.AI 1.8.76 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.AI/1.8.76
+Microsoft.WindowsAppSDK.AI 2.5.5 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.AI/2.5.5
+Microsoft.WindowsAppSDK.Base 1.8.251216001 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Base/1.8.251216001
+Microsoft.WindowsAppSDK.Base 2.0.4 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Base/2.0.4
+Microsoft.WindowsAppSDK.DWrite 1.8.25122902 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.DWrite/1.8.25122902
+Microsoft.WindowsAppSDK.DWrite 2.1.0 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.DWrite/2.1.0
+Microsoft.WindowsAppSDK.Foundation 1.8.260527000 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Foundation/1.8.260527000
+Microsoft.WindowsAppSDK.Foundation 2.3.12 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Foundation/2.3.12
+Microsoft.WindowsAppSDK.InteractiveExperiences 1.8.260525001 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.InteractiveExperiences/1.8.260525001
+Microsoft.WindowsAppSDK.InteractiveExperiences 2.1.9 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.InteractiveExperiences/2.1.9
+Microsoft.WindowsAppSDK.ML 1.8.2197 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.ML/1.8.2197
+Microsoft.WindowsAppSDK.ML 2.1.94 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.ML/2.1.94
+Microsoft.WindowsAppSDK.Runtime 1.8.260529003 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Runtime/1.8.260529003
+Microsoft.WindowsAppSDK.Runtime 2.5.1 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Runtime/2.5.1
+Microsoft.WindowsAppSDK.Search 2.5.5 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Search/2.5.5
+Microsoft.WindowsAppSDK.Widgets 1.8.251231004 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Widgets/1.8.251231004
+Microsoft.WindowsAppSDK.Widgets 2.0.5 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Widgets/2.0.5
+Microsoft.WindowsAppSDK.WinUI 1.8.260528001 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.WinUI/1.8.260528001
+Microsoft.WindowsAppSDK.WinUI 2.3.9 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK.WinUI/2.3.9
+Microsoft.WindowsAppSDK 1.8.260529003 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK/1.8.260529003
+Microsoft.WindowsAppSDK 2.5.1 | Package file: license.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.5.1
+Microsoft.Xaml.Behaviors.Wpf 1.1.161 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Xaml.Behaviors.Wpf/1.1.161
+MinVer 8.0.0 | Apache-2.0
+  https://www.nuget.org/packages/MinVer/8.0.0
+NETStandard.Library 2.0.3 | https://github.com/dotnet/standard/blob/master/LICENSE.TXT
+  .NET Foundation and Contributors
+  https://www.nuget.org/packages/NETStandard.Library/2.0.3
+OpenTK.Audio.OpenAL 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Audio.OpenAL/4.9.4
+OpenTK.Compute 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Compute/4.9.4
+OpenTK.Core 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Core/4.9.4
+OpenTK.GLWpfControl 3.3.0 | https://github.com/varon/GLWpfControl/blob/master/LICENSE.md
+  Copyright (c) 2020 Team OpenTK.
+  https://www.nuget.org/packages/OpenTK.GLWpfControl/3.3.0
+OpenTK.GLWpfControl 4.3.3 | https://github.com/varon/GLWpfControl/blob/master/LICENSE.md
+  Copyright (c) 2022 Team OpenTK.
+  https://www.nuget.org/packages/OpenTK.GLWpfControl/4.3.3
+OpenTK.Graphics 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Graphics/4.9.4
+OpenTK.Input 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Input/4.9.4
+OpenTK.Mathematics 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Mathematics/4.9.4
+OpenTK.redist.glfw 3.4.0.44 | Package file: COPYING.md
+  https://www.nuget.org/packages/OpenTK.redist.glfw/3.4.0.44
+OpenTK.Windowing.Common 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Windowing.Common/4.9.4
+OpenTK.Windowing.Desktop 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Windowing.Desktop/4.9.4
+OpenTK.Windowing.GraphicsLibraryFramework 4.9.4 | MIT
+  https://www.nuget.org/packages/OpenTK.Windowing.GraphicsLibraryFramework/4.9.4
+OpenTK 3.3.3 | http://github.com/opentk/opentk/blob/master/License.txt
+  Copyright (c) 2006 - 2019 Stefanos Apostolopoulos <stapostol@gmail.com> for the Open Toolkit library.
+  https://www.nuget.org/packages/OpenTK/3.3.3
+OpenTK 4.9.4 | MIT
+  Copyright (c) 2006 - 2020 Stefanos Apostolopoulos <stapostol@gmail.com> for the Open Toolkit library.
+  https://www.nuget.org/packages/OpenTK/4.9.4
+PerformanceSharp.Analyzers 5.2.0 | MIT
+  Copyright (c) 2023-2026 Glenn Watson and Contributors
+  https://www.nuget.org/packages/PerformanceSharp.Analyzers/5.2.0
+Polyfill 12.0.0 | MIT
+  https://www.nuget.org/packages/Polyfill/12.0.0
+ReactiveList.Reactive 6.1.0 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/ReactiveList.Reactive/6.1.0
+ReactiveList 6.1.0 | MIT
+  Copyright © https://github.com/ChrisPulman 2026
+  https://www.nuget.org/packages/ReactiveList/6.1.0
+ReactiveUI.Avalonia.Reactive 12.1.9 | MIT
+  Copyright (c) 2019-2026 ReactiveUI and Avalonia Teams, and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Avalonia.Reactive/12.1.9
+ReactiveUI.Avalonia 12.1.9 | MIT
+  Copyright (c) 2019-2026 ReactiveUI and Avalonia Teams, and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Avalonia/12.1.9
+ReactiveUI.Binding.Avalonia.Reactive 12.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding.Avalonia.Reactive/12.2.0
+ReactiveUI.Binding.Avalonia 12.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding.Avalonia/12.2.0
+ReactiveUI.Binding.Reactive 12.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding.Reactive/12.2.0
+ReactiveUI.Binding.WinForms.Reactive 12.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding.WinForms.Reactive/12.2.0
+ReactiveUI.Binding.WinForms 12.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding.WinForms/12.2.0
+ReactiveUI.Binding.Wpf.Reactive 12.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding.Wpf.Reactive/12.2.0
+ReactiveUI.Binding.Wpf 12.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding.Wpf/12.2.0
+ReactiveUI.Binding 12.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding/12.2.0
+ReactiveUI.Core 28.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Core/28.0.0
+ReactiveUI.Disposables 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Disposables/10.4.0
+ReactiveUI.Drawing 28.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Drawing/28.0.0
+ReactiveUI.Primitives.Avalonia.Reactive 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Avalonia.Reactive/10.4.0
+ReactiveUI.Primitives.Avalonia 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Avalonia/10.4.0
+ReactiveUI.Primitives.Core 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Core/10.4.0
+ReactiveUI.Primitives.Maui.Reactive 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Maui.Reactive/10.4.0
+ReactiveUI.Primitives.Maui 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Maui/10.4.0
+ReactiveUI.Primitives.ObservableEvents 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.ObservableEvents/10.4.0
+ReactiveUI.Primitives.Reactive 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Reactive/10.4.0
+ReactiveUI.Primitives.WinForms.Reactive 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.WinForms.Reactive/10.4.0
+ReactiveUI.Primitives.WinForms 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.WinForms/10.4.0
+ReactiveUI.Primitives.Wpf.Reactive 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Wpf.Reactive/10.4.0
+ReactiveUI.Primitives.Wpf 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Wpf/10.4.0
+ReactiveUI.Primitives 10.4.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Primitives/10.4.0
+ReactiveUI.Reactive 28.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Reactive/28.0.0
+ReactiveUI.SourceGenerators 7.2.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.SourceGenerators/7.2.0
+ReactiveUI.WinForms.Reactive 28.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/ReactiveUI.WinForms.Reactive/28.0.0
+ReactiveUI.WinForms 28.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/ReactiveUI.WinForms/28.0.0
+ReactiveUI.WPF.Reactive 28.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/ReactiveUI.WPF.Reactive/28.0.0
+ReactiveUI.WPF 28.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/ReactiveUI.WPF/28.0.0
+ReactiveUI 28.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/ReactiveUI/28.0.0
+Roslynator.Analyzers 5.0.1 | Apache-2.0
+  Copyright (c) 2016-2023 Josef Pihrt
+  https://www.nuget.org/packages/Roslynator.Analyzers/5.0.1
+SecuritySharp.Analyzers 5.2.0 | MIT
+  Copyright (c) 2023-2026 Glenn Watson and Contributors
+  https://www.nuget.org/packages/SecuritySharp.Analyzers/5.2.0
+SkiaSharp.HarfBuzz 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.HarfBuzz/4.158.0
+SkiaSharp.NativeAssets.Android 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.Android/4.158.0
+SkiaSharp.NativeAssets.iOS 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.iOS/4.158.0
+SkiaSharp.NativeAssets.Linux.NoDependencies 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux.NoDependencies/4.158.0
+SkiaSharp.NativeAssets.Linux 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.Linux/4.158.0
+SkiaSharp.NativeAssets.MacCatalyst 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.MacCatalyst/4.158.0
+SkiaSharp.NativeAssets.macOS 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.macOS/4.158.0
+SkiaSharp.NativeAssets.WebAssembly 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.WebAssembly/4.158.0
+SkiaSharp.NativeAssets.Win32 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.Win32/4.158.0
+SkiaSharp.NativeAssets.WinUI 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.NativeAssets.WinUI/4.158.0
+SkiaSharp.Views.Desktop.Common 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.Views.Desktop.Common/4.158.0
+SkiaSharp.Views.Maui.Controls 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.Views.Maui.Controls/4.158.0
+SkiaSharp.Views.Maui.Core 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.Views.Maui.Core/4.158.0
+SkiaSharp.Views.WinUI 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.Views.WinUI/4.158.0
+SkiaSharp.Views.WPF 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.Views.WPF/4.158.0
+SkiaSharp.Views 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp.Views/4.158.0
+SkiaSharp 4.158.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/SkiaSharp/4.158.0
+Splat.Builder 22.1.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/Splat.Builder/22.1.0
+Splat.Core 22.1.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/Splat.Core/22.1.0
+Splat.Drawing 22.0.1 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/Splat.Drawing/22.0.1
+Splat.Logging 22.1.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/Splat.Logging/22.1.0
+Splat.Microsoft.Extensions.DependencyInjection 22.0.1 | MIT
+  Copyright (c) .NET Foundation and Contributors
+  https://www.nuget.org/packages/Splat.Microsoft.Extensions.DependencyInjection/22.0.1
+Splat 22.1.0 | MIT
+  Copyright (c) ReactiveUI and Contributors
+  https://www.nuget.org/packages/Splat/22.1.0
+StyleSharp.Analyzers 5.2.0 | MIT
+  Copyright (c) 2023-2026 Glenn Watson and Contributors
+  https://www.nuget.org/packages/StyleSharp.Analyzers/5.2.0
+System.Buffers 4.6.1 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Buffers/4.6.1
+System.Collections.Immutable 10.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Collections.Immutable/10.0.10
+System.Collections.Immutable 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Collections.Immutable/11.0.0
+System.ComponentModel.Annotations 5.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.ComponentModel.Annotations/5.0.0
+System.Diagnostics.DiagnosticSource 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Diagnostics.DiagnosticSource/10.0.15
+System.Diagnostics.EventLog 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Diagnostics.EventLog/10.0.15
+System.Diagnostics.EventLog 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Diagnostics.EventLog/11.0.0
+System.Drawing.Primitives 4.3.0 | http://go.microsoft.com/fwlink/?LinkId=329770
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Drawing.Primitives/4.3.0
+System.IO.Hashing 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.IO.Hashing/11.0.0
+System.IO.Pipelines 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.IO.Pipelines/10.0.15
+System.Memory 4.6.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Memory/4.6.3
+System.Numerics.Tensors 9.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Numerics.Tensors/9.0.0
+System.Numerics.Vectors 4.6.1 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Numerics.Vectors/4.6.1
+System.Reactive 7.0.0 | MIT
+  Copyright (c) .NET Foundation and Contributors.
+  https://www.nuget.org/packages/System.Reactive/7.0.0
+System.Reflection.Metadata 10.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Reflection.Metadata/10.0.10
+System.Runtime.CompilerServices.Unsafe 6.1.2 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Runtime.CompilerServices.Unsafe/6.1.2
+System.Text.Encoding.CodePages 8.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Text.Encoding.CodePages/8.0.0
+System.Text.Encodings.Web 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Text.Encodings.Web/10.0.15
+System.Text.Json 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Text.Json/10.0.15
+System.Threading.Channels 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Threading.Channels/11.0.0
+System.Threading.Tasks.Extensions 4.6.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Threading.Tasks.Extensions/4.6.3
+System.ValueTuple 4.6.2 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.ValueTuple/4.6.2
+Tmds.DBus.Protocol 0.95.2 | MIT
+  Tom Deseyn
+  https://www.nuget.org/packages/Tmds.DBus.Protocol/0.95.2
+Xamarin.Android.Glide.Annotations 4.16.0.14 | MIT AND BSD-2-Clause AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Android.Glide.Annotations/4.16.0.14
+Xamarin.Android.Glide.Annotations 5.0.7.1 | MIT AND BSD-2-Clause AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Android.Glide.Annotations/5.0.7.1
+Xamarin.Android.Glide.DiskLruCache 4.16.0.14 | MIT AND BSD-2-Clause AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Android.Glide.DiskLruCache/4.16.0.14
+Xamarin.Android.Glide.DiskLruCache 5.0.7.1 | MIT AND BSD-2-Clause AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Android.Glide.DiskLruCache/5.0.7.1
+Xamarin.Android.Glide.GifDecoder 4.16.0.14 | MIT AND BSD-2-Clause AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Android.Glide.GifDecoder/4.16.0.14
+Xamarin.Android.Glide.GifDecoder 5.0.7.1 | MIT AND BSD-2-Clause AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Android.Glide.GifDecoder/5.0.7.1
+Xamarin.Android.Glide 4.16.0.14 | MIT AND BSD-2-Clause AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Android.Glide/4.16.0.14
+Xamarin.Android.Glide 5.0.7.1 | MIT AND BSD-2-Clause AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Android.Glide/5.0.7.1
+Xamarin.AndroidX.Activity.Ktx 1.10.1.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Activity.Ktx/1.10.1.3
+Xamarin.AndroidX.Activity.Ktx 1.13.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Activity.Ktx/1.13.0.1
+Xamarin.AndroidX.Activity 1.10.1.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Activity/1.10.1.3
+Xamarin.AndroidX.Activity 1.13.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Activity/1.13.0.1
+Xamarin.AndroidX.Annotation.Experimental 1.6.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Annotation.Experimental/1.6.0.1
+Xamarin.AndroidX.Annotation.Jvm 1.11.0 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Annotation.Jvm/1.11.0
+Xamarin.AndroidX.Annotation 1.10.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Annotation/1.10.0.1
+Xamarin.AndroidX.AppCompat.AppCompatResources 1.7.1.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.AppCompat.AppCompatResources/1.7.1.1
+Xamarin.AndroidX.AppCompat.AppCompatResources 1.7.1.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.AppCompat.AppCompatResources/1.7.1.4
+Xamarin.AndroidX.AppCompat 1.7.1.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.AppCompat/1.7.1.1
+Xamarin.AndroidX.AppCompat 1.7.1.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.AppCompat/1.7.1.4
+Xamarin.AndroidX.Arch.Core.Common 2.2.0.21 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Arch.Core.Common/2.2.0.21
+Xamarin.AndroidX.Arch.Core.Runtime 2.2.0.21 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Arch.Core.Runtime/2.2.0.21
+Xamarin.AndroidX.Biometric 1.1.0.33 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Biometric/1.1.0.33
+Xamarin.AndroidX.Browser 1.10.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Browser/1.10.0.1
+Xamarin.AndroidX.Browser 1.8.0.11 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Browser/1.8.0.11
+Xamarin.AndroidX.CardView 1.0.0.36 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CardView/1.0.0.36
+Xamarin.AndroidX.CardView 1.0.0.39 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CardView/1.0.0.39
+Xamarin.AndroidX.Collection.Jvm 1.7.0 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Collection.Jvm/1.7.0
+Xamarin.AndroidX.Collection.Ktx 1.7.0 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Collection.Ktx/1.7.0
+Xamarin.AndroidX.Collection 1.6.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Collection/1.6.0.1
+Xamarin.AndroidX.Compose.Runtime.Annotation.Android 1.12.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Compose.Runtime.Annotation.Android/1.12.1
+Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm 1.12.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm/1.12.1
+Xamarin.AndroidX.Compose.Runtime.Annotation 1.12.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Compose.Runtime.Annotation/1.12.1
+Xamarin.AndroidX.Concurrent.Futures 1.3.0.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Concurrent.Futures/1.3.0.4
+Xamarin.AndroidX.ConstraintLayout.Core 1.1.1.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ConstraintLayout.Core/1.1.1.3
+Xamarin.AndroidX.ConstraintLayout.Core 1.1.1.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ConstraintLayout.Core/1.1.1.6
+Xamarin.AndroidX.ConstraintLayout 2.2.1.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ConstraintLayout/2.2.1.3
+Xamarin.AndroidX.ConstraintLayout 2.2.1.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ConstraintLayout/2.2.1.6
+Xamarin.AndroidX.CoordinatorLayout 1.3.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CoordinatorLayout/1.3.0.3
+Xamarin.AndroidX.CoordinatorLayout 1.3.0.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CoordinatorLayout/1.3.0.6
+Xamarin.AndroidX.Core.Core.Ktx 1.19.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Core.Core.Ktx/1.19.0.1
+Xamarin.AndroidX.Core.ViewTree 1.0.0.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Core.ViewTree/1.0.0.6
+Xamarin.AndroidX.Core 1.19.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Core/1.19.0.1
+Xamarin.AndroidX.Credentials 1.6.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Credentials/1.6.0.1
+Xamarin.AndroidX.CursorAdapter 1.0.0.34 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CursorAdapter/1.0.0.34
+Xamarin.AndroidX.CursorAdapter 1.0.0.37 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CursorAdapter/1.0.0.37
+Xamarin.AndroidX.CustomView.PoolingContainer 1.1.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CustomView.PoolingContainer/1.1.0.1
+Xamarin.AndroidX.CustomView.PoolingContainer 1.1.0.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CustomView.PoolingContainer/1.1.0.4
+Xamarin.AndroidX.CustomView 1.2.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CustomView/1.2.0.1
+Xamarin.AndroidX.CustomView 1.2.0.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CustomView/1.2.0.4
+Xamarin.AndroidX.DrawerLayout 1.2.0.18 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.DrawerLayout/1.2.0.18
+Xamarin.AndroidX.DrawerLayout 1.2.0.21 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.DrawerLayout/1.2.0.21
+Xamarin.AndroidX.DynamicAnimation 1.1.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.DynamicAnimation/1.1.0.3
+Xamarin.AndroidX.DynamicAnimation 1.1.0.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.DynamicAnimation/1.1.0.6
+Xamarin.AndroidX.Emoji2.ViewsHelper 1.5.0.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Emoji2.ViewsHelper/1.5.0.6
+Xamarin.AndroidX.Emoji2.ViewsHelper 1.6.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Emoji2.ViewsHelper/1.6.0.3
+Xamarin.AndroidX.Emoji2 1.5.0.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Emoji2/1.5.0.6
+Xamarin.AndroidX.Emoji2 1.6.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Emoji2/1.6.0.3
+Xamarin.AndroidX.ExifInterface 1.4.1.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ExifInterface/1.4.1.1
+Xamarin.AndroidX.ExifInterface 1.4.2.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ExifInterface/1.4.2.3
+Xamarin.AndroidX.Fragment.Ktx 1.8.8.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Fragment.Ktx/1.8.8.1
+Xamarin.AndroidX.Fragment.Ktx 1.8.9.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Fragment.Ktx/1.8.9.4
+Xamarin.AndroidX.Fragment 1.8.8.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Fragment/1.8.8.1
+Xamarin.AndroidX.Fragment 1.8.9.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Fragment/1.8.9.3
+Xamarin.AndroidX.Graphics.Shapes.Android 1.1.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Graphics.Shapes.Android/1.1.0.3
+Xamarin.AndroidX.Graphics.Shapes 1.1.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Graphics.Shapes/1.1.0.3
+Xamarin.AndroidX.Interpolator 1.0.0.37 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Interpolator/1.0.0.37
+Xamarin.AndroidX.Lifecycle.Common.Jvm 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.Common.Jvm/2.11.0.1
+Xamarin.AndroidX.Lifecycle.Common 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.Common/2.11.0.1
+Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx/2.11.0.1
+Xamarin.AndroidX.Lifecycle.LiveData.Core 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.LiveData.Core/2.11.0.1
+Xamarin.AndroidX.Lifecycle.LiveData 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.LiveData/2.11.0.1
+Xamarin.AndroidX.Lifecycle.Process 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.Process/2.11.0.1
+Xamarin.AndroidX.Lifecycle.Runtime.Android 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.Runtime.Android/2.11.0.1
+Xamarin.AndroidX.Lifecycle.Runtime.Ktx.Android 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.Runtime.Ktx.Android/2.11.0.1
+Xamarin.AndroidX.Lifecycle.Runtime.Ktx 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.Runtime.Ktx/2.11.0.1
+Xamarin.AndroidX.Lifecycle.Runtime 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.Runtime/2.11.0.1
+Xamarin.AndroidX.Lifecycle.ViewModel.Android 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.ViewModel.Android/2.11.0.1
+Xamarin.AndroidX.Lifecycle.ViewModel.Ktx 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.ViewModel.Ktx/2.11.0.1
+Xamarin.AndroidX.Lifecycle.ViewModel 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.ViewModel/2.11.0.1
+Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android/2.11.0.1
+Xamarin.AndroidX.Lifecycle.ViewModelSavedState 2.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Lifecycle.ViewModelSavedState/2.11.0.1
+Xamarin.AndroidX.Loader 1.1.0.34 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Loader/1.1.0.34
+Xamarin.AndroidX.Loader 1.1.0.37 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Loader/1.1.0.37
+Xamarin.AndroidX.Navigation.Common.Android 2.9.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Common.Android/2.9.2.1
+Xamarin.AndroidX.Navigation.Common.Android 2.9.8.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Common.Android/2.9.8.1
+Xamarin.AndroidX.Navigation.Common 2.9.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Common/2.9.2.1
+Xamarin.AndroidX.Navigation.Common 2.9.8.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Common/2.9.8.1
+Xamarin.AndroidX.Navigation.Fragment 2.9.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Fragment/2.9.2.1
+Xamarin.AndroidX.Navigation.Fragment 2.9.8.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Fragment/2.9.8.1
+Xamarin.AndroidX.Navigation.Runtime.Android 2.9.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Runtime.Android/2.9.2.1
+Xamarin.AndroidX.Navigation.Runtime.Android 2.9.8.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Runtime.Android/2.9.8.1
+Xamarin.AndroidX.Navigation.Runtime 2.9.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Runtime/2.9.2.1
+Xamarin.AndroidX.Navigation.Runtime 2.9.8.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.Runtime/2.9.8.1
+Xamarin.AndroidX.Navigation.UI 2.9.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.UI/2.9.2.1
+Xamarin.AndroidX.Navigation.UI 2.9.8.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Navigation.UI/2.9.8.1
+Xamarin.AndroidX.NavigationEvent.Android 1.1.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.NavigationEvent.Android/1.1.2.1
+Xamarin.AndroidX.NavigationEvent 1.1.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.NavigationEvent/1.1.2.1
+Xamarin.AndroidX.ProfileInstaller.ProfileInstaller 1.4.1.8 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ProfileInstaller.ProfileInstaller/1.4.1.8
+Xamarin.AndroidX.RecyclerView 1.4.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.RecyclerView/1.4.0.3
+Xamarin.AndroidX.RecyclerView 1.4.0.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.RecyclerView/1.4.0.6
+Xamarin.AndroidX.ResourceInspection.Annotation 1.0.1.22 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ResourceInspection.Annotation/1.0.1.22
+Xamarin.AndroidX.ResourceInspection.Annotation 1.0.1.25 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ResourceInspection.Annotation/1.0.1.25
+Xamarin.AndroidX.SavedState.SavedState.Android 1.5.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.SavedState.SavedState.Android/1.5.0.1
+Xamarin.AndroidX.SavedState.SavedState.Ktx 1.5.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.SavedState.SavedState.Ktx/1.5.0.1
+Xamarin.AndroidX.SavedState 1.5.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.SavedState/1.5.0.1
+Xamarin.AndroidX.Security.SecurityCrypto 1.1.0.4-alpha07 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Security.SecurityCrypto/1.1.0.4-alpha07
+Xamarin.AndroidX.SlidingPaneLayout 1.2.0.22 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.SlidingPaneLayout/1.2.0.22
+Xamarin.AndroidX.SlidingPaneLayout 1.2.0.25 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.SlidingPaneLayout/1.2.0.25
+Xamarin.AndroidX.Startup.StartupRuntime 1.2.0.8 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Startup.StartupRuntime/1.2.0.8
+Xamarin.AndroidX.SwipeRefreshLayout 1.1.0.29 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.SwipeRefreshLayout/1.1.0.29
+Xamarin.AndroidX.SwipeRefreshLayout 1.2.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.SwipeRefreshLayout/1.2.0.3
+Xamarin.AndroidX.Tracing.Tracing.Android 1.3.0.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Tracing.Tracing.Android/1.3.0.4
+Xamarin.AndroidX.Tracing.Tracing 1.3.0.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Tracing.Tracing/1.3.0.4
+Xamarin.AndroidX.Transition 1.6.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Transition/1.6.0.1
+Xamarin.AndroidX.Transition 1.7.0.2 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Transition/1.7.0.2
+Xamarin.AndroidX.VectorDrawable.Animated 1.2.0.11 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.VectorDrawable.Animated/1.2.0.11
+Xamarin.AndroidX.VectorDrawable.Animated 1.2.0.8 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.VectorDrawable.Animated/1.2.0.8
+Xamarin.AndroidX.VectorDrawable 1.2.0.11 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.VectorDrawable/1.2.0.11
+Xamarin.AndroidX.VectorDrawable 1.2.0.8 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.VectorDrawable/1.2.0.8
+Xamarin.AndroidX.VersionedParcelable 1.2.1.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.VersionedParcelable/1.2.1.6
+Xamarin.AndroidX.ViewPager 1.1.0.4 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ViewPager/1.1.0.4
+Xamarin.AndroidX.ViewPager 1.1.0.7 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ViewPager/1.1.0.7
+Xamarin.AndroidX.ViewPager2 1.1.0.11 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ViewPager2/1.1.0.11
+Xamarin.AndroidX.ViewPager2 1.1.0.8 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ViewPager2/1.1.0.8
+Xamarin.AndroidX.Window.WindowCore.Jvm 1.4.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window.WindowCore.Jvm/1.4.0.1
+Xamarin.AndroidX.Window.WindowCore.Jvm 1.5.1.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window.WindowCore.Jvm/1.5.1.3
+Xamarin.AndroidX.Window.WindowCore 1.4.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window.WindowCore/1.4.0.1
+Xamarin.AndroidX.Window.WindowCore 1.5.1.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window.WindowCore/1.5.1.3
+Xamarin.AndroidX.Window 1.4.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window/1.4.0.1
+Xamarin.AndroidX.Window 1.5.1.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window/1.5.1.3
+Xamarin.Google.Android.Material 1.12.0.5 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.Android.Material/1.12.0.5
+Xamarin.Google.Android.Material 1.14.0.5 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.Android.Material/1.14.0.5
+Xamarin.Google.Code.FindBugs.JSR305 3.0.2.21 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.Code.FindBugs.JSR305/3.0.2.21
+Xamarin.Google.Code.FindBugs.JSR305 3.0.2.24 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.Code.FindBugs.JSR305/3.0.2.24
+Xamarin.Google.Crypto.Tink.Android 1.18.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.Crypto.Tink.Android/1.18.0.1
+Xamarin.Google.Crypto.Tink.Android 1.22.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.Crypto.Tink.Android/1.22.0.1
+Xamarin.Google.ErrorProne.Annotations 2.41.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.ErrorProne.Annotations/2.41.0.1
+Xamarin.Google.ErrorProne.Annotations 2.50.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.ErrorProne.Annotations/2.50.0.1
+Xamarin.Google.Guava.ListenableFuture 1.0.0.32 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Google.Guava.ListenableFuture/1.0.0.32
+Xamarin.Jetbrains.Annotations 26.1.0.2 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Jetbrains.Annotations/26.1.0.2
+Xamarin.JSpecify 1.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.JSpecify/1.0.1
+Xamarin.Kotlin.StdLib 2.4.21 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Kotlin.StdLib/2.4.21
+Xamarin.KotlinX.AtomicFU.Jvm 0.33.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.KotlinX.AtomicFU.Jvm/0.33.0.1
+Xamarin.KotlinX.AtomicFU 0.33.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.KotlinX.AtomicFU/0.33.0.1
+Xamarin.KotlinX.Coroutines.Android 1.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.KotlinX.Coroutines.Android/1.11.0.1
+Xamarin.KotlinX.Coroutines.Core.Jvm 1.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.KotlinX.Coroutines.Core.Jvm/1.11.0.1
+Xamarin.KotlinX.Coroutines.Core 1.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.KotlinX.Coroutines.Core/1.11.0.1
+Xamarin.KotlinX.Serialization.Core.Jvm 1.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.KotlinX.Serialization.Core.Jvm/1.11.0.1
+Xamarin.KotlinX.Serialization.Core 1.11.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.KotlinX.Serialization.Core/1.11.0.1
+
+Examples, tests, benchmarks and tooling only
+
+Avalonia.Android 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Android/12.2.0
+Avalonia.Browser 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Browser/12.2.0
+Avalonia.Fonts.Inter 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Fonts.Inter/12.2.0
+Avalonia.Headless 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.Headless/12.2.0
+Avalonia.iOS 12.2.0 | MIT
+  Copyright 2013-2026 © The AvaloniaUI Project
+  https://www.nuget.org/packages/Avalonia.iOS/12.2.0
+AvaloniaUI.DiagnosticsSupport 2.2.3 | No license declared in the package manifest (debug example only)
+  Copyright 2019-2026 © AvaloniaUI OÜ
+  https://www.nuget.org/packages/AvaloniaUI.DiagnosticsSupport/2.2.3
+BenchmarkDotNet.Annotations 0.15.8 | MIT
+  .NET Foundation and contributors
+  https://www.nuget.org/packages/BenchmarkDotNet.Annotations/0.15.8
+BenchmarkDotNet 0.15.8 | MIT
+  .NET Foundation and contributors
+  https://www.nuget.org/packages/BenchmarkDotNet/0.15.8
+CommandLineParser 2.9.1 | Package file: License.md
+  Copyright (c) 2005 - 2020 Giacomo Stelluti Scala & Contributors
+  https://www.nuget.org/packages/CommandLineParser/2.9.1
+DocumentFormat.OpenXml.Framework 3.5.1 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/DocumentFormat.OpenXml.Framework/3.5.1
+DocumentFormat.OpenXml 3.5.1 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/DocumentFormat.OpenXml/3.5.1
+Gee.External.Capstone 2.3.0 | MIT
+  Copyright (c) Ahmed Garhy
+  https://www.nuget.org/packages/Gee.External.Capstone/2.3.0
+HarfBuzzSharp.NativeAssets.Android 8.3.1.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Android/8.3.1.3
+HarfBuzzSharp.NativeAssets.iOS 8.3.1.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.iOS/8.3.1.3
+HarfBuzzSharp.NativeAssets.macOS 14.2.1.200 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.macOS/14.2.1.200
+HarfBuzzSharp.NativeAssets.Win32 14.2.1.200 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Win32/14.2.1.200
+HarfBuzzSharp 14.2.1.200 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/HarfBuzzSharp/14.2.1.200
+Iced 1.21.0 | MIT
+  Copyright (C) 2018-present iced project and contributors
+  https://www.nuget.org/packages/Iced/1.21.0
+Microsoft.ApplicationInsights 2.23.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.ApplicationInsights/2.23.0
+Microsoft.CodeCoverage 18.12.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.CodeCoverage/18.12.0
+Microsoft.Diagnostics.NETCore.Client 0.2.510501 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Diagnostics.NETCore.Client/0.2.510501
+Microsoft.Diagnostics.Runtime 3.1.512801 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Diagnostics.Runtime/3.1.512801
+Microsoft.Diagnostics.Tracing.TraceEvent 3.1.21 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Diagnostics.Tracing.TraceEvent/3.1.21
+Microsoft.DiaSymReader 2.2.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.DiaSymReader/2.2.10
+Microsoft.DotNet.PlatformAbstractions 3.1.6 | Package file: LICENSE.TXT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.DotNet.PlatformAbstractions/3.1.6
+Microsoft.Extensions.DependencyInjection.Abstractions 8.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection.Abstractions/8.0.0
+Microsoft.Extensions.DependencyModel 10.0.10 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.DependencyModel/10.0.10
+Microsoft.Extensions.Logging.Abstractions 8.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/8.0.0
+Microsoft.NET.Sdk.WebAssembly.Pack 10.0.15 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NET.Sdk.WebAssembly.Pack/10.0.15
+Microsoft.NET.Sdk.WebAssembly.Pack 11.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NET.Sdk.WebAssembly.Pack/11.0.0
+Microsoft.NET.Test.Sdk 18.12.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.NET.Test.Sdk/18.12.0
+Microsoft.Testing.Extensions.CodeCoverage 18.12.0 | Package file: License.txt
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Testing.Extensions.CodeCoverage/18.12.0
+Microsoft.Testing.Extensions.Telemetry 2.5.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Testing.Extensions.Telemetry/2.5.3
+Microsoft.Testing.Extensions.TrxReport.Abstractions 2.5.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Testing.Extensions.TrxReport.Abstractions/2.5.3
+Microsoft.Testing.Extensions.TrxReport 2.5.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Testing.Extensions.TrxReport/2.5.3
+Microsoft.Testing.Platform.MSBuild 2.5.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Testing.Platform.MSBuild/2.5.3
+Microsoft.Testing.Platform 2.5.3 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.Testing.Platform/2.5.3
+Microsoft.TestPlatform.ObjectModel 18.12.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.TestPlatform.ObjectModel/18.12.0
+Microsoft.TestPlatform.TestHost 18.12.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Microsoft.TestPlatform.TestHost/18.12.0
+Mono.Cecil 0.11.6 | MIT
+  https://www.nuget.org/packages/Mono.Cecil/0.11.6
+Perfolizer 0.6.1 | MIT
+  Copyright (C) 2020-2025 Andrey Akinshin
+  https://www.nuget.org/packages/Perfolizer/0.6.1
+Pragmastat 3.2.4 | MIT
+  Copyright (C) 2025 Andrey Akinshin
+  https://www.nuget.org/packages/Pragmastat/3.2.4
+PublicApiGenerator 11.5.4 | MIT
+  Copyright Jake Ginnivan 2010-2025. All rights reserved.
+  https://www.nuget.org/packages/PublicApiGenerator/11.5.4
+ReactiveUI.Binding.Avalonia 12.1.0 | MIT
+  Copyright (c) 2026 ReactiveUI and Contributors
+  https://www.nuget.org/packages/ReactiveUI.Binding.Avalonia/12.1.0
+ReactiveUI.Primitives.Avalonia 10.2.3 | MIT
+  Copyright (c) ReactiveUI Association Inc 2026
+  https://www.nuget.org/packages/ReactiveUI.Primitives.Avalonia/10.2.3
+SafeSign 1.0.0 | MIT
+  Copyright (c) 2026 Glenn Watson and Contributors
+  https://www.nuget.org/packages/SafeSign/1.0.0
+System.CodeDom 6.0.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.CodeDom/6.0.0
+System.CodeDom 9.0.5 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.CodeDom/9.0.5
+System.IO.Packaging 10.0.2 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.IO.Packaging/10.0.2
+System.Management 9.0.5 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Management/9.0.5
+System.Reflection.TypeExtensions 4.7.0 | MIT
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/System.Reflection.TypeExtensions/4.7.0
+Tmds.DBus.Protocol 0.94.1 | MIT
+  Tom Deseyn
+  https://www.nuget.org/packages/Tmds.DBus.Protocol/0.94.1
+TUnit.Assertions 1.90.0 | MIT
+  Copyright (c) Tom Longhurst 2026
+  https://www.nuget.org/packages/TUnit.Assertions/1.90.0
+TUnit.Core 1.90.0 | MIT
+  Copyright (c) Tom Longhurst 2026
+  https://www.nuget.org/packages/TUnit.Core/1.90.0
+TUnit.Engine 1.90.0 | MIT
+  Copyright (c) Tom Longhurst 2026
+  https://www.nuget.org/packages/TUnit.Engine/1.90.0
+TUnit 1.90.0 | MIT
+  Copyright (c) Tom Longhurst 2026
+  https://www.nuget.org/packages/TUnit/1.90.0
+Xamarin.AndroidX.Activity 1.12.4.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Activity/1.12.4.1
+Xamarin.AndroidX.Annotation.Jvm 1.10.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Annotation.Jvm/1.10.0.1
+Xamarin.AndroidX.AppCompat 1.7.1.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.AppCompat/1.7.1.3
+Xamarin.AndroidX.Collection.Jvm 1.6.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Collection.Jvm/1.6.0.1
+Xamarin.AndroidX.Core.SplashScreen 1.2.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Core.SplashScreen/1.2.0.3
+Xamarin.AndroidX.CursorAdapter 1.0.0.36 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CursorAdapter/1.0.0.36
+Xamarin.AndroidX.CustomView 1.2.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.CustomView/1.2.0.3
+Xamarin.AndroidX.DocumentFile 1.1.0.3 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.DocumentFile/1.1.0.3
+Xamarin.AndroidX.DrawerLayout 1.2.0.20 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.DrawerLayout/1.2.0.20
+Xamarin.AndroidX.Emoji2.ViewsHelper 1.6.0.2 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Emoji2.ViewsHelper/1.6.0.2
+Xamarin.AndroidX.Emoji2 1.6.0.2 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Emoji2/1.6.0.2
+Xamarin.AndroidX.Fragment 1.8.9.2 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Fragment/1.8.9.2
+Xamarin.AndroidX.Loader 1.1.0.36 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Loader/1.1.0.36
+Xamarin.AndroidX.NavigationEvent.Android 1.0.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.NavigationEvent.Android/1.0.2.1
+Xamarin.AndroidX.NavigationEvent 1.0.2.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.NavigationEvent/1.0.2.1
+Xamarin.AndroidX.ResourceInspection.Annotation 1.0.1.24 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ResourceInspection.Annotation/1.0.1.24
+Xamarin.AndroidX.ViewPager 1.1.0.6 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.ViewPager/1.1.0.6
+Xamarin.AndroidX.Window.WindowCore.Jvm 1.5.1.2 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window.WindowCore.Jvm/1.5.1.2
+Xamarin.AndroidX.Window.WindowCore 1.5.1.2 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window.WindowCore/1.5.1.2
+Xamarin.AndroidX.Window 1.5.1.2 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.AndroidX.Window/1.5.1.2
+Xamarin.JSpecify 1.0.0.7 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.JSpecify/1.0.0.7
+Xamarin.Kotlin.StdLib 2.4.0.1 | MIT AND Apache-2.0
+  © Microsoft Corporation. All rights reserved.
+  https://www.nuget.org/packages/Xamarin.Kotlin.StdLib/2.4.0.1
+
+3. License texts and notices for included code and artwork
+----------------------------------------------------------
+
+=== ScottPlot license ===
+src/CrissCross.Plot.Core/Notices/LICENSE.txt
+
+MIT License
+
+Copyright (c) 2018 Scott Harden / Harden Technologies, LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== ScottPlot third-party notices ===
+src/CrissCross.Plot.Core/Notices/NOTICES.txt
+
+ScottPlot is provided under the MIT License.
+https://scottplot.net
+https://github.com/scottplot/scottplot
+Some third-party components it includes require attribution text
+to accompany the binary builds included in this package. Although
+this information is present in the source code of the relevant files,
+it is also reproduced here so it can be distributed as plain text.
+
+
+
+
+
+################################################################################
+# The following notice is included in:
+#   Collections/CircularBuffer.cs
+#   CompilerServices/Index.cs
+#   Primitives/Color.cs
+################################################################################
+The MIT License (MIT)
+
+Copyright (c) .NET Foundation and Contributors
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+
+
+
+
+
+################################################################################
+# The following notice is included in:
+#   Colormaps/Algae.cs
+#   Colormaps/Amp.cs
+#   Colormaps/Balance.cs
+#   Colormaps/Curl.cs
+#   Colormaps/Deep.cs
+#   Colormaps/Delta.cs
+#   Colormaps/Dense.cs
+#   Colormaps/Diff.cs
+#   Colormaps/Haline.cs
+#   Colormaps/Ice.cs
+#   Colormaps/Matter.cs
+#   Colormaps/Oxy.cs
+#   Colormaps/Phase.cs
+#   Colormaps/Rain.cs
+#   Colormaps/Solar.cs
+#   Colormaps/Speed.cs
+#   Colormaps/Tarn.cs
+#   Colormaps/Tempo.cs
+#   Colormaps/Thermal.cs
+#   Colormaps/Topo.cs
+#   Colormaps/Turbid.cs
+################################################################################
+The MIT License (MIT)
+
+Copyright (c) 2015 Kristen M. Thyng
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+
+
+
+
+
+################################################################################
+# The following notice is included in:
+#   Colormaps/Jet.cs
+################################################################################
+The MIT License (MIT)
+
+Copyright (c) <2012> ICRL
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+
+
+
+
+
+################################################################################
+# The following notice is included in:
+#   Colormaps/Turbo.cs
+################################################################################
+Copyright 2019 Google LLC
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Apache License
+Version 2.0, January 2004
+http://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1. Definitions.
+
+"License" shall mean the terms and conditions for use, reproduction,
+and distribution as defined by Sections 1 through 9 of this document.
+
+"Licensor" shall mean the copyright owner or entity authorized by
+the copyright owner that is granting the License.
+
+"Legal Entity" shall mean the union of the acting entity and all
+other entities that control, are controlled by, or are under common
+control with that entity. For the purposes of this definition,
+"control" means (i) the power, direct or indirect, to cause the
+direction or management of such entity, whether by contract or
+otherwise, or (ii) ownership of fifty percent (50%) or more of the
+outstanding shares, or (iii) beneficial ownership of such entity.
+
+"You" (or "Your") shall mean an individual or Legal Entity
+exercising permissions granted by this License.
+
+"Source" form shall mean the preferred form for making modifications,
+including but not limited to software source code, documentation
+source, and configuration files.
+
+"Object" form shall mean any form resulting from mechanical
+transformation or translation of a Source form, including but
+not limited to compiled object code, generated documentation,
+and conversions to other media types.
+
+"Work" shall mean the work of authorship, whether in Source or
+Object form, made available under the License, as indicated by a
+copyright notice that is included in or attached to the work
+(an example is provided in the Appendix below).
+
+"Derivative Works" shall mean any work, whether in Source or Object
+form, that is based on (or derived from) the Work and for which the
+editorial revisions, annotations, elaborations, or other modifications
+represent, as a whole, an original work of authorship. For the purposes
+of this License, Derivative Works shall not include works that remain
+separable from, or merely link (or bind by name) to the interfaces of,
+the Work and Derivative Works thereof.
+
+"Contribution" shall mean any work of authorship, including
+the original version of the Work and any modifications or additions
+to that Work or Derivative Works thereof, that is intentionally
+submitted to Licensor for inclusion in the Work by the copyright owner
+or by an individual or Legal Entity authorized to submit on behalf of
+the copyright owner. For the purposes of this definition, "submitted"
+means any form of electronic, verbal, or written communication sent
+to the Licensor or its representatives, including but not limited to
+communication on electronic mailing lists, source code control systems,
+and issue tracking systems that are managed by, or on behalf of, the
+Licensor for the purpose of discussing and improving the Work, but
+excluding communication that is conspicuously marked or otherwise
+designated in writing by the copyright owner as "Not a Contribution."
+
+"Contributor" shall mean Licensor and any individual or Legal Entity
+on behalf of whom a Contribution has been received by Licensor and
+subsequently incorporated within the Work.
+
+2. Grant of Copyright License. Subject to the terms and conditions of
+this License, each Contributor hereby grants to You a perpetual,
+worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+copyright license to reproduce, prepare Derivative Works of,
+publicly display, publicly perform, sublicense, and distribute the
+Work and such Derivative Works in Source or Object form.
+
+3. Grant of Patent License. Subject to the terms and conditions of
+this License, each Contributor hereby grants to You a perpetual,
+worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+(except as stated in this section) patent license to make, have made,
+use, offer to sell, sell, import, and otherwise transfer the Work,
+where such license applies only to those patent claims licensable
+by such Contributor that are necessarily infringed by their
+Contribution(s) alone or by combination of their Contribution(s)
+with the Work to which such Contribution(s) was submitted. If You
+institute patent litigation against any entity (including a
+cross-claim or counterclaim in a lawsuit) alleging that the Work
+or a Contribution incorporated within the Work constitutes direct
+or contributory patent infringement, then any patent licenses
+granted to You under this License for that Work shall terminate
+as of the date such litigation is filed.
+
+4. Redistribution. You may reproduce and distribute copies of the
+Work or Derivative Works thereof in any medium, with or without
+modifications, and in Source or Object form, provided that You
+meet the following conditions:
+
+(a) You must give any other recipients of the Work or
+Derivative Works a copy of this License; and
+
+(b) You must cause any modified files to carry prominent notices
+stating that You changed the files; and
+
+(c) You must retain, in the Source form of any Derivative Works
+that You distribute, all copyright, patent, trademark, and
+attribution notices from the Source form of the Work,
+excluding those notices that do not pertain to any part of
+the Derivative Works; and
+
+(d) If the Work includes a "NOTICE" text file as part of its
+distribution, then any Derivative Works that You distribute must
+include a readable copy of the attribution notices contained
+within such NOTICE file, excluding those notices that do not
+pertain to any part of the Derivative Works, in at least one
+of the following places: within a NOTICE text file distributed
+as part of the Derivative Works; within the Source form or
+documentation, if provided along with the Derivative Works; or,
+within a display generated by the Derivative Works, if and
+wherever such third-party notices normally appear. The contents
+of the NOTICE file are for informational purposes only and
+do not modify the License. You may add Your own attribution
+notices within Derivative Works that You distribute, alongside
+or as an addendum to the NOTICE text from the Work, provided
+that such additional attribution notices cannot be construed
+as modifying the License.
+
+You may add Your own copyright statement to Your modifications and
+may provide additional or different license terms and conditions
+for use, reproduction, or distribution of Your modifications, or
+for any such Derivative Works as a whole, provided Your use,
+reproduction, and distribution of the Work otherwise complies with
+the conditions stated in this License.
+
+5. Submission of Contributions. Unless You explicitly state otherwise,
+any Contribution intentionally submitted for inclusion in the Work
+by You to the Licensor shall be under the terms and conditions of
+this License, without any additional terms or conditions.
+Notwithstanding the above, nothing herein shall supersede or modify
+the terms of any separate license agreement you may have executed
+with Licensor regarding such Contributions.
+
+6. Trademarks. This License does not grant permission to use the trade
+names, trademarks, service marks, or product names of the Licensor,
+except as required for reasonable and customary use in describing the
+origin of the Work and reproducing the content of the NOTICE file.
+
+7. Disclaimer of Warranty. Unless required by applicable law or
+agreed to in writing, Licensor provides the Work (and each
+Contributor provides its Contributions) on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+implied, including, without limitation, any warranties or conditions
+of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+PARTICULAR PURPOSE. You are solely responsible for determining the
+appropriateness of using or redistributing the Work and assume any
+risks associated with Your exercise of permissions under this License.
+
+8. Limitation of Liability. In no event and under no legal theory,
+whether in tort (including negligence), contract, or otherwise,
+unless required by applicable law (such as deliberate and grossly
+negligent acts) or agreed to in writing, shall any Contributor be
+liable to You for damages, including any direct, indirect, special,
+incidental, or consequential damages of any character arising as a
+result of this License or out of the use or inability to use the
+Work (including but not limited to damages for loss of goodwill,
+work stoppage, computer failure or malfunction, or any and all
+other commercial damages or losses), even if such Contributor
+has been advised of the possibility of such damages.
+
+9. Accepting Warranty or Additional Liability. While redistributing
+the Work or Derivative Works thereof, You may choose to offer,
+and charge a fee for, acceptance of support, warranty, indemnity,
+or other liability obligations and/or rights consistent with this
+License. However, in accepting such obligations, You may act only
+on Your own behalf and on Your sole responsibility, not on behalf
+of any other Contributor, and only if You agree to indemnify,
+defend, and hold each Contributor harmless for any liability
+incurred by, or claims asserted against, such Contributor by reason
+of your accepting any such warranty or additional liability.
+
+END OF TERMS AND CONDITIONS
+
+APPENDIX: How to apply the Apache License to your work.
+
+To apply the Apache License to your work, attach the following
+boilerplate notice, with the fields enclosed by brackets "[]"
+replaced with your own identifying information. (Don't include
+the brackets!)  The text should be enclosed in the appropriate
+comment syntax for the file format. We also recommend that a
+file or class name and description of purpose be included on the
+same "printed page" as the copyright notice for easier
+identification within third-party archives.
+
+Copyright [yyyy] [name of copyright owner]
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+
+
+
+
+
+
+
+################################################################################
+# The following notice is included in:
+#   Palettes/Category10.cs
+#   Palettes/Category20.cs
+################################################################################
+Copyright (c) 2015-2018, University of Washington Interactive Data Lab
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+may be used to endorse or promote products derived from this software
+without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+
+
+
+
+
+
+################################################################################
+# The following notice is included in:
+#   Palettes/Microcharts.cs
+################################################################################
+MIT License
+
+Copyright (c) 2017 Aloïs Deniel
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+
+
+
+
+
+################################################################################
+# The following notice is included in:
+#   SampleData.cs
+################################################################################
+Open Data Commons Open Database License (ODbL) v1.0
+Contains information from GeyserTimes.org (https://geysertimes.org/index.php),
+which is made available here under the Open Database License
+(https://opendatacommons.org/licenses/odbl/1-0/).
+
+
+
+
+
+
+
+
+################################################################################
+# The following notice is included in:
+#   Triangulation/Delaunator.cs
+################################################################################
+MIT License
+
+Copyright (c) 2019 Patryk Grech
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== WPF UI license ===
+https://raw.githubusercontent.com/lepoco/wpfui/main/LICENSE
+
+MIT License
+
+Copyright (c) 2021-2025 Leszek Pomianowski and WPF UI Contributors. https://lepo.co/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== BBCode.WPF license ===
+https://raw.githubusercontent.com/ChrisPulman/BBCode.WPF/main/LICENSE
+
+MIT License
+
+Copyright (c) 2023 Chris Pulman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== VirtualizingWrapPanel license ===
+https://raw.githubusercontent.com/sbaeumlisberger/VirtualizingWrapPanel/master/LICENSE
+
+MIT License
+
+Copyright (c) 2019 S. Bäumlisberger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== Fluent System Icons license ===
+https://raw.githubusercontent.com/microsoft/fluentui-system-icons/main/LICENSE
+
+MIT License
+
+Copyright (c) 2020 Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== Fluent System Icons notices ===
+https://raw.githubusercontent.com/microsoft/fluentui-system-icons/main/NOTICE
+
+This project uses third party material from the projects listed below. The original copyright notice and the license under which Microsoft received such Third Party OSS, are set forth below. Such licenses and notices are provided for informational purposes only. Microsoft licenses the Third Party OSS to you under the licensing terms for the Microsoft product or service. Microsoft reserves all other rights not expressly granted under this agreement, whether by implication, estoppel or otherwise.
+
+------------
+
+replace
+
+Copyright (c) 2020 Alessandro Maclaine
+
+Provided for Informational Purposes Only
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the Software), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------
+
+avocado
+
+Copyright (c) 2020 Alex Lockwood
+
+Provided for Informational Purposes Only
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the Software), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------
+
+yargs
+
+Copyright (c) 2020 yargs
+
+Provided for Informational Purposes Only
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the Software), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------
+
+=== Modern UI Icons: Windows Phone XAML artwork ===
+https://raw.githubusercontent.com/Templarian/WindowsIcons/master/WindowsPhone/license.txt
+
+# License
+
+Please carefully understand the license and download the latest icons at ModernUIIcons.com.
+
+## Understand Your Rights
+No Attribution and No Derived Works
+http://creativecommons.org/licenses/by-nd/3.0/ *
+
+- If your project is open source include this license file in the source.
+- Nothing is needed in the front facing project (UNLESS you
+  are using any of the icons listed below in the attribution section).
+- Commercial use is not only allowed but encouraged. If it is an icon
+  in the attribution list below, you still need to attribute those!
+- Do not distribute the entire package (I've allowed this dozens of
+  times for open source projects, but email me first).
+
+## Creator
+- Austin Andrews (@templarian)
+
+## Contributor**
+- Jay Zawrotny (@JayZawrotny)
+  - A Bunch
+- Oren Nachman
+  - appbar.chevron.down
+  - appbar.chevron.up
+  - appbar.chevron.left
+  - appbar.chevron.right
+
+## Derived Works
+- Alex Peattie
+  - Social: http://www.alexpeattie.com/projects/justvector_icons/
+
+## Attribution***
+- Kris Vandermotten (@kvandermotten)
+  - appbar.medical.pulse
+- Constantin Kichinsky (@kichinsky)
+  - appbar.currency.rubles
+  - appbar.currency.grivna
+- Massimo Savazzi (@msavazzi)
+  - List of missing exported icons
+- Proletkult Graphik, from The Noun Project
+  - appbar.draw.pen (inspired)
+- Olivier Guin, from The Noun Project
+  - appbar.draw.marker
+- Gibran Bisio, from The Noun Project
+  - appbar.draw.bucket
+Andrew Forrester, from The Noun Project
+  - appbar.fingerprint
+
+* The license is for attribution, but this is not required.
+** Developers and designers that emailed Templarian the source .design icons to be added into the package. PNGs also accepted, but may take longer to be added.
+*** Icons I've copied so closely you want to attribute them and are also under the CC license.
+
+Contact
+- http://templarian.com/
+- admin[@]templarian[.]com
+
+* Does not apply to copyrighted logos
+- Skype
+- Facebook
+- Twitter
+- etc...
+
+=== Pictogrammers icon collection license ===
+https://raw.githubusercontent.com/Templarian/MaterialDesign-SVG/master/LICENSE
+
+Pictogrammers Free License
+--------------------------
+
+This icon collection is released as free, open source, and GPL friendly by
+the [Pictogrammers](http://pictogrammers.com/) icon group. You may use it
+for commercial projects, open source projects, or anything really.
+
+# Icons: Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+Some of the icons are redistributed under the Apache 2.0 license. All other
+icons are either redistributed under their respective licenses or are
+distributed under the Apache 2.0 license.
+
+# Fonts: Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+All web and desktop fonts are distributed under the Apache 2.0 license. Web
+and desktop fonts contain some icons that are redistributed under the Apache
+2.0 license. All other icons are either redistributed under their respective
+licenses or are distributed under the Apache 2.0 license.
+
+# Code: MIT (https://opensource.org/licenses/MIT)
+The MIT license applies to all non-font and non-icon files.
+
+=== Apache License 2.0: XamlAnimatedGif, the bundled Open Sans fonts and applicable icons ===
+https://raw.githubusercontent.com/XamlAnimatedGif/XamlAnimatedGif/master/LICENSE.txt
+
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "{}"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright {yyyy} {name of copyright owner}
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.

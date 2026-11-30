@@ -1,0 +1,22 @@
+<linker>
+  <assembly fullname="Splat.Core">
+    <type fullname="Splat.DisposalActions">
+      <!-- This disposal callback reads Value only when IsValueCreated is true.
+           It never creates T or needs its parameterless constructor. -->
+      <method name="ForLazy">
+        <attribute fullname="System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute" assembly="System.Private.CoreLib">
+          <argument>Trimming</argument>
+          <argument>IL2091</argument>
+        </attribute>
+      </method>
+      <type name="&lt;&gt;c__DisplayClass0_0`1">
+        <field name="lazy">
+          <attribute fullname="System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute" assembly="System.Private.CoreLib">
+            <argument>Trimming</argument>
+            <argument>IL2091</argument>
+          </attribute>
+        </field>
+      </type>
+    </type>
+  </assembly>
+</linker>

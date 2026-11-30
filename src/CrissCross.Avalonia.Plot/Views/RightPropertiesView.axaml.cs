@@ -94,11 +94,13 @@ public partial class RightPropertiesView : ReactiveUserControl<RightPropertiesVi
     /// <summary>Updates editors when the selected settings change.</summary>
     /// <param name="sender">The view model.</param>
     /// <param name="e">The changed property.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ModelPropertyChanged(object? sender, PropertyChangedEventArgs e) => RefreshEditors();
 
     /// <summary>Refreshes selector snapshots when the available choices change.</summary>
     /// <param name="sender">The changed choices collection.</param>
     /// <param name="e">The collection change.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void ChoicesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshEditors();
 
     /// <summary>Refreshes editors on the Avalonia UI dispatcher.</summary>

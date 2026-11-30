@@ -69,10 +69,10 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
     public IObservable<bool?>? CanNavigateBack => NavigationFrame?.CanNavigateBackObservable;
 
     /// <summary>Gets or sets a value indicating whether back navigation is enabled.</summary>
-    /// <remarks>The navigation frame copies this value when it is created. Later changes here are not passed to the frame by this control.</remarks>
     /// <value>
     ///   <c>true</c> if back navigation is enabled; otherwise, <c>false</c> or <see langword="null"/>. The default is <c>true</c>.
     /// </value>
+    /// <remarks>The navigation frame copies this value when it is created. Changing this property does not update an existing frame.</remarks>
     public bool? NavigateBackIsEnabled
     {
         get => GetValue(NavigateBackIsEnabledProperty);

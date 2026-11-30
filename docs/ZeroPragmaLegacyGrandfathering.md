@@ -1,6 +1,6 @@
 # Zero Pragma Legacy Grandfathering
 
-`agent.md` remains authoritative for new and touched production code: do not add `#pragma warning disable` and remove existing pragmas when a file is materially changed.
+`AGENTS.md` is authoritative for new and touched production code: do not add `#pragma warning disable` and remove existing pragmas when a file is materially changed.
 
 For the final validation wave, the following existing production-source pragmas are explicitly grandfathered as legacy debt and are out of scope for unrelated feature cards. They must not be copied into new code. Any card that changes one of these files should either remove the listed pragma by fixing the underlying warning or update this inventory with a narrower, reviewed rationale.
 

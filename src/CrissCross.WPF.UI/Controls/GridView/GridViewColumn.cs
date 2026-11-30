@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Extends GridViewColumn with MinWidth and MaxWidth properties.</summary>
+/// <summary>Lets CrissCross row presenters limit a grid column to a minimum and maximum width.</summary>
 /// <example>
 /// <code lang="xml">
 /// &lt;ui:ListView&gt;
@@ -42,13 +42,15 @@ public class GridViewColumn : System.Windows.Controls.GridViewColumn
         new FrameworkPropertyMetadata(double.PositiveInfinity, OnMaxWidthChanged));
 
     /// <summary>Gets or sets the minimum width of the column.</summary>
+    /// <value>The minimum width in device-independent units. The default is zero.</value>
     public double MinWidth
     {
         get => (double)GetValue(MinWidthProperty);
         set => SetValue(MinWidthProperty, value);
     }
 
-    /// <summary>Gets or sets the gets or sets the maximum width of the column. value.</summary>
+    /// <summary>Gets or sets the maximum width of the column.</summary>
+    /// <value>The maximum width in device-independent units. Positive infinity leaves it unrestricted.</value>
     public double MaxWidth
     {
         get => (double)GetValue(MaxWidthProperty);
@@ -59,7 +61,8 @@ public class GridViewColumn : System.Windows.Controls.GridViewColumn
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Updates the width of the column to be clamped between MinWidth and MaxWidth.</summary>
+    /// <summary>Limits a finite width to the range between <see cref="MinWidth"/> and <see cref="MaxWidth"/>.</summary>
+    /// <remarks>Automatic or infinite widths remain unchanged.</remarks>
     internal void UpdateDesiredWidth()
     {
         if (double.IsNaN(Width) || double.IsInfinity(Width))
@@ -70,23 +73,23 @@ public class GridViewColumn : System.Windows.Controls.GridViewColumn
         Width = Math.Clamp(Width, MinWidth, MaxWidth);
     }
 
-    /// <summary>Raises the <see cref="E:MinWidthChanged" /> event.</summary>
-    /// <param name="e">The <see cref="DependencyPropertyChangedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Lets derived columns respond to a change in the minimum width.</summary>
+    /// <param name="e">The old and new minimum widths.</param>
     protected virtual void OnMinWidthChanged(DependencyPropertyChangedEventArgs e)
     {
         // Hook for derived classes to react to MinWidth property changes
     }
 
-    /// <summary>Raises the <see cref="E:MaxWidthChanged" /> event.</summary>
-    /// <param name="e">The <see cref="DependencyPropertyChangedEventArgs"/> instance containing the event data.</param>
+    /// <summary>Lets derived columns respond to a change in the maximum width.</summary>
+    /// <param name="e">The old and new maximum widths.</param>
     protected virtual void OnMaxWidthChanged(DependencyPropertyChangedEventArgs e)
     {
         // Hook for derived classes to react to MaxWidth property changes
     }
 
-    /// <summary>Provides the OnMinWidthChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a minimum width change to a column's override.</summary>
+    /// <param name="d">The object on which the minimum width changed.</param>
+    /// <param name="e">The data describing the width change.</param>
     private static void OnMinWidthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not GridViewColumn self)
@@ -97,9 +100,9 @@ public class GridViewColumn : System.Windows.Controls.GridViewColumn
         self.OnMinWidthChanged(e);
     }
 
-    /// <summary>Provides the OnMaxWidthChanged member.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Passes a maximum width change to a column's override.</summary>
+    /// <param name="d">The object on which the maximum width changed.</param>
+    /// <param name="e">The data describing the width change.</param>
     private static void OnMaxWidthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not GridViewColumn self)

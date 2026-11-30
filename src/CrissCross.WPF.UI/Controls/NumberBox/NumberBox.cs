@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a control that can be used to display and edit numbers.</summary>
+/// <summary>Displays and edits a number using a culture-aware formatter and optional step buttons.</summary>
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(NumberBox), "NumberBox.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -103,10 +103,11 @@ public partial class NumberBox : TextBox
         typeof(EventHandler<RoutedEventArgs>),
         typeof(NumberBox));
 
-    /// <summary>Stores the _valueUpdating value.</summary>
+    /// <summary>Prevents a nested value change from repeating the range and display updates.</summary>
     private int _valueUpdating;
 
-    /// <summary>Provides the NumberBox member.</summary>
+    /// <summary>Initializes static members of the <see cref="NumberBox"/> class.</summary>
+    /// <remarks>Sets the default input to a single line.</remarks>
     static NumberBox()
     {
         AcceptsReturnProperty.OverrideMetadata(typeof(NumberBox), new FrameworkPropertyMetadata(false));
@@ -114,41 +115,39 @@ public partial class NumberBox : TextBox
         MinLinesProperty.OverrideMetadata(typeof(NumberBox), new FrameworkPropertyMetadata(1));
     }
 
-    /// <inheritdoc />
+    /// <summary>Initializes a new instance of the <see cref="NumberBox"/> class.</summary>
     public NumberBox() => NumberFormatter ??= GetRegionalSettingsAwareDecimalFormatter();
 
-    /// <summary>Occurs after the user triggers evaluation of new input by pressing the Enter key, clicking a spin
-    /// button, or by changing focus.</summary>
+    /// <summary>Occurs when the value changes, including when a user commits input or code assigns a different value.</summary>
     public event EventHandler<RoutedEventArgs> ValueChanged
     {
         add => AddHandler(ValueChangedEvent, value);
         remove => RemoveHandler(ValueChangedEvent, value);
     }
 
-    /// <summary>Gets or sets the numeric value of a <see cref="NumberBox"/>.</summary>
+    /// <summary>Gets or sets the edited number, or null for an empty box.</summary>
+    /// <remarks>Values outside the minimum or maximum are clamped. Bindings use two-way updates by default.</remarks>
     public double? Value
     {
         get => (double?)GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
-    /// <summary>Gets or sets the number of decimal places to be rounded when converting from Text to Value.</summary>
+    /// <summary>Gets or sets the number of decimal places used when rounding the displayed text. The default is six.</summary>
     public int MaxDecimalPlaces
     {
         get => (int)GetValue(MaxDecimalPlacesProperty);
         set => SetValue(MaxDecimalPlacesProperty, value);
     }
 
-    /// <summary>Gets or sets the value that is added to or subtracted from <see cref="Value"/> when a small change is
-    /// made, such as with an arrow key or scrolling.</summary>
+    /// <summary>Gets or sets the step used by the arrow keys and spin buttons. The default is 1.</summary>
     public double SmallChange
     {
         get => (double)GetValue(SmallChangeProperty);
         set => SetValue(SmallChangeProperty, value);
     }
 
-    /// <summary>Gets or sets the value that is added to or subtracted from <see cref="Value"/> when a large change is
-    /// made, such as with the PageUP and PageDown keys.</summary>
+    /// <summary>Gets or sets the step used by Page Up and Page Down. The default is 10.</summary>
     public double LargeChange
     {
         get => (double)GetValue(LargeChangeProperty);
@@ -169,29 +168,29 @@ public partial class NumberBox : TextBox
         set => SetValue(MinimumProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets whether the control will accept and evaluate a
-    /// basic formulaic expression entered as input.</summary>
+    /// <summary>Gets or sets a value indicating whether expression input is requested.</summary>
+    /// <remarks>The input path passes text to the number parser. This flag does not make the default parser evaluate formulas.</remarks>
     public bool AcceptsExpression
     {
         get => (bool)GetValue(AcceptsExpressionProperty);
         set => SetValue(AcceptsExpressionProperty, value);
     }
 
-    /// <summary>Gets or sets the number formatter.</summary>
+    /// <summary>Gets or sets the formatter that converts numbers to text. It must also implement <see cref="INumberParser"/>.</summary>
     public INumberFormatter NumberFormatter
     {
         get => (INumberFormatter)GetValue(NumberFormatterProperty);
         set => SetValue(NumberFormatterProperty, value);
     }
 
-    /// <summary>Gets or sets the GetValue value.</summary>
+    /// <summary>Gets or sets where to show the spin buttons. The default is inline.</summary>
     public NumberBoxSpinButtonPlacementMode SpinButtonPlacementMode
     {
         get => (NumberBoxSpinButtonPlacementMode)GetValue(SpinButtonPlacementModeProperty);
         set => SetValue(SpinButtonPlacementModeProperty, value);
     }
 
-    /// <summary>Gets or sets the input validation behavior to invoke when invalid input is entered.</summary>
+    /// <summary>Gets or sets the requested validation mode. The built-in validation does not branch on this setting.</summary>
     public NumberBoxValidationMode ValidationMode
     {
         get => (NumberBoxValidationMode)GetValue(ValidationModeProperty);
@@ -269,7 +268,7 @@ public partial class NumberBox : TextBox
 
     /// <summary>Is called when <see cref="Value" /> in this <see cref="NumberBox" /> changes.</summary>
     /// <param name="d">The d.</param>
-    /// <param name="oldValue">The old value.</param>
+    /// <param name="oldValue">The previous value, or null if the box had no number.</param>
     protected virtual void OnValueChanged(DependencyObject d, double? oldValue)
     {
         if (Interlocked.Exchange(ref _valueUpdating, 1) != 0)
@@ -313,19 +312,19 @@ public partial class NumberBox : TextBox
         ValidateInput();
     }
 
-    /// <summary>Provides the GetRegionalSettingsAwareDecimalFormatter member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Creates the formatter used when the box has no custom formatter.</summary>
+    /// <returns>A formatter that uses the current culture to parse and display numbers.</returns>
     private static ValidateNumberFormatter GetRegionalSettingsAwareDecimalFormatter() => new();
 
-    /// <summary>Provides the OnValuePropertyChanged member.</summary>
-    /// <param name="numberBox">The number box.</param>
-    /// <param name="oldValue">The old value.</param>
+    /// <summary>Forwards a value change to the box so it can validate and update its text.</summary>
+    /// <param name="numberBox">The box whose numeric value changed.</param>
+    /// <param name="oldValue">The former value, or null if the box had no number.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnValuePropertyChanged(NumberBox numberBox, double? oldValue) => numberBox.OnValueChanged(numberBox, oldValue);
 
-    /// <summary>Provides the OnNumberFormatterPropertyChanged member.</summary>
-    /// <param name="newValue">The new value.</param>
-    /// <exception cref="ArgumentException">An argument is not valid.</exception>
+    /// <summary>Checks that the changed formatter can also parse user input.</summary>
+    /// <param name="newValue">The formatter assigned to the number box.</param>
+    /// <exception cref="ArgumentException">The formatter does not implement <see cref="INumberParser"/>.</exception>
     private static void OnNumberFormatterPropertyChanged(object newValue)
     {
         if (newValue is INumberParser)
@@ -375,8 +374,8 @@ public partial class NumberBox : TextBox
         return true;
     }
 
-    /// <summary>Provides the StepValue member.</summary>
-    /// <param name="change">The change value.</param>
+    /// <summary>Commits the typed text before stepping the value, then moves the caret to the end.</summary>
+    /// <param name="change">The signed amount to add. The step starts from zero when the box is empty.</param>
     private void StepValue(double change)
     {
 #if DEBUG
@@ -397,7 +396,7 @@ public partial class NumberBox : TextBox
         MoveCaretToTextEnd();
     }
 
-    /// <summary>Provides the UpdateTextToValue member.</summary>
+    /// <summary>Displays the value rounded to the configured decimal places, or clears the text if the value is null.</summary>
     private void UpdateTextToValue()
     {
         // text = value
@@ -411,11 +410,11 @@ public partial class NumberBox : TextBox
         SetCurrentValue(TextProperty, newText);
     }
 
-    /// <summary>Provides the UpdateValueToText member.</summary>
+    /// <summary>Parses and validates the edited text before updating the numeric value.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateValueToText() => ValidateInput();
 
-    /// <summary>Provides the ValidateInput member.</summary>
+    /// <summary>Clears the value for blank input, clamps parsed numbers to range and restores the display if parsing returns null.</summary>
     private void ValidateInput()
     {
         var text = Text.Trim();
@@ -452,6 +451,6 @@ public partial class NumberBox : TextBox
         UpdateTextToValue();
     }
 
-    /// <summary>Provides the MoveCaretToTextEnd member.</summary>
+    /// <summary>Places the caret after the last character of the displayed text.</summary>
     private void MoveCaretToTextEnd() => CaretIndex = Text.Length;
 }

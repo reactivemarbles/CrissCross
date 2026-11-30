@@ -8,14 +8,13 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the NumberBoxSpinButtonPlacementMode member.</summary>
+/// <summary>Specifies the placement of the buttons that increase or decrease the number.</summary>
 public enum NumberBoxSpinButtonPlacementMode
 {
     /// <summary>The spin buttons are not displayed.</summary>
     Hidden = 0,
 
-    /// <summary>The spin buttons have two visual states, depending on focus. By default, the spin buttons are displayed
-    /// in a compact, vertical orientation. When the Numberbox gets focus, the spin buttons expand.</summary>
+    /// <summary>Requests compact, vertical buttons that expand when the number box gets focus.</summary>
     Compact = 1,
 
     /// <summary>The spin buttons are displayed in an expanded, horizontal orientation.</summary>

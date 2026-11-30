@@ -17,10 +17,10 @@ internal static class DoubleComparison
     /// <summary>The relative comparison tolerance.</summary>
     private const double RelativeTolerance = 1E-10;
 
-    /// <summary>Determines whether two values are equal within a scale-aware tolerance.</summary>
-    /// <param name="left">The first value.</param>
-    /// <param name="right">The second value.</param>
-    /// <returns><see langword="true" /> when the values are sufficiently close.</returns>
+    /// <summary>Compares two numbers using an absolute or relative tolerance, whichever is larger.</summary>
+    /// <param name="left">One number to compare.</param>
+    /// <param name="right">The other number. The larger absolute number sets the scale.</param>
+    /// <returns>True when the difference is within tolerance, both values are NaN, or both are the same infinity.</returns>
     internal static bool AreClose(double left, double right)
     {
         if (double.IsNaN(left) || double.IsNaN(right))

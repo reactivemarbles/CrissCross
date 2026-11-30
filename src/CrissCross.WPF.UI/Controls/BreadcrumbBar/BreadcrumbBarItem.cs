@@ -39,14 +39,14 @@ public class BreadcrumbBarItem : System.Windows.Controls.ContentControl
         typeof(BreadcrumbBarItem),
         new(false));
 
-    /// <summary>The self property.</summary>
+    /// <summary>Property for <see cref="Self"/>.</summary>
     public static readonly DependencyProperty SelfProperty = DependencyProperty.Register(
         nameof(Self),
         typeof(BreadcrumbBarItem),
         typeof(BreadcrumbBarItem),
         new(null));
 
-    /// <summary>The navigation type property.</summary>
+    /// <summary>Property for <see cref="NavigationType"/>.</summary>
     public static readonly DependencyProperty NavigationTypeProperty = DependencyProperty.Register(
         nameof(NavigationType),
         typeof(Type),
@@ -56,34 +56,29 @@ public class BreadcrumbBarItem : System.Windows.Controls.ContentControl
     /// <summary>Initializes a new instance of the <see cref="BreadcrumbBarItem"/> class.</summary>
     public BreadcrumbBarItem() => Self = this;
 
-    /// <summary>Gets or sets the type of the navigation.</summary>
-    /// <value>
-    /// The type of the navigation.
-    /// </value>
+    /// <summary>Gets or sets the view model type that the bar navigates to when the item is clicked.</summary>
+    /// <value>Set this to a type registered with the navigation host.</value>
     public Type NavigationType
     {
         get => (Type)GetValue(NavigationTypeProperty);
         set => SetValue(NavigationTypeProperty, value);
     }
 
-    /// <summary>Gets the self.</summary>
-    /// <value>
-    /// The self.
-    /// </value>
+    /// <summary>Gets a reference to this item for use in template bindings.</summary>
     public BreadcrumbBarItem Self
     {
         get => (BreadcrumbBarItem)GetValue(SelfProperty);
         private set => SetValue(SelfProperty, value);
     }
 
-    /// <summary>Gets or sets displayed <see cref="IconElement"/>.</summary>
+    /// <summary>Gets or sets the icon beside the item content. The default is no icon.</summary>
     public IconElement? Icon
     {
         get => (IconElement)GetValue(IconProperty);
         set => SetValue(IconProperty, value);
     }
 
-    /// <summary>Gets or sets get or sets margin for the <see cref="Icon"/>.</summary>
+    /// <summary>Gets or sets the space around the icon in device-independent pixels. The default is zero.</summary>
     public Thickness IconMargin
     {
         get => (Thickness)GetValue(IconMarginProperty);

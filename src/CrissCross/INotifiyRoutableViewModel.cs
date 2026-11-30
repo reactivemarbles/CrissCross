@@ -10,27 +10,24 @@ namespace CrissCross.Reactive;
 namespace CrissCross;
 #endif
 
-/// <summary>INotifiy Routable ViewModel.</summary>
+/// <summary>Lets a routed view model respond before and after navigation.</summary>
 /// <seealso cref="IReactiveObject" />
 /// <seealso cref="IUseHostedNavigation" />
 public interface INotifiyRoutableViewModel : IReactiveObject, IUseHostedNavigation
 {
-    /// <summary>Gets the name.</summary>
-    /// <value>
-    /// The name.
-    /// </value>
+    /// <summary>Gets the view model identifier used in navigation notifications.</summary>
     new string? Name { get; }
 
-    /// <summary>Raises the <see cref="E:NavigatedFrom"/> event.</summary>
-    /// <param name="e">The navigation event data.</param>
+    /// <summary>Handles navigation away from this view model.</summary>
+    /// <param name="e">The completed navigation, including its source and destination.</param>
     void WhenNavigatedFrom(IViewModelNavigationEventArgs e);
 
-    /// <summary>Raises the <see cref="E:NavigatedTo"/> event.</summary>
-    /// <param name="e">The navigation event data.</param>
-    /// <param name="disposables">The disposable resources for the active view.</param>
+    /// <summary>Handles navigation to this view model.</summary>
+    /// <param name="e">The completed navigation, including its source and destination.</param>
+    /// <param name="disposables">The collection for resources tied to the active view.</param>
     void WhenNavigatedTo(IViewModelNavigationEventArgs e, CompositeDisposable disposables);
 
-    /// <summary>Raises the <see cref="E:Navigating"/> event.</summary>
-    /// <param name="e">The navigating event data.</param>
+    /// <summary>Handles a pending navigation request before the host applies it.</summary>
+    /// <param name="e">The pending request, which the handler can cancel.</param>
     void WhenNavigating(IViewModelNavigatingEventArgs e);
 }

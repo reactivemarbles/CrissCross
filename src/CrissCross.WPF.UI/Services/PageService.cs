@@ -8,11 +8,10 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>Service that provides pages for navigation.</summary>
-/// <param name="serviceProvider">The service provider.</param>
+/// <summary>Resolves WPF navigation pages from the application's registered services.</summary>
+/// <param name="serviceProvider">The provider to query for each requested page type.</param>
 /// <remarks>
-/// Initializes a new instance of the <see cref="PageService" /> class.
-/// Creates new instance and attaches the <see cref="IServiceProvider" />.
+/// Initializes a new instance of the <see cref="PageService"/> class.
 /// </remarks>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class PageService(IServiceProvider serviceProvider) : IPageService
@@ -29,10 +28,10 @@ public sealed class PageService(IServiceProvider serviceProvider) : IPageService
     public FrameworkElement? GetPage(Type pageType) =>
         serviceProvider.GetService(CheckIsFrameworkElement(pageType)) as FrameworkElement;
 
-    /// <summary>Provides the CheckIsFrameworkElement member.</summary>
-    /// <param name="pageType">The pageType value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when <c>!typeof(FrameworkElement).IsAssignableFrom(pageType)</c>.</exception>
+    /// <summary>Verifies that a requested page type is a WPF framework element.</summary>
+    /// <param name="pageType">The requested page type.</param>
+    /// <returns>The validated page type.</returns>
+    /// <exception cref="InvalidOperationException">The type does not derive from <see cref="FrameworkElement"/> and is not that type itself.</exception>
     private static Type CheckIsFrameworkElement(Type pageType)
     {
         if (!typeof(FrameworkElement).IsAssignableFrom(pageType))

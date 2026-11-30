@@ -102,13 +102,13 @@ public class Stepper : ItemsControl
     protected override Type StyleKeyOverride => typeof(Stepper);
 
     /// <summary>Requests navigation to the specified step key.</summary>
-    /// <remarks>
-    /// If the step is available, this method sets <see cref="CurrentKey"/>. It then runs the step's enter command and <see cref="StepRequestedCommand"/> when each can run.
-    /// </remarks>
     /// <param name="stepKey">
     /// The stable step key. Spaces at each end are ignored. Nothing happens when it is <see langword="null"/> or blank,
     /// when <see cref="State"/> has no such step, or when the step is not available.
     /// </param>
+    /// <remarks>
+    /// If the step is available, this method sets <see cref="CurrentKey"/>. It then runs the step's enter command and <see cref="StepRequestedCommand"/> when each can run.
+    /// </remarks>
     public void RequestStep(string? stepKey)
     {
         var normalizedKey = (stepKey ?? string.Empty).Trim();

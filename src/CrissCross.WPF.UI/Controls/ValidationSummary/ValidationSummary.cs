@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Presents aggregate validation messages and exposes a field navigation command hook.</summary>
+/// <summary>Lists validation messages and can send the selected message to a field navigation command.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ValidationSummary : ItemsControl
 {
@@ -28,7 +28,7 @@ public class ValidationSummary : ItemsControl
         typeof(ValidationSummary),
         new(null));
 
-    /// <summary>Gets or sets the aggregate validation state shown by this summary.</summary>
+    /// <summary>Gets or sets the state that supplies the displayed messages. Null clears the list.</summary>
     public ValidationSummaryState? SummaryState
     {
         get => (ValidationSummaryState?)GetValue(SummaryStateProperty);
@@ -46,9 +46,9 @@ public class ValidationSummary : ItemsControl
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Provides the OnSummaryStateChanged member.</summary>
-    /// <param name="dependencyObject">The dependencyObject value.</param>
-    /// <param name="args">The event arguments.</param>
+    /// <summary>Replaces the item source with the new summary's messages, or clears it when there is no summary.</summary>
+    /// <param name="dependencyObject">The validation summary whose state changed.</param>
+    /// <param name="args">The change data that supplies the replacement state.</param>
     private static void OnSummaryStateChanged(
         DependencyObject dependencyObject,
         DependencyPropertyChangedEventArgs args)

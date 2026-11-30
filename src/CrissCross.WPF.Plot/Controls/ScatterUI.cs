@@ -210,12 +210,12 @@ public partial class ScatterUI : RxObject, IPlottableUI
     }
 
     /// <summary>Replaces the current scatter plot data with the specified X and Y coordinate values.</summary>
-    /// <remarks>The method removes the old scatter item and adds a new one that shows markers without a connecting line.
-    /// The new item keeps the axes of the old one, but not its color or other style settings. A scatter item must already exist.</remarks>
     /// <param name="x">The X values. Their count sets the number of points.</param>
     /// <param name="y">The Y values, matched to the X values by position. It must have at least as many items as <paramref name="x"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="x"/> or <paramref name="y"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="y"/> has fewer items than <paramref name="x"/>.</exception>
+    /// <remarks>The method removes the old scatter item and adds a new one that shows markers without a connecting line.
+    /// The new item keeps the axes of the old one, but not its color or other style settings. A scatter item must already exist.</remarks>
     public void InsertData(IList<double> x, IList<double> y)
     {
         ThrowHelper.ThrowIfNull(x, nameof(x));
@@ -263,9 +263,10 @@ public partial class ScatterUI : RxObject, IPlottableUI
     }
 
     /// <summary>Subscribes to a data stream and replaces the scatter points with each valid item.</summary>
+    /// <param name="observable">The data stream. Items are ignored if the name or a list is null, a list is empty or the list sizes differ.</param>
     /// <remarks>If automatic or manual scaling is on, the bottom and left axes are fitted to the data, with a margin of 1.
     /// The plot is not refreshed while the chart settings are paused. Disposing this object ends the subscription.</remarks>
-    /// <param name="observable">The data stream. Items are ignored if the name or a list is null, a list is empty or the list sizes differ.</param>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateScatter(IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable) =>
         observable
             .Where(static data =>

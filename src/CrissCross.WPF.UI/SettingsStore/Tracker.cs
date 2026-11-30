@@ -14,31 +14,25 @@ namespace CrissCross.Reactive.WPF.UI;
 namespace CrissCross.WPF.UI;
 #endif
 
-/// <summary>
-/// A StateTracker is an object responsible for tracking the specified properties of the specified target objects.
-/// Tracking means persisting the values of the specified object properties, and restoring this data when appropriate.
-/// </summary>
-/// <param name="store">The factory that will create an IStore for each tracked object's data.</param>
+/// <summary>Saves and restores the configured properties of tracked objects.</summary>
+/// <param name="store">The store that holds the tracked objects' data.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="Tracker"/> class.
-/// Creates a new instance of the state tracker with the specified storage.
 /// </remarks>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Tracker(IStore store)
 {
-    /// <summary>Configurations for types.</summary>
+    /// <summary>Stores the shared tracking configuration for each registered type.</summary>
     private readonly Dictionary<Type, TrackingConfiguration> _typeConfigurations = [];
 
-    /// <summary>Weak reference dictionary.</summary>
+    /// <summary>Stores each object's tracking configuration without keeping the object alive.</summary>
     private readonly ConditionalWeakTable<object, TrackingConfiguration> _configurationsDict = new();
 
-    /// <summary>Provides the _trackedObjects member.</summary>
+    /// <summary>Lists the tracked objects without keeping them alive.</summary>
     private readonly List<WeakReference> _trackedObjects = [];
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="Tracker"/> class.
-    /// Creates a StateTracker that uses json files in a per-user folder to store the data.
-    /// </summary>
+    /// <summary>Initializes a new instance of the <see cref="Tracker"/> class.</summary>
+    /// <remarks>Stores data in JSON files in the current user's application data folder.</remarks>
     public Tracker()
         : this(new JsonFileStore()) { }
 
@@ -209,10 +203,9 @@ public class Tracker(IStore store)
         }
     }
 
-    /// <summary>This is internal to allow TrackingConfiguration to call it so we can avoid the extra lookup (finding
-    /// the configuration).</summary>
-    /// <param name="target">The target object.</param>
-    /// <param name="config">The config value.</param>
+    /// <summary>Restores saved state and begins tracking an object with a configuration already in hand.</summary>
+    /// <param name="target">The object to track.</param>
+    /// <param name="config">The configuration that restores state and subscribes to save events.</param>
     internal void Track(object target, TrackingConfiguration config)
     {
         ThrowHelper.ThrowIfNull(target, nameof(target));
@@ -227,17 +220,17 @@ public class Tracker(IStore store)
         _trackedObjects.Add(new(target));
     }
 
-    /// <summary>Provides the RemoveFromList member.</summary>
-    /// <param name="target">The target object.</param>
+    /// <summary>Removes an object from the tracking list and its configuration from the object cache.</summary>
+    /// <param name="target">The object to remove.</param>
     internal void RemoveFromList(object target)
     {
         _ = _configurationsDict.Remove(target);
         _ = _trackedObjects.RemoveAll(t => t.Target == target);
     }
 
-    /// <summary>Provides the FindConfiguration member.</summary>
-    /// <param name="type">The type value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Looks for a registered configuration on a type and then on its base types.</summary>
+    /// <param name="type">The type to search first.</param>
+    /// <returns>The closest registered configuration, or null if none exists.</returns>
     private TrackingConfiguration? FindConfiguration(Type type)
     {
         if (_typeConfigurations.TryGetValue(type, out var value))

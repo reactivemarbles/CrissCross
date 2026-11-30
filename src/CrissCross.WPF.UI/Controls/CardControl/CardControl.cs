@@ -15,7 +15,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the CardControl member.</summary>
+/// <summary>Displays a clickable card with a header, content and an optional icon.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class CardControl : System.Windows.Controls.Primitives.ButtonBase, IIconControl
 {
@@ -40,7 +40,7 @@ public class CardControl : System.Windows.Controls.Primitives.ButtonBase, IIconC
         typeof(CardControl),
         new(new CornerRadius(0)));
 
-    /// <summary>Gets or sets header is the data used to for the header of each item in the control.</summary>
+    /// <summary>Gets or sets the header content for the card. The default is no header.</summary>
     [Bindable(true)]
     public object Header
     {
@@ -48,7 +48,7 @@ public class CardControl : System.Windows.Controls.Primitives.ButtonBase, IIconC
         set => SetValue(HeaderProperty, value);
     }
 
-    /// <summary>Gets or sets displayed <see cref="IconElement"/>.</summary>
+    /// <summary>Gets or sets the icon shown on the card. The default is no icon.</summary>
     [Bindable(true)]
     [Category("Appearance")]
     public IconElement? Icon
@@ -57,7 +57,7 @@ public class CardControl : System.Windows.Controls.Primitives.ButtonBase, IIconC
         set => SetValue(IconProperty, value);
     }
 
-    /// <summary>Gets or sets the corner radius of the control.</summary>
+    /// <summary>Gets or sets the corner radii in device-independent pixels. The default gives square corners.</summary>
     [Bindable(true)]
     [Category("Appearance")]
     public CornerRadius CornerRadius
@@ -70,10 +70,7 @@ public class CardControl : System.Windows.Controls.Primitives.ButtonBase, IIconC
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Returns class-specific <see cref="T:System.Windows.Automation.Peers.AutomationPeer" /> implementations
-    /// for the Windows Presentation Foundation (WPF) infrastructure.</summary>
-    /// <returns>
-    /// The type-specific <see cref="T:System.Windows.Automation.Peers.AutomationPeer" /> implementation.
-    /// </returns>
+    /// <summary>Creates the accessibility peer for this card.</summary>
+    /// <returns>A peer that exposes the card to Windows UI Automation.</returns>
     protected override AutomationPeer OnCreateAutomationPeer() => new CardControlAutomationPeer(this);
 }

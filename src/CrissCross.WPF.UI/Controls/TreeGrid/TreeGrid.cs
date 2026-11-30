@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Work in progress.</summary>
+/// <summary>Provides a WPF selector with configurable headers for a tree grid.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class TreeGrid : System.Windows.Controls.Primitives.Selector
 {
@@ -21,7 +21,7 @@ public class TreeGrid : System.Windows.Controls.Primitives.Selector
         typeof(TreeGrid),
         new(new ObservableCollection<TreeGridHeader>(), OnHeadersChanged));
 
-    /// <summary>Gets or sets content is the data used to generate the child elements of this control.</summary>
+    /// <summary>Gets or sets the collection of headers for the grid.</summary>
     [Bindable(true)]
     public ObservableCollection<TreeGridHeader> Headers
     {
@@ -33,14 +33,14 @@ public class TreeGrid : System.Windows.Controls.Primitives.Selector
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Called when [headers changed].</summary>
+    /// <summary>Lets a derived grid respond when the header collection is replaced.</summary>
     protected virtual void OnHeadersChanged() { }
 
-    /// <summary>Called when [content changed].</summary>
+    /// <summary>Provides a hook for a derived grid to respond to content changes.</summary>
     protected virtual void OnContentChanged() { }
 
-    /// <summary>Provides the OnHeadersChanged member.</summary>
-    /// <param name="d">The d value.</param>
+    /// <summary>Notifies the grid that its header collection has changed.</summary>
+    /// <param name="d">The object whose header collection changed.</param>
     /// <param name="_">Unused event arguments required by the dependency property callback.</param>
     private static void OnHeadersChanged(DependencyObject d, DependencyPropertyChangedEventArgs _)
     {

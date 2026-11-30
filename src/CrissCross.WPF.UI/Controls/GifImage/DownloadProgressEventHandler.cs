@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Provides the DownloadProgressEventHandler member.</summary>
-/// <param name="d">The d value.</param>
-/// <param name="e">The event arguments.</param>
+/// <summary>Handles updates while an animated image source downloads.</summary>
+/// <param name="d">The element that raised the routed event.</param>
+/// <param name="e">The download percentage, or -1 when the server does not report its length.</param>
 public delegate void DownloadProgressEventHandler(DependencyObject d, DownloadProgressEventArgs e);

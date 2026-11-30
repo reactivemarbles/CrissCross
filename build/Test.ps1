@@ -9,9 +9,9 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'ValidateFiles.ps1')
 $sourceDirectory = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../src'))
 $resultsPath = [System.IO.Path]::GetFullPath($ResultsDirectory, $sourceDirectory)
-$testProjects = @(Get-ChildItem -LiteralPath (Join-Path $sourceDirectory 'Tests') -Recurse -File -Filter '*.Tests.csproj' | Sort-Object FullName)
+$testProjects = @(Get-ChildItem -LiteralPath (Join-Path $sourceDirectory 'tests') -Recurse -File -Filter '*.Tests.csproj' | Sort-Object FullName)
 if ($testProjects.Count -eq 0) {
-    throw 'No test projects were found under src/Tests.'
+    throw 'No test projects were found under src/tests.'
 }
 
 Push-Location $sourceDirectory

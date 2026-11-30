@@ -62,13 +62,19 @@ Right-click a hyperlink to **Open Hyperlink**, **Edit Hyperlink** (enter its add
 
 The Input page contains a paged document, a reusable ribbon, and a second editor for clipboard transfer. Both use the platform clipboard. Deterministic sample buttons temporarily use an in-memory adapter.
 
-`src/CrissCross.Avalonia.UI.Gallery/Fixtures/WordInteropSample.rtf` contains three explicit pages, different fonts/colors, Unicode text, a hyperlink, an embedded PNG, and a table. Copy the fixture to a temporary location before opening it in Microsoft Word so Word's file lock does not interfere with builds. Select all in Word, copy, focus the gallery editor, select all, and paste. Repeat in the opposite direction using a new unsaved Word document.
+`src/examples/CrissCross.Avalonia.UI.Gallery/Fixtures/WordInteropSample.rtf` contains three explicit pages, different fonts/colors, Unicode text, a hyperlink, an embedded PNG, and a table. Copy the fixture to a temporary location before opening it in Microsoft Word so Word's file lock does not interfere with builds. Select all in Word, copy, focus the gallery editor, select all, and paste. Repeat in the opposite direction using a new unsaved Word document.
 
 Choose Word's **Keep Source Formatting** paste option when verifying exported fonts, colors and highlighting. Word's **Merge Formatting** option deliberately applies destination formatting.
 
 `Fixtures/WordNativeSample.docx` was saved by Microsoft Word from the rich fixture. The gallery's **Open Word Document** and **Save Word Document** actions exercise native DOCX interchange. The test project independently validates exports using Microsoft's Open XML SDK; the production editor uses BCL ZIP/XML and its existing HTML dependencies.
 
-Run the Gallery with `--native-richtext-automation` to exercise the native Windows accessibility adapter.
+To check the native Windows accessibility adapter in the gallery, run this command on Windows from the repository root:
+
+```powershell
+dotnet run --file build/RunAvaloniaNativeAutomation.cs
+```
+
+This separate launcher uses Windows runtime COM without trimming. The regular gallery does not load the adapter.
 
 ## Compatibility boundaries
 

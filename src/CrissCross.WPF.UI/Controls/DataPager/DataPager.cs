@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.WPF.UI.Controls;
 namespace CrissCross.WPF.UI.Controls;
 #endif
 
-/// <summary>Represents a paging/navigation surface for local or remote data sources.</summary>
+/// <summary>Requests pages of data from a local or remote source.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class DataPager : Control
 {
@@ -133,9 +133,9 @@ public class DataPager : Control
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Creates a page request for the specified zero-based page index.</summary>
-    /// <param name="pageIndex">The requested page index.</param>
-    /// <returns>The page request snapshot.</returns>
+    /// <summary>Creates a request using the current page size, sort and filter settings.</summary>
+    /// <param name="pageIndex">The zero-based page index. The method limits it to the known page range.</param>
+    /// <returns>The request snapshot. Without pagination state, the page size is 20 and only negative indexes are clamped.</returns>
     public PageRequest CreateRequest(int pageIndex)
     {
         var state = PaginationState;
@@ -144,8 +144,8 @@ public class DataPager : Control
         return new(clampedPageIndex, pageSize, SortKey, SortDescending, QueryState);
     }
 
-    /// <summary>Emits a page request for the specified zero-based page index.</summary>
-    /// <param name="pageIndex">The requested page index.</param>
+    /// <summary>Updates the current request and runs the request command if the command accepts it.</summary>
+    /// <param name="pageIndex">The requested zero-based page index.</param>
     public void MoveToPage(int pageIndex)
     {
         var request = CreateRequest(pageIndex);
@@ -159,28 +159,28 @@ public class DataPager : Control
         PageRequestCommand.Execute(request);
     }
 
-    /// <summary>Provides the PageNavigationCommand member.</summary>
+    /// <summary>Wraps a page navigation action and a check for whether it can run.</summary>
     /// <param name="execute">The action to execute when the command runs.</param>
     /// <param name="canExecute">The predicate used to determine whether the command can run.</param>
     private sealed class PageNavigationCommand(Action execute, Func<bool> canExecute) : ICommand
     {
-        /// <summary>Stores the _execute value.</summary>
+        /// <summary>The action that submits the page request.</summary>
         private readonly Action _execute = execute;
 
-        /// <summary>Stores the _canExecute value.</summary>
+        /// <summary>The check for whether the requested move is available.</summary>
         private readonly Func<bool> _canExecute = canExecute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the navigation action runs.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the navigation action is available.</summary>
+        /// <param name="parameter">The command argument. The check ignores it.</param>
+        /// <returns><c>true</c> when the availability check passes; otherwise, <c>false</c>.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter.</param>
+        /// <summary>Requests the page and raises the command availability event.</summary>
+        /// <param name="parameter">The command argument. The action ignores it.</param>
         public void Execute(object? parameter)
         {
             if (!CanExecute(parameter))

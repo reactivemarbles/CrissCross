@@ -8,16 +8,16 @@ namespace CrissCross.Reactive.WPF.UI.Controls.Decoding;
 namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
-/// <summary>Provides the GifCommentExtension member.</summary>
+/// <summary>Holds text stored in an optional GIF comment extension. It does not draw text into a frame.</summary>
 internal sealed class GifCommentExtension : GifExtension
 {
-    /// <summary>Provides the ExtensionLabel member.</summary>
+    /// <summary>The GIF label for a comment extension.</summary>
     internal const int ExtensionLabel = 0xFE;
 
     /// <summary>Initializes a new instance of the <see cref="GifCommentExtension"/> class.</summary>
     private GifCommentExtension() { }
 
-    /// <summary>Gets the Text value.</summary>
+    /// <summary>Gets the comment text decoded as UTF-8 after reading the extension.</summary>
     internal string? Text { get; private set; }
 
     internal override GifBlockKind Kind
@@ -25,9 +25,9 @@ internal sealed class GifCommentExtension : GifExtension
         get => GifBlockKind.SpecialPurpose;
     }
 
-    /// <summary>Provides the ReadAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the comment data blocks after the extension label.</summary>
+    /// <param name="stream">The GIF stream at the first comment data block.</param>
+    /// <returns>A task that supplies the extension with its decoded text.</returns>
     internal static async Task<GifCommentExtension> ReadAsync(Stream stream)
     {
         var comment = new GifCommentExtension();
@@ -35,9 +35,9 @@ internal sealed class GifCommentExtension : GifExtension
         return comment;
     }
 
-    /// <summary>Provides the ReadInternalAsync member.</summary>
-    /// <param name="stream">The stream value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Joins the comment's data blocks and decodes their bytes as text.</summary>
+    /// <param name="stream">The source positioned just after the comment extension label.</param>
+    /// <returns>A task that completes when the comment has been read.</returns>
     private async Task ReadInternalAsync(Stream stream)
     {
         // Note: at this point, the label (0xFE) has already been read
