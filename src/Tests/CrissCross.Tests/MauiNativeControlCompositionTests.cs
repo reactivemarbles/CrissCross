@@ -273,12 +273,14 @@ public sealed class MauiNativeControlCompositionTests
     /// <param name="buttons">The buttons to inspect.</param>
     /// <param name="text">The requested text.</param>
     /// <returns>The matching button.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>buttons.Find(button =&gt; button.Text == text)</c> is <see langword="null"/>.</exception>
     private static Button FindButton(List<Button> buttons, string text) =>
         buttons.Find(button => button.Text == text) ?? throw new InvalidOperationException("Expected a matching button.");
 
     /// <summary>Gets button text values.</summary>
     /// <param name="buttons">The buttons to inspect.</param>
     /// <returns>The button text values.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>buttons[index].Text</c> is <see langword="null"/>.</exception>
     private static string[] GetButtonTexts(List<Button> buttons)
     {
         var texts = new string[buttons.Count];
@@ -293,6 +295,7 @@ public sealed class MauiNativeControlCompositionTests
     /// <summary>Gets label text values.</summary>
     /// <param name="labels">The labels to inspect.</param>
     /// <returns>The label text values.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>labels[index].Text</c> is <see langword="null"/>.</exception>
     private static string[] GetLabelTexts(List<Label> labels)
     {
         var texts = new string[labels.Count];
@@ -330,6 +333,7 @@ public sealed class MauiNativeControlCompositionTests
     /// <typeparam name="T">The item type.</typeparam>
     /// <param name="items">The items to inspect.</param>
     /// <returns>The only item.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>items.Count != ExpectedSingleCount</c>.</exception>
     private static T GetSingle<T>(IReadOnlyList<T> items)
     {
         if (items.Count != ExpectedSingleCount)

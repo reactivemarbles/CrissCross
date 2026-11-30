@@ -14,6 +14,7 @@ public sealed class BBCodeExternalLinkRequestedEventArgs : EventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="BBCodeExternalLinkRequestedEventArgs"/> class.</summary>
     /// <param name="uri">The allowed external URI requested by the user.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>uri</c> is <see langword="null"/>.</exception>
     public BBCodeExternalLinkRequestedEventArgs(Uri uri) => Uri = uri ?? throw new ArgumentNullException(nameof(uri));
 
     /// <summary>Gets the external URI requested by the user.</summary>

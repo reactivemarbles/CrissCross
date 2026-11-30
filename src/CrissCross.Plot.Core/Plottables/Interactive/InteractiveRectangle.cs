@@ -112,8 +112,7 @@ public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
         else if (handle.Index == (int)Handles.Body)
         {
             var x1 = point.X - (Rect.Width / Constants.Half);
-            var x2 = point.X + (Rect.Width / Constants.Half);
-            Rect = new(x1, x2, point.Y - (Rect.Height / Constants.Half), point.Y + (Rect.Height / Constants.Half));
+            Rect = new(x1, point.X + (Rect.Width / Constants.Half), point.Y - (Rect.Height / Constants.Half), point.Y + (Rect.Height / Constants.Half));
         }
     }
 

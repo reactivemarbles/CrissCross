@@ -343,6 +343,7 @@ public class ContentDialog : ContentControl
     /// <summary>Shows the dialog asynchronously.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A ContentDialogResult.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>ContentPresenter is null</c>.</exception>
     public async Task<ContentDialogResult> ShowAsync(CancellationToken cancellationToken)
     {
         if (ContentPresenter is null)

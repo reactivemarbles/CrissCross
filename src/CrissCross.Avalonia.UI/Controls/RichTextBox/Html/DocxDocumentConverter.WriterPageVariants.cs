@@ -61,6 +61,7 @@ internal static partial class DocxDocumentConverter
         /// <summary>Enables the Word setting required for the selected header/footer variant.</summary>
         /// <param name="properties">The section properties.</param>
         /// <param name="variant">The region variant.</param>
+        /// <exception cref="InvalidDataException">Thrown when <c>ReadXml(bytes).Root</c> is <see langword="null"/>.</exception>
         private void EnablePageVariant(XElement properties, string variant)
         {
             if (variant == "first")

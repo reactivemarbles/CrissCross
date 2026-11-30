@@ -463,6 +463,7 @@ public static class Generate
     /// <param name="low">Value used for the low portion of the wave.</param>
     /// <param name="high">Value used for the high portion of the wave.</param>
     /// <returns>The generated array of values.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>duty &lt; 0 || duty &gt; 1</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -689,7 +690,6 @@ public static class Generate
 
             for (int x = 0; x < width; x++)
             {
-
                 intensities[y, x] = (((((double)x / width) * span) + min) + valY) / HalvingDivisor;
             }
         }

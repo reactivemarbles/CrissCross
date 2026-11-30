@@ -88,6 +88,7 @@ internal static partial class DocxDocumentConverter
         /// <summary>Initializes a new instance of the <see cref="PackageWriter"/> class.</summary>
         /// <param name="parts">The package parts.</param>
         /// <param name="path">The main part.</param>
+        /// <exception cref="InvalidDataException">Thrown when <c>ReadXml(types).Root</c> is <see langword="null"/>.</exception>
         internal PackageWriter(Dictionary<string, byte[]> parts, string path)
         {
             _parts = parts;
@@ -220,6 +221,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="element">The source.</param>
         /// <param name="inherited">The inherited properties.</param>
         /// <returns>The combined properties.</returns>
+        /// <exception cref="InvalidDataException">Thrown when <c>original.Name != Word + "rPr"</c>.</exception>
         private static XElement InlineProperties(IElement element, XElement inherited)
         {
             var properties = new XElement(inherited);
@@ -355,6 +357,7 @@ internal static partial class DocxDocumentConverter
         /// <summary>Updates page margins while retaining header/footer distances.</summary>
         /// <param name="section">The source section.</param>
         /// <param name="properties">The Word section properties.</param>
+        /// <exception cref="InvalidDataException">Thrown when <c>values.Length != 4</c>.</exception>
         private static void WriteSectionMargins(IElement section, XElement properties)
         {
             if (section.GetAttribute("data-page-padding") is not { } padding)
@@ -389,6 +392,8 @@ internal static partial class DocxDocumentConverter
         /// <summary>Decodes an embedded image without downloading external resources.</summary>
         /// <param name="image">The image element.</param>
         /// <returns>The content type, extension, and bytes.</returns>
+        /// <exception cref="NotSupportedException">Thrown when <c>!source.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase) || comma &lt; 0 || !source[..comma].EndsWith(";base64", StringComparison.OrdinalIgnoreCase)</c>.</exception>
+        /// <exception cref="InvalidDataException">Thrown when <c>bytes.LongLength &gt; MaximumPackageBytes</c>.</exception>
         private static (string Mime, string Extension, byte[] Bytes) ImagePayload(IElement image)
         {
             var source = image.GetAttribute("src") ?? string.Empty;
@@ -424,6 +429,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="width">The image width.</param>
         /// <param name="height">The image height.</param>
         /// <returns>The updated drawing.</returns>
+        /// <exception cref="InvalidDataException">Thrown when <c>original.Name != Word + "drawing"</c>.</exception>
         private static XElement UpdateDrawing(string preserved, string relationship, long width, long height)
         {
             var original = DecodeXml(preserved);
@@ -477,6 +483,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="element">The template.</param>
         /// <param name="target">The parent.</param>
         /// <param name="inherited">The scoped run properties.</param>
+        /// <exception cref="InvalidDataException">Thrown when <c>original.Name == Word + WriterSectionProperties</c>.</exception>
         private void WriteOpaqueInline(IElement element, XElement target, XElement inherited)
         {
             if (element.GetAttribute("data-docx-xml") is not { } opaque)
@@ -563,6 +570,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="element">The HTML element.</param>
         /// <param name="target">The Word container.</param>
         /// <returns>Whether a paragraph was written.</returns>
+        /// <exception cref="NotSupportedException">Thrown when <c>IsUnsupportedBlock(element.LocalName)</c>.</exception>
         private bool WriteParagraphBlock(IElement element, XElement target)
         {
             if (element.GetAttribute("data-note-kind") is not null)
@@ -636,6 +644,8 @@ internal static partial class DocxDocumentConverter
 
         /// <summary>Writes one region and updates its section references.</summary>
         /// <param name="region">The page region template.</param>
+        /// <exception cref="InvalidDataException">Thrown when <c>kind is not (WriterHeader or "footer")</c>.</exception>
+        /// <exception cref="NotSupportedException">Thrown when <c>sections.Count == 0</c>.</exception>
         private void WriteRegion(IElement region)
         {
             var kind = region.GetAttribute("data-page-region");
@@ -852,6 +862,7 @@ internal static partial class DocxDocumentConverter
         /// <summary>Builds a table and materializes row-span continuation cells.</summary>
         /// <param name="element">The HTML table.</param>
         /// <returns>The Word table.</returns>
+        /// <exception cref="InvalidDataException">Thrown when <c>active.Count != 0</c>.</exception>
         private XElement WriteTable(IElement element)
         {
             var tableProperties = Properties(element, "tblPr");
@@ -925,6 +936,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="active">The merge state.</param>
         /// <param name="column">The current column.</param>
         /// <returns>The consumed grid columns.</returns>
+        /// <exception cref="InvalidDataException">Thrown when <c>active.ContainsKey(column + offset)</c>.</exception>
         private int WriteTableCell(XElement row, IElement source, Dictionary<int, (int Remaining, int Span)> active, int column)
         {
             var span = PositiveInteger(source.GetAttribute("colspan"), 1);
@@ -968,6 +980,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="list">The source list.</param>
         /// <param name="target">The Word parent.</param>
         /// <param name="level">The nesting level.</param>
+        /// <exception cref="NotSupportedException">Thrown when <c>level &gt; WriterMaximumListLevel</c>.</exception>
         private void WriteList(IElement list, XElement target, int level)
         {
             if (level > WriterMaximumListLevel)
@@ -991,6 +1004,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="bullet">Whether the list uses bullets.</param>
         /// <param name="start">The optional first number.</param>
         /// <returns>The numbering identifier.</returns>
+        /// <exception cref="InvalidDataException">Thrown when <c>ReadXml(bytes).Root</c> is <see langword="null"/>.</exception>
         private string CreateNumbering(bool bullet, string? start)
         {
             if (_numbering is null)
@@ -1056,6 +1070,7 @@ internal static partial class DocxDocumentConverter
         /// <summary>Writes section page geometry after its content.</summary>
         /// <param name="section">The HTML section.</param>
         /// <param name="target">The Word body.</param>
+        /// <exception cref="InvalidDataException">Thrown when <c>properties.Name != Word + WriterSectionProperties</c>.</exception>
         private void WriteSection(IElement section, XElement target)
         {
             var properties = section.GetAttribute("data-docx-section-properties") is { } encoded

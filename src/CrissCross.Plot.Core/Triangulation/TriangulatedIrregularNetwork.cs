@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Provides triangulation and contour operations for irregular coordinate networks.</summary>
@@ -27,6 +29,7 @@ public class TriangulatedIrregularNetwork
 
     /// <summary>Replaces the points and rebuilds the network triangulation.</summary>
     /// <param name="coordinates">The three-dimensional points to triangulate.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>points.Length == 0</c>.</exception>
     public void Update(IEnumerable<Coordinates3d> coordinates)
     {
         var points = new List<Coordinates3d>(coordinates).ToArray();
@@ -54,6 +57,7 @@ public class TriangulatedIrregularNetwork
     /// <summary>Gets evenly spaced Z coordinates for a requested number of contour intervals.</summary>
     /// <param name="count">The number of intervals between the minimum and maximum Z values.</param>
     /// <returns>The generated Z coordinates.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double[] GetZsByCount(int count) => GetZsByInterval((MaxZ - MinZ) / (count + 1));
 
     /// <summary>Gets Z coordinates separated by the specified interval.</summary>

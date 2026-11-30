@@ -25,6 +25,7 @@ internal static class RichDocumentStructure
     /// <summary>Validates a page's printable area.</summary>
     /// <param name="size">The page size.</param>
     /// <param name="padding">The margins.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>!double.IsFinite(size.Width) || !double.IsFinite(size.Height) || size.Width &lt;= 0 || size.Height &lt;= 0</c>.</exception>
     internal static void ValidateGeometry(Size size, in Thickness padding)
     {
         if (!double.IsFinite(size.Width) || !double.IsFinite(size.Height) || size.Width <= 0 || size.Height <= 0)
@@ -126,6 +127,7 @@ internal static class RichDocumentStructure
     /// <param name="value">The margin attribute.</param>
     /// <param name="fallback">The default margins.</param>
     /// <returns>The margins.</returns>
+    /// <exception cref="FormatException">Thrown when <c>values.Length != MarginValueCount</c>.</exception>
     private static Thickness ReadPadding(string? value, in Thickness fallback)
     {
         if (value is null)

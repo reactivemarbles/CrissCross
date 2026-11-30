@@ -30,6 +30,7 @@ internal static class AvaloniaTestUiThread
     /// <summary>Runs a test action on the shared Avalonia UI thread.</summary>
     /// <param name="action">The action to run.</param>
     /// <returns>The dispatched action task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>ReferenceEquals(completed, Stopped.Task)</c>.</exception>
     internal static async Task RunAsync(Func<Task> action)
     {
         ArgumentNullException.ThrowIfNull(action);

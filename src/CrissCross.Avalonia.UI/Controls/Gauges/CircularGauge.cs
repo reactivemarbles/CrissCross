@@ -360,6 +360,7 @@ public class CircularGauge : TemplatedControl
         {
             return;
         }
+
         PointerAngle = ScaleStartAngle + (((clampedValue - MinValue) / range) * ScaleSweepAngle);
     }
 

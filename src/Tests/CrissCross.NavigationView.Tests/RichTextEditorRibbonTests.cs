@@ -127,6 +127,7 @@ public sealed class RichTextEditorRibbonTests
 
     /// <summary>Changing the target routes formatting commands exclusively to the new editor.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>await Assert.That(candidate).IsTypeOf&lt;RibbonButton&gt;()</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task RibbonRetargetsCommandsAndPreservesSelection()
     {

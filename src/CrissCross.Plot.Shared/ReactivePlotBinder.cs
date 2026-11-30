@@ -77,6 +77,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
     /// <param name="sources">The sources to bind.</param>
     /// <param name="options">Optional binding options.</param>
     /// <returns>An owned connection.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_adapterFactory is null</c>.</exception>
     public IReactivePlotConnection Bind(IEnumerable<IReactivePlotSource> sources, ReactivePlotBindingOptions? options)
     {
         if (_adapterFactory is null)

@@ -113,6 +113,7 @@ internal static partial class WindowsPatternAdapters
 
         /// <summary>Gets the associated table model.</summary>
         /// <returns>The table model.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when <c>((RichTextSemanticAutomationPeer)_node.Peer).TableModel</c> is <see langword="null"/>.</exception>
         private RichTextTable GetModel() => ((RichTextSemanticAutomationPeer)_node.Peer).TableModel
             ?? throw new InvalidOperationException("The document element no longer represents a table.");
 
@@ -201,12 +202,14 @@ internal static partial class WindowsPatternAdapters
 
         /// <summary>Gets the associated cell model.</summary>
         /// <returns>The cell model.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when <c>((RichTextSemanticAutomationPeer)_node.Peer).CellModel</c> is <see langword="null"/>.</exception>
         private RichTextTableCell GetModel() => ((RichTextSemanticAutomationPeer)_node.Peer).CellModel
             ?? throw new InvalidOperationException("The document element no longer represents a table cell.");
 
         /// <summary>Gets the headers whose spans overlap this cell's row or column.</summary>
         /// <param name="columns">Whether to get column headers.</param>
         /// <returns>The header nodes.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when <c>_node.Peer.GetParent()</c> is <see langword="null"/>.</exception>
         private IWindowsRawElementProviderSimple[] Headers(bool columns)
         {
             var result = new List<IWindowsRawElementProviderSimple>();

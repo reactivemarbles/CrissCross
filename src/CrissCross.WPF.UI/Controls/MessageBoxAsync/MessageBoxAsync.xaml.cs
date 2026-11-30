@@ -233,6 +233,7 @@ public partial class MessageBoxAsync : IListenForMessages
     /// <summary>Messages the box show.</summary>
     /// <param name="request">The custom message request.</param>
     /// <returns>A Value.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>request.Buttons.Count == 0</c>.</exception>
     private async Task<CustomMessageBoxResult> MessageBoxShow(CustomMessageBoxRequest request)
     {
         if (request.Buttons.Count == 0)

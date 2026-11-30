@@ -87,6 +87,7 @@ public static class NavigationExtensions
         /// <summary>Navigates a host to a resolved view model type.</summary>
         /// <typeparam name="TViewModel">The view model type.</typeparam>
         /// <param name="request">The typed navigation key request.</param>
+        /// <exception cref="InvalidOperationException">Thrown when <c>AppLocator.Current.GetService&lt;TViewModel&gt;(options.Contract)</c> is <see langword="null"/>.</exception>
         public void Navigate<TViewModel>(NavigationKeyRequest<TViewModel> request)
             where TViewModel : class, IRxObject
         {
@@ -103,6 +104,7 @@ public static class NavigationExtensions
         /// <summary>Navigates a host to a resolved view model type and clears its history.</summary>
         /// <typeparam name="TViewModel">The view model type.</typeparam>
         /// <param name="request">The typed navigation key request.</param>
+        /// <exception cref="InvalidOperationException">Thrown when <c>AppLocator.Current.GetService&lt;TViewModel&gt;(options.Contract)</c> is <see langword="null"/>.</exception>
         public void NavigateAndReset<TViewModel>(NavigationKeyRequest<TViewModel> request)
             where TViewModel : class, IRxObject
         {

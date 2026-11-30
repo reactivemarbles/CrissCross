@@ -69,6 +69,7 @@ public sealed class WindowsPatternAdaptersTests
 
     /// <summary>Verifies native value setters delegate to the original control.</summary>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>WindowsPatternAdapters.GetProvider(node, ValuePatternId) as IWindowsValueProvider</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task SetValue_OrdinaryTextBox_ChangesOriginalControl()
     {
@@ -84,6 +85,7 @@ public sealed class WindowsPatternAdaptersTests
 
     /// <summary>Verifies grid positions in a spanning cell resolve to one native element.</summary>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>WindowsPatternAdapters.GetProvider(node, GridPatternId) as IWindowsGridProvider</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task GetItem_SpanningTableCell_ReturnsStableCellAndHeaders()
     {
@@ -104,6 +106,7 @@ public sealed class WindowsPatternAdaptersTests
 
     /// <summary>Verifies composed selection containers resolve through their public parent peer.</summary>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>WindowsPatternAdapters.GetProvider(childNode, SelectionItemPatternId) as IWindowsSelectionItemProvider</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task GetSelectionContainer_ComposedProvider_ResolvesAncestorNode()
     {
@@ -123,6 +126,7 @@ public sealed class WindowsPatternAdaptersTests
     /// <summary>Requires a single child of a semantic table peer.</summary>
     /// <param name="peer">The semantic parent.</param>
     /// <returns>The single child.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>child is not null</c>.</exception>
     private static AutomationPeer GetSingleChild(AutomationPeer peer)
     {
         AutomationPeer? child = null;

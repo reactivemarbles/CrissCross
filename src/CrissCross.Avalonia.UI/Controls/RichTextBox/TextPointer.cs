@@ -16,6 +16,7 @@ public sealed class TextPointer : IComparable<TextPointer>, IComparable
     /// <summary>Initializes a new instance of the <see cref="TextPointer"/> class.</summary>
     /// <param name="document">The document value.</param>
     /// <param name="offset">The offset value.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>document</c> is <see langword="null"/>.</exception>
     internal TextPointer(FlowDocument document, int offset)
     {
         Document = document ?? throw new ArgumentNullException(nameof(document));

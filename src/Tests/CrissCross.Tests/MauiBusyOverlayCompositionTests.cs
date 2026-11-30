@@ -82,6 +82,7 @@ public sealed class MauiBusyOverlayCompositionTests
 
     /// <summary>Verifies indeterminate operations show the activity indicator and hide optional determinate/cancel controls.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>FindDescendants&lt;Label&gt;(root).Find(static label =&gt; label.Text?.Length == 0)</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task Template_IndeterminateOperationShowsSpinnerAndHidesOptionalControls()
     {
@@ -166,6 +167,7 @@ public sealed class MauiBusyOverlayCompositionTests
     /// <summary>Gets the only visual child from a templated element.</summary>
     /// <param name="element">The visual tree element.</param>
     /// <returns>The only child element.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>match is not null</c>.</exception>
     private static IVisualTreeElement GetSingleVisualChild(IVisualTreeElement element)
     {
         IVisualTreeElement? match = null;
@@ -186,6 +188,7 @@ public sealed class MauiBusyOverlayCompositionTests
     /// <typeparam name="T">The item type.</typeparam>
     /// <param name="items">The items to inspect.</param>
     /// <returns>The only item.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>items.Count != ExpectedSingleCount</c>.</exception>
     private static T GetSingle<T>(List<T> items)
     {
         if (items.Count != ExpectedSingleCount)

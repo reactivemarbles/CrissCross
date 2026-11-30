@@ -46,6 +46,7 @@ public sealed class ApplicationVMHostService<TWindow, TViewModel>(IServiceProvid
 
     /// <summary>Creates main window during activation.</summary>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>(serviceProvider.GetService(typeof(NavigationWindow)) as NavigationWindow)</c> is <see langword="null"/>.</exception>
     private async Task HandleActivationAsync()
     {
         await Task.CompletedTask;

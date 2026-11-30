@@ -21,6 +21,8 @@ internal static class NavigationViewActivator
     /// <param name="pageType"><see cref="FrameworkElement"/> to instantiate.</param>
     /// <param name="dataContext">Additional context to set.</param>
     /// <returns>Instance of the <see cref="FrameworkElement"/> object or <see langword="null"/>.</returns>
+    /// <exception cref="InvalidCastException">Thrown when <c>!typeof(FrameworkElement).IsAssignableFrom(pageType)</c>.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when <c>FindParameterlessConstructor(pageType)</c> is <see langword="null"/>.</exception>
     internal static FrameworkElement? CreateInstance(Type pageType, object? dataContext = null)
     {
         if (!typeof(FrameworkElement).IsAssignableFrom(pageType))
@@ -75,6 +77,7 @@ internal static class NavigationViewActivator
     /// <param name="dataContext">The data context.</param>
     /// <param name="instance">The created instance.</param>
     /// <returns><c>true</c> if an instance was created; otherwise, <c>false</c>.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>FitBestConstructor(pageConstructors, dataContext)</c> is <see langword="null"/>.</exception>
     private static bool TryCreateFromServiceProvider(Type pageType, object? dataContext, out FrameworkElement? instance)
     {
         instance = null;

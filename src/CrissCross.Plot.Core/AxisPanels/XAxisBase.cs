@@ -61,8 +61,7 @@ public abstract class XAxisBase : AxisBase, IXAxis
     /// <returns>The corresponding coordinate position.</returns>
     public double GetCoordinate(float pixel, PixelRect dataArea)
     {
-        var pixelsPerUnit = dataArea.Width / Width;
-        return Min + ((pixel - dataArea.Left) / pixelsPerUnit);
+        return Min + ((pixel - dataArea.Left) / (dataArea.Width / Width));
     }
 
     /// <summary>Gets the rectangle occupied by the axis panel.</summary>

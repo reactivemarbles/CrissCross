@@ -17,6 +17,7 @@ public sealed class RichTextStoryAutomationPeerTests
 {
     /// <summary>Reads resolved story fields, rich semantics and measured bounds.</summary>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>header.GetProvider&lt;IValueProvider&gt;()</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task PageStories_SeparateContent_ExposeReadOnlyValuesAndGeometry()
     {

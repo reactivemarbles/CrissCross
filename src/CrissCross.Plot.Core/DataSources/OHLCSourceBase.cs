@@ -21,6 +21,7 @@ public abstract class OHLCSourceBase : IOHLCSource
 
     /// <summary>Gets the horizontal range of the source timestamps.</summary>
     /// <returns>The earliest and latest timestamp coordinates.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>values.Count == 0</c>.</exception>
     public CoordinateRange GetLimitsX()
     {
         var values = GetOHLCs();
@@ -50,6 +51,7 @@ public abstract class OHLCSourceBase : IOHLCSource
 
     /// <summary>Gets the vertical range spanning all low and high prices.</summary>
     /// <returns>The minimum low and maximum high prices.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>values.Count == 0</c>.</exception>
     public CoordinateRange GetLimitsY()
     {
         var values = GetOHLCs();

@@ -376,6 +376,7 @@ public class TrackingConfiguration : ITrackingConfiguration
     /// <typeparam name="T">Type of target object.</typeparam>
     /// <param name="projection">A projection of properties to track. Allows providing nested object properties.</param>
     /// <returns>ITrackingConfiguration.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>projection?.Body.NodeType != ExpressionType.New</c>.</exception>
     public ITrackingConfiguration Properties<T>(Expression<Func<T, object>> projection)
     {
         if (projection?.Body.NodeType != ExpressionType.New)
@@ -628,6 +629,7 @@ public class TrackingConfiguration : ITrackingConfiguration
     /// <param name="propertyName">The propertyName value.</param>
     /// <param name="t">The t value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>t?.IsValueType == true</c>.</exception>
     private static object? Convert(object? value, string? propertyName, Type? t)
     {
         if (value is null)
@@ -707,6 +709,7 @@ public class TrackingConfiguration : ITrackingConfiguration
 
     /// <summary>Configures the property that determines each tracked object identity.</summary>
     /// <param name="properties">The target properties.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>keyProperty is not null</c>.</exception>
     private void ConfigureTrackingId(IEnumerable<PropertyInfo> properties)
     {
         PropertyInfo? keyProperty = null;

@@ -75,6 +75,7 @@ internal sealed class RtfTableGrid
     /// <param name="attribute">The span attribute.</param>
     /// <param name="remainingRows">The rows remaining in this table.</param>
     /// <returns>The normalized span.</returns>
+    /// <exception cref="FormatException">Thrown when <c>!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var span) || span &lt; 0 || span &gt; MaximumSpan</c>.</exception>
     private static int ReadSpan(IElement element, string attribute, int remainingRows)
     {
         var value = element.GetAttribute(attribute);
@@ -144,6 +145,8 @@ internal sealed class RtfTableGrid
 
     /// <summary>Reserves every grid location occupied by a source cell.</summary>
     /// <param name="cell">The source cell rectangle.</param>
+    /// <exception cref="NotSupportedException">Thrown when <c>cell.Column + cell.ColumnSpan &gt; MaximumSpan</c>.</exception>
+    /// <exception cref="FormatException">Thrown when <c>!Rows[row].TryAdd(column, cell)</c>.</exception>
     private void PlaceCell(RtfTableCell cell)
     {
         if (cell.Column + cell.ColumnSpan > MaximumSpan)

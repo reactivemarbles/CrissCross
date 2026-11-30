@@ -74,6 +74,7 @@ public sealed class WindowsAutomationAbiTests
 
     /// <summary>Verifies UIA BOOL uses four bytes and rectangle arrays use VT_R8.</summary>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>textRangeProviderType.GetMethod(nameof(IWindowsTextRangeProvider.Compare))</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task TextRange_UsesNativeBoolAndDoubleSafeArray()
     {
@@ -93,6 +94,7 @@ public sealed class WindowsAutomationAbiTests
     /// <param name="type">The interface.</param>
     /// <param name="methodName">The array method.</param>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>type.GetMethod(methodName)</c> is <see langword="null"/>.</exception>
     [Test]
     [Arguments(typeof(IWindowsTextProvider), nameof(IWindowsTextProvider.GetSelection))]
     [Arguments(typeof(IWindowsRawElementProviderFragment), nameof(IWindowsRawElementProviderFragment.GetEmbeddedFragmentRoots))]
@@ -108,6 +110,7 @@ public sealed class WindowsAutomationAbiTests
     /// <summary>Requires exactly one native marshaling contract.</summary>
     /// <param name="parameter">The native parameter or return value.</param>
     /// <returns>The marshaling contract.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>result is not null</c>.</exception>
     private static MarshalAsAttribute GetSingleMarshalAsAttribute(ParameterInfo parameter)
     {
         MarshalAsAttribute? result = null;

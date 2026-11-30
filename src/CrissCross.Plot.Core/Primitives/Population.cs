@@ -10,6 +10,7 @@ public class Population
 {
     /// <summary>Initializes a new instance of the <see cref="Population"/> class.</summary>
     /// <param name="values">The population values.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>values.Length == 0</c>.</exception>
     public Population(double[] values)
     {
         ArgumentChecks.ThrowIfNull(values, nameof(values));

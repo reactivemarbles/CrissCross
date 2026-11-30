@@ -33,6 +33,7 @@ internal static class VisualStateGroupExtensions
     {
         /// <summary>Provides the SetCurrentState member.</summary>
         /// <param name="value">The value.</param>
+        /// <exception cref="InvalidOperationException">Thrown when <c>!IsSupported</c>.</exception>
         internal void SetCurrentState(VisualState value)
         {
             if (!IsSupported)

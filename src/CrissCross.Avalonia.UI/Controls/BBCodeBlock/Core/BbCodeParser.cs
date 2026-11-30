@@ -21,6 +21,7 @@ internal sealed class BbCodeParser
 
     /// <summary>Initializes a new instance of the <see cref="BbCodeParser"/> class.</summary>
     /// <param name="source">The BBCode source.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>source</c> is <see langword="null"/>.</exception>
     internal BbCodeParser(string source) => _source = source ?? throw new ArgumentNullException(nameof(source));
 
     /// <summary>Parses the configured source.</summary>

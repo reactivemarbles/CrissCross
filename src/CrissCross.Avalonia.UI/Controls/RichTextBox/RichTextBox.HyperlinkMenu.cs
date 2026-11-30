@@ -63,6 +63,7 @@ public partial class RichTextBox
     }
 
     /// <summary>Opens the hyperlink at the current selection.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when <c>SelectedHyperlink is not { HyperlinkNavigationUri: { } uri } hyperlink</c>.</exception>
     private void OpenSelectedHyperlink()
     {
         if (SelectedHyperlink is not { HyperlinkNavigationUri: { } uri } hyperlink)

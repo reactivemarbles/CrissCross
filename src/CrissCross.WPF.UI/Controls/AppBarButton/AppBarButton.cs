@@ -260,6 +260,7 @@ public class AppBarButton : WpfButton
         /// <param name="geometry">The geometry to complete.</param>
         /// <param name="resourceName">The source resource name.</param>
         /// <returns>The frozen geometry.</returns>
+        /// <exception cref="InvalidDataException">Thrown when <c>geometry.Children.Count == 0</c>.</exception>
         public static Geometry CompleteGeometry(GeometryGroup geometry, string resourceName)
         {
             if (geometry.Children.Count == 0)
@@ -400,6 +401,7 @@ public class AppBarButton : WpfButton
         /// <summary>Loads an embedded XML icon document.</summary>
         /// <param name="resourceName">The manifest resource name.</param>
         /// <returns>The loaded XML document.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when <c>_assembly.GetManifestResourceStream(resourceName)</c> is <see langword="null"/>.</exception>
         private XDocument LoadDocument(string resourceName)
         {
             using var stream =

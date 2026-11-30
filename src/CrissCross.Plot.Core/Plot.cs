@@ -424,6 +424,7 @@ public class Plot : IDisposable
     /// <param name="width">The image width in pixels; must be positive.</param>
     /// <param name="height">The image height in pixels; must be positive.</param>
     /// <returns>The rendered image, which the caller must dispose.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>width &lt; 1</c>.</exception>
     public Image GetImage(int width, int height)
     {
         if (width < 1)

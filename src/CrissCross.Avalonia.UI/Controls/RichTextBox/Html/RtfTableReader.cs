@@ -68,6 +68,7 @@ internal sealed class RtfTableReader
     /// <summary>Changes table nesting, completing nested tables before returning to their parent.</summary>
     /// <param name="depth">The requested nesting level.</param>
     /// <param name="document">The document output.</param>
+    /// <exception cref="FormatException">Thrown when <c>depth is &lt; 0 or &gt; MaximumDepth</c>.</exception>
     internal void SetDepth(int depth, StringBuilder document)
     {
         if (depth is < 0 or > MaximumDepth)
@@ -91,6 +92,7 @@ internal sealed class RtfTableReader
     }
 
     /// <summary>Starts receiving cells at the current table depth.</summary>
+    /// <exception cref="FormatException">Thrown when <c>_tables.Count + 1 &lt; _depth</c>.</exception>
     internal void EnsureRow()
     {
         if (_tables.Count + 1 < _depth)
@@ -127,6 +129,7 @@ internal sealed class RtfTableReader
     }
 
     /// <summary>Finishes a row after validating the cell definitions.</summary>
+    /// <exception cref="FormatException">Thrown when <c>!InRow</c>.</exception>
     internal void EndRow()
     {
         if (!InRow)
@@ -265,6 +268,7 @@ internal sealed class RtfTableReader
     /// <param name="cell">The physical cell.</param>
     /// <param name="origin">The preceding merge origin.</param>
     /// <returns>The active horizontal origin.</returns>
+    /// <exception cref="FormatException">Thrown when <c>origin is null</c>.</exception>
     private static Cell? MergeHorizontal(Cell cell, Cell? origin)
     {
         if (!cell.HorizontalContinue)
@@ -295,6 +299,7 @@ internal sealed class RtfTableReader
     /// <param name="horizontal">The active horizontal origin.</param>
     /// <param name="previous">The previous row's origins.</param>
     /// <param name="current">The next row's origins.</param>
+    /// <exception cref="FormatException">Thrown when <c>!previous.TryGetValue(key, out var origin)</c>.</exception>
     private static void MergeVertical(Cell cell, Cell? horizontal, Dictionary<(int Left, int Right), Cell> previous, Dictionary<(int Left, int Right), Cell> current)
     {
         var key = (cell.Left, cell.PhysicalRight);
@@ -340,6 +345,7 @@ internal sealed class RtfTableReader
 
     /// <summary>Returns or creates the cell receiving content.</summary>
     /// <returns>The current physical cell.</returns>
+    /// <exception cref="FormatException">Thrown when <c>_tables[_depth - 1].Current</c> is <see langword="null"/>.</exception>
     private Cell EnsureCell()
     {
         var row = _tables[_depth - 1].Current ?? throw new FormatException("An RTF cell has no row.");
@@ -495,6 +501,7 @@ internal sealed class RtfTableReader
 
     /// <summary>Adds a cell definition with an increasing right boundary.</summary>
     /// <param name="right">The right boundary in twips.</param>
+    /// <exception cref="FormatException">Thrown when <c>right &lt;= left</c>.</exception>
     private void AddDefinition(int right)
     {
         var row = _definition!;
@@ -513,6 +520,7 @@ internal sealed class RtfTableReader
 
     /// <summary>Renders a complete table and attaches it to its parent cell or document.</summary>
     /// <param name="document">The document output.</param>
+    /// <exception cref="FormatException">Thrown when <c>table.Current is not null</c>.</exception>
     private void CloseLast(StringBuilder document)
     {
         var table = _tables[^1];

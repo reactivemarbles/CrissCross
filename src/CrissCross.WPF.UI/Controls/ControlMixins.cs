@@ -22,6 +22,7 @@ public static class ControlMixins
         /// <typeparam name="T">The projected value type.</typeparam>
         /// <param name="selector">Projection from each tree item to an observable.</param>
         /// <returns>An observable of projected values.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <c>list is null</c>.</exception>
         public IObservable<T> FlattenAndSelect<T>(Func<ReactiveTreeItem, IObservable<T>> selector)
         {
 #if NET8_0_OR_GREATER

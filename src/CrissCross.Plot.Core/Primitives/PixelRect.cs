@@ -304,8 +304,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     public PixelRect Expand(PixelPadding pad)
     {
         var left = Left - pad.Left;
-        var right = Right + pad.Right;
-        return new(left, right, Bottom + pad.Bottom, Top - pad.Top);
+        return new(left, Right + pad.Right, Bottom + pad.Bottom, Top - pad.Top);
     }
 
     /// <summary>Expands the rectangle equally on every edge.</summary>
@@ -518,7 +517,6 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     public PixelRect Fraction(FractionRect frac)
     {
         var left = ((float)frac.Left * Width) + Left;
-        var right = ((float)frac.Right * Width) + Left;
-        return new(left, right, ((float)frac.Bottom * Height) + Top, ((float)frac.Top * Height) + Top);
+        return new(left, ((float)frac.Right * Width) + Left, ((float)frac.Bottom * Height) + Top, ((float)frac.Top * Height) + Top);
     }
 }

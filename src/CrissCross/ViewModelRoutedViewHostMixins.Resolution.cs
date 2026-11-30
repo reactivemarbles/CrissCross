@@ -82,6 +82,7 @@ public static partial class ViewModelRoutedViewHostMixins
     /// <param name="navigationKey">The caller-facing view model or view lookup key.</param>
     /// <param name="contract">The contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>viewHost is not IResolvedViewModelRoutedViewHost resolvedViewHost</c>.</exception>
     private static void NavigateResolvedNavigationKey(
         IViewModelRoutedViewHost viewHost,
         Type navigationKey,
@@ -119,6 +120,7 @@ public static partial class ViewModelRoutedViewHostMixins
 
     /// <summary>Gets the registered bidirectional navigator.</summary>
     /// <returns>The registered navigator.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>AppLocator.Current.GetService&lt;INavigationRegistry&gt;()?.CreateNavigator()</c> is <see langword="null"/>.</exception>
     private static IBidirectionalNavigator GetRequiredNavigator() =>
         AppLocator.Current.GetService<IBidirectionalNavigator>()
         ?? AppLocator.Current.GetService<INavigationRegistry>()?.CreateNavigator()

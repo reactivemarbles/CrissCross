@@ -49,6 +49,7 @@ public sealed class NavigationResolutionException : InvalidOperationException
     /// <param name="sourceKey">The caller-facing source key.</param>
     /// <param name="contract">The requested navigation contract.</param>
     /// <param name="knownContracts">The contracts known for the source key.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>sourceKey</c> is <see langword="null"/>.</exception>
     public NavigationResolutionException(
         NavigationSourceKind sourceKind,
         Type sourceKey,

@@ -353,6 +353,7 @@ public sealed class BezelButtonThemeTests
     /// <param name="host">The host window.</param>
     /// <param name="specs">The rendered control specifications.</param>
     /// <returns>The captured snapshots.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>(RaisedBorder?)spec.Control.Template.FindName("PART_RaisedBorder", spec.Control)</c> is <see langword="null"/>.</exception>
     private static List<BezelButtonSnapshot> CaptureRenderedButtons(
         WpfWindow host,
         IEnumerable<BezelControlSpec> specs)
@@ -421,6 +422,7 @@ public sealed class BezelButtonThemeTests
     /// <summary>Gets a required solid-color brush.</summary>
     /// <param name="brush">The brush to convert.</param>
     /// <returns>The solid-color brush.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>brush as SolidColorBrush</c> is <see langword="null"/>.</exception>
     private static SolidColorBrush GetRequiredSolidColor(Brush brush) =>
         brush as SolidColorBrush ?? throw new InvalidOperationException("Expected a solid color brush.");
 
@@ -444,6 +446,7 @@ public sealed class BezelButtonThemeTests
     /// <summary>Averages gradient stop colors.</summary>
     /// <param name="gradientStops">The gradient stops.</param>
     /// <returns>The average color.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>gradientStops.Count == 0</c>.</exception>
     private static Color AverageGradientStopColors(GradientStopCollection gradientStops)
     {
         if (gradientStops.Count == 0)

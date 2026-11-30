@@ -56,6 +56,7 @@ public static class MessageBoxShowMixins
         /// <param name="title">The title.</param>
         /// <param name="messageBoxButton">The message box button.</param>
         /// <returns>Task of MessageBoxResult.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when <c>!messageBoxFunc.TryGetValue(owner, out var value)</c>.</exception>
         public Task<MessageBoxResult> MessageBoxShow(string bbcode, string title, MessageBoxButton messageBoxButton)
         {
             var owner = GetValidatedOwner(requester);
@@ -168,6 +169,7 @@ public static class MessageBoxShowMixins
     /// <summary>Gets the validated message requester owner.</summary>
     /// <param name="requester">The message requester.</param>
     /// <returns>The validated owner.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>string.IsNullOrWhiteSpace(requester.Owner)</c>.</exception>
     private static string GetValidatedOwner(ICanShowMessages requester)
     {
 #if NET8_0_OR_GREATER

@@ -207,6 +207,7 @@ internal sealed partial class RtfContentWriter
     /// <param name = "inTable">Whether the element is inside a cell.</param>
     /// <param name = "pageBefore">Whether a page break was written.</param>
     /// <returns>Whether the element was handled.</returns>
+    /// <exception cref="NotSupportedException">Thrown when <c>IsUnsupported(element.LocalName)</c>.</exception>
     private bool WriteSpecialElement(IElement element, bool inTable, bool pageBefore)
     {
         if (IsUnsupported(element.LocalName))
@@ -399,6 +400,7 @@ internal sealed partial class RtfContentWriter
 
     /// <summary>Registers and writes a font family.</summary>
     /// <param name = "family">The CSS font list or HTML face attribute.</param>
+    /// <exception cref="FormatException">Thrown when <c>family.Contains(';')</c>.</exception>
     private void WriteFont(string? family)
     {
         if (string.IsNullOrWhiteSpace(family))
@@ -425,6 +427,7 @@ internal sealed partial class RtfContentWriter
     /// <summary>Registers and writes an opaque color.</summary>
     /// <param name = "value">The CSS color.</param>
     /// <param name = "control">The RTF color control.</param>
+    /// <exception cref="NotSupportedException">Thrown when <c>!Color.TryParse(value, out var color)</c>.</exception>
     private void WriteColor(string? value, string control)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -455,6 +458,7 @@ internal sealed partial class RtfContentWriter
     /// <summary>Writes an embedded PNG or JPEG image.</summary>
     /// <param name = "element">The source image.</param>
     /// <returns>Whether the element was handled.</returns>
+    /// <exception cref="NotSupportedException">Thrown when <c>(!png &amp;&amp; !jpeg) || comma &lt; 0</c>.</exception>
     private bool WriteImage(IElement element)
     {
         var source = element.GetAttribute("src") ?? string.Empty;

@@ -62,6 +62,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Reads a DOCX stream with a bound before allocating its complete package.</summary>
     /// <param name="source">The caller-owned DOCX stream.</param>
     /// <returns>The editable HTML document.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>package.Length + read &gt; MaximumPackageBytes</c>.</exception>
     internal static string ToHtml(Stream source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -85,6 +86,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Imports the main story and preserves untouched auxiliary parts.</summary>
     /// <param name="data">The DOCX ZIP package.</param>
     /// <returns>Editable HTML containing package metadata.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>document.Root?.Element(Word + "body")</c> is <see langword="null"/>.</exception>
     internal static string ToHtml(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -105,6 +107,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Exports editable HTML as an Office Open XML Word document.</summary>
     /// <param name="html">The HTML fragment.</param>
     /// <returns>The DOCX ZIP package.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>ReadXml(original).Root</c> is <see langword="null"/>.</exception>
     internal static byte[] ToDocx(string html)
     {
         ArgumentNullException.ThrowIfNull(html);
@@ -177,6 +180,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Reads a bounded package, rejecting duplicate and unsafe part names.</summary>
     /// <param name="data">The package bytes.</param>
     /// <returns>The uncompressed parts.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>data.LongLength &gt; MaximumPackageBytes</c>.</exception>
     private static Dictionary<string, byte[]> ReadPackage(byte[] data)
     {
         if (data.LongLength > MaximumPackageBytes)
@@ -221,6 +225,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="source">The compressed entry stream.</param>
     /// <param name="destination">The expanded entry destination.</param>
     /// <param name="expectedLength">The declared uncompressed size.</param>
+    /// <exception cref="InvalidDataException">Thrown when <c>destination.Length + read &gt; expectedLength || destination.Length + read &gt; MaximumPackageBytes</c>.</exception>
     private static void CopyPackagePart(Stream source, MemoryStream destination, long expectedLength)
     {
         var buffer = new byte[PackageCopyBufferBytes];
@@ -267,6 +272,8 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>Rejects active Office content and external resources without accessing them.</summary>
     /// <param name="parts">The package entries.</param>
+    /// <exception cref="InvalidDataException">Thrown when <c>types.Root?.Name != ContentTypes + "Types"</c>.</exception>
+    /// <exception cref="NotSupportedException">Thrown when <c>IsActiveContentType(mime)</c>.</exception>
     private static void ValidatePackage(Dictionary<string, byte[]> parts)
     {
         var types = ReadXml(parts["[Content_Types].xml"]);
@@ -304,6 +311,8 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>Validates all relationships in one package part.</summary>
     /// <param name="bytes">The relationships XML.</param>
+    /// <exception cref="InvalidDataException">Thrown when <c>relationships.Root?.Name != Relationships + "Relationships"</c>.</exception>
+    /// <exception cref="NotSupportedException">Thrown when <c>IsActiveRelationship(type)</c>.</exception>
     private static void ValidateRelationships(byte[] bytes)
     {
         var relationships = ReadXml(bytes);
@@ -357,6 +366,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Locates the main story through the package root relationships.</summary>
     /// <param name="parts">The package parts.</param>
     /// <returns>The main document path.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>main?.External != false</c>.</exception>
     private static string MainPart(Dictionary<string, byte[]> parts)
     {
         var rels = ReadRelationships(parts, string.Empty);
@@ -390,6 +400,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="source">The owning part path.</param>
     /// <param name="target">The relationship target.</param>
     /// <returns>The normalized package part path.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>resolved.Host != "package.invalid" || resolved.Query.Length != 0 || resolved.Fragment.Length != 0</c>.</exception>
     private static string ResolvePart(string source, string target)
     {
         var baseUri = new Uri($"https://package.invalid/{source}", UriKind.Absolute);
@@ -415,6 +426,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="parts">The package.</param>
     /// <param name="path">The owning part.</param>
     /// <returns>The relationship lookup.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>(string?)element.Attribute("Id")</c> is <see langword="null"/>.</exception>
     private static Dictionary<string, PackageRelationship> ReadRelationships(Dictionary<string, byte[]> parts, string path)
     {
         var result = new Dictionary<string, PackageRelationship>(StringComparer.Ordinal);
@@ -448,6 +460,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Decodes preserved XML with the same import limits.</summary>
     /// <param name="encoded">The encoded XML.</param>
     /// <returns>The preserved element.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>ReadXml(Convert.FromBase64String(encoded)).Root</c> is <see langword="null"/>.</exception>
     private static XElement DecodeXml(string encoded) => ReadXml(Convert.FromBase64String(encoded)).Root ?? throw new InvalidDataException("Empty DOCX metadata.");
 
     /// <summary>Represents one package relationship.</summary>

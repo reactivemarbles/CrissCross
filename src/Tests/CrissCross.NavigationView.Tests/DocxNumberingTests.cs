@@ -46,6 +46,7 @@ public sealed class DocxNumberingTests
 
     /// <summary>Imported custom numbering and instance start overrides survive text edits.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>parsed.QuerySelector("ol")</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task NativeNumbering_EditExport_PreservesDefinitionsAndReferences()
     {
@@ -136,6 +137,7 @@ public sealed class DocxNumberingTests
     /// <param name="xml">The numbering definitions.</param>
     /// <param name="numberId">The paragraph's numbering identifier.</param>
     /// <returns>The level-zero marker format.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>RequiredChild(number, NativeAbstractNumberId).Attribute(Word + "val")?.Value</c> is <see langword="null"/>.</exception>
     private static string MarkerFormat(XDocument xml, string numberId)
     {
         var number = FindIdentifier(xml, "num", NativeNumberId, numberId);
@@ -167,6 +169,7 @@ public sealed class DocxNumberingTests
 
     /// <summary>Injects native properties without using the converter's numbering reader.</summary>
     /// <returns>The modified package.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>archive.GetEntry(NumberingPartPath)</c> is <see langword="null"/>.</exception>
     private static byte[] CreateNumberingFixture()
     {
         var bytes = DocxDocumentConverter.ToDocx("<ol><li>First</li><li>Second</li></ol>");
@@ -201,6 +204,7 @@ public sealed class DocxNumberingTests
     /// <param name="bytes">The package bytes.</param>
     /// <param name="path">The entry path.</param>
     /// <returns>The native XML.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>archive.GetEntry(path)</c> is <see langword="null"/>.</exception>
     private static XDocument ReadPart(byte[] bytes, string path)
     {
         using var stream = new MemoryStream(bytes);
@@ -226,6 +230,7 @@ public sealed class DocxNumberingTests
     /// <param name="child">The child element name.</param>
     /// <param name="attribute">The attribute name.</param>
     /// <returns>The required attribute value.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>FirstDescendant(xml, container.LocalName)</c> is <see langword="null"/>.</exception>
     private static string Value(XDocument xml, XName container, XName child, XName attribute)
     {
         var parent = FirstDescendant(xml, container.LocalName)
@@ -241,6 +246,7 @@ public sealed class DocxNumberingTests
     /// <param name="parent">The parent element.</param>
     /// <param name="name">The child local name.</param>
     /// <returns>The required child element.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>parent.Element(Word + name)</c> is <see langword="null"/>.</exception>
     private static XElement RequiredChild(XElement parent, string name) =>
         parent.Element(Word + name) ?? throw new InvalidDataException($"Missing {name} element.");
 

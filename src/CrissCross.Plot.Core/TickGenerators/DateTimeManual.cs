@@ -23,6 +23,7 @@ public class DateTimeManual : ITickGenerator
     /// <summary>Initializes a new instance of the <see cref="DateTimeManual"/> class with date positions and labels.</summary>
     /// <param name="positions">The tick positions.</param>
     /// <param name="labels">The corresponding tick labels.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>positions.Length != labels.Length</c>.</exception>
     public DateTimeManual(DateTime[] positions, string[] labels)
     {
         if (positions.Length != labels.Length)

@@ -159,6 +159,7 @@ public sealed partial class MainPage
     /// <param name="report">The verification report.</param>
     /// <param name="expectedSeriesCount">The independently specified number of series.</param>
     /// <returns>A task that completes after the scenario has rendered.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_chart.ViewModel</c> is <see langword="null"/>.</exception>
     private async Task CaptureScenarioAsync(
         string name,
         ReactiveUI.ReactiveCommand<Unit, Unit> command,
@@ -195,6 +196,7 @@ public sealed partial class MainPage
     /// <param name="name">The scenario name.</param>
     /// <param name="samples">The native data counts.</param>
     /// <param name="expectedSeriesCount">The independent expected series count.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>chart.SeriesSettings.Count != expectedSeriesCount || samples.Count != expectedSeriesCount</c>.</exception>
     private void ValidateSeries(string name, List<int> samples, int expectedSeriesCount)
     {
         var chart = _chart.ViewModel;
@@ -220,6 +222,7 @@ public sealed partial class MainPage
     }
 
     /// <summary>Verifies that the actual settings cover every supported plot type.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!types.Contains(type)</c>.</exception>
     private void ValidateChartTypes()
     {
         HashSet<PlotType> types = [];
@@ -240,6 +243,7 @@ public sealed partial class MainPage
     /// <summary>Verifies the actual native axis mode, historic reduction and theme.</summary>
     /// <param name="name">The scenario name.</param>
     /// <param name="samples">The native data counts.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>chart.IsXAxisDateTime != historic || (historic &amp;&amp; samples[0] &gt; HistoricPointBudget)</c>.</exception>
     private void ValidateAxisAndTheme(string name, List<int> samples)
     {
         var chart = _chart.ViewModel;

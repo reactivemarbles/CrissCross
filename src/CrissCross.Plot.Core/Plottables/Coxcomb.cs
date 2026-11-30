@@ -88,6 +88,7 @@ public class Coxcomb : PieBase
     /// <summary>Finds the maximum normalized slice radius.</summary>
     /// <param name="normalizedSlices">The normalized slice radii.</param>
     /// <returns>The largest normalized radius.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>normalizedSlices.Length == 0</c>.</exception>
     private static float GetMaximumRadius(float[] normalizedSlices)
     {
         if (normalizedSlices.Length == 0)

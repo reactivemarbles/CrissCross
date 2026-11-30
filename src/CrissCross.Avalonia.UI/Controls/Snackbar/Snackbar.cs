@@ -118,6 +118,7 @@ public class Snackbar : global::Avalonia.Controls.ContentControl
 
     /// <summary>Shows the snackbar.</summary>
     /// <param name="immediately">if set to <c>true</c> shows immediately.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_presenter is null</c>.</exception>
     public virtual void Show(bool immediately)
     {
         if (_presenter is null)

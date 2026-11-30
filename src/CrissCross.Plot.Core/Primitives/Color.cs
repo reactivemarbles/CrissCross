@@ -142,9 +142,8 @@ public readonly struct Color : IEquatable<Color>
     {
         get
         {
-            var premultipliedRed = (byte)((Red * Alpha) / ByteMaximum);
             return ((uint)Alpha << 24)
-                | ((uint)premultipliedRed << 16)
+                | ((uint)((byte)((Red * Alpha) / ByteMaximum)) << 16)
                 | ((uint)((byte)((Green * Alpha) / ByteMaximum)) << 8)
                 | (uint)((byte)((Blue * Alpha) / ByteMaximum));
         }
@@ -420,10 +419,7 @@ public readonly struct Color : IEquatable<Color>
 
         fraction = Math.Min(1F, fraction);
 
-        static byte LightenByte(byte color, double amount)
-        {
-            return (byte)Math.Min(Math.Max(color + ((ByteMaximum - color) * amount), 0), ByteMaximum);
-        }
+        static byte LightenByte(byte color, double amount) => (byte)Math.Min(Math.Max(color + ((ByteMaximum - color) * amount), 0), ByteMaximum);
 
         var r = LightenByte(R, fraction);
         var g = LightenByte(G, fraction);
@@ -444,10 +440,7 @@ public readonly struct Color : IEquatable<Color>
 
         fraction = Math.Max(0F, 1F - fraction);
 
-        static byte DarkenByte(byte color, double amount)
-        {
-            return (byte)Math.Min(Math.Max(color * amount, 0), ByteMaximum);
-        }
+        static byte DarkenByte(byte color, double amount) => (byte)Math.Min(Math.Max(color * amount, 0), ByteMaximum);
 
         var r = DarkenByte(R, fraction);
         var g = DarkenByte(G, fraction);

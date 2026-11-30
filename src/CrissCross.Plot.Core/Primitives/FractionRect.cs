@@ -13,6 +13,8 @@ public readonly struct FractionRect : IEquatable<FractionRect>
     /// <param name="top">The top edge as a fraction of the parent height.</param>
     /// <param name="width">The width as a fraction of the parent width.</param>
     /// <param name="height">The height as a fraction of the parent height.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>left &lt; 0 || left &gt;= 1</c>.</exception>
+    /// <exception cref="ArgumentException">Thrown when <c>Bottom &gt; 1</c>.</exception>
     public FractionRect(double left, double top, double width, double height)
     {
         if (left < 0 || left >= 1)

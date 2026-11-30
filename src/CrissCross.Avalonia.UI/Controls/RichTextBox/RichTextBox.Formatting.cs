@@ -45,6 +45,7 @@ public partial class RichTextBox
 
     /// <summary>Applies a font size to the selected content.</summary>
     /// <param name="fontSize">The font size in pixels.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>!double.IsFinite(fontSize)</c>.</exception>
     public void SetSelectionFontSize(double fontSize)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fontSize);
@@ -91,6 +92,7 @@ public partial class RichTextBox
     /// <summary>Selects a range using flow document text pointers.</summary>
     /// <param name="start">The selection start.</param>
     /// <param name="end">The selection end.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!ReferenceEquals(start.Document, Document) || !ReferenceEquals(end.Document, Document)</c>.</exception>
     public void Select(TextPointer start, TextPointer end)
     {
         ArgumentNullException.ThrowIfNull(start);

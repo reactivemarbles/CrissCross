@@ -195,6 +195,7 @@ public class RatingControl : TemplatedControl
         {
             return;
         }
+
         var starIndex = position.X / (StarSize + StarSpacing);
 
         if (HalfStarEnabled)

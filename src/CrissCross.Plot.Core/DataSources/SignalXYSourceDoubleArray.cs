@@ -127,6 +127,7 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// <param name="axes">The axes used to convert coordinates to pixels.</param>
     /// <param name="connectStyle">The line-connection style used at the visible edges.</param>
     /// <returns>The visible pixels with interpolated edge points.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>visibleRange.IsValid &amp;&amp; (_xs[dataIndexFirst] &gt; _xs[dataIndexLast])</c>.</exception>
     private Pixel[] GetPixelsToDrawHorizontally(RenderPack renderPack, IAxes axes, ConnectStyle connectStyle)
     {
         // determine the range of data in view
@@ -182,6 +183,7 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// <param name="axes">The axes used to convert coordinates to pixels.</param>
     /// <param name="connectStyle">The line-connection style used at the visible edges.</param>
     /// <returns>The visible pixels with interpolated edge points.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>visibleRange.IsValid &amp;&amp; (_xs[dataIndexFirst] &gt; _xs[dataIndexLast])</c>.</exception>
     private Pixel[] GetPixelsToDrawVertically(RenderPack renderPack, IAxes axes, ConnectStyle connectStyle)
     {
         // determine the range of data in view

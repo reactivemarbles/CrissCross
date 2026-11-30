@@ -89,6 +89,7 @@ public class HistogramBars : IPlottable
     /// <summary>Finds the maximum count in a histogram.</summary>
     /// <param name="counts">The bin counts.</param>
     /// <returns>The largest bin count.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>counts.Length == 0</c>.</exception>
     private static int GetMaximumCount(int[] counts)
     {
         if (counts.Length == 0)

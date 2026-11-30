@@ -28,6 +28,7 @@ public class RandomWalker(int? seed = null, double firstValue = 0, double multip
     /// <summary>Generates the requested number of successive walk values.</summary>
     /// <param name="count">The number of values to generate.</param>
     /// <returns>The generated values.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>count &lt; 0</c>.</exception>
     public IEnumerable<double> Next(int count)
     {
         if (count < 0)

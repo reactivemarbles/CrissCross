@@ -113,6 +113,7 @@ public class MinMaxCache
     /// <param name="value">The value to validate.</param>
     /// <param name="parameterName">The name of the parameter.</param>
     /// <returns>The validated non-null value.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <c>value</c> is <see langword="null"/>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1409", Justification = "ArgumentNullException.ThrowIfNull is unavailable for the supported .NET Framework targets.")]
     private static T ThrowIfNull<T>(T value, string parameterName)
         where T : class

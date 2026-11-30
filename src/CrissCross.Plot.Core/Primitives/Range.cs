@@ -11,6 +11,7 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
     /// <summary>Initializes a new instance of the <see cref="Range"/> struct.</summary>
     /// <param name="min">The minimum value.</param>
     /// <param name="max">The maximum value.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>double.IsInfinity(min) || double.IsNaN(min)</c>.</exception>
     public Range(double min, double max)
     {
         if (double.IsInfinity(min) || double.IsNaN(min))
@@ -113,6 +114,7 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
     /// <param name="value">The value to normalize.</param>
     /// <param name="clamp">Whether values outside the range are clamped to the unit interval.</param>
     /// <returns>The normalized value.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>Max == Min</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional parameter default is retained for source and binary compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1473", Justification = "An exact zero-span check preserves the range normalization contract.")]
     public double Normalize(double value, bool clamp = false)

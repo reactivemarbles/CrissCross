@@ -49,6 +49,7 @@ public class Trigger(string eventName, Func<object, object> sourceGetter)
     /// <param name="target">The target.</param>
     /// <param name="action">The action.</param>
     /// <returns>An <see cref="IDisposable"/> which when disposed will unsubscribe.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>source.GetType().GetEvent(EventName)</c> is <see langword="null"/>.</exception>
     public IDisposable SubscribeDisposable(object target, Action action)
     {
         // clear a possible previous subscription for the same target/event

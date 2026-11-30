@@ -218,6 +218,7 @@ public abstract class AxisBase : LabelStyleProperties
     /// <param name="axis">The axis whose ticks are drawn.</param>
     /// <param name="majorStyle">The style used for major tick marks.</param>
     /// <param name="minorStyle">The style used for minor tick marks.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>axis.Edge != Edge.Bottom &amp;&amp; axis.Edge != Edge.Top</c>.</exception>
     private static void DrawTicksHorizontalAxis(
         RenderPack rp,
         LabelStyle label,
@@ -289,6 +290,7 @@ public abstract class AxisBase : LabelStyleProperties
     /// <param name="axis">The axis whose ticks are drawn.</param>
     /// <param name="majorStyle">The style used for major tick marks.</param>
     /// <param name="minorStyle">The style used for minor tick marks.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>axis.Edge != Edge.Left &amp;&amp; axis.Edge != Edge.Right</c>.</exception>
     private static void DrawTicksVerticalAxis(
         RenderPack rp,
         LabelStyle label,

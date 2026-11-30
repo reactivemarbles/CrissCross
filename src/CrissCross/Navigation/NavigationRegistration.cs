@@ -25,6 +25,7 @@ public sealed class NavigationRegistration<TMK, TM, TK, TV>
     /// <summary>Initializes a new instance of the <see cref="NavigationRegistration{TMK,TM,TK,TV}"/> class.</summary>
     /// <param name="createViewModel">The view model factory.</param>
     /// <param name="createView">The view factory.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>createViewModel</c> is <see langword="null"/>.</exception>
     public NavigationRegistration(
         Func<IServiceProvider, TM> createViewModel,
         Func<IServiceProvider, TV> createView)

@@ -585,6 +585,7 @@ public class TitleBar : Control, IThemeControl
 
     /// <summary>Listening window hooks after rendering window content to SizeToContent support.</summary>
     /// <param name="window">The window value.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>HwndSource.FromHwnd(handle)</c> is <see langword="null"/>.</exception>
     private void AddWindowEvents(System.Windows.Window window)
     {
         window.StateChanged += OnParentWindowStateChanged;
@@ -692,6 +693,7 @@ public class TitleBar : Control, IThemeControl
     /// <typeparam name="T">The type.</typeparam>
     /// <param name="name">The name value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <c>GetTemplateChild(name)</c> is <see langword="null"/>.</exception>
     private T GetTemplateChild<T>(string name)
         where T : DependencyObject
     {

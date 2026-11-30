@@ -37,6 +37,7 @@ public class PlotStyle
     /// <summary>Creates a style containing the settings represented by the given plot.</summary>
     /// <param name="plot">The plot whose style settings are read.</param>
     /// <returns>A style populated from the plot.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!axes.MoveNext()</c>.</exception>
     public static PlotStyle FromPlot(Plot plot)
     {
         Color axisColor;

@@ -124,6 +124,7 @@ public sealed class ReactiveAvaloniaCoverageTests
     /// <summary>Returns a converter result as a required boolean value.</summary>
     /// <param name="value">The converter result.</param>
     /// <returns>The boolean result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>value as bool?</c> is <see langword="null"/>.</exception>
     private static bool RequireBoolean(object? value) => value as bool? ?? throw new InvalidOperationException();
 
     /// <summary>Records the reactive BBCode command payload.</summary>

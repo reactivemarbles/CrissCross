@@ -39,6 +39,7 @@ public static class DataSourceUtilities
         /// <summary>Check if a collection is in ascending order.</summary>
         /// <param name="comparer">The comparer to use. If not specified, uses Comparer{T}.Default (which is preferred)</param>
         /// <returns>True if the collection is ascending (and can therefore be used with BinarySearch and GetClosest). Otherwise false.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <c>values?.GetEnumerator()</c> is <see langword="null"/>.</exception>
         public bool IsAscending(IComparer<T>? comparer)
         {
             using var enu = values?.GetEnumerator() ?? throw new ArgumentNullException(nameof(values));

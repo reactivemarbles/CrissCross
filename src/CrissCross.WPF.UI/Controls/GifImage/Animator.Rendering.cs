@@ -273,6 +273,7 @@ public abstract partial class Animator
 
             disposePreviousFrame();
         }
+
         if (currentFrame.GraphicControl is not { DisposalMethod: GifFrameDisposalMethod.RestorePrevious })
         {
             return;

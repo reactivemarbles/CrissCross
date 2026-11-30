@@ -17,6 +17,7 @@ public class LogMinorTickGenerator : IMinorTickGenerator
     /// <param name="majorTicks">The major tick positions.</param>
     /// <param name="visibleRange">The visible coordinate range.</param>
     /// <returns>The generated minor tick positions.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>offsetCount &lt; 0</c>.</exception>
     public IEnumerable<double> GetMinorTicks(double[] majorTicks, CoordinateRange visibleRange)
     {
         if (majorTicks is null || majorTicks.Length < 2)

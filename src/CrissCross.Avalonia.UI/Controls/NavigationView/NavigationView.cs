@@ -401,6 +401,8 @@ public partial class NavigationView : TemplatedControl, INavigationView
     /// <summary>Provides the GetNavigationItemInstance member.</summary>
     /// <param name="viewItem">The viewItem value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <c>viewItem.TargetPageType is null</c>.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_serviceProvider.GetService(viewItem.TargetPageType)</c> is <see langword="null"/>.</exception>
     private object GetNavigationItemInstance(INavigationViewItem viewItem)
     {
         if (viewItem.TargetPageType is null)

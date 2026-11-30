@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Threading;
 
 #if REACTIVELIST_REACTIVE
@@ -32,6 +33,7 @@ public partial class ContextMenu : ResourceDictionary
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Provides the OnResourceDictionaryLoaded member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnResourceDictionaryLoaded() => AddEditorContextMenuDefaultStyle(typeof(Application).Assembly);
 
     /// <summary>Provides the AddEditorContextMenuDefaultStyle member.</summary>

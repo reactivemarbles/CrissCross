@@ -29,6 +29,7 @@ public static class PlotDataReducer
     /// <param name="series">The historic series to reduce.</param>
     /// <param name="targetPointCount">The desired maximum point count. It must be at least three.</param>
     /// <returns>The reduced series, or the original series when reduction is unnecessary.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>targetPointCount &lt; MinimumPointCount</c>.</exception>
     public static PlotSeriesData LargestTriangleThreeBuckets(PlotSeriesData series, int targetPointCount)
     {
         ThrowHelper.ThrowIfNull(series, nameof(series));

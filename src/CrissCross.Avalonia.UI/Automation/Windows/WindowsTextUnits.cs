@@ -17,6 +17,7 @@ internal static class WindowsTextUnits
     /// <param name="editor">The rich editor.</param>
     /// <param name="unit">The requested unit.</param>
     /// <returns>Document boundaries including both document endpoints.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>unit != WindowsTextUnit.Document</c>.</exception>
     internal static List<int> GetBoundaries(RichTextBox editor, WindowsTextUnit unit)
     {
         var text = editor.Document.PlainText;

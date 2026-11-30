@@ -141,6 +141,7 @@ public class RadialGaugePlot : IPlottable
     /// <summary>Replaces the gauge levels and optionally assigns new colors.</summary>
     /// <param name="levels">The new level for each gauge.</param>
     /// <param name="colors">The colors to assign when the gauge count changes.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>levels is null || levels.Length == 0</c>.</exception>
     public void Update(double[] levels, Color[]? colors)
     {
         if (levels is null || levels.Length == 0)
@@ -169,6 +170,7 @@ public class RadialGaugePlot : IPlottable
 
     /// <summary>Validates the current gauge data.</summary>
     /// <param name="deep">Whether to perform additional deep validation.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>Colors.Length != GaugeCount</c>.</exception>
     public void ValidateData(bool deep)
     {
         if (Colors.Length != GaugeCount)
@@ -276,6 +278,7 @@ public class RadialGaugePlot : IPlottable
     /// <param name="clockwise">Whether the gauges sweep clockwise.</param>
     /// <param name="mode">The gauge arrangement mode.</param>
     /// <returns>Starting angles, sweep angles, and the background start angle.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>values.Length == 0</c>.</exception>
     private static (double[] startAngles, double[] sweepAngles, double backStartAngle) GetGaugeAngles(
         double[] values,
         double angleStart,

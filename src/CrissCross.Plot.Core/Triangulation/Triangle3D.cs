@@ -72,6 +72,7 @@ public readonly record struct Triangle3D(int Index, IEnumerable<Coordinates3d> P
 
     /// <summary>Calculates the minimum and maximum Z values for the triangle points.</summary>
     /// <returns>The minimum and maximum Z coordinates.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!points.MoveNext()</c>.</exception>
     private (double Min, double Max) GetZRange()
     {
         using var points = Points.GetEnumerator();

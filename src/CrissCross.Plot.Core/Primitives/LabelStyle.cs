@@ -236,6 +236,7 @@ public class LabelStyle
     /// <param name="offsetY">The vertical offset in pixels.</param>
     /// <param name="paint">The paint used to measure the label.</param>
     /// <returns>The label's render location.</returns>
+    /// <exception cref="NotSupportedException">Thrown when <c>Alignment != Alignment.UpperLeft</c>.</exception>
     public Pixel GetRenderLocation(PixelRect rect, Alignment rectAlignment, float offsetX, float offsetY, Paint paint)
     {
         var textSize = Measure(Text, paint).Size;

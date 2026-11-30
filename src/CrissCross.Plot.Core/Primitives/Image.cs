@@ -53,6 +53,7 @@ public class Image : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="Image"/> class.</summary>
     /// <param name="filename">The image file path.</param>
+    /// <exception cref="FileNotFoundException">Thrown when <c>!File.Exists(filename)</c>.</exception>
     public Image(string filename)
     {
         if (!File.Exists(filename))
@@ -399,6 +400,7 @@ public class Image : IDisposable
     /// <param name="scaleY">The factor applied to the height.</param>
     /// <param name="antiAlias">Whether to use antialiasing while resizing.</param>
     /// <returns>The scaled image.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional antialiasing default is part of the established public API.")]
     public Image Scaled(double scaleX, double scaleY, bool antiAlias = true) => Resized((int)(scaleX * Width), (int)(scaleY * Height), antiAlias);
 

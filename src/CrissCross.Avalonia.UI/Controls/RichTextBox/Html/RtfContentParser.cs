@@ -112,6 +112,7 @@ internal sealed class RtfContentParser(string source)
 
     /// <summary>Returns HTML after validating and decoding the complete RTF document.</summary>
     /// <returns>The conversion result.</returns>
+    /// <exception cref="FormatException">Thrown when <c>!source.StartsWith("{\\rtf", StringComparison.Ordinal)</c>.</exception>
     internal string Read()
     {
         if (!source.StartsWith("{\\rtf", StringComparison.Ordinal))
@@ -324,6 +325,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Reads one balanced group, rejecting truncated or deeply nested input.</summary>
     /// <param name = "depth">The depth input.</param>
     /// <returns>The conversion result.</returns>
+    /// <exception cref="FormatException">Thrown when <c>depth &gt; MaximumGroupDepth</c>.</exception>
     private List<Token> ReadGroup(int depth)
     {
         if (depth > MaximumGroupDepth)
@@ -356,6 +358,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Reads the next group, control, escape, or text run.</summary>
     /// <param name = "depth">The depth input.</param>
     /// <returns>The conversion result.</returns>
+    /// <exception cref="FormatException">Thrown when <c>_offset == source.Length</c>.</exception>
     private Token ReadToken(int depth)
     {
         var c = source[_offset];
@@ -398,6 +401,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Decodes an escaped literal, hexadecimal byte, or control symbol.</summary>
     /// <param name = "c">The c input.</param>
     /// <returns>The conversion result.</returns>
+    /// <exception cref="FormatException">Thrown when <c>_offset + HexByteLength &gt; source.Length || !byte.TryParse(source.AsSpan(_offset, HexByteLength), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value)</c>.</exception>
     private Token ReadSymbol(char c)
     {
         if (c != '\'')
@@ -418,6 +422,7 @@ internal sealed class RtfContentParser(string source)
 
     /// <summary>Reads a control parameter or an exact-length binary payload.</summary>
     /// <returns>The conversion result.</returns>
+    /// <exception cref="FormatException">Thrown when <c>length &lt; 0 || length &gt; source.Length - _offset</c>.</exception>
     private Token ReadControlWord()
     {
         var start = _offset - 1;
@@ -451,6 +456,7 @@ internal sealed class RtfContentParser(string source)
 
     /// <summary>Reads an optional signed control parameter.</summary>
     /// <returns>The conversion result.</returns>
+    /// <exception cref="FormatException">Thrown when <c>!int.TryParse(source.AsSpan(start, _offset - start), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number)</c>.</exception>
     private int? ReadNumber()
     {
         var start = _offset;
@@ -606,6 +612,7 @@ internal sealed class RtfContentParser(string source)
     /// <param name = "tokens">The tokens input.</param>
     /// <param name = "formatting">The formatting input.</param>
     /// <returns>The conversion result.</returns>
+    /// <exception cref="NotSupportedException">Thrown when <c>UnsupportedDestinations.Contains(destination)</c>.</exception>
     private bool RenderDestination(List<Token> tokens, Formatting formatting)
     {
         var destination = Destination(tokens);
@@ -647,6 +654,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Preserves a hyperlink target and its formatted display text.</summary>
     /// <param name = "tokens">The tokens input.</param>
     /// <param name = "formatting">The formatting input.</param>
+    /// <exception cref="NotSupportedException">Thrown when <c>!field.StartsWith(HyperlinkInstruction, StringComparison.OrdinalIgnoreCase)</c>.</exception>
     private void AppendField(List<Token> tokens, Formatting formatting)
     {
         var instruction = tokens.Find(static t => t.Children is { } c && Destination(c) == "fldinst")?.Children;
@@ -744,6 +752,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Appends a decoded Unicode character and starts fallback skipping.</summary>
     /// <param name = "token">The Unicode token.</param>
     /// <param name = "formatting">The character formatting.</param>
+    /// <exception cref="FormatException">Thrown when <c>_highSurrogate is not null</c>.</exception>
     private void AppendUnicode(Token token, Formatting formatting)
     {
         var character = (char)(token.Number ?? 0);
@@ -768,6 +777,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Combines surrogate controls before encoding a complete Unicode scalar.</summary>
     /// <param name="character">The decoded UTF-16 character.</param>
     /// <param name="formatting">The character formatting.</param>
+    /// <exception cref="FormatException">Thrown when <c>!char.IsLowSurrogate(character)</c>.</exception>
     private void AppendUnicodeCharacter(char character, Formatting formatting)
     {
         if (_highSurrogate is { } high)
@@ -898,6 +908,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Appends escaped text with its character formatting.</summary>
     /// <param name = "text">The text input.</param>
     /// <param name = "formatting">The formatting input.</param>
+    /// <exception cref="FormatException">Thrown when <c>_highSurrogate is not null</c>.</exception>
     private void AppendText(string text, Formatting formatting)
     {
         if (text.Length == 0)
@@ -954,6 +965,7 @@ internal sealed class RtfContentParser(string source)
 
     /// <summary>Embeds PNG or JPEG bytes as a data URI.</summary>
     /// <param name = "tokens">The tokens input.</param>
+    /// <exception cref="NotSupportedException">Thrown when <c>!png &amp;&amp; !tokens.Exists(static t =&gt; t.Word == "jpegblip")</c>.</exception>
     private void AppendPicture(List<Token> tokens)
     {
         var png = tokens.Exists(static t => t.Word == "pngblip");

@@ -53,6 +53,7 @@ public sealed class DocxCrossRangeTests
     /// <summary>Reads the required native document story.</summary>
     /// <param name="package">The exported package.</param>
     /// <returns>The document XML.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>package.MainDocumentPart?.Document?.OuterXml</c> is <see langword="null"/>.</exception>
     private static string NativeXml(WordprocessingDocument package) =>
         package.MainDocumentPart?.Document?.OuterXml ?? throw new InvalidDataException("Missing document story.");
 

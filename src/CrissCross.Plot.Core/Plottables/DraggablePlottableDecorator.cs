@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Enables dragging supported plottables by updating their data offsets.</summary>
@@ -30,6 +32,7 @@ public class DraggablePlottableDecorator : HittablePlottableDecorator
 
     /// <summary>Moves the wrapped plottable to the specified coordinate.</summary>
     /// <param name="to">The current drag coordinate.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void DragTo(Coordinates to) => SetOffset(_beforeDragOffset.X + to.X - _dragFrom.X, _beforeDragOffset.Y + to.Y - _dragFrom.Y);
 
     /// <summary>Gets the current offset of the supported plottable.</summary>

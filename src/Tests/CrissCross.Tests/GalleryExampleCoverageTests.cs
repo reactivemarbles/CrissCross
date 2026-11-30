@@ -220,6 +220,7 @@ public class GalleryExampleCoverageTests
     /// <summary>Provides the ReadSource member.</summary>
     /// <param name="relativeSegments">The relativeSegments value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="FileNotFoundException">Thrown when <c>!File.Exists(path)</c>.</exception>
     private static string ReadSource(params string[] relativeSegments)
     {
         var pathSegments = new string[relativeSegments.Length + 1];

@@ -113,6 +113,7 @@ public partial class NavigationView
     /// <param name="name">The name.</param>
     /// <param name="typeHint">The typed template-child hint.</param>
     /// <returns>An instance of T.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <c>GetTemplateChild(name) is not T dependencyObject</c>.</exception>
     protected T GetTemplateChild<T>(string name, T? typeHint)
         where T : DependencyObject
     {

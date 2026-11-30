@@ -18,6 +18,7 @@ internal static class DocumentPageLayout
     /// <param name="lines">Measured lines in document order.</param>
     /// <param name="contentHeight">Available height inside each sheet.</param>
     /// <returns>At least one page, with oversized lines preserved on expanded sheets.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>!double.IsFinite(contentHeight) || contentHeight &lt;= 0</c>.</exception>
     internal static List<PageSlice> Create(IReadOnlyList<MeasuredLine> lines, double contentHeight)
     {
         ArgumentNullException.ThrowIfNull(lines);

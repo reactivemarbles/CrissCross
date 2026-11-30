@@ -149,6 +149,7 @@ public static class Descriptive
     /// </summary>
     /// <param name="values">The values used to calculate the variance.</param>
     /// <returns>The sample variance.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>values.Length == 0</c>.</exception>
     public static double Variance(double[] values)
     {
         if (values.Length == 0)
@@ -195,6 +196,7 @@ public static class Descriptive
     /// </summary>
     /// <param name="values">The values used to calculate the population variance.</param>
     /// <returns>The population variance.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>values.Length == 0</c>.</exception>
     public static double VarianceP(double[] values)
     {
         if (values.Length == 0)

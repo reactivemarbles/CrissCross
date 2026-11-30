@@ -62,6 +62,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="element">The source HTML.</param>
     /// <param name="name">The required Word element name.</param>
     /// <returns>The properties element.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>result.Name != Word + name</c>.</exception>
     private static XElement Properties(IElement element, string name)
     {
         var result = element.GetAttribute("data-docx-properties") is { } encoded
@@ -224,6 +225,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Applies a CSS font size converted to Word half-points.</summary>
     /// <param name="styles">The CSS declarations.</param>
     /// <param name="properties">The run properties.</param>
+    /// <exception cref="NotSupportedException">Thrown when <c>!double.TryParse(numeric, NumberStyles.Float, CultureInfo.InvariantCulture, out var points) || !double.IsFinite(points) || points &lt;= 0 || points &gt; MaximumFontSizePoints</c>.</exception>
     private static void ApplyFontSize(Dictionary<string, string> styles, XElement properties)
     {
         if (!styles.TryGetValue("font-size", out var size))
@@ -316,6 +318,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Converts a pixel page dimension to twips.</summary>
     /// <param name="value">The pixel value.</param>
     /// <returns>The corresponding twip value.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var pixels) || !double.IsFinite(pixels) || pixels &lt; 0 || pixels &gt; MaximumPagePixels</c>.</exception>
     private static long PixelsTwips(string value)
     {
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var pixels)

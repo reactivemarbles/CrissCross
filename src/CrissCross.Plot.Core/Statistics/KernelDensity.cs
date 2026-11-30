@@ -187,6 +187,7 @@ public static class KernelDensity
     /// <summary>Calculates the triangular kernel density for a value.</summary>
     /// <param name="x">The normalized distance from the estimate point.</param>
     /// <returns>The triangular kernel density on the interval from -1 to 1.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>double.IsNaN(x)</c>.</exception>
     private static double TriangularKernel(double x)
     {
         if (double.IsNaN(x))

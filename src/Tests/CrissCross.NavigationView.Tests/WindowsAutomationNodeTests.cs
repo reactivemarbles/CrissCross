@@ -44,6 +44,7 @@ public sealed class WindowsAutomationNodeTests
 
     /// <summary>Native adapters preserve button, checkbox, and ordinary textbox behavior.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>await Assert.That(buttonNode.GetPatternProvider(InvokePatternId) as IWindowsInvokeProvider).IsNotNull()</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task GetPatternProvider_MixedControls_PreservesManagedControlPatterns()
     {
@@ -84,6 +85,7 @@ public sealed class WindowsAutomationNodeTests
 
     /// <summary>Providers retain identity and fail clearly after registration disposal.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>await Assert.That(() =&gt; node.GetPropertyValue(NamePropertyId)).Throws&lt;WindowsAutomationException&gt;()</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task Node_SamePeerAndDisposedContext_PreservesIdentityAndRejectsQueries()
     {

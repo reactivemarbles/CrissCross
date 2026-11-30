@@ -24,6 +24,7 @@ internal abstract class GifBlock
     /// <param name="stream">The stream value.</param>
     /// <param name="controlExtensions">The controlExtensions value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="EndOfStreamException">Thrown when <c>blockId &lt; 0</c>.</exception>
     internal static async Task<GifBlock> ReadAsync(Stream stream, IEnumerable<GifExtension> controlExtensions)
     {
         var blockId = await stream.ReadByteAsync().ConfigureAwait(false);

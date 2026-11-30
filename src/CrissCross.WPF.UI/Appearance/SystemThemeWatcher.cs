@@ -144,6 +144,7 @@ public static class SystemThemeWatcher
     /// <param name="backdrop">The backdrop value.</param>
     /// <param name="updateAccents">The updateAccents value.</param>
     /// <param name="forceBackgroundReplace">The forceBackgroundReplace value.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>windowHandle == IntPtr.Zero</c>.</exception>
     private static void ObserveLoadedWindow(
         Window window,
         WindowBackdropType backdrop,

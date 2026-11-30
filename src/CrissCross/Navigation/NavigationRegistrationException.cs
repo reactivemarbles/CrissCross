@@ -43,6 +43,7 @@ public sealed class NavigationRegistrationException : InvalidOperationException
     /// <param name="sourceKind">The duplicated source side.</param>
     /// <param name="serviceType">The duplicated source key.</param>
     /// <param name="contract">The duplicated navigation contract.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>serviceType</c> is <see langword="null"/>.</exception>
     public NavigationRegistrationException(NavigationSourceKind sourceKind, Type serviceType, string? contract)
         : base(
             $"A {sourceKind} navigation registration already exists for '{serviceType?.FullName}' "

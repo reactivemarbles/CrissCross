@@ -108,6 +108,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     /// <param name="contract">The viewmodel contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
     /// <param name="breadcrumbItemContent">Content of the breadcrumb item.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>string.IsNullOrEmpty(_hostName)</c>.</exception>
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
@@ -136,6 +137,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     /// <summary>Navigates back and updates the Breadcrumb to remove the last item.</summary>
     /// <param name="parameter">The parameter.</param>
     /// <returns>The target ViewModel.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>string.IsNullOrEmpty(_hostName)</c>.</exception>
     public IRxObject? NavigateBack(object? parameter)
     {
         if (string.IsNullOrEmpty(_hostName))

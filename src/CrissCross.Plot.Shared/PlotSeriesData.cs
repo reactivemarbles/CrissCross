@@ -33,6 +33,7 @@ public sealed record PlotSeriesData
     /// <param name="x">The X values.</param>
     /// <param name="y">The Y values.</param>
     /// <param name="axisKind">The interpretation of X values.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>x.Count != y.Count</c>.</exception>
     public PlotSeriesData(PlotSeriesKey key, IReadOnlyList<double> x, IReadOnlyList<double> y, PlotXAxisKind axisKind)
     {
         ThrowHelper.ThrowIfNull(x, nameof(x));

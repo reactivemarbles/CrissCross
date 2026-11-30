@@ -106,6 +106,7 @@ internal static class UriLoader
     /// <summary>Provides the GetStreamFromUriCoreAsync member.</summary>
     /// <param name="uri">The uri value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="FileNotFoundException">Thrown when <c>uri.Scheme == PackUriHelper.UriSchemePack</c>.</exception>
     private static Task<Stream> GetStreamFromUriCoreAsync(Uri uri)
     {
         if (uri.Scheme == PackUriHelper.UriSchemePack)

@@ -101,6 +101,7 @@ public sealed class DocxSchemaTests
     /// <typeparam name="T">The required object type.</typeparam>
     /// <param name="value">The exported object.</param>
     /// <returns>The required object.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>value</c> is <see langword="null"/>.</exception>
     private static T Required<T>(T? value)
         where T : class => value ?? throw new InvalidDataException("The expected Word package element is absent.");
 

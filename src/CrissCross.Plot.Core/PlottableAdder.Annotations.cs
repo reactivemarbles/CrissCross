@@ -314,6 +314,7 @@ public partial class PlottableAdder
     /// <param name="positions">The positions to use.</param>
     /// <param name="values">The values represented by the plot.</param>
     /// <returns>The created BarPlot.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>positionList.Count != valueList.Count</c>.</exception>
     public BarPlot Bars(IEnumerable<double> positions, IEnumerable<double> values)
     {
         List<double> positionList = [.. positions];

@@ -62,6 +62,7 @@ public sealed class RichTextAutomationRange
     public IReadOnlyList<Rect> GetBoundingRectangles() => _editor.GetAutomationRangeRectangles(Start, End - Start);
 
     /// <summary>Selects the range without changing document content.</summary>
+    /// <exception cref="global::Avalonia.Automation.ElementNotEnabledException">Thrown when <c>!_editor.IsEffectivelyEnabled</c>.</exception>
     public void Select()
     {
         if (!_editor.IsEffectivelyEnabled)

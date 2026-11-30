@@ -80,10 +80,9 @@ public sealed class HslColorSlider : PreviewColorSlider
             case "H":
             {
                 var rgbtuple = ColorSpaceHelper.HslToRgb(value, CurrentColorState.HSL_S, CurrentColorState.HSL_L);
-                var r = rgbtuple.Item1;
                 return Color.FromArgb(
                     (byte)(CurrentColorState.A * ColorChannelScale),
-                    (byte)(r * ColorChannelScale),
+                    (byte)(rgbtuple.Item1 * ColorChannelScale),
                     (byte)(rgbtuple.Item2 * ColorChannelScale),
                     (byte)(rgbtuple.Item3 * ColorChannelScale));
             }
@@ -94,10 +93,9 @@ public sealed class HslColorSlider : PreviewColorSlider
                     CurrentColorState.HSL_H,
                     value / ColorChannelScale,
                     CurrentColorState.HSL_L);
-                var r = rgbtuple.Item1;
                 return Color.FromArgb(
                     (byte)(CurrentColorState.A * ColorChannelScale),
-                    (byte)(r * ColorChannelScale),
+                    (byte)(rgbtuple.Item1 * ColorChannelScale),
                     (byte)(rgbtuple.Item2 * ColorChannelScale),
                     (byte)(rgbtuple.Item3 * ColorChannelScale));
             }
@@ -108,10 +106,9 @@ public sealed class HslColorSlider : PreviewColorSlider
                     CurrentColorState.HSL_H,
                     CurrentColorState.HSL_S,
                     value / ColorChannelScale);
-                var r = rgbtuple.Item1;
                 return Color.FromArgb(
                     (byte)(CurrentColorState.A * ColorChannelScale),
-                    (byte)(r * ColorChannelScale),
+                    (byte)(rgbtuple.Item1 * ColorChannelScale),
                     (byte)(rgbtuple.Item2 * ColorChannelScale),
                     (byte)(rgbtuple.Item3 * ColorChannelScale));
             }

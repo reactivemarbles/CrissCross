@@ -36,6 +36,7 @@ public sealed class CircularBuffer<T> : IList<T>, IReadOnlyList<T>
     /// <param name="capacity">The maximum number of items the buffer can hold.</param>
     /// <param name="start">The physical index of the first logical item.</param>
     /// <param name="end">The physical index where the next item is written.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>capacity &lt; 1</c>.</exception>
     internal CircularBuffer(List<T> buffer, int capacity, int start, int end)
     {
         if (capacity < 1)
@@ -109,6 +110,7 @@ public sealed class CircularBuffer<T> : IList<T>, IReadOnlyList<T>
     /// <summary>Inserts an item at the specified index, dropping the oldest item if full.</summary>
     /// <param name="index">The zero-based index at which to insert the item.</param>
     /// <param name="item">The item to insert.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>index &lt; 0 || index &gt; Count</c>.</exception>
     public void Insert(int index, T item)
     {
         if (index < 0 || index > Count)
@@ -174,6 +176,8 @@ public sealed class CircularBuffer<T> : IList<T>, IReadOnlyList<T>
     /// <param name="item">The item to locate.</param>
     /// <param name="comparer">The comparer used to order items.</param>
     /// <returns>The index of the item, or the bitwise complement of its insertion point.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>index &lt; 0 || count &lt; 0</c>.</exception>
+    /// <exception cref="ArgumentException">Thrown when <c>Count - index &lt; count</c>.</exception>
     public int BinarySearch(int index, int count, T item, IComparer<T> comparer)
     {
         if (index < 0 || count < 0)
@@ -249,6 +253,7 @@ public sealed class CircularBuffer<T> : IList<T>, IReadOnlyList<T>
     /// <summary>Copies the buffer items to an array starting at the specified index.</summary>
     /// <param name="array">The destination array.</param>
     /// <param name="arrayIndex">The zero-based index in the destination array.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>array.Length - arrayIndex &lt; Count</c>.</exception>
     public void CopyTo(T[] array, int arrayIndex)
     {
         if (array.Length - arrayIndex < Count)

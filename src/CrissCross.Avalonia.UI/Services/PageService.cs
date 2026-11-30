@@ -33,6 +33,7 @@ internal sealed class PageService(IServiceProvider serviceProvider) : IPageServi
     /// <summary>Provides the CheckIsControl member.</summary>
     /// <param name="pageType">The pageType value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!typeof(Control).IsAssignableFrom(pageType)</c>.</exception>
     private static Type CheckIsControl(Type pageType)
     {
         if (!typeof(Control).IsAssignableFrom(pageType))

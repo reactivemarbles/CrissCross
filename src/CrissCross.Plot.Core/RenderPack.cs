@@ -50,6 +50,7 @@ public class RenderPack(Plot plot, PixelRect figureRect, SKCanvas canvas) : IDis
     }
 
     /// <summary>Uses the layout engine to measure panels and set the layout and data rectangle for this render pack.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when <c>DataRect.HasArea</c>.</exception>
     internal void CalculateLayout()
     {
         if (DataRect.HasArea)

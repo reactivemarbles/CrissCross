@@ -46,6 +46,7 @@ public class CustomInterpolated : IColormap
         {
             return _colors[^1];
         }
+
         var rangeSize = 1.0 / (_colors.Length - 1);
 
         var firstColorIndex = (int)(position / rangeSize);

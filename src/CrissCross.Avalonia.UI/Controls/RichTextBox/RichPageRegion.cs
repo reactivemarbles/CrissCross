@@ -82,6 +82,7 @@ internal sealed class RichPageRegion
         {
             return firstHtml;
         }
+
         return _variants.TryGetValue((page & 1) == 0 ? "even" : "odd", out var html) ? html : _variants.GetValueOrDefault("default") ?? string.Empty;
     }
 

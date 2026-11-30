@@ -10,6 +10,7 @@ public class ImageDiff
     /// <param name="img1">The first image.</param>
     /// <param name="img2">The second image.</param>
     /// <param name="saveDiffImage">Whether to save an image visualizing the pixel differences.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>img1.Size != img2.Size</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional default is retained for source and binary compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "This comparison retains the established rectangular pixel-array API exposed by Image.")]
     public ImageDiff(Image img1, Image img2, bool saveDiffImage = true)

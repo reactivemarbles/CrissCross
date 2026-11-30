@@ -106,6 +106,7 @@ public class LineStyle
     /// <param name="starts">The line start points.</param>
     /// <param name="ends">The line end points.</param>
     /// <param name="paint">The paint to use.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>starts.Length != ends.Length</c>.</exception>
     public void Render(SKCanvas canvas, Pixel[] starts, Pixel[] ends, Paint paint)
     {
         if (starts.Length != ends.Length)

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -152,6 +153,7 @@ public abstract class PreviewColorSlider : Slider, INotifyPropertyChanged
     /// <summary>Provides the ColorStateChangedCallback member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected static void ColorStateChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((PreviewColorSlider)d).GenerateBackground();
 
     /// <summary>Provides the GenerateBackground member.</summary>

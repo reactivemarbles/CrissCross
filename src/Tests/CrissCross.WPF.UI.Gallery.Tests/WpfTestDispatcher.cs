@@ -30,6 +30,7 @@ internal static class WpfTestDispatcher
     /// <typeparam name="TResult">The result type.</typeparam>
     /// <param name="action">The WPF action.</param>
     /// <returns>A task that completes with the action result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>ReferenceEquals(completed, Stopped.Task)</c>.</exception>
     internal static async Task<TResult> RunAsync<TResult>(Func<TResult> action)
     {
         ArgumentNullException.ThrowIfNull(action);
@@ -47,6 +48,7 @@ internal static class WpfTestDispatcher
 
     /// <summary>Initializes the gallery application once on the shared dispatcher.</summary>
     /// <returns>The application that owns the gallery resources.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_dispatcher is null</c>.</exception>
     internal static App GetApplication()
     {
         if (_dispatcher is null)

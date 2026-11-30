@@ -59,6 +59,7 @@ public class TickModifierLabel : IPlottable
     public AxisLimits GetAxisLimits() => AxisLimits.NoLimits;
 
     /// <summary>Updates the axis tick labels to use a shared power-of-ten multiplier.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when <c>ticks.Length == 0</c>.</exception>
     public virtual void UpdateTickLabels()
     {
         var ticks = Axis.TickGenerator.Ticks;
@@ -74,6 +75,7 @@ public class TickModifierLabel : IPlottable
             minimumPosition = Math.Min(minimumPosition, ticks[i].Position);
             maximumPosition = Math.Max(maximumPosition, ticks[i].Position);
         }
+
         _exponent = (int)Math.Log10(maximumPosition - minimumPosition);
         var multiplier = Math.Pow(Constants.DecimalBase, _exponent);
         for (int i = 0; i < ticks.Length; i++)

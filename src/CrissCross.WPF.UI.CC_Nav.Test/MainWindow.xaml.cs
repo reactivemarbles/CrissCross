@@ -39,6 +39,7 @@ public partial class MainWindow
 
     /// <summary>Activates navigation bindings for the window.</summary>
     /// <param name="disposables">The activation disposables.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>Navigation</c> is <see langword="null"/>.</exception>
     private void Activate(CompositeDisposable disposables)
     {
         var navigation =

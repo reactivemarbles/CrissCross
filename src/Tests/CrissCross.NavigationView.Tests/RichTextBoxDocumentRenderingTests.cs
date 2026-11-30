@@ -90,6 +90,7 @@ public sealed class RichTextBoxDocumentRenderingTests
 
     /// <summary>Spanning cells reserve occupied columns in following rows.</summary>
     /// <returns>The asynchronous assertion result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>await Assert.That(inline.Child).IsTypeOf&lt;Grid&gt;()</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task Table_RendersSpanningCellsAsGridAndPreservesTextOffsets()
     {
@@ -187,6 +188,7 @@ public sealed class RichTextBoxDocumentRenderingTests
 
     /// <summary>Table hit testing and selection use the rich cell's measured text geometry.</summary>
     /// <returns>The asynchronous assertion result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>await Assert.That(inline.Child).IsTypeOf&lt;Grid&gt;()</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task TableCellGeometry_MapsCaretHitAndSelectionToDocumentPositions()
     {

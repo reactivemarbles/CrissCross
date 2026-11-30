@@ -23,6 +23,7 @@ internal sealed class RichTextCommand : ICommand
     /// <summary>Initializes a new instance of the <see cref="RichTextCommand"/> class.</summary>
     /// <param name="execute">The execute value.</param>
     /// <param name="canExecute">The canExecute value.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>execute</c> is <see langword="null"/>.</exception>
     public RichTextCommand(Action<object?> execute, Predicate<object?>? canExecute = null)
     {
         _execute = execute ?? throw new ArgumentNullException(nameof(execute));

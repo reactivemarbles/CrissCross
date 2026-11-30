@@ -106,6 +106,7 @@ public class SignalXYSourceGenericArray<TX, TY> : ISignalXYSource, IDataSource, 
     /// <param name="axes">The axes used to transform coordinates to pixels.</param>
     /// <param name="connectStyle">The style used to connect data points.</param>
     /// <returns>The pixels to draw.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>visibleRange.IsValid &amp;&amp; NumericConversion.GenericToDouble(Xs, dataIndexFirst) &gt; NumericConversion.GenericToDouble(Xs, dataIndexLast)</c>.</exception>
     public Pixel[] GetPixelsToDrawHorizontally(RenderPack rp, IAxes axes, ConnectStyle connectStyle)
     {
         // determine the range of data in view
@@ -162,6 +163,7 @@ public class SignalXYSourceGenericArray<TX, TY> : ISignalXYSource, IDataSource, 
     /// <param name="axes">The axes used to transform coordinates to pixels.</param>
     /// <param name="connectStyle">The style used to connect data points.</param>
     /// <returns>The pixels to draw.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>visibleRange.IsValid &amp;&amp; NumericConversion.GenericToDouble(Xs, dataIndexFirst) &gt; NumericConversion.GenericToDouble(Xs, dataIndexLast)</c>.</exception>
     public Pixel[] GetPixelsToDrawVertically(RenderPack rp, IAxes axes, ConnectStyle connectStyle)
     {
         // determine the range of data in view

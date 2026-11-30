@@ -37,6 +37,7 @@ public sealed class FlowDocument
 
     /// <summary>Initializes a new instance of the <see cref="FlowDocument"/> class.</summary>
     /// <param name="document">The document to wrap.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>document</c> is <see langword="null"/>.</exception>
     public FlowDocument(RichTextDocument document)
     {
         _coreDocument = document ?? throw new ArgumentNullException(nameof(document));

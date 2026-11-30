@@ -187,6 +187,7 @@ public static class TechnicalIndicators
     /// <param name="slowPeriod">The slow EMA period.</param>
     /// <param name="signalPeriod">The signal EMA period.</param>
     /// <returns>The three MACD output series.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>fastPeriod &gt;= slowPeriod</c>.</exception>
     public static MacdResult MovingAverageConvergenceDivergence(
         PlotSeriesData source,
         int fastPeriod,
@@ -240,6 +241,7 @@ public static class TechnicalIndicators
     /// <param name="period">The rolling period.</param>
     /// <param name="standardDeviations">The standard-deviation multiplier.</param>
     /// <returns>The middle, upper, and lower bands.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>!IsFinite(standardDeviations) || standardDeviations &lt;= 0</c>.</exception>
     public static BollingerBandsResult BollingerBands(PlotSeriesData source, int period, double standardDeviations)
     {
         Validate(source, period);

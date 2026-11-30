@@ -69,6 +69,7 @@ public static class IColormapExtensions
         /// <param name="minFraction">The starting fraction in the colormap range.</param>
         /// <param name="maxFraction">The ending fraction in the colormap range.</param>
         /// <returns>The sampled colors.</returns>
+        /// <exception cref="ArgumentException">Thrown when <c>double.IsInfinity(minFraction) || double.IsNaN(minFraction)</c>.</exception>
         [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Existing optional parameters are retained for source and binary compatibility.")]
         public Color[] GetColors(int count, double minFraction = 0, double maxFraction = 1)
         {

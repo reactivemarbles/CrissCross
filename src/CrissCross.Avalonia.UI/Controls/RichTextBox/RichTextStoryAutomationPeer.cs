@@ -83,6 +83,7 @@ internal sealed class RichTextStoryAutomationPeer : ControlAutomationPeer, IValu
     public void SetValue(string? value) => throw new InvalidOperationException("Page stories are read-only.");
 
     /// <summary>Invokes a story hyperlink through the editor's host event.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_role != AutomationControlType.Hyperlink || string.IsNullOrEmpty(_segment?.HyperlinkNavigationUri)</c>.</exception>
     public void Invoke()
     {
         EnsureEnabled();

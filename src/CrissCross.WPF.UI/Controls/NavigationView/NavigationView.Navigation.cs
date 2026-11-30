@@ -277,6 +277,8 @@ public partial class NavigationView
     /// <summary>Provides the GetNavigationItemInstance member.</summary>
     /// <param name="viewItem">The viewItem value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>serviceProvider.GetService(targetPageType)</c> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">Thrown when <c>_cache.Remember(targetPageType, viewItem.NavigationCacheMode, ComputeCachedNavigationInstance)</c> is <see langword="null"/>.</exception>
     private object GetNavigationItemInstance(INavigationViewItem viewItem)
     {
         ThrowHelper.ThrowIfNull(viewItem.TargetPageType, "viewItem.TargetPageType");

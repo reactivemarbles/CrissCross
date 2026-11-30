@@ -498,6 +498,7 @@ public class AxisManager
 
     /// <summary>Adds the given axis to the left side of the plot.</summary>
     /// <param name="axis">The left axis to add.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>axis.Edge != Edge.Left</c>.</exception>
     public void AddLeftAxis(IYAxis axis)
     {
         if (axis.Edge != Edge.Left)
@@ -519,6 +520,7 @@ public class AxisManager
 
     /// <summary>Adds the given axis to the right side of the plot.</summary>
     /// <param name="axis">The right axis to add.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>axis.Edge != Edge.Right</c>.</exception>
     public void AddRightAxis(IYAxis axis)
     {
         if (axis.Edge != Edge.Right)
@@ -540,6 +542,7 @@ public class AxisManager
 
     /// <summary>Adds the given axis to the bottom side of the plot.</summary>
     /// <param name="axis">The bottom axis to add.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>axis.Edge != Edge.Bottom</c>.</exception>
     public void AddBottomAxis(IXAxis axis)
     {
         if (axis.Edge != Edge.Bottom)
@@ -561,6 +564,7 @@ public class AxisManager
 
     /// <summary>Adds the given axis to the top side of the plot.</summary>
     /// <param name="axis">The top axis to add.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>axis.Edge != Edge.Top</c>.</exception>
     public void AddTopAxis(IXAxis axis)
     {
         if (axis.Edge != Edge.Top)
@@ -1087,6 +1091,7 @@ public class AxisManager
     /// <summary>Modify limits of all axes to apply the given zoom. Fractional values greater than one zoom in and less than one zoom out.</summary>
     /// <param name="fracX">The horizontal zoom fraction.</param>
     /// <param name="fracY">The vertical zoom fraction.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>fracX &lt;= InvalidZoom || fracY &lt;= InvalidZoom</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -1105,6 +1110,7 @@ public class AxisManager
     /// <summary>Modify limits of all axes to zoom in. Fractional values greater than one zoom in and less than one zoom out.</summary>
     /// <param name="fracX">The horizontal zoom fraction.</param>
     /// <param name="fracY">The vertical zoom fraction.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>fracX &lt;= InvalidZoom || fracY &lt;= InvalidZoom</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -1122,6 +1128,7 @@ public class AxisManager
     /// <summary>Zoom out so the new view is the given fraction of the original view.</summary>
     /// <param name="x">The horizontal zoom-out fraction.</param>
     /// <param name="y">The vertical zoom-out fraction.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>x &lt;= InvalidZoom || y &lt;= InvalidZoom</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -1139,6 +1146,7 @@ public class AxisManager
 
     /// <summary>Zoom out so the new view is the given fraction of the original view.</summary>
     /// <param name="x">The horizontal zoom-out fraction.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>x &lt;= InvalidZoom</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -1155,6 +1163,7 @@ public class AxisManager
 
     /// <summary>Zoom out so the new view is the given fraction of the original view.</summary>
     /// <param name="y">The vertical zoom-out fraction.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>y &lt;= InvalidZoom</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -1379,6 +1388,7 @@ public class AxisManager
     /// <param name="thisPlotAxis">The axis on this plot to link.</param>
     /// <param name="otherPlotAxis">The corresponding axis on the other plot.</param>
     /// <param name="otherPlot">The other plot.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!axisBelongsToPlot</c>.</exception>
     public void Link(IAxis thisPlotAxis, IAxis otherPlotAxis, Plot otherPlot)
     {
         var axisBelongsToPlot = false;

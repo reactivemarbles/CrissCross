@@ -283,6 +283,7 @@ public abstract partial class Animator : DependencyObject, IDisposable
     /// <param name="sourceStream">The sourceStream value.</param>
     /// <param name="create">The create value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>!sourceStream.CanSeek</c>.</exception>
     internal static async Task<TAnimator> CreateAsyncCore<TAnimator>(
         Stream sourceStream,
         Func<GifDataStream, TAnimator> create)

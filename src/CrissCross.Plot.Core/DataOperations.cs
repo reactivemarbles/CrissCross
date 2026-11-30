@@ -142,6 +142,7 @@ public static class DataOperations
     /// <summary>Adds one array to the running element-wise sum.</summary>
     /// <param name="array">The array to add.</param>
     /// <param name="result">The running sum.</param>
+    /// <exception cref="InvalidDataException">Thrown when <c>array.Length != result.Length</c>.</exception>
     private static void AddValues(double[] array, double[] result)
     {
         if (array.Length != result.Length)

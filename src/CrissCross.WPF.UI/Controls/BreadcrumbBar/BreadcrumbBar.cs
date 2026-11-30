@@ -114,6 +114,7 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
     /// <typeparam name="T">Type of ViewModel.</typeparam>
     /// <param name="request">The typed navigation request.</param>
     /// <param name="breadcrumbItemContent">Content of the breadcrumb item.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>string.IsNullOrEmpty(_hostName)</c>.</exception>
     public void NavigateTo<T>(NavigationKeyRequest<T> request, string? breadcrumbItemContent)
         where T : class, IRxObject
     {
@@ -153,6 +154,7 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
     /// <param name="parameter">The navigation parameter.</param>
     /// <param name="breadcrumbItemContent">Content of the breadcrumb item.</param>
     /// <exception cref="System.ArgumentNullException">type.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when <c>string.IsNullOrEmpty(_hostName)</c>.</exception>
     public void NavigateTo(Type type, string? contract, object? parameter, string? breadcrumbItemContent)
     {
         if (string.IsNullOrEmpty(_hostName))
@@ -321,6 +323,7 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
 
     /// <summary>Provides the OnTemplateButtonClick member.</summary>
     /// <param name="obj">The obj value.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>obj is null</c>.</exception>
     private void OnTemplateButtonClick(object? obj)
     {
         if (obj is null)

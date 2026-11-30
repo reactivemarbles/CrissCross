@@ -39,6 +39,7 @@ public struct Coordinates(double x, double y) : IEquatable<Coordinates>
     /// <param name="xs">The horizontal coordinate values.</param>
     /// <param name="ys">The vertical coordinate values.</param>
     /// <returns>The coordinates formed from the paired values.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>xs.Length != ys.Length</c>.</exception>
     public static Coordinates[] Zip(double[] xs, double[] ys)
     {
         if (xs.Length != ys.Length)

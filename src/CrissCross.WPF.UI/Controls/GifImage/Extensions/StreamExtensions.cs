@@ -21,6 +21,7 @@ internal static class StreamExtensions
         /// <param name="count">The count value.</param>
         /// <param name="cancellationToken">The cancellationToken value.</param>
         /// <returns>The result.</returns>
+        /// <exception cref="EndOfStreamException">Thrown when <c>n == 0</c>.</exception>
         internal async Task ReadAllAsync(
             byte[] buffer,
             int offset,
@@ -42,6 +43,7 @@ internal static class StreamExtensions
         /// <param name="buffer">The buffer value.</param>
         /// <param name="offset">The offset value.</param>
         /// <param name="count">The count value.</param>
+        /// <exception cref="EndOfStreamException">Thrown when <c>n == 0</c>.</exception>
         internal void ReadAll(byte[] buffer, int offset, int count)
         {
             var n = 0;

@@ -51,6 +51,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="element">The HTML inline.</param>
         /// <param name="target">The Word parent.</param>
         /// <returns>Whether a page field was written.</returns>
+        /// <exception cref="NotSupportedException">Thrown when <c>field is not ("PAGE" or "NUMPAGES")</c>.</exception>
         private static bool WriteAnnotationPageField(IElement element, XElement target)
         {
             if (element.GetAttribute("data-page-field") is not { } field)
@@ -86,6 +87,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="kind">The note kind.</param>
         /// <param name="element">The note definition.</param>
         /// <returns>The numeric identifier.</returns>
+        /// <exception cref="InvalidDataException">Thrown when <c>!int.TryParse(numeric, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value &lt;= 0 || !_noteIdentifiers.Add($"{kind}:{numeric}")</c>.</exception>
         private string AssignNoteIdentifier(string kind, IElement element)
         {
             var numeric = element.GetAttribute("data-docx-note-id");
@@ -250,6 +252,7 @@ internal static partial class DocxDocumentConverter
         }
 
         /// <summary>Loads or creates the original comments story.</summary>
+        /// <exception cref="InvalidDataException">Thrown when <c>ReadXml(bytes).Root</c> is <see langword="null"/>.</exception>
         private void EnsureComments()
         {
             if (_comments is not null)

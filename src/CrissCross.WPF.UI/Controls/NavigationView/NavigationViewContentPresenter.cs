@@ -74,6 +74,7 @@ public class NavigationViewContentPresenter : Frame
             {
                 return;
             }
+
             ((NavigationViewContentPresenter)sender).OnNavigating(eventArgs);
         };
 

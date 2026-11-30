@@ -13,6 +13,7 @@ public sealed class BBCodeLinkRequestedEventArgs : EventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="BBCodeLinkRequestedEventArgs"/> class.</summary>
     /// <param name="uri">The selected URI.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>uri</c> is <see langword="null"/>.</exception>
     public BBCodeLinkRequestedEventArgs(Uri uri) => Uri = uri ?? throw new ArgumentNullException(nameof(uri));
 
     /// <summary>Gets the selected URI.</summary>

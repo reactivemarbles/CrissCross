@@ -27,6 +27,7 @@ public class EnumToBoolConverter<TEnum> : IValueConverter
     /// <param name="parameter">The parameter.</param>
     /// <param name="culture">The culture value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>value is not TEnum valueEnum</c>.</exception>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is not TEnum valueEnum)

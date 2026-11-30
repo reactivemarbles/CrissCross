@@ -45,12 +45,14 @@ public sealed class Histogram
     /// <param name="firstBin">The left edge of the first bin.</param>
     /// <param name="lastBin">The left edge of the last bin.</param>
     /// <returns>The histogram with evenly spaced bins.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>lastBin &lt;= firstBin</c>.</exception>
     public static Histogram WithBinSize(double binSize, double firstBin, double lastBin)
     {
         if (lastBin <= firstBin)
         {
             throw new ArgumentException($"{lastBin} must be greater than {nameof(firstBin)}");
         }
+
         var edges = new double[((int)((lastBin - firstBin) / binSize)) + 1];
         for (int i = 0; i < edges.Length; i++)
         {
@@ -64,6 +66,7 @@ public sealed class Histogram
     /// <param name="binSize">The size of each bin.</param>
     /// <param name="values">The values whose range determines the histogram bounds.</param>
     /// <returns>The populated histogram.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>valueArray.Length == 0</c>.</exception>
     public static Histogram WithBinSize(double binSize, IEnumerable<double> values)
     {
         ArgumentChecks.ThrowIfNull(values, nameof(values));
@@ -91,6 +94,7 @@ public sealed class Histogram
     /// <param name="minValue">The lower edge of the first bin.</param>
     /// <param name="maxValue">The lower edge of the last bin.</param>
     /// <returns>The histogram with evenly spaced bins.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>maxValue &lt;= minValue</c>.</exception>
     public static Histogram WithBinCount(int count, double minValue, double maxValue)
     {
         if (maxValue <= minValue)
@@ -114,6 +118,7 @@ public sealed class Histogram
     /// <param name="count">The number of bins.</param>
     /// <param name="values">The values whose range determines the histogram bounds.</param>
     /// <returns>The populated histogram.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>valueArray.Length == 0</c>.</exception>
     public static Histogram WithBinCount(int count, IEnumerable<double> values)
     {
         ArgumentChecks.ThrowIfNull(values, nameof(values));
@@ -229,6 +234,7 @@ public sealed class Histogram
     /// <summary>Returns each bin count scaled so the peak equals the specified value.</summary>
     /// <param name="maxValue">The value of the largest returned bin.</param>
     /// <returns>The normalized bin counts.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>Counts.Length == 0</c>.</exception>
     public double[] GetNormalized(double maxValue)
     {
         if (Counts.Length == 0)

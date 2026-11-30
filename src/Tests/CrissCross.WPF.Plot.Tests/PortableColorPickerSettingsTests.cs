@@ -256,6 +256,7 @@ public sealed class PortableColorPickerSettingsTests
     /// <summary>Changes a reactive series color through the nested picker sliders.</summary>
     /// <param name="colorPicker">The portable picker.</param>
     /// <returns>The color values and binding states after selection.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>FindDescendant&lt;SquarePicker&gt;(standardPicker)</c> is <see langword="null"/>.</exception>
     private static (
         Color selected,
         Color standardSelected,
@@ -344,6 +345,7 @@ public sealed class PortableColorPickerSettingsTests
     /// <summary>Finds the settings popup.</summary>
     /// <param name="chart">The chart.</param>
     /// <returns>The popup.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>SettingsPopup(chart)</c> is <see langword="null"/>.</exception>
     private static Popup Popup(LiveChart chart) => SettingsPopup(chart) ?? throw new InvalidOperationException("The plot settings popup is not open.");
 
     /// <summary>Reads the popup field without runtime reflection.</summary>
@@ -377,6 +379,7 @@ public sealed class PortableColorPickerSettingsTests
     /// <summary>Finds a color picker inside a settings expander.</summary>
     /// <param name="root">The expander.</param>
     /// <returns>The picker.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>FindDescendant&lt;PortableColorPicker&gt;(root)</c> is <see langword="null"/>.</exception>
     private static PortableColorPicker FindColorPicker(DependencyObject root) =>
         FindDescendant<PortableColorPicker>(root) ?? throw new InvalidOperationException("Expected a portable color picker.");
 
@@ -384,6 +387,7 @@ public sealed class PortableColorPickerSettingsTests
     /// <param name="root">The popup content.</param>
     /// <param name="header">The expander header.</param>
     /// <returns>The matching expander.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>FindDescendant&lt;Expander&gt;(root, expander =&gt; Equals(expander.Header, header))</c> is <see langword="null"/>.</exception>
     private static Expander FindExpander(DependencyObject root, string header) =>
         FindDescendant<Expander>(root, expander => Equals(expander.Header, header)) ?? throw new InvalidOperationException($"Expander '{header}' was not found.");
 

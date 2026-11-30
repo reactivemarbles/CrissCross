@@ -112,6 +112,7 @@ public sealed partial class MainPage
     /// <summary>Validates the native data rectangle and axes and formats their diagnostic values.</summary>
     /// <param name="plot">The actual native plot model.</param>
     /// <returns>The diagnostics and whether a nonzero native render has occurred.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!double.IsFinite(rect.Width) || !double.IsFinite(rect.Height) || !double.IsFinite(limits.Left) || !double.IsFinite(limits.Right) || !double.IsFinite(limits.Bottom) || !double.IsFinite(limits.Top) || limits.Left &gt;= limits.Right || limits.Bottom &gt;= limits.Top</c>.</exception>
     private static (string Render, bool HasRender) GetResponsivenessRender(CrissCross.Plot.Plot plot)
     {
         var limits = plot.Axes.GetLimits();
@@ -131,6 +132,7 @@ public sealed partial class MainPage
     /// <param name="dispatcher">The native dispatcher captured on the UI thread.</param>
     /// <param name="cancellationToken">The window lifetime.</param>
     /// <returns>The asynchronous watchdog.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>state.Transitions &lt; ResponsivenessMinimumTransitions || state.LiveAdvances &lt; ResponsivenessMinimumAdvances || state.SteadyLiveAdvances &lt; ResponsivenessMinimumAdvances || state.NativeRenders == 0</c>.</exception>
     private async Task RunResponsivenessWatchdogAsync(string outputDirectory, IDispatcher dispatcher, CancellationToken cancellationToken)
     {
         _ = Directory.CreateDirectory(outputDirectory);
@@ -174,6 +176,7 @@ public sealed partial class MainPage
     /// <param name="state">The watchdog counters.</param>
     /// <param name="cancellationToken">The window lifetime.</param>
     /// <returns>The dispatcher snapshot.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!dispatcher.Dispatch(() =&gt; CompleteResponsivenessProbe(completion, transition, currentTransition, cancellationToken))</c>.</exception>
     private async Task<ResponsivenessSnapshot> ProbeResponsivenessAsync(IDispatcher dispatcher, ResponsivenessState state, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -227,6 +230,7 @@ public sealed partial class MainPage
 
     /// <summary>Reads and validates actual native geometry only on the dispatcher.</summary>
     /// <returns>The current native snapshot.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_chart.ViewModel.MauiPlot1vm?.Plot</c> is <see langword="null"/>.</exception>
     private ResponsivenessSnapshot CaptureResponsivenessSnapshot()
     {
         var plot = _chart.ViewModel.MauiPlot1vm?.Plot ?? throw new InvalidOperationException("The native plot host is unavailable.");

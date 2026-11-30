@@ -88,6 +88,7 @@ public sealed class RichTextBoxInputMethodTests
 
     /// <summary>The platform cursor rectangle follows the scrolled paper surface transform.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>surface.TransformToVisual(editor)</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task CursorRectangle_UsesEditorCoordinatesAfterScrolling()
     {

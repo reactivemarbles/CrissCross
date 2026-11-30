@@ -309,6 +309,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="plotLine">The plot line data.</param>
     /// <param name="getYAxis">The axis selector.</param>
     /// <param name="createPlotUI">The plot UI factory.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>(IPlottableUI?)newItem</c> is <see langword="null"/>.</exception>
     private void AddGenericPlotLine<T>(T plotLine, Func<T, object> getYAxis, Func<T, object> createPlotUI)
     {
         var newItem = createPlotUI(plotLine);
@@ -381,6 +382,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Gets a visible Y axis by index.</summary>
     /// <param name="axis">The Y axis index.</param>
     /// <returns>The visible Y axis.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>axis &lt; 0 || axis &gt;= YAxisList.Count</c>.</exception>
     private IYAxis GetVisibleYAxis(int axis)
     {
         if (axis < 0 || axis >= YAxisList.Count)

@@ -51,6 +51,7 @@ public class IconSourceElementConverter : IValueConverter
     /// <summary>Provides the ConvertToIconElement member.</summary>
     /// <param name="value">The value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>iconSourceElement.IconSource is null</c>.</exception>
     private static object ConvertToIconElement(object value)
     {
         if (value is not IconSourceElement iconSourceElement)

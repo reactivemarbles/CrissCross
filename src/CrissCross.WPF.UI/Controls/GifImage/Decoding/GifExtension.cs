@@ -18,6 +18,7 @@ internal abstract class GifExtension : GifBlock
     /// <param name="stream">The stream value.</param>
     /// <param name="controlExtensions">The controlExtensions value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="EndOfStreamException">Thrown when <c>label &lt; 0</c>.</exception>
     internal static new async Task<GifExtension> ReadAsync(Stream stream, IEnumerable<GifExtension> controlExtensions)
     {
         // Note: at this point, the Extension Introducer (0x21) has already been read

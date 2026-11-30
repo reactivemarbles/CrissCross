@@ -135,6 +135,7 @@ internal static class TreeExtensions
             {
                 return null;
             }
+
             return (parentObject as T) ?? TryFindParent<T>(parentObject);
 
             // use recursion to proceed with next level

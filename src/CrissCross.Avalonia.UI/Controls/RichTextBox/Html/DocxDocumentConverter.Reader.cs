@@ -489,6 +489,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="value">The span text.</param>
     /// <param name="fallback">The missing-value default.</param>
     /// <returns>The validated span.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result) || result is &lt; 1 or &gt; ReaderMaximumTableSpan</c>.</exception>
     private static int PositiveInteger(string? value, int fallback)
     {
         if (value is null)

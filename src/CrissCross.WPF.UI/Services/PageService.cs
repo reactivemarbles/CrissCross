@@ -32,6 +32,7 @@ public sealed class PageService(IServiceProvider serviceProvider) : IPageService
     /// <summary>Provides the CheckIsFrameworkElement member.</summary>
     /// <param name="pageType">The pageType value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!typeof(FrameworkElement).IsAssignableFrom(pageType)</c>.</exception>
     private static Type CheckIsFrameworkElement(Type pageType)
     {
         if (!typeof(FrameworkElement).IsAssignableFrom(pageType))

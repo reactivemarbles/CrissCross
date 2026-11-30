@@ -14,6 +14,7 @@ public static class Series
     /// <param name="window">The number of values in each window.</param>
     /// <param name="preserveLength">Whether to retain the leading NaN values.</param>
     /// <returns>The moving averages.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>window &lt; MinimumWindowSize</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional default is retained for source and binary compatibility.")]
     public static double[] MovingAverage(double[] values, int window, bool preserveLength = false)
     {
@@ -58,6 +59,7 @@ public static class Series
     /// <param name="window">The number of values in each window.</param>
     /// <param name="preserveLength">Whether to retain the leading NaN values.</param>
     /// <returns>The moving standard deviations.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>window &lt; MinimumWindowSize</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional default is retained for source and binary compatibility.")]
     public static double[] SimpleMovingStandardDeviation(double[] values, int window, bool preserveLength = false)
     {

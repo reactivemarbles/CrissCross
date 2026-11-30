@@ -25,8 +25,7 @@ public abstract class YAxisBase : AxisBase, IYAxis
     /// <returns>The corresponding coordinate position.</returns>
     public double GetCoordinate(float pixel, PixelRect dataArea)
     {
-        var pixelsPerUnit = dataArea.Height / Height;
-        return Min - ((pixel - dataArea.Bottom) / pixelsPerUnit);
+        return Min - ((pixel - dataArea.Bottom) / (dataArea.Height / Height));
     }
 
     /// <summary>Measures the space required to render the axis.</summary>

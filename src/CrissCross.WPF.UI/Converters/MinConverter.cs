@@ -24,6 +24,7 @@ public sealed class MinConverter : IMultiValueConverter
     /// <param name="parameter">The parameter.</param>
     /// <param name="culture">The culture value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>values.Length == 0</c>.</exception>
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
         if (values.Length == 0)

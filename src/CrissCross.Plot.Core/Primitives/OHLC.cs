@@ -25,6 +25,7 @@ public struct OHLC : IEquatable<OHLC>
     /// <param name="close">The closing price.</param>
     /// <param name="start">The start date and time.</param>
     /// <param name="span">The time interval duration.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>low &gt; high</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2016", Justification = "DateTime is retained to preserve the established public API and its caller-defined time semantics.")]
     public OHLC(double open, double high, double low, double close, DateTime start, TimeSpan span)
     {

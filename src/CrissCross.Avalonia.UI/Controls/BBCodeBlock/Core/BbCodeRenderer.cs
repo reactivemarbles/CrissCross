@@ -42,6 +42,7 @@ internal sealed class BbCodeRenderer
 
     /// <summary>Initializes a new instance of the <see cref="BbCodeRenderer"/> class.</summary>
     /// <param name="source">The owning control.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>source</c> is <see langword="null"/>.</exception>
     internal BbCodeRenderer(BBCodeBlock source) => _source = source ?? throw new ArgumentNullException(nameof(source));
 
     /// <summary>Renders a document root.</summary>

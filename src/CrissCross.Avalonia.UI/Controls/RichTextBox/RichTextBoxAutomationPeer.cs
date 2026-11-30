@@ -60,6 +60,7 @@ public sealed class RichTextBoxAutomationPeer : ControlAutomationPeer, IValuePro
 
     /// <summary>Replaces the entire document with literal text.</summary>
     /// <param name="value">The literal replacement text.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>IsReadOnly</c>.</exception>
     public void SetValue(string? value)
     {
         EnsureEnabled();

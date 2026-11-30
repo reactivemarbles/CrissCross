@@ -53,6 +53,7 @@ public sealed class RichTextBoxAutomationPeerTests
 
     /// <summary>Exposes rendered content and an actual Avalonia value provider.</summary>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>await Assert.That(ControlAutomationPeer.CreatePeerForElement(editor)).IsTypeOf&lt;RichTextBoxAutomationPeer&gt;()</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task CreatePeer_RichMarkup_ExposesRenderedValue()
     {
@@ -150,6 +151,7 @@ public sealed class RichTextBoxAutomationPeerTests
 
     /// <summary>Exposes hyperlink invocation, image roles, and table-cell reading order.</summary>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>await Assert.That(hyperlink.GetProvider&lt;IInvokeProvider&gt;()).IsNotNull()</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task GetChildren_EmbeddedObjects_ExposesSemanticsAndHyperlinkInvoke()
     {
@@ -265,6 +267,7 @@ public sealed class RichTextBoxAutomationPeerTests
 
     /// <summary>Uses the scrolled visual transform for range rectangles and reverse point mapping.</summary>
     /// <returns>The asynchronous assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>surface.TransformToVisual(window)</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task RangeGeometry_ScrolledWindow_MapsTopLevelCoordinates()
     {
@@ -313,6 +316,7 @@ public sealed class RichTextBoxAutomationPeerTests
     /// <param name="children">The children exposed by an automation peer.</param>
     /// <param name="controlType">The control type to locate.</param>
     /// <returns>The matching child.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>result is not null</c>.</exception>
     private static AutomationPeer GetSingleChild(IEnumerable<AutomationPeer> children, AutomationControlType controlType)
     {
         AutomationPeer? result = null;

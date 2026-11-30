@@ -34,6 +34,7 @@ public partial class RichTextBox
 
     /// <summary>Changes the address of the hyperlink at the selection start, preserving its label and formatting.</summary>
     /// <param name="address">An absolute HTTP, HTTPS, or mail address.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>!IsSupportedHyperlink(address)</c>.</exception>
     public void EditHyperlink(Uri address)
     {
         ArgumentNullException.ThrowIfNull(address);
@@ -206,6 +207,7 @@ public partial class RichTextBox
 
     /// <summary>Changes one complete anchor without replacing its nested content.</summary>
     /// <param name="transform">The anchor transformation.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>FindHyperlink(Document.Segments, start) is null</c>.</exception>
     private void TransformSelectedHyperlink(Action<IElement> transform)
     {
         if (IsReadOnlyInternal || !IsFormattingEnabled)

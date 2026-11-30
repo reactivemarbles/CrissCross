@@ -56,6 +56,7 @@ internal sealed class BitReader(byte[] buffer)
             _bitPosition &= ByteAlignedBitPositionMask;
             _currentValue = ReadInt32() >> _bitPosition;
         }
+
         var value = _currentValue & ((1 << bitCount) - 1);
         _currentValue >>= bitCount;
         _bitPosition += bitCount;

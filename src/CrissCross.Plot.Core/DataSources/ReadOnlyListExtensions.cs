@@ -174,13 +174,7 @@ internal static class ReadOnlyListExtensions
         public override int Count => Math.Max(_originalList.Count - _toSkip, 0);
 
         /// <summary>Gets the source element adjusted for the skipped prefix.</summary>
-        public override T this[int index]
-        {
-            get
-            {
-                return _originalList[index + _toSkip];
-            }
-        }
+        public override T this[int index] => _originalList[index + _toSkip];
     }
 
     /// <summary>List view which takes N elements from the start of the list. A view-only equivalent of Enumerable#Take(N).</summary>

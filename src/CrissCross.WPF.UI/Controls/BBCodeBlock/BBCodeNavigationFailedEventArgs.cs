@@ -15,6 +15,7 @@ public sealed class BBCodeNavigationFailedEventArgs : EventArgs
     /// <summary>Initializes a new instance of the <see cref="BBCodeNavigationFailedEventArgs"/> class.</summary>
     /// <param name="uri">The link that could not be opened.</param>
     /// <param name="exception">The navigation failure.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>uri</c> is <see langword="null"/>.</exception>
     public BBCodeNavigationFailedEventArgs(Uri uri, Exception exception)
     {
         Uri = uri ?? throw new ArgumentNullException(nameof(uri));

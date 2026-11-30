@@ -919,6 +919,7 @@ public partial class PlottableAdder
     /// <summary>Validates the radar-series lengths and returns the spoke count.</summary>
     /// <param name="seriesValues">The materialized radar series.</param>
     /// <returns>The number of values in every series.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>seriesValues.Count == 0</c>.</exception>
     private static int GetRadarSpokeCount(List<double[]> seriesValues)
     {
         if (seriesValues.Count == 0)

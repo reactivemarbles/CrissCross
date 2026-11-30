@@ -319,6 +319,7 @@ public sealed class LiveChartSettingsTests
     /// <summary>Reads the popup without extending the public chart API.</summary>
     /// <param name="chart">The chart.</param>
     /// <returns>The settings popup.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>SettingsPopup(chart)</c> is <see langword="null"/>.</exception>
     private static Popup Popup(LiveChart chart) =>
         SettingsPopup(chart) ?? throw new InvalidOperationException("Settings popup has not been opened.");
 

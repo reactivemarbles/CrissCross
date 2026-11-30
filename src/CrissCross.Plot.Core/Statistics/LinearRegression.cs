@@ -22,6 +22,7 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
 
     /// <summary>Initializes a new instance of the <see cref="LinearRegression"/> struct from coordinates.</summary>
     /// <param name="coordinates">The coordinates used to calculate the regression.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>coordinates.Length &lt; 2</c>.</exception>
     public LinearRegression(Coordinates[] coordinates)
     {
         if (coordinates.Length < 2)
@@ -42,6 +43,7 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
 
     /// <summary>Initializes a new instance of the <see cref="LinearRegression"/> struct from a coordinate sequence.</summary>
     /// <param name="coordinates">The coordinates used to calculate the regression.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>coordinates is null</c>.</exception>
     public LinearRegression(IEnumerable<Coordinates> coordinates)
     {
         if (coordinates is null)
@@ -69,6 +71,7 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
     /// <summary>Initializes a new instance of the <see cref="LinearRegression"/> struct from paired X and Y values.</summary>
     /// <param name="xs">The X coordinates.</param>
     /// <param name="ys">The corresponding Y coordinates.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>xs.Length != ys.Length</c>.</exception>
     public LinearRegression(double[] xs, double[] ys)
     {
         if (xs.Length != ys.Length)
@@ -88,6 +91,7 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
     /// <param name="ys">The Y values.</param>
     /// <param name="firstX">The X coordinate of the first value.</param>
     /// <param name="xSpacing">The spacing between X values.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>xSpacing == 0</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional defaults are retained for source and binary compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "The parameter name is retained for named-argument compatibility.")]
     public LinearRegression(double[] ys, double firstX = 0, double xSpacing = 1)

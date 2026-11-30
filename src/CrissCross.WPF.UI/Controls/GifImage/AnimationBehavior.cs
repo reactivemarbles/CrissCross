@@ -313,6 +313,7 @@ public static class AnimationBehavior
     /// <summary>Sets the source URI.</summary>
     /// <param name="image">The image.</param>
     /// <param name="value">The value.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>value is not null</c>.</exception>
     public static void SetSourceUri(System.Windows.Controls.Image image, Uri value)
     {
         if (value is not null)
@@ -426,6 +427,7 @@ public static class AnimationBehavior
     /// <summary>Provides the GetAbsoluteUri member.</summary>
     /// <param name="image">The image value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!uri.IsAbsoluteUri</c>.</exception>
     private static Uri? GetAbsoluteUri(System.Windows.Controls.Image image)
     {
         var uri = GetSourceUri(image);

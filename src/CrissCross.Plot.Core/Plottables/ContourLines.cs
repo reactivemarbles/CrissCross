@@ -82,6 +82,7 @@ public class ContourLines : IPlottable, IHasLine
 
     /// <summary>Updates contour lines from a rectangular grid of coordinates.</summary>
     /// <param name="coordinateGrid">The rectangular grid of three-dimensional coordinates.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!hasCoordinates</c>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "A rectangular grid is the natural input and existing public signature for this API.")]
     public void Update(Coordinates3d[, ] coordinateGrid)
     {

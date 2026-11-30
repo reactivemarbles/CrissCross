@@ -65,6 +65,7 @@ internal sealed class RichTextSemanticAutomationPeer : ControlAutomationPeer, II
     internal RichTextTableCell? CellModel => _cell;
 
     /// <summary>Invokes the original hyperlink target through the host event.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_role != AutomationControlType.Hyperlink || string.IsNullOrEmpty(_segment.HyperlinkNavigationUri)</c>.</exception>
     public void Invoke()
     {
         EnsureEnabled();

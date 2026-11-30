@@ -173,6 +173,7 @@ public partial class PersonPicture
     /// <summary>Provides the OnBadgeImageSourcePropertyChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnBadgeImageSourcePropertyChanged(
         DependencyObject sender,
         DependencyPropertyChangedEventArgs args) => ((PersonPicture)sender).PrivateOnPropertyChanged(args);

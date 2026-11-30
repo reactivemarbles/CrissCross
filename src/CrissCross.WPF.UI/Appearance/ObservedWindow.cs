@@ -21,6 +21,7 @@ internal sealed class ObservedWindow
     /// <param name="backdrop">The backdrop value.</param>
     /// <param name="forceBackgroundReplace">The forceBackgroundReplace value.</param>
     /// <param name="updateAccents">The updateAccents value.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>windowSource</c> is <see langword="null"/>.</exception>
     internal ObservedWindow(IntPtr handle, WindowBackdropType backdrop, bool forceBackgroundReplace, bool updateAccents)
     {
         Handle = handle;

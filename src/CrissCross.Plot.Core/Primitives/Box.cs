@@ -87,6 +87,7 @@ public class Box : IHasFill, IHasLine
     /// <summary>Renders this box-and-whisker symbol.</summary>
     /// <param name="rp">The render context.</param>
     /// <param name="axes">The axes used to convert coordinates to pixels.</param>
+    /// <exception cref="NotSupportedException">Thrown when <c>Orientation != Orientation.Vertical</c>.</exception>
     public void Render(RenderPack rp, IAxes axes)
     {
         if (!IsVisible)

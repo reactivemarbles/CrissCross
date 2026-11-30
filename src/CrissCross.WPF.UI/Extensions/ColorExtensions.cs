@@ -126,6 +126,7 @@ public static class ColorExtensions
         /// <param name="factor">The value of the luminance change factor from <see langword="100"/> to <see
         /// langword="-100"/>.</param>
         /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>factor &gt; MaximumPercentage || factor &lt; MinimumAdjustmentPercentage</c>.</exception>
         public Color UpdateLuminance(float factor)
         {
             if (factor > MaximumPercentage || factor < MinimumAdjustmentPercentage)
@@ -144,6 +145,7 @@ public static class ColorExtensions
         /// <param name="factor">The value of the saturation change factor from <see langword="100"/> to <see
         /// langword="-100"/>.</param>
         /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>factor &gt; MaximumPercentage || factor &lt; MinimumAdjustmentPercentage</c>.</exception>
         public Color UpdateSaturation(float factor)
         {
             if (factor > MaximumPercentage || factor < MinimumAdjustmentPercentage)
@@ -162,6 +164,7 @@ public static class ColorExtensions
         /// <param name="factor">The value of the brightness change factor from <see langword="100"/> to <see
         /// langword="-100"/>.</param>
         /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>factor &gt; MaximumPercentage || factor &lt; MinimumAdjustmentPercentage</c>.</exception>
         public Color UpdateBrightness(float factor)
         {
             if (factor > MaximumPercentage || factor < MinimumAdjustmentPercentage)
@@ -196,6 +199,7 @@ public static class ColorExtensions
         /// <param name="saturationFactor">The saturation change factor.</param>
         /// <param name="luminanceFactor">The luminance change factor.</param>
         /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>brightnessFactor &gt; MaximumPercentage || brightnessFactor &lt; MinimumAdjustmentPercentage</c>.</exception>
         public Color Update(float brightnessFactor, float saturationFactor, float luminanceFactor)
         {
             if (brightnessFactor > MaximumPercentage || brightnessFactor < MinimumAdjustmentPercentage)

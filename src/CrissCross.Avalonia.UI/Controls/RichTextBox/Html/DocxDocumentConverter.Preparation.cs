@@ -18,6 +18,7 @@ internal static partial class DocxDocumentConverter
     {
         /// <summary>Discovers note definitions before their references are exported.</summary>
         /// <param name="body">The HTML body.</param>
+        /// <exception cref="InvalidDataException">Thrown when <c>kind is not ("footnote" or "endnote") || string.IsNullOrEmpty(identifier)</c>.</exception>
         internal void PrepareAnnotations(IElement? body)
         {
             if (body is null)

@@ -60,6 +60,7 @@ public class TriangularAxis(bool clockwise) : IPlottable
     /// <param name="leftFraction">The fraction assigned to the left vertex.</param>
     /// <param name="rightFraction">The fraction assigned to the right vertex.</param>
     /// <returns>The corresponding Cartesian coordinates.</returns>
+    /// <exception cref="ArgumentException">Thrown when <c>Math.Abs(bottomFraction + leftFraction + rightFraction - Constants.One) &gt; Constants.FractionTolerance</c>.</exception>
     public Coordinates GetCoordinates(double bottomFraction, double leftFraction, double rightFraction)
     {
         if (Math.Abs(bottomFraction + leftFraction + rightFraction - Constants.One) > Constants.FractionTolerance)

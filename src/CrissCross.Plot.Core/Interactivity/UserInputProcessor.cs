@@ -130,6 +130,7 @@ public class UserInputProcessor
         {
             return;
         }
+
         var response = new UserActionResponses.DoubleClickBenchmark(StandardMouseButtons.Left);
         UserActionResponses.Add(response);
     }
@@ -157,6 +158,7 @@ public class UserInputProcessor
         {
             return;
         }
+
         var response = new UserActionResponses.MouseDragPan(StandardMouseButtons.Left) { LockX = !horizontal, LockY = !vertical, };
         UserActionResponses.Add(response);
     }
@@ -184,6 +186,7 @@ public class UserInputProcessor
         {
             return;
         }
+
         var response = new UserActionResponses.MouseDragZoom(StandardMouseButtons.Right) { LockX = !horizontal, LockY = !vertical, };
         UserActionResponses.Add(response);
     }

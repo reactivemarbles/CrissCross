@@ -107,6 +107,7 @@ public partial class RichTextBox
     /// <param name="isFooter">Whether to set the footer.</param>
     /// <param name="sectionId">The section identifier, or null for the document.</param>
     /// <param name="variant">The default, first, even, or odd variant.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>variant is not (DefaultPageVariant or "first" or "even" or "odd")</c>.</exception>
     public void SetPageRegion(string html, bool isFooter, string? sectionId, string variant)
     {
         ArgumentNullException.ThrowIfNull(html);

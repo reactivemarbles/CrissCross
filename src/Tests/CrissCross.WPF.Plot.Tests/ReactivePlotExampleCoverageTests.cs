@@ -88,6 +88,7 @@ public sealed class ReactivePlotExampleCoverageTests
     /// <summary>Reads a repository file.</summary>
     /// <param name="relativeSegments">The relative path segments.</param>
     /// <returns>The file content.</returns>
+    /// <exception cref="FileNotFoundException">Thrown when <c>!File.Exists(path)</c>.</exception>
     private static string ReadRepositoryFile(params string[] relativeSegments)
     {
         var path = Path.GetFullPath(Path.Combine(SourceRoot, "..", Path.Combine(relativeSegments)));
@@ -102,6 +103,7 @@ public sealed class ReactivePlotExampleCoverageTests
     /// <summary>Reads a source file.</summary>
     /// <param name="relativeSegments">The relative path segments.</param>
     /// <returns>The file content.</returns>
+    /// <exception cref="FileNotFoundException">Thrown when <c>!File.Exists(path)</c>.</exception>
     private static string ReadSource(params string[] relativeSegments)
     {
         var path = Path.Combine(SourceRoot, Path.Combine(relativeSegments));

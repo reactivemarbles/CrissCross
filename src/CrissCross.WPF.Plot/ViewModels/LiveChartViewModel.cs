@@ -538,6 +538,7 @@ public partial class LiveChartViewModel : RxObject
         {
             legendItemCount++;
         }
+
         return colors[legendItemCount % colors.Count];
     }
 

@@ -56,6 +56,7 @@ public partial class RichTextBox
     /// <summary>Inserts a hyperlink, replacing the selected text.</summary>
     /// <param name="address">The absolute HTTP, HTTPS, or mail address.</param>
     /// <param name="text">The label; defaults to the selection or address.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>!IsSupportedHyperlink(address)</c>.</exception>
     public void InsertHyperlink(Uri address, string? text)
     {
         ArgumentNullException.ThrowIfNull(address);

@@ -169,6 +169,7 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     /// <summary>Pans the range by a pointer movement in pixels.</summary>
     /// <param name="mouseDeltaPx">The pointer movement in pixels.</param>
     /// <param name="dataSizePx">The pixel size of the data area.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PanMouse(float mouseDeltaPx, float dataSizePx) => Pan(mouseDeltaPx / (dataSizePx / Span));
 
     /// <summary>Zooms the range by a fraction around its center.</summary>

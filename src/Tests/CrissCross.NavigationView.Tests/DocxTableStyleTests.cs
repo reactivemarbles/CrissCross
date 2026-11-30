@@ -55,6 +55,7 @@ public sealed class DocxTableStyleTests
 
     /// <summary>Unchanged visible CSS retains native border variants and metadata.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>html.QuerySelector("table")</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task ImportedCss_UnchangedBorderSurvivesFillEdit()
     {
@@ -73,6 +74,7 @@ public sealed class DocxTableStyleTests
 
     /// <summary>Editing an imported CSS border replaces its visible native formatting.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>html.QuerySelector("table")</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task ImportedCss_ChangedBorderUpdatesNativeFormatting()
     {
@@ -105,6 +107,7 @@ public sealed class DocxTableStyleTests
 
     /// <summary>Creates a package with a native border variant CSS cannot represent exactly.</summary>
     /// <returns>The native package.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>archive.GetEntry(DocumentPartPath)</c> is <see langword="null"/>.</exception>
     private static byte[] NativeBorderPackage()
     {
         var bytes = DocxDocumentConverter.ToDocx("<table style='border:2px dashed #112233'><tr><td>Native</td></tr></table>");
@@ -133,6 +136,7 @@ public sealed class DocxTableStyleTests
     /// <summary>Reads the main native Word XML part.</summary>
     /// <param name="bytes">The package bytes.</param>
     /// <returns>The main Word XML.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>archive.GetEntry(DocumentPartPath)</c> is <see langword="null"/>.</exception>
     private static XElement ReadXml(byte[] bytes)
     {
         using var stream = new MemoryStream(bytes);
@@ -160,6 +164,7 @@ public sealed class DocxTableStyleTests
     /// <param name="child">The child element local name.</param>
     /// <param name="attribute">The attribute local name.</param>
     /// <returns>The required attribute value.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>parent.Element(Word + child)</c> is <see langword="null"/>.</exception>
     private static string Value(XElement xml, string container, string child, string attribute)
     {
         var parent = Find(xml, container);

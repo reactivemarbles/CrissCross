@@ -374,6 +374,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
 
     /// <summary>Setups this instance.</summary>
     /// <exception cref="ArgumentNullException">Navigation Host Name not set.</exception>
+    /// <exception cref="ArgumentException">Thrown when <c>string.IsNullOrWhiteSpace(HostName)</c>.</exception>
     public void Setup()
     {
 #if NET8_0_OR_GREATER

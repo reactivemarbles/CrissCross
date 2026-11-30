@@ -317,6 +317,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
 
     /// <summary>Renders a retained snapshot using one of the extended CrissCross.Plot chart types.</summary>
     /// <param name="update">The source update.</param>
+    /// <exception cref="InvalidOperationException">Thrown when <c>_chart.WpfPlot1vm?.Plot</c> is <see langword="null"/>.</exception>
     private void ApplySnapshot(ReactivePlotUpdate update)
     {
         var snapshot = PrepareSnapshotUpdate(update);

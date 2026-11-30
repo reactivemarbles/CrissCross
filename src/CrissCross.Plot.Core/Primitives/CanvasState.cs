@@ -28,6 +28,7 @@ public class CanvasState(SKCanvas canvas)
     /// Use the <see cref="RestoreAll"/> method to restore a canvas to its
     /// original state if the number of saves is unknown.
     /// </summary>
+    /// <exception cref="InvalidOperationException">Thrown when <c>SaveLevels == 0</c>.</exception>
     public void Restore()
     {
         if (SaveLevels == 0)

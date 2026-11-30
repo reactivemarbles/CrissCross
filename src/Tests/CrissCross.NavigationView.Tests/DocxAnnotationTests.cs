@@ -105,6 +105,7 @@ public sealed class DocxAnnotationTests
 
     /// <summary>Friendly revision names receive numeric Word IDs and remain resolvable after file import.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidDataException">Thrown when <c>acceptedPackage.MainDocumentPart?.Document?.Body</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task Revisions_FriendlyIdentifiers_RoundTripAndAcceptWithValidWordIds()
     {

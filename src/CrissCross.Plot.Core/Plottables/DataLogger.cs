@@ -256,6 +256,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     /// <summary>Adds matching X and Y values to the data source.</summary>
     /// <param name="xs">The X coordinates.</param>
     /// <param name="ys">The Y coordinates.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>xs is null || ys is null</c>.</exception>
     public void Add(double[] xs, double[] ys)
     {
         if (xs is null || ys is null)
@@ -276,6 +277,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
 
     /// <summary>Adds a sequence of coordinates to the data source.</summary>
     /// <param name="coordinates">The coordinates to add.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>coordinates is null</c>.</exception>
     public void Add(Coordinates[] coordinates)
     {
         if (coordinates is null)

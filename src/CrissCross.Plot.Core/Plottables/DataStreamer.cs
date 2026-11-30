@@ -154,6 +154,7 @@ public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegend
 
     /// <summary>Adds several Y values to the data stream.</summary>
     /// <param name="ys">The values to add.</param>
+    /// <exception cref="ArgumentException">Thrown when <c>ys is null</c>.</exception>
     public void Add(double[] ys)
     {
         if (ys is null)

@@ -19,6 +19,7 @@ public sealed class TextSelection
 
     /// <summary>Initializes a new instance of the <see cref="TextSelection"/> class.</summary>
     /// <param name="document">The owning document.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>document</c> is <see langword="null"/>.</exception>
     internal TextSelection(FlowDocument document)
     {
         _document = document ?? throw new ArgumentNullException(nameof(document));
@@ -94,6 +95,7 @@ public sealed class TextSelection
 
     /// <summary>Rebinds the selection to a new document instance.</summary>
     /// <param name="document">The document to attach.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>document</c> is <see langword="null"/>.</exception>
     internal void Attach(FlowDocument document)
     {
         _document = document ?? throw new ArgumentNullException(nameof(document));

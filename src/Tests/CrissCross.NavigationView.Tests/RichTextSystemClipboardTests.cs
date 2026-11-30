@@ -24,6 +24,7 @@ public sealed class RichTextSystemClipboardTests
 
     /// <summary>Verifies a full Word document exports one valid HTML body and styled RTF.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>window.Clipboard</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task FullDocumentExportPreservesStylesWithoutNestedHtml()
     {
@@ -51,6 +52,7 @@ public sealed class RichTextSystemClipboardTests
 
     /// <summary>Verifies Word's UTF8 HTML is decoded independently of platform string encoding.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>window.Clipboard</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task ReadWordByteFormatsPreservesUnicodeAndRtf()
     {
@@ -78,6 +80,7 @@ public sealed class RichTextSystemClipboardTests
 
     /// <summary>Verifies native export writes UTF8 HTML and ASCII-compatible RTF rather than UTF16.</summary>
     /// <returns>The assertion task.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <c>window.Clipboard</c> is <see langword="null"/>.</exception>
     [Test]
     public async Task WriteNativeByteFormatsCanBeReadByOtherApplications()
     {

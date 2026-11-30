@@ -93,6 +93,7 @@ public partial class NavigationModel : RxObject
     /// <param name="viewModel">The view model type.</param>
     /// <param name="navigationModels">The navigation models.</param>
     /// <param name="navigationService">The navigation service.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <c>navigationModels</c> is <see langword="null"/>.</exception>
     public NavigationModel(
         Type? viewModel,
         ICollection<NavigationModel> navigationModels,

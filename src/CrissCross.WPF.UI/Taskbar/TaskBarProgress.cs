@@ -124,6 +124,7 @@ public static class TaskBarProgress
     /// <param name="total">Total number for division.</param>
     /// <returns>A bool.</returns>
     /// <exception cref="Exception">Taskbar functions not available.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when <c>!IsSupported()</c>.</exception>
     public static bool SetValue(IntPtr windowHandle, TaskBarProgressState taskBarProgressState, int current, int total)
     {
         if (!IsSupported())
