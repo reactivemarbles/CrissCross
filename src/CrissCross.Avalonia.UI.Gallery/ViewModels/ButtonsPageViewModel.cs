@@ -8,6 +8,7 @@ using ReactiveUI;
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
 /// <summary>ViewModel for the buttons page.</summary>
+[System.Diagnostics.DebuggerDisplay("ButtonsPageViewModel: {AppBarCommand}")]
 public class ButtonsPageViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="ButtonsPageViewModel"/> class.</summary>

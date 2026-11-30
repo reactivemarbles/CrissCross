@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Controls the appearance and rendering of plot grid lines.</summary>
+[System.Diagnostics.DebuggerDisplay("GridStyle: {IsVisible}")]
 public class GridStyle
 {
     /// <summary>The opacity of major grid lines by default.</summary>

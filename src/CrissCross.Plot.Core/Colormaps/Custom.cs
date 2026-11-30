@@ -8,6 +8,7 @@ namespace CrissCross.Plot.Colormaps;
 /// <summary>A custom colormap created from a collection of colors.</summary>
 /// <param name="colors">The colors used by the colormap.</param>
 /// <param name="smooth">Whether to interpolate smoothly between colors.</param>
+[System.Diagnostics.DebuggerDisplay("Custom: {Name}")]
 public class Custom(Color[] colors, bool smooth = true) : IColormap
 {
     /// <summary>The colormap implementation selected by the constructor.</summary>

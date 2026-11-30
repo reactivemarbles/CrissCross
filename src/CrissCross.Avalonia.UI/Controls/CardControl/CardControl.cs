@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents the CardControl type.</summary>
+[System.Diagnostics.DebuggerDisplay("CardControl: {Header}")]
 public class CardControl : global::Avalonia.Controls.Button, IIconControl
 {
     /// <summary>Property for <see cref="Header"/>.</summary>

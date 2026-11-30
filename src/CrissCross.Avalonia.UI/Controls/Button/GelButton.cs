@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A button with a gel/glass-like appearance.</summary>
+[System.Diagnostics.DebuggerDisplay("GelButton: {GlareBrush}")]
 public class GelButton : Button
 {
     /// <summary>Property for <see cref="GlareBrush"/>.</summary>

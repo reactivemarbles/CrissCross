@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.Test.Views;
 
 /// <summary>MainView member.</summary>
 /// <seealso cref="UserControl" />
+[System.Diagnostics.DebuggerDisplay("FirstView: {ToString(),nq}")]
 public partial class FirstView : ReactiveUserControl<FirstViewModel>
 {
     /// <summary>Initializes a new instance of the <see cref="FirstView"/> class.</summary>

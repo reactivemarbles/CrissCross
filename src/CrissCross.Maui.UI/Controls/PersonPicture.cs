@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays a profile image or accessible initials when no image is available.</summary>
+[System.Diagnostics.DebuggerDisplay("PersonPicture: {DisplayName}")]
 public class PersonPicture : ContentView
 {
     /// <summary>Bindable property for <see cref="DisplayName"/>.</summary>

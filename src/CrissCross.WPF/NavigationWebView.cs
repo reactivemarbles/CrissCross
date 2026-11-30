@@ -28,6 +28,7 @@ namespace CrissCross.WPF;
 /// <summary>Navigation Web View.</summary>
 /// <seealso cref="ContentControl" />
 /// <seealso cref="IDisposable" />
+[System.Diagnostics.DebuggerDisplay("NavigationWebView: {CanNavigateBack}")]
 public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IActivatableView
 {
     /// <summary>The automatic dispose property.</summary>

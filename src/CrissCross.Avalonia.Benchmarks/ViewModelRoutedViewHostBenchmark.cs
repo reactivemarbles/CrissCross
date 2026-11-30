@@ -12,6 +12,7 @@ using Splat;
 namespace CrissCross.Avalonia.Benchmarks;
 
 /// <summary>Benchmarks for ViewModelRoutedViewHost navigation and history operations.</summary>
+[System.Diagnostics.DebuggerDisplay("ViewModelRoutedViewHostBenchmark: {_host}")]
 [MemoryDiagnoser]
 public class ViewModelRoutedViewHostBenchmark : IDisposable
 {
@@ -125,6 +126,7 @@ public class ViewModelRoutedViewHostBenchmark : IDisposable
     }
 
     /// <summary>Dummy implementation of IRxObject for benchmarking.</summary>
+    [System.Diagnostics.DebuggerDisplay("DummyRxObject: {DisplayName}")]
     public sealed class DummyRxObject : IRxObject
     {
         /// <summary>Provides the PropertyChanged member.</summary>

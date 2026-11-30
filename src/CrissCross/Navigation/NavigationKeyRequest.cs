@@ -10,6 +10,7 @@ namespace CrissCross;
 
 /// <summary>Identifies a typed navigation lookup key and its request options.</summary>
 /// <typeparam name="TKey">The navigation lookup key type.</typeparam>
+[System.Diagnostics.DebuggerDisplay("NavigationKeyRequest: {Key}")]
 public sealed class NavigationKeyRequest<TKey>
     where TKey : class
 {

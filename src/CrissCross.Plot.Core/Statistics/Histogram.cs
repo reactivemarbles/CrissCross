@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Statistics;
 
 /// <summary>A histogram that accumulates the number of values observed in a continuous range of evenly-sized, user defined bins.</summary>
+[System.Diagnostics.DebuggerDisplay("Histogram: {Counts}")]
 public sealed class Histogram
 {
     /// <summary>The exception message used when a histogram receives no values.</summary>

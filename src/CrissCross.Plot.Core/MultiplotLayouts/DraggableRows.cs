@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.MultiplotLayouts;
 
 /// <summary>Arranges plots in vertically stacked rows with draggable dividers.</summary>
+[System.Diagnostics.DebuggerDisplay("DraggableRows: {ExpandingPlotIndex}")]
 public class DraggableRows() : IMultiplotLayout
 {
     /// <summary>Stores the height of each plot, except where the expanding plot overrides it.</summary>

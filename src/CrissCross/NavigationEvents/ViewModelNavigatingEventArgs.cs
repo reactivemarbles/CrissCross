@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>View Model Navigating Event Args.</summary>
+[System.Diagnostics.DebuggerDisplay("ViewModelNavigatingEventArgs: {Cancel}")]
 [DataContract]
 public class ViewModelNavigatingEventArgs : ViewModelNavigationEventArgs, IViewModelNavigatingEventArgs
 {

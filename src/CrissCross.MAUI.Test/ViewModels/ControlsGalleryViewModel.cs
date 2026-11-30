@@ -14,6 +14,7 @@ using ReactiveUI;
 namespace CrissCross.MAUI.Test;
 
 /// <summary>Reactive manual-QA view model for the gallery feature playground.</summary>
+[System.Diagnostics.DebuggerDisplay("ControlsGalleryViewModel: {RunImportCommand}")]
 public sealed class ControlsGalleryViewModel : RxObject
 {
     /// <summary>Default sample page index for initial gallery pagination.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Stores layout rectangles from the most recent multiplot render.</summary>
+[System.Diagnostics.DebuggerDisplay("MultiplotLayoutSnapshot: {_snapshots}")]
 public class MultiplotLayoutSnapshot
 {
     /// <summary>Maps each rendered plot to its last layout snapshot.</summary>

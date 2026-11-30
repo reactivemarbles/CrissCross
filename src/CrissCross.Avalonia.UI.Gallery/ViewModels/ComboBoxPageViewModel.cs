@@ -7,6 +7,7 @@ using System.Collections.Generic;
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
 /// <summary>ViewModel for the ComboBox page.</summary>
+[System.Diagnostics.DebuggerDisplay("ComboBoxPageViewModel: {SampleSuggestions}")]
 public class ComboBoxPageViewModel : RxObject
 {
     /// <summary>Gets the sample suggestions for the AutoSuggestBox.</summary>

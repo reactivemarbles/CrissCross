@@ -20,6 +20,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="SearchQueryState"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("SearchQueryState: {Text}")]
 public sealed class SearchQueryState(
     string? text = null,
     string? debouncedText = null,

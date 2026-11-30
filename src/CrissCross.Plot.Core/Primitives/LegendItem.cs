@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Describes a plottable entry and its visual styles in a legend.</summary>
+[System.Diagnostics.DebuggerDisplay("LegendItem: {IsVisible}")]
 public class LegendItem : LabelStyleProperties, IHasMarker, IHasLine, IHasFill, IHasArrow
 {
     /// <summary>Gets an empty sequence of legend items.</summary>

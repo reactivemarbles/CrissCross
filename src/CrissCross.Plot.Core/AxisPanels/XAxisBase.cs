@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.AxisPanels;
 
 /// <summary>Provides shared behavior for horizontal axes.</summary>
+[System.Diagnostics.DebuggerDisplay("XAxisBase: {Width}")]
 public abstract class XAxisBase : AxisBase, IXAxis
 {
     /// <summary>Initializes a new instance of the <see cref="XAxisBase"/> class with unrotated labels.</summary>
@@ -59,10 +60,7 @@ public abstract class XAxisBase : AxisBase, IXAxis
     /// <param name="pixel">The horizontal pixel position.</param>
     /// <param name="dataArea">The data rectangle where the coordinate is rendered.</param>
     /// <returns>The corresponding coordinate position.</returns>
-    public double GetCoordinate(float pixel, PixelRect dataArea)
-    {
-        return Min + ((pixel - dataArea.Left) / (dataArea.Width / Width));
-    }
+    public double GetCoordinate(float pixel, PixelRect dataArea) => Min + ((pixel - dataArea.Left) / (dataArea.Width / Width));
 
     /// <summary>Gets the rectangle occupied by the axis panel.</summary>
     /// <param name="dataRect">The plot data rectangle.</param>

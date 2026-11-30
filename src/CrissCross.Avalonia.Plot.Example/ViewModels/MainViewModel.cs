@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.Plot.Example.ViewModels;
 
 /// <summary>MainViewModel member.</summary>
 /// <seealso cref="RxObject" />
+[System.Diagnostics.DebuggerDisplay("MainViewModel: {ReactivePlotSources}")]
 public partial class MainViewModel : RxObject
 {
     /// <summary>Provides the number of points retained by the demo streams.</summary>

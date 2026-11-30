@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 
 /// <summary>NavigatedEventArgs member.</summary>
 /// <seealso cref="RoutedEventArgs" />
+[System.Diagnostics.DebuggerDisplay("NavigatedEventArgs: {Page}")]
 public class NavigatedEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="NavigatedEventArgs"/> class.</summary>

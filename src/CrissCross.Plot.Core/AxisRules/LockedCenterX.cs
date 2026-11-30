@@ -8,6 +8,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <summary>Locks the center coordinate of a horizontal axis.</summary>
 /// <param name="xAxis">The horizontal axis to constrain.</param>
 /// <param name="xCenter">The fixed center coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("LockedCenterX: {XAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

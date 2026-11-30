@@ -9,6 +9,7 @@ using ReactiveUI;
 namespace CrissCross.Avalonia.Test.Views;
 
 /// <summary>MainUserControl member.</summary>
+[System.Diagnostics.DebuggerDisplay("MainUserControl: {_navBack}")]
 public partial class MainUserControl : NavigationUserControl<MainWindowViewModel>
 {
     /// <summary>The navigation button height.</summary>

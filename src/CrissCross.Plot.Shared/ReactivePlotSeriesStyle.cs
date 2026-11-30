@@ -17,6 +17,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Defines immutable styling for a normalized reactive plot series.</summary>
+[System.Diagnostics.DebuggerDisplay("ReactivePlotSeriesStyle: {Color}")]
 public sealed record ReactivePlotSeriesStyle
 {
     /// <summary>Gets an optional hexadecimal or named series color.</summary>

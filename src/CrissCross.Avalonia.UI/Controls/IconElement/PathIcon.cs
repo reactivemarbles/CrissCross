@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents an icon that uses a path as its content.</summary>
+[System.Diagnostics.DebuggerDisplay("PathIcon: {Data}")]
 public class PathIcon : IconElement
 {
     /// <summary>Property for <see cref="Data"/>.</summary>

@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Defines values and styling information for displaying a single shape on a radar chart.</summary>
+[System.Diagnostics.DebuggerDisplay("RadarSeries: {Values}")]
 public class RadarSeries : LabelStyleProperties, IHasLabel, IHasLegendText, IHasFill, IHasLine
 {
     /// <summary>Gets or sets the values that determine the radar shape.</summary>

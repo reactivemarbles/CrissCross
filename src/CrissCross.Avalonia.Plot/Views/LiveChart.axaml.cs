@@ -37,6 +37,7 @@ namespace CrissCross.Avalonia.Plot;
 #endif
 
 /// <summary>Provides the interactive Avalonia live chart.</summary>
+[System.Diagnostics.DebuggerDisplay("LiveChart: {First}")]
 public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
 {
     /// <summary>The boundary used to distinguish manual scale interactions.</summary>

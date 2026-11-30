@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>A vertical span marks the full horizontal range between two vertical values.</summary>
+[System.Diagnostics.DebuggerDisplay("VerticalSpan: {Y1}")]
 public class VerticalSpan : AxisSpan
 {
     /// <summary>Gets or sets the first vertical coordinate of the span.</summary>

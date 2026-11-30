@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates date-time ticks using automatically selected time units.</summary>
+[System.Diagnostics.DebuggerDisplay("DateTimeAutomatic: {LabelFormatter}")]
 public class DateTimeAutomatic : IDateTimeTickGenerator
 {
     /// <summary>The supported time units in increasing order of duration.</summary>

@@ -19,6 +19,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// <remarks>
 /// Initializes a new instance of the <see cref="TextSegment"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("TextSegment: {Text}")]
 public class TextSegment(string text, int startIndex)
 {
     /// <summary>Tolerance used when comparing optional font sizes.</summary>

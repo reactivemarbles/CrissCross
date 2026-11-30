@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that displays an image.</summary>
+[System.Diagnostics.DebuggerDisplay("Image: {CornerRadius}")]
 public class Image : global::Avalonia.Controls.Image
 {
     /// <summary>Property for <see cref="CornerRadius"/>.</summary>

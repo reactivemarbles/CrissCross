@@ -13,6 +13,7 @@ using ProcessValueState = CrissCross.ProcessValueState;
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
 /// <summary>View model for industrial process controls.</summary>
+[System.Diagnostics.DebuggerDisplay("IndustrialPageViewModel: {NormalPressure}")]
 public sealed class IndustrialPageViewModel : RxObject
 {
     /// <summary>The sample pressure measurement in bar.</summary>

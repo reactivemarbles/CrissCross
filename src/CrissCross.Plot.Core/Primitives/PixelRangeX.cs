@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a range of pixels on the horizontal axis, with <see cref="Left"/> no greater than <see cref="Right"/>.</summary>
 /// <param name="x1">The first horizontal coordinate.</param>
 /// <param name="x2">The second horizontal coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("PixelRangeX: {Left}")]
 public struct PixelRangeX(float x1, float x2) : IEquatable<PixelRangeX>
 {
     /// <summary>Gets the smallest horizontal coordinate in the range.</summary>

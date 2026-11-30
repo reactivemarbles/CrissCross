@@ -13,6 +13,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Displays an interactive plot using an OpenGL rendering surface.</summary>
+[System.Diagnostics.DebuggerDisplay("WpfPlotGL: {GRContext}")]
 [System.ComponentModel.ToolboxItem(false)]
 [System.ComponentModel.DesignTimeVisible(true)]
 [TemplatePart(Name = PartSKElement, Type = typeof(SKGLElement))]

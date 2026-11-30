@@ -7,6 +7,7 @@ using CrissCross.WPF.UI.Test.ViewModels;
 namespace CrissCross.WPF.UI.Test.Views.Pages;
 
 /// <summary>Interaction logic for SettingsPage.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("SettingsPage: {ViewModel}")]
 public partial class SettingsPage : INavigableView<SettingsViewModel>
 {
     /// <summary>Initializes a new instance of the <see cref="SettingsPage"/> class.</summary>

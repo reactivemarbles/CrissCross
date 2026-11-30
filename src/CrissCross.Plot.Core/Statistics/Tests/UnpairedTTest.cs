@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Statistics.Tests;
 
 /// <summary>Calculates an unpaired two-sample Student's t-test.</summary>
+[System.Diagnostics.DebuggerDisplay("UnpairedTTest: {Population1}")]
 public class UnpairedTTest
 {
     /// <summary>Initializes a new instance of the <see cref="UnpairedTTest"/> class.</summary>

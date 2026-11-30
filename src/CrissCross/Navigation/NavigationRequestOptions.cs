@@ -11,6 +11,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Configures contract, parameter, and cancellation behavior for a navigation request.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationRequestOptions: {HostName}")]
 public sealed class NavigationRequestOptions
 {
     /// <summary>Gets or sets the optional navigation host name.</summary>

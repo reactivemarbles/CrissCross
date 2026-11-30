@@ -16,6 +16,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides the BreadcrumbBar member.</summary>
+[System.Diagnostics.DebuggerDisplay("BreadcrumbBar: {TemplateButtonCommand}")]
 public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
 {
     /// <summary>Property for <see cref="Command"/>.</summary>
@@ -206,7 +207,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         BreadcrumbBarItem? existingItem = null;
         foreach (var item in Items)
         {
-            if (!(item is BreadcrumbBarItem breadcrumbItem) || breadcrumbItem.NavigationType != typeName)
+            if (item is not BreadcrumbBarItem breadcrumbItem || breadcrumbItem.NavigationType != typeName)
             {
                 continue;
             }

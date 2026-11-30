@@ -6,6 +6,7 @@ namespace System.Diagnostics.CodeAnalysis;
 
 /// <summary>Indicates that specified members of a type are accessed dynamically.</summary>
 /// <param name="memberTypes">The members that must be preserved.</param>
+[System.Diagnostics.DebuggerDisplay("DynamicallyAccessedMembersAttribute: {MemberTypes}")]
 [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.ReturnValue | AttributeTargets.GenericParameter, Inherited = false)]
 public sealed class DynamicallyAccessedMembersAttribute(DynamicallyAccessedMemberTypes memberTypes) : Attribute
 {

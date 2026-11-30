@@ -5,6 +5,7 @@ namespace CrissCross.Plot;
 
 /// <summary>A polar axis tick that describes a circle centered at the origin and includes rendering styles.</summary>
 /// <param name="radius">The radius of the circle.</param>
+[System.Diagnostics.DebuggerDisplay("PolarAxisCircle: {Radius}")]
 public class PolarAxisCircle(double radius) : IHasLine
 {
     /// <summary>Gets or sets the circle radius.</summary>

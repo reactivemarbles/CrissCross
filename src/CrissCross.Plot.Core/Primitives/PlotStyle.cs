@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// and facilitates switching between styles or copying styles
 /// from one plot to another.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("PlotStyle: {Palette}")]
 public class PlotStyle
 {
     /// <summary>Gets or sets the plot palette.</summary>

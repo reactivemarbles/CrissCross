@@ -16,6 +16,7 @@ namespace CrissCross.Maui.Plot;
 #endif
 
 /// <summary>Native MAUI editor for the selected plot object's appearance.</summary>
+[System.Diagnostics.DebuggerDisplay("RightPropertiesView: {ViewModel}")]
 public sealed class RightPropertiesView : ContentView, IDisposable
 {
     /// <summary>Identifies the editor view model.</summary>

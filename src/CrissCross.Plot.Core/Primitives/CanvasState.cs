@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 
 /// <summary>Wraps a Skia canvas and tracks its saved state across complex render systems.</summary>
 /// <param name="canvas">The canvas to wrap.</param>
+[System.Diagnostics.DebuggerDisplay("CanvasState: {SaveLevels}")]
 public class CanvasState(SKCanvas canvas)
 {
     /// <summary>The wrapped Skia canvas.</summary>

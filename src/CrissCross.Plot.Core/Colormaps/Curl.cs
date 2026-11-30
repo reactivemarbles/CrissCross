@@ -33,6 +33,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Curl lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Curl: {Name}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Style",
     "SST1471",

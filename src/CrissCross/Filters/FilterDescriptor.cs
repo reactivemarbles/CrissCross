@@ -14,6 +14,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Describes a field that can participate in descriptor-driven data filtering.</summary>
+[System.Diagnostics.DebuggerDisplay("FilterDescriptor: {Key}")]
 public sealed class FilterDescriptor
 {
     /// <summary>Formats filter display text.</summary>

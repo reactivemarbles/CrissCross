@@ -11,6 +11,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.Test.Views;
 
 /// <summary>Interaction logic for MainView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("MainView: {ToString(),nq}")]
 public partial class MainView
 {
     /// <summary>Initializes a new instance of the <see cref="MainView"/> class.</summary>

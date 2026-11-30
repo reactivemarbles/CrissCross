@@ -6,6 +6,7 @@ using CrissCross.Plot.Statistics;
 namespace CrissCross.Plot.Finance;
 
 /// <summary>Calculates a simple moving average and corresponding date arrays.</summary>
+[System.Diagnostics.DebuggerDisplay("SimpleMovingAverage: {Means}")]
 public class SimpleMovingAverage
 {
     /// <summary>Gets the moving-average values.</summary>

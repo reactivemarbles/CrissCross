@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Places a triangular axis on the plot and converts between ternary and Cartesian coordinates.</summary>
 /// <param name="clockwise">Whether the triangle's coordinates are oriented clockwise.</param>
+[System.Diagnostics.DebuggerDisplay("TriangularAxis: {Clockwise}")]
 public class TriangularAxis(bool clockwise) : IPlottable
 {
     /// <summary>Gets whether the triangle's coordinates are oriented clockwise.</summary>

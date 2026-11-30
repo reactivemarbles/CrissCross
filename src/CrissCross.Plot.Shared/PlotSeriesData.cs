@@ -19,6 +19,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Represents an immutable static or historic XY series.</summary>
+[System.Diagnostics.DebuggerDisplay("PlotSeriesData: {Key}")]
 public sealed record PlotSeriesData
 {
     /// <summary>Initializes a new instance of the <see cref="PlotSeriesData"/> class.</summary>

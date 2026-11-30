@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Details about a completed render.</summary>
+[System.Diagnostics.DebuggerDisplay("RenderDetails: {AxisLimitsChanged}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "PerformanceSharp",
     "PSH1005",

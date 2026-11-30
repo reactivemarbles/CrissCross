@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Presents a concise themed status message with an optional reactive action.</summary>
+[System.Diagnostics.DebuggerDisplay("InfoBar: {Title}")]
 public class InfoBar : ContentView
 {
     /// <summary>Bindable property for <see cref="Title"/>.</summary>

@@ -11,6 +11,7 @@ using Splat;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for the curated WPF control catalog.</summary>
+[System.Diagnostics.DebuggerDisplay("ControlCatalogView: {BindingRoot}")]
 public partial class ControlCatalogView : IViewFor<ControlCatalogViewModel>
 {
     /// <summary>The view model dependency property.</summary>

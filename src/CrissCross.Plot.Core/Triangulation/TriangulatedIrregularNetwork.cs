@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Provides triangulation and contour operations for irregular coordinate networks.</summary>
+[System.Diagnostics.DebuggerDisplay("TriangulatedIrregularNetwork: {AxisLimits}")]
 public class TriangulatedIrregularNetwork
 {
     /// <summary>The triangulation backing this network.</summary>

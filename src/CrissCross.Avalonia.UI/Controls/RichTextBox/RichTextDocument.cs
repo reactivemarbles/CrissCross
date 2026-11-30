@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a document model for rich text content with formatting information.</summary>
+[System.Diagnostics.DebuggerDisplay("RichTextDocument: {Segments}")]
 public class RichTextDocument
 {
     /// <summary>Provides the _segments member.</summary>

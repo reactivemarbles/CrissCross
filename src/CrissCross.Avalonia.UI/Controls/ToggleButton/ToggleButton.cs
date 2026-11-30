@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a toggle button control with a customizable chevron size for use in TreeView items.</summary>
+[System.Diagnostics.DebuggerDisplay("ToggleButton: {ChevronSize}")]
 public class ToggleButton : global::Avalonia.Controls.Primitives.ToggleButton
 {
     /// <summary>The TreeView item chevron size property.</summary>

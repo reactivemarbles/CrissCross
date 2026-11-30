@@ -78,7 +78,7 @@ public class BBCodeBlockTests
             Hyperlink? hyperlink = null;
             foreach (var inline in EnumerateInlines(block.Inlines))
             {
-                if (!(inline is Hyperlink candidate))
+                if (inline is not Hyperlink candidate)
                 {
                     continue;
                 }

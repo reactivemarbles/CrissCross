@@ -5,6 +5,7 @@
 namespace CrissCross.NavigationModes.Example;
 
 /// <summary>Provides the default customer page view.</summary>
+[System.Diagnostics.DebuggerDisplay("CustomerPageView: {ViewKind}")]
 public sealed class CustomerPageView : ICustomerPageView, IViewFor<CustomerPageViewModel>
 {
     /// <inheritdoc />

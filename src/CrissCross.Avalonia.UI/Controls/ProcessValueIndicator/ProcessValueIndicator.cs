@@ -19,6 +19,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Displays an industrial process value with range, quality, and alarm state.</summary>
+[System.Diagnostics.DebuggerDisplay("ProcessValueIndicator: {State}")]
 public class ProcessValueIndicator : TemplatedControl
 {
     /// <summary>Property for <see cref="State"/>.</summary>

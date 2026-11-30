@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Creates and renders contour lines from scattered or gridded data.</summary>
+[System.Diagnostics.DebuggerDisplay("ContourLines: {IsVisible}")]
 public class ContourLines : IPlottable, IHasLine
 {
     /// <summary>Gets or sets the number of contour lines when explicit levels are not supplied.</summary>

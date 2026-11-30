@@ -19,4 +19,5 @@ namespace CrissCross.WPF.Plot;
 /// <summary>Immutable identity for a chart series.</summary>
 /// <param name="Name">The stable logical series name.</param>
 /// <param name="Axis">The target Y-axis index.</param>
+[System.Diagnostics.DebuggerDisplay("PlotSeriesKey: {ToString(),nq}")]
 public readonly record struct PlotSeriesKey(string Name, int Axis);

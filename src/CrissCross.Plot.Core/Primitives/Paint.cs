@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Adapts SkiaSharp paint and font settings for plotting.</summary>
+[System.Diagnostics.DebuggerDisplay("Paint: {Color}")]
 public sealed class Paint : IDisposable
 {
     /// <summary>Initializes a new instance of the <see cref="Paint"/> class for internal use.</summary>

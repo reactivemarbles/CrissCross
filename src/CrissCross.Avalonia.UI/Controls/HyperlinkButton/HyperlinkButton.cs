@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Button that opens a URL in a web browser.</summary>
+[System.Diagnostics.DebuggerDisplay("HyperlinkButton: {NavigateUri}")]
 public class HyperlinkButton : global::Avalonia.Controls.Button
 {
     /// <summary>Property for <see cref="NavigateUri"/>.</summary>

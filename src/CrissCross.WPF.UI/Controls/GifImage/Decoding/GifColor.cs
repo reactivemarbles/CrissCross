@@ -12,6 +12,7 @@ namespace CrissCross.WPF.UI.Controls.Decoding;
 /// <param name="R">The R value.</param>
 /// <param name="G">The G value.</param>
 /// <param name="B">The B value.</param>
+[System.Diagnostics.DebuggerDisplay("GifColor: {R}")]
 public readonly record struct GifColor(byte R, byte G, byte B)
 {
     /// <summary>Gets the R value.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Enables dragging supported plottables by updating their data offsets.</summary>
+[System.Diagnostics.DebuggerDisplay("DraggablePlottableDecorator: {_dragFrom}")]
 public class DraggablePlottableDecorator : HittablePlottableDecorator
 {
     /// <summary>The coordinate where the active drag began.</summary>

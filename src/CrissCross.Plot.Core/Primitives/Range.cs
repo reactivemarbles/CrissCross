@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents an inclusive range between two finite values.</summary>
+[System.Diagnostics.DebuggerDisplay("Range: {Min}")]
 public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can be replaced with more task-specific primitives
 {
     /// <summary>Initializes a new instance of the <see cref="Range"/> struct.</summary>

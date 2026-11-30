@@ -19,6 +19,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Configures crosshair behavior and its time source.</summary>
+[System.Diagnostics.DebuggerDisplay("CrosshairUIOptions: {IsXAxisDateTime}")]
 public sealed class CrosshairUIOptions
 {
     /// <summary>Initializes a new instance of the <see cref="CrosshairUIOptions"/> class.</summary>

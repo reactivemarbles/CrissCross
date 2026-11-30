@@ -8,6 +8,7 @@ using CrissCross.Plot.DataSources;
 namespace CrissCross.Plot;
 
 /// <summary>Provides cached min/max ranges for repeated queries over a numeric list.</summary>
+[System.Diagnostics.DebuggerDisplay("MinMaxCache: {CachePeriod}")]
 public class MinMaxCache
 {
     /// <summary>The default number of source values in each cached range.</summary>

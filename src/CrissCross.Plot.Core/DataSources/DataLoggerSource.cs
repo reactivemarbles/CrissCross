@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Stores and prepares ordered coordinates for rendering as a data logger.</summary>
 /// <param name="coordinates">The mutable coordinate collection to store and render.</param>
+[System.Diagnostics.DebuggerDisplay("DataLoggerSource: {Coordinates}")]
 public class DataLoggerSource(List<Coordinates> coordinates)
 {
     /// <summary>The fractional overlap used when selecting data within a pixel column.</summary>

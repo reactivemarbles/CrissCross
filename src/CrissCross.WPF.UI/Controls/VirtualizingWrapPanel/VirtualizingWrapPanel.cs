@@ -515,7 +515,7 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         {
             foreach (var candidate in style.Setters)
             {
-                if (!(candidate is Setter { Property: { } setterProperty } setter) || setterProperty != property)
+                if (candidate is not Setter { Property: { } setterProperty } setter || setterProperty != property)
                 {
                     continue;
                 }

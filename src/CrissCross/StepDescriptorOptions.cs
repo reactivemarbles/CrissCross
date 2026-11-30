@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Configures workflow state, validation, and commands for a step descriptor.</summary>
+[System.Diagnostics.DebuggerDisplay("StepDescriptorOptions: {Status}")]
 public sealed class StepDescriptorOptions
 {
     /// <summary>Gets or sets the workflow status for the step.</summary>

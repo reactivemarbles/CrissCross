@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays progress through a sequence of steps.</summary>
+[System.Diagnostics.DebuggerDisplay("Stepper: {StepperState}")]
 public class Stepper : ContentView
 {
     /// <summary>Bindable property for <see cref="StepperState"/>.</summary>

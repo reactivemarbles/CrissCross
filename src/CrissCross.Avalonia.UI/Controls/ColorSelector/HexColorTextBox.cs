@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A text box for entering hex color values.</summary>
+[System.Diagnostics.DebuggerDisplay("HexColorTextBox: {Color}")]
 public class HexColorTextBox : TextBox
 {
     /// <summary>Property for <see cref="Color"/>.</summary>

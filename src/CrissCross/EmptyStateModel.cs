@@ -21,6 +21,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="EmptyStateModel"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("EmptyStateModel: {Title}")]
 public sealed class EmptyStateModel(
     string title,
     string? message = null,

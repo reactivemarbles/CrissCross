@@ -32,6 +32,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Interaction logic for WPF Chart AICS.</summary>
+[System.Diagnostics.DebuggerDisplay("LiveChart: {First}")]
 [SupportedOSPlatform("windows")]
 public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
 {

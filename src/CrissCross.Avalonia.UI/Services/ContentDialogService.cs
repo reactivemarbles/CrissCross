@@ -35,6 +35,7 @@ namespace CrissCross.Avalonia.UI;
 /// );
 /// </code>
 /// </example>
+[System.Diagnostics.DebuggerDisplay("ContentDialogService: {_contentPresenter}")]
 public class ContentDialogService : IContentDialogService
 {
     /// <summary>Provides the _contentPresenter member.</summary>

@@ -7,6 +7,7 @@ using System.Windows;
 namespace CrissCross.WPF.WebView2.Test;
 
 /// <summary>Interaction logic for MainWindow.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("MainWindow: {_clickedXTimes}")]
 public partial class MainWindow : Window
 {
     /// <summary>Counts how many sample navigation buttons have been clicked.</summary>

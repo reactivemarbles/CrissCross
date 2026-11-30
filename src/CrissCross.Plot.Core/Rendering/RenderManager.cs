@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Rendering;
 
 /// <summary>Coordinates the render actions and events for a plot.</summary>
 /// <param name="plot">The plot rendered by this manager.</param>
+[System.Diagnostics.DebuggerDisplay("RenderManager: {RenderActions}")]
 public class RenderManager(Plot plot)
 {
     /// <summary>Gets the ordered actions used to render a plot; callers may add custom actions.</summary>

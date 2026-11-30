@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>A line at a defined X position that spans the entire vertical space of the data area.</summary>
+[System.Diagnostics.DebuggerDisplay("VerticalLine: {LabelStyle}")]
 public class VerticalLine : AxisLine
 {
     /// <summary>Gets or sets the label style used for this vertical line.</summary>

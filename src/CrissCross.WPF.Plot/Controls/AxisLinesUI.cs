@@ -24,6 +24,7 @@ namespace CrissCross.WPF.Plot;
 /// with observable data sources for real-time position changes. The class supports customization of line style, color,
 /// label text, and axis selection. It is intended for use on Windows platforms and manages resources appropriately
 /// through disposal. Thread safety is considered when updating UI elements via observables.</remarks>
+[System.Diagnostics.DebuggerDisplay("AxisLinesUI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class AxisLinesUI : RxObject
 {

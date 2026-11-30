@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a collection of gauge controls for data visualization.</summary>
+[System.Diagnostics.DebuggerDisplay("Gauges: {Value}")]
 public class Gauges : TemplatedControl
 {
     /// <summary>Property for <see cref="Value"/>.</summary>

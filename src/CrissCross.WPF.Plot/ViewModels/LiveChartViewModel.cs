@@ -40,6 +40,7 @@ namespace CrissCross.WPF.Plot;
 /// chart elements, axis management, and commands for interactive features such as crosshairs, labels, and menu
 /// expansion. The view model supports dynamic updates to chart visuals and user-driven configuration. Thread safety is
 /// not guaranteed; interactions should occur on the UI thread.</remarks>
+[System.Diagnostics.DebuggerDisplay("LiveChartViewModel: {Axes}")]
 [SupportedOSPlatform("windows")]
 public partial class LiveChartViewModel : RxObject
 {

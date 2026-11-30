@@ -14,6 +14,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Describes a single AOT-friendly property inspector field without reflection-based discovery.</summary>
+[System.Diagnostics.DebuggerDisplay("PropertyDescriptorModel: {Key}")]
 public sealed class PropertyDescriptorModel
 {
     /// <summary>Formats a combined category and property key.</summary>

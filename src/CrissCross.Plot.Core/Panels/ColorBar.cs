@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Panels;
 /// <summary>An axis panel that displays a colormap and its value range.</summary>
 /// <param name="source">The color-axis source displayed by the color bar.</param>
 /// <param name="edge">The plot edge where the color bar is positioned.</param>
+[System.Diagnostics.DebuggerDisplay("ColorBar: {IsVisible}")]
 public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
 {
     /// <summary>The width of the data rectangle used to estimate tick-label size.</summary>

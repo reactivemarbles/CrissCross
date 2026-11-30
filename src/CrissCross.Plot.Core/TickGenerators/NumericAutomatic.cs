@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates numeric ticks with automatically selected spacing.</summary>
+[System.Diagnostics.DebuggerDisplay("NumericAutomatic: {Ticks}")]
 public class NumericAutomatic : ITickGenerator
 {
     /// <summary>Gets the calculator used to choose decimal tick spacing.</summary>

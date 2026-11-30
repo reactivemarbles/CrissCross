@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Tarn lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Tarn: {Name}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Style",
     "SST1471",

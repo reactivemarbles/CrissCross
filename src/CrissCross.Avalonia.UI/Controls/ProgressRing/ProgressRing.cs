@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Rotating loading ring.</summary>
+[System.Diagnostics.DebuggerDisplay("ProgressRing: {Progress}")]
 public class ProgressRing : TemplatedControl
 {
     /// <summary>Property for <see cref="Progress"/>.</summary>

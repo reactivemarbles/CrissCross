@@ -12,6 +12,7 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents the base class for an icon UI element.</summary>
+[System.Diagnostics.DebuggerDisplay("IconElement: {Foreground}")]
 [TypeConverter(typeof(IconElementConverter))]
 public abstract class IconElement : FrameworkElement
 {

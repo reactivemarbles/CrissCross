@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Tsitsulin 25-color palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Tsitsulin: {Name}")]
 public class Tsitsulin : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

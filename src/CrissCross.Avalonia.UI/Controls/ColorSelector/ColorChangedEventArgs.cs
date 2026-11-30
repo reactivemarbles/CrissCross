@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides data for the ColorChanged routed event.</summary>
+[System.Diagnostics.DebuggerDisplay("ColorChangedEventArgs: {OldColor}")]
 public class ColorChangedEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="ColorChangedEventArgs"/> class.</summary>

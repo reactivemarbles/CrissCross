@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Matter lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Matter: {Name}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Style",
     "SST1471",

@@ -6,6 +6,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a label at a corner of a triangular plot and includes styling information.</summary>
 /// <param name="position">The coordinate of the corner label.</param>
 /// <param name="labelText">The text displayed by the label.</param>
+[System.Diagnostics.DebuggerDisplay("TriangularAxisCornerLabel: {Position}")]
 public class TriangularAxisCornerLabel(Coordinates position, string labelText)
 {
     /// <summary>Gets or sets the coordinate of the corner label.</summary>

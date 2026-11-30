@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a descriptor-driven filter editor surface for grids and lists.</summary>
+[System.Diagnostics.DebuggerDisplay("DataFilterPanel: {FilterState}")]
 public class DataFilterPanel : TemplatedControl
 {
     /// <summary>Property for <see cref="FilterState"/>.</summary>

@@ -8,6 +8,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders summary statistics and sampled population values.</summary>
 /// <param name="population">The population represented by the symbol.</param>
+[System.Diagnostics.DebuggerDisplay("PopulationSymbol: {Population}")]
 public class PopulationSymbol(Population population) : IPlottable
 {
     /// <summary>Gets or sets the fractional width occupied by the individual markers.</summary>

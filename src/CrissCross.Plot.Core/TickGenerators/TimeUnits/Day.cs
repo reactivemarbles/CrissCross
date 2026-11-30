@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.TickGenerators.TimeUnits;
 
 /// <summary>Represents a day time unit.</summary>
+[System.Diagnostics.DebuggerDisplay("Day: {Divisors}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST2016",

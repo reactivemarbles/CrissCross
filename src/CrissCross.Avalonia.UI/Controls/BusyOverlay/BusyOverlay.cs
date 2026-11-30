@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Presents regional busy state over arbitrary content without replacing the content layout.</summary>
+[System.Diagnostics.DebuggerDisplay("BusyOverlay: {Operation}")]
 public class BusyOverlay : ContentControl
 {
     /// <summary>Property for <see cref="Operation"/>.</summary>

@@ -41,6 +41,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Category 20 palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Category20: {Name}")]
 public class Category20 : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

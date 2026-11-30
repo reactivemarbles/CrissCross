@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Displays a text label connected to a coordinate by an arrow.</summary>
+[System.Diagnostics.DebuggerDisplay("Callout: {LabelPlottable}")]
 public class Callout : LabelStyleProperties, IPlottable, IHasArrow
 {
     /// <summary>The padding applied to the label in pixels.</summary>

@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for CheckBoxView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("CheckBoxView: {BindingRoot}")]
 public partial class CheckBoxView : IViewFor<CheckBoxViewModel>
 {
     /// <summary>The view model dependency property.</summary>

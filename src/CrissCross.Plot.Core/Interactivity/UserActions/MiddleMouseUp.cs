@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActions;
 
 /// <summary>Represents a middle mouse button release.</summary>
 /// <param name="Pixel">The pixel associated with the mouse action.</param>
+[System.Diagnostics.DebuggerDisplay("MiddleMouseUp: {Button}")]
 public record struct MiddleMouseUp(Pixel Pixel) : IMouseButtonAction
 {
     /// <summary>Gets the mouse button associated with this action.</summary>

@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides data-source behavior for a coordinate list.</summary>
 /// <param name="readOnlyList">The coordinates exposed by this data source.</param>
+[System.Diagnostics.DebuggerDisplay("CoordinateDataSource: {XOffset}")]
 public class CoordinateDataSource(IReadOnlyList<Coordinates> readOnlyList) : IDataSource
 {
     /// <summary>The coordinates exposed by this data source.</summary>

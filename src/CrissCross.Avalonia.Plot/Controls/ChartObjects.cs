@@ -31,6 +31,7 @@ namespace CrissCross.Avalonia.Plot;
 /// visibility properties. It enables dynamic control of chart elements, including crosshair and marker display, color
 /// customization, and visibility toggling. Thread safety is not guaranteed; access from multiple threads should be
 /// synchronized. The class is supported only on cross-platform desktops.</remarks>
+[System.Diagnostics.DebuggerDisplay("ChartObjects: {Crosshair}")]
 public partial class ChartObjects : RxObject, IAppearance
 {
     /// <summary>The default chart item name.</summary>

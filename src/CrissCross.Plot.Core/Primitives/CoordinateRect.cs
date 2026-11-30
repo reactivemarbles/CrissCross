@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Describes a rectangle in 2D coordinate space.</summary>
+[System.Diagnostics.DebuggerDisplay("CoordinateRect: {Left}")]
 public struct CoordinateRect : IEquatable<CoordinateRect>
 {
     /// <summary>The divisor used to calculate the center of each dimension.</summary>

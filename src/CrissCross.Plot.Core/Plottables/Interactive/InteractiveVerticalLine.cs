@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a vertical line with an interactive handle and label.</summary>
+[System.Diagnostics.DebuggerDisplay("InteractiveVerticalLine: {IsVisible}")]
 public class InteractiveVerticalLine : LabelStyleProperties, IPlottable, IRenderLast, IHasInteractiveHandles, IHasLine, IHasLegendText
 {
     /// <summary>Gets or sets whether the line is visible.</summary>

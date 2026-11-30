@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Solar lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Solar: {Name}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Style",
     "SST1471",

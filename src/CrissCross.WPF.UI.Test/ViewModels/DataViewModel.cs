@@ -11,6 +11,7 @@ namespace CrissCross.WPF.UI.Test.ViewModels;
 /// <summary>DataViewModel member.</summary>
 /// <seealso cref="RxObject" />
 /// <seealso cref="INavigationAware" />
+[System.Diagnostics.DebuggerDisplay("DataViewModel: {Colors}")]
 public class DataViewModel : RxObject, INavigationAware
 {
     /// <summary>The number of colors generated for the sample.</summary>

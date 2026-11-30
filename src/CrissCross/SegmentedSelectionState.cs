@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents platform-neutral selection state for a segmented control.</summary>
+[System.Diagnostics.DebuggerDisplay("SegmentedSelectionState: {Items}")]
 public sealed class SegmentedSelectionState
 {
     /// <inheritdoc />

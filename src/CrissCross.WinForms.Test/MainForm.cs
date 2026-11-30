@@ -8,6 +8,7 @@ using Splat;
 namespace CrissCross.WinForms.Test;
 
 /// <summary>Form1 member.</summary>
+[System.Diagnostics.DebuggerDisplay("MainForm: {ToString(),nq}")]
 public partial class MainForm : NavigationForm<MainWindowViewModel>
 {
     /// <summary>Initializes a new instance of the <see cref="MainForm"/> class.</summary>

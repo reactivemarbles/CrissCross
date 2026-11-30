@@ -24,6 +24,7 @@ namespace CrissCross.Maui.Plot;
 #endif
 
 /// <summary>Native MAUI live plotting with lifecycle-owned reactive sources and editable settings.</summary>
+[System.Diagnostics.DebuggerDisplay("LiveChart: {ViewModel}")]
 public sealed partial class LiveChart : ContentView, IDisposable
 {
     /// <summary>Native editor spacing.</summary>

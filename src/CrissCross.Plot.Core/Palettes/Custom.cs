@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides a palette constructed from caller-supplied colors.</summary>
+[System.Diagnostics.DebuggerDisplay("Custom: {Colors}")]
 public class Custom : IPalette
 {
     /// <summary>Initializes a new instance of the <see cref="Custom"/> class from color values.</summary>

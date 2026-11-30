@@ -19,6 +19,7 @@ namespace CrissCross.Avalonia.UI;
 /// <remarks>
 /// Initializes a new instance of the <see cref="NavigationService"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("NavigationService: {_navigationControl}")]
 public class NavigationService(IServiceProvider serviceProvider) : INavigationService
 {
     /// <summary>Control representing navigation.</summary>

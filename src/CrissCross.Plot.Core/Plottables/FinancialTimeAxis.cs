@@ -11,6 +11,7 @@ namespace CrissCross.Plot.Plottables;
 /// DateTimes not being evenly spaced (e.g., data may include gaps).
 /// </summary>
 /// <param name="dateTimes">The date values represented by this financial time axis.</param>
+[System.Diagnostics.DebuggerDisplay("FinancialTimeAxis: {DateTimes}")]
 public class FinancialTimeAxis(DateTime[] dateTimes) : IPlottable
 {
     /// <summary>The format used to measure time tick labels.</summary>

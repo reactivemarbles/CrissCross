@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents a single cell in a rectangular grid.</summary>
+[System.Diagnostics.DebuggerDisplay("GridCell: {_fractionRect}")]
 public class GridCell
 {
     /// <summary>The cell bounds expressed as fractions of the grid dimensions.</summary>

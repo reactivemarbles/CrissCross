@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Describes one platform-neutral workflow step for steppers and wizard progress controls.</summary>
+[System.Diagnostics.DebuggerDisplay("StepDescriptor: {Key}")]
 public sealed class StepDescriptor
 {
     /// <inheritdoc />

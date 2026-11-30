@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A slider control for adjusting the alpha channel of a color.</summary>
+[System.Diagnostics.DebuggerDisplay("AlphaSlider: {Color}")]
 public class AlphaSlider : RangeBase
 {
     /// <summary>Property for <see cref="Color"/>.</summary>

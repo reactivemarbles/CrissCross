@@ -22,6 +22,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="NavigationRequest"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("NavigationRequest: {SourceKind}")]
 public sealed class NavigationRequest(
     NavigationSourceKind sourceKind,
     object? sourceInstance,

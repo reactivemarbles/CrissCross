@@ -12,6 +12,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.Plot.Test.Views;
 
 /// <summary>Interaction logic for MainView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("MainView: {BindingRoot}")]
 public partial class MainView : IDisposable, IViewFor<MainViewModel>
 {
     /// <summary>Identifies the view model dependency property.</summary>

@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Configures editing, values, commands, and validation for a property descriptor.</summary>
+[System.Diagnostics.DebuggerDisplay("PropertyDescriptorOptions: {Category}")]
 public sealed class PropertyDescriptorOptions
 {
     /// <summary>Gets or sets the category used for grouping.</summary>

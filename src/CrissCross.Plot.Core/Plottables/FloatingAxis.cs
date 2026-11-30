@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders an axis line, ticks, and tick labels inside the data area.</summary>
+[System.Diagnostics.DebuggerDisplay("FloatingAxis: {IsVisible}")]
 public class FloatingAxis : IPlottable
 {
     /// <summary>Gets or sets the axis position as a fraction of the data area.</summary>

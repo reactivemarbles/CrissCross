@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Identifies a window whose rich text automation bridge was disabled after native content was added.</summary>
+[System.Diagnostics.DebuggerDisplay("RichTextWindowsAutomationUnavailableEventArgs: {Window}")]
 public sealed class RichTextWindowsAutomationUnavailableEventArgs : EventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="RichTextWindowsAutomationUnavailableEventArgs"/> class.</summary>

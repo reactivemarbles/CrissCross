@@ -7,6 +7,7 @@ using System.Numerics;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Draws a bracket between two coordinates with an optional label.</summary>
+[System.Diagnostics.DebuggerDisplay("Bracket: {IsVisible}")]
 public class Bracket : IPlottable
 {
     /// <summary>Gets or sets the pixel size of the bracket edges and label stub.</summary>

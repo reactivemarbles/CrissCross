@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Allows to rate positively or negatively by clicking on one of the thumbs.</summary>
+[System.Diagnostics.DebuggerDisplay("ThumbRate: {State}")]
 public class ThumbRate : TemplatedControl
 {
     /// <summary>Property for <see cref="State"/>.</summary>

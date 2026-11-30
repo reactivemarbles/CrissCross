@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Represents a horizontal edge in a rectangular coordinate grid.</summary>
+[System.Diagnostics.DebuggerDisplay("HorizontalEdge: {First}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The rectangular grid parameter is part of the established public interpolation API.")]
 public class HorizontalEdge : IEdge
 {

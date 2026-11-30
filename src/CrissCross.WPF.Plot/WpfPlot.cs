@@ -13,6 +13,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Displays an interactive plot using software rendering.</summary>
+[System.Diagnostics.DebuggerDisplay("WpfPlot: {GRContext}")]
 [System.ComponentModel.ToolboxItem(true)]
 [System.ComponentModel.DesignTimeVisible(true)]
 [TemplatePart(Name = PartSKElement, Type = typeof(SKElement))]

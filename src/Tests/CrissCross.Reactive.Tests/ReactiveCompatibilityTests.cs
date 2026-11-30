@@ -43,6 +43,7 @@ public sealed class ReactiveCompatibilityTests
     }
 
     /// <summary>A minimal reactive view model used by compatibility tests.</summary>
+    [System.Diagnostics.DebuggerDisplay("TestViewModel: {Value}")]
     public sealed class TestViewModel : RxObject
     {
         /// <summary>Gets or sets the reactive value.</summary>

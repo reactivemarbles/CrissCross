@@ -22,6 +22,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// The control also exposes commands for template button interactions and supports enabling or disabling text
 /// selection. These features make it suitable for scenarios where enhanced user experience and input customization are
 /// required.</remarks>
+[System.Diagnostics.DebuggerDisplay("TextBox: {Icon}")]
 public class TextBox : global::Avalonia.Controls.TextBox
 {
     /// <summary>Property for <see cref="Icon"/>.</summary>

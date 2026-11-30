@@ -5,6 +5,7 @@
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
 /// <summary>Groups related BBCode examples.</summary>
+[System.Diagnostics.DebuggerDisplay("BBCodeExampleGroup: {Title}")]
 public sealed class BBCodeExampleGroup
 {
     /// <summary>Initializes a new instance of the <see cref="BBCodeExampleGroup"/> class.</summary>

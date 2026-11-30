@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Represents one contour line crossing a grid cell.</summary>
+[System.Diagnostics.DebuggerDisplay("EdgeLine: {first}")]
 public class EdgeLine
 {
     /// <summary>Initializes a new instance of the <see cref="EdgeLine"/> class.</summary>

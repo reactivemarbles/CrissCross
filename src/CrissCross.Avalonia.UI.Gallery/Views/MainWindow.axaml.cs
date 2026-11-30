@@ -13,6 +13,7 @@ using ReactiveUI;
 namespace CrissCross.Avalonia.UI.Gallery.Views;
 
 /// <summary>Main window for the gallery application.</summary>
+[System.Diagnostics.DebuggerDisplay("MainWindow: {ToString(),nq}")]
 public partial class MainWindow : NavigationWindow<MainViewModel>
 {
     /// <summary>Provides the NavHostName member.</summary>

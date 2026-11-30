@@ -48,6 +48,7 @@ public class EventSignalTests
         EventSignal.From<TestEventArgs>(source.AddHandler, source.RemoveHandler);
 
     /// <summary>Provides the TestEventArgs member.</summary>
+    [System.Diagnostics.DebuggerDisplay("TestEventArgs: {Value}")]
     public sealed class TestEventArgs : EventArgs
     {
         /// <summary>Initializes a new instance of the <see cref="TestEventArgs"/> class.</summary>
@@ -59,6 +60,7 @@ public class EventSignalTests
     }
 
     /// <summary>Provides the EventSource member.</summary>
+    [System.Diagnostics.DebuggerDisplay("EventSource: {AddCount}")]
     public sealed class EventSource
     {
         /// <summary>Provides the _raised member.</summary>

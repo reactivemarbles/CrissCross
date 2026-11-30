@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 
 /// <summary>Allows a plot to be panned by dragging with a mouse button.</summary>
 /// <param name="button">The mouse button that initiates the drag.</param>
+[System.Diagnostics.DebuggerDisplay("MouseDragPan: {MouseButton}")]
 public class MouseDragPan(MouseButton button) : IUserActionResponse
 {
     /// <summary>The minimum pointer movement required to begin panning.</summary>

@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Panels;
 
 /// <summary>Provides common visibility, sizing, and geometry behavior for plot panels.</summary>
+[System.Diagnostics.DebuggerDisplay("PanelBase: {IsVisible}")]
 public abstract class PanelBase : IPanel
 {
     /// <summary>Gets or sets whether the panel is visible.</summary>

@@ -12,6 +12,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays a descriptor-driven filter editing surface.</summary>
+[System.Diagnostics.DebuggerDisplay("DataFilterPanel: {FilterPanelState}")]
 public class DataFilterPanel : ContentView
 {
     /// <summary>Bindable property for <see cref="FilterPanelState"/>.</summary>

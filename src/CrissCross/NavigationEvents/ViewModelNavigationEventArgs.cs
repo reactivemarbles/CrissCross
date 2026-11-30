@@ -21,6 +21,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="ViewModelNavigationEventArgs" /> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("ViewModelNavigationEventArgs: {HostName}")]
 [DataContract]
 public class ViewModelNavigationEventArgs(
     IRxObject? from,

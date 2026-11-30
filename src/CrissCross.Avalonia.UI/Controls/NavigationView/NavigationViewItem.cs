@@ -19,6 +19,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// Represents the container for an item in a NavigationView control.
 /// When needed, it can be used as a normal button with a Click action.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("NavigationViewItem: {Id}")]
 public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationViewItem
 {
     /// <summary>Property for <see cref="MenuItems"/>.</summary>

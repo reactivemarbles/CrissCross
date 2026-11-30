@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Configures a marker's shape, dimensions, and rendering styles.</summary>
+[System.Diagnostics.DebuggerDisplay("MarkerStyle: {IsVisible}")]
 public class MarkerStyle : IHasLine, IHasFill, IHasOutline
 {
     /// <summary>The default width for line-only markers.</summary>

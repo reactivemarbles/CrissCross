@@ -14,6 +14,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents platform-neutral state for steppers and wizard progress controls.</summary>
+[System.Diagnostics.DebuggerDisplay("StepperState: {Steps}")]
 public sealed class StepperState
 {
     /// <summary>Formats the stepper progress text.</summary>

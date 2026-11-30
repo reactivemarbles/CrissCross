@@ -11,6 +11,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.Maui.Plot.Example;
 
 /// <summary>Provides native scenario navigation and controls around the MAUI live chart.</summary>
+[System.Diagnostics.DebuggerDisplay("MainPage: {_viewModel}")]
 public sealed partial class MainPage : ContentPage, IDisposable
 {
     /// <summary>The spacing between native toolbar controls.</summary>

@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 /// <param name="plot">The plot being rendered.</param>
 /// <param name="figureRect">The figure rectangle in pixel units.</param>
 /// <param name="canvas">The canvas used to render the plot.</param>
+[System.Diagnostics.DebuggerDisplay("RenderPack: {Canvas}")]
 public class RenderPack(Plot plot, PixelRect figureRect, SKCanvas canvas) : IDisposable
 {
     /// <summary>Indicates whether this render pack has been disposed.</summary>

@@ -13,6 +13,7 @@ namespace CrissCross;
 /// <summary>Identifies a typed ViewModel-first navigation pair and request options.</summary>
 /// <typeparam name="TViewModel">The view model key and result type.</typeparam>
 /// <typeparam name="TView">The resolved view type.</typeparam>
+[System.Diagnostics.DebuggerDisplay("ViewModelNavigationRequest: {ViewType}")]
 public sealed class ViewModelNavigationRequest<TViewModel, TView>
     where TViewModel : class, IRxObject
     where TView : class, IViewFor<TViewModel>

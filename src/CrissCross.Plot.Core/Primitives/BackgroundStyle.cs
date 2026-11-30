@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Defines the background color, fill, and optional image for a plot.</summary>
+[System.Diagnostics.DebuggerDisplay("BackgroundStyle: {Color}")]
 public class BackgroundStyle : IDisposable
 {
     /// <summary>Gets or sets whether to antialias the background image.</summary>

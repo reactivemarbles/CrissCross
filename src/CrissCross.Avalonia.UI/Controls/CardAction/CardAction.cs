@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// card-based user interfaces. It allows developers to display an icon and an optional chevron, commonly used to
 /// indicate navigation or additional actions. This control is typically used within card containers to present
 /// interactive options to users.</remarks>
+[System.Diagnostics.DebuggerDisplay("CardAction: {IsChevronVisible}")]
 public class CardAction : global::Avalonia.Controls.Button
 {
     /// <summary>Property for <see cref="IsChevronVisible"/>.</summary>

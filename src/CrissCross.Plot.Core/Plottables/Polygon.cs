@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>A collection of connected coordinates forming a closed shape.</summary>
+[System.Diagnostics.DebuggerDisplay("Polygon: {IsEmpty}")]
 public class Polygon : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendText
 {
     /// <summary>The cached axis limits of the polygon coordinates.</summary>

@@ -16,6 +16,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// This is a simplified version for Avalonia. Platform-specific features
 /// like Windows Mica backdrop are not available cross-platform.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("FluentWindow: {ExtendsContentIntoTitleBar}")]
 public class FluentWindow : Window
 {
     /// <summary>Property for <see cref="ExtendsContentIntoTitleBar"/>.</summary>

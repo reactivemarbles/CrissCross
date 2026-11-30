@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for TextBoxView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("TextBoxView: {BindingRoot}")]
 public partial class TextBoxView : IViewFor<TextBoxViewModel>
 {
     /// <summary>The view model dependency property.</summary>

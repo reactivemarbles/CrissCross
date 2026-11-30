@@ -6,6 +6,7 @@ namespace CrissCross.Plot.Grids;
 /// <summary>Renders major and minor grid lines for the plot axes.</summary>
 /// <param name="xAxis">The horizontal axis.</param>
 /// <param name="yAxis">The vertical axis.</param>
+[System.Diagnostics.DebuggerDisplay("DefaultGrid: {IsVisible}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

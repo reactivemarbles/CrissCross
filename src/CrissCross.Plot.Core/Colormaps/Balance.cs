@@ -33,6 +33,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Balance lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Balance: {Name}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Style",
     "SST1471",

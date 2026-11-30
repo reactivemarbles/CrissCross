@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents open, high, low, and close values for a time interval.</summary>
+[System.Diagnostics.DebuggerDisplay("OHLC: {Open}")]
 public struct OHLC : IEquatable<OHLC>
 {
     /// <summary>Initializes a new instance of the <see cref="OHLC"/> struct with daily default timing.</summary>

@@ -237,7 +237,7 @@ public sealed partial class MainPage
         double? liveX = null;
         foreach (var plottable in plot.GetPlottables())
         {
-            if (!(plottable is DataLogger logger) || logger.Data.Coordinates.Count <= 0)
+            if (plottable is not DataLogger logger || logger.Data.Coordinates.Count <= 0)
             {
                 continue;
             }

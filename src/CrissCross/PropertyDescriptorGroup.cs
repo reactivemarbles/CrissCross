@@ -16,6 +16,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="PropertyDescriptorGroup"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("PropertyDescriptorGroup: {Name}")]
 public sealed class PropertyDescriptorGroup(string name, IReadOnlyList<PropertyDescriptorModel>? descriptors = null)
 {
     /// <summary>Gets the category name.</summary>

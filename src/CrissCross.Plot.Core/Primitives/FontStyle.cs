@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Provides font family, weight, size, and rendering settings for styled text.</summary>
+[System.Diagnostics.DebuggerDisplay("FontStyle: {Typeface}")]
 public class FontStyle
 {
     /// <summary>Gets the typeface matching this font style.</summary>

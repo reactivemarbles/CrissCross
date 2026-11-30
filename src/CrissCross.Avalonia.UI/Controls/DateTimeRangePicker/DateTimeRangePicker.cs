@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a date/time range picker surface for reports, logs, and dashboard filters.</summary>
+[System.Diagnostics.DebuggerDisplay("DateTimeRangePicker: {Start}")]
 public class DateTimeRangePicker : TemplatedControl
 {
     /// <summary>Property for <see cref="Start"/>.</summary>

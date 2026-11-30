@@ -21,6 +21,7 @@ namespace CrissCross.WinForms;
 /// <summary>Hosts routed view model navigation content.</summary>
 /// <seealso cref="UserControl" />
 /// <seealso cref="IViewModelRoutedViewHost" />
+[System.Diagnostics.DebuggerDisplay("ViewModelRoutedViewHost: {ViewLocator}")]
 public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRoutedViewHost
 {
     /// <summary>The offset from the end of the stack to the previous entry.</summary>

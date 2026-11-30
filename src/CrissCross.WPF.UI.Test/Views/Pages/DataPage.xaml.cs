@@ -7,6 +7,7 @@ using CrissCross.WPF.UI.Test.ViewModels;
 namespace CrissCross.WPF.UI.Test.Views.Pages;
 
 /// <summary>Interaction logic for DataView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("DataPage: {ViewModel}")]
 public partial class DataPage : INavigableView<DataViewModel>, ICanShowMessages
 {
     /// <summary>Initializes a new instance of the <see cref="DataPage"/> class.</summary>

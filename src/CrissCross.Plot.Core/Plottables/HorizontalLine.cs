@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>A line at a defined y-position that spans the horizontal data area.</summary>
+[System.Diagnostics.DebuggerDisplay("HorizontalLine: {Y}")]
 public class HorizontalLine : AxisLine
 {
     /// <summary>Gets or sets the y-coordinate of the line.</summary>

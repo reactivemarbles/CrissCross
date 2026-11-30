@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a header item in a NavigationView control.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationViewItemHeader: {Text}")]
 public class NavigationViewItemHeader : TemplatedControl
 {
     /// <summary>Property for <see cref="Text"/>.</summary>

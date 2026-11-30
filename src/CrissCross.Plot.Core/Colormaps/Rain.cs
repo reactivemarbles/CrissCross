@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Rain lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Rain: {Name}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Style",
     "SST1471",

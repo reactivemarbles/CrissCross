@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Date and Time grouped page.</summary>
+[System.Diagnostics.DebuggerDisplay("DateTimeControlsView: {BindingRoot}")]
 public partial class DateTimeControlsView : IViewFor<DateTimeControlsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

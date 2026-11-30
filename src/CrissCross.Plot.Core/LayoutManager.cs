@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 
 /// <summary>A collection of methods for making common adjustments to plot layouts.</summary>
 /// <param name="plot">The plot whose layout is managed.</param>
+[System.Diagnostics.DebuggerDisplay("LayoutManager: {LayoutEngine}")]
 public class LayoutManager(Plot plot)
 {
     /// <summary>The plot whose layout is managed.</summary>

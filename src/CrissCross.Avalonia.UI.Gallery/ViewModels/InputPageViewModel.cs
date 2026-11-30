@@ -7,6 +7,7 @@ using System.Collections.Generic;
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
 /// <summary>ViewModel for the input controls page.</summary>
+[System.Diagnostics.DebuggerDisplay("InputPageViewModel: {SampleSuggestions}")]
 public class InputPageViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="InputPageViewModel"/> class.</summary>

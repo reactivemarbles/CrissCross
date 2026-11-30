@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents an info bar control for displaying messages.</summary>
+[System.Diagnostics.DebuggerDisplay("InfoBar: {Title}")]
 public class InfoBar : TemplatedControl
 {
     /// <summary>Property for <see cref="Title"/>.</summary>

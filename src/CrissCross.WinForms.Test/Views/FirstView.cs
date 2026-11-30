@@ -9,6 +9,7 @@ using Splat;
 namespace CrissCross.WinForms.Test.Views;
 
 /// <summary>FirstView member.</summary>
+[System.Diagnostics.DebuggerDisplay("FirstView: {GotoFirstButton}")]
 public partial class FirstView : ReactiveUserControl<FirstViewModel>
 {
     /// <summary>Initializes a new instance of the <see cref="FirstView"/> class.</summary>

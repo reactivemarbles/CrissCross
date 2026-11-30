@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Amber sequential color palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Amber: {Name}")]
 public class Amber : IPalette
 {
     /// <summary>Contains the hex values used to create the palette colors.</summary>

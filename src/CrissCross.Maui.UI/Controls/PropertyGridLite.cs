@@ -12,6 +12,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays categorized editable property descriptors without reflection-heavy discovery.</summary>
+[System.Diagnostics.DebuggerDisplay("PropertyGridLite: {PropertyGridState}")]
 public class PropertyGridLite : ContentView
 {
     /// <summary>Bindable property for <see cref="PropertyGridState"/>.</summary>

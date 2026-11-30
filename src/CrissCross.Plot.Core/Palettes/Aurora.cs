@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Aurora palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Aurora: {Name}")]
 public class Aurora : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

@@ -13,6 +13,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.Avalonia.Plot.Example.Views;
 
 /// <summary>Interaction logic for MainView.axaml.</summary>
+[System.Diagnostics.DebuggerDisplay("MainView: {BindingRoot}")]
 public partial class MainView : UserControl, IDisposable, IViewFor<MainViewModel>
 {
     /// <summary>Identifies the view model dependency property.</summary>

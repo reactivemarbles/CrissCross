@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for PasswordBoxView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("PasswordBoxView: {BindingRoot}")]
 public partial class PasswordBoxView : IViewFor<PasswordBoxViewModel>
 {
     /// <summary>The view model dependency property.</summary>

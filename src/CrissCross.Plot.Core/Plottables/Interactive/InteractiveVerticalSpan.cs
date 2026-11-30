@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a vertical span with interactive edge and body handles.</summary>
+[System.Diagnostics.DebuggerDisplay("InteractiveVerticalSpan: {IsVisible}")]
 public class InteractiveVerticalSpan : IPlottable, IHasInteractiveHandles
 {
     /// <summary>Identifies the part of the span selected by an interactive handle.</summary>

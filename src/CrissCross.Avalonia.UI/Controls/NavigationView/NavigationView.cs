@@ -18,6 +18,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>NavigationView provides a collapsible navigation menu for top-level navigation.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationView: {_journal}")]
 public partial class NavigationView : TemplatedControl, INavigationView
 {
     /// <summary>The template element navigation view content presenter.</summary>

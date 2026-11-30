@@ -9,6 +9,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides information about a selected external BBCode link.</summary>
+[System.Diagnostics.DebuggerDisplay("BBCodeLinkRequestedEventArgs: {Uri}")]
 public sealed class BBCodeLinkRequestedEventArgs : EventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="BBCodeLinkRequestedEventArgs"/> class.</summary>

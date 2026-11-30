@@ -14,6 +14,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Default in-memory, AOT-friendly bidirectional navigation registry.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationRegistry: {_viewModelRegistrations}")]
 public sealed class NavigationRegistry : INavigationRegistry
 {
     /// <summary>Stores registrations keyed by view model type and contract.</summary>

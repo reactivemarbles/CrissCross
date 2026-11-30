@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a width and height in coordinate units.</summary>
 /// <param name="width">The size width.</param>
 /// <param name="height">The size height.</param>
+[System.Diagnostics.DebuggerDisplay("CoordinateSize: {Area}")]
 public struct CoordinateSize(double width, double height) : IEquatable<CoordinateSize>
 {
     /// <summary>Gets or sets the width.</summary>

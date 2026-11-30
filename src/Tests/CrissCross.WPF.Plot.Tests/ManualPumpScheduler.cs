@@ -5,6 +5,7 @@
 namespace CrissCross.WPF.Plot.Tests;
 
 /// <summary>Provides a manually pumped scheduler for deterministic binder tests.</summary>
+[System.Diagnostics.DebuggerDisplay("ManualPumpScheduler: {Now}")]
 public sealed class ManualPumpScheduler : IScheduler
 {
 #if REACTIVELIST_REACTIVE

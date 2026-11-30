@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Work in progress.</summary>
+[System.Diagnostics.DebuggerDisplay("TreeGrid: {Headers}")]
 public class TreeGrid : TemplatedControl
 {
     /// <summary>Property for <see cref="Headers"/>.</summary>

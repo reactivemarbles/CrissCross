@@ -16,6 +16,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a text element containing an icon glyph.</summary>
+[System.Diagnostics.DebuggerDisplay("SymbolIcon: {Symbol}")]
 public class SymbolIcon : FontIcon
 {
     /// <summary>Property for <see cref="Symbol"/>.</summary>

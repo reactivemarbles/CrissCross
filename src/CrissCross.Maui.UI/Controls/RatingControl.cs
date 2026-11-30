@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays a keyboard-accessible star rating with optional reactive command projection.</summary>
+[System.Diagnostics.DebuggerDisplay("RatingControl: {Value}")]
 public class RatingControl : HorizontalStackLayout
 {
     /// <summary>Bindable property for <see cref="Value"/>.</summary>

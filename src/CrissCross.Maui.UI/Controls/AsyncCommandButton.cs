@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Represents the AsyncCommandButton type.</summary>
+[System.Diagnostics.DebuggerDisplay("AsyncCommandButton: {CancelCommand}")]
 public class AsyncCommandButton : CommandButton
 {
     /// <summary>Bindable property for <see cref="CancelCommand"/>.</summary>

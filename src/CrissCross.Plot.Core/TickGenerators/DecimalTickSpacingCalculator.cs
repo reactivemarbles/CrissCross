@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Calculates decimal tick positions for an axis.</summary>
+[System.Diagnostics.DebuggerDisplay("DecimalTickSpacingCalculator: {MaximumTickCount}")]
 public class DecimalTickSpacingCalculator
 {
     /// <summary>Gets or sets the maximum number of ticks to calculate.</summary>

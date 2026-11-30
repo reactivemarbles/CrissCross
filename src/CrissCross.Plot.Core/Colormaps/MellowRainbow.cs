@@ -10,6 +10,7 @@ namespace CrissCross.Plot.Colormaps;
 /// less dark edges (red or purple) and a more mellow center (darker yellow/green)
 /// for more even brightness perception when displayed using thin lines on a white background.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("MellowRainbow: {Name}")]
 public class MellowRainbow : IColormap
 {
     /// <summary>The interpolated palette used to map positions to colors.</summary>

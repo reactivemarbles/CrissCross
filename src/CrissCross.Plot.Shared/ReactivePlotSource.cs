@@ -22,6 +22,7 @@ namespace CrissCross.WPF.Plot;
 /// <param name="Key">The stable series key.</param>
 /// <param name="PlotType">The chart type rendered by the source.</param>
 /// <param name="Updates">The normalized update stream.</param>
+[System.Diagnostics.DebuggerDisplay("ReactivePlotSource: {XAxisKind}")]
 public sealed partial record ReactivePlotSource(
     PlotSeriesKey Key,
     PlotType PlotType,

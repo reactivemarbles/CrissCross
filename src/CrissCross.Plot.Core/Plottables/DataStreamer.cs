@@ -9,6 +9,7 @@ using CrissCross.Plot.DataViews;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Displays a fixed-length stream of values that can be updated as new data arrives.</summary>
+[System.Diagnostics.DebuggerDisplay("DataStreamer: {IsVisible}")]
 public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegendText, IHasMarker
 {
     /// <summary>The alpha fraction used for the default fill colors.</summary>

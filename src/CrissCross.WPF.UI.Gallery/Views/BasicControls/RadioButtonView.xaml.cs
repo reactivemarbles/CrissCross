@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for RadioButtonView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("RadioButtonView: {BindingRoot}")]
 public partial class RadioButtonView : IViewFor<RadioButtonViewModel>
 {
     /// <summary>The view model dependency property.</summary>

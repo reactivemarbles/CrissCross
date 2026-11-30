@@ -17,6 +17,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides the FlowDocument member.</summary>
+[System.Diagnostics.DebuggerDisplay("FlowDocument: {Blocks}")]
 public sealed class FlowDocument
 {
     /// <summary>Provides the NewLineSeparators member.</summary>
@@ -447,6 +448,7 @@ public sealed class FlowDocument
     private void OnTextChanged() => TextChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Base block element.</summary>
+    [System.Diagnostics.DebuggerDisplay("Block: {Margin}")]
     public class Block
     {
         /// <summary>Gets or sets the block margin.</summary>
@@ -457,6 +459,7 @@ public sealed class FlowDocument
     }
 
     /// <summary>Paragraph block containing inline content.</summary>
+    [System.Diagnostics.DebuggerDisplay("Paragraph: {Inlines}")]
     public sealed class Paragraph : Block
     {
         /// <summary>Initializes a new instance of the <see cref="Paragraph"/> class.</summary>
@@ -467,6 +470,7 @@ public sealed class FlowDocument
     }
 
     /// <summary>Base inline element.</summary>
+    [System.Diagnostics.DebuggerDisplay("Inline: {FontWeight}")]
     public class Inline
     {
         /// <summary>Gets or sets the font weight.</summary>
@@ -492,6 +496,7 @@ public sealed class FlowDocument
     }
 
     /// <summary>Represents a run of text.</summary>
+    [System.Diagnostics.DebuggerDisplay("RunInline: {Text}")]
     public sealed class RunInline : Inline
     {
         /// <summary>Gets or sets the run text.</summary>
@@ -502,6 +507,7 @@ public sealed class FlowDocument
     public sealed class LineBreakInline : Inline;
 
     /// <summary>Represents an inline image.</summary>
+    [System.Diagnostics.DebuggerDisplay("ImageInline: {Source}")]
     public sealed class ImageInline : Inline
     {
         /// <summary>Initializes a new instance of the <see cref="ImageInline"/> class.</summary>

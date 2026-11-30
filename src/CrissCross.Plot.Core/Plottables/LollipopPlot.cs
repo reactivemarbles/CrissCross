@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders data points as stems with markers at their coordinate values.</summary>
 /// <param name="coordinates">The coordinates represented by the lollipop plot.</param>
+[System.Diagnostics.DebuggerDisplay("LollipopPlot: {IsVisible}")]
 public class LollipopPlot(IEnumerable<Coordinates> coordinates) : IPlottable, IHasLine, IHasMarker, IGetNearest
 {
     /// <summary>Gets or sets whether this plot is visible.</summary>

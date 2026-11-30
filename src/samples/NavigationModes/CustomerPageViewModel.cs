@@ -6,6 +6,7 @@ namespace CrissCross.NavigationModes.Example;
 
 /// <summary>Provides a concrete view model used by each navigation flow.</summary>
 /// <param name="source">Identifies how the view model was created.</param>
+[System.Diagnostics.DebuggerDisplay("CustomerPageViewModel: {Source}")]
 public sealed class CustomerPageViewModel(string source) : RxObject, ICustomerPageViewModel
 {
     /// <summary>Gets how this view model was created.</summary>

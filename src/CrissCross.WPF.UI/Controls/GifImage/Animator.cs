@@ -19,6 +19,7 @@ namespace CrissCross.WPF.UI.Controls;
 /// <summary>Represents Animator.</summary>
 /// <seealso cref="System.Windows.DependencyObject" />
 /// <seealso cref="System.IDisposable" />
+[System.Diagnostics.DebuggerDisplay("Animator: {CurrentFrameIndex}")]
 public abstract partial class Animator : DependencyObject, IDisposable
 {
     /// <summary>The BGRA bytes per pixel.</summary>

@@ -17,6 +17,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Presents an inline alarm with reactive acknowledge and close actions.</summary>
+[System.Diagnostics.DebuggerDisplay("AlarmBanner: {IsActive}")]
 public class AlarmBanner : ContentView
 {
     /// <summary>Bindable property for <see cref="IsActive"/>.</summary>

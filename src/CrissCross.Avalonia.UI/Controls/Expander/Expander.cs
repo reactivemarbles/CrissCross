@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that displays a header and has a collapsible content area.</summary>
+[System.Diagnostics.DebuggerDisplay("Expander: {CornerRadius}")]
 public class Expander : global::Avalonia.Controls.Expander
 {
     /// <summary>Property for <see cref="CornerRadius"/>.</summary>

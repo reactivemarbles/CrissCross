@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>This object holds an X axis and Y axis and performs 2D coordinate/pixel conversions.</summary>
+[System.Diagnostics.DebuggerDisplay("Axes: {XAxis}")]
 public class Axes : IAxes
 {
     /// <summary>Gets a default axes object.</summary>

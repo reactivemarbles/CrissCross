@@ -7,6 +7,7 @@ using CrissCross.WPF.UI.Test.ViewModels;
 namespace CrissCross.WPF.UI.Test.Views.Pages;
 
 /// <summary>Interaction logic for DashboardPage.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("DashboardPage: {ViewModel}")]
 public partial class DashboardPage : INavigableView<DashboardViewModel>, ICanShowMessages
 {
     /// <summary>Initializes a new instance of the <see cref="DashboardPage"/> class.</summary>

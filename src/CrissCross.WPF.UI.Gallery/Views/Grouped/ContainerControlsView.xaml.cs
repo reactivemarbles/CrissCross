@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Container controls grouped page.</summary>
+[System.Diagnostics.DebuggerDisplay("ContainerControlsView: {BindingRoot}")]
 public partial class ContainerControlsView : IViewFor<ContainerControlsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

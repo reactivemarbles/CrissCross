@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Provides shared behavior for pie and donut plots.</summary>
+[System.Diagnostics.DebuggerDisplay("PieBase: {Axes}")]
 public abstract class PieBase : IPlottable, IManagesAxisLimits, IHasLine
 {
     /// <summary>Gets or sets the axes used to render and measure this plot.</summary>

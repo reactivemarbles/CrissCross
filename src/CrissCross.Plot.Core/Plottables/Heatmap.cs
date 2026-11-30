@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Displays a two-dimensional array of values as a color-mapped heatmap.</summary>
 /// <param name="intensities">The intensity values to display.</param>
+[System.Diagnostics.DebuggerDisplay("Heatmap: {Intensities}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "The multidimensional data-array constructor is an established public API.")]
 public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
 {
@@ -422,6 +423,7 @@ public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
         /// This is very inefficient, but may be required for some platforms (like SVG)
         /// where low-pixel bitmaps are rendered with smoothing by default.
         /// </summary>
+        [System.Diagnostics.DebuggerDisplay("Rectangles: {_fillStyle}")]
         public class Rectangles : IRenderStrategy
         {
             /// <summary>The reusable fill style used to draw each cell.</summary>

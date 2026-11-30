@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Ala Pa**one color card.</summary>
+[System.Diagnostics.DebuggerDisplay("CardColor: {Title}")]
 public class CardColor : global::Avalonia.Controls.Primitives.TemplatedControl
 {
     /// <summary>Property for <see cref="Title"/>.</summary>

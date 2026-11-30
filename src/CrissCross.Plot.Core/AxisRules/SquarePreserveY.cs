@@ -6,6 +6,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <summary>Adjusts the horizontal range to preserve square data units on screen.</summary>
 /// <param name="xAxis">The horizontal axis whose range is adjusted.</param>
 /// <param name="yAxis">The vertical axis used to calculate scale.</param>
+[System.Diagnostics.DebuggerDisplay("SquarePreserveY: {_horizontalAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

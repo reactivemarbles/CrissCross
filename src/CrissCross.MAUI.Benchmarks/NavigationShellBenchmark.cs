@@ -12,6 +12,7 @@ using Splat;
 namespace CrissCross.MAUI.Benchmarks;
 
 /// <summary>NavigationShellBenchmark member.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationShellBenchmark: {_host}")]
 [MemoryDiagnoser]
 public partial class NavigationShellBenchmark : IDisposable
 {
@@ -125,6 +126,7 @@ public partial class NavigationShellBenchmark : IDisposable
     }
 
     /// <summary>Dummy implementation of IRxObject for benchmarking.</summary>
+    [System.Diagnostics.DebuggerDisplay("DummyRxObject: {DisplayName}")]
     public sealed partial class DummyRxObject : IRxObject
     {
         /// <summary>Provides the PropertyChanged member.</summary>

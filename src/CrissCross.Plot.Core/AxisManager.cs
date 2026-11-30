@@ -8,6 +8,7 @@ using CrissCross.Plot.Grids;
 namespace CrissCross.Plot;
 
 /// <summary>Manages axes, grids, panels, scaling, and linked-axis behavior for a plot.</summary>
+[System.Diagnostics.DebuggerDisplay("AxisManager: {AutoScaler}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "RoslynCommonAnalyzers",
     "SST1201",

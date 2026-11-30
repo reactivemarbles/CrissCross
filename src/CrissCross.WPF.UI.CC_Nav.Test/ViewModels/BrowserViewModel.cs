@@ -11,6 +11,7 @@ namespace CrissCross.WPF.UI.CC_Nav.Test;
 
 /// <summary>BrowserViewModel member.</summary>
 /// <seealso cref="CrissCross.RxObject" />
+[System.Diagnostics.DebuggerDisplay("BrowserViewModel: {WebUrl}")]
 public class BrowserViewModel : RxObject
 {
     /// <summary>Provides the clock for navigation diagnostics.</summary>

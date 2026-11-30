@@ -20,6 +20,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a theme preference picker over the platform theme service.</summary>
+[System.Diagnostics.DebuggerDisplay("ThemeSwitcher: {SelectedChoice}")]
 public class ThemeSwitcher : TemplatedControl
 {
     /// <summary>Property for <see cref="SelectedChoice"/>.</summary>

@@ -9,6 +9,7 @@ namespace CrissCross.Plot;
 /// <param name="x">The X coordinate.</param>
 /// <param name="y">The Y coordinate.</param>
 /// <param name="z">The Z coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("Coordinates3d: {X}")]
 public struct Coordinates3d(double x, double y, double z) : IEquatable<Coordinates3d>
 {
     /// <summary>Gets a coordinate whose values are all NaN.</summary>

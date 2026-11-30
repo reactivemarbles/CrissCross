@@ -35,6 +35,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Jet lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Jet: {Name}")]
 public class Jet : IColormap
 {
     /// <summary>The palette used to map normalized positions to colors.</summary>

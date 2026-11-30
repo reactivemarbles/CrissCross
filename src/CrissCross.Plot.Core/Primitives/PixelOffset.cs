@@ -10,6 +10,7 @@ namespace CrissCross.Plot;
 /// </summary>
 /// <param name="X">The horizontal offset in pixels.</param>
 /// <param name="Y">The vertical offset in pixels.</param>
+[System.Diagnostics.DebuggerDisplay("PixelOffset: {ToString(),nq}")]
 public readonly record struct PixelOffset(float X, float Y)
 {
     /// <summary>Gets the zero offset.</summary>

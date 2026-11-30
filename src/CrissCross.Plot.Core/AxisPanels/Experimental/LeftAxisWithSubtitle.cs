@@ -9,6 +9,7 @@ namespace CrissCross.Plot.AxisPanels.Experimental;
 /// so be wary of heavy code that will slow down the rendering if you are using the chart in a user interface
 /// where there is zooming, panning, etc.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("LeftAxisWithSubtitle: {TickGenerator}")]
 public class LeftAxisWithSubtitle : YAxisBase
 {
     /// <summary>Rotation used for the vertical subtitle label.</summary>

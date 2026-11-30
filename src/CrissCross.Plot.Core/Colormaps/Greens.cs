@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Greens lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Greens: {Name}")]
 public class Greens : IColormap
 {
     /// <summary>The palette used to map normalized positions to colors.</summary>

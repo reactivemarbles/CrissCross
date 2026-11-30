@@ -17,6 +17,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Binding options for reactive chart updates.</summary>
+[System.Diagnostics.DebuggerDisplay("ReactivePlotBindingOptions: {SourceScheduler}")]
 public sealed record ReactivePlotBindingOptions
 {
     /// <summary>Gets the scheduler used to subscribe to source streams when specified.</summary>

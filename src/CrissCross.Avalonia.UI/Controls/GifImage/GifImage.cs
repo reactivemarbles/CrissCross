@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents an image control with GIF animation support and additional properties.</summary>
+[System.Diagnostics.DebuggerDisplay("GifImage: {CornerRadius}")]
 public class GifImage : global::Avalonia.Controls.Image
 {
     /// <summary>Property for <see cref="CornerRadius"/>.</summary>

@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Provides an immutable, platform-neutral snapshot for an industrial process-value indicator.</summary>
+[System.Diagnostics.DebuggerDisplay("ProcessValueState: {Label}")]
 public sealed class ProcessValueState
 {
     /// <summary>Converts a normalized value to a percentage.</summary>

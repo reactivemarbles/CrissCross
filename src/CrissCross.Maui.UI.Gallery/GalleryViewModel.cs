@@ -11,6 +11,7 @@ using ReactiveUI;
 namespace CrissCross.Maui.UI.Gallery;
 
 /// <summary>Reactive state and event flows used by the MAUI control gallery.</summary>
+[System.Diagnostics.DebuggerDisplay("GalleryViewModel: {RunCommand}")]
 public sealed class GalleryViewModel : ReactiveObject, IDisposable
 {
     /// <summary>Default page size used by the gallery pager.</summary>

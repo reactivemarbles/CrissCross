@@ -10,6 +10,7 @@ namespace CrissCross.Plot.Plottables;
 /// A radial gauge chart is a graphical method of displaying scalar data in the form of 
 /// a chart made of circular gauges so that each scalar is represented by each gauge.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("RadialGaugePlot: {Axes}")]
 public class RadialGaugePlot : IPlottable
 {
     /// <summary>Describes labels drawn on each gauge.</summary>

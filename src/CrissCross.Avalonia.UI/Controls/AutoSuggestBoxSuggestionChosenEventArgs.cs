@@ -20,6 +20,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// <remarks>Use this class to access the item that was chosen by the user from the suggestion list. This event
 /// data is typically used in an event handler for the AutoSuggestBox.SuggestionChosen event to retrieve the selected
 /// item and perform additional actions, such as updating the UI or processing the selection.</remarks>
+[System.Diagnostics.DebuggerDisplay("AutoSuggestBoxSuggestionChosenEventArgs: {SelectedItem}")]
 public sealed class AutoSuggestBoxSuggestionChosenEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="SuggestionChosenEventArgs"/> class.</summary>

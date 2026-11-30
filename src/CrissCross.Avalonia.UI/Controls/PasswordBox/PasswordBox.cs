@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 
 /// <summary>The modified password control. TextProperty contains asterisks OR raw password if IsPasswordRevealed is set
 /// to true, PasswordProperty always contains raw password.</summary>
+[System.Diagnostics.DebuggerDisplay("PasswordBox: {Password}")]
 public class PasswordBox : TextBox
 {
     /// <summary>Property for <see cref="Password"/>.</summary>

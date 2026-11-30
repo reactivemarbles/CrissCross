@@ -7,6 +7,7 @@ using CrissCross.Plot.Triangulation;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a triangulated irregular network and its associated geometric overlays.</summary>
+[System.Diagnostics.DebuggerDisplay("TINPlot: {LegendText}")]
 public class TINPlot : IPlottable
 {
     /// <summary>The triangulated network rendered by this plot.</summary>

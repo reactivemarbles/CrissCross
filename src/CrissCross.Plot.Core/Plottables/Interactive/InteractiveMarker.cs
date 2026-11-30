@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a marker that can be moved through an interactive handle.</summary>
+[System.Diagnostics.DebuggerDisplay("InteractiveMarker: {IsVisible}")]
 public class InteractiveMarker : IPlottable, IHasInteractiveHandles
 {
     /// <summary>Gets or sets the x-coordinate of the marker.</summary>

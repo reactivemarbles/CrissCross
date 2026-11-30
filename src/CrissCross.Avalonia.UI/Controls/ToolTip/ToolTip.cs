@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that creates a pop-up window that displays information for an element.</summary>
+[System.Diagnostics.DebuggerDisplay("ToolTip: {Text}")]
 public class ToolTip : TemplatedControl
 {
     /// <summary>Property for <see cref="Text"/>.</summary>

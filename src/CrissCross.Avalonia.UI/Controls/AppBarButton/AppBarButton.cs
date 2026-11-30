@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a compact command button with a circular icon surface and caption.</summary>
+[System.Diagnostics.DebuggerDisplay("AppBarButton: {BackgroundGlyph}")]
 public class AppBarButton : global::Avalonia.Controls.Button
 {
     /// <summary>Property for <see cref="BackgroundGlyph"/>.</summary>

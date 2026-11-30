@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides the CircularGauge member.</summary>
+[System.Diagnostics.DebuggerDisplay("CircularGauge: {Value}")]
 public class CircularGauge : TemplatedControl
 {
     /// <summary>Property for <see cref="Value"/>.</summary>

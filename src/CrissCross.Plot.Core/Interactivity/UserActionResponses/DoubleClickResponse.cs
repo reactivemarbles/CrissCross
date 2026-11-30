@@ -6,6 +6,7 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 /// <summary>Invokes an action when the configured mouse button is double-clicked.</summary>
 /// <param name="button">The mouse button to monitor.</param>
 /// <param name="action">The action to invoke on a double-click.</param>
+[System.Diagnostics.DebuggerDisplay("DoubleClickResponse: {MouseButton}")]
 public class DoubleClickResponse(MouseButton button, Action<IPlotControl, Pixel> action) : IUserActionResponse
 {
     /// <summary>

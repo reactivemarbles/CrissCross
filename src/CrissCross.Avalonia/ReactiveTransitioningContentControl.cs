@@ -21,6 +21,7 @@ namespace CrissCross.Avalonia;
 #endif
 
 /// <summary>Displays <see cref="ContentControl.Content" /> according to an <see cref="IDataTemplate" />.</summary>
+[System.Diagnostics.DebuggerDisplay("ReactiveTransitioningContentControl: {IsDisposed}")]
 public class ReactiveTransitioningContentControl : ContentControl, IDisposable
 {
     /// <summary>The animation timer interval in milliseconds.</summary>

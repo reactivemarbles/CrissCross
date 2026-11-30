@@ -26,6 +26,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Stores editable presentation and retention settings for one attached reactive series.</summary>
+[System.Diagnostics.DebuggerDisplay("ReactivePlotSeriesSettings: {Color}")]
 public sealed class ReactivePlotSeriesSettings : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="ReactivePlotSeriesSettings"/> class.</summary>

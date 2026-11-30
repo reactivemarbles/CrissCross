@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// representations of its items. The visual state can be controlled using the ViewState property. This control is
 /// commonly used to present collections of data in either a standard list or a grid layout, depending on the
 /// application's requirements.</remarks>
+[System.Diagnostics.DebuggerDisplay("ListView: {ViewState}")]
 public class ListView : global::Avalonia.Controls.ListBox
 {
     /// <summary>Dependency property backing <see cref="ViewState"/>.</summary>

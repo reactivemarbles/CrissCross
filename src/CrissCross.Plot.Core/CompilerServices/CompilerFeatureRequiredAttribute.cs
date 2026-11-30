@@ -6,6 +6,7 @@ using System.ComponentModel;
 namespace System.Runtime.CompilerServices;
 
 /// <summary>Indicates that a compiler feature is required when targeting older .NET versions.</summary>
+[System.Diagnostics.DebuggerDisplay("CompilerFeatureRequiredAttribute: {FeatureName}")]
 [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class CompilerFeatureRequiredAttribute : Attribute

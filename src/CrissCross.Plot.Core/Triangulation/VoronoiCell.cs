@@ -35,6 +35,7 @@ namespace CrissCross.Plot.Triangulation;
 /// <summary>Represents a Voronoi cell.</summary>
 /// <param name="Index">The source point index.</param>
 /// <param name="Points">The cell vertices in 3D coordinates.</param>
+[System.Diagnostics.DebuggerDisplay("VoronoiCell: {Points2d}")]
 public readonly record struct VoronoiCell(int Index, Coordinates3d[] Points)
 {
     /// <summary>Gets the vertices projected onto the XY plane.</summary>

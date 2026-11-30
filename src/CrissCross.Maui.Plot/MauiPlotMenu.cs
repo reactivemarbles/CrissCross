@@ -15,6 +15,7 @@ namespace CrissCross.Maui.Plot;
 #endif
 
 /// <summary>Provides plot context-menu actions for the native MAUI control.</summary>
+[System.Diagnostics.DebuggerDisplay("MauiPlotMenu: {ContextMenuItems}")]
 public class MauiPlotMenu : IPlotMenu
 {
     /// <summary>The zoom multiplier for the zoom-in action.</summary>

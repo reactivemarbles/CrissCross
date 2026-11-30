@@ -9,6 +9,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Stores paired min/max values in a segment tree for range queries.</summary>
 /// <typeparam name="T">The comparable value type stored in the tree.</typeparam>
+[System.Diagnostics.DebuggerDisplay("SegmentedTree: {SourceArray}")]
 public class SegmentedTree<T>
     where T : struct, IComparable
 {

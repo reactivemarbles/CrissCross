@@ -8,6 +8,7 @@ namespace CrissCross.Plot.TickGenerators;
 /// where values are evenly spaced visually despite having DateTimes which may contain gaps.
 /// </summary>
 /// <param name="dates">The dates represented by the financial series.</param>
+[System.Diagnostics.DebuggerDisplay("FinancialTickGenerator: {Ticks}")]
 public class FinancialTickGenerator(DateTime[] dates) : ITickGenerator
 {
     /// <summary>Gets the generated ticks.</summary>

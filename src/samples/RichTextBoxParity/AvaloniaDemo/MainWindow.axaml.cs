@@ -15,6 +15,7 @@ using DemoRichTextBox = CrissCross.Avalonia.UI.Controls.RichTextBox;
 namespace RichTextBoxParity.AvaloniaDemo;
 
 /// <summary>Main window for the Avalonia RichTextBox parity demo.</summary>
+[System.Diagnostics.DebuggerDisplay("MainWindow: {_stateTimer}")]
 public partial class MainWindow : Window
 {
     /// <summary>State refresh interval in milliseconds.</summary>

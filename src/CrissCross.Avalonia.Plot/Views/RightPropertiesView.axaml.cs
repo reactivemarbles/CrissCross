@@ -23,6 +23,7 @@ namespace CrissCross.Avalonia.Plot;
 #endif
 
 /// <summary>Edits the appearance of the selected plot item.</summary>
+[System.Diagnostics.DebuggerDisplay("RightPropertiesView: {BindingRoot}")]
 public partial class RightPropertiesView : ReactiveUserControl<RightPropertiesViewModel>
 {
     /// <summary>Stores the model whose editor notifications are subscribed.</summary>

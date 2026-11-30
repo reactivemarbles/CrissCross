@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Provides shortcuts to commonly used properties of an associated <see cref="LabelStyle"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("LabelStyleProperties: {LabelStyle}")]
 public abstract class LabelStyleProperties : IHasLabel
 {
     /// <summary>Gets or sets the label style used by this object.</summary>

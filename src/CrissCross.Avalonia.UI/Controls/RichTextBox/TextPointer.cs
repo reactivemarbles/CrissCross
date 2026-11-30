@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides the documented member.</summary>
+[System.Diagnostics.DebuggerDisplay("TextPointer: {Document}")]
 public sealed class TextPointer : IComparable<TextPointer>, IComparable
 {
     /// <summary>Initializes a new instance of the <see cref="TextPointer"/> class.</summary>

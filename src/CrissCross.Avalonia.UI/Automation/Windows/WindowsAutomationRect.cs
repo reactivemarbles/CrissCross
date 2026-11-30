@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls.Automation.Windows;
 /// <param name="Top">The top coordinate.</param>
 /// <param name="Width">The width coordinate.</param>
 /// <param name="Height">The height coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("WindowsAutomationRect: {X}")]
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct WindowsAutomationRect(double Left, double Top, double Width, double Height)
 {

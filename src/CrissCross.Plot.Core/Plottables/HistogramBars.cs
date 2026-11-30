@@ -7,6 +7,7 @@ using CrissCross.Plot.Statistics;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders histogram counts as a series of bars.</summary>
+[System.Diagnostics.DebuggerDisplay("HistogramBars: {IsVisible}")]
 public class HistogramBars : IPlottable
 {
     /// <summary>The divisor used to calculate the center of a bin.</summary>

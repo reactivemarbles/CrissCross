@@ -65,6 +65,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
 
     /// <summary>Provides the TestViewModel member.</summary>
     /// <param name="name">The name value.</param>
+    [System.Diagnostics.DebuggerDisplay("TestViewModel: {ToString(),nq}")]
     public sealed class TestViewModel(string? name = "") : RxObject, IUseNavigation
     {
         string? IUseNavigation.Name => name;
@@ -74,6 +75,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
     public sealed class TestHostedViewModel : RxObject;
 
     /// <summary>Provides the NavigationTargetViewModel member.</summary>
+    [System.Diagnostics.DebuggerDisplay("NavigationTargetViewModel: {NavigationScope}")]
     public sealed class NavigationTargetViewModel : RxObject, INavigationTargetViewModel
     {
         /// <summary>Gets the navigation scope.</summary>
@@ -81,6 +83,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
     }
 
     /// <summary>Provides the NavigationTargetView member.</summary>
+    [System.Diagnostics.DebuggerDisplay("NavigationTargetView: {ViewScope}")]
     public sealed class NavigationTargetView : INavigationTargetView, IViewFor<NavigationTargetViewModel>
     {
         /// <summary>Gets the view scope.</summary>
@@ -99,6 +102,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
 
     /// <summary>Provides the TestSetNavigationViewModel member.</summary>
     /// <param name="name">The name value.</param>
+    [System.Diagnostics.DebuggerDisplay("TestSetNavigationViewModel: {ToString(),nq}")]
     public sealed class TestSetNavigationViewModel(string? name = TestDoubleHostName) : RxObject, ISetNavigation
     {
         string? ISetNavigation.Name => name;
@@ -107,6 +111,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
     /// <summary>Provides the TestViewModelRoutedViewHost member.</summary>
     /// <param name="name">The name value.</param>
     /// <param name="hostName">The host name value.</param>
+    [System.Diagnostics.DebuggerDisplay("TestViewModelRoutedViewHost: {NavigationStack}")]
     public class TestViewModelRoutedViewHost(string name = TestDoubleHostName, string? hostName = null) : IViewModelRoutedViewHost, IDisposable
     {
         /// <summary>Provides the _currentViewModel member.</summary>
@@ -277,6 +282,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
     /// <summary>Provides the TestResolvedViewModelRoutedViewHost member.</summary>
     /// <param name="name">The name value.</param>
     /// <param name="hostName">The host name value.</param>
+    [System.Diagnostics.DebuggerDisplay("TestResolvedViewModelRoutedViewHost: {LastResolution}")]
     public sealed class TestResolvedViewModelRoutedViewHost(string name = TestDoubleHostName, string? hostName = null)
         : TestViewModelRoutedViewHost(name, hostName),
             IResolvedViewModelRoutedViewHost
@@ -314,6 +320,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
 
     /// <summary>Provides the documented member.</summary>
     /// <param name="viewModel">The view model.</param>
+    [System.Diagnostics.DebuggerDisplay("TestView: {ISetupNavigatedTo}")]
     public sealed class TestView(object? viewModel = null) : INotifiyNavigation, IViewFor
     {
         /// <summary>Gets or sets the value.</summary>
@@ -347,5 +354,6 @@ public partial class ViewModelRoutedViewHostMixinsTests
 
     /// <summary>Provides the NavigationParameter member.</summary>
     /// <param name="Value">The value.</param>
+    [System.Diagnostics.DebuggerDisplay("NavigationParameter: {ToString(),nq}")]
     public sealed record NavigationParameter(string Value);
 }

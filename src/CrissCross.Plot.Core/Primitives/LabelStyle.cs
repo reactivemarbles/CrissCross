@@ -7,6 +7,7 @@ using SkiaSharp.HarfBuzz;
 namespace CrissCross.Plot;
 
 /// <summary>Defines the appearance and rendering of a text or image label.</summary>
+[System.Diagnostics.DebuggerDisplay("LabelStyle: {IsVisible}")]
 public class LabelStyle
 {
     /// <summary>Indicates whether the resolved font uses italic text when Font is null.</summary>

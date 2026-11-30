@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Frost palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Frost: {Name}")]
 public class Frost : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

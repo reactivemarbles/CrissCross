@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays an empty, no-results, or error state with optional action commands.</summary>
+[System.Diagnostics.DebuggerDisplay("EmptyState: {Model}")]
 public class EmptyState : ContentView
 {
     /// <summary>Bindable property for <see cref="Model"/>.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders an image centered at a data-coordinate location.</summary>
+[System.Diagnostics.DebuggerDisplay("ImageMarker: {IsVisible}")]
 public class ImageMarker : IPlottable
 {
     /// <summary>Gets or sets whether this image marker is visible.</summary>

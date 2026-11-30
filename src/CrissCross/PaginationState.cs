@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents platform-neutral state for paged data navigation.</summary>
+[System.Diagnostics.DebuggerDisplay("PaginationState: {PageIndex}")]
 public sealed class PaginationState
 {
     /// <summary>Formats the paged item range text.</summary>

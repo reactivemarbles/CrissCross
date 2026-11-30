@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents platform-neutral state for a group of chip/tag items.</summary>
+[System.Diagnostics.DebuggerDisplay("ChipGroupState: {Chips}")]
 public sealed class ChipGroupState
 {
     /// <inheritdoc cref="ChipGroupState(IEnumerable{ChipModel}, ChipGroupSelectionMode)"/>

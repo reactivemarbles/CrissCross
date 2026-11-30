@@ -10,6 +10,7 @@ namespace CrissCross.Avalonia.UI;
 
 /// <summary>Identifies a typed Avalonia page navigation target and its data context.</summary>
 /// <typeparam name="TPage">The page type.</typeparam>
+[System.Diagnostics.DebuggerDisplay("PageNavigationRequest: {PageType}")]
 public sealed record PageNavigationRequest<TPage>
     where TPage : class
 {

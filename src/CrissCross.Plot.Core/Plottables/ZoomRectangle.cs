@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>The shaded region shown while the user middle-click-drags to zoom.</summary>
 /// <param name="plot">The plot whose axes are updated when the zoom is applied.</param>
+[System.Diagnostics.DebuggerDisplay("ZoomRectangle: {IsVisible}")]
 public class ZoomRectangle(Plot plot) : IZoomRectangle
 {
     /// <summary>Gets or sets whether the zoom rectangle is visible.</summary>

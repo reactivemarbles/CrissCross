@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents platform-neutral state for a descriptor-driven data filter panel.</summary>
+[System.Diagnostics.DebuggerDisplay("DataFilterPanelState: {Descriptors}")]
 public sealed class DataFilterPanelState
 {
     /// <summary>Formats the active-filter summary text.</summary>

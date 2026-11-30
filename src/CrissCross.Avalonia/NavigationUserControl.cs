@@ -20,6 +20,7 @@ namespace CrissCross.Avalonia;
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IUseNavigation" />
 /// <seealso cref="IActivatableView" />
+[System.Diagnostics.DebuggerDisplay("NavigationUserControl: {CanNavigateBack}")]
 public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation, IActivatableView
 {
     /// <summary>Identifies the XAML-addressable view-model property shared by all navigation control types.</summary>

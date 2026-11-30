@@ -279,7 +279,7 @@ public sealed class LiveChartSettingsTests
 
         foreach (var child in LogicalTreeHelper.GetChildren(root))
         {
-            if (!(child is DependencyObject dependency))
+            if (child is not DependencyObject dependency)
             {
                 continue;
             }

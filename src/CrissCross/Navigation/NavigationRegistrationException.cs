@@ -11,6 +11,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents an invalid bidirectional navigation registration.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationRegistrationException: {SourceKind}")]
 public sealed class NavigationRegistrationException : InvalidOperationException
 {
     /// <summary>Initializes a new instance of the <see cref="NavigationRegistrationException"/> class.</summary>

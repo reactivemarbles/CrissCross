@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Reporting;
 
 /// <summary>Collects plots with optional titles and descriptions for reporting.</summary>
+[System.Diagnostics.DebuggerDisplay("PlotCollection: {Figures}")]
 public class PlotCollection
 {
     /// <summary>Gets the figures in this collection.</summary>

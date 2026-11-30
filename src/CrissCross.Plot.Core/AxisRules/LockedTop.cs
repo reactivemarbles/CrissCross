@@ -6,6 +6,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <summary>Locks the maximum coordinate of a vertical axis.</summary>
 /// <param name="yAxis">The vertical axis to constrain.</param>
 /// <param name="yMax">The fixed maximum coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("LockedTop: {YAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

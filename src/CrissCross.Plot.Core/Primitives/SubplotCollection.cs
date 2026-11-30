@@ -9,6 +9,7 @@ namespace CrissCross.Plot;
 /// Logic that manages a collection of subplots with logic that can perform
 /// custom actions when subplots are added or removed.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("SubplotCollection: {Count}")]
 public class SubplotCollection
 {
     /// <summary>Gets or sets the action invoked after a plot is added.</summary>

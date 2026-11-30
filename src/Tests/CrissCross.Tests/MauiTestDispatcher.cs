@@ -8,6 +8,7 @@ using Microsoft.Maui.Dispatching;
 namespace CrissCross.Tests;
 
 /// <summary>Provides deterministic dispatch for handler-free MAUI control tests.</summary>
+[System.Diagnostics.DebuggerDisplay("MauiTestDispatcher: {IsDispatchRequired}")]
 public sealed class MauiTestDispatcher : IDispatcher, IDispatcherProvider
 {
     /// <summary>Stores the dispatcher provider to restore after testing.</summary>

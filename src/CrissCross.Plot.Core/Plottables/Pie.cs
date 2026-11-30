@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders data as a pie or donut chart.</summary>
+[System.Diagnostics.DebuggerDisplay("Pie: {Radius}")]
 public class Pie : PieBase
 {
     /// <summary>Initializes a new instance of the <see cref="Pie"/> class with the specified slices.</summary>

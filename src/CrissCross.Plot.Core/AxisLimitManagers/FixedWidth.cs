@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.AxisLimitManagers;
 
 /// <summary>Expands the vertical axis when data extends beyond the current view.</summary>
+[System.Diagnostics.DebuggerDisplay("FixedWidth: {ExpandFractionY}")]
 public class FixedWidth : IAxisLimitManager
 {
     /// <summary>Gets or sets the fraction of the data span used to expand the vertical axis.</summary>

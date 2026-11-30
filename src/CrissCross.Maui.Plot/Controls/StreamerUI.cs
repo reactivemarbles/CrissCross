@@ -26,6 +26,7 @@ namespace CrissCross.Maui.Plot;
 /// update plots in real time. It supports automatic and manual scaling, fixed or variable point display, and
 /// customizable appearance through chart settings. Thread safety is managed internally for UI updates. Dispose of
 /// instances when no longer needed to release resources associated with chart settings and subscriptions.</remarks>
+[System.Diagnostics.DebuggerDisplay("StreamerUI: {Plot}")]
 public partial class StreamerUI : RxObject, IPlottableUI
 {
     /// <summary>Stores the sample count value.</summary>

@@ -6,6 +6,7 @@ using CrissCross.Plot.Plottables;
 namespace CrissCross.Plot.DataViews;
 
     /// <summary>Renders streamed data with a wiping transition.</summary>
+[System.Diagnostics.DebuggerDisplay("Wipe: {Streamer}")]
 public class Wipe : IDataStreamerView
 {
     /// <summary>The maximum number of segments returned by this view.</summary>

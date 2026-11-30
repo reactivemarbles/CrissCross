@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides function-backed data for plotting.</summary>
 /// <param name="func">The function that produces Y values from X values.</param>
+[System.Diagnostics.DebuggerDisplay("FunctionSource: {RangeX}")]
 public class FunctionSource(Func<double, double> func) : IFunctionSource
 {
     /// <summary>Gets or sets the horizontal range supported by the function.</summary>

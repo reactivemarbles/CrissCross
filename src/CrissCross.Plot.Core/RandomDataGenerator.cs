@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 #nullable enable
 
 /// <summary>Generates pseudo-random data for plot examples and test scenarios.</summary>
+[System.Diagnostics.DebuggerDisplay("RandomDataGenerator: {_rand}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Security",
     "CA5394",

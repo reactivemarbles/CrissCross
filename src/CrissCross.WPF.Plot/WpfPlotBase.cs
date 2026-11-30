@@ -17,6 +17,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Provides shared interactive behavior for WPF plot controls.</summary>
+[System.Diagnostics.DebuggerDisplay("WpfPlotBase: {GRContext}")]
 public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotControl
 {
     /// <summary>The lazily initialized input processor.</summary>

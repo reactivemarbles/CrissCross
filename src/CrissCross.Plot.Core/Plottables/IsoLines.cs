@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders diagonal isolines and labels their intersections with the axes.</summary>
+[System.Diagnostics.DebuggerDisplay("IsoLines: {IsVisible}")]
 public class IsoLines : IPlottable, IHasLine
 {
     /// <summary>Gets the mutable list of manually specified isoline positions and labels.</summary>

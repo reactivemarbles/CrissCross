@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a menu item that can display an icon in addition to its content.</summary>
+[System.Diagnostics.DebuggerDisplay("MenuItem: {Icon}")]
 public class MenuItem : global::Avalonia.Controls.MenuItem
 {
     /// <summary>Property for <see cref="Icon"/>.</summary>

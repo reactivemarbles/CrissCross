@@ -13,6 +13,7 @@ namespace CrissCross.WPF.UI.Controls.Decompression;
 /// <summary>Provides the LzwDecompressStream member.</summary>
 /// <param name="compressedBuffer">The compressedBuffer value.</param>
 /// <param name="minimumCodeLength">The minimumCodeLength value.</param>
+[System.Diagnostics.DebuggerDisplay("LzwDecompressStream: {CanRead}")]
 public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCodeLength) : Stream
 {
     /// <summary>Stores the _reader value.</summary>

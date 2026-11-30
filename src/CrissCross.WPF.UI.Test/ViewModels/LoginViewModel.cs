@@ -8,6 +8,7 @@ namespace CrissCross.WPF.UI.Test;
 
 /// <summary>Login View Model.</summary>
 /// <seealso cref="CrissCross.RxObject" />
+[System.Diagnostics.DebuggerDisplay("LoginViewModel: {LoginCommand}")]
 public class LoginViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="LoginViewModel"/> class.</summary>

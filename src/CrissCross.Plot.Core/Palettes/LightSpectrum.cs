@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Light Spectrum color palette.</summary>
+[System.Diagnostics.DebuggerDisplay("LightSpectrum: {Name}")]
 public class LightSpectrum : IPalette
 {
     /// <summary>The hexadecimal color values in the palette.</summary>

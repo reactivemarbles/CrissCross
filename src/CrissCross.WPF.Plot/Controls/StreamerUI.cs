@@ -24,6 +24,7 @@ namespace CrissCross.WPF.Plot;
 /// update plots in real time. It supports automatic and manual scaling, fixed or variable point display, and
 /// customizable appearance through chart settings. Thread safety is managed internally for UI updates. Dispose of
 /// instances when no longer needed to release resources associated with chart settings and subscriptions.</remarks>
+[System.Diagnostics.DebuggerDisplay("StreamerUI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class StreamerUI : RxObject, IPlottableUI
 {

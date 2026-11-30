@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a selection within a <see cref="FlowDocument"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("TextSelection: {Document}")]
 public sealed class TextSelection
 {
     /// <summary>Provides the _document member.</summary>

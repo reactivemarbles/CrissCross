@@ -6,6 +6,7 @@ using CrissCross.Plot.Interactivity.UserActions;
 namespace CrissCross.Plot.Interactivity.UserActionResponses;
 
 /// <summary>Provides keyboard-based panning and zooming for a plot.</summary>
+[System.Diagnostics.DebuggerDisplay("KeyboardPanAndZoom: {PanLeftKey}")]
 public class KeyboardPanAndZoom : IUserActionResponse
 {
     /// <summary>The latest pointer position used to select the plot.</summary>

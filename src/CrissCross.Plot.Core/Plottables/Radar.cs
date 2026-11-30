@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders radar series as polygons over a polar axis.</summary>
+[System.Diagnostics.DebuggerDisplay("Radar: {PolarAxis}")]
 public class Radar() : IPlottable, IManagesAxisLimits
 {
     /// <summary>Gets or sets the polar axis drawn with the radar series.</summary>

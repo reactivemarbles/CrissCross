@@ -12,6 +12,7 @@ using SkiaSharp;
 namespace CrissCross.Plot;
 
 /// <summary>Represents a red, green, blue, and alpha color.</summary>
+[System.Diagnostics.DebuggerDisplay("Color: {R}")]
 public readonly struct Color : IEquatable<Color>
 {
     /// <summary>Gets the red component.</summary>
@@ -138,16 +139,10 @@ public readonly struct Color : IEquatable<Color>
     public double Opacity => Alpha / (double)ByteMaximum;
 
     /// <summary>Gets the premultiplied ARGB value.</summary>
-    public uint PremultipliedARGB
-    {
-        get
-        {
-            return ((uint)Alpha << 24)
+    public uint PremultipliedARGB => ((uint)Alpha << 24)
                 | ((uint)((byte)((Red * Alpha) / ByteMaximum)) << 16)
                 | ((uint)((byte)((Green * Alpha) / ByteMaximum)) << 8)
                 | (uint)((byte)((Blue * Alpha) / ByteMaximum));
-        }
-    }
 
     /// <summary>Gets luminance as a fraction from 0 to 1.</summary>
     public float Luminance => ToHSL().l;

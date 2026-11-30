@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Contains the figure and data-area rectangles and the measured panel layout.</summary>
+[System.Diagnostics.DebuggerDisplay("Layout: {FigureRect}")]
 public readonly struct Layout : IEquatable<Layout>
 {
     /// <summary>Initializes a new instance of the <see cref="Layout"/> struct.</summary>

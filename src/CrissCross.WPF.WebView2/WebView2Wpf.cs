@@ -22,6 +22,7 @@ namespace CrissCross.WPF;
 /// <summary>Navigation Web View.</summary>
 /// <seealso cref="ContentControl" />
 /// <seealso cref="IDisposable" />
+[System.Diagnostics.DebuggerDisplay("WebView2Wpf: {AllowExternalDrop}")]
 [ToolboxItem(true)]
 public class WebView2Wpf : ContentControl, IWebView2
 {

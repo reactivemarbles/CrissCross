@@ -5,6 +5,7 @@
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
 /// <summary>Represents a single control sample entry in the gallery.</summary>
+[System.Diagnostics.DebuggerDisplay("ControlItem: {Name}")]
 public sealed class ControlItem
 {
     /// <summary>Gets the name of the control.</summary>

@@ -16,6 +16,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// This control requires the Avalonia.Controls.DataGrid NuGet package to be installed.
 /// Install it separately: dotnet add package Avalonia.Controls.DataGrid.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("DataGrid: {CheckBoxColumnElementStyle}")]
 public class DataGrid : ItemsControl
 {
     /// <summary>Property for <see cref="CheckBoxColumnElementStyle"/>.</summary>

@@ -10,6 +10,7 @@ namespace CrissCross.Plot;
 /// The left and right edges are normalized so that <see cref="Left"/> is no greater than <see cref="Right"/>.
 /// The top and bottom edges are normalized for screen coordinates, where Y increases downward.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("PixelRect: {HorizontalCenter}")]
 public readonly struct PixelRect : IEquatable<PixelRect>
 {
     /// <summary>Gets the left edge of the rectangle.</summary>
@@ -301,11 +302,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <summary>Expands the rectangle by the specified edge padding.</summary>
     /// <param name="pad">The amounts to add beyond each edge.</param>
     /// <returns>The expanded rectangle.</returns>
-    public PixelRect Expand(PixelPadding pad)
-    {
-        var left = Left - pad.Left;
-        return new(left, Right + pad.Right, Bottom + pad.Bottom, Top - pad.Top);
-    }
+    public PixelRect Expand(PixelPadding pad) => new(Left - pad.Left, Right + pad.Right, Bottom + pad.Bottom, Top - pad.Top);
 
     /// <summary>Expands the rectangle equally on every edge.</summary>
     /// <param name="delta">The distance to expand each edge.</param>
@@ -514,9 +511,5 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <summary>Returns the subrectangle corresponding to a fractional region of this rectangle.</summary>
     /// <param name="frac">The fractional edges defining the region.</param>
     /// <returns>The rectangle described by the fractional region.</returns>
-    public PixelRect Fraction(FractionRect frac)
-    {
-        var left = ((float)frac.Left * Width) + Left;
-        return new(left, ((float)frac.Right * Width) + Left, ((float)frac.Bottom * Height) + Top, ((float)frac.Top * Height) + Top);
-    }
+    public PixelRect Fraction(FractionRect frac) => new(((float)frac.Left * Width) + Left, ((float)frac.Right * Width) + Left, ((float)frac.Bottom * Height) + Top, ((float)frac.Top * Height) + Top);
 }

@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Represents an actionable card surface with optional trailing chevron semantics.</summary>
+[System.Diagnostics.DebuggerDisplay("CardAction: {IsChevronVisible}")]
 public class CardAction : Button
 {
     /// <summary>Bindable property for <see cref="IsChevronVisible"/>.</summary>

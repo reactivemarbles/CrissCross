@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A toggle button with a beveled/bezel appearance.</summary>
+[System.Diagnostics.DebuggerDisplay("BezelToggleButton: {GlareOpacityMask}")]
 public class BezelToggleButton : global::Avalonia.Controls.Primitives.ToggleButton
 {
     /// <summary>Property for <see cref="GlareOpacityMask"/>.</summary>

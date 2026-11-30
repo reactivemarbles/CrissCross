@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents limits for the visible rectangular area on a two-dimensional coordinate system.</summary>
+[System.Diagnostics.DebuggerDisplay("AxisLimits: {Left}")]
 public readonly struct AxisLimits : IEquatable<AxisLimits>
 {
     /// <summary>The default absolute limit on either axis.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Reporting;
 
 /// <summary>Builds an HTML report containing plots and custom content.</summary>
+[System.Diagnostics.DebuggerDisplay("HtmlReport: {Title}")]
 public class HtmlReport() : PlotCollection
 {
     /// <summary>The builder that accumulates report content.</summary>

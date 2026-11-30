@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Inverted version of <see cref="ColorblindFriendly"/> which is useful for plots with dark backgrounds.</summary>
+[System.Diagnostics.DebuggerDisplay("ColorblindFriendlyDark: {Name}")]
 public class ColorblindFriendlyDark : IPalette
 {
     /// <summary>The inverted colorblind-friendly palette.</summary>

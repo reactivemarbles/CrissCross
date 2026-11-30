@@ -17,6 +17,7 @@ namespace CrissCross;
 /// <param name="navigationParameter">The navigation parameter.</param>
 /// <remarks>Initializes shared navigation event state.</remarks>
 /// <seealso cref="EventArgs" />
+[System.Diagnostics.DebuggerDisplay("ViewModelNavigationBaseEventArgs: {From}")]
 [DataContract]
 public class ViewModelNavigationBaseEventArgs(
     IRxObject? from = null,

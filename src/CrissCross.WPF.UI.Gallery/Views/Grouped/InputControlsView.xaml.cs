@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Input controls grouped page.</summary>
+[System.Diagnostics.DebuggerDisplay("InputControlsView: {BindingRoot}")]
 public partial class InputControlsView : IViewFor<InputControlsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

@@ -11,6 +11,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for PetView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("PetView: {BindingRoot}")]
 public partial class PetView : IViewFor<Pet>
 {
     /// <summary>The view model dependency property.</summary>

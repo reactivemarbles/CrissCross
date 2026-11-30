@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.AxisPanels;
 
 /// <summary>Provides shared behavior for vertical axes.</summary>
+[System.Diagnostics.DebuggerDisplay("YAxisBase: {Height}")]
 public abstract class YAxisBase : AxisBase, IYAxis
 {
     /// <summary>Gets the coordinate span displayed by the axis.</summary>
@@ -23,10 +24,7 @@ public abstract class YAxisBase : AxisBase, IYAxis
     /// <param name="pixel">The vertical pixel position.</param>
     /// <param name="dataArea">The data rectangle where the coordinate is rendered.</param>
     /// <returns>The corresponding coordinate position.</returns>
-    public double GetCoordinate(float pixel, PixelRect dataArea)
-    {
-        return Min - ((pixel - dataArea.Bottom) / (dataArea.Height / Height));
-    }
+    public double GetCoordinate(float pixel, PixelRect dataArea) => Min - ((pixel - dataArea.Bottom) / (dataArea.Height / Height));
 
     /// <summary>Measures the space required to render the axis.</summary>
     /// <param name="paint">The paint used to measure labels.</param>

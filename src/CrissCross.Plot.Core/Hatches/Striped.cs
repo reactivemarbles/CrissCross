@@ -8,6 +8,7 @@ namespace CrissCross.Plot.Hatches;
 
 /// <summary>Creates a striped hatch pattern.</summary>
 /// <param name="stripeDirection">The orientation of the stripes.</param>
+[System.Diagnostics.DebuggerDisplay("Striped: {StripeDirection}")]
 public class Striped(StripeDirection stripeDirection) : IHatch
 {
     /// <summary>The width of the stripe bitmap in pixels.</summary>

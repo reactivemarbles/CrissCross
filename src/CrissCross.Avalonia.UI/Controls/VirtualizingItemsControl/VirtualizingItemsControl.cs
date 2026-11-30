@@ -18,6 +18,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// viewport, reducing memory usage and layout overhead. This control is useful when working with large data sets where
 /// rendering all items at once would be inefficient. Virtualization behavior may depend on the panel used for layout
 /// and the configuration of related properties.</remarks>
+[System.Diagnostics.DebuggerDisplay("VirtualizingItemsControl: {CacheLengthUnit}")]
 public class VirtualizingItemsControl : global::Avalonia.Controls.ItemsControl
 {
     /// <summary>Property for <see cref="CacheLengthUnit"/>.</summary>

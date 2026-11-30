@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.TickGenerators.TimeUnits;
 
 /// <summary>Represents an hour time unit.</summary>
+[System.Diagnostics.DebuggerDisplay("Hour: {Divisors}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST2016",

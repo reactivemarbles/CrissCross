@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a sequence of pixel coordinates and whether the path is closed.</summary>
 /// <param name="pixels">The pixel coordinates in the path.</param>
 /// <param name="close"><see langword="true"/> to close the path.</param>
+[System.Diagnostics.DebuggerDisplay("PixelPath: {Pixels}")]
 public readonly struct PixelPath(Pixel[] pixels, bool close) : IEquatable<PixelPath>
 {
     /// <summary>Gets the pixel coordinates in this path.</summary>

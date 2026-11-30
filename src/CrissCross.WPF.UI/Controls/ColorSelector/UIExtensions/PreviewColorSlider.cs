@@ -13,6 +13,7 @@ namespace CrissCross.WPF.UI.UIExtensions;
 #endif
 
 /// <summary>Provides the PreviewColorSlider member.</summary>
+[System.Diagnostics.DebuggerDisplay("PreviewColorSlider: {SmallChangeBindable}")]
 public abstract class PreviewColorSlider : Slider, INotifyPropertyChanged
 {
     /// <summary>Provides the CurrentColorStateProperty member.</summary>

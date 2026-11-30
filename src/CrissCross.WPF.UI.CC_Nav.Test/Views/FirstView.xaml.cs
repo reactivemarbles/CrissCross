@@ -11,6 +11,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.UI.CC_Nav.Test.Views;
 
 /// <summary>Interaction logic for MainView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("FirstView: {ToString(),nq}")]
 public partial class FirstView
 {
     /// <summary>Initializes a new instance of the <see cref="FirstView"/> class.</summary>

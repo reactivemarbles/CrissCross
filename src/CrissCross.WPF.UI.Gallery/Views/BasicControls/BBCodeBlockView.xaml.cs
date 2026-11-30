@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for BBCodeBlockView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("BBCodeBlockView: {BindingRoot}")]
 public partial class BBCodeBlockView : IViewFor<BBCodeBlockViewModel>
 {
     /// <summary>The view model dependency property.</summary>

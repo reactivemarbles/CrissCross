@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders text at a coordinate with configurable label styling.</summary>
+[System.Diagnostics.DebuggerDisplay("Text: {Location}")]
 public class Text : LabelStyleProperties, IPlottable
 {
     /// <summary>Gets or sets the obsolete label-style field.</summary>

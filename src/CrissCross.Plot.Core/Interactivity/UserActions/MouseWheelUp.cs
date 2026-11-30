@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActions;
 
 /// <summary>Represents an upward mouse wheel action.</summary>
 /// <param name="Pixel">The pixel associated with the mouse action.</param>
+[System.Diagnostics.DebuggerDisplay("MouseWheelUp: {Button}")]
 public record struct MouseWheelUp(Pixel Pixel) : IMouseButtonAction
 {
     /// <summary>Gets the mouse wheel button associated with this action.</summary>

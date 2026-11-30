@@ -273,7 +273,7 @@ public sealed class MauiNativeControlTests
         var toolbar = (HorizontalStackLayout)((ScrollView)((Grid)chart.Content).Children[1]).Content;
         foreach (var item in toolbar.Children)
         {
-            if (!(item is Button button) || button.Text != caption)
+            if (item is not Button button || button.Text != caption)
             {
                 continue;
             }

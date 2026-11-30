@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Describes the rich content and grid placement of a table cell.</summary>
+[System.Diagnostics.DebuggerDisplay("RichTextTableCell: {Row}")]
 public sealed class RichTextTableCell
 {
     /// <summary>Gets the zero based grid row.</summary>

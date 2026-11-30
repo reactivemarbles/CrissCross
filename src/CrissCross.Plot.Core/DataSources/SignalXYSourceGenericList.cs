@@ -8,6 +8,7 @@ namespace CrissCross.Plot.DataSources;
 /// <summary>Provides an XY signal data source backed by read-only generic lists.</summary>
 /// <typeparam name="Tx">The type of the X-coordinate values.</typeparam>
 /// <typeparam name="Ty">The type of the Y-coordinate values.</typeparam>
+[System.Diagnostics.DebuggerDisplay("SignalXYSourceGenericList: {Count}")]
 public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, IGetNearest
 {
     /// <summary>The fraction of a pixel used to overlap adjacent render ranges.</summary>

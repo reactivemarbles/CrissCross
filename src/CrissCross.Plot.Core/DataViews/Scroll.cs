@@ -6,6 +6,7 @@ using CrissCross.Plot.Plottables;
 namespace CrissCross.Plot.DataViews;
 
 /// <summary>Renders streamed data as a scrolling plot.</summary>
+[System.Diagnostics.DebuggerDisplay("Scroll: {Streamer}")]
 public class Scroll : IDataStreamerView
 {
     /// <summary>The minimum number of samples required to draw a segment.</summary>

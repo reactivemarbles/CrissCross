@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents a labeled major or minor axis tick.</summary>
+[System.Diagnostics.DebuggerDisplay("Tick: {Position}")]
 public readonly struct Tick : IEquatable<Tick>
 {
     /// <summary>Gets the tick position.</summary>

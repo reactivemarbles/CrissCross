@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a separator item in a NavigationView control.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationViewItemSeparator: {Orientation}")]
 public class NavigationViewItemSeparator : TemplatedControl
 {
     /// <summary>Property for <see cref="Orientation"/>.</summary>

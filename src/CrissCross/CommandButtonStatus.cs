@@ -18,6 +18,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="CommandButtonStatus"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("CommandButtonStatus: {State}")]
 public sealed class CommandButtonStatus(
     CommandButtonState state,
     bool canExecute,

@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a pair of bounding coordinates on a single axis. Inverted ranges are permitted.</summary>
 /// <param name="value1">The first endpoint.</param>
 /// <param name="value2">The second endpoint.</param>
+[System.Diagnostics.DebuggerDisplay("CoordinateRange: {Span}")]
 public readonly struct CoordinateRange(double value1, double value2) : IEquatable<CoordinateRange>
 {
     /// <summary>Gets the first endpoint as provided.</summary>

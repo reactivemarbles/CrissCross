@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a lightweight search input surface that projects shared SearchQueryState.</summary>
+[System.Diagnostics.DebuggerDisplay("SearchBox: {Text}")]
 public class SearchBox : TemplatedControl
 {
     /// <summary>Property for <see cref="Text"/>.</summary>

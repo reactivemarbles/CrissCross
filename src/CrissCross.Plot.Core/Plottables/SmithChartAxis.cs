@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a Smith chart with constant-resistance and constant-reactance circles.</summary>
+[System.Diagnostics.DebuggerDisplay("SmithChartAxis: {IsVisible}")]
 public class SmithChartAxis : IPlottable, IManagesAxisLimits
 {
     /// <summary>The default alpha channel for chart lines.</summary>
@@ -329,6 +330,7 @@ public class SmithChartAxis : IPlottable, IManagesAxisLimits
     }
 
     /// <summary>Represents a constant-resistance circle on the Smith chart.</summary>
+    [System.Diagnostics.DebuggerDisplay("RealTick: {Re}")]
     public sealed class RealTick : PolarAxisCircle
     {
         /// <summary>Initializes a new instance of the <see cref="RealTick"/> class.</summary>
@@ -357,6 +359,7 @@ public class SmithChartAxis : IPlottable, IManagesAxisLimits
     }
 
     /// <summary>Represents a constant-reactance curve on the Smith chart.</summary>
+    [System.Diagnostics.DebuggerDisplay("ImaginaryTick: {Lm}")]
     public sealed class ImaginaryTick : PolarAxisCircle
     {
         /// <summary>The number of distinct intersections required for an arc.</summary>

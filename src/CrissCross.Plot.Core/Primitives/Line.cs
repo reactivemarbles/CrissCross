@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Represents a legacy line; use <see cref="CoordinateLine"/> or <see cref="PixelLine"/> instead.</summary>
+[System.Diagnostics.DebuggerDisplay("Line: {Start}")]
 [Obsolete("use CoordinateLine or PixelLine", true)]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "The obsolete public type is retained for source and binary compatibility.")]
 public class Line

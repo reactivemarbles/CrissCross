@@ -11,6 +11,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays concise contextual status text with a semantic severity.</summary>
+[System.Diagnostics.DebuggerDisplay("InfoBadge: {Severity}")]
 public class InfoBadge : Label
 {
     /// <summary>Bindable property for <see cref="Severity"/>.</summary>

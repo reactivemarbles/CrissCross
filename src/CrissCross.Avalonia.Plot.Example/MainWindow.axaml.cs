@@ -8,6 +8,7 @@ using CrissCross.Avalonia.Plot.Example.ViewModels;
 namespace CrissCross.Avalonia.Plot.Example;
 
 /// <summary>Hosts the plotting example and its navigation controls.</summary>
+[System.Diagnostics.DebuggerDisplay("MainWindow: {_viewModel}")]
 public sealed partial class MainWindow : Window, IDisposable
 {
     /// <summary>Provides the collapsed navigation width.</summary>

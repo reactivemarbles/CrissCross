@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 /// <param name="parent">The plottable that owns this handle.</param>
 /// <param name="cursor">The cursor to display while interacting with the handle.</param>
 /// <param name="index">The index identifying this handle among its parent's handles.</param>
+[System.Diagnostics.DebuggerDisplay("InteractiveHandle: {Parent}")]
 public class InteractiveHandle(IHasInteractiveHandles parent, Cursor cursor, int index = 0)
 {
     /// <summary>Gets the plottable this handle belongs to. This is useful when events pass handles themselves.</summary>

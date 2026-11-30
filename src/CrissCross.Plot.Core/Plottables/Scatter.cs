@@ -9,6 +9,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Plots a collection of points with optional lines, markers, and area fills.</summary>
 /// <param name="data">The source of the scatter plot data.</param>
+[System.Diagnostics.DebuggerDisplay("Scatter: {Label}")]
 public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IHasLegendText, IDataSource, IGetNearest
 {
     /// <summary>Controls whether this scatter plot connects points with lines.</summary>

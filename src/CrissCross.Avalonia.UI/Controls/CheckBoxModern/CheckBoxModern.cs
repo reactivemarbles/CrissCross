@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Check Box Modern.</summary>
+[System.Diagnostics.DebuggerDisplay("CheckBoxModern: {BoxSize}")]
 public class CheckBoxModern : global::Avalonia.Controls.CheckBox
 {
     /// <summary>The box size property.</summary>

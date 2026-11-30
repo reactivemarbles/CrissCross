@@ -16,6 +16,7 @@ using ReactiveUI.Binding;
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
 /// <summary>Reactive manual-QA view model for the gallery feature playground.</summary>
+[System.Diagnostics.DebuggerDisplay("FeaturePlaygroundPageViewModel: {RunImportCommand}")]
 public sealed class FeaturePlaygroundPageViewModel : RxObject
 {
     /// <summary>Default page size used by the pagination demo.</summary>

@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Represents the CommandButton type.</summary>
+[System.Diagnostics.DebuggerDisplay("CommandButton: {State}")]
 public class CommandButton : Button
 {
     /// <summary>Bindable property for <see cref="State"/>.</summary>

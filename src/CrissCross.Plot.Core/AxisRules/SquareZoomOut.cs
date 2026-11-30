@@ -6,6 +6,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <summary>Expands axis limits to preserve square pixels when zooming out.</summary>
 /// <param name="xAxis">The horizontal axis to adjust.</param>
 /// <param name="yAxis">The vertical axis to adjust.</param>
+[System.Diagnostics.DebuggerDisplay("SquareZoomOut: {_horizontalAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

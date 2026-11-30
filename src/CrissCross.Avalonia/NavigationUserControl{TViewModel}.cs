@@ -16,6 +16,7 @@ namespace CrissCross.Avalonia;
 /// <typeparam name="TViewModel">The type of the view model.</typeparam>
 /// <seealso cref="NavigationUserControl" />
 /// <seealso cref="IViewFor&lt;TViewModel&gt;" />
+[System.Diagnostics.DebuggerDisplay("NavigationUserControl: {BindingRoot}")]
 public class NavigationUserControl<TViewModel> : NavigationUserControl, IViewFor<TViewModel>
     where TViewModel : class, IRxObject, new()
 {

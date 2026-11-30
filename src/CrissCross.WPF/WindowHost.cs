@@ -18,6 +18,7 @@ namespace CrissCross.WPF;
 /// <summary>Window Host.</summary>
 /// <typeparam name="TWindow">The type of the window to host.</typeparam>
 /// <seealso cref="HwndHost" />
+[System.Diagnostics.DebuggerDisplay("WindowHost: {WindowHandle}")]
 public class WindowHost<TWindow> : HwndHost
     where TWindow : Window, new()
 {

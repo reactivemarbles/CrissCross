@@ -9,6 +9,7 @@ using ReactiveUI;
 namespace CrissCross.WinForms.Test;
 
 /// <summary>MainViewModel member.</summary>
+[System.Diagnostics.DebuggerDisplay("MainViewModel: {GotoFirst}")]
 public class MainViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class.</summary>

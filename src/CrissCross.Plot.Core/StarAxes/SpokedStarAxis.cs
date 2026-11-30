@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.StarAxes;
 
 /// <summary>Provides shared rendering behavior for star axes with radial spokes.</summary>
+[System.Diagnostics.DebuggerDisplay("SpokedStarAxis: {LineStyle}")]
 public abstract class SpokedStarAxis : IStarAxis
 {
     /// <summary>The multiplier used to convert a full turn to radians.</summary>

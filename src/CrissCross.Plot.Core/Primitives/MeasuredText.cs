@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Contains measured dimensions and layout data for multiline text.</summary>
+[System.Diagnostics.DebuggerDisplay("MeasuredText: {Size}")]
 public readonly struct MeasuredText : IEquatable<MeasuredText>
 {
     /// <summary>

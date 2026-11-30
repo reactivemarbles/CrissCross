@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.AxisLimitManagers;
 
 /// <summary>Slides the view to the right to keep the newest data points in view.</summary>
+[System.Diagnostics.DebuggerDisplay("Slide: {Width}")]
 public class Slide : IAxisLimitManager
 {
     /// <summary>

@@ -11,6 +11,7 @@ using ReactiveUI.Builder;
 namespace CrissCross.WPF.UI.Test;
 
 /// <summary>Interaction logic for App.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("App: {_tracker}")]
 public partial class App
 {
     /// <summary>The application host and service provider.</summary>

@@ -11,6 +11,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays active search/filter tokens with clear and remove command hooks.</summary>
+[System.Diagnostics.DebuggerDisplay("FilterBar: {SearchState}")]
 public class FilterBar : ContentView
 {
     /// <summary>Bindable property for <see cref="SearchState"/>.</summary>

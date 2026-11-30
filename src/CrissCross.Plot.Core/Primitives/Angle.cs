@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents an angle whose value can be expressed in degrees or radians.</summary>
+[System.Diagnostics.DebuggerDisplay("Angle: {Degrees}")]
 public struct Angle : IEquatable<Angle>
 {
     /// <summary>Gets the number of degrees in a full circle.</summary>

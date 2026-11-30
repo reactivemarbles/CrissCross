@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 
 /// <summary>Represents a distance in pixel units.</summary>
 /// <param name="length">The distance in pixels.</param>
+[System.Diagnostics.DebuggerDisplay("PixelLength: {Length}")]
 public readonly struct PixelLength(float length) : IEquatable<PixelLength>
 {
     /// <summary>Gets the distance in pixels.</summary>

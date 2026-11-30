@@ -9,6 +9,7 @@ namespace CrissCross.Avalonia.UI;
 #endif
 
 /// <summary>Represents the state of a color in multiple color spaces (RGB, HSV, HSL).</summary>
+[System.Diagnostics.DebuggerDisplay("ColorState: {A}")]
 public sealed class ColorState
 {
     /// <summary>The sentinel used for an undefined color channel.</summary>
@@ -271,17 +272,20 @@ public sealed class ColorState
     /// <param name="Red">The red component.</param>
     /// <param name="Green">The green component.</param>
     /// <param name="Blue">The blue component.</param>
+    [System.Diagnostics.DebuggerDisplay("RgbColorComponents: {ToString(),nq}")]
     public readonly record struct RgbColorComponents(double Red, double Green, double Blue);
 
     /// <summary>Represents normalized HSV color components.</summary>
     /// <param name="Hue">The hue component.</param>
     /// <param name="Saturation">The saturation component.</param>
     /// <param name="Value">The value component.</param>
+    [System.Diagnostics.DebuggerDisplay("HsvColorComponents: {ToString(),nq}")]
     public readonly record struct HsvColorComponents(double Hue, double Saturation, double Value);
 
     /// <summary>Represents normalized HSL color components.</summary>
     /// <param name="Hue">The hue component.</param>
     /// <param name="Saturation">The saturation component.</param>
     /// <param name="Lightness">The lightness component.</param>
+    [System.Diagnostics.DebuggerDisplay("HslColorComponents: {ToString(),nq}")]
     public readonly record struct HslColorComponents(double Hue, double Saturation, double Lightness);
 }

@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables.Interactive.SubplotPreRenderActions;
 
 /// <summary>Links multiple vertical lines so they move together.</summary>
+[System.Diagnostics.DebuggerDisplay("SharedVerticalLine: {_lines}")]
 public class SharedVerticalLine : IMultiplotPreRenderAction
 {
     /// <summary>The vertical lines whose positions are synchronized.</summary>

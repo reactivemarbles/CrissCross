@@ -26,6 +26,7 @@ namespace CrissCross.Maui.Plot;
 /// with observable data sources for real-time position changes. The class supports customization of line style, color,
 /// label text, and axis selection. It is intended for use on cross-platform desktops and manages resources appropriately
 /// through disposal. Thread safety is considered when updating UI elements via observables.</remarks>
+[System.Diagnostics.DebuggerDisplay("AxisLinesUI: {Plot}")]
 public partial class AxisLinesUI : RxObject
 {
     /// <summary>The default axis-line orientation.</summary>

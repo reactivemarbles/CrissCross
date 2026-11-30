@@ -16,6 +16,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="SegmentItem"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("SegmentItem: {Key}")]
 public sealed class SegmentItem(string key, string text, bool isEnabled = true, object? icon = null)
 {
     /// <summary>Gets the stable segment key.</summary>

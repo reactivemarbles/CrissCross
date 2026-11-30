@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.AxisLimitManagers;
 
 /// <summary>Shows the entire data range, changing the axis limits when data extends beyond the current view.</summary>
+[System.Diagnostics.DebuggerDisplay("Full: {ExpansionRatio}")]
 public class Full : IAxisLimitManager
 {
     /// <summary>

@@ -6,6 +6,7 @@ namespace System.Diagnostics.CodeAnalysis;
 
 /// <summary>Indicates that a member requires code that may be removed by trimming.</summary>
 /// <param name="message">The message describing the trimming requirement.</param>
+[System.Diagnostics.DebuggerDisplay("RequiresUnreferencedCodeAttribute: {Message}")]
 [AttributeUsage(
     AttributeTargets.Method
     | AttributeTargets.Constructor

@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 namespace CrissCross.Plot.IO;
 
 /// <summary>Holds the values that define the header bytes of a bitmap file.</summary>
+[System.Diagnostics.DebuggerDisplay("BitmapHeader: {MagicNumberHighByte}")]
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public readonly struct BitmapHeader : IEquatable<BitmapHeader>
 {

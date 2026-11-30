@@ -23,6 +23,7 @@ namespace CrissCross.MAUI;
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IViewModelRoutedViewHost" />
 /// <seealso cref="IUseNavigation" />
+[System.Diagnostics.DebuggerDisplay("NavigationShell: {CanNavigateBack}")]
 public partial class NavigationShell
     : Shell,
         ISetNavigation,

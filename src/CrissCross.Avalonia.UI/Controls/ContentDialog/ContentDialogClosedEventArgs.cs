@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides data for the <see cref="ContentDialog.Closed"/> event.</summary>
+[System.Diagnostics.DebuggerDisplay("ContentDialogClosedEventArgs: {Result}")]
 public class ContentDialogClosedEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="ContentDialogClosedEventArgs"/> class.</summary>

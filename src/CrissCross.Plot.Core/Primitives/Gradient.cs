@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 
 /// <summary>Configures a color gradient used to fill a plot area.</summary>
 /// <param name="gradientType">The initial gradient geometry.</param>
+[System.Diagnostics.DebuggerDisplay("Gradient: {GradientType}")]
 public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
 {
     /// <summary>The divisor used to calculate the radial gradient radius.</summary>

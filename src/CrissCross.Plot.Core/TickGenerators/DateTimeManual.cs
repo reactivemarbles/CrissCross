@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates ticks from explicitly supplied date values.</summary>
+[System.Diagnostics.DebuggerDisplay("DateTimeManual: {Ticks}")]
 public class DateTimeManual : ITickGenerator
 {
     /// <summary>The supplied ticks used to generate the visible tick list.</summary>

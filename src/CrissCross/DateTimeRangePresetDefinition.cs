@@ -16,6 +16,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="DateTimeRangePresetDefinition"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("DateTimeRangePresetDefinition: {Preset}")]
 public sealed class DateTimeRangePresetDefinition(DateTimeRangePreset preset, string displayName)
 {
     /// <summary>The trailing day offset used by the seven-day preset.</summary>

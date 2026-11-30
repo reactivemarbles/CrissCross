@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Stylers;
 
 /// <summary>Helper methods for setting fonts to all components of a plot.</summary>
 /// <param name="plot">The plot whose fonts are managed.</param>
+[System.Diagnostics.DebuggerDisplay("FontStyler: {_plot}")]
 public class FontStyler(Plot plot)
 {
     /// <summary>The plot whose fonts are managed.</summary>

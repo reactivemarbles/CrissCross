@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Snow Storm palette.</summary>
+[System.Diagnostics.DebuggerDisplay("SnowStorm: {Name}")]
 public class SnowStorm : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

@@ -7,6 +7,7 @@ using Splat;
 namespace CrissCross.MAUI.Test;
 
 /// <summary>Hosts the Main view model using native MAUI bindings.</summary>
+[System.Diagnostics.DebuggerDisplay("MainView: {ViewModel}")]
 [XamlCompilation(XamlCompilationOptions.Compile)]
 public partial class MainView : ContentPage, IViewFor<MainViewModel>
 {

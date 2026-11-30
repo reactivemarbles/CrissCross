@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a range of pixels on the vertical axis, with <see cref="Top"/> no greater than <see cref="Bottom"/>.</summary>
 /// <param name="y1">The first vertical coordinate.</param>
 /// <param name="y2">The second vertical coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("PixelRangeY: {Top}")]
 public struct PixelRangeY(float y1, float y2) : IEquatable<PixelRangeY>
 {
     /// <summary>Gets the smallest vertical coordinate in the range.</summary>

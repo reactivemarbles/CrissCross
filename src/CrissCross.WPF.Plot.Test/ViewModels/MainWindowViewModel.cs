@@ -13,6 +13,7 @@ namespace CrissCross.WPF.Plot.Test.ViewModels;
 
 /// <summary>MainWindowViewModel member.</summary>
 /// <seealso cref="RxObject" />
+[System.Diagnostics.DebuggerDisplay("MainWindowViewModel: {NavigationModels}")]
 public partial class MainWindowViewModel : RxObject
 {
     /// <summary>Provides access to persisted window tracking.</summary>

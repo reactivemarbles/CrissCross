@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Plots OHLC data as candlestick symbols.</summary>
 /// <param name="data">The OHLC data source.</param>
+[System.Diagnostics.DebuggerDisplay("CandlestickPlot: {IsVisible}")]
 public class CandlestickPlot(IOHLCSource data) : IPlottable
 {
     /// <summary>Gets or sets the candle width as a fraction of its time span.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Synchronizes horizontal or vertical axis limits across multiple plots.</summary>
+[System.Diagnostics.DebuggerDisplay("MultiplotSharedAxisManager: {_plotsWithSharedX}")]
 public class MultiplotSharedAxisManager : IMultiplotPreRenderAction
 {
     // TODO: improve support for plots with non-standard axis limits

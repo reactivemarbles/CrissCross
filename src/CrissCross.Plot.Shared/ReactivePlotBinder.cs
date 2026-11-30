@@ -37,6 +37,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Binds reactive plot sources with validation, batching, lifecycle, and UI dispatch.</summary>
+[System.Diagnostics.DebuggerDisplay("ReactivePlotBinder: {_adapterFactory}")]
 public sealed class ReactivePlotBinder : IReactivePlotBinder
 {
     /// <summary>Stores the adapter factory value.</summary>

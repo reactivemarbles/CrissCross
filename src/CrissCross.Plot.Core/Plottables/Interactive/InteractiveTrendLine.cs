@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>An infinite line defined by two points that extends infinitely in both directions.</summary>
+[System.Diagnostics.DebuggerDisplay("InteractiveTrendLine: {IsVisible}")]
 public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
 {
     /// <summary>Identifies one endpoint of the trend line.</summary>
@@ -237,8 +238,7 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
 
             var slope = deltaY / deltaX;
             var interceptY = line.Y1 - (slope * line.X1);
-            var leftEdgeY = (slope * dataRect.Left) + interceptY;
-            var intersections = GetIntersections(dataRect, leftEdgeY, (slope * dataRect.Right) + interceptY, (dataRect.Top - interceptY) / slope, (dataRect.Bottom - interceptY) / slope);
+            var intersections = GetIntersections(dataRect, (slope * dataRect.Left) + interceptY, (slope * dataRect.Right) + interceptY, (dataRect.Top - interceptY) / slope, (dataRect.Bottom - interceptY) / slope);
 
             return intersections.Count >= Constants.MinimumIntersectionCount
                 ? new PixelLine(intersections[0], intersections[1])

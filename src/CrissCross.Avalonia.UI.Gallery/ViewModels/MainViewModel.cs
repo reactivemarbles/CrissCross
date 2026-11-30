@@ -9,6 +9,7 @@ using ReactiveUI;
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
 /// <summary>Main view model for the gallery application.</summary>
+[System.Diagnostics.DebuggerDisplay("MainViewModel: {NavigationHostName}")]
 public class MainViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class.</summary>

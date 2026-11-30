@@ -5,6 +5,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides signal data backed by a segmented tree for range queries.</summary>
 /// <typeparam name="T">The numeric sample type.</typeparam>
+[System.Diagnostics.DebuggerDisplay("SignalConstSource: {SegmentedTree}")]
 public class SignalConstSource<T> : SignalSourceGenericArray<T>
     where T : struct, IComparable
 {

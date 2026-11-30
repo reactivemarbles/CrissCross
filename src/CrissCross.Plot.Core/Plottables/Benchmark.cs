@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders the elapsed rendering time and approximate frame rate.</summary>
+[System.Diagnostics.DebuggerDisplay("Benchmark: {IsVisible}")]
 public class Benchmark : LabelStyleProperties, IPlottable
 {
     /// <summary>The number of milliseconds in one second.</summary>

@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Navigation grouped page.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationControlsView: {BindingRoot}")]
 public partial class NavigationControlsView : IViewFor<NavigationControlsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

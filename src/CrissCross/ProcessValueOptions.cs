@@ -9,6 +9,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Configures the alarm limits and source quality copied into a process-value snapshot.</summary>
+[System.Diagnostics.DebuggerDisplay("ProcessValueOptions: {LowAlarmLimit}")]
 public sealed class ProcessValueOptions
 {
     /// <summary>Gets or sets the optional inclusive low alarm limit.</summary>

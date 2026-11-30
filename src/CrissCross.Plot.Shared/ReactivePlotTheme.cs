@@ -17,6 +17,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Defines colors used by a complete plot surface.</summary>
+[System.Diagnostics.DebuggerDisplay("ReactivePlotTheme: {FigureBackground}")]
 public sealed record ReactivePlotTheme
 {
     /// <summary>Stores the light-theme foreground color.</summary>

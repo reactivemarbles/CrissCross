@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents active filter tokens associated with a <see cref="SearchBox"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("FilterBar: {QueryState}")]
 public class FilterBar : ItemsControl
 {
     /// <summary>Property for <see cref="QueryState"/>.</summary>

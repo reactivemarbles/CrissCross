@@ -8,6 +8,7 @@ using CrissCross.Plot.IO;
 namespace CrissCross.Plot;
 
 /// <summary>Bitmap representation of an image with helper methods for manipulating the image and enabling IO with other platforms.</summary>
+[System.Diagnostics.DebuggerDisplay("Image: {Width}")]
 public class Image : IDisposable
 {
     /// <summary>Number of color channels in an RGB pixel.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Interactivity;
 
 /// <summary>Tracks which keyboard keys are currently pressed.</summary>
+[System.Diagnostics.DebuggerDisplay("KeyboardState: {PressedKeyCount}")]
 public class KeyboardState
 {
     /// <summary>The names of the keys that are currently pressed.</summary>

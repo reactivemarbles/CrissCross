@@ -10,6 +10,7 @@ namespace CrissCross.Plot.DataSources;
 /// <typeparam name="T2">The type of vertical coordinate values.</typeparam>
 /// <param name="xs">The horizontal coordinates.</param>
 /// <param name="ys">The vertical coordinates.</param>
+[System.Diagnostics.DebuggerDisplay("ScatterSourceGenericArray: {MinRenderIndex}")]
 public class ScatterSourceGenericArray<T1, T2>(T1[] xs, T2[] ys) : IScatterSource, IDataSource, IGetNearest
 {
     /// <summary>The horizontal coordinates.</summary>

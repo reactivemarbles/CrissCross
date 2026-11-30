@@ -217,7 +217,7 @@ public sealed partial class RichTextBoxFeatureTests
         var matchingSegmentsAreItalic = true;
         foreach (var segment in richTextBox.Document.Segments)
         {
-            if (!(segment.Text is "bold" or " plain") || segment.IsItalic)
+            if (segment.Text is not ("bold" or " plain") || segment.IsItalic)
             {
                 continue;
             }

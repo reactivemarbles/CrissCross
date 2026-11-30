@@ -36,6 +36,7 @@ namespace CrissCross.Plot.Triangulation;
 /// <param name="Index">The half-edge index.</param>
 /// <param name="P">The first endpoint.</param>
 /// <param name="Q">The second endpoint.</param>
+[System.Diagnostics.DebuggerDisplay("Edge3D: {PCoordinates}")]
 public readonly record struct Edge3D(int Index, Coordinates3d P, Coordinates3d Q)
 {
     /// <summary>Gets the first endpoint projected onto the XY plane.</summary>

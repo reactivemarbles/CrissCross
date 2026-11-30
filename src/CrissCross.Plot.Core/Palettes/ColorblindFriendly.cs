@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides a palette designed to be distinguishable by people with color vision deficiencies.</summary>
+[System.Diagnostics.DebuggerDisplay("ColorblindFriendly: {Name}")]
 public class ColorblindFriendly : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

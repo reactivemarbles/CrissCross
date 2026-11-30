@@ -5,6 +5,7 @@ namespace CrissCross.Plot.LayoutEngines;
 
 /// <summary>Generates a layout that matches the data area of another plot.</summary>
 /// <param name="referencePlot">The plot whose data-area rectangle is matched.</param>
+[System.Diagnostics.DebuggerDisplay("MatchedDataRect: {ReferencePlot}")]
 public class MatchedDataRect(Plot referencePlot) : LayoutEngineBase, ILayoutEngine
 {
     /// <summary>Gets the plot whose data-area rectangle is matched.</summary>

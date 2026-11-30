@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 
 /// <summary>Displays legend items for plottables on a plot.</summary>
 /// <param name="plot">The plot whose plottables are displayed in the legend.</param>
+[System.Diagnostics.DebuggerDisplay("Legend: {Plot}")]
 public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasShadow
 {
     /// <summary>The default distance from the plot edge to the legend.</summary>

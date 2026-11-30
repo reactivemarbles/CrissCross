@@ -61,8 +61,7 @@ public class PassiveScrollViewer : ScrollViewer
     /// <returns>The result.</returns>
     private bool HasReachedEndOfScrolling(MouseWheelEventArgs e)
     {
-        var isScrollingUp = e.Delta > 0;
 
-        return (isScrollingUp && (VerticalOffset == 0)) || ((e.Delta < 0) && (VerticalOffset >= ScrollableHeight));
+        return ((e.Delta > 0) && (VerticalOffset == 0)) || ((e.Delta < 0) && (VerticalOffset >= ScrollableHeight));
     }
 }

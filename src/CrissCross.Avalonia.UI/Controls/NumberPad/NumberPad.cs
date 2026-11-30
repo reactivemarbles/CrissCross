@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a numeric keypad control for number input.</summary>
+[System.Diagnostics.DebuggerDisplay("NumberPad: {Value}")]
 public class NumberPad : TemplatedControl
 {
     /// <summary>Property for <see cref="Value"/>.</summary>

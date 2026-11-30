@@ -8,6 +8,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <param name="yAxis">The vertical axis to constrain.</param>
 /// <param name="xSpan">The minimum horizontal span.</param>
 /// <param name="ySpan">The minimum vertical span.</param>
+[System.Diagnostics.DebuggerDisplay("MinimumSpan: {XSpan}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

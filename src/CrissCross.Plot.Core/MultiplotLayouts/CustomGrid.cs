@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.MultiplotLayouts;
 
 /// <summary>Arranges plots in explicitly assigned grid cells.</summary>
+[System.Diagnostics.DebuggerDisplay("CustomGrid: {_plotCells}")]
 public class CustomGrid : IMultiplotLayout
 {
     /// <summary>The grid cell assigned to each plot.</summary>

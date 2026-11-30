@@ -8,6 +8,7 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 /// <summary>Invokes a callback when a specified key is pressed.</summary>
 /// <param name="key">The key that triggers the callback.</param>
 /// <param name="action">The callback to invoke with the plot control and last mouse position.</param>
+[System.Diagnostics.DebuggerDisplay("KeyPressResponse: {Key}")]
 public class KeyPressResponse(Key key, Action<IPlotControl, Pixel> action) : IUserActionResponse
 {
     /// <summary>The most recently observed mouse position.</summary>

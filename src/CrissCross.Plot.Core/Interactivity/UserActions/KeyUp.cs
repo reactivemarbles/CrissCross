@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActions;
 
 /// <summary>Represents a key-released action.</summary>
 /// <param name="Key">The key that was released.</param>
+[System.Diagnostics.DebuggerDisplay("KeyUp: {Device}")]
 public record struct KeyUp(Key Key) : IUserAction
 {
     /// <summary>Gets the device associated with the action.</summary>

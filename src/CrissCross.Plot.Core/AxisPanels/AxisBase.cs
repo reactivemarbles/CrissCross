@@ -7,6 +7,7 @@ using CrissCross.Plot.TickGenerators;
 namespace CrissCross.Plot.AxisPanels;
 
 /// <summary>Provides shared behavior and settings for plot axes.</summary>
+[System.Diagnostics.DebuggerDisplay("AxisBase: {IsVisible}")]
 public abstract class AxisBase : LabelStyleProperties
 {
     /// <summary>Horizontal padding used for labels when the axis has no data.</summary>

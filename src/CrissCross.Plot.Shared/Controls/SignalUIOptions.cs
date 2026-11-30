@@ -17,6 +17,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Configures scaling, buffering, and X-axis behavior for a <see cref="SignalUI"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("SignalUIOptions: {AutoScale}")]
 public sealed class SignalUIOptions
 {
     /// <summary>Gets a value indicating whether automatic axis scaling is enabled.</summary>

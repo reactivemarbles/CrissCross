@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that allows numeric input with increment/decrement buttons.</summary>
+[System.Diagnostics.DebuggerDisplay("NumberBox: {CornerRadius}")]
 public class NumberBox : NumericUpDown
 {
     /// <summary>Property for <see cref="CornerRadius"/>.</summary>

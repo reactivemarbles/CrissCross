@@ -6,6 +6,7 @@ namespace CrissCross.Plot.AxisRules;
 
 /// <summary>Snaps the horizontal axis limits to major tick marks.</summary>
 /// <param name="xAxis">The horizontal axis to constrain.</param>
+[System.Diagnostics.DebuggerDisplay("SnapToTicksX: {XAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

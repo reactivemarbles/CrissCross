@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a point in polar coordinate space.</summary>
 /// <param name="radius">The distance from the origin.</param>
 /// <param name="angle">The direction from the origin.</param>
+[System.Diagnostics.DebuggerDisplay("PolarCoordinates: {Radius}")]
 public struct PolarCoordinates(double radius, Angle angle) : IEquatable<PolarCoordinates>
 {
     /// <summary>Gets or sets the distance from the origin.</summary>

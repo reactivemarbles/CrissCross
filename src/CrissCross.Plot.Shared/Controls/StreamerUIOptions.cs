@@ -17,6 +17,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Configures scaling and point retention for a <see cref="StreamerUI"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("StreamerUIOptions: {AutoScale}")]
 public sealed class StreamerUIOptions
 {
     /// <summary>Gets a value indicating whether automatic axis scaling is enabled.</summary>

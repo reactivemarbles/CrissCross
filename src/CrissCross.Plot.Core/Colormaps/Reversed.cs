@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Reverses the color order of another colormap.</summary>
 /// <param name="cmap">The colormap whose colors are reversed.</param>
+[System.Diagnostics.DebuggerDisplay("Reversed: {Name}")]
 public class Reversed(IColormap cmap) : IColormap
 {
     /// <summary>The colormap whose colors are reversed.</summary>

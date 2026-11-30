@@ -319,7 +319,7 @@ public partial class RichTextBox
             TextPresenter? textPresenter = null;
             foreach (var visual in _editingTextBox.GetVisualDescendants())
             {
-                if (!(visual is TextPresenter presenter))
+                if (visual is not TextPresenter presenter)
                 {
                     continue;
                 }

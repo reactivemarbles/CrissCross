@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Decorates a scatter source with cached axis limits.</summary>
 /// <param name="source">The source whose limits are cached.</param>
+[System.Diagnostics.DebuggerDisplay("CacheScatterLimitsDecorator: {MinRenderIndex}")]
 public class CacheScatterLimitsDecorator(IScatterSource source) : IScatterSource, IGetNearest
 {
     /// <summary>The wrapped scatter source.</summary>

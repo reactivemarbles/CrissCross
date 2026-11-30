@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 
 /// <summary>Provides data for the <see cref="ContentDialog.ButtonClicked"/> event.</summary>
 /// <param name="button">The button that was clicked.</param>
+[System.Diagnostics.DebuggerDisplay("ContentDialogButtonClickEventArgs: {Button}")]
 public class ContentDialogButtonClickEventArgs(ContentDialogButton button) : RoutedEventArgs
 {
     /// <summary>Gets or sets the button that was clicked.</summary>

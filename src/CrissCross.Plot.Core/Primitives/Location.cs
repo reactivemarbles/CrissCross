@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Describes an X/Y location in pixel or coordinate space.</summary>
+[System.Diagnostics.DebuggerDisplay("Location: {Unit}")]
 public sealed class Location
 {
     /// <summary>Initializes a new instance of the <see cref="Location"/> class.</summary>

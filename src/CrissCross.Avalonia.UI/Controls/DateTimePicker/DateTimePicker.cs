@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that allows the user to select both a date and time.</summary>
+[System.Diagnostics.DebuggerDisplay("DateTimePicker: {SelectedDate}")]
 public class DateTimePicker : StackPanel
 {
     /// <summary>Property for <see cref="SelectedDate"/>.</summary>

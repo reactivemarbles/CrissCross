@@ -21,6 +21,7 @@ namespace CrissCross;
 /// <summary>Rx Object.</summary>
 /// <seealso cref="ReactiveObject" />
 /// <seealso cref="IRxObject" />
+[System.Diagnostics.DebuggerDisplay("RxObject: {Name}")]
 public class RxObject : ReactiveObject, IRxObject
 {
     /// <summary>Initializes a new instance of the <see cref="RxObject"/> class.</summary>

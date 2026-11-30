@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A button with a beveled/bezel appearance.</summary>
+[System.Diagnostics.DebuggerDisplay("BezelButton: {GlareBrush}")]
 public class BezelButton : Button
 {
     /// <summary>Property for <see cref="GlareBrush"/>.</summary>

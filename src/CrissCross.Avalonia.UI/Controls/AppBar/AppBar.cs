@@ -16,6 +16,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides the AppBar member.</summary>
+[System.Diagnostics.DebuggerDisplay("AppBar: {AppBarEnabled}")]
 public class AppBar : TemplatedControl
 {
     /// <summary>Property for <see cref="AppBarEnabled"/>.</summary>

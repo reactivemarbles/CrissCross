@@ -21,6 +21,7 @@ namespace CrissCross.WPF;
 /// <typeparam name="TViewModel">The type of the view model.</typeparam>
 /// <seealso cref="NavigationWindow" />
 /// <seealso cref="IViewFor&lt;TViewModel&gt;" />
+[System.Diagnostics.DebuggerDisplay("NavigationWindow: {BindingRoot}")]
 public class NavigationWindow<TViewModel> : NavigationWindow, IViewFor<TViewModel>
     where TViewModel : class, IRxObject, new()
 {

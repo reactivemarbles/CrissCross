@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.AxisPanels;
 
 /// <summary>Displays an existing Y axis on another edge of the plot.</summary>
+[System.Diagnostics.DebuggerDisplay("MirroredYAxis: {Edge}")]
 public sealed class MirroredYAxis : YAxisBase
 {
     /// <summary>The edge on which this mirrored axis is displayed.</summary>

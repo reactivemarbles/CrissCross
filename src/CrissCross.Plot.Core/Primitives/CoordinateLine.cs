@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents a straight line in coordinate space.</summary>
+[System.Diagnostics.DebuggerDisplay("CoordinateLine: {XMin}")]
 public readonly struct CoordinateLine : IEquatable<CoordinateLine>
 {
     /// <summary>Gets the X coordinate of the line's first endpoint.</summary>

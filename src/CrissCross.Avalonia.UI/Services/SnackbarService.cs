@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI;
 #endif
 
 /// <summary>A service that provides methods related to displaying the <see cref="Snackbar"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("SnackbarService: {DefaultTimeOut}")]
 public class SnackbarService : ISnackbarService
 {
     /// <summary>Provides the DefaultTimeoutSeconds member.</summary>

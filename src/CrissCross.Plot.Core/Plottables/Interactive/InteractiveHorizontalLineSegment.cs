@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a horizontal line segment with draggable endpoint and body handles.</summary>
+[System.Diagnostics.DebuggerDisplay("InteractiveHorizontalLineSegment: {IsVisible}")]
 public class InteractiveHorizontalLineSegment : IPlottable, IHasInteractiveHandles
 {
     /// <summary>Identifies the part of the line selected by an interactive handle.</summary>

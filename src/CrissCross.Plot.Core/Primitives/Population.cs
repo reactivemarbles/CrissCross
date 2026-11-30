@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Stores a population and its descriptive statistics.</summary>
+[System.Diagnostics.DebuggerDisplay("Population: {Values}")]
 public class Population
 {
     /// <summary>Initializes a new instance of the <see cref="Population"/> class.</summary>

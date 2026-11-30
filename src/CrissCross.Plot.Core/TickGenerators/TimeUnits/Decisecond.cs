@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.TickGenerators.TimeUnits;
 
 /// <summary>Represents a decisecond time unit.</summary>
+[System.Diagnostics.DebuggerDisplay("Decisecond: {Divisors}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST2016",

@@ -8,6 +8,7 @@ namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
 /// <summary>MainViewModel member.</summary>
 /// <seealso cref="CrissCross.RxObject" />
+[System.Diagnostics.DebuggerDisplay("MainViewModel: {AppXamlSetup}")]
 public partial class MainViewModel : RxObject
 {
     /// <summary>Gets the application xaml setup.</summary>

@@ -11,6 +11,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays a named colour swatch using native MAUI composition.</summary>
+[System.Diagnostics.DebuggerDisplay("CardColor: {Title}")]
 public class CardColor : ContentView
 {
     /// <summary>Bindable property for <see cref="Title"/>.</summary>

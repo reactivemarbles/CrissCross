@@ -17,6 +17,7 @@ namespace CrissCross.WPF.UI.Controls;
 
 /// <summary>Reactive Tree Item.</summary>
 /// <seealso cref="RxObject" />
+[System.Diagnostics.DebuggerDisplay("ReactiveTreeItem: {ViewModel}")]
 public abstract partial class ReactiveTreeItem : RxObject
 {
     /// <summary>Stores the child collection.</summary>

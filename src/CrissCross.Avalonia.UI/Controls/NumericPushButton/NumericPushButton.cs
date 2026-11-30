@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a button with numeric increment/decrement functionality.</summary>
+[System.Diagnostics.DebuggerDisplay("NumericPushButton: {NumericValue}")]
 public class NumericPushButton : Button
 {
     /// <summary>Property for <see cref="NumericValue"/>.</summary>

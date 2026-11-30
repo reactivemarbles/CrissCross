@@ -229,7 +229,7 @@ public partial class RichTextBox
         var selectedOpening = -1;
         foreach (var link in document.QuerySelectorAll("a[href]"))
         {
-            if (!(link.SourceReference is { } reference) || reference.Position.Index > sourceOffset || reference.Position.Index <= selectedOpening)
+            if (link.SourceReference is not { } reference || reference.Position.Index > sourceOffset || reference.Position.Index <= selectedOpening)
             {
                 continue;
             }

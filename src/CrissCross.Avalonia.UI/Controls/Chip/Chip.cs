@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a compact selectable or removable chip/tag surface.</summary>
+[System.Diagnostics.DebuggerDisplay("Chip: {Model}")]
 public class Chip : TemplatedControl
 {
     /// <summary>Property for <see cref="Model"/>.</summary>

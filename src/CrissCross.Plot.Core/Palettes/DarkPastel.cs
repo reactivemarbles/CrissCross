@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Dark Pastel palette.</summary>
+[System.Diagnostics.DebuggerDisplay("DarkPastel: {Name}")]
 public class DarkPastel : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

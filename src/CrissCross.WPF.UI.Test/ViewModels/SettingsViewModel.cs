@@ -9,6 +9,7 @@ namespace CrissCross.WPF.UI.Test.ViewModels;
 /// <summary>SettingsViewModel member.</summary>
 /// <seealso cref="RxObject" />
 /// <seealso cref="INavigationAware" />
+[System.Diagnostics.DebuggerDisplay("SettingsViewModel: {ChangeThemeCommand}")]
 public class SettingsViewModel : RxObject, INavigationAware
 {
     /// <summary>Tracks whether application settings have been loaded.</summary>

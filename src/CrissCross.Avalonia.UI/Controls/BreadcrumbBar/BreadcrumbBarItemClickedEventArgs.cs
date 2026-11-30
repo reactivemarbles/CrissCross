@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>BreadcrumbBarItemClickedEventArgs member.</summary>
+[System.Diagnostics.DebuggerDisplay("BreadcrumbBarItemClickedEventArgs: {Item}")]
 public sealed class BreadcrumbBarItemClickedEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="BreadcrumbBarItemClickedEventArgs"/> class.</summary>

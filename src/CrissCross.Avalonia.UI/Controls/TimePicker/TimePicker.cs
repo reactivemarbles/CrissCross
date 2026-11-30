@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that allows a user to pick a time value.</summary>
+[System.Diagnostics.DebuggerDisplay("TimePicker: {Header}")]
 public class TimePicker : global::Avalonia.Controls.TimePicker
 {
     /// <summary>Property for <see cref="Header"/>.</summary>

@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Indicators grouped page.</summary>
+[System.Diagnostics.DebuggerDisplay("IndicatorsView: {BindingRoot}")]
 public partial class IndicatorsView : IViewFor<IndicatorsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

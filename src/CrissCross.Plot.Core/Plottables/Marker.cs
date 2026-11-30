@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a marker at a data-coordinate location.</summary>
+[System.Diagnostics.DebuggerDisplay("Marker: {X}")]
 public class Marker : IPlottable, IHasMarker, IHasLegendText
 {
     /// <summary>Gets or sets the x-coordinate of the marker.</summary>

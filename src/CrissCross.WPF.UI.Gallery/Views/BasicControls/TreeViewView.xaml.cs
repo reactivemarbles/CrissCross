@@ -11,6 +11,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for TreeViewView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("TreeViewView: {BindingRoot}")]
 public partial class TreeViewView : IViewFor<TreeViewViewModel>
 {
     /// <summary>The view model dependency property.</summary>

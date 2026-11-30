@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents a specific point in a data source.</summary>
+[System.Diagnostics.DebuggerDisplay("DataPoint: {Coordinates}")]
 public readonly struct DataPoint : IEquatable<DataPoint>
 {
     /// <summary>Gets the horizontal coordinate.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders text at a position within the plot data area.</summary>
+[System.Diagnostics.DebuggerDisplay("Annotation: {IsVisible}")]
 public class Annotation : LabelStyleProperties, IPlottable, IHasLabel
 {
     /// <summary>The default alpha of the annotation shadow.</summary>

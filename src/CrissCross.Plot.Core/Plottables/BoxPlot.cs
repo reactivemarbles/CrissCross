@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Displays one or more boxes with shared styling.</summary>
+[System.Diagnostics.DebuggerDisplay("BoxPlot: {IsVisible}")]
 public class BoxPlot : IPlottable, IHasLegendText
 {
     /// <summary>Gets the mutable collection of boxes in this plot.</summary>

@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for DatePickerView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("DatePickerView: {BindingRoot}")]
 public partial class DatePickerView : IViewFor<DatePickerViewModel>
 {
     /// <summary>The view model dependency property.</summary>

@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides vector-field data from a list of rooted coordinate vectors.</summary>
 /// <param name="rootedVectors">The rooted vectors exposed by this source.</param>
+[System.Diagnostics.DebuggerDisplay("VectorFieldDataSourceCoordinatesList: {MinRenderIndex}")]
 public class VectorFieldDataSourceCoordinatesList(IList<RootedCoordinateVector> rootedVectors) : IVectorFieldSource, IDataSource, IGetNearest
 {
     /// <summary>The rooted vectors exposed by this source.</summary>

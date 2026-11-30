@@ -9,6 +9,7 @@ using Splat;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for AllControlsView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("AllControlsView: {BindingRoot}")]
 public partial class AllControlsView : IViewFor<AllControlsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

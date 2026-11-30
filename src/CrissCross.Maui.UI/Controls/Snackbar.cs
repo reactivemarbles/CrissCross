@@ -17,6 +17,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Presents a transient, closable feedback message through native MAUI composition.</summary>
+[System.Diagnostics.DebuggerDisplay("Snackbar: {IsShown}")]
 public class Snackbar : ContentView
 {
     /// <summary>Bindable property for <see cref="IsShown"/>.</summary>

@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A repeat button with a gel/glass-like appearance.</summary>
+[System.Diagnostics.DebuggerDisplay("GelRepeatButton: {GlareBrush}")]
 public class GelRepeatButton : global::Avalonia.Controls.RepeatButton
 {
     /// <summary>Property for <see cref="GlareBrush"/>.</summary>

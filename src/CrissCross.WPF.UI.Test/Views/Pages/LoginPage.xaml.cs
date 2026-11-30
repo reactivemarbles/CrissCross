@@ -7,6 +7,7 @@ using System.Windows.Controls;
 namespace CrissCross.WPF.UI.Test.Views.Pages;
 
 /// <summary>Interaction logic for LoginView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("LoginPage: {ViewModel}")]
 public partial class LoginPage
 {
     /// <summary>Owns subscriptions while the page is loaded.</summary>

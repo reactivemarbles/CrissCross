@@ -5,6 +5,7 @@
 namespace CrissCross.WPF.UI.Test.Models;
 
 /// <summary>AppConfig member.</summary>
+[System.Diagnostics.DebuggerDisplay("AppConfig: {ConfigurationsFolder}")]
 public class AppConfig
 {
     /// <summary>Gets or sets the configurations folder.</summary>

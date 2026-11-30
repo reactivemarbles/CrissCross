@@ -9,6 +9,7 @@ using ReactiveUI;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for ButtonsView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("ButtonsView: {BindingRoot}")]
 public partial class ButtonsView : IViewFor<ButtonsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

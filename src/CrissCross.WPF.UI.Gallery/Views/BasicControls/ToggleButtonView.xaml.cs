@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for ToggleButtonView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("ToggleButtonView: {BindingRoot}")]
 public partial class ToggleButtonView : IViewFor<ToggleButtonViewModel>
 {
     /// <summary>The view model dependency property.</summary>

@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Defines line, fill, and geometry settings for rendering arrows.</summary>
+[System.Diagnostics.DebuggerDisplay("ArrowStyle: {LineStyle}")]
 public class ArrowStyle : IHasLine, IHasFill
 {
     /// <summary>Gets or sets the line style used to draw the arrow.</summary>

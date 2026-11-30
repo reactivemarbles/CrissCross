@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.Test;
 
 /// <summary>FirstViewModel member.</summary>
 /// <seealso cref="RxObject" />
+[System.Diagnostics.DebuggerDisplay("FirstViewModel: {GotoMain}")]
 public class FirstViewModel : RxObject
 {
     /// <summary>Gets the goto main.</summary>

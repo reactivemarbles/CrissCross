@@ -5,6 +5,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides OHLC data from an array.</summary>
 /// <param name="prices">The array of OHLC values.</param>
+[System.Diagnostics.DebuggerDisplay("OHLCSourceArray: {Count}")]
 public class OHLCSourceArray(OHLC[] prices) : OHLCSourceBase
 {
     /// <summary>The array of OHLC values used by this data source.</summary>

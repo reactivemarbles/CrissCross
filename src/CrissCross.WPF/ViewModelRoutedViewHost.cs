@@ -21,6 +21,7 @@ namespace CrissCross.WPF;
 
 /// <summary>View Model Routed View Host.</summary>
 /// <seealso cref="RoutedViewHost" />
+[System.Diagnostics.DebuggerDisplay("ViewModelRoutedViewHost: {ViewLocator}")]
 public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedViewModelRoutedViewHost, IDisposable
 {
     /// <summary>The navigate back is enabled property.</summary>

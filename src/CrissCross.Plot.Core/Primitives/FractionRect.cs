@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Describes a rectangular region of a larger rectangle using fractional units.</summary>
+[System.Diagnostics.DebuggerDisplay("FractionRect: {Left}")]
 public readonly struct FractionRect : IEquatable<FractionRect>
 {
     /// <summary>Initializes a new instance of the <see cref="FractionRect"/> struct from its position and dimensions.</summary>

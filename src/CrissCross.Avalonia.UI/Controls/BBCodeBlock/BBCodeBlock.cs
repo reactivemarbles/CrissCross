@@ -18,6 +18,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Displays lightweight, theme-aware rich content expressed as BBCode.</summary>
+[System.Diagnostics.DebuggerDisplay("BBCodeBlock: {BBCode}")]
 public class BBCodeBlock : TextBlock
 {
     /// <summary>Identifies the <see cref="BBCode"/> styled property.</summary>

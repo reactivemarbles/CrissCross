@@ -6,6 +6,7 @@ namespace CrissCross.Plot;
 /// <summary>Defines a color stop at a position in axis units.</summary>
 /// <param name="color">The color at the axis position.</param>
 /// <param name="position">The axis position of the color stop.</param>
+[System.Diagnostics.DebuggerDisplay("AxisGradientColorPosition: {Color}")]
 public class AxisGradientColorPosition(Color color, double position)
 {
     /// <summary>Gets or sets the color at this axis position.</summary>

@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Navigation controls (back/forward buttons, etc.).</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationControls: {CanGoBack}")]
 public class NavigationControls : TemplatedControl
 {
     /// <summary>Property for <see cref="CanGoBack"/>.</summary>

@@ -11,6 +11,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Immutable validation feedback for a named form field or form-level rule.</summary>
+[System.Diagnostics.DebuggerDisplay("ValidationMessage: {FieldKey}")]
 public sealed class ValidationMessage
 {
     /// <inheritdoc />

@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Represents a saddle cell containing two contour lines.</summary>
+[System.Diagnostics.DebuggerDisplay("EdgeLinePair: {first1}")]
 public class EdgeLinePair : EdgeLine
 {
     /// <summary>Initializes a new instance of the <see cref="EdgeLinePair"/> class.</summary>

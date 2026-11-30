@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Used to highlight an item, attract attention or flag status.</summary>
+[System.Diagnostics.DebuggerDisplay("Badge: {Appearance}")]
 public class Badge : global::Avalonia.Controls.ContentControl, IAppearanceControl
 {
     /// <summary>Property for <see cref="Appearance"/>.</summary>

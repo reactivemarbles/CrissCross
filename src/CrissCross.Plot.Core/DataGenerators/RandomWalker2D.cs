@@ -5,6 +5,7 @@ namespace CrissCross.Plot.DataGenerators;
 
 /// <summary>Generates a two-dimensional random walk.</summary>
 /// <param name="seed">An optional random-number seed.</param>
+[System.Diagnostics.DebuggerDisplay("RandomWalker2D: {Generator}")]
 public class RandomWalker2D(int? seed = null)
 {
     /// <summary>Half of the unit interval used to center random steps.</summary>

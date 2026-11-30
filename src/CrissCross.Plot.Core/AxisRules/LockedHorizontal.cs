@@ -9,6 +9,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <param name="xAxis">The horizontal axis to constrain.</param>
 /// <param name="xMin">The fixed minimum coordinate.</param>
 /// <param name="xMax">The fixed maximum coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("LockedHorizontal: {XAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

@@ -11,6 +11,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays an industrial process reading with range, quality, and alarm state.</summary>
+[System.Diagnostics.DebuggerDisplay("ProcessValueIndicator: {State}")]
 public class ProcessValueIndicator : ContentView
 {
     /// <summary>Bindable property for <see cref="State"/>.</summary>

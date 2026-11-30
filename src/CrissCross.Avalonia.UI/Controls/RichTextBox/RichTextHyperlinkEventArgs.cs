@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// <summary>Describes activation of a document hyperlink.</summary>
 /// <param name="navigationUri">The preserved HTML navigation address.</param>
 /// <param name="target">The preserved HTML target.</param>
+[System.Diagnostics.DebuggerDisplay("RichTextHyperlinkEventArgs: {NavigationUri}")]
 public sealed class RichTextHyperlinkEventArgs(string navigationUri, string? target) : EventArgs
 {
     /// <summary>Gets the preserved navigation address.</summary>

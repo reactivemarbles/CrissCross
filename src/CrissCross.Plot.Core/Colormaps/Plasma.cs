@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Plasma lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Plasma: {Name}")]
 public class Plasma : IColormap
 {
     /// <summary>The palette used to map normalized positions to colors.</summary>

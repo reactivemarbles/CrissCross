@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents platform-neutral state for a descriptor-driven property inspector.</summary>
+[System.Diagnostics.DebuggerDisplay("PropertyGridState: {Descriptors}")]
 public sealed class PropertyGridState
 {
     /// <summary>Formats the invalid-property summary text.</summary>

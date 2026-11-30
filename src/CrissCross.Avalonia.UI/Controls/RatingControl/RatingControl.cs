@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Displays the rating scale with interactive star selection.</summary>
+[System.Diagnostics.DebuggerDisplay("RatingControl: {Value}")]
 public class RatingControl : TemplatedControl
 {
     /// <summary>Property for <see cref="Value"/>.</summary>

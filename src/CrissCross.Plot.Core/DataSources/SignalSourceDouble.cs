@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides signal-source behavior for double-precision values.</summary>
+[System.Diagnostics.DebuggerDisplay("SignalSourceDouble: {Length}")]
 public class SignalSourceDouble : SignalSourceBase, ISignalSource, IDataSource
 {
     /// <summary>The signal values indexed by this source.</summary>

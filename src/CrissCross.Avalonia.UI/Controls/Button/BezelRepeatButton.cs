@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A repeat button with a beveled/bezel appearance.</summary>
+[System.Diagnostics.DebuggerDisplay("BezelRepeatButton: {GlareOpacityMask}")]
 public class BezelRepeatButton : global::Avalonia.Controls.RepeatButton
 {
     /// <summary>Property for <see cref="GlareOpacityMask"/>.</summary>

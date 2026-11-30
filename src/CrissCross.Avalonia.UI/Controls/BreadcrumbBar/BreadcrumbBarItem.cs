@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents an item in a <see cref="BreadcrumbBar"/> control.</summary>
+[System.Diagnostics.DebuggerDisplay("BreadcrumbBarItem: {NavigationType}")]
 public class BreadcrumbBarItem : global::Avalonia.Controls.ContentControl
 {
     /// <summary>Property for <see cref="Icon"/>.</summary>

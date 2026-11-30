@@ -19,6 +19,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// appearance customization, such as icon support, corner radius, and brushes for different visual states. It
 /// implements IAppearanceControl and IIconControl, allowing integration with appearance and icon-related features in
 /// Avalonia applications.</remarks>
+[System.Diagnostics.DebuggerDisplay("Button: {Icon}")]
 public class Button : global::Avalonia.Controls.Button, IAppearanceControl, IIconControl
 {
     /// <summary>Property for <see cref="Icon"/>.</summary>

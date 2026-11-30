@@ -35,6 +35,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Microcharts palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Microcharts: {Name}")]
 public class Microcharts : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

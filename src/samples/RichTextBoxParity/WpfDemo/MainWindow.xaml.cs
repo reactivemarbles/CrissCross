@@ -17,6 +17,7 @@ using System.Windows.Threading;
 namespace RichTextBoxParity.WpfDemo;
 
 /// <summary>Interaction window for the native WPF RichTextBox parity demo.</summary>
+[System.Diagnostics.DebuggerDisplay("MainWindow: {_clipboardTimer}")]
 public partial class MainWindow : Window
 {
     /// <summary>Milliseconds between clipboard availability polls.</summary>

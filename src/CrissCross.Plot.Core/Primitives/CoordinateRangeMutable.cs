@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a mutable range of values between two coordinates on a single axis.</summary>
 /// <param name="min">The initial minimum coordinate.</param>
 /// <param name="max">The initial maximum coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("CoordinateRangeMutable: {Min}")]
 public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<CoordinateRangeMutable>
 {
     /// <summary>Gets a range that has not yet been set.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Provides fill color, hatch, and rendering settings for a styled object.</summary>
+[System.Diagnostics.DebuggerDisplay("FillStyle: {Color}")]
 public class FillStyle
 {
     /// <summary>Initializes a new instance of the <see cref="FillStyle"/> class.</summary>

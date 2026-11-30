@@ -11,6 +11,7 @@ namespace CrissCross.WPF.UI.CC_Nav.Test;
 
 /// <summary>MainViewModel member.</summary>
 /// <seealso cref="RxObject" />
+[System.Diagnostics.DebuggerDisplay("MainViewModel: {GotoFirst}")]
 public class MainViewModel : RxObject
 {
     /// <summary>Provides the clock for navigation diagnostics.</summary>

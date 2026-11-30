@@ -23,6 +23,7 @@ namespace CrissCross.Maui.Plot;
 /// fixed number of data points. The UI is designed to work with CrissCross.Plot's MauiPlot and DataLogger for efficient data
 /// visualization. Thread safety is managed internally for observable subscriptions and UI updates. Dispose of instances
 /// to release resources when no longer needed.</remarks>
+[System.Diagnostics.DebuggerDisplay("DataLoggerUI: {Plot}")]
 public partial class DataLoggerUI : RxObject, IPlottableUI
 {
     /// <summary>The maximum number of points retained by the data logger.</summary>

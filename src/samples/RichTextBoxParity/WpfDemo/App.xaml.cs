@@ -7,4 +7,5 @@ using System.Windows;
 namespace RichTextBoxParity.WpfDemo;
 
 /// <summary>Application entry point for the native WPF RichTextBox parity demo.</summary>
+[System.Diagnostics.DebuggerDisplay("App: {ToString(),nq}")]
 public partial class App : Application;

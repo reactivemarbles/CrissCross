@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Maps positions to shades of gray.</summary>
+[System.Diagnostics.DebuggerDisplay("Grayscale: {Name}")]
 public class Grayscale : IColormap
 {
     /// <summary>The maximum channel value for an 8-bit grayscale color.</summary>

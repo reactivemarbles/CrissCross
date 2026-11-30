@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>This data source manages X/Y points as a collection of coordinates.</summary>
 /// <param name="coordinates">The coordinates exposed by the source.</param>
+[System.Diagnostics.DebuggerDisplay("ScatterSourceCoordinatesList: {MinRenderIndex}")]
 public class ScatterSourceCoordinatesList(List<Coordinates> coordinates) : IScatterSource, IDataSource, IGetNearest
 {
     /// <summary>The coordinates exposed by this source.</summary>

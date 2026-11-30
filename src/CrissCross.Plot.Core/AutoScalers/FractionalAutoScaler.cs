@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace CrissCross.Plot.AutoScalers;
 
 /// <summary>Scales axes using configurable fractional margins around plotted data.</summary>
+[System.Diagnostics.DebuggerDisplay("FractionalAutoScaler: {LeftFraction}")]
 public class FractionalAutoScaler : IAutoScaler
 {
     /// <summary>The upper limit used when data has no valid horizontal or vertical range.</summary>

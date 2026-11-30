@@ -6,6 +6,7 @@ namespace CrissCross.Plot.Interactivity.UserActions;
 /// <summary>Represents a user action that has no recognized input type.</summary>
 /// <param name="device">The input device identifier.</param>
 /// <param name="description">An optional description of the action.</param>
+[System.Diagnostics.DebuggerDisplay("Unknown: {Device}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "RoslynCommonAnalyzers",
     "SST1801",

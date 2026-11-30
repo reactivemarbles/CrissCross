@@ -20,6 +20,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A reusable ribbon composed around a separate rich text editor.</summary>
+[System.Diagnostics.DebuggerDisplay("RichTextEditorRibbon: {Editor}")]
 public sealed class RichTextEditorRibbon : UserControl
 {
     /// <summary>Identifies the <see cref="Editor"/> property.</summary>

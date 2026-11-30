@@ -13,6 +13,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Immutable aggregate validation state for form summary controls and submit gating.</summary>
+[System.Diagnostics.DebuggerDisplay("ValidationSummaryState: {Messages}")]
 public sealed class ValidationSummaryState
 {
     /// <summary>The maximum number of categories included in the summary text.</summary>

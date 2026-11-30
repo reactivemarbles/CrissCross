@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActions;
 
 /// <summary>Represents a right mouse button press.</summary>
 /// <param name="Pixel">The pixel associated with the mouse action.</param>
+[System.Diagnostics.DebuggerDisplay("RightMouseDown: {Button}")]
 public record struct RightMouseDown(Pixel Pixel) : IMouseButtonAction
 {
     /// <summary>Gets the mouse button associated with this action.</summary>

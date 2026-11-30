@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Represents the minimum and maximum values in a signal range.</summary>
+[System.Diagnostics.DebuggerDisplay("SignalRangeY: {Min}")]
 public readonly struct SignalRangeY : IEquatable<SignalRangeY>
 {
     /// <summary>Initializes a new instance of the <see cref="SignalRangeY"/> struct.</summary>

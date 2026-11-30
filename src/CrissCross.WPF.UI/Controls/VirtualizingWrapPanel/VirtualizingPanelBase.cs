@@ -15,6 +15,7 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Base abstract class for creating virtualized panels.</summary>
+[System.Diagnostics.DebuggerDisplay("VirtualizingPanelBase: {ScrollOwner}")]
 public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
 {
     /// <summary>Property for <see cref="ScrollLineDelta"/>.</summary>

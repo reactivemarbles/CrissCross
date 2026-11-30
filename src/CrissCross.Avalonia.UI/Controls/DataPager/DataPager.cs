@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a paging/navigation surface for local or remote data sources.</summary>
+[System.Diagnostics.DebuggerDisplay("DataPager: {PaginationState}")]
 public class DataPager : TemplatedControl
 {
     /// <summary>Property for <see cref="PaginationState"/>.</summary>

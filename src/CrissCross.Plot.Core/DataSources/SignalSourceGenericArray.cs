@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides signal-source behavior for values stored in a generic array.</summary>
 /// <typeparam name="T">The type of the signal values.</typeparam>
+[System.Diagnostics.DebuggerDisplay("SignalSourceGenericArray: {Length}")]
 public class SignalSourceGenericArray<T> : SignalSourceBase, ISignalSource, IDataSource
 {
     /// <summary>The underlying signal array exposed to derived source types.</summary>

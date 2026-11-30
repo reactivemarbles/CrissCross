@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Represents a labeled, colored slice in a pie chart.</summary>
+[System.Diagnostics.DebuggerDisplay("PieSlice: {Label}")]
 public class PieSlice : LabelStyleProperties, IHasLegendText, IHasLabel
 {
     /// <summary>Initializes a new instance of the <see cref="PieSlice"/> class with default values.</summary>

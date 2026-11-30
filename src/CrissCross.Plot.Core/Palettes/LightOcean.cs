@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Light Ocean palette.</summary>
+[System.Diagnostics.DebuggerDisplay("LightOcean: {Name}")]
 public class LightOcean : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

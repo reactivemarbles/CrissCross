@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Renders and manages multiple plots in a shared figure.</summary>
+[System.Diagnostics.DebuggerDisplay("Multiplot: {SharedAxes}")]
 public class Multiplot : IMultiplot
 {
     /// <summary>Initializes a new instance of the <see cref="Multiplot"/> class with a new plot.</summary>

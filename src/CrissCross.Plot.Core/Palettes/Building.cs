@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Building color palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Building: {Name}")]
 public class Building : IPalette
 {
     /// <summary>The hexadecimal color values in the palette.</summary>

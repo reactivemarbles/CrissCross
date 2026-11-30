@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>PersonPicture member.</summary>
+[System.Diagnostics.DebuggerDisplay("PersonPicture: {DisplayName}")]
 public class PersonPicture : global::Avalonia.Controls.Primitives.TemplatedControl
 {
     /// <summary>Property for <see cref="DisplayName"/>.</summary>

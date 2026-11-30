@@ -8,6 +8,7 @@ namespace CrissCross.Plot.Interactivity;
 /// Keys are tracked by <see cref="KeyboardState"/> and <see cref="IUserActionResponse"/>
 /// classes can see which keys are pressed when they are executed.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("Key: {Name}")]
 public readonly record struct Key
 {
     /// <summary>Initializes a new instance of the <see cref="Key"/> struct.</summary>

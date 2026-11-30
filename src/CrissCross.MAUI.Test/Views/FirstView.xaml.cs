@@ -7,6 +7,7 @@ using Splat;
 namespace CrissCross.MAUI.Test;
 
 /// <summary>Hosts the First view model using native MAUI bindings.</summary>
+[System.Diagnostics.DebuggerDisplay("FirstView: {ViewModel}")]
 [XamlCompilation(XamlCompilationOptions.Compile)]
 public partial class FirstView : ContentPage, IViewFor<FirstViewModel>
 {

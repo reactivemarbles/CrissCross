@@ -6,6 +6,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents an inclusive range of indexes in an array.</summary>
 /// <param name="Min">The minimum index in the range.</param>
 /// <param name="Max">The maximum index in the range.</param>
+[System.Diagnostics.DebuggerDisplay("IndexRange: {Length}")]
 public readonly record struct IndexRange(int Min, int Max)
 {
     /// <summary>Gets the range representing an empty collection.</summary>

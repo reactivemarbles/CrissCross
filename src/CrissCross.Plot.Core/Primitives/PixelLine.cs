@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Describes a straight line in pixel space.</summary>
+[System.Diagnostics.DebuggerDisplay("PixelLine: {XSpan}")]
 public readonly struct PixelLine : IEquatable<PixelLine>
 {
     /// <summary>Gets the start X coordinate.</summary>

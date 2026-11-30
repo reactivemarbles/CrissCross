@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Configures line color, width, pattern, and rendering behavior.</summary>
+[System.Diagnostics.DebuggerDisplay("LineStyle: {Width}")]
 public class LineStyle
 {
     /// <summary>The divisor used to calculate half a line width.</summary>

@@ -194,7 +194,7 @@ public partial class FormattedTextPresenter : TextBlock
                 }
             }
 
-            if (!(range.Child is Grid grid) || !(range.Table is { } table))
+            if (range.Child is not Grid grid || range.Table is not { } table)
             {
                 continue;
             }
@@ -223,7 +223,7 @@ public partial class FormattedTextPresenter : TextBlock
                 return paragraphCaret.Value;
             }
 
-            if (!(range.Table is { } table) || !(range.Child is Grid grid))
+            if (range.Table is not { } table || range.Child is not Grid grid)
             {
                 continue;
             }
@@ -532,7 +532,7 @@ public partial class FormattedTextPresenter : TextBlock
     {
         foreach (var segment in segments)
         {
-            if (!(segment.HyperlinkNavigationUri is { } uri) || offset < segment.StartIndex || offset >= segment.EndIndex)
+            if (segment.HyperlinkNavigationUri is not { } uri || offset < segment.StartIndex || offset >= segment.EndIndex)
             {
                 continue;
             }
@@ -775,7 +775,7 @@ public partial class FormattedTextPresenter : TextBlock
     {
         for (var index = 0; index < grid.Children.Count; index++)
         {
-            if (!(grid.Children[index] is Border { Child: FormattedTextPresenter presenter } border))
+            if (grid.Children[index] is not Border { Child: FormattedTextPresenter presenter } border)
             {
                 continue;
             }
@@ -803,7 +803,7 @@ public partial class FormattedTextPresenter : TextBlock
         {
             var cell = table.Cells[index];
             var relative = offset - cell.StartIndex;
-            if (relative < 0 || relative > cell.Length || !(grid.Children[index] is Border { Child: FormattedTextPresenter presenter }))
+            if (relative < 0 || relative > cell.Length || grid.Children[index] is not Border { Child: FormattedTextPresenter presenter })
             {
                 continue;
             }

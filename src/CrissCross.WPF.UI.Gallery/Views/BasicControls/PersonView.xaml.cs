@@ -11,6 +11,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for PersonView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("PersonView: {BindingRoot}")]
 public partial class PersonView : IViewFor<Person>
 {
     /// <summary>The view model dependency property.</summary>

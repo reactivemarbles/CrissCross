@@ -8,6 +8,7 @@ using CrissCross.Plot.Interactivity.UserActions;
 namespace CrissCross.Plot.Testing;
 
 /// <summary>A plot control that renders in-memory and has functionality useful for testing interactivity.</summary>
+[System.Diagnostics.DebuggerDisplay("MockPlotControl: {Width}")]
 public class MockPlotControl : IPlotControl
 {
     /// <summary>The divisor used to calculate the center point of the control.</summary>

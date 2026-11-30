@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActions;
 
 /// <summary>Represents a mouse-move action.</summary>
 /// <param name="Pixel">The pixel position of the mouse.</param>
+[System.Diagnostics.DebuggerDisplay("MouseMove: {Device}")]
 public record struct MouseMove(Pixel Pixel) : IMouseAction
 {
     /// <summary>Gets the device associated with the action.</summary>

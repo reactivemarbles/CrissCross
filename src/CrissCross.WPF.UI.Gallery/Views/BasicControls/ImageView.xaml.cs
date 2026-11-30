@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for ImageView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("ImageView: {BindingRoot}")]
 public partial class ImageView : IViewFor<ImageViewModel>
 {
     /// <summary>The view model dependency property.</summary>

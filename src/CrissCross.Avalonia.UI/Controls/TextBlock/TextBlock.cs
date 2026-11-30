@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// <remarks>The TextBlock control extends the base Avalonia TextBlock by providing additional properties for font
 /// typography and appearance. It is typically used to display read-only text in user interfaces, with options to adjust
 /// visual style according to application design requirements.</remarks>
+[System.Diagnostics.DebuggerDisplay("TextBlock: {FontTypography}")]
 public class TextBlock : global::Avalonia.Controls.TextBlock
 {
     /// <summary>Property for <see cref="FontTypography"/>.</summary>

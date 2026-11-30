@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a horizontal line with an interactive handle.</summary>
+[System.Diagnostics.DebuggerDisplay("InteractiveHorizontalLine: {IsVisible}")]
 public class InteractiveHorizontalLine : IPlottable, IHasInteractiveHandles
 {
     /// <summary>Gets or sets whether the line is visible.</summary>

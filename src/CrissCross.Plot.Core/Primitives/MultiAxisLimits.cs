@@ -5,6 +5,7 @@ namespace CrissCross.Plot;
 
 /// <summary>Stores each plot axis range so the original limits can be restored later.</summary>
 /// <param name="plot">The plot whose axis limits are stored.</param>
+[System.Diagnostics.DebuggerDisplay("MultiAxisLimits: {Plot}")]
 public class MultiAxisLimits(Plot plot)
 {
     /// <summary>Gets the plot whose axis limits are stored.</summary>

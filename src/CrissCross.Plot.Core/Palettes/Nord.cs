@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Nord palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Nord: {Name}")]
 public class Nord : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

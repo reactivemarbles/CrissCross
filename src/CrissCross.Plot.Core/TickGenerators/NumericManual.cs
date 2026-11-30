@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates ticks from explicitly supplied numeric values.</summary>
+[System.Diagnostics.DebuggerDisplay("NumericManual: {Ticks}")]
 public class NumericManual : ITickGenerator
 {
     /// <summary>The supplied ticks used to generate the visible tick list.</summary>

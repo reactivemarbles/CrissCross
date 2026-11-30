@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Media grouped page.</summary>
+[System.Diagnostics.DebuggerDisplay("MediaControlsView: {BindingRoot}")]
 public partial class MediaControlsView : IViewFor<MediaControlsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

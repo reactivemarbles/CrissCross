@@ -11,6 +11,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Configures the state, presentation, and commands for a <see cref="ChipModel"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("ChipModelOptions: {IsSelected}")]
 public sealed class ChipModelOptions
 {
     /// <summary>Gets or sets a value indicating whether the chip is selected.</summary>

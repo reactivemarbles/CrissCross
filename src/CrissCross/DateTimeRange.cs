@@ -13,6 +13,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents a platform-neutral date/time range for filtering, reporting, and dashboard controls.</summary>
+[System.Diagnostics.DebuggerDisplay("DateTimeRange: {Start}")]
 public sealed class DateTimeRange
 {
     /// <summary>Formats a valid date/time range.</summary>

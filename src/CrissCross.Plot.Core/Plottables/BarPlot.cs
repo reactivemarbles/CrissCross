@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Holds a collection of individually styled bars.</summary>
+[System.Diagnostics.DebuggerDisplay("BarPlot: {Label}")]
 public class BarPlot : IPlottable, IHasLegendText, IRenderLast
 {
     /// <summary>Initializes a new instance of the <see cref="BarPlot"/> class.</summary>

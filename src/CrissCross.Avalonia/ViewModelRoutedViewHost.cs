@@ -22,6 +22,7 @@ namespace CrissCross.Avalonia;
 #endif
 
 /// <summary>Hosts routed view model navigation content.</summary>
+[System.Diagnostics.DebuggerDisplay("ViewModelRoutedViewHost: {ViewLocator}")]
 public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IResolvedViewModelRoutedViewHost
 {
     /// <summary>The can navigate back property.</summary>

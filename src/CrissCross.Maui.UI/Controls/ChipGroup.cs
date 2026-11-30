@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Represents a group of chips backed by a shared <see cref="ChipGroupState"/> snapshot.</summary>
+[System.Diagnostics.DebuggerDisplay("ChipGroup: {State}")]
 public class ChipGroup : FlexLayout
 {
     /// <summary>Bindable property for <see cref="State"/>.</summary>

@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A control that displays a color preview.</summary>
+[System.Diagnostics.DebuggerDisplay("ColorDisplay: {Color}")]
 public class ColorDisplay : TemplatedControl
 {
     /// <summary>Property for <see cref="Color"/>.</summary>

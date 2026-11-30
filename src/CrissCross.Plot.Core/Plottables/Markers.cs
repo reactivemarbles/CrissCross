@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders markers for a scatter data source.</summary>
 /// <param name="data">The scatter data source rendered by this plottable.</param>
+[System.Diagnostics.DebuggerDisplay("Markers: {Label}")]
 public class Markers(IScatterSource data) : IPlottable, IHasMarker, IHasLegendText
 {
     /// <summary>Gets or sets the legacy legend label.</summary>

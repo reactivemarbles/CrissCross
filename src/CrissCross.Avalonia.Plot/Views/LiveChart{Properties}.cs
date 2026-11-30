@@ -262,38 +262,46 @@ public partial class LiveChart
 
     /// <summary>Provides named observable XY signal series with axis assignments.</summary>
     /// <param name="Data">The Data value.</param>
+    [System.Diagnostics.DebuggerDisplay("SignalEnumObsTicks: {ToString(),nq}")]
     public sealed record SignalEnumObsTicks(
         IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>> Data);
 
     /// <summary>Provides named observable data streams with axes and retention limits.</summary>
     /// <param name="Data">The Data value.</param>
+    [System.Diagnostics.DebuggerDisplay("DataLoggerEnumObsPoints: {ToString(),nq}")]
     public sealed record DataLoggerEnumObsPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>> Data);
 
     /// <summary>Represents a signal with X and Y values, associated timestamps, and axis information.</summary>
     /// <param name="Data">The Data value.</param>
+    [System.Diagnostics.DebuggerDisplay("SignalXYTimestamp: {ToString(),nq}")]
     public sealed record SignalXYTimestamp((string? Name, IList<double>? Value, IList<double> DateTime, int Axis) Data);
 
     /// <summary>Provides XY signal points with optional names and axis assignments.</summary>
     /// <param name="Data">The Data value.</param>
+    [System.Diagnostics.DebuggerDisplay("SignalXYPoints: {ToString(),nq}")]
     public sealed record SignalXYPoints((string? Name, IList<double>? Y, IList<double> X, int Axis) Data);
 
     /// <summary>Provides named XY data-point series with axis assignments.</summary>
     /// <param name="Data">The Data value.</param>
+    [System.Diagnostics.DebuggerDisplay("SignalXYEnumPoints: {ToString(),nq}")]
     public sealed record SignalXYEnumPoints(
         IEnumerable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> Data);
 
     /// <summary>Provides named observable point-data streams.</summary>
     /// <param name="Data">The Data value.</param>
+    [System.Diagnostics.DebuggerDisplay("StreamerEnumObsPoints: {ToString(),nq}")]
     public sealed record StreamerEnumObsPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>> Data);
 
     /// <summary>Provides named observable scatter points with axis assignments.</summary>
     /// <param name="Data">The Data value.</param>
+    [System.Diagnostics.DebuggerDisplay("ScatterEnumObsPoints: {ToString(),nq}")]
     public sealed record ScatterEnumObsPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)>> Data);
 
     /// <summary>Provides named scatter points with coordinates and axes.</summary>
     /// <param name="Data">The Data value.</param>
+    [System.Diagnostics.DebuggerDisplay("ScatterPoints: {ToString(),nq}")]
     public sealed record ScatterPoints((string? Name, IList<double> X, IList<double> Y, int Axis) Data);
 }

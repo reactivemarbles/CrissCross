@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for NumericPushButtonView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("NumericPushButtonView: {BindingRoot}")]
 public partial class NumericPushButtonView : IViewFor<NumericPushButtonViewModel>
 {
     /// <summary>The view model dependency property.</summary>

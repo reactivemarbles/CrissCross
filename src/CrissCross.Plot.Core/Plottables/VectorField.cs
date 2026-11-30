@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a field of rooted vectors as arrows.</summary>
 /// <param name="source">The vector field data source.</param>
+[System.Diagnostics.DebuggerDisplay("VectorField: {IsVisible}")]
 public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHasLegendText
 {
     /// <summary>Gets or sets whether this vector field is visible.</summary>

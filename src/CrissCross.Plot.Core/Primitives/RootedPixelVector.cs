@@ -9,6 +9,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a vector at a point in pixel space.</summary>
 /// <param name="point">The pixel at which the vector originates.</param>
 /// <param name="vector">The vector components.</param>
+[System.Diagnostics.DebuggerDisplay("RootedPixelVector: {Point}")]
 public struct RootedPixelVector(Pixel point, Vector2 vector) : IEquatable<RootedPixelVector>
 {
     /// <summary>Gets or sets the pixel at which the vector originates.</summary>

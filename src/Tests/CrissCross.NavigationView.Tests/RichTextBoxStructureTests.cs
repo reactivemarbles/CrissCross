@@ -144,7 +144,7 @@ public sealed class RichTextBoxStructureTests
         var footers = 0;
         foreach (var visual in presenter.GetVisualDescendants())
         {
-            if (!(visual is FormattedTextPresenter region))
+            if (visual is not FormattedTextPresenter region)
             {
                 continue;
             }
@@ -200,7 +200,7 @@ public sealed class RichTextBoxStructureTests
         var found = false;
         foreach (var visual in presenter.GetVisualDescendants())
         {
-            if (!(visual is FormattedTextPresenter region) || region.Document?.PlainText.Contains(EditedFootnoteText, StringComparison.Ordinal) != true)
+            if (visual is not FormattedTextPresenter region || region.Document?.PlainText.Contains(EditedFootnoteText, StringComparison.Ordinal) != true)
             {
                 continue;
             }

@@ -9,6 +9,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Check Box Result.</summary>
+[System.Diagnostics.DebuggerDisplay("CheckBoxResultEventArgs: {Checked}")]
 public class CheckBoxResultEventArgs : EventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="CheckBoxResultEventArgs"/> class.</summary>

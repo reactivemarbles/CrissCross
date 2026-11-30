@@ -11,6 +11,7 @@ namespace CrissCross.Plot.TickGenerators;
 /// <param name="minorInterval">The time unit used for minor ticks, or <see langword="null"/> to disable minor ticks.</param>
 /// <param name="minorIntervalsPerTick">The number of minor time units between minor ticks.</param>
 /// <param name="getIntervalStartFunc">An optional function that chooses the first major tick from the axis start.</param>
+[System.Diagnostics.DebuggerDisplay("DateTimeFixedInterval: {Interval}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Style",
     "SST2309",

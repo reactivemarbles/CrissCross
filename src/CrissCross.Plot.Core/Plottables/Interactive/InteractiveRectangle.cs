@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a rectangle with interactive edge and body handles.</summary>
+[System.Diagnostics.DebuggerDisplay("InteractiveRectangle: {IsVisible}")]
 public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
 {
     /// <summary>Identifies a rectangle edge or its body.</summary>
@@ -111,8 +112,7 @@ public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
         }
         else if (handle.Index == (int)Handles.Body)
         {
-            var x1 = point.X - (Rect.Width / Constants.Half);
-            Rect = new(x1, point.X + (Rect.Width / Constants.Half), point.Y - (Rect.Height / Constants.Half), point.Y + (Rect.Height / Constants.Half));
+            Rect = new(point.X - (Rect.Width / Constants.Half), point.X + (Rect.Width / Constants.Half), point.Y - (Rect.Height / Constants.Half), point.Y + (Rect.Height / Constants.Half));
         }
     }
 

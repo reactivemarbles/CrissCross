@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 
 /// <summary>Draws a zoom rectangle that becomes the plot field of view when released.</summary>
 /// <param name="button">The mouse button that initiates the zoom rectangle.</param>
+[System.Diagnostics.DebuggerDisplay("MouseDragZoomRectangle: {SecondaryMouseButton}")]
 public class MouseDragZoomRectangle(MouseButton button) : IUserActionResponse
 {
     /// <summary>The minimum pointer movement required to display the zoom rectangle.</summary>

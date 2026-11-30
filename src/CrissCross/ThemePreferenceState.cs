@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents platform-neutral theme preference state for theme picker controls.</summary>
+[System.Diagnostics.DebuggerDisplay("ThemePreferenceState: {SelectedChoice}")]
 public sealed class ThemePreferenceState
 {
     /// <summary>Formats the system theme display text.</summary>

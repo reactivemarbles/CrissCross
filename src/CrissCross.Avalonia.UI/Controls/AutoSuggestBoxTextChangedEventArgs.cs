@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// <remarks>Use this class to obtain information about the text change event, including the current text and the
 /// reason for the change. This event data is typically used in event handlers to determine how to update suggestions or
 /// respond to user input in the AutoSuggestBox.</remarks>
+[System.Diagnostics.DebuggerDisplay("AutoSuggestBoxTextChangedEventArgs: {Text}")]
 public sealed class AutoSuggestBoxTextChangedEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="AutoSuggestBoxTextChangedEventArgs"/> class.</summary>

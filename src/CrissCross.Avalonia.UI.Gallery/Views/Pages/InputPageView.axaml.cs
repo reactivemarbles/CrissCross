@@ -18,6 +18,7 @@ using RichTextBoxControl = CrissCross.Avalonia.UI.Controls.RichTextBox;
 namespace CrissCross.Avalonia.UI.Gallery.Views.Pages;
 
 /// <summary>Page demonstrating input controls.</summary>
+[System.Diagnostics.DebuggerDisplay("InputPageView: {DemoRichTextBox}")]
 public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
 {
     /// <summary>Default number of characters selected in the RichTextBox demos.</summary>

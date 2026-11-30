@@ -22,6 +22,7 @@ namespace CrissCross.WPF.Plot;
 /// <param name="LeadingSpanA">Senkou Span A shifted forward.</param>
 /// <param name="LeadingSpanB">Senkou Span B shifted forward.</param>
 /// <param name="Lagging">Chikou span shifted backward.</param>
+[System.Diagnostics.DebuggerDisplay("IchimokuResult: {ToString(),nq}")]
 public sealed record IchimokuResult(
     PlotSeriesData Conversion,
     PlotSeriesData Base,

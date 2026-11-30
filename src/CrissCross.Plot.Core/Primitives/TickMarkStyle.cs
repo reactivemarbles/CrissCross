@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Defines the appearance and rendering behavior of axis tick marks.</summary>
+[System.Diagnostics.DebuggerDisplay("TickMarkStyle: {Length}")]
 public class TickMarkStyle
 {
     /// <summary>Gets or sets the tick mark length.</summary>

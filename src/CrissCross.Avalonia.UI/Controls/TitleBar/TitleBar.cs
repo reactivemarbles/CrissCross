@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Custom navigation buttons for the window.</summary>
+[System.Diagnostics.DebuggerDisplay("TitleBar: {Title}")]
 public class TitleBar : global::Avalonia.Controls.Primitives.TemplatedControl
 {
     /// <summary>Property for <see cref="Title"/>.</summary>

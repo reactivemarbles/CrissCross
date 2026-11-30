@@ -7,6 +7,7 @@ using CrissCross.Plot.Plottables;
 namespace CrissCross.Plot;
 
 /// <summary>Provides methods to create and add annotations and geometry plottables.</summary>
+[System.Diagnostics.DebuggerDisplay("PlottableAdder: {ToString(),nq}")]
 public partial class PlottableAdder
 {
     /// <summary>Creates and adds an Annotation to this plot.</summary>

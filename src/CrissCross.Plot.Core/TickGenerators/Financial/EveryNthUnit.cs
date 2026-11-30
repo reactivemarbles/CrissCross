@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.TickGenerators.Financial;
 
 /// <summary>Generates financial ticks at regular index intervals.</summary>
+[System.Diagnostics.DebuggerDisplay("EveryNthUnit: {PlaceEveryNthUnit}")]
 public class EveryNthUnit : IFinancialTickGenerator
 {
     /// <summary>Initializes a new instance of the <see cref="EveryNthUnit"/> class.</summary>

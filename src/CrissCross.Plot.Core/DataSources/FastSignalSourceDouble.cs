@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides a fast signal source backed by double-precision Y values.</summary>
+[System.Diagnostics.DebuggerDisplay("FastSignalSourceDouble: {Length}")]
 public class FastSignalSourceDouble : SignalSourceBase, ISignalSource, IDataSource
 {
     /// <summary>The fractional overlap added to each pixel column to avoid missing values.</summary>

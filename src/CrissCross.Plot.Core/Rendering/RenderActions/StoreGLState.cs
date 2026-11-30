@@ -11,7 +11,7 @@ public class StoreGLState : IRenderAction
     {
         foreach (var plottable in rp.Plot.PlottableList)
         {
-            if (!(plottable is IPlottableGL glPlottable))
+            if (plottable is not IPlottableGL glPlottable)
             {
                 continue;
             }

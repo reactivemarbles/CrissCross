@@ -15,6 +15,7 @@ namespace CrissCross.WinForms;
 /// <seealso cref="Form" />
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IUseNavigation" />
+[System.Diagnostics.DebuggerDisplay("NavigationForm: {NavigateBackIsEnabled}")]
 public partial class NavigationForm : Form, ISetNavigation, IUseNavigation
 {
     /// <summary>Stores the navigation Host Name value.</summary>

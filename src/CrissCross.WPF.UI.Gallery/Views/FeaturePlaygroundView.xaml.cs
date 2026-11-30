@@ -9,6 +9,7 @@ using Splat;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for the reactive feature playground.</summary>
+[System.Diagnostics.DebuggerDisplay("FeaturePlaygroundView: {BindingRoot}")]
 public partial class FeaturePlaygroundView : IViewFor<FeaturePlaygroundViewModel>
 {
     /// <summary>The view model dependency property.</summary>

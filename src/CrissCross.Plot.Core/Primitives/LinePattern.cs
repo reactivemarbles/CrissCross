@@ -9,6 +9,7 @@ namespace CrissCross.Plot;
 /// <param name="intervals">The alternating on/off intervals.</param>
 /// <param name="phase">The dash phase offset.</param>
 /// <param name="name">The pattern name.</param>
+[System.Diagnostics.DebuggerDisplay("LinePattern: {Intervals}")]
 public readonly struct LinePattern(float[] intervals, float phase, string name) : IEquatable<LinePattern>
 {
     /// <summary>The on/off interval for a standard dash.</summary>

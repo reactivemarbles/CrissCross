@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>A stateful counterpart to <see cref="AxisLimits"/> that expands to include data.</summary>
+[System.Diagnostics.DebuggerDisplay("ExpandingAxisLimits: {Left}")]
 public sealed class ExpandingAxisLimits : IEquatable<ExpandingAxisLimits>
 {
     /// <summary>Initializes a new instance of the <see cref="ExpandingAxisLimits"/> class with empty limits.</summary>

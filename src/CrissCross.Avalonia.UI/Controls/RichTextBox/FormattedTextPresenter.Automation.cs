@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Exposes measured text lines in document reading order.</summary>
+[System.Diagnostics.DebuggerDisplay("FormattedTextPresenter: {ToString(),nq}")]
 public partial class FormattedTextPresenter
 {
     /// <summary>Gets formatted line ranges, including independently wrapped table cells.</summary>

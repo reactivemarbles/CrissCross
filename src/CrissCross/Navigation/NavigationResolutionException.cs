@@ -13,6 +13,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents a deterministic bidirectional navigation resolution failure.</summary>
+[System.Diagnostics.DebuggerDisplay("NavigationResolutionException: {SourceKind}")]
 public sealed class NavigationResolutionException : InvalidOperationException
 {
     /// <summary>Initializes a new instance of the <see cref="NavigationResolutionException"/> class.</summary>

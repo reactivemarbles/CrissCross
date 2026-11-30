@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 
 /// <summary>Provides data for the <see cref="ContentDialog.Closing"/> event.</summary>
 /// <param name="result">The dialog result.</param>
+[System.Diagnostics.DebuggerDisplay("ContentDialogClosingEventArgs: {Result}")]
 public class ContentDialogClosingEventArgs(ContentDialogResult result) : RoutedEventArgs
 {
     /// <summary>Gets or sets the dialog result.</summary>

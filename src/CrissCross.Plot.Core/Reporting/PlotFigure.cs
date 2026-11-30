@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Reporting;
 /// <param name="Plot">The plot represented by this figure.</param>
 /// <param name="Title">The title of the figure.</param>
 /// <param name="Description">The description of the figure.</param>
+[System.Diagnostics.DebuggerDisplay("PlotFigure: {ToString(),nq}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1800",

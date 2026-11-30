@@ -9,6 +9,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a vector at a point in coordinate space.</summary>
 /// <param name="point">The coordinate at which the vector originates.</param>
 /// <param name="vector">The vector components.</param>
+[System.Diagnostics.DebuggerDisplay("RootedCoordinateVector: {Point}")]
 public struct RootedCoordinateVector(Coordinates point, Vector2 vector) : IEquatable<RootedCoordinateVector>
 {
     /// <summary>Gets or sets the coordinate at which the vector originates.</summary>

@@ -11,6 +11,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays and edits a shared date/time range snapshot.</summary>
+[System.Diagnostics.DebuggerDisplay("DateTimeRangePicker: {Range}")]
 public class DateTimeRangePicker : ContentView
 {
     /// <summary>Bindable property for <see cref="Range"/>.</summary>

@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a command-aware button that can project execution state, progress, and error content.</summary>
+[System.Diagnostics.DebuggerDisplay("CommandButton: {State}")]
 public class CommandButton : Button
 {
     /// <summary>Property for <see cref="State"/>.</summary>

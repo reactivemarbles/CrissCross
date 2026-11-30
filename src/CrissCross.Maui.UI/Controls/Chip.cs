@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Represents a selectable or removable chip projected from <see cref="ChipModel"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("Chip: {Model}")]
 public class Chip : Button
 {
     /// <summary>Bindable property for <see cref="Model"/>.</summary>

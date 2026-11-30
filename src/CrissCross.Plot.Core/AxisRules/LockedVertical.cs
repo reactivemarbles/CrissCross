@@ -9,6 +9,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <param name="yAxis">The vertical axis to constrain.</param>
 /// <param name="yMin">The fixed minimum coordinate.</param>
 /// <param name="yMax">The fixed maximum coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("LockedVertical: {YAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

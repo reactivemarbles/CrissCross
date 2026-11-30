@@ -22,6 +22,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="NavigationResolution{TViewModel, TView}"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("NavigationResolution: {ViewModel}")]
 public sealed class NavigationResolution<TViewModel, TView>(
     TViewModel viewModel,
     TView view,

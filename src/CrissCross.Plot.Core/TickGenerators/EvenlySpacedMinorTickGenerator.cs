@@ -5,6 +5,7 @@ namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates evenly spaced minor ticks between major ticks.</summary>
 /// <param name="minorTickPerMajorTick">The number of minor tick intervals per major tick interval.</param>
+[System.Diagnostics.DebuggerDisplay("EvenlySpacedMinorTickGenerator: {MinorTicksPerMajorTick}")]
 public class EvenlySpacedMinorTickGenerator(double minorTickPerMajorTick) : IMinorTickGenerator
 {
     /// <summary>Gets or sets the number of minor tick intervals per major tick interval.</summary>

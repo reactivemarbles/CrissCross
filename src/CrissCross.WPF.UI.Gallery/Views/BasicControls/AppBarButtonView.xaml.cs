@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for AppBarButtonView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("AppBarButtonView: {BindingRoot}")]
 public partial class AppBarButtonView : IViewFor<AppBarButtonViewModel>
 {
     /// <summary>The view model dependency property.</summary>

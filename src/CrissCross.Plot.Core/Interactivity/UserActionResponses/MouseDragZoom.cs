@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 
 /// <summary>Allows a plot to be zoomed by dragging with a mouse button.</summary>
 /// <param name="button">The mouse button that initiates the drag.</param>
+[System.Diagnostics.DebuggerDisplay("MouseDragZoom: {KeysThatLockY}")]
 public class MouseDragZoom(MouseButton button) : IUserActionResponse
 {
     /// <summary>The tolerance for treating a sensitivity factor as its default value.</summary>

@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Displays horizontal and vertical lines intersecting at a position.</summary>
+[System.Diagnostics.DebuggerDisplay("Crosshair: {HorizontalLine}")]
 public class Crosshair : IPlottable, IRenderLast, IHasMarker
 {
     /// <summary>Gets or sets the obsolete font color field.</summary>

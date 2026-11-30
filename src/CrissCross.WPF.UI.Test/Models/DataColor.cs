@@ -7,6 +7,7 @@ using System.Windows.Media;
 namespace CrissCross.WPF.UI.Test.Models;
 
 /// <summary>DataColor member.</summary>
+[System.Diagnostics.DebuggerDisplay("DataColor: {Color}")]
 public readonly record struct DataColor
 {
     /// <summary>Gets or sets the color.</summary>

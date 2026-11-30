@@ -9,6 +9,7 @@ namespace CrissCross.WPF.UI.Test.ViewModels;
 
 /// <summary>MainWindowViewModel member.</summary>
 /// <seealso cref="RxObject" />
+[System.Diagnostics.DebuggerDisplay("MainWindowViewModel: {ApplicationTitle}")]
 public class MainWindowViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class.</summary>

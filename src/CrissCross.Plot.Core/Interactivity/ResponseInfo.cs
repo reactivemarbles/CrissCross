@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Interactivity;
 
 /// <summary>Describes what may need to happen after a user action response has completed executing.</summary>
+[System.Diagnostics.DebuggerDisplay("ResponseInfo: {RefreshNeeded}")]
 public readonly record struct ResponseInfo
 {
     /// <summary>Gets a response indicating that no additional action is required.</summary>

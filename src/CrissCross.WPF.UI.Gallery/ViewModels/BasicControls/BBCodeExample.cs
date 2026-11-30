@@ -5,6 +5,7 @@
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
 /// <summary>Describes one BBCode syntax and rendering example.</summary>
+[System.Diagnostics.DebuggerDisplay("BBCodeExample: {Title}")]
 public sealed class BBCodeExample
 {
     /// <summary>Initializes a new instance of the <see cref="BBCodeExample"/> class.</summary>

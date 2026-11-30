@@ -9,6 +9,7 @@ namespace CrissCross.Plot;
 /// <summary>Provides information and actions for an image saved by a plot.</summary>
 /// <param name="path">The path to the saved image.</param>
 /// <param name="fileSize">The size of the saved image in bytes.</param>
+[System.Diagnostics.DebuggerDisplay("SavedImageInfo: {Path}")]
 public class SavedImageInfo(string path, int fileSize)
 {
     /// <summary>The conversion factor from bytes to kilobytes.</summary>

@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Plots paired signal data with configurable line and marker styles.</summary>
 /// <param name="dataSource">The source of the paired signal values.</param>
+[System.Diagnostics.DebuggerDisplay("SignalXY: {Data}")]
 public class SignalXY(ISignalXYSource dataSource) : IPlottable, IHasLine, IHasMarker, IHasLegendText, IGetNearest
 {
     /// <summary>Gets or sets the paired signal data source.</summary>

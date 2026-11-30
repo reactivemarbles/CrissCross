@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a compact single-selection control for mode switching.</summary>
+[System.Diagnostics.DebuggerDisplay("SegmentedControl: {SelectionState}")]
 public class SegmentedControl : global::Avalonia.Controls.ListBox
 {
     /// <summary>Property for <see cref="SelectionState"/>.</summary>

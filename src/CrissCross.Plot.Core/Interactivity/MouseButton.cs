@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity;
 
 /// <summary>Represents a physical button on a mouse.</summary>
 /// <param name="name">The name of the mouse button.</param>
+[System.Diagnostics.DebuggerDisplay("MouseButton: {Name}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1801", Justification = "The positional constructor parameter name is retained for source compatibility.")]
 public readonly record struct MouseButton(string name)
 {

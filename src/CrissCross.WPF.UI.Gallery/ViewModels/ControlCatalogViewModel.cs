@@ -8,6 +8,7 @@ using ReactiveUI;
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
 /// <summary>Provides the reactive state for the curated WPF control catalog.</summary>
+[System.Diagnostics.DebuggerDisplay("ControlCatalogViewModel: {RefreshCommand}")]
 public class ControlCatalogViewModel : RxObject
 {
     /// <summary>Defines the reactor temperature in the gallery example.</summary>

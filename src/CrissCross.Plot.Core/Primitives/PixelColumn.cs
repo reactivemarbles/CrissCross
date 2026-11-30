@@ -11,6 +11,7 @@ namespace CrissCross.Plot;
 /// <param name="exit">The second edge value in the column.</param>
 /// <param name="bottom">The bottom Y coordinate.</param>
 /// <param name="top">The top Y coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("PixelColumn: {HasData}")]
 public readonly struct PixelColumn(float x, float enter, float exit, float bottom, float top) : IEquatable<PixelColumn>
 {
     /// <summary>Gets the X coordinate of the pixel column.</summary>

@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for SliderView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("SliderView: {BindingRoot}")]
 public partial class SliderView : IViewFor<SliderViewModel>
 {
     /// <summary>The view model dependency property.</summary>

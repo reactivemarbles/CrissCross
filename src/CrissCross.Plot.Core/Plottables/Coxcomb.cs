@@ -5,6 +5,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Displays pie slices as radial bars whose lengths represent their values.</summary>
+[System.Diagnostics.DebuggerDisplay("Coxcomb: {StarAxis}")]
 public class Coxcomb : PieBase
 {
     /// <summary>Initializes a new instance of the <see cref="Coxcomb"/> class.</summary>

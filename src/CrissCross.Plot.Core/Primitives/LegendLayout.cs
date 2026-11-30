@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Contains the calculated rectangles and items for a rendered legend.</summary>
+[System.Diagnostics.DebuggerDisplay("LegendLayout: {LegendItems}")]
 public readonly struct LegendLayout : IEquatable<LegendLayout>
 {
     /// <summary>Gets an empty layout with a NaN legend rectangle.</summary>

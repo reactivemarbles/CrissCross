@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Inherited from the Expander control which can hide the collapsible content.</summary>
+[System.Diagnostics.DebuggerDisplay("CardExpander: {Icon}")]
 public class CardExpander : global::Avalonia.Controls.Expander
 {
     /// <summary>Property for <see cref="Icon"/>.</summary>

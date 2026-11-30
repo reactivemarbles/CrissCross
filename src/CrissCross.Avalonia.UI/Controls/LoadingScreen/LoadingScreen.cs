@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a loading screen overlay control.</summary>
+[System.Diagnostics.DebuggerDisplay("LoadingScreen: {IsLoading}")]
 public class LoadingScreen : TemplatedControl
 {
     /// <summary>Property for <see cref="IsLoading"/>.</summary>

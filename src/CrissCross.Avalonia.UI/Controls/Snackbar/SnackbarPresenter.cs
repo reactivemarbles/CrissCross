@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 
 /// <summary>SnackbarPresenter member.</summary>
 /// <seealso cref="ContentPresenter" />
+[System.Diagnostics.DebuggerDisplay("SnackbarPresenter: {SnackbarContent}")]
 public class SnackbarPresenter : ContentPresenter, IDisposable
 {
     /// <summary>Property for <see cref="SnackbarContent"/>.</summary>

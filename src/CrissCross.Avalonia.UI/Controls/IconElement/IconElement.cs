@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents the base class for an icon UI element.</summary>
+[System.Diagnostics.DebuggerDisplay("IconElement: {Foreground}")]
 public class IconElement : Control
 {
     /// <summary>Property for <see cref="Foreground"/>.</summary>

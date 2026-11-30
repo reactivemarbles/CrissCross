@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Xgfs Normal 6 palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Normal: {Name}")]
 public class Normal : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

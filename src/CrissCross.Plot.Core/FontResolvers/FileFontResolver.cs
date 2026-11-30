@@ -11,6 +11,7 @@ namespace CrissCross.Plot.FontResolvers;
 /// <param name="weight">The requested font weight.</param>
 /// <param name="slant">The requested font slant.</param>
 /// <param name="width">The requested font width.</param>
+[System.Diagnostics.DebuggerDisplay("FileFontResolver: {FontName}")]
 public class FileFontResolver(string name, string path, FontWeight weight, FontSlant slant, FontSpacing width) : IFontResolver
 {
     /// <summary>Initializes a new instance of the <see cref="FileFontResolver"/> class using legacy style flags.</summary>

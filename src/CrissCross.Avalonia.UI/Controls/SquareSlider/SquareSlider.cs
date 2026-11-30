@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a square-shaped 2D slider control for selecting X/Y values.</summary>
+[System.Diagnostics.DebuggerDisplay("SquareSlider: {ValueX}")]
 public class SquareSlider : TemplatedControl
 {
     /// <summary>Property for <see cref="ValueX"/>.</summary>

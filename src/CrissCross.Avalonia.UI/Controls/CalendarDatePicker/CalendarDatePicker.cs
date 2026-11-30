@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that allows a user to pick a date from a calendar display.</summary>
+[System.Diagnostics.DebuggerDisplay("CalendarDatePicker: {IsTodayHighlighted}")]
 public class CalendarDatePicker : global::Avalonia.Controls.Button
 {
     /// <summary>Property for <see cref="IsCalendarOpen"/>.</summary>

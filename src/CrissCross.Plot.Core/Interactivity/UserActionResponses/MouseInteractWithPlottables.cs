@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 
 /// <summary>Routes pointer actions to interactive plottable handles.</summary>
 /// <param name="button">The mouse button used to engage with handles.</param>
+[System.Diagnostics.DebuggerDisplay("MouseInteractWithPlottables: {MouseButton}")]
 public class MouseInteractWithPlottables(MouseButton button) : IUserActionResponse
 {
     /// <summary>The handle currently under the pointer.</summary>

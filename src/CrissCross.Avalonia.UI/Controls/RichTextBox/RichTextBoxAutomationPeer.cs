@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Exposes the rich editor through Avalonia's supported value and semantic-element contracts.</summary>
+[System.Diagnostics.DebuggerDisplay("RichTextBoxAutomationPeer: {IsReadOnly}")]
 public sealed class RichTextBoxAutomationPeer : ControlAutomationPeer, IValueProvider
 {
     /// <summary>The associated rich editor.</summary>

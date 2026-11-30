@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A Fluent Window with integrated navigation support.</summary>
+[System.Diagnostics.DebuggerDisplay("FluentNavigationWindow: {NavigationView}")]
 public class FluentNavigationWindow : FluentWindow
 {
     /// <summary>Property for <see cref="NavigationView"/>.</summary>

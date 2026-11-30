@@ -9,6 +9,7 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents the base class for an icon source.</summary>
+[System.Diagnostics.DebuggerDisplay("IconSource: {Foreground}")]
 public abstract class IconSource : DependencyObject
 {
     /// <summary>Property for <see cref="Foreground"/>.</summary>

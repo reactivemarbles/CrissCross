@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Hatches;
 
 /// <summary>Creates a grid hatch pattern.</summary>
 /// <param name="rotate">Whether to rotate the grid pattern by 45 degrees.</param>
+[System.Diagnostics.DebuggerDisplay("Grid: {Rotate}")]
 public class Grid(bool rotate) : IHatch
 {
     /// <summary>The width and height of the grid bitmap in pixels.</summary>

@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>A Phasor plot marks a collection of points in polar space using an arrow with its base centered at the origin.</summary>
+[System.Diagnostics.DebuggerDisplay("Phasor: {Points}")]
 public class Phasor : IPlottable, IHasArrow, IHasLegendText
 {
     /// <summary>Gets a collection of points in polar space.</summary>

@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Represents a segmented selection surface backed by <see cref="SegmentedSelectionState"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("SegmentedControl: {State}")]
 public class SegmentedControl : HorizontalStackLayout
 {
     /// <summary>Bindable property for <see cref="State"/>.</summary>

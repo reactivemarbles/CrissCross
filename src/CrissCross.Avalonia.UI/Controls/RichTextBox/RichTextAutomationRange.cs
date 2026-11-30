@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 
 /// <summary>Provides a document-position range for accessibility integrations.</summary>
 /// <remarks>Offsets are clamped to the current document after edits. This is an application contract; Avalonia does not expose a native text-pattern provider.</remarks>
+[System.Diagnostics.DebuggerDisplay("RichTextAutomationRange: {Start}")]
 public sealed class RichTextAutomationRange
 {
     /// <summary>The associated editor.</summary>

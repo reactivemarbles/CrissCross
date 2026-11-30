@@ -12,6 +12,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents an immutable request for a page of data plus a stable query/filter/sort snapshot.</summary>
+[System.Diagnostics.DebuggerDisplay("PageRequest: {PageIndex}")]
 public sealed class PageRequest
 {
     /// <summary>Formats the page request display text.</summary>

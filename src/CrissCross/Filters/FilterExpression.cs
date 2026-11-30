@@ -20,6 +20,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="FilterExpression"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("FilterExpression: {FieldKey}")]
 public sealed class FilterExpression(
     string fieldKey,
     FilterOperator @operator,

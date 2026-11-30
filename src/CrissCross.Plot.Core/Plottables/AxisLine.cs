@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Provides common rendering and label behavior for axis lines.</summary>
+[System.Diagnostics.DebuggerDisplay("AxisLine: {IsVisible}")]
 public abstract class AxisLine : LabelStyleProperties, IPlottable, IRenderLast, IHasLine, IHasLegendText
 {
     /// <summary>Gets or sets whether the axis line is visible.</summary>

@@ -6,6 +6,7 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 /// <summary>Zooms a plot in response to mouse-wheel actions.</summary>
 /// <param name="horizontalLockKey">The key that prevents horizontal zoom.</param>
 /// <param name="verticalLockKey">The key that prevents vertical zoom.</param>
+[System.Diagnostics.DebuggerDisplay("MouseWheelZoom: {ZoomAxisUnderMouse}")]
 public class MouseWheelZoom(Key horizontalLockKey, Key verticalLockKey) : IUserActionResponse
 {
     /// <summary>Gets or sets whether only the axis under the pointer is zoomed.</summary>

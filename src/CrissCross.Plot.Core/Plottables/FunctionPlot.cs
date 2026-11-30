@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Plots a function by sampling it across the visible x-axis range.</summary>
 /// <param name="source">The function data source.</param>
+[System.Diagnostics.DebuggerDisplay("FunctionPlot: {IsVisible}")]
 public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLegendText
 {
     /// <summary>Gets or sets whether this plot is visible.</summary>

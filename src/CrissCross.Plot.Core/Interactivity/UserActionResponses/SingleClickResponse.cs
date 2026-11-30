@@ -6,6 +6,7 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 /// <summary>Invokes a callback when the specified mouse button is clicked without dragging.</summary>
 /// <param name="button">The mouse button to monitor.</param>
 /// <param name="action">The callback to invoke with the plot control and click position.</param>
+[System.Diagnostics.DebuggerDisplay("SingleClickResponse: {MouseButton}")]
 public class SingleClickResponse(MouseButton button, Action<IPlotControl, Pixel> action) : IUserActionResponse
 {
     /// <summary>The maximum movement allowed for a click, in pixels.</summary>

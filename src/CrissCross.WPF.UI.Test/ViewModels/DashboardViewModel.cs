@@ -8,6 +8,7 @@ namespace CrissCross.WPF.UI.Test.ViewModels;
 
 /// <summary>DashboardViewModel member.</summary>
 /// <seealso cref="RxObject" />
+[System.Diagnostics.DebuggerDisplay("DashboardViewModel: {AppBarIsSticky}")]
 public class DashboardViewModel : RxObject, IControlAppBar
 {
     /// <summary>Initializes a new instance of the <see cref="DashboardViewModel"/> class.</summary>

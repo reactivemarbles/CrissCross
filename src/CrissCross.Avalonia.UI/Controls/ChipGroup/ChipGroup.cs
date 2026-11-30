@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a group of selectable or removable chips/tags.</summary>
+[System.Diagnostics.DebuggerDisplay("ChipGroup: {GroupState}")]
 public class ChipGroup : ItemsControl
 {
     /// <summary>Property for <see cref="GroupState"/>.</summary>

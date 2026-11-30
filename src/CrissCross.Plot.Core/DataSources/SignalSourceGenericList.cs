@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides signal-source behavior for values stored in a read-only list.</summary>
 /// <typeparam name="T">The type of the signal values.</typeparam>
+[System.Diagnostics.DebuggerDisplay("SignalSourceGenericList: {Length}")]
 public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IDataSource
 {
     /// <summary>The signal values indexed by this source.</summary>

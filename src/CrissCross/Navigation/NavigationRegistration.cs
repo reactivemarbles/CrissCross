@@ -16,6 +16,7 @@ namespace CrissCross;
 /// <typeparam name="TM">The concrete view model type.</typeparam>
 /// <typeparam name="TK">The caller-facing view lookup key.</typeparam>
 /// <typeparam name="TV">The concrete view type.</typeparam>
+[System.Diagnostics.DebuggerDisplay("NavigationRegistration: {CreateViewModel}")]
 public sealed class NavigationRegistration<TMK, TM, TK, TV>
     where TMK : class
     where TM : class, TMK, IRxObject

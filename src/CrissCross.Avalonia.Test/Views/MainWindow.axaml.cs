@@ -10,6 +10,7 @@ namespace CrissCross.Avalonia.Test.Views;
 
 /// <summary>MainWindow member.</summary>
 /// <seealso cref="Window" />
+[System.Diagnostics.DebuggerDisplay("MainWindow: {_navBack}")]
 public partial class MainWindow : NavigationWindow<MainWindowViewModel>
 {
     /// <summary>The navigation button height.</summary>

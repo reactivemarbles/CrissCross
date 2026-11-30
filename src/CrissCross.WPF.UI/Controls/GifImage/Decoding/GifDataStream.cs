@@ -60,7 +60,7 @@ internal sealed class GifDataStream
         {
             foreach (var extension in Extensions)
             {
-                if (!(extension is GifApplicationExtension candidate) || !GifHelpers.IsNetscapeExtension(candidate))
+                if (extension is not GifApplicationExtension candidate || !GifHelpers.IsNetscapeExtension(candidate))
                 {
                     continue;
                 }

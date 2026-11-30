@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Wraps a plottable with a pixel-based hit detection map for mouse interaction.</summary>
+[System.Diagnostics.DebuggerDisplay("HittablePlottableDecorator: {Source}")]
 public class HittablePlottableDecorator : IPlottable, IDisposable
 {
     /// <summary>The monitor protecting the hit bitmap and disposal state.</summary>

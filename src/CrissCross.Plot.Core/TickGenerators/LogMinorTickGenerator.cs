@@ -5,6 +5,7 @@
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates logarithmically distributed minor ticks between major ticks.</summary>
+[System.Diagnostics.DebuggerDisplay("LogMinorTickGenerator: {Divisions}")]
 public class LogMinorTickGenerator : IMinorTickGenerator
 {
     /// <summary>The base used to distribute minor ticks within each major interval.</summary>

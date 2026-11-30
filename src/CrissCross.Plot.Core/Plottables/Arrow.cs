@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders an arrow between two data coordinates.</summary>
+[System.Diagnostics.DebuggerDisplay("Arrow: {Base}")]
 public class Arrow : IPlottable, IHasArrow, IHasLegendText
 {
     /// <summary>The default width of an arrow line.</summary>

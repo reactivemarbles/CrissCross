@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a descriptor-driven property inspector surface.</summary>
+[System.Diagnostics.DebuggerDisplay("PropertyGridLite: {InspectorState}")]
 public class PropertyGridLite : TemplatedControl
 {
     /// <summary>Property for <see cref="InspectorState"/>.</summary>

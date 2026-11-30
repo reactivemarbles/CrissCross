@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Control that draws a symmetrical arc with rounded edges.</summary>
+[System.Diagnostics.DebuggerDisplay("Arc: {StartAngle}")]
 public class Arc : Shape
 {
     /// <summary>Identifies the <see cref="StartAngle"/> dependency property.</summary>

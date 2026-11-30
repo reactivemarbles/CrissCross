@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 /// <param name="sourceAxis">The axis whose changes are observed.</param>
 /// <param name="targetAxis">The axis updated by the rule.</param>
 /// <param name="targetPlot">The plot containing the target axis.</param>
+[System.Diagnostics.DebuggerDisplay("LinkedAxisRule: {SourceAxis}")]
 public class LinkedAxisRule(IAxis sourceAxis, IAxis targetAxis, Plot targetPlot)
 {
     /// <summary>Gets the source axis.</summary>

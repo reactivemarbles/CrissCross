@@ -22,6 +22,7 @@ namespace CrissCross.WPF.Plot;
 /// of XY data, including features such as autoscale, manual scale, and interactive crosshair updates based on mouse
 /// movement. The plotted data and appearance can be customized via constructor parameters and exposed properties.
 /// Thread safety is not guaranteed; all interactions should occur on the UI thread.</remarks>
+[System.Diagnostics.DebuggerDisplay("SignalXY_UI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class SignalXY_UI : RxObject, IPlottableUI
 {

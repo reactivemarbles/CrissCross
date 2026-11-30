@@ -12,7 +12,7 @@ public class SyncGLPlottables : IRenderAction
     {
         foreach (var plottable in rp.Plot.PlottableList)
         {
-            if (!(plottable is IPlottableGL graphicsPlottable))
+            if (plottable is not IPlottableGL graphicsPlottable)
             {
                 continue;
             }

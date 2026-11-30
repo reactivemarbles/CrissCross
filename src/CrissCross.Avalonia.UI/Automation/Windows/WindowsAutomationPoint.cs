@@ -13,5 +13,6 @@ namespace CrissCross.Avalonia.UI.Controls.Automation.Windows;
 /// <summary>Represents native UI Automation geometry with sequential doubles.</summary>
 /// <param name="X">The x coordinate.</param>
 /// <param name="Y">The y coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("WindowsAutomationPoint: {ToString(),nq}")]
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct WindowsAutomationPoint(double X, double Y);

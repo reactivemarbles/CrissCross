@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Provides a card-aligned expandable section composed from native MAUI layouts and commands.</summary>
+[System.Diagnostics.DebuggerDisplay("CardExpander: {Header}")]
 public class CardExpander : ContentView
 {
     /// <summary>Bindable property for <see cref="Header"/>.</summary>

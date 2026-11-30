@@ -5,6 +5,7 @@ namespace CrissCross.Plot.LayoutEngines;
 
 /// <summary>Generates a layout using a fixed rectangle for the data area.</summary>
 /// <param name="dataRect">The fixed rectangle used for the data area.</param>
+[System.Diagnostics.DebuggerDisplay("FixedDataArea: {DataRect}")]
 public class FixedDataArea(PixelRect dataRect) : LayoutEngineBase, ILayoutEngine
 {
     /// <summary>Gets the fixed data-area rectangle.</summary>

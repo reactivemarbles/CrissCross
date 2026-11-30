@@ -28,6 +28,7 @@ namespace CrissCross.Maui.Plot;
 /// coordinates. The class supports both automatic and manual scaling, and can limit the number of displayed points for
 /// performance. Thread safety is maintained for UI updates via scheduler usage. SignalUI is intended for use on MAUI desktops
 /// platforms.</remarks>
+[System.Diagnostics.DebuggerDisplay("SignalUI: {Plot}")]
 public partial class SignalUI : RxObject, IPlottableUI
 {
     /// <summary>The initial number of signal points shown in the viewport.</summary>

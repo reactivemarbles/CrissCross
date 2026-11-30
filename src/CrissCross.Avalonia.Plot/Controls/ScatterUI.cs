@@ -24,6 +24,7 @@ namespace CrissCross.Avalonia.Plot;
 /// plot configuration and appearance. Thread safety is ensured for UI updates by observing data on the main thread.
 /// Dispose of instances when no longer needed to release resources associated with plot elements and
 /// subscriptions.</remarks>
+[System.Diagnostics.DebuggerDisplay("ScatterUI: {Plot}")]
 public partial class ScatterUI : RxObject, IPlottableUI
 {
     /// <summary>Stores the horizontal buffer value.</summary>

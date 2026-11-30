@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides common axis-limit calculations for OHLC data sources.</summary>
+[System.Diagnostics.DebuggerDisplay("OHLCSourceBase: {Count}")]
 public abstract class OHLCSourceBase : IOHLCSource
 {
     /// <summary>Gets the number of OHLC values in the source.</summary>

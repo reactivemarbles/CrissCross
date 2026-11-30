@@ -8,6 +8,7 @@ namespace CrissCross.Plot.Testing;
 /// <summary>Detects duplicate identifiers and reports the associated items.</summary>
 /// <typeparam name="T">The type of items associated with each identifier.</typeparam>
 /// <param name="title">The title used in duplicate error messages.</param>
+[System.Diagnostics.DebuggerDisplay("DuplicateIdentifier: {_things}")]
 public class DuplicateIdentifier<T>(string title)
 {
     /// <summary>The identifiers and items to validate.</summary>

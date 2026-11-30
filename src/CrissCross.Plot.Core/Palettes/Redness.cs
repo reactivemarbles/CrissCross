@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Redness palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Redness: {Name}")]
 public class Redness : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides shared coordinate and render-range behavior for signal sources.</summary>
+[System.Diagnostics.DebuggerDisplay("SignalSourceBase: {Period}")]
 public abstract class SignalSourceBase
 {
     /// <summary>Gets or sets the horizontal coordinate distance between samples.</summary>

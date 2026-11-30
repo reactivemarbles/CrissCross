@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents the minimum and maximum coordinates of a three-dimensional data set.</summary>
+[System.Diagnostics.DebuggerDisplay("AxisLimits3d: {AxisLimits2d}")]
 public readonly struct AxisLimits3d : IEquatable<AxisLimits3d>
 {
     /// <summary>Gets the minimum X coordinate.</summary>

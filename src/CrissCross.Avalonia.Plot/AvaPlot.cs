@@ -27,6 +27,7 @@ namespace CrissCross.Avalonia.Plot;
 #endif
 
 /// <summary>Provides an interactive Avalonia plot control.</summary>
+[System.Diagnostics.DebuggerDisplay("AvaPlot: {Plot}")]
 public class AvaPlot : Controls.Control, IPlotControl
 {
     /// <summary>The lazily initialized input processor.</summary>

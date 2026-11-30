@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Adjusts tick labels to scientific notation and displays their shared multiplier.</summary>
+[System.Diagnostics.DebuggerDisplay("TickModifierLabel: {IsVisible}")]
 public class TickModifierLabel : IPlottable
 {
     /// <summary>The exponent applied to tick values.</summary>

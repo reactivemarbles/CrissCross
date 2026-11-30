@@ -7,6 +7,7 @@ using System.Collections.Generic;
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
 /// <summary>View model for the data-driven control and host coverage catalog.</summary>
+[System.Diagnostics.DebuggerDisplay("ControlCatalogPageViewModel: {Coverage}")]
 public sealed class ControlCatalogPageViewModel : RxObject
 {
     /// <summary>Catalog page label used by standalone-control entries.</summary>

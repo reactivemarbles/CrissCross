@@ -24,6 +24,7 @@ namespace CrissCross.Maui.Plot;
 /// The view model exposes collections of available line colors and visibility options, and provides a command to save
 /// changes to the selected chart object. Thread safety and reactive property change notifications are handled via the
 /// base class and reactive extensions.</remarks>
+[System.Diagnostics.DebuggerDisplay("RightPropertiesViewModel: {SaveConfiguration}")]
 public partial class RightPropertiesViewModel : RxObject
 {
     /// <summary>Stores the selected setting value.</summary>

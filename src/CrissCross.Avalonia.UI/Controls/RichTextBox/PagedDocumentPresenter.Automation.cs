@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Exposes the actual measured paper slices to accessibility.</summary>
+[System.Diagnostics.DebuggerDisplay("PagedDocumentPresenter: {_automationStories}")]
 public sealed partial class PagedDocumentPresenter
 {
     /// <summary>The measured page regions, independent of body positions.</summary>

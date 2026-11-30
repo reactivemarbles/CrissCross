@@ -8,6 +8,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides signal data backed by X and Y coordinate arrays.</summary>
+[System.Diagnostics.DebuggerDisplay("SignalXYSourceDoubleArray: {Count}")]
 public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNearest
 {
     /// <summary>The minimum number of points required to compute extrema.</summary>

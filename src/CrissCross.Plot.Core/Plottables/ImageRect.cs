@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders an image inside a data-coordinate rectangle.</summary>
+[System.Diagnostics.DebuggerDisplay("ImageRect: {IsVisible}")]
 public class ImageRect : IPlottable
 {
     /// <summary>Gets or sets whether this image is visible.</summary>

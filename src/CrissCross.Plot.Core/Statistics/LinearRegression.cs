@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Statistics;
 
 /// <summary>Describes a least-squares linear regression model.</summary>
+[System.Diagnostics.DebuggerDisplay("LinearRegression: {Formula}")]
 public readonly struct LinearRegression : IEquatable<LinearRegression>
 {
     /// <summary>Gets the slope of the regression line.</summary>

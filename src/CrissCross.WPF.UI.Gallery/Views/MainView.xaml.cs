@@ -11,6 +11,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for MainView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("MainView: {BindingRoot}")]
 public partial class MainView : IViewFor<MainViewModel>
 {
     /// <summary>The view model dependency property.</summary>

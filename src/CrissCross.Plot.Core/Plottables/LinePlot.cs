@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a line segment with configurable line and marker styles.</summary>
+[System.Diagnostics.DebuggerDisplay("LinePlot: {Start}")]
 public class LinePlot : IPlottable, IHasLine, IHasMarker, IHasLegendText
 {
     /// <summary>Gets or sets the starting coordinate of the line.</summary>

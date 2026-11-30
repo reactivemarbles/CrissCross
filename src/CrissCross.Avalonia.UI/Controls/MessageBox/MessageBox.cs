@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Customized window for notifications.</summary>
+[System.Diagnostics.DebuggerDisplay("MessageBox: {ShowTitle}")]
 public class MessageBox : Window
 {
     /// <summary>Property for <see cref="ShowTitle"/>.</summary>

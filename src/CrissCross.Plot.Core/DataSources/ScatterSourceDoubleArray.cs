@@ -8,6 +8,7 @@ namespace CrissCross.Plot.DataSources;
 /// <summary>This data source manages X/Y points as separate X and Y collections.</summary>
 /// <param name="xs">The horizontal coordinates.</param>
 /// <param name="ys">The vertical coordinates.</param>
+[System.Diagnostics.DebuggerDisplay("ScatterSourceDoubleArray: {MinRenderIndex}")]
 public class ScatterSourceDoubleArray(double[] xs, double[] ys) : IScatterSource, IDataSource, IGetNearest
 {
     /// <summary>The horizontal coordinates.</summary>

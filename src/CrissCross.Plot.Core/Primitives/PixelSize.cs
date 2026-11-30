@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents a width and height in pixel units.</summary>
+[System.Diagnostics.DebuggerDisplay("PixelSize: {Area}")]
 public readonly struct PixelSize : IEquatable<PixelSize>
 {
     /// <summary>Gets the width in pixels.</summary>

@@ -9,6 +9,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>In-memory clipboard adapter used as the default deterministic fallback for rich text operations.</summary>
+[System.Diagnostics.DebuggerDisplay("RichTextMemoryClipboardAdapter: {ContainsPlainText}")]
 public sealed class RichTextMemoryClipboardAdapter : IRichTextRtfClipboardAdapter
 {
     /// <inheritdoc/>

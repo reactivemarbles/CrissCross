@@ -5,6 +5,7 @@ namespace CrissCross.Plot.LayoutEngines;
 
 /// <summary>Generates layouts where the data area has fixed padding from the figure edges.</summary>
 /// <param name="padding">The padding around the data area.</param>
+[System.Diagnostics.DebuggerDisplay("FixedPadding: {Padding}")]
 public class FixedPadding(PixelPadding padding) : LayoutEngineBase, ILayoutEngine
 {
     /// <summary>Gets the padding around the data area.</summary>

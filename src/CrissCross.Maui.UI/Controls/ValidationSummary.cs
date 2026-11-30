@@ -9,6 +9,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays grouped validation messages for a form or editor surface.</summary>
+[System.Diagnostics.DebuggerDisplay("ValidationSummary: {SummaryState}")]
 public class ValidationSummary : ContentView
 {
     /// <summary>Bindable property for <see cref="SummaryState"/>.</summary>

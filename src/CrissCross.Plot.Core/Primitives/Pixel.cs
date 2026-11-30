@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 
 /// <summary>Represents a location on screen in pixel units.</summary>
 /// <remarks>Pixels use float precision and are distinct from axis-space <see cref="Coordinates"/> values, which use double precision.</remarks>
+[System.Diagnostics.DebuggerDisplay("Pixel: {X}")]
 public struct Pixel : IEquatable<Pixel>
 {
     /// <summary>Gets or sets the horizontal screen position; larger values are farther right.</summary>

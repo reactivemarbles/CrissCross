@@ -350,7 +350,7 @@ public partial class RichTextBox
 
         foreach (var list in document.QuerySelectorAll(markupElementName))
         {
-            if (!(list.PreviousElementSibling is { } previous) || previous.LocalName != markupElementName || previous.Attributes.Length != 0 || list.Attributes.Length != 0)
+            if (list.PreviousElementSibling is not { } previous || previous.LocalName != markupElementName || previous.Attributes.Length != 0 || list.Attributes.Length != 0)
             {
                 continue;
             }

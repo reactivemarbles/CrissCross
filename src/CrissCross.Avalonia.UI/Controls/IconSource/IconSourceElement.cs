@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents an icon that uses an IconSource as its content.</summary>
+[System.Diagnostics.DebuggerDisplay("IconSourceElement: {IconSource}")]
 public class IconSourceElement : IconElement
 {
     /// <summary>Property for <see cref="IconSource"/>.</summary>

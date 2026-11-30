@@ -16,6 +16,7 @@ namespace CrissCross.WinForms;
 /// <typeparam name="TViewModel">The type of the view model.</typeparam>
 /// <seealso cref="Form" />
 /// <seealso cref="IViewFor&lt;TViewModel&gt;" />
+[System.Diagnostics.DebuggerDisplay("NavigationForm: {ViewModel}")]
 public partial class NavigationForm<TViewModel> : NavigationForm, IViewFor<TViewModel>
 where TViewModel : class, IRxObject, new()
 {

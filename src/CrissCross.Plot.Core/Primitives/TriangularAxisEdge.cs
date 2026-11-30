@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Defines one edge of a triangular axis and its associated ticks and labels.</summary>
+[System.Diagnostics.DebuggerDisplay("TriangularAxisEdge: {Line}")]
 public class TriangularAxisEdge
 {
     /// <summary>Gets the maximum vertical coordinate of the unit triangle.</summary>

@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Represents a single item in a right-click pop-up menu.</summary>
+[System.Diagnostics.DebuggerDisplay("ContextMenuItem: {IsSeparator}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "PerformanceSharp",
     "PSH1005",

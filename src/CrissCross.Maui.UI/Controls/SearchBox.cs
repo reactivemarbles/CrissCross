@@ -11,6 +11,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Represents a search input that projects a shared <see cref="SearchQueryState"/> snapshot.</summary>
+[System.Diagnostics.DebuggerDisplay("SearchBox: {SearchState}")]
 public class SearchBox : SearchBar
 {
     /// <summary>Bindable property for <see cref="SearchState"/>.</summary>

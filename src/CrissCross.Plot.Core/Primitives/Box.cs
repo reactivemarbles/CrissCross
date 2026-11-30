@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Holds values and styles for drawing a box-and-whisker symbol.</summary>
+[System.Diagnostics.DebuggerDisplay("Box: {Position}")]
 public class Box : IHasFill, IHasLine
 {
     /// <summary>Gets or sets the position of the box along its orientation axis.</summary>

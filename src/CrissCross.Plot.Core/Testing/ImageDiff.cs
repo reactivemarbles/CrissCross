@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Testing;
 
 /// <summary>Compares two raster images to identify and quantify differences.</summary>
+[System.Diagnostics.DebuggerDisplay("ImageDiff: {NumberOfDifferentPixels}")]
 public class ImageDiff
 {
     /// <summary>Initializes a new instance of the <see cref="ImageDiff"/> class.</summary>

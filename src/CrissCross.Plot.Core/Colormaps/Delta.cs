@@ -33,6 +33,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Delta lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Delta: {Name}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Style",
     "SST1471",

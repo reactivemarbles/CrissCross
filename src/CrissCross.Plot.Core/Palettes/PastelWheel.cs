@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Pastel Wheel palette.</summary>
+[System.Diagnostics.DebuggerDisplay("PastelWheel: {Name}")]
 public class PastelWheel : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

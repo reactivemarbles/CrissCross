@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Summer Splash palette.</summary>
+[System.Diagnostics.DebuggerDisplay("SummerSplash: {Name}")]
 public class SummerSplash : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

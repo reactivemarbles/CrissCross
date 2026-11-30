@@ -25,6 +25,7 @@ namespace CrissCross.WPF.Plot;
 /// fixed number of data points. The UI is designed to work with CrissCross.Plot's WpfPlot and DataLogger for efficient data
 /// visualization. Thread safety is managed internally for observable subscriptions and UI updates. Dispose of instances
 /// to release resources when no longer needed.</remarks>
+[System.Diagnostics.DebuggerDisplay("DataLoggerUI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class DataLoggerUI : RxObject, IPlottableUI
 {

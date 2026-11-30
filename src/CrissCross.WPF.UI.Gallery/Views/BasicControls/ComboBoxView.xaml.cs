@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Interaction logic for ComboBoxView.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("ComboBoxView: {BindingRoot}")]
 public partial class ComboBoxView : IViewFor<ComboBoxViewModel>
 {
     /// <summary>The view model dependency property.</summary>

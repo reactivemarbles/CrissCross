@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Snackbar inform user of a process that an app has performed or will perform.</summary>
+[System.Diagnostics.DebuggerDisplay("Snackbar: {IsCloseButtonEnabled}")]
 public class Snackbar : global::Avalonia.Controls.ContentControl
 {
     /// <summary>Property for <see cref="IsCloseButtonEnabled"/>.</summary>

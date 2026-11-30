@@ -8,6 +8,7 @@ namespace CrissCross.WinForms.Test;
 
 /// <summary>SecondForm member.</summary>
 /// <seealso cref="Form" />
+[System.Diagnostics.DebuggerDisplay("SecondForm: {ToString(),nq}")]
 public partial class SecondForm : NavigationForm
 {
     /// <summary>Initializes a new instance of the <see cref="SecondForm"/> class.</summary>

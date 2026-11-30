@@ -40,6 +40,7 @@ namespace CrissCross.WPF.Plot;
 /// binding and command handling, enabling interactive editing of item properties such as name, line width, color, and
 /// visibility. The view automatically initializes its data context and binds UI controls to corresponding view model
 /// properties when activated.</remarks>
+[System.Diagnostics.DebuggerDisplay("RightPropertiesView: {BindingRoot}")]
 [SupportedOSPlatform("windows")]
 public partial class RightPropertiesView : IViewFor<RightPropertiesViewModel>
 {

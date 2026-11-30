@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 namespace CrissCross.WPF.UI.Gallery.Views;
 
 /// <summary>Color controls grouped page.</summary>
+[System.Diagnostics.DebuggerDisplay("ColorControlsView: {BindingRoot}")]
 public partial class ColorControlsView : IViewFor<ColorControlsViewModel>
 {
     /// <summary>The view model dependency property.</summary>

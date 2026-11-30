@@ -7,6 +7,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <param name="xAxis">The horizontal axis to constrain.</param>
 /// <param name="yAxis">The vertical axis to constrain.</param>
 /// <param name="limits">The maximum axis limits.</param>
+[System.Diagnostics.DebuggerDisplay("MaximumBoundary: {Limits}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

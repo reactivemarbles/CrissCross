@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders an ellipse, elliptical sector, or annulus.</summary>
+[System.Diagnostics.DebuggerDisplay("Ellipse: {IsVisible}")]
 public class Ellipse : IPlottable, IHasLine, IHasFill, IHasLegendText
 {
     /// <summary>Gets or sets the center coordinate of the ellipse.</summary>

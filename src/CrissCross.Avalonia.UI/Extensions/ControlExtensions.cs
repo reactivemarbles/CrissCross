@@ -61,7 +61,7 @@ public static class ControlExtensions
                     return child;
                 }
 
-                if (!(child is Control childControl))
+                if (child is not Control childControl)
                 {
                     continue;
                 }

@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that lets a user pick a color using sliders and a color preview.</summary>
+[System.Diagnostics.DebuggerDisplay("ColorPicker: {Color}")]
 public class ColorPicker : TemplatedControl
 {
     /// <summary>Property for <see cref="Color"/>.</summary>

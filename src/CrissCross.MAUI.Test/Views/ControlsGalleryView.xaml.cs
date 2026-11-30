@@ -7,6 +7,7 @@ using Splat;
 namespace CrissCross.MAUI.Test;
 
 /// <summary>Hosts the ControlsGallery view model using native MAUI bindings.</summary>
+[System.Diagnostics.DebuggerDisplay("ControlsGalleryView: {ViewModel}")]
 [XamlCompilation(XamlCompilationOptions.Compile)]
 public partial class ControlsGalleryView : ContentPage, IViewFor<ControlsGalleryViewModel>
 {

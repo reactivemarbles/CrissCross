@@ -20,6 +20,7 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>Provides the WPF plot context menu.</summary>
+[System.Diagnostics.DebuggerDisplay("WpfPlotMenu: {DefaultSaveImageFilename}")]
 public class WpfPlotMenu : IPlotMenu
 {
     /// <summary>The control that owns the menu.</summary>

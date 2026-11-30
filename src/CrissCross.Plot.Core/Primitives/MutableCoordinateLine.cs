@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Provides mutable endpoints and bounds for a coordinate line.</summary>
+[System.Diagnostics.DebuggerDisplay("MutableCoordinateLine: {X1}")]
 public class MutableCoordinateLine
 {
     /// <summary>Gets or sets the first endpoint's X coordinate.</summary>

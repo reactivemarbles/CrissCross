@@ -8,6 +8,7 @@ using ReactiveUI.SourceGenerators;
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
 /// <summary>Provides complete BBCodeBlock syntax examples.</summary>
+[System.Diagnostics.DebuggerDisplay("BBCodeBlockViewModel: {ExampleGroups}")]
 public partial class BBCodeBlockViewModel : RxObject
 {
     /// <summary>The deterministic local image used by image examples.</summary>

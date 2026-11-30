@@ -9,6 +9,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Streams coordinate pairs into a fixed-capacity buffer for plotting.</summary>
 /// <param name="capacity">The maximum number of points retained by the streamer.</param>
+[System.Diagnostics.DebuggerDisplay("DataStreamerXY: {IsVisible}")]
 public class DataStreamerXY(int capacity) : IPlottable, IManagesAxisLimits, IHasLine, IHasLegendText, IHasMarker
 {
     /// <summary>Gets or sets whether the streamer is visible.</summary>

@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a workflow stepper or wizard-progress surface.</summary>
+[System.Diagnostics.DebuggerDisplay("Stepper: {State}")]
 public class Stepper : ItemsControl
 {
     /// <summary>Property for <see cref="State"/>.</summary>

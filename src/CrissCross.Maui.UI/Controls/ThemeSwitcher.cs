@@ -11,6 +11,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays and changes a shared theme preference snapshot.</summary>
+[System.Diagnostics.DebuggerDisplay("ThemeSwitcher: {ThemeState}")]
 public class ThemeSwitcher : ContentView
 {
     /// <summary>Bindable property for <see cref="ThemeState"/>.</summary>

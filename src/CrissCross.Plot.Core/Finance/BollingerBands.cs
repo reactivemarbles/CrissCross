@@ -6,6 +6,7 @@ using CrissCross.Plot.Statistics;
 namespace CrissCross.Plot.Finance;
 
 /// <summary>Calculates Bollinger Bands and their corresponding dates for OHLC data.</summary>
+[System.Diagnostics.DebuggerDisplay("BollingerBands: {Means}")]
 public class BollingerBands
 {
     /// <summary>Gets the simple moving average values.</summary>

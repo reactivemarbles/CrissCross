@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.PathStrategies;
 
 /// <summary>Connects points with Catmull-Rom cubic splines and skips NaN values to create path gaps.</summary>
+[System.Diagnostics.DebuggerDisplay("CubicSpline: {Tension}")]
 public class CubicSpline : IPathStrategy
 {
     /// <summary>The number of segments used to calculate each cubic control point.</summary>

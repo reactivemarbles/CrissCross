@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Penumbra palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Penumbra: {Name}")]
 public class Penumbra : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

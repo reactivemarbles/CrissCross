@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders open-high-low-close data as financial bars.</summary>
 /// <param name="data">The OHLC data source.</param>
+[System.Diagnostics.DebuggerDisplay("OhlcPlot: {IsVisible}")]
 public class OhlcPlot(IOHLCSource data) : IPlottable
 {
     /// <summary>Gets or sets the fractional width of an OHLC symbol relative to its time span.</summary>

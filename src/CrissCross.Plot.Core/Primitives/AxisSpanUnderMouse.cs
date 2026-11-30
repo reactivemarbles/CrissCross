@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Stores the state captured when an axis span is interacted with.</summary>
+[System.Diagnostics.DebuggerDisplay("AxisSpanUnderMouse: {IsResizing}")]
 public class AxisSpanUnderMouse
 {
     /// <summary>Gets or sets the axis span under the pointer.</summary>

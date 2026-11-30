@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Statistics;
 
 /// <summary>Represents the probability density of a normally distributed population.</summary>
+[System.Diagnostics.DebuggerDisplay("ProbabilityDensity: {Mean}")]
 public class ProbabilityDensity
 {
     /// <summary>Gets the mean of the distribution.</summary>

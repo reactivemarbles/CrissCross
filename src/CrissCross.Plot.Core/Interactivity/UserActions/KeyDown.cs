@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Interactivity.UserActions;
 
 /// <summary>Represents a key-pressed action.</summary>
 /// <param name="Key">The key that was pressed.</param>
+[System.Diagnostics.DebuggerDisplay("KeyDown: {Device}")]
 public record struct KeyDown(Key Key) : IUserAction
 {
     /// <summary>Gets the device associated with the action.</summary>

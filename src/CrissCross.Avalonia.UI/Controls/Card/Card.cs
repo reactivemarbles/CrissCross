@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Simple Card with content and <see cref="Footer"/>.</summary>
+[System.Diagnostics.DebuggerDisplay("Card: {Footer}")]
 public class Card : global::Avalonia.Controls.ContentControl
 {
     /// <summary>Property for <see cref="Footer"/>.</summary>

@@ -35,6 +35,7 @@ namespace CrissCross.Plot.Triangulation;
 /// <summary>Represents a triangulated 3D triangle.</summary>
 /// <param name="Index">The triangle index.</param>
 /// <param name="Points">The three triangle vertices.</param>
+[System.Diagnostics.DebuggerDisplay("Triangle3D: {MinZ}")]
 public readonly record struct Triangle3D(int Index, IEnumerable<Coordinates3d> Points)
 {
     /// <summary>Gets the minimum Z coordinate.</summary>

@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Magma lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Magma: {Name}")]
 public class Magma : IColormap
 {
     /// <summary>The palette used to map normalized positions to colors.</summary>

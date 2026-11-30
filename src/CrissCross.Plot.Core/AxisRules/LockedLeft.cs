@@ -6,6 +6,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <summary>Locks the minimum coordinate of a horizontal axis.</summary>
 /// <param name="xAxis">The horizontal axis to constrain.</param>
 /// <param name="xMin">The fixed minimum coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("LockedLeft: {XAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents an alarm management control.</summary>
+[System.Diagnostics.DebuggerDisplay("Alarms: {AlarmItems}")]
 public class Alarms : TemplatedControl
 {
     /// <summary>Property for <see cref="AlarmItems"/>.</summary>

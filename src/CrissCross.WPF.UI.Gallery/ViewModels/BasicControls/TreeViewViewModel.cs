@@ -13,6 +13,7 @@ namespace CrissCross.WPF.UI.Gallery.ViewModels;
 /// <remarks>This view model is typically used in MVVM architectures to facilitate interaction between a tree view
 /// UI component and the underlying data. It inherits from RxObject to support reactive property change
 /// notifications.</remarks>
+[System.Diagnostics.DebuggerDisplay("TreeViewViewModel: {Family}")]
 public class TreeViewViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="TreeViewViewModel"/> class.</summary>

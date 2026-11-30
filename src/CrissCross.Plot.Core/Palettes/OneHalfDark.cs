@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the One Half dark palette.</summary>
+[System.Diagnostics.DebuggerDisplay("OneHalfDark: {Name}")]
 public class OneHalfDark : IPalette
 {
     /// <summary>Contains the hex values used to construct the palette.</summary>

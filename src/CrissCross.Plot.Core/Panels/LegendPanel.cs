@@ -5,6 +5,7 @@ namespace CrissCross.Plot.Panels;
 
 /// <summary>Provides the panel used to arrange and render a plot legend.</summary>
 /// <param name="legend">The legend rendered by this panel.</param>
+[System.Diagnostics.DebuggerDisplay("LegendPanel: {Legend}")]
 public class LegendPanel(Legend legend) : PanelBase
 {
     /// <summary>The default padding around the legend.</summary>

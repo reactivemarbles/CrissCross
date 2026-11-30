@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a point in coordinate space (X and Y axis units).</summary>
 /// <param name="x">The horizontal coordinate.</param>
 /// <param name="y">The vertical coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("Coordinates: {X}")]
 public struct Coordinates(double x, double y) : IEquatable<Coordinates>
 {
     /// <summary>Gets a coordinate whose values are both NaN.</summary>

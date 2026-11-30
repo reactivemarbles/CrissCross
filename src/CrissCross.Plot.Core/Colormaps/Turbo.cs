@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Turbo lookup-table colormap.</summary>
+[System.Diagnostics.DebuggerDisplay("Turbo: {Name}")]
 public class Turbo : IColormap
 {
     /// <summary>The palette used to map normalized positions to colors.</summary>

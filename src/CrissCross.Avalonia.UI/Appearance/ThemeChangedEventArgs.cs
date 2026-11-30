@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Appearance;
 /// <summary>Provides data for application theme changes.</summary>
 /// <param name="currentTheme">The current application theme.</param>
 /// <param name="accentColor">The current accent color.</param>
+[System.Diagnostics.DebuggerDisplay("ThemeChangedEventArgs: {CurrentTheme}")]
 public sealed class ThemeChangedEventArgs(ApplicationTheme currentTheme, Color accentColor) : EventArgs
 {
     /// <summary>Gets the current application theme.</summary>

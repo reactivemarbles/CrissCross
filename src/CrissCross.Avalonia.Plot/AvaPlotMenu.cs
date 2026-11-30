@@ -28,6 +28,7 @@ namespace CrissCross.Avalonia.Plot;
 #endif
 
 /// <summary>Provides context-menu actions for the Avalonia plot control.</summary>
+[System.Diagnostics.DebuggerDisplay("AvaPlotMenu: {DefaultSaveImageFilename}")]
 public class AvaPlotMenu : IPlotMenu
 {
     /// <summary>The number of color bytes in each image pixel.</summary>

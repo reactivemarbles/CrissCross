@@ -7,6 +7,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a sampled signal as a line at both high and low display densities.</summary>
 /// <param name="data">The signal source to render.</param>
+[System.Diagnostics.DebuggerDisplay("Signal: {IsVisible}")]
 public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHasLegendText, IGetNearest
 {
     /// <summary>Gets or sets whether this signal is visible.</summary>

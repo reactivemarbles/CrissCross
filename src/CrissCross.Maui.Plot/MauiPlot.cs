@@ -15,6 +15,7 @@ namespace CrissCross.Maui.Plot;
 #endif
 
 /// <summary>Provides an interactive native MAUI plot control.</summary>
+[System.Diagnostics.DebuggerDisplay("MauiPlot: {Plot}")]
 public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
 {
     /// <summary>The number of taps required to autoscale the plot.</summary>

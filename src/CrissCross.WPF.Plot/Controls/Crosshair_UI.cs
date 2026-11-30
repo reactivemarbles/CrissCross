@@ -22,6 +22,7 @@ namespace CrissCross.WPF.Plot;
 /// crosshair markers and coordinate information. It supports both numeric and date/time axes, and can subscribe to
 /// coordinate updates for interactive crosshair movement. Thread safety is not guaranteed; ensure that interactions
 /// with UI elements occur on the appropriate thread.</remarks>
+[System.Diagnostics.DebuggerDisplay("Crosshair_UI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class Crosshair_UI : RxObject, IPlottableUI
 {

@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Presents a form input with shared validation state, helper text, and required-field metadata.</summary>
+[System.Diagnostics.DebuggerDisplay("ReactiveFormField: {Header}")]
 public class ReactiveFormField : ContentControl
 {
     /// <summary>Property for <see cref="Header"/>.</summary>

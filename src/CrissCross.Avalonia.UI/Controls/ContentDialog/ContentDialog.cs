@@ -17,6 +17,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Dialogue displayed inside the application covering its internals, displaying some content.</summary>
+[System.Diagnostics.DebuggerDisplay("ContentDialog: {Title}")]
 public class ContentDialog : ContentControl
 {
     /// <summary>Property for <see cref="Title"/>.</summary>

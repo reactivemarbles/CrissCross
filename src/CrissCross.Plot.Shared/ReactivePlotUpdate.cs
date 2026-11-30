@@ -26,6 +26,7 @@ namespace CrissCross.WPF.Plot;
 /// <param name="Sequence">A monotonic sequence value supplied by the source adapter.</param>
 /// <param name="MaxPoints">The optional retention limit for the target series.</param>
 /// <param name="Style">Optional immutable series styling.</param>
+[System.Diagnostics.DebuggerDisplay("ReactivePlotUpdate: {ToString(),nq}")]
 public sealed record ReactivePlotUpdate(
     PlotSeriesKey Key,
     PlotType PlotType,

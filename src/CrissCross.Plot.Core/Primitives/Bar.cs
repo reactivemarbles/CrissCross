@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace CrissCross.Plot;
 
 /// <summary>Represents a single bar in a bar chart.</summary>
+[System.Diagnostics.DebuggerDisplay("Bar: {Position}")]
 public class Bar : IHasFill, IHasLine
 {
     /// <summary>

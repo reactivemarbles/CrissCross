@@ -4,6 +4,7 @@
 namespace CrissCross.Plot;
 
 /// <summary>Holds a collection of bars which are all styled the same and have a common label.</summary>
+[System.Diagnostics.DebuggerDisplay("BarSeries: {Bars}")]
 [Obsolete("temporarially not in use", true)]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",

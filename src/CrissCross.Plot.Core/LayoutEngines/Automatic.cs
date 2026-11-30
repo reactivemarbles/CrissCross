@@ -5,6 +5,7 @@
 namespace CrissCross.Plot.LayoutEngines;
 
 /// <summary>Measures panels and adds the padding needed to fit them around the data area.</summary>
+[System.Diagnostics.DebuggerDisplay("Automatic: {SizeForAxisPanelsWithoutData}")]
 public class Automatic : LayoutEngineBase, ILayoutEngine
 {
     /// <summary>Gets or sets the size used for axis panels when they have no data.</summary>

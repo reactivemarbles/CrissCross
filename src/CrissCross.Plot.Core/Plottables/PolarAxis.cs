@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a polar coordinate system using configurable spokes and circles.</summary>
+[System.Diagnostics.DebuggerDisplay("PolarAxis: {IsVisible}")]
 public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
 {
     /// <summary>Gets or sets a value indicating whether the axis is visible.</summary>

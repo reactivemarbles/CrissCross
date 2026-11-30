@@ -6,6 +6,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a straight polar axis line extending outward from the origin.</summary>
 /// <param name="angle">The direction of the spoke.</param>
 /// <param name="length">The length of the spoke.</param>
+[System.Diagnostics.DebuggerDisplay("PolarAxisSpoke: {Angle}")]
 public class PolarAxisSpoke(Angle angle, double length) : IHasLine
 {
     /// <summary>Gets or sets the direction of the spoke.</summary>

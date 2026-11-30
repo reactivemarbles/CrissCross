@@ -10,6 +10,7 @@ namespace CrissCross.Plot.Plottables;
 /// <param name="xErrorsNegative">The negative x errors, if supplied.</param>
 /// <param name="yErrorsPositive">The positive y errors, if supplied.</param>
 /// <param name="yErrorsNegative">The negative y errors, if supplied.</param>
+[System.Diagnostics.DebuggerDisplay("ErrorBar: {IsVisible}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Parameter names are retained for existing named-argument callers.")]
 public class ErrorBar(
     IReadOnlyList<double> xs,

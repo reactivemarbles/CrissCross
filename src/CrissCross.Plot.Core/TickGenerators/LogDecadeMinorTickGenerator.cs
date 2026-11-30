@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates logarithmically spaced minor ticks within each visible decade.</summary>
+[System.Diagnostics.DebuggerDisplay("LogDecadeMinorTickGenerator: {TicksPerDecade}")]
 public class LogDecadeMinorTickGenerator : IMinorTickGenerator
 {
     /// <summary>The base used to distribute ticks within each decade.</summary>

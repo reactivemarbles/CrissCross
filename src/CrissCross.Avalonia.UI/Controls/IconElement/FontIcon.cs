@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents an icon that uses a glyph from the specified font.</summary>
+[System.Diagnostics.DebuggerDisplay("FontIcon: {FontFamily}")]
 public class FontIcon : IconElement
 {
     /// <summary>Property for <see cref="FontFamily"/>.</summary>

@@ -100,7 +100,7 @@ public static class WindowBackgroundManager
         _ = WindowBackdrop.RemoveTitlebarBackground(window);
         foreach (var subWindow in window.OwnedWindows)
         {
-            if (!(subWindow is Window windowSubWindow))
+            if (subWindow is not Window windowSubWindow)
             {
                 continue;
             }

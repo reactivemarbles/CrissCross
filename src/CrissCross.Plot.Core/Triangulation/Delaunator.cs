@@ -35,6 +35,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Creates and queries a Delaunay triangulation.</summary>
+[System.Diagnostics.DebuggerDisplay("Delaunator: {Triangles}")]
 public class Delaunator
 {
     /// <summary>The number of vertices in each triangle.</summary>

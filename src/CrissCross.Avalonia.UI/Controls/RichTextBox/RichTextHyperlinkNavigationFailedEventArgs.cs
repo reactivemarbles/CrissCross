@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// <summary>Describes a failure to open a document hyperlink.</summary>
 /// <param name="navigationUri">The requested navigation address.</param>
 /// <param name="message">The failure explanation.</param>
+[System.Diagnostics.DebuggerDisplay("RichTextHyperlinkNavigationFailedEventArgs: {NavigationUri}")]
 public sealed class RichTextHyperlinkNavigationFailedEventArgs(string navigationUri, string message) : EventArgs
 {
     /// <summary>Gets the requested navigation address.</summary>

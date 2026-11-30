@@ -12,6 +12,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Represents a paging/navigation surface for local or remote MAUI data sources.</summary>
+[System.Diagnostics.DebuggerDisplay("DataPager: {PaginationState}")]
 public class DataPager : ContentView
 {
     /// <summary>Bindable property for <see cref="PaginationState"/>.</summary>

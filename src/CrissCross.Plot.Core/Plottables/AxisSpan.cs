@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Provides shared behavior for plottable spans drawn across axes.</summary>
+[System.Diagnostics.DebuggerDisplay("AxisSpan: {IsVisible}")]
 public abstract class AxisSpan : IPlottable, IHasLine, IHasFill, IHasLegendText
 {
     /// <summary>Gets or sets whether this span is visible.</summary>

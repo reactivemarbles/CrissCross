@@ -14,6 +14,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.Plot.Test;
 
 /// <summary>Interaction logic for MainWindow.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("MainWindow: {_viewBindings}")]
 public partial class MainWindow : IAmBuilt, IDisposable
 {
     /// <summary>The tracker property.</summary>

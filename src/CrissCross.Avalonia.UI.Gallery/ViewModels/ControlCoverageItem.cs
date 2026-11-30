@@ -8,4 +8,5 @@ namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 /// <param name="Family">The public control family name.</param>
 /// <param name="Example">The discoverable gallery page or host name.</param>
 /// <param name="Notes">The topology or composition note for the example.</param>
+[System.Diagnostics.DebuggerDisplay("ControlCoverageItem: {ToString(),nq}")]
 public sealed record ControlCoverageItem(string Family, string Example, string Notes);

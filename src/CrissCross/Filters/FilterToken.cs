@@ -18,6 +18,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="FilterToken"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("FilterToken: {Field}")]
 public sealed class FilterToken(
     string field,
     FilterOperator @operator,

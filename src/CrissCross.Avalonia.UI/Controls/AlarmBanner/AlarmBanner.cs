@@ -15,6 +15,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// AlarmBanner is an inline notification optimized for industrial/commercial alarm messages.
 /// It reuses the InfoBar visual language and supports acknowledgement and close actions.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("AlarmBanner: {IsActive}")]
 public class AlarmBanner : global::Avalonia.Controls.ContentControl
 {
     /// <summary>Identifies the <see cref="IsActive"/> dependency property.</summary>

@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Storage;
 #endif
 
 /// <summary>An implementation of IStore that saves data to a JSON file.</summary>
+[System.Diagnostics.DebuggerDisplay("JsonFileStore: {FolderPath}")]
 [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
     "Arbitrary runtime value types require dynamic JSON serialization metadata.")]
 [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(

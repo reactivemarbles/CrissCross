@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Provides a grayscale colormap that transitions from white to black.</summary>
+[System.Diagnostics.DebuggerDisplay("GrayscaleReversed: {Name}")]
 public class GrayscaleReversed : IColormap
 {
     /// <summary>The greatest value representable by a byte.</summary>

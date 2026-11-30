@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a control that allows users to select a color using HSV model.</summary>
+[System.Diagnostics.DebuggerDisplay("ColorSelector: {SelectedColor}")]
 public class ColorSelector : TemplatedControl
 {
     /// <summary>Property for <see cref="SelectedColor"/>.</summary>

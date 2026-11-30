@@ -6,6 +6,7 @@ namespace CrissCross.Plot.AxisRules;
 /// <summary>Locks the minimum coordinate of a vertical axis.</summary>
 /// <param name="yAxis">The vertical axis to constrain.</param>
 /// <param name="yMin">The fixed minimum coordinate.</param>
+[System.Diagnostics.DebuggerDisplay("LockedBottom: {YAxis}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST1305",

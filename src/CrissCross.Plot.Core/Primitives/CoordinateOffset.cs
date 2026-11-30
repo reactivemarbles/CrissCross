@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a distance between coordinates in axis units.</summary>
 /// <param name="x">The horizontal offset.</param>
 /// <param name="y">The vertical offset.</param>
+[System.Diagnostics.DebuggerDisplay("CoordinateOffset: {X}")]
 public readonly struct CoordinateOffset(double x, double y) : IEquatable<CoordinateOffset>
 {
     /// <summary>Gets the horizontal offset.</summary>

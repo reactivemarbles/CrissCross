@@ -11,6 +11,7 @@ namespace CrissCross.Maui.UI.Controls;
 #endif
 
 /// <summary>Displays validation and metadata for a reactive form field.</summary>
+[System.Diagnostics.DebuggerDisplay("ReactiveFormField: {FieldState}")]
 public class ReactiveFormField : ContentView
 {
     /// <summary>Bindable property for <see cref="FieldState"/>.</summary>

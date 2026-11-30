@@ -5,6 +5,7 @@ namespace CrissCross.Plot.DataGenerators;
 
 /// <summary>Generates deterministic or random financial price data.</summary>
 /// <param name="seed">An optional random-number seed.</param>
+[System.Diagnostics.DebuggerDisplay("FinancialDataGenerator: {_randomData}")]
 public class FinancialDataGenerator(int? seed = null)
 {
     /// <summary>Starting lower bound for generated prices.</summary>

@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>A toggle button with a gel/glass-like appearance.</summary>
+[System.Diagnostics.DebuggerDisplay("GelToggleButton: {GlareBrush}")]
 public class GelToggleButton : global::Avalonia.Controls.Primitives.ToggleButton
 {
     /// <summary>Property for <see cref="GlareBrush"/>.</summary>

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>Represents pixel padding on each edge of a rectangle.</summary>
+[System.Diagnostics.DebuggerDisplay("PixelPadding: {Horizontal}")]
 public struct PixelPadding : IEquatable<PixelPadding>
 {
     /// <summary>Gets or sets the left padding.</summary>

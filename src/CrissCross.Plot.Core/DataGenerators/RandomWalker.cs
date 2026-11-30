@@ -7,6 +7,7 @@ namespace CrissCross.Plot.DataGenerators;
 /// <param name="seed">An optional random-number seed.</param>
 /// <param name="firstValue">The initial value of the walk.</param>
 /// <param name="multiplier">The scale applied to each random step.</param>
+[System.Diagnostics.DebuggerDisplay("RandomWalker: {_gen}")]
 public class RandomWalker(int? seed = null, double firstValue = 0, double multiplier = 1)
 {
     /// <summary>Half of the unit interval used to center random steps.</summary>

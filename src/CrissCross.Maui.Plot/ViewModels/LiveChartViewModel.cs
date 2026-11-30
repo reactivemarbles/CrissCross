@@ -41,6 +41,7 @@ namespace CrissCross.Maui.Plot;
 /// chart elements, axis management, and commands for interactive features such as crosshairs, labels, and menu
 /// expansion. The view model supports dynamic updates to chart visuals and user-driven configuration. Thread safety is
 /// not guaranteed; interactions should occur on the UI thread.</remarks>
+[System.Diagnostics.DebuggerDisplay("LiveChartViewModel: {Axes}")]
 public partial class LiveChartViewModel : RxObject
 {
     /// <summary>The upper boundary used for manual Y-axis scaling.</summary>

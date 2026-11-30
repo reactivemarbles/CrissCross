@@ -6,6 +6,7 @@ namespace CrissCross.Plot.AxisRules;
 
 /// <summary>Adjusts the vertical axis limits so they align with major tick intervals.</summary>
 /// <param name="yAxis">The vertical axis whose limits are snapped to its ticks.</param>
+[System.Diagnostics.DebuggerDisplay("SnapToTicksY: {YAxis}")]
 public class SnapToTicksY(
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",

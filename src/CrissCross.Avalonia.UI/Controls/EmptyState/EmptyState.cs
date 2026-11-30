@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Presents a consistent no-data, no-results, error, offline, or permission-required state.</summary>
+[System.Diagnostics.DebuggerDisplay("EmptyState: {Model}")]
 public class EmptyState : ContentControl
 {
     /// <summary>Property for <see cref="Model"/>.</summary>

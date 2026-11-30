@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Stores and manages a fixed-length circular buffer of streamed values.</summary>
+[System.Diagnostics.DebuggerDisplay("DataStreamerSource: {Data}")]
 public class DataStreamerSource
 {
     /// <summary>Initializes a new instance of the <see cref="DataStreamerSource"/> class.</summary>

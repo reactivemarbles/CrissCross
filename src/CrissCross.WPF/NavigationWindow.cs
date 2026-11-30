@@ -24,6 +24,7 @@ namespace CrissCross.WPF;
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IUseNavigation" />
 /// <seealso cref="IActivatableView" />
+[System.Diagnostics.DebuggerDisplay("NavigationWindow: {CanNavigateBack}")]
 public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivatableView
 {
     /// <summary>The navigate back is enabled property.</summary>

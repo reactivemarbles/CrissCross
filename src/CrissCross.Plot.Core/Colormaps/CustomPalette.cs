@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>A palette of colors with "hard edges" (no interpolation between colors).</summary>
+[System.Diagnostics.DebuggerDisplay("CustomPalette: {Name}")]
 public class CustomPalette : IColormap
 {
     /// <summary>The colors in this palette.</summary>

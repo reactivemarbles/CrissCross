@@ -11,6 +11,7 @@ namespace CrissCross.Plot.Interactivity;
 /// Custom user input actions may be supplied, and the list of responses can be 
 /// modified to achieve total control over interaction behavior.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("UserInputProcessor: {PlotControl}")]
 public class UserInputProcessor
 {
     /// <summary>Tracks which keys are currently pressed.</summary>

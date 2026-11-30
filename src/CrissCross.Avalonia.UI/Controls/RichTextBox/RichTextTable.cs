@@ -11,6 +11,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Describes an HTML table with positioned, optionally spanning cells.</summary>
+[System.Diagnostics.DebuggerDisplay("RichTextTable: {Cells}")]
 public sealed class RichTextTable
 {
     /// <summary>Gets the cells in source order.</summary>

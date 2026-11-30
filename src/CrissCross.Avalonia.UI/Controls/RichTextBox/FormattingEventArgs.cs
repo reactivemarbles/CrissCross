@@ -18,6 +18,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// <remarks>
 /// Initializes a new instance of the <see cref="FormattingEventArgs"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("FormattingEventArgs: {FormatType}")]
 public class FormattingEventArgs(RoutedEvent routedEvent, object source, TextFormatType formatType, string affectedText) : RoutedEventArgs(routedEvent, source)
 {
     /// <summary>Gets the type of formatting that was applied.</summary>

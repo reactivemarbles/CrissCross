@@ -9,6 +9,7 @@ namespace CrissCross.Plot.Plottables;
 /// A tooltip displays a text bubble pointing to a specific location in X/Y space.
 /// The position of the bubble moves according to the axis limits to best display the text in the data area.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("Tooltip: {LabelLocation}")]
 public class Tooltip : LabelStyleProperties, IPlottable, IHasLine, IHasFill
 {
     /// <summary>Gets or sets location in coordinate space where the text of the tooltip will be displayed.</summary>

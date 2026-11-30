@@ -11,6 +11,7 @@ namespace CrissCross.WPF.Benchmarks;
 
 /// <summary>Benchmarks the platform-neutral bidirectional navigation registry.</summary>
 /// <remarks>This is the default benchmark when the project is run without command-line arguments.</remarks>
+[System.Diagnostics.DebuggerDisplay("NavigationRegistryBenchmark: {_registry}")]
 [MemoryDiagnoser]
 public class NavigationRegistryBenchmark
 {

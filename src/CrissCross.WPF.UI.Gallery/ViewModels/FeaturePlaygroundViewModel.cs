@@ -15,6 +15,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
 /// <summary>Reactive manual-QA view model for the gallery feature playground.</summary>
+[System.Diagnostics.DebuggerDisplay("FeaturePlaygroundViewModel: {RunImportCommand}")]
 public sealed class FeaturePlaygroundViewModel : RxObject
 {
     /// <summary>The initial page index.</summary>

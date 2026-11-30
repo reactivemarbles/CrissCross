@@ -9,6 +9,7 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents a compact selectable or removable chip/tag item.</summary>
+[System.Diagnostics.DebuggerDisplay("ChipModel: {Key}")]
 public sealed class ChipModel
 {
     /// <inheritdoc />

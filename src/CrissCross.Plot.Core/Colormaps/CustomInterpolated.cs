@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>A custom palette which smoothly blends across a collection of colors using linear interpolation.</summary>
+[System.Diagnostics.DebuggerDisplay("CustomInterpolated: {Name}")]
 public class CustomInterpolated : IColormap
 {
     /// <summary>The colors used to interpolate the palette.</summary>

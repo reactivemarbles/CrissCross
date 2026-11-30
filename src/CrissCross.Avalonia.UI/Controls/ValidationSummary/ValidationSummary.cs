@@ -12,6 +12,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Presents aggregate validation messages and exposes a field navigation command hook.</summary>
+[System.Diagnostics.DebuggerDisplay("ValidationSummary: {SummaryState}")]
 public class ValidationSummary : ItemsControl
 {
     /// <summary>Property for <see cref="SummaryState"/>.</summary>

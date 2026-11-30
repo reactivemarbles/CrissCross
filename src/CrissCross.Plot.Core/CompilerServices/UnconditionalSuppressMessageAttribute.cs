@@ -7,6 +7,7 @@ namespace System.Diagnostics.CodeAnalysis;
 /// <summary>Suppresses a trimming warning when the affected code has a documented justification.</summary>
 /// <param name="category">The category of the warning.</param>
 /// <param name="checkId">The identifier of the warning.</param>
+[System.Diagnostics.DebuggerDisplay("UnconditionalSuppressMessageAttribute: {Category}")]
 [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]
 public sealed class UnconditionalSuppressMessageAttribute(string category, string checkId) : Attribute
 {

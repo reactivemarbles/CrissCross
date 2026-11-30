@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Provides accessible document coordinates and editing actions.</summary>
+[System.Diagnostics.DebuggerDisplay("RichTextBox: {IsAutomationReadOnly}")]
 public partial class RichTextBox
 {
     /// <summary>Gets whether accessibility clients may change document content.</summary>

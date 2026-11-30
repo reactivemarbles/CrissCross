@@ -121,7 +121,7 @@ public sealed class AvaloniaControlCoverageTests
             var actionCount = 0;
             foreach (var descendant in control.GetVisualDescendants())
             {
-                if (!(descendant is global::Avalonia.Controls.Button action))
+                if (descendant is not global::Avalonia.Controls.Button action)
                 {
                     continue;
                 }

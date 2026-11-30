@@ -14,6 +14,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// Represents a combo box control that allows users to select an item from a drop-down list, with support for
 /// customizing the corner radius of the control.
 /// </summary>
+[System.Diagnostics.DebuggerDisplay("ComboBox: {CornerRadius}")]
 public class ComboBox : global::Avalonia.Controls.ComboBox
 {
     /// <summary>

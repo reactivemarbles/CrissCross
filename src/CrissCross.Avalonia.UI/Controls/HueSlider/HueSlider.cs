@@ -13,6 +13,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a slider for selecting hue values from 0-360.</summary>
+[System.Diagnostics.DebuggerDisplay("HueSlider: {SelectedHue}")]
 public class HueSlider : RangeBase
 {
     /// <summary>Property for <see cref="SelectedHue"/>.</summary>

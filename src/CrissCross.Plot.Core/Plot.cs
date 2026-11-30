@@ -9,6 +9,7 @@ using CrissCross.Plot.Stylers;
 namespace CrissCross.Plot;
 
 /// <summary>Owns the plottables, axes, layout, and rendering state for a figure.</summary>
+[System.Diagnostics.DebuggerDisplay("Plot: {PlottableList}")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "StyleSharp",
     "SST2300",

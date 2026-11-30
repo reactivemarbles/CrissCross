@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Nero color palette.</summary>
+[System.Diagnostics.DebuggerDisplay("Nero: {Name}")]
 public class Nero : IPalette
 {
     /// <summary>The hexadecimal color values in the palette.</summary>

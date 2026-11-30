@@ -18,6 +18,7 @@ namespace CrissCross;
 /// <remarks>
 /// Initializes a new instance of the <see cref="BusyOperation"/> class.
 /// </remarks>
+[System.Diagnostics.DebuggerDisplay("BusyOperation: {Title}")]
 public sealed class BusyOperation(
     string title,
     string? message = null,

@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a scale bar with optional horizontal and vertical labels.</summary>
+[System.Diagnostics.DebuggerDisplay("ScaleBar: {IsVisible}")]
 public class ScaleBar : IPlottable, IHasLine
 {
     /// <summary>Gets or sets whether this scale bar is visible.</summary>

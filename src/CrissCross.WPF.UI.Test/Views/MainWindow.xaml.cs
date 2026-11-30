@@ -8,6 +8,7 @@ using CrissCross.WPF.UI.Test.ViewModels;
 namespace CrissCross.WPF.UI.Test.Views;
 
 /// <summary>Interaction logic for MainWindow.xaml.</summary>
+[System.Diagnostics.DebuggerDisplay("MainWindow: {Tracker}")]
 public partial class MainWindow : INavigationWindow
 {
     /// <summary>The tracker property.</summary>

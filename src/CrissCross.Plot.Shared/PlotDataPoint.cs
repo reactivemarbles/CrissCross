@@ -19,4 +19,5 @@ namespace CrissCross.WPF.Plot;
 /// <summary>Represents one normalized numeric plot coordinate.</summary>
 /// <param name="X">The numeric or OLE Automation date X value.</param>
 /// <param name="Y">The Y value.</param>
+[System.Diagnostics.DebuggerDisplay("PlotDataPoint: {ToString(),nq}")]
 public readonly record struct PlotDataPoint(double X, double Y);

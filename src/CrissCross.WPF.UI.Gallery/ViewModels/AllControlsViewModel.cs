@@ -12,6 +12,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
 /// <summary>AllControlsViewModel provides a searchable, data-driven list of control demos.</summary>
+[System.Diagnostics.DebuggerDisplay("AllControlsViewModel: {FilterText}")]
 public class AllControlsViewModel : RxObject
 {
     /// <summary>The delay applied before refreshing the control filter.</summary>

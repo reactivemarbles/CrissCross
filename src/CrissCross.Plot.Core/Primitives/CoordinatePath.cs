@@ -8,6 +8,7 @@ namespace CrissCross.Plot;
 /// <summary>Represents a path of coordinates and whether it is closed.</summary>
 /// <param name="points">The points in the path.</param>
 /// <param name="close">Whether the path connects its last point to its first.</param>
+[System.Diagnostics.DebuggerDisplay("CoordinatePath: {Points}")]
 public readonly struct CoordinatePath(Coordinates[] points, bool close) : IEquatable<CoordinatePath>
 {
     /// <summary>Gets the coordinate points in the path.</summary>

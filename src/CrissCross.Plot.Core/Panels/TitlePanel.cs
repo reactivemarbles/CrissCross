@@ -4,6 +4,7 @@
 namespace CrissCross.Plot.Panels;
 
 /// <summary>Measures and renders the title above the plot data area.</summary>
+[System.Diagnostics.DebuggerDisplay("TitlePanel: {IsVisible}")]
 public class TitlePanel : IPanel
 {
     /// <summary>Gets or sets the extra space above the title text.</summary>

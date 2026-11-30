@@ -9,6 +9,7 @@ namespace CrissCross.Plot.Plottables;
 
 /// <summary>Plots a dynamically updated sequence of coordinate data.</summary>
 /// <param name="coordinates">The initial coordinates, or null to start with an empty sequence.</param>
+[System.Diagnostics.DebuggerDisplay("DataLogger: {Data}")]
 public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IManagesAxisLimits, IHasLine, IHasMarker, IHasLegendText
 {
     /// <summary>Gets the underlying data source.</summary>

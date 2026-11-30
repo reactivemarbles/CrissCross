@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a straight line segment with interactive endpoint handles.</summary>
+[System.Diagnostics.DebuggerDisplay("InteractiveLineSegment: {IsVisible}")]
 public class InteractiveLineSegment : IPlottable, IHasInteractiveHandles
 {
     /// <summary>Identifies one endpoint of the line.</summary>

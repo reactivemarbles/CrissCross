@@ -7,6 +7,7 @@ using ReactiveUI;
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
 /// <summary>Reactive manual-QA view model for the BBCodeBlock control.</summary>
+[System.Diagnostics.DebuggerDisplay("BBCodeBlockPageViewModel: {LinkCommand}")]
 public sealed class BBCodeBlockPageViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="BBCodeBlockPageViewModel"/> class.</summary>
