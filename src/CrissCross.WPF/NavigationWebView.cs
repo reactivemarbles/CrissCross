@@ -4,6 +4,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -305,6 +306,7 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     /// to calling Microsoft.Web.WebView2.Core.CoreWebView2.GoBack on Microsoft.Web.WebView2.Wpf.WebView2.CoreWebView2
     ///     If CoreWebView2 hasn't been initialized yet then does nothing.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void GoBack() => _webBrowser?.GoBack();
 
     /// <summary>
@@ -313,12 +315,14 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     /// Microsoft.Web.WebView2.Wpf.WebView2.CoreWebView2
     ///     If CoreWebView2 hasn't been initialized yet then does nothing.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void GoForward() => _webBrowser?.GoForward();
 
     /// <summary>
     /// Reloads the current page. Equivalent to calling Microsoft.Web.WebView2.Core.CoreWebView2.Reload
     ///     on Microsoft.Web.WebView2.Wpf.WebView2.CoreWebView2.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Reload() => _webBrowser?.Reload();
 
     /// <summary>
@@ -326,6 +330,7 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     /// Microsoft.Web.WebView2.Core.CoreWebView2.Stop
     ///     on Microsoft.Web.WebView2.Wpf.WebView2.CoreWebView2.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Stop() => _webBrowser?.Stop();
 
     /// <summary>
@@ -334,6 +339,7 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     ///     on Microsoft.Web.WebView2.Wpf.WebView2.CoreWebView2.
     /// </summary>
     /// <param name="htmlContent">Content of the HTML.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateToString(string htmlContent) => _webBrowser?.NavigateToString(htmlContent);
 
     /// <summary>
@@ -344,6 +350,7 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     /// </summary>
     /// <param name="javaScript">The java script.</param>
     /// <returns>A string.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<string> ExecuteScriptAsync(string javaScript) => _webBrowser.ExecuteScriptAsync(javaScript);
 
     /// <summary>Ensures the core web view2 asynchronous.</summary>
@@ -352,12 +359,14 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     /// for use (i.e. non-null). Note that the control's
     /// Microsoft.Web.WebView2.Wpf.WebView2.CoreWebView2InitializationCompleted
     ///     event will be invoked before the task completes.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task EnsureCoreWebView2Async() => _webBrowser.EnsureCoreWebView2Async();
 
     /// <summary>Ensures the core web view is initialized with controller options.</summary>
     /// <param name="environment">The environment.</param>
     /// <param name="controllerOptions">The controller options.</param>
     /// <returns>A task that represents the initialization.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task EnsureCoreWebView2Async(
         CoreWebView2Environment? environment,
         CoreWebView2ControllerOptions? controllerOptions) =>
@@ -370,6 +379,7 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     /// for use (i.e. non-null). Note that the control's
     /// Microsoft.Web.WebView2.Wpf.WebView2.CoreWebView2InitializationCompleted
     ///     event will be invoked before the task completes.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task EnsureCoreWebView2Async(CoreWebView2Environment environment) =>
         _webBrowser.EnsureCoreWebView2Async(environment);
 
@@ -561,5 +571,6 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     /// <summary>Runs the web browser unloaded operation.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The routed event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnWebBrowserUnloaded(object sender, RoutedEventArgs e) => Dispose();
 }

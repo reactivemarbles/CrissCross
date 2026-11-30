@@ -16,11 +16,11 @@ internal static class ThrowHelper
     /// <summary>Throws when a required value is null.</summary>
     /// <param name="value">The value to validate.</param>
     /// <param name="paramName">The parameter name.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
 #if NET6_0_OR_GREATER
     internal static void ThrowIfNull(object? value, string paramName) =>
         ArgumentNullException.ThrowIfNull(value, paramName);
 #else
-    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     internal static void ThrowIfNull(object? value, string paramName)
     {
         if (value is not null)
@@ -35,11 +35,11 @@ internal static class ThrowHelper
     /// <summary>Throws when a required string is null, empty, or whitespace.</summary>
     /// <param name="value">The value to validate.</param>
     /// <param name="paramName">The parameter name.</param>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
 #if NET8_0_OR_GREATER
     internal static void ThrowIfNullOrWhiteSpace(string? value, string paramName) =>
         ArgumentException.ThrowIfNullOrWhiteSpace(value, paramName);
 #else
-    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     internal static void ThrowIfNullOrWhiteSpace(string? value, string paramName)
     {
         if (!string.IsNullOrWhiteSpace(value))

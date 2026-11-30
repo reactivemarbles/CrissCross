@@ -254,8 +254,8 @@ public static partial class ViewModelRoutedViewHostMixins
 
         /// <summary>Navigates the named host to the requested view model type.</summary>
         /// <param name="rxObject">The view model type.</param>
-#if NET8_0_OR_GREATER
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+#if NET8_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
             "Resolving a view from a runtime view model type requires runtime type inspection.")]
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(

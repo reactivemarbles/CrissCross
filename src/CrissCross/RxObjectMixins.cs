@@ -2,10 +2,10 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Runtime.CompilerServices;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 
 #if !REACTIVE_SHIM
 using ReactiveUI;
@@ -161,8 +161,8 @@ public static class RxObjectMixins
         /// <typeparam name="TResult">The selected property type.</typeparam>
         /// <param name="predicate">The property selector.</param>
         /// <returns>An observable of item property observables.</returns>
-#if NET8_0_OR_GREATER
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+#if NET8_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
             "Evaluates expression-based member chains via reflection; members may be trimmed.")]
 #endif

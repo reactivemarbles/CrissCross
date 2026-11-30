@@ -13,8 +13,8 @@ public class EdgeLine
     /// <param name="cellId">The grid cell identifier.</param>
     public EdgeLine(IEdge first, IEdge second, int cellId)
     {
-        this.First = first;
-        this.Second = second;
+        First = first;
+        Second = second;
         CellID = cellId;
     }
 

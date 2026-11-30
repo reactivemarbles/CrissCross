@@ -16,8 +16,8 @@ public class EdgeLinePair : EdgeLine
     public EdgeLinePair(IEdge first, IEdge second, IEdge first1, IEdge second1, int cellId)
         : base(first, second, cellId)
     {
-        this.First1 = first1;
-        this.Second1 = second1;
+        First1 = first1;
+        Second1 = second1;
     }
 
     /// <summary>Gets the first edge crossing of the second contour line.</summary>
