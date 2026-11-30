@@ -12,11 +12,6 @@ namespace CrissCross.WPF.UI.Test.Helpers;
 public class EnumToBooleanConverter : IValueConverter
 {
     /// <summary>Converts a value.</summary>
-    /// <exception cref="ArgumentException">
-    /// ExceptionEnumToBooleanConverterParameterMustBeAnEnumName
-    /// or
-    /// ExceptionEnumToBooleanConverterValueMustBeAnEnum.
-    /// </exception>
     /// <param name="value">The value produced by the binding source.</param>
     /// <param name="targetType">The type of the binding target property.</param>
     /// <param name="parameter">The converter parameter to use.</param>
@@ -24,6 +19,11 @@ public class EnumToBooleanConverter : IValueConverter
     /// <returns>
     /// A converted value. If the method returns <see langword="null" />, the valid null value is used.
     /// </returns>
+    /// <exception cref="ArgumentException">
+    /// ExceptionEnumToBooleanConverterParameterMustBeAnEnumName
+    /// or
+    /// ExceptionEnumToBooleanConverterValueMustBeAnEnum.
+    /// </exception>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (parameter is not string enumString)
@@ -42,7 +42,6 @@ public class EnumToBooleanConverter : IValueConverter
     }
 
     /// <summary>Converts a value.</summary>
-    /// <exception cref="ArgumentException">ExceptionEnumToBooleanConverterParameterMustBeAnEnumName.</exception>
     /// <param name="value">The value that is produced by the binding target.</param>
     /// <param name="targetType">The type to convert to.</param>
     /// <param name="parameter">The converter parameter to use.</param>
@@ -50,6 +49,7 @@ public class EnumToBooleanConverter : IValueConverter
     /// <returns>
     /// A converted value. If the method returns <see langword="null" />, the valid null value is used.
     /// </returns>
+    /// <exception cref="ArgumentException">ExceptionEnumToBooleanConverterParameterMustBeAnEnumName.</exception>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (parameter is not string enumString)

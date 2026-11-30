@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Contains the calculated rectangles and items for a rendered legend.</summary>
@@ -25,6 +27,7 @@ public readonly struct LegendLayout : IEquatable<LegendLayout>
     /// <param name="left">The first layout.</param>
     /// <param name="right">The second layout.</param>
     /// <returns><see langword="true"/> when the layouts are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(LegendLayout left, LegendLayout right) => left.Equals(right);
 
     /// <summary>Determines whether two legend layouts differ.</summary>

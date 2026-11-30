@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using MessageBoxButton = System.Windows.MessageBoxButton;
 using MessageBoxResult = System.Windows.MessageBoxResult;
 
@@ -34,10 +35,11 @@ public static class MessageBoxShowMixins
     extension(ICanShowMessages requester)
     {
         /// <summary>Displays a dismiss-able message-box. Click outside of the message area to dismiss.</summary>
-        /// <exception cref="System.ArgumentNullException">owner.</exception>
-        /// <exception cref="System.InvalidOperationException">No listener found for message box.</exception>
         /// <param name="bbcode">The text. Use BBCode to style the text.</param>
         /// <returns>Task of MessageBoxResult.</returns>
+        /// <exception cref="System.ArgumentNullException">owner.</exception>
+        /// <exception cref="System.InvalidOperationException">No listener found for message box.</exception>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Task<MessageBoxResult> MessageBoxShow(string bbcode) =>
             requester.MessageBoxShow(bbcode, string.Empty, MessageBoxButton.OK);
 
@@ -45,6 +47,7 @@ public static class MessageBoxShowMixins
         /// <param name="bbcode">The text. Use BBCode to style the text.</param>
         /// <param name="title">The title.</param>
         /// <returns>Task of MessageBoxResult.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Task<MessageBoxResult> MessageBoxShow(string bbcode, string title) =>
             requester.MessageBoxShow(bbcode, title, MessageBoxButton.OK);
 
@@ -68,10 +71,10 @@ public static class MessageBoxShowMixins
 
         /// <summary>Displays a dismiss-able message-box. Click outside of the message area to dismiss, configure button
         /// text in custom buttons.</summary>
-        /// <exception cref="System.ArgumentNullException">owner.</exception>
-        /// <exception cref="System.InvalidOperationException">No listener found for message box.</exception>
         /// <param name="request">The custom message request.</param>
         /// <returns>A Value.</returns>
+        /// <exception cref="System.ArgumentNullException">owner.</exception>
+        /// <exception cref="System.InvalidOperationException">No listener found for message box.</exception>
         public Task<CustomMessageBoxResult> MessageBoxShow(CustomMessageBoxRequest request)
         {
             var owner = GetValidatedOwner(requester);
@@ -87,6 +90,7 @@ public static class MessageBoxShowMixins
         /// <summary>Determines whether the specified call is busy.</summary>
         /// <param name="call">The call.</param>
         /// <param name="busy">if set to <c>true</c> [busy].</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void IsBusy(string call, bool busy) => requester.IsBusy(call, busy, string.Empty);
 
         /// <summary>Determines whether the specified call is busy.</summary>

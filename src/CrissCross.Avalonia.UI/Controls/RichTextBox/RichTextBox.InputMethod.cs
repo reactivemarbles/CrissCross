@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -225,6 +226,7 @@ public partial class RichTextBox
         }
 
         /// <summary>Notifies the platform after scrolling or page layout changes.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NotifyGeometry() => RaiseCursorRectangleChanged();
     }
 }

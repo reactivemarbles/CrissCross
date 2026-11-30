@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Windows.Data;
 using System.Windows.Input;
 
@@ -320,6 +321,7 @@ public partial class NumberBox : TextBox
     /// <summary>Provides the OnValuePropertyChanged member.</summary>
     /// <param name="numberBox">The number box.</param>
     /// <param name="oldValue">The old value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnValuePropertyChanged(NumberBox numberBox, double? oldValue) => numberBox.OnValueChanged(numberBox, oldValue);
 
     /// <summary>Provides the OnNumberFormatterPropertyChanged member.</summary>
@@ -410,6 +412,7 @@ public partial class NumberBox : TextBox
     }
 
     /// <summary>Provides the UpdateValueToText member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateValueToText() => ValidateInput();
 
     /// <summary>Provides the ValidateInput member.</summary>

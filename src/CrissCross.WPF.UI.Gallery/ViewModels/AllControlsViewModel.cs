@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Data;
 using ReactiveUI;
 using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
@@ -111,64 +112,80 @@ public class AllControlsViewModel : RxObject
     public ReactiveCommand<Unit, Unit> ControlCatalogCommand { get; }
 
     /// <summary>Navigates to the app bar button demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void AppBarButton() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<AppBarButtonViewModel>(), "AppBarButton");
 
     /// <summary>Navigates to the BBCode block demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void BBCodeBlock() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<BBCodeBlockViewModel>(), "BBCodeBlock");
 
     /// <summary>Navigates to the buttons demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Buttons() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<ButtonsViewModel>(), "Buttons");
 
     /// <summary>Navigates to the check box demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void CheckBox() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<CheckBoxViewModel>(), "CheckBox");
 
     /// <summary>Navigates to the combo box demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ComboBox() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<ComboBoxViewModel>(), "ComboBox");
 
     /// <summary>Navigates to the date picker demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void DatePicker() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<DatePickerViewModel>(), "DatePicker");
 
     /// <summary>Navigates to the image demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Image() => MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<ImageViewModel>(), "Image");
 
     /// <summary>Navigates to the numeric push button demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void NumericPushButton() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<NumericPushButtonViewModel>(), "NumericPushButton");
 
     /// <summary>Navigates to the password box demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void PasswordBox() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<PasswordBoxViewModel>(), "PasswordBox");
 
     /// <summary>Navigates to the radio button demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void RadioButton() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<RadioButtonViewModel>(), "RadioButton");
 
     /// <summary>Navigates to the slider demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Slider() => MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<SliderViewModel>(), "Slider");
 
     /// <summary>Navigates to the text block demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void TextBlock() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<TextBlockViewModel>(), "TextBlock");
 
     /// <summary>Navigates to the text box demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void TextBox() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<TextBoxViewModel>(), "TextBox");
 
     /// <summary>Navigates to the toggle button demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ToggleButton() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<ToggleButtonViewModel>(), "ToggleButton");
 
     /// <summary>Navigates to the color picker demo.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ColorPicker() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<ColorPickersViewModel>(), "ColorPicker");
 
     /// <summary>Navigates to the curated WPF control catalog.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ControlCatalog() =>
         MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<ControlCatalogViewModel>(), "ControlCatalog");
 
@@ -223,6 +240,7 @@ public class AllControlsViewModel : RxObject
     }
 
     /// <summary>Adds the catalog that covers the remaining constructible WPF controls.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void PopulateCatalogControls() =>
         AddControl("Control catalog", "/Assets/ControlImages/AppBarButton.png", ControlCatalogCommand, "A themed, interactive catalog of the remaining WPF UI controls.");
 
@@ -231,6 +249,7 @@ public class AllControlsViewModel : RxObject
     /// <param name="icon">The control icon path.</param>
     /// <param name="command">The navigation command.</param>
     /// <param name="description">The control description.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void AddControl(string name, string icon, System.Windows.Input.ICommand command, string description) =>
         _controls.Add(new() { Name = name, Icon = icon, Command = command, Description = description });
 

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.TickGenerators.TimeUnits;
 
 /// <summary>Represents a year time unit.</summary>
@@ -24,6 +26,7 @@ public class Year : ITimeUnit
     public DateTime Snap(DateTime dateTime) => new(dateTime.Year, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetDateTimeFormatString() => "yyyy";
 
     /// <inheritdoc/>

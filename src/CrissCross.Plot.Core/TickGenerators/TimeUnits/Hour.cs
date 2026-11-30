@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.TickGenerators.TimeUnits;
 
 /// <summary>Represents an hour time unit.</summary>
@@ -27,5 +29,6 @@ public class Hour : ITimeUnit
     public string GetDateTimeFormatString() => $"{CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern}\n{CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern}";
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DateTime Next(DateTime dateTime, int increment = 1) => dateTime.AddHours(increment);
 }

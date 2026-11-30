@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Media;
 
@@ -112,6 +113,7 @@ public class Snackbar : global::Avalonia.Controls.ContentControl
     }
 
     /// <summary>Shows the snackbar.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Show() => Show(false);
 
     /// <summary>Shows the snackbar.</summary>

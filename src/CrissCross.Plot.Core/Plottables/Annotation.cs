@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders text at a position within the plot data area.</summary>
@@ -60,6 +62,7 @@ public class Annotation : LabelStyleProperties, IPlottable, IHasLabel
 
     /// <summary>Gets the axis limits required by this annotation. Annotations do not impose limits.</summary>
     /// <returns>No axis limits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.NoLimits;
 
     /// <summary>Renders the annotation when it is visible.</summary>

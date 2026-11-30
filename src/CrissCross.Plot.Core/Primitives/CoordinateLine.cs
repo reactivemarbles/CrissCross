@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents a straight line in coordinate space.</summary>
@@ -119,6 +121,7 @@ public readonly struct CoordinateLine : IEquatable<CoordinateLine>
     /// <param name="left">The first line.</param>
     /// <param name="right">The second line.</param>
     /// <returns><see langword="true"/> when the lines match.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(CoordinateLine left, CoordinateLine right) => left.Equals(right);
 
     /// <summary>Determines whether two coordinate lines are different.</summary>
@@ -132,11 +135,8 @@ public readonly struct CoordinateLine : IEquatable<CoordinateLine>
     /// <returns>The line segment clipped to the rectangle's top and bottom edges.</returns>
     public CoordinateLine ExtendTo(CoordinateRect rect)
     {
-        var bottomDeltaY = Y1 - rect.Bottom;
-        Coordinates bottom = new(X1 - (bottomDeltaY * Slope), rect.Bottom);
-
-        var topDeltaY = rect.Top - Y1;
-        Coordinates top = new(X1 + (topDeltaY * Slope), rect.Top);
+        Coordinates bottom = new(X1 - ((Y1 - rect.Bottom) * Slope), rect.Bottom);
+        Coordinates top = new(X1 + ((rect.Top - Y1) * Slope), rect.Top);
 
         return new(bottom, top);
     }
@@ -145,10 +145,7 @@ public readonly struct CoordinateLine : IEquatable<CoordinateLine>
     /// <param name="y">The Y coordinate; defaults to zero.</param>
     /// <returns>The corresponding X coordinate.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "The optional default is retained for compatibility with the existing public API.")]
-    public double X(double y = 0)
-    {
-        return X1 - ((Y1 - y) * Slope);
-    }
+    public double X(double y = 0) => X1 - ((Y1 - y) * Slope);
 
     /// <summary>Gets the Y position on the line at the given X coordinate.</summary>
     /// <param name="x">The X coordinate; defaults to zero.</param>

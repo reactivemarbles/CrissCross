@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataSources;
 using CrissCross.Plot.Panels;
 using CrissCross.Plot.Plottables;
@@ -37,6 +38,7 @@ public partial class PlottableAdder
     /// <param name="center">The center coordinate of the shape.</param>
     /// <param name="radius">The radius of the circle.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Ellipse Circle(Coordinates center, double radius) => Ellipse(center, radius, radius);
 
     /// <summary>Creates and adds an Ellipse to this plot.</summary>
@@ -44,6 +46,7 @@ public partial class PlottableAdder
     /// <param name="yCenter">The y-coordinate of the center.</param>
     /// <param name="radius">The radius of the circle.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Existing public parameter names support named-argument callers.")]
     public Ellipse Circle(double xCenter, double yCenter, double radius) => Circle(new(xCenter, yCenter), radius);
 
@@ -53,6 +56,7 @@ public partial class PlottableAdder
     /// <param name="startAngle">The starting angle of the arc or sector.</param>
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Ellipse CircleSector(Coordinates center, double radius, Angle startAngle, Angle sweepAngle) => EllipticalSector(center, radius, radius, startAngle, sweepAngle);
 
     /// <summary>Creates and adds an Ellipse to this plot.</summary>
@@ -62,6 +66,7 @@ public partial class PlottableAdder
     /// <param name="startAngle">The starting angle of the arc or sector.</param>
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Existing public parameter names support named-argument callers.")]
     public Ellipse CircleSector(int xCenter, int yCenter, int radius, Angle startAngle, Angle sweepAngle) => CircleSector(new(xCenter, yCenter), radius, startAngle, sweepAngle);
 
@@ -219,6 +224,7 @@ public partial class PlottableAdder
     /// <param name="radiusY">The radius along the y-axis.</param>
     /// <param name="rotation">An optional rotation applied to the shape.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Existing public parameter names support named-argument callers.")]
     public Ellipse Ellipse(double xCenter, double yCenter, double radiusX, double radiusY, Angle? rotation = null) => Ellipse(new(xCenter, yCenter), radiusX, radiusY, rotation);
@@ -261,6 +267,7 @@ public partial class PlottableAdder
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <param name="rotation">An optional rotation applied to the shape.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Existing public parameter names support named-argument callers.")]
     public Ellipse EllipticalArc(double xCenter, double yCenter, double radiusX, double radiusY, Angle startAngle, Angle sweepAngle, Angle? rotation = null) =>
@@ -304,6 +311,7 @@ public partial class PlottableAdder
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <param name="rotation">An optional rotation applied to the shape.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Existing public parameter names support named-argument callers.")]
     public Ellipse EllipticalSector(double xCenter, double yCenter, double radiusX, double radiusY, Angle startAngle, Angle sweepAngle, Angle? rotation = null) =>

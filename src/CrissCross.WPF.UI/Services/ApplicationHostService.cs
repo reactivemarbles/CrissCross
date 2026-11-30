@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Hosting;
 using Page = System.Windows.Controls.Page;
 using Window = System.Windows.Window;
@@ -15,11 +16,11 @@ namespace CrissCross.WPF.UI;
 /// <summary>Managed host of the application.</summary>
 /// <typeparam name="TWindow">The application Window.</typeparam>
 /// <typeparam name="TPage">The TPage type.</typeparam>
-/// <seealso cref="IHostedService" />
+/// <param name="serviceProvider">The service provider.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="ApplicationHostService{TWindow , TPage}" /> class.
 /// </remarks>
-/// <param name="serviceProvider">The service provider.</param>
+/// <seealso cref="IHostedService" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class ApplicationHostService<TWindow, TPage>(IServiceProvider serviceProvider) : IHostedService
     where TWindow : Window
@@ -35,11 +36,13 @@ public sealed class ApplicationHostService<TWindow, TPage>(IServiceProvider serv
     /// <summary>Triggered when the application host is ready to start the service.</summary>
     /// <param name="cancellationToken">Indicates that the start process has been aborted.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task StartAsync(CancellationToken cancellationToken) => HandleActivationAsync();
 
     /// <summary>Triggered when the application host is performing a graceful shutdown.</summary>
     /// <param name="cancellationToken">Indicates that the shutdown process should no longer be graceful.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <summary>Creates main window during activation.</summary>

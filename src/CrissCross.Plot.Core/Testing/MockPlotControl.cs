@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.Interactivity;
 using CrissCross.Plot.Interactivity.UserActions;
 
@@ -62,6 +63,7 @@ public class MockPlotControl : IPlotControl
 
     /// <summary>Returns the simulated display scale.</summary>
     /// <returns>The current <see cref="DisplayScale"/> value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public float DetectDisplayScale() => DisplayScale;
 
     /// <summary>Renders the multiplot using the current mock dimensions.</summary>
@@ -72,6 +74,7 @@ public class MockPlotControl : IPlotControl
     }
 
     /// <summary>Disposes the current plot and creates a new plot associated with this control.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Reset() => Reset(new() { PlotControl = this });
 
     /// <summary>Loads the specified plot into this control, disposing the previous plot.</summary>
@@ -106,33 +109,43 @@ public class MockPlotControl : IPlotControl
     }
 
     /// <summary>Simulates pressing the Shift key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PressShift() => PressKey(StandardKeys.Shift);
 
     /// <summary>Simulates releasing the Shift key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ReleaseShift() => ReleaseKey(StandardKeys.Shift);
 
     /// <summary>Simulates pressing the Control key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PressCtrl() => PressKey(StandardKeys.Control);
 
     /// <summary>Simulates releasing the Control key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ReleaseCtrl() => ReleaseKey(StandardKeys.Control);
 
     /// <summary>Simulates pressing the Alt key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PressAlt() => PressKey(StandardKeys.Alt);
 
     /// <summary>Simulates releasing the Alt key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ReleaseAlt() => ReleaseKey(StandardKeys.Alt);
 
     /// <summary>Simulates tapping the right arrow key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void TapRightArrow() => TapKey(StandardKeys.Right);
 
     /// <summary>Simulates tapping the left arrow key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void TapLeftArrow() => TapKey(StandardKeys.Left);
 
     /// <summary>Simulates tapping the up arrow key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void TapUpArrow() => TapKey(StandardKeys.Up);
 
     /// <summary>Simulates tapping the down arrow key.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void TapDownArrow() => TapKey(StandardKeys.Down);
 
     /// <summary>Simulates pressing the specified key.</summary>

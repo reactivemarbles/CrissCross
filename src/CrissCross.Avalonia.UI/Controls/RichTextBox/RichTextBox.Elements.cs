@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
@@ -49,6 +50,7 @@ public partial class RichTextBox
 
     /// <summary>Inserts a hyperlink using the selected text or address as its label.</summary>
     /// <param name="address">The absolute HTTP, HTTPS, or mail address.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InsertHyperlink(Uri address) => InsertHyperlink(address, null);
 
     /// <summary>Inserts a hyperlink, replacing the selected text.</summary>
@@ -92,6 +94,7 @@ public partial class RichTextBox
     }
 
     /// <summary>Inserts an explicit page break at the selection.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InsertPageBreak() => ReplaceSelectionWithHtml("<br style=\"break-before:page\" />");
 
     /// <summary>Sets the alignment of paragraphs intersecting the selection.</summary>
@@ -117,9 +120,11 @@ public partial class RichTextBox
     }
 
     /// <summary>Toggles bulleted lists for the selected paragraphs, retaining inline markup.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ToggleBulletedList() => ToggleSelectionList(BulletedListTag);
 
     /// <summary>Toggles numbered lists for the selected paragraphs, retaining inline markup.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ToggleNumberedList() => ToggleSelectionList(NumberedListTag);
 
     /// <summary>Finds complete paragraphs intersecting a selected source interval.</summary>
@@ -334,6 +339,7 @@ public partial class RichTextBox
 
     /// <summary>Changes or removes list structure around selected paragraphs.</summary>
     /// <param name="markupElementName">The requested list kind.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ToggleSelectionList(string markupElementName) => TransformSelectedParagraphs((document, paragraphs) =>
     {
         foreach (var paragraph in paragraphs)

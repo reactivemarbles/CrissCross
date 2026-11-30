@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Avalonia;
 
 #if REACTIVELIST_REACTIVE
@@ -85,17 +86,20 @@ public partial class RichTextBox
 
     /// <summary>Sets repeated page header or footer HTML outside editable body coordinates.</summary>
     /// <param name="html">The region HTML.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetPageRegion(string html) => SetPageRegion(html, isFooter: false, sectionId: null);
 
     /// <summary>Sets a repeated document header or footer.</summary>
     /// <param name="html">The region HTML.</param>
     /// <param name="isFooter">Whether to set the footer.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetPageRegion(string html, bool isFooter) => SetPageRegion(html, isFooter, sectionId: null);
 
     /// <summary>Sets repeated page header or footer HTML outside editable body coordinates.</summary>
     /// <param name="html">The region HTML.</param>
     /// <param name="isFooter">Whether to set the footer.</param>
     /// <param name="sectionId">The section identifier, or null for the whole document.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetPageRegion(string html, bool isFooter, string? sectionId) => SetPageRegion(html, isFooter, sectionId, DefaultPageVariant);
 
     /// <summary>Sets a repeated region for default, first, even, or odd section pages.</summary>

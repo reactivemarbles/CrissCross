@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -13,11 +14,11 @@ namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
 /// <summary>Represents a segment of text with optional formatting.</summary>
+/// <param name="text">The text content.</param>
+/// <param name="startIndex">The start index in the document.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="TextSegment"/> class.
 /// </remarks>
-/// <param name="text">The text content.</param>
-/// <param name="startIndex">The start index in the document.</param>
 public class TextSegment(string text, int startIndex)
 {
     /// <summary>Tolerance used when comparing optional font sizes.</summary>
@@ -124,6 +125,7 @@ public class TextSegment(string text, int startIndex)
     /// <summary>Creates a paragraph break marker.</summary>
     /// <param name="offset">The document offset associated with the break.</param>
     /// <returns>A <see cref="TextSegment"/> describing the break.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static TextSegment CreateParagraphBreak(int offset) => CreateParagraphBreak(offset, null);
 
     /// <summary>Creates a paragraph break marker.</summary>

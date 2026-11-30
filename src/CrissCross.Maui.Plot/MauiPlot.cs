@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
 using PlotMultiplot = CrissCross.Plot.Multiplot;
@@ -92,6 +93,7 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     internal Pixel LastScalePixel { get; set; }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Reset() => Reset(new());
 
     /// <inheritdoc/>
@@ -113,9 +115,11 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Refresh() => InvalidateSurface();
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShowContextMenu(Pixel position) => Menu?.ShowContextMenu(position);
 
     /// <inheritdoc/>
@@ -215,11 +219,13 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     /// <summary>Processes a pan-gesture update.</summary>
     /// <param name="sender">The gesture recognizer that raised the event.</param>
     /// <param name="e">The pan event data.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnPanUpdated(object? sender, PanUpdatedEventArgs e) => UserInputProcessor.ProcessPanUpdated(this, e);
 
     /// <summary>Processes a pinch-gesture update.</summary>
     /// <param name="sender">The gesture recognizer that raised the event.</param>
     /// <param name="e">The pinch event data.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnPinchUpdated(object? sender, PinchGestureUpdatedEventArgs e) => UserInputProcessor.ProcessPinchUpdated(this, e, (float)Width, (float)Height);
 
     /// <summary>Autoscales the plot after a double tap.</summary>

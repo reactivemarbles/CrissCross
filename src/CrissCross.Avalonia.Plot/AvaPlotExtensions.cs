@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -142,10 +143,12 @@ internal static class AvaPlotExtensions
 
         /// <summary>Processes a key press.</summary>
         /// <param name="e">The key event data.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void ProcessKeyDown(KeyEventArgs e) => processor.Process(new KeyDown(e.Key.GetKey()));
 
         /// <summary>Processes a key release.</summary>
         /// <param name="e">The key event data.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void ProcessKeyUp(KeyEventArgs e) => processor.Process(new KeyUp(e.Key.GetKey()));
 
         /// <summary>Synchronizes plot modifier-key state with Avalonia input.</summary>

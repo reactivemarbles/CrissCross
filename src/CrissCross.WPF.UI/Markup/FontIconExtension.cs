@@ -11,6 +11,9 @@ namespace CrissCross.WPF.UI.Markup;
 #endif
 
 /// <summary>Custom <see cref="MarkupExtension"/> which can provide <see cref="FontIcon"/>.</summary>
+/// <remarks>
+/// Initializes a new instance of the <see cref="FontIconExtension"/> class.
+/// </remarks>
 /// <example>
 /// <code lang="xml">
 /// &lt;ui:Button
@@ -28,9 +31,6 @@ namespace CrissCross.WPF.UI.Markup;
 /// &lt;ui:TitleBar Icon="{ui:FontIcon '&amp;#x1F308;'}" /&gt;
 /// </code>
 /// </example>
-/// <remarks>
-/// Initializes a new instance of the <see cref="FontIconExtension"/> class.
-/// </remarks>
 [ContentProperty(nameof(Glyph))]
 [MarkupExtensionReturnType(typeof(FontIcon))]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]

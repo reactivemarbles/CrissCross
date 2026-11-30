@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if PLOT_MAUI && REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Maui.Plot;
 #elif PLOT_MAUI
@@ -96,12 +98,14 @@ public sealed record PlotSeriesData
     /// <summary>Creates an update that replaces a rendered series with this snapshot.</summary>
     /// <param name="plotType">The target chart type.</param>
     /// <returns>A normalized replace update.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ReactivePlotUpdate ToUpdate(PlotType plotType) => ToUpdate(plotType, 0, null);
 
     /// <summary>Creates a styled update that replaces a rendered series with this snapshot.</summary>
     /// <param name="plotType">The target chart type.</param>
     /// <param name="style">The series styling.</param>
     /// <returns>A normalized replace update.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ReactivePlotUpdate ToUpdate(PlotType plotType, ReactivePlotSeriesStyle? style) =>
         ToUpdate(plotType, 0, style);
 
@@ -109,6 +113,7 @@ public sealed record PlotSeriesData
     /// <param name="plotType">The target chart type.</param>
     /// <param name="sequence">The source sequence.</param>
     /// <returns>A normalized replace update.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ReactivePlotUpdate ToUpdate(PlotType plotType, long sequence) => ToUpdate(plotType, sequence, null);
 
     /// <summary>Creates an update that replaces a rendered series with this snapshot.</summary>

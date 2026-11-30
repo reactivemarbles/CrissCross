@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Tests;
 
 /// <summary>Tests for RxObject class.</summary>
@@ -225,6 +227,7 @@ public class RxObjectTests
     {
         /// <summary>Provides the GetDisposables member.</summary>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public CompositeDisposable GetDisposables() => Disposables;
     }
 }

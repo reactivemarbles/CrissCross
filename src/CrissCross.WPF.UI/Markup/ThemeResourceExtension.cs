@@ -32,8 +32,8 @@ public class ThemeResourceExtension : DynamicResourceExtension
     public ThemeResourceExtension() => ResourceKey = nameof(ThemeResource.ApplicationBackgroundBrush);
 
     /// <summary>Initializes a new instance of the <see cref="ThemeResourceExtension"/> class.</summary>
-    /// <exception cref="ArgumentNullException">resourceKey.</exception>
     /// <param name="resourceKey">The resource key.</param>
+    /// <exception cref="ArgumentNullException">resourceKey.</exception>
     public ThemeResourceExtension(ThemeResource resourceKey)
     {
         if (resourceKey == ThemeResource.Unknown)

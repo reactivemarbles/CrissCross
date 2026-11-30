@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot;
 
@@ -51,6 +52,7 @@ public struct Angle : IEquatable<Angle>
     /// <summary>Creates an angle from a fraction of a full circle.</summary>
     /// <param name="fraction">The fraction of a full circle.</param>
     /// <returns>The equivalent angle, measured counterclockwise.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle FromFraction(double fraction) => FromFraction(fraction, false);
 
     /// <summary>Creates an angle from a fraction of a full circle.</summary>
@@ -71,6 +73,7 @@ public struct Angle : IEquatable<Angle>
     /// <param name="fraction">The fraction of a full circle.</param>
     /// <param name="start">The starting angle.</param>
     /// <returns>The resulting angle, measured counterclockwise from the starting angle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle FromFraction(double fraction, Angle start) => FromFraction(fraction, start, false);
 
     /// <summary>Creates an angle from a fraction of a full circle and a starting angle.</summary>
@@ -91,87 +94,102 @@ public struct Angle : IEquatable<Angle>
     /// <summary>Returns the angle unchanged.</summary>
     /// <param name="item">The angle.</param>
     /// <returns>The same angle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle Plus(Angle item) => item;
 
     /// <summary>Returns the angle with its direction reversed.</summary>
     /// <param name="item">The angle.</param>
     /// <returns>The negated angle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle Negate(Angle item) => FromDegrees(-item.Degrees);
 
     /// <summary>Adds two angles.</summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
     /// <returns>The sum of the angles.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle Add(Angle left, Angle right) => FromDegrees(left.Degrees + right.Degrees);
 
     /// <summary>Subtracts one angle from another.</summary>
     /// <param name="left">The angle to subtract from.</param>
     /// <param name="right">The angle to subtract.</param>
     /// <returns>The difference between the angles.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle Subtract(Angle left, Angle right) => FromDegrees(left.Degrees - right.Degrees);
 
     /// <summary>Multiplies the degree values of two angles.</summary>
     /// <param name="left">The first angle.</param>
     /// <param name="right">The second angle.</param>
     /// <returns>An angle whose degree value is the product.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle Multiply(Angle left, Angle right) => FromDegrees(left.Degrees * right.Degrees);
 
     /// <summary>Divides the degree value of one angle by another.</summary>
     /// <param name="left">The angle to divide.</param>
     /// <param name="right">The divisor angle.</param>
     /// <returns>An angle whose degree value is the quotient.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle Divide(Angle left, Angle right) => FromDegrees(left.Degrees / right.Degrees);
 
     /// <summary>Calculates the remainder of one angle's degree value divided by another.</summary>
     /// <param name="left">The angle to divide.</param>
     /// <param name="right">The divisor angle.</param>
     /// <returns>An angle whose degree value is the remainder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle Mod(Angle left, Angle right) => FromDegrees(left.Degrees % right.Degrees);
 
     /// <summary>Applies the unary plus operator to an angle.</summary>
     /// <param name="a">The angle.</param>
     /// <returns>The same angle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle operator +(Angle a) => FromDegrees(+a.Degrees);
 
     /// <summary>Negates an angle.</summary>
     /// <param name="a">The angle.</param>
     /// <returns>The negated angle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle operator -(Angle a) => FromDegrees(-a.Degrees);
 
     /// <summary>Adds two angles.</summary>
     /// <param name="a">The first angle.</param>
     /// <param name="b">The second angle.</param>
     /// <returns>The sum of the angles.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle operator +(Angle a, Angle b) => FromDegrees(a.Degrees + b.Degrees);
 
     /// <summary>Subtracts one angle from another.</summary>
     /// <param name="a">The angle to subtract from.</param>
     /// <param name="b">The angle to subtract.</param>
     /// <returns>The difference between the angles.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle operator -(Angle a, Angle b) => FromDegrees(a.Degrees - b.Degrees);
 
     /// <summary>Multiplies an angle by a scalar.</summary>
     /// <param name="a">The angle.</param>
     /// <param name="b">The scalar.</param>
     /// <returns>The scaled angle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle operator *(Angle a, double b) => FromDegrees(a.Degrees * b);
 
     /// <summary>Multiplies a scalar by an angle.</summary>
     /// <param name="a">The scalar.</param>
     /// <param name="b">The angle.</param>
     /// <returns>The scaled angle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle operator *(double a, Angle b) => FromDegrees(a * b.Degrees);
 
     /// <summary>Divides an angle by a scalar.</summary>
     /// <param name="a">The angle.</param>
     /// <param name="b">The scalar divisor.</param>
     /// <returns>The scaled angle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle operator /(Angle a, double b) => FromDegrees(a.Degrees / b);
 
     /// <summary>Calculates the remainder of an angle's degree value and a scalar.</summary>
     /// <param name="a">The angle.</param>
     /// <param name="b">The scalar divisor.</param>
     /// <returns>The angle whose degree value is the remainder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Angle operator %(Angle a, double b) => FromDegrees(a.Degrees % b);
 
     /// <summary>Determines whether two angles have equal degree values.</summary>
@@ -210,6 +228,7 @@ public struct Angle : IEquatable<Angle>
     /// <summary>Determines whether this angle equals another angle.</summary>
     /// <param name="other">The angle to compare.</param>
     /// <returns><see langword="true"/> when the angles have equal degree values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST1473",

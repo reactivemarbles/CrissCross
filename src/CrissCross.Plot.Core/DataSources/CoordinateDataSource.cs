@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides data-source behavior for a coordinate list.</summary>
@@ -37,21 +39,25 @@ public class CoordinateDataSource(IReadOnlyList<Coordinates> readOnlyList) : IDa
     /// <summary>Gets the coordinate at the specified index.</summary>
     /// <param name="index">The coordinate index.</param>
     /// <returns>The coordinate at that index.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Coordinates GetCoordinate(int index) => _coordinates[index];
 
     /// <summary>Gets the scaled coordinate at the specified index.</summary>
     /// <param name="index">The coordinate index.</param>
     /// <returns>The scaled coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Coordinates GetCoordinateScaled(int index) => DataSourceUtilities.ScaleCoordinate(_coordinates[index], XScale, XOffset, YScale, YOffset);
 
     /// <summary>Gets the horizontal coordinate at the specified index.</summary>
     /// <param name="index">The coordinate index.</param>
     /// <returns>The horizontal coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetX(int index) => _coordinates[index].X;
 
     /// <summary>Gets the index of the coordinate closest to the specified location.</summary>
     /// <param name="mouseLocation">The location to compare against.</param>
     /// <returns>The index of the closest coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetXClosestIndex(Coordinates mouseLocation) =>
         DataSourceUtilities.GetClosestIndex(
             _coordinates is Coordinates[] coordinateArray ? coordinateArray : [.. _coordinates],
@@ -61,19 +67,23 @@ public class CoordinateDataSource(IReadOnlyList<Coordinates> readOnlyList) : IDa
     /// <summary>Gets the scaled horizontal coordinate at the specified index.</summary>
     /// <param name="index">The coordinate index.</param>
     /// <returns>The scaled horizontal coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetXScaled(int index) => DataSourceUtilities.ScaleXY(_coordinates[index].X, XScale, XOffset);
 
     /// <summary>Gets the vertical coordinate at the specified index.</summary>
     /// <param name="index">The coordinate index.</param>
     /// <returns>The vertical coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetY(int index) => _coordinates[index].Y;
 
     /// <summary>Gets the scaled vertical coordinate at the specified index.</summary>
     /// <param name="index">The coordinate index.</param>
     /// <returns>The scaled vertical coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetYScaled(int index) => DataSourceUtilities.ScaleXY(_coordinates[index].Y, YScale, YOffset);
 
     /// <summary>Gets a value indicating whether the coordinates are sorted by horizontal position.</summary>
     /// <returns><see langword="true"/> when the coordinates are sorted.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsSorted() => _coordinates.IsAscending(BinarySearchComparer.Instance);
 }

@@ -288,12 +288,12 @@ public partial class SignalUI : RxObject, IPlottableUI
         new() { AutoScale = autoScale, ManualScale = manualScale, FixedPoints = fixedPoints };
 
     /// <summary>Provides the FindClosestCoordinate member.</summary>
-    /// <remarks>If multiple coordinates are equally close to the target X value, the first such coordinate in
-    /// the collection is returned. The method does not perform any validation on the input collection; callers should
-    /// ensure it is not empty.</remarks>
     /// <param name="coordinates">The collection of coordinates to search. Must contain at least one element.</param>
     /// <param name="targetX">The target X value to compare against each coordinate's X value.</param>
     /// <returns>The coordinate whose X value is nearest to the specified target X value.</returns>
+    /// <remarks>If multiple coordinates are equally close to the target X value, the first such coordinate in
+    /// the collection is returned. The method does not perform any validation on the input collection; callers should
+    /// ensure it is not empty.</remarks>
     private static Coordinates FindClosestCoordinate(List<Coordinates> coordinates, double targetX)
     {
         var closest = coordinates[0];

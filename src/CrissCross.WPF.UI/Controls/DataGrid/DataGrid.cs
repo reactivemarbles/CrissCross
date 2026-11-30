@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Data;
 
@@ -63,6 +64,7 @@ public class DataGrid : System.Windows.Controls.DataGrid
     /// <summary>Provides the ColumnsOnCollectionChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ColumnsOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         UpdateColumnElementStyles();
 

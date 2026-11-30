@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -121,12 +122,13 @@ public sealed class GalleryRuntimeTests
     }
 
     /// <summary>Runs queued layout, activation, and template work to application-idle priority.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void DrainDispatcher() =>
         Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ApplicationIdle);
 
     /// <summary>Constructs every exported, concrete, parameterless WPF UI element type.</summary>
-    /// <returns>The number of constructed types.</returns>
     /// <param name="assembly">The UI assembly to exercise.</param>
+    /// <returns>The number of constructed types.</returns>
     private static PublicUiSurfaceSnapshot ExerciseEveryPublicUiElement(Assembly assembly)
     {
         var elements = new List<FrameworkElement>();
@@ -242,6 +244,7 @@ public sealed class GalleryRuntimeTests
     /// <typeparam name="TResult">The result type.</typeparam>
     /// <param name="action">The WPF action.</param>
     /// <returns>A task that completes with the action result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Task<TResult> RunOnStaThreadAsync<TResult>(Func<TResult> action) =>
         WpfTestDispatcher.RunAsync(action);
 

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -148,5 +149,6 @@ public sealed class RichTextBoxAutomationPeer : ControlAutomationPeer, IValuePro
     /// <summary>Announces document selection changes to application accessibility integrations.</summary>
     /// <param name="sender">The editor.</param>
     /// <param name="args">The routed event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnSelectionChanged(object? sender, global::Avalonia.Interactivity.RoutedEventArgs args) => TextSelectionChanged?.Invoke(this, EventArgs.Empty);
 }

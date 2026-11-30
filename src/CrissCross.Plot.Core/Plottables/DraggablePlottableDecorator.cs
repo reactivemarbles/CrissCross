@@ -30,11 +30,7 @@ public class DraggablePlottableDecorator : HittablePlottableDecorator
 
     /// <summary>Moves the wrapped plottable to the specified coordinate.</summary>
     /// <param name="to">The current drag coordinate.</param>
-    public void DragTo(Coordinates to)
-    {
-        var offsetX = _beforeDragOffset.X + to.X - _dragFrom.X;
-        SetOffset(offsetX, _beforeDragOffset.Y + to.Y - _dragFrom.Y);
-    }
+    public void DragTo(Coordinates to) => SetOffset(_beforeDragOffset.X + to.X - _dragFrom.X, _beforeDragOffset.Y + to.Y - _dragFrom.Y);
 
     /// <summary>Gets the current offset of the supported plottable.</summary>
     /// <returns>The wrapped plottable's current offset.</returns>

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents the minimum and maximum coordinates of a three-dimensional data set.</summary>
@@ -55,6 +57,7 @@ public readonly struct AxisLimits3d : IEquatable<AxisLimits3d>
     /// <param name="left">The first set of limits.</param>
     /// <param name="right">The second set of limits.</param>
     /// <returns><see langword="true"/> when all six bounds are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(AxisLimits3d left, AxisLimits3d right) => left.Equals(right);
 
     /// <summary>Determines whether two sets of three-dimensional limits are different.</summary>

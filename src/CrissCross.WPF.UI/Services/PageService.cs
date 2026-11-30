@@ -9,11 +9,11 @@ namespace CrissCross.WPF.UI;
 #endif
 
 /// <summary>Service that provides pages for navigation.</summary>
+/// <param name="serviceProvider">The service provider.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="PageService" /> class.
 /// Creates new instance and attaches the <see cref="IServiceProvider" />.
 /// </remarks>
-/// <param name="serviceProvider">The service provider.</param>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class PageService(IServiceProvider serviceProvider) : IPageService
 {

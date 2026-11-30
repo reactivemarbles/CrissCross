@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using Splat;
 
 #if REACTIVELIST_REACTIVE
@@ -51,6 +52,7 @@ public static class NavigationExtensions
         /// <summary>Navigates a host to the supplied view model.</summary>
         /// <typeparam name="TViewModel">The view model type.</typeparam>
         /// <param name="viewModel">The view model.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Navigate<TViewModel>(TViewModel viewModel)
             where TViewModel : class, IRxObject => viewHost.Navigate(viewModel, null, null);
 
@@ -58,12 +60,14 @@ public static class NavigationExtensions
         /// <typeparam name="TViewModel">The view model type.</typeparam>
         /// <param name="viewModel">The view model.</param>
         /// <param name="contract">The navigation contract.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Navigate<TViewModel>(TViewModel viewModel, string? contract)
             where TViewModel : class, IRxObject => viewHost.Navigate(viewModel, contract, null);
 
         /// <summary>Navigates a host to the supplied view model and clears history.</summary>
         /// <typeparam name="TViewModel">The view model type.</typeparam>
         /// <param name="viewModel">The view model.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NavigateAndReset<TViewModel>(TViewModel viewModel)
             where TViewModel : class, IRxObject => viewHost.NavigateAndReset(viewModel, null, null);
 
@@ -71,11 +75,13 @@ public static class NavigationExtensions
         /// <typeparam name="TViewModel">The view model type.</typeparam>
         /// <param name="viewModel">The view model.</param>
         /// <param name="contract">The navigation contract.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NavigateAndReset<TViewModel>(TViewModel viewModel, string? contract)
             where TViewModel : class, IRxObject => viewHost.NavigateAndReset(viewModel, contract, null);
 
         /// <summary>Navigates back without a parameter.</summary>
         /// <returns>The target view model.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IRxObject? NavigateBack() => viewHost.NavigateBack(null);
 
         /// <summary>Navigates a host to a resolved view model type.</summary>

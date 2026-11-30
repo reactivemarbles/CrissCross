@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -70,6 +71,7 @@ public sealed class FlowDocument
 
     /// <summary>Replaces the document content.</summary>
     /// <param name="text">New markup or plain text.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetText(string? text) => UpdateDocument(() => _coreDocument.SetText(text));
 
     /// <summary>Appends text to the end of the document.</summary>
@@ -127,12 +129,14 @@ public sealed class FlowDocument
     }
 
     /// <summary>Removes all formatting, keeping only the textual content.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ClearFormatting() => UpdateDocument(_coreDocument.ClearFormatting);
 
     /// <summary>Gets the source HTML fragment for a rendered document range.</summary>
     /// <param name="offset">The rendered start offset.</param>
     /// <param name="length">The rendered range length.</param>
     /// <returns>The source HTML fragment for the requested range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetHtmlRange(int offset, int length) => _coreDocument.GetHtmlRange(offset, length);
 
     /// <summary>Creates a pointer at the specified offset.</summary>
@@ -438,6 +442,7 @@ public sealed class FlowDocument
     }
 
     /// <summary>Provides the OnTextChanged member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnTextChanged() => TextChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Base block element.</summary>

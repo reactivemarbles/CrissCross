@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Primitives;
@@ -128,6 +129,7 @@ public class PropertyGridLite : TemplatedControl
         /// <summary>Provides the CanExecute member.</summary>
         /// <param name="parameter">The parameter value.</param>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
         /// <summary>Provides the Execute member.</summary>

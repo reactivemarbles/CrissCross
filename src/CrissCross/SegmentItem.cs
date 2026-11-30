@@ -9,13 +9,13 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents one selectable item in a segmented control.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="SegmentItem"/> class.
-/// </remarks>
 /// <param name="key">The stable segment key.</param>
 /// <param name="text">The user-facing segment text.</param>
 /// <param name="isEnabled">A value indicating whether the segment can be selected.</param>
 /// <param name="icon">Optional icon content or icon key used by platform templates.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="SegmentItem"/> class.
+/// </remarks>
 public sealed class SegmentItem(string key, string text, bool isEnabled = true, object? icon = null)
 {
     /// <summary>Gets the stable segment key.</summary>

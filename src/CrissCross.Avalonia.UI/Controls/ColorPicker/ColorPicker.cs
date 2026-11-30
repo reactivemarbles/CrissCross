@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -284,6 +285,7 @@ public class ColorPicker : TemplatedControl
     }
 
     /// <summary>Provides the UpdatePreview member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdatePreview() => _colorPreview?.Background = new SolidColorBrush(Color);
 
     /// <summary>Provides the UpdateHexValue member.</summary>
@@ -292,5 +294,6 @@ public class ColorPicker : TemplatedControl
         : $"#{Red:X2}{Green:X2}{Blue:X2}";
 
     /// <summary>Provides the UpdateHexTextBox member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateHexTextBox() => _hexTextBox?.Text = HexValue;
 }

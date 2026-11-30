@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Provider;
@@ -33,27 +34,35 @@ internal static partial class WindowsPatternAdapters
         private readonly IScrollProvider _provider = provider;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Scroll(int horizontalAmount, int verticalAmount) => _node.Context.Invoke(() => _provider.Scroll((ScrollAmount)horizontalAmount, (ScrollAmount)verticalAmount));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetScrollPercent(double horizontalPercent, double verticalPercent) => _node.Context.Invoke(() => _provider.SetScrollPercent(horizontalPercent, verticalPercent));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double GetHorizontalScrollPercent() => _node.Context.Invoke(() => _provider.HorizontalScrollPercent);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double GetVerticalScrollPercent() => _node.Context.Invoke(() => _provider.VerticalScrollPercent);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double GetHorizontalViewSize() => _node.Context.Invoke(() => _provider.HorizontalViewSize);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double GetVerticalViewSize() => _node.Context.Invoke(() => _provider.VerticalViewSize);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadHorizontallyScrollable() => _node.Context.Invoke(() => _provider.HorizontallyScrollable);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadVerticallyScrollable() => _node.Context.Invoke(() => _provider.VerticallyScrollable);
     }
 }

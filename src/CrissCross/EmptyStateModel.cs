@@ -11,9 +11,6 @@ namespace CrissCross;
 #endif
 
 /// <summary>Describes a reusable empty, error, offline, or no-results presentation surface.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="EmptyStateModel"/> class.
-/// </remarks>
 /// <param name="title">The primary heading for the empty state.</param>
 /// <param name="message">Optional explanatory text.</param>
 /// <param name="variant">The empty-state variant.</param>
@@ -21,6 +18,9 @@ namespace CrissCross;
 /// <param name="primaryActionCommand">Optional primary action command.</param>
 /// <param name="secondaryActionText">Optional secondary action label.</param>
 /// <param name="secondaryActionCommand">Optional secondary action command.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="EmptyStateModel"/> class.
+/// </remarks>
 public sealed class EmptyStateModel(
     string title,
     string? message = null,

@@ -12,14 +12,14 @@ namespace CrissCross;
 #endif
 
 /// <summary>Describes a resolved platform-neutral ViewModel/View navigation pair.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="NavigationResolution"/> class.
-/// </remarks>
 /// <param name="viewModel">The resolved view model.</param>
 /// <param name="view">The resolved view.</param>
 /// <param name="contract">The normalized navigation contract.</param>
 /// <param name="parameter">The optional navigation parameter.</param>
 /// <param name="navigationType">The requested navigation operation type.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="NavigationResolution"/> class.
+/// </remarks>
 public sealed class NavigationResolution(
     IRxObject viewModel,
     IViewFor view,

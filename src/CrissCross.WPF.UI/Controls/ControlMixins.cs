@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
 #else
@@ -42,6 +44,7 @@ public static class ControlMixins
 
         /// <summary>Flattens the specified list of reactive tree roots.</summary>
         /// <returns>An observable sequence of flattened tree items.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private IObservable<ReactiveTreeItem> Flatten() =>
             list.Select(static items => FlattenItems(items ?? Enumerable.Empty<ReactiveTreeItem>())).SwitchTo();
     }
@@ -66,6 +69,7 @@ public static class ControlMixins
     /// <summary>Provides the FlattenItem member.</summary>
     /// <param name="item">The item value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static IObservable<ReactiveTreeItem> FlattenItem(ReactiveTreeItem item) =>
         Observable
             .Return(item)

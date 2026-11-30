@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using Splat;
 
 namespace CrissCross.Tests;
@@ -50,6 +51,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
     }
 
     /// <summary>Provides the RegisterEmptyNavigationRegistry member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void RegisterEmptyNavigationRegistry() => RegisterNavigationRegistry(new());
 
     /// <summary>Provides the RegisterTestViewModel member.</summary>
@@ -187,6 +189,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
         /// <param name="viewModel">The view model.</param>
         /// <param name="contract">The contract value.</param>
         /// <param name="parameter">The parameter value.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Navigate<T>(T viewModel, string? contract, object? parameter)
             where T : class, IRxObject => Navigate((IRxObject)viewModel, contract, parameter);
 
@@ -216,6 +219,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
         /// <param name="viewModel">The view model.</param>
         /// <param name="contract">The contract value.</param>
         /// <param name="parameter">The parameter value.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NavigateAndReset<T>(T viewModel, string? contract, object? parameter)
             where T : class, IRxObject => NavigateAndReset((IRxObject)viewModel, contract, parameter);
 
@@ -337,6 +341,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
         public object? ViewModel { get; set; } = viewModel;
 
         /// <summary>Provides the Dispose member.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Dispose() => CleanUp?.Dispose();
     }
 

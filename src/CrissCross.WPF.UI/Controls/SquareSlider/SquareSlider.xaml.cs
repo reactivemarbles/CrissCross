@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
@@ -176,6 +177,7 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
     /// <summary>Provides the OnHueChanged member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="_">Unused event arguments required by the dependency property callback.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnHueChanged(DependencyObject d, DependencyPropertyChangedEventArgs _) =>
         ((SquareSlider)d).RecalculateGradient();
 
@@ -237,6 +239,7 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
     /// <summary>Provides the OnMouseUp member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="_">Unused event arguments required by the mouse event handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnMouseUp(object sender, MouseButtonEventArgs _) => ((UIElement)sender).ReleaseMouseCapture();
 
     /// <summary>Provides the RaisePropertyChanged member.</summary>

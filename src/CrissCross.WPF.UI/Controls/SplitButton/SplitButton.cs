@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -199,5 +200,6 @@ public class SplitButton : Button, IDisposable
     /// <summary>Provides the OnUnloaded member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnUnloaded(object sender, RoutedEventArgs e) => ReleaseTemplateResources();
 }

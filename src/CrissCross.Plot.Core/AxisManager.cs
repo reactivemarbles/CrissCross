@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.AxisPanels;
 using CrissCross.Plot.Grids;
 
@@ -76,6 +77,7 @@ public class AxisManager
 
     /// <summary>Performs the default continuous autoscaling action for a render frame.</summary>
     /// <param name="renderPack">The render state used for autoscaling.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DefaultContinuousAutoscaleAction(RenderPack renderPack) => renderPack.Plot.Axes.AutoScale();
 
     /// <summary>Determines whether the supplied sequence contains no plottables.</summary>
@@ -170,11 +172,13 @@ public class AxisManager
 
     /// <summary>All X axes.</summary>
     /// <returns>The result of the operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1024", Justification = "GetXAxes is an established public method API and changing it to a property would be a breaking API change.")]
     public IEnumerable<IXAxis> GetXAxes() => XAxes;
 
     /// <summary>All Y axes.</summary>
     /// <returns>The result of the operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1024", Justification = "GetYAxes is an established public method API and changing it to a property would be a breaking API change.")]
     public IEnumerable<IYAxis> GetYAxes() => YAxes;
 
@@ -377,6 +381,7 @@ public class AxisManager
 
     /// <summary>Adds a panel to the plot.</summary>
     /// <param name="panel">The panel to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddPanel(IPanel panel) => Panels.Add(panel);
 
     /// <summary>Remove all bottom axes, create a DateTime bottom axis, add it to the plot, and return it.</summary>
@@ -474,10 +479,12 @@ public class AxisManager
 
     /// <summary>Adds a vertical axis to the plot.</summary>
     /// <param name="axis">The vertical axis to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddYAxis(IYAxis axis) => YAxes.Add(axis);
 
     /// <summary>Adds a horizontal axis to the plot.</summary>
     /// <param name="axis">The horizontal axis to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddXAxis(IXAxis axis) => XAxes.Add(axis);
 
     /// <summary>Crete a new axis, add it to the plot, and return it.</summary>
@@ -584,19 +591,23 @@ public class AxisManager
     /// <summary>Sets horizontal limits for the default bottom axis.</summary>
     /// <param name="left">The minimum horizontal limit.</param>
     /// <param name="right">The maximum horizontal limit.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetLimitsX(double left, double right) => SetLimitsX(left, right, Bottom);
 
     /// <summary>Sets horizontal limits from a rectangular coordinate range.</summary>
     /// <param name="limits">The coordinate limits to apply.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetLimitsX(CoordinateRect limits) => SetLimitsX(limits.Left, limits.Right, Bottom);
 
     /// <summary>Sets horizontal limits from an axis-limit value.</summary>
     /// <param name="limits">The axis limits to apply.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetLimitsX(AxisLimits limits) => SetLimitsX(limits.Left, limits.Right);
 
     /// <summary>Sets horizontal limits for the specified axis from an axis-limit value.</summary>
     /// <param name="limits">The axis limits to apply.</param>
     /// <param name="xAxis">The horizontal axis whose limits will be changed.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis is an established public parameter name and is retained for named-argument compatibility.")]
     public void SetLimitsX(AxisLimits limits, IXAxis xAxis) => SetLimitsX(limits.Left, limits.Right, xAxis);
 
@@ -621,19 +632,23 @@ public class AxisManager
     /// <summary>Sets vertical limits for the default left axis.</summary>
     /// <param name="bottom">The minimum vertical limit.</param>
     /// <param name="top">The maximum vertical limit.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetLimitsY(double bottom, double top) => SetLimitsY(bottom, top, Left);
 
     /// <summary>Sets vertical limits from a rectangular coordinate range.</summary>
     /// <param name="limits">The coordinate limits to apply.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetLimitsY(CoordinateRect limits) => SetLimitsY(limits.Bottom, limits.Top, Left);
 
     /// <summary>Sets vertical limits from an axis-limit value.</summary>
     /// <param name="limits">The axis limits to apply.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetLimitsY(AxisLimits limits) => SetLimitsY(limits.Bottom, limits.Top);
 
     /// <summary>Sets vertical limits for the specified axis from an axis-limit value.</summary>
     /// <param name="limits">The axis limits to apply.</param>
     /// <param name="yAxis">The vertical axis whose limits will be changed.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "yAxis is an established public parameter name and is retained for named-argument compatibility.")]
     public void SetLimitsY(AxisLimits limits, IYAxis yAxis) => SetLimitsY(limits.Bottom, limits.Top, yAxis);
 
@@ -681,10 +696,12 @@ public class AxisManager
 
     /// <summary>Sets all default axis limits from a rectangular coordinate range.</summary>
     /// <param name="rect">The rectangular coordinate range.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetLimits(CoordinateRect rect) => SetLimits(rect.Left, rect.Right, rect.Bottom, rect.Top);
 
     /// <summary>Sets the default axis limits.</summary>
     /// <param name="limits">The limits to apply.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetLimits(AxisLimits limits) => SetLimits(limits, Bottom, Left);
 
     /// <summary>Sets limits for the specified horizontal and vertical axes.</summary>
@@ -766,6 +783,7 @@ public class AxisManager
 
     /// <summary>Return the 2D axis limits for the default axes.</summary>
     /// <returns>The result of the operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetLimits() => GetLimits(Bottom, Left);
 
     /// <summary>Returns the 2D axis limits for the given horizontal and vertical axes.</summary>
@@ -778,10 +796,12 @@ public class AxisManager
     /// <summary>Return the 2D axis limits for the given X/Y axis pair.</summary>
     /// <param name="axes">The axes value.</param>
     /// <returns>The result of the operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetLimits(IAxes axes) => GetLimits(axes.XAxis, axes.YAxis);
 
     /// <summary>Return the 2D axis limits of data for all plottables using the default axes.</summary>
     /// <returns>The result of the operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetDataLimits() => GetDataLimits(_plot.Axes.Bottom, _plot.Axes.Left);
 
     /// <summary>Returns data limits for plottables using the given horizontal and vertical axes.</summary>
@@ -878,6 +898,7 @@ public class AxisManager
     }
 
     /// <summary>Automatically expand the default axes to fit the data in all plottables.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AutoScaleExpand() => AutoScaleExpand(Bottom, Left);
 
     /// <summary>Automatically expands the specified axes to fit the data in all plottables.</summary>
@@ -910,6 +931,7 @@ public class AxisManager
     }
 
     /// <summary>Automatically expand the default horizontal axis to fit the data in all plottables.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AutoScaleExpandX() => AutoScaleExpandX(Bottom);
 
     /// <summary>Automatically expands the specified vertical axis to fit data from its plottables.</summary>
@@ -927,9 +949,11 @@ public class AxisManager
     }
 
     /// <summary>Automatically expand the default vertical axis to fit the data in all plottables.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AutoScaleExpandY() => AutoScaleExpandY(Left);
 
     /// <summary>Autoscale the bottom horizontal axis limits to fit the data of all plotted objects.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AutoScaleX() => AutoScaleX(Bottom);
 
     /// <summary>Autoscales the supplied horizontal axis to fit the data of all plotted objects.</summary>
@@ -958,6 +982,7 @@ public class AxisManager
     }
 
     /// <summary>Autoscale the left vertical axis limits to fit the data of all plotted objects.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AutoScaleY() => AutoScaleY(Left);
 
     /// <summary>Autoscales the supplied vertical axis to fit the data of all plotted objects.</summary>
@@ -996,11 +1021,9 @@ public class AxisManager
             return;
         }
 
-        var mouseDeltaX = mouseUp.X - mouseDown.X;
-
         // note that the plot axis limits move in the direction OPPOSITE to the mouse.
         // this line also flips the vertical orientation.
-        PixelOffset offset = new(-mouseDeltaX, mouseUp.Y - mouseDown.Y);
+        PixelOffset offset = new(-(mouseUp.X - mouseDown.X), mouseUp.Y - mouseDown.Y);
 
         Pan(offset);
     }
@@ -1243,6 +1266,7 @@ public class AxisManager
     }
 
     /// <summary>Auto-scale to tightly fit the data so there is no spacing between data points and the edge of the data area.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void TightMargins() => Margins(NoMargin, NoMargin);
 
     /// <summary>Force pixels to have a 1:1 scale ratio. This allows circles to always appear as circles and not stretched ellipses.</summary>
@@ -1382,6 +1406,7 @@ public class AxisManager
     /// <param name="target">The target plot control.</param>
     /// <param name="x">Whether to link the horizontal axes.</param>
     /// <param name="y">Whether to link the vertical axes.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -1414,10 +1439,12 @@ public class AxisManager
     }
 
     /// <summary>Remove all linked axes rules.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UnlinkAll() => _linkedAxisRules.Clear();
 
     /// <summary>Remove all linked axes rules involving the target plot control.</summary>
     /// <param name="target">The target value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Unlink(IPlotControl target) => Unlink(target.Plot);
 
     /// <summary>Remove all linked axes rules involving the target plot.</summary>

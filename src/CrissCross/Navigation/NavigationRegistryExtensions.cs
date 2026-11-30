@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using ReactiveUI;
 
 #if REACTIVELIST_REACTIVE
@@ -24,6 +25,7 @@ public static class NavigationRegistryExtensions
         /// <param name="createViewModel">The view model factory.</param>
         /// <param name="createView">The view factory.</param>
         /// <returns>The registry for chained registrations.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public INavigationRegistry Register<TViewModel, TView>(
             Func<IServiceProvider, TViewModel> createViewModel,
             Func<IServiceProvider, TView> createView)
@@ -33,6 +35,7 @@ public static class NavigationRegistryExtensions
 
         /// <summary>Creates a navigator using the registry's default service provider.</summary>
         /// <returns>A bidirectional navigator.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IBidirectionalNavigator CreateNavigator() => registry.CreateNavigator(null);
     }
 }

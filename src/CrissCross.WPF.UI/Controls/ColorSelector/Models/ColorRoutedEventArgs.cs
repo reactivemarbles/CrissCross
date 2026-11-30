@@ -9,12 +9,12 @@ namespace CrissCross.WPF.UI;
 #endif
 
 /// <summary>Represents ColorRoutedEventArgs.</summary>
-/// <seealso cref="RoutedEventArgs" />
+/// <param name="routedEvent">The routed event.</param>
+/// <param name="color">The color.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="ColorRoutedEventArgs"/> class.
 /// </remarks>
-/// <param name="routedEvent">The routed event.</param>
-/// <param name="color">The color.</param>
+/// <seealso cref="RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ColorRoutedEventArgs(RoutedEvent routedEvent, Color color) : RoutedEventArgs(routedEvent)
 {

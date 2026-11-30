@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Configures a marker's shape, dimensions, and rendering styles.</summary>
@@ -129,6 +131,7 @@ public class MarkerStyle : IHasLine, IHasFill, IHasOutline
     /// <summary>Renders this marker using a render pack.</summary>
     /// <param name="rp">The render pack providing the canvas and paint.</param>
     /// <param name="px">The pixel coordinate at which to render.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Render(RenderPack rp, Pixel px) => Render(rp.Canvas, px, rp.Paint);
 
     /// <summary>Renders this marker to a canvas.</summary>

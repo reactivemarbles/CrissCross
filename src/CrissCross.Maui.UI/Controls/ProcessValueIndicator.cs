@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVE_SHIM
 namespace CrissCross.Reactive.Maui.UI.Controls;
 #else
@@ -263,6 +265,7 @@ public class ProcessValueIndicator : ContentView
     /// <param name="name">The public property name.</param>
     /// <param name="defaultValue">The default value.</param>
     /// <returns>The read-only bindable property key.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static BindablePropertyKey CreateReadOnlyProperty<T>(string name, T defaultValue) => BindableProperty.CreateReadOnly(
         name,
         typeof(T),
@@ -272,6 +275,7 @@ public class ProcessValueIndicator : ContentView
     /// <summary>Creates a theme color property that refreshes the composed native view.</summary>
     /// <param name="name">The public property name.</param>
     /// <returns>The bindable property definition.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static BindableProperty CreateThemeColorProperty(string name) => BindableProperty.Create(
         name,
         typeof(Color),

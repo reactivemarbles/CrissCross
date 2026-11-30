@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI;
 #else
@@ -41,6 +43,7 @@ public partial class HexColorTextBox : PickerControlBase
     /// <summary>Provides the ColorToHexConverter_OnShowAlphaChange member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected void ColorToHexConverter_OnShowAlphaChange(object sender, EventArgs e) =>
         textbox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty).UpdateTarget();
 }

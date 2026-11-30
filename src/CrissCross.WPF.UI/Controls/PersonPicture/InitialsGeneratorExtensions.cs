@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
 #else
@@ -79,6 +81,7 @@ internal static class InitialsGeneratorExtensions
         /// <summary>Provides the SafeSubstring member.</summary>
         /// <param name="startIndex">The startIndex value.</param>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal string SafeSubstring(int startIndex) => s.SafeSubstring(startIndex, s.Length - startIndex);
 
         /// <summary>Provides the SafeSubstring member.</summary>
@@ -216,6 +219,7 @@ internal static class InitialsGeneratorExtensions
     /// <returns>
     /// A vector of pieces from the source string, separated by delimiter.
     /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string[] Split(string source, char delim, int maxIterations = 25) =>
         source.Split([delim], maxIterations);
 
@@ -301,6 +305,7 @@ internal static class InitialsGeneratorExtensions
     /// <param name="codePoint">The Unicode code point.</param>
     /// <param name="ranges">The ranges to inspect.</param>
     /// <returns><c>true</c> when the code point is in a range; otherwise, <c>false</c>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsInAnyRange(int codePoint, (int Start, int End)[] ranges) =>
         System.Array.Exists(ranges, range => codePoint >= range.Start && codePoint <= range.End);
 

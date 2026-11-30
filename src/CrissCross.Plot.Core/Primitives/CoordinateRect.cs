@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Describes a rectangle in 2D coordinate space.</summary>
@@ -162,6 +164,7 @@ public struct CoordinateRect : IEquatable<CoordinateRect>
     /// <param name="a">The first rectangle.</param>
     /// <param name="b">The second rectangle.</param>
     /// <returns><see langword="true"/> when the rectangles are equal; otherwise, <see langword="false"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(CoordinateRect a, CoordinateRect b) => a.Equals(b);
 
     /// <summary>Determines whether two rectangles are not equal.</summary>
@@ -179,6 +182,7 @@ public struct CoordinateRect : IEquatable<CoordinateRect>
     /// <summary>Determines whether the specified point is inside the rectangle.</summary>
     /// <param name="point">The point to test.</param>
     /// <returns><see langword="true"/> if the point is contained; otherwise, <see langword="false"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly bool Contains(Coordinates point) => Contains(point.X, point.Y);
 
     /// <summary>Determines whether the horizontal coordinate is inside the rectangle.</summary>

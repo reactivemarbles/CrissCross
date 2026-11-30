@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot.Statistics;
 
@@ -235,6 +236,7 @@ public static class Descriptive
     /// <summary>Return the sample standard deviation (the square root of the sample variance).</summary>
     /// <param name="values">The values used to calculate the standard deviation.</param>
     /// <returns>The sample standard deviation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double StandardDeviation(double[] values) => Math.Sqrt(Variance(values));
 
     /// <summary>Return the sample standard deviation (the square root of the sample variance).</summary>
@@ -253,6 +255,7 @@ public static class Descriptive
     /// </summary>
     /// <param name="values">The values used to calculate the population standard deviation.</param>
     /// <returns>The population standard deviation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double StandardDeviationP(double[] values) => Math.Sqrt(VarianceP(values));
 
     /// <summary>

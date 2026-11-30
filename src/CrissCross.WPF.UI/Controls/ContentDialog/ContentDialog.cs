@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using ReactiveUI;
 
@@ -426,14 +427,15 @@ public class ContentDialog : ContentControl
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Shows the dialog.</summary>
-    /// <exception cref="InvalidOperationException">ContentPresenter is not set.</exception>
     /// <returns>A ContentDialogResult.</returns>
+    /// <exception cref="InvalidOperationException">ContentPresenter is not set.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<ContentDialogResult> ShowAsync() => ShowAsync(CancellationToken.None);
 
     /// <summary>Shows the dialog asynchronously.</summary>
-    /// <exception cref="InvalidOperationException">ContentPresenter is not set.</exception>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A ContentDialogResult.</returns>
+    /// <exception cref="InvalidOperationException">ContentPresenter is not set.</exception>
     public async Task<ContentDialogResult> ShowAsync(CancellationToken cancellationToken)
     {
         if (ContentPresenter is null)
@@ -468,6 +470,7 @@ public class ContentDialog : ContentControl
     }
 
     /// <summary>Hides the dialog with result.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Hide() => Hide(ContentDialogResult.None);
 
     /// <summary>Hides the dialog with result.</summary>

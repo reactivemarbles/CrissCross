@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a horizontal span with interactive edge and body handles.</summary>
@@ -54,6 +56,7 @@ public class InteractiveHorizontalSpan : IPlottable, IHasInteractiveHandles
 
     /// <summary>Gets the axis limits occupied by this span.</summary>
     /// <returns>The horizontal limits of the span.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.HorizontalOnly(XMin, XMax);
 
     /// <summary>Gets an interactive handle when the specified coordinate rectangle intersects the span.</summary>

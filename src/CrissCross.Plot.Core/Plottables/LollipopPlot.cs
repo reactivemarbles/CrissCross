@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders data points as stems with markers at their coordinate values.</summary>
@@ -81,6 +83,7 @@ public class LollipopPlot(IEnumerable<Coordinates> coordinates) : IPlottable, IH
     /// <param name="mouseLocation">The coordinate to search from.</param>
     /// <param name="renderInfo">The current render details.</param>
     /// <returns>The nearest data point within the default search distance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearest(Coordinates mouseLocation, RenderDetails renderInfo) =>
         GetNearest(mouseLocation, renderInfo, Constants.DefaultMaximumDistance);
 
@@ -99,6 +102,7 @@ public class LollipopPlot(IEnumerable<Coordinates> coordinates) : IPlottable, IH
     /// <param name="mouseLocation">The coordinate to search from.</param>
     /// <param name="renderInfo">The current render details.</param>
     /// <returns>The nearest data point within the default search distance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearestX(Coordinates mouseLocation, RenderDetails renderInfo) =>
         GetNearestX(mouseLocation, renderInfo, Constants.DefaultMaximumDistance);
 

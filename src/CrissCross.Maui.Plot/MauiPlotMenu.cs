@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
+using System.Runtime.CompilerServices;
 using CrissCross.Plot;
 using Microsoft.Maui.Controls;
 using PlotImageFormat = CrissCross.Plot.ImageFormat;
@@ -58,6 +59,7 @@ public class MauiPlotMenu : IPlotMenu
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Clear() => ContextMenuItems.Clear();
 
     /// <inheritdoc/>
@@ -68,6 +70,7 @@ public class MauiPlotMenu : IPlotMenu
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddSeparator() => ContextMenuItems.Add(new() { IsSeparator = true });
 
     /// <inheritdoc/>

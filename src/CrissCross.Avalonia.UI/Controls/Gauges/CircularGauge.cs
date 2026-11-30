@@ -394,8 +394,7 @@ public class CircularGauge : TemplatedControl
         for (var i = 0; i <= MajorDivisionsCount; i++)
         {
             var angle = ScaleStartAngle + (i * majorTickUnitAngle);
-            var angleRadian = angle * Math.PI / degreesInHalfCircle;
-            DrawMajorTickAndLabel(angleRadian, MinValue + (i * majorTicksUnitValue), canvasCenterX, canvasCenterY, majorTickLength);
+            DrawMajorTickAndLabel(angle * Math.PI / degreesInHalfCircle, MinValue + (i * majorTicksUnitValue), canvasCenterX, canvasCenterY, majorTickLength);
 
             // Minor ticks (except after last major tick)
             if (i < MajorDivisionsCount)

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents a three-dimensional point in coordinate space.</summary>
@@ -34,6 +36,7 @@ public struct Coordinates3d(double x, double y, double z) : IEquatable<Coordinat
     /// <param name="a">The first coordinate.</param>
     /// <param name="b">The second coordinate.</param>
     /// <returns><see langword="true"/> when all coordinates are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(Coordinates3d a, Coordinates3d b) => a.Equals(b);
 
     /// <summary>Determines whether two coordinates differ.</summary>
@@ -56,6 +59,7 @@ public struct Coordinates3d(double x, double y, double z) : IEquatable<Coordinat
     /// <summary>Gets the Euclidean distance to another coordinate.</summary>
     /// <param name="pt">The coordinate to measure to.</param>
     /// <returns>The distance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly double Distance(Coordinates3d pt) => Math.Sqrt(DistanceSquared(pt));
 
     /// <summary>Formats this coordinate as text.</summary>

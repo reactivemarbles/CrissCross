@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -48,6 +49,7 @@ public static class ApplicationThemeManager
 
     /// <summary>Changes the current application theme.</summary>
     /// <param name="applicationTheme">Theme to set.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(ApplicationTheme applicationTheme) => Apply(applicationTheme, null);
 
     /// <summary>Changes the current application theme.</summary>

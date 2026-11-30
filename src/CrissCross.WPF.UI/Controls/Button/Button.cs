@@ -15,6 +15,9 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Inherited from the Button, adding SymbolRegular.</summary>
+/// <remarks>
+/// The <see cref="Button"/> class inherits from the base <see cref="System.Windows.Controls.Button"/> class.
+/// </remarks>
 /// <example>
 /// <code lang="xml">
 /// &lt;ui:Button
@@ -29,9 +32,6 @@ namespace CrissCross.WPF.UI.Controls;
 ///     Icon="{ui:FontIcon '&#x1F308;'}" /&gt;
 /// </code>
 /// </example>
-/// <remarks>
-/// The <see cref="Button"/> class inherits from the base <see cref="System.Windows.Controls.Button"/> class.
-/// </remarks>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Button : System.Windows.Controls.Button, IAppearanceControl, IIconControl
 {

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 #if REACTIVELIST_REACTIVE
@@ -43,10 +44,12 @@ public partial class ColorDisplay : DualPickerControlBase
     /// <summary>Provides the SwapButton_Click member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected void SwapButton_Click(object sender, RoutedEventArgs e) => SwapColors();
 
     /// <summary>Provides the HintColor_OnMouseLeftButtonDown member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void HintColor_OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e) => SetMainColorFromHintColor();
 }

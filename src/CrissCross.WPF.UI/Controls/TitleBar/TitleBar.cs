@@ -427,8 +427,8 @@ public class TitleBar : Control, IThemeControl
     }
 
     /// <summary>Called when [loaded].</summary>
-    /// <exception cref="ArgumentNullException">Window is null.</exception>
     /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
+    /// <exception cref="ArgumentNullException">Window is null.</exception>
     protected virtual void OnLoaded(RoutedEventArgs e)
     {
         if (DesignerHelper.IsInDesignMode)
@@ -689,8 +689,8 @@ public class TitleBar : Control, IThemeControl
     }
 
     /// <summary>Provides the GetTemplateChild member.</summary>
-    /// <param name="name">The name value.</param>
     /// <typeparam name="T">The type.</typeparam>
+    /// <param name="name">The name value.</param>
     /// <returns>The result.</returns>
     private T GetTemplateChild<T>(string name)
         where T : DependencyObject

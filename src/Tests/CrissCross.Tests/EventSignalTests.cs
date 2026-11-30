@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Tests;
 
 /// <summary>Tests for EventSignal.</summary>
@@ -41,6 +43,7 @@ public class EventSignalTests
     /// <summary>Provides the CreateEventSignal member.</summary>
     /// <param name="source">The source value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static IObservable<TestEventArgs> CreateEventSignal(EventSource source) =>
         EventSignal.From<TestEventArgs>(source.AddHandler, source.RemoveHandler);
 
@@ -93,6 +96,7 @@ public class EventSignalTests
 
         /// <summary>Provides the Raise member.</summary>
         /// <param name="args">The args value.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Raise(TestEventArgs args) => _raised?.Invoke(this, args);
     }
 }

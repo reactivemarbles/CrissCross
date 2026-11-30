@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Text;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
@@ -188,5 +189,6 @@ internal static class HtmlDocumentNormalizer
     /// <param name="element">The candidate element.</param>
     /// <param name="selector">The supported selector.</param>
     /// <returns>Whether the element matches.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool MatchesSelector(IElement element, string selector) => element.Matches(selector);
 }

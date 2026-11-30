@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ReactiveUI;
 
@@ -64,6 +65,7 @@ public class MainViewModel : RxObject
     /// <summary>Creates a command that navigates to a registered view model.</summary>
     /// <typeparam name="TViewModel">The destination view model type.</typeparam>
     /// <returns>The navigation command.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ReactiveCommand<Unit, Unit> CreateNavigationCommand<TViewModel>()
         where TViewModel : class, IRxObject =>
         ReactiveCommand.Create(() => this.NavigateToView(new NavigationKeyRequest<TViewModel> { Options = new() { HostName = NavigationHostName } }));

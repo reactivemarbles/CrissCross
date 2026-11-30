@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Microsoft.Maui.Layouts;
 
 #if REACTIVE_SHIM
@@ -290,6 +291,7 @@ public class DataPager : ContentView
         public event EventHandler? CanExecuteChanged;
 
         /// <inheritdoc />
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
         /// <inheritdoc />
@@ -304,6 +306,7 @@ public class DataPager : ContentView
         }
 
         /// <summary>Raises command availability changes after pager state changes.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 }

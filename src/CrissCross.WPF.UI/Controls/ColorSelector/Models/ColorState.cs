@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI;
 #else
@@ -207,6 +209,7 @@ public struct ColorState : IEquatable<ColorState>
     /// <param name="left">The left value.</param>
     /// <param name="right">The right value.</param>
     /// <returns><see langword="true"/> when the values are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(ColorState left, ColorState right) => left.Equals(right);
 
     /// <summary>Determines whether two instances are different.</summary>

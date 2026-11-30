@@ -64,6 +64,7 @@ public static class RichTextWindowsAutomation
 
     /// <summary>Reports a registration that can no longer preserve the window's automation tree.</summary>
     /// <param name="window">The affected window.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void ReportUnavailable(AvaloniaWindow window) => Dispatcher.UIThread.Post(
         static state => RegistrationUnavailable?.Invoke(state, new((AvaloniaWindow)state!)),
         window);

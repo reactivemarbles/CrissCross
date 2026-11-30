@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Testing;
 
 /// <summary>Detects duplicate identifiers and reports the associated items.</summary>
@@ -17,6 +19,7 @@ public class DuplicateIdentifier<T>(string title)
     /// <summary>Adds an item with its identifier.</summary>
     /// <param name="id">The identifier to check for duplicates.</param>
     /// <param name="thing">The item associated with the identifier.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Add(string id, T thing) => _things.Add(new(id, thing));
 
     /// <summary>Throws an exception if any identifier has been added more than once.</summary>

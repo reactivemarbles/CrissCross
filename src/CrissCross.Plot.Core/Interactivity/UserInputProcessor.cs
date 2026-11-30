@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot.Interactivity;
 
@@ -135,11 +136,13 @@ public class UserInputProcessor
 
     /// <summary>Enables the default left-click-drag pan behavior on both axes.</summary>
     /// <param name="enable">Whether to enable the pan behavior.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void LeftClickDragPan(bool enable) => LeftClickDragPan(enable, true, true);
 
     /// <summary>Enables the default left-click-drag pan behavior.</summary>
     /// <param name="enable">Whether to enable the pan behavior.</param>
     /// <param name="horizontal">Whether horizontal panning is enabled.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void LeftClickDragPan(bool enable, bool horizontal) => LeftClickDragPan(enable, horizontal, true);
 
     /// <summary>Enables the default left-click-drag pan behavior.</summary>
@@ -160,11 +163,13 @@ public class UserInputProcessor
 
     /// <summary>Enables the default right-click-drag zoom behavior on both axes.</summary>
     /// <param name="enable">Whether to enable the zoom behavior.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RightClickDragZoom(bool enable) => RightClickDragZoom(enable, true, true);
 
     /// <summary>Enables the default right-click-drag zoom behavior.</summary>
     /// <param name="enable">Whether to enable the zoom behavior.</param>
     /// <param name="horizontal">Whether horizontal zooming is enabled.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RightClickDragZoom(bool enable, bool horizontal) => RightClickDragZoom(enable, horizontal, true);
 
     /// <summary>Enables the default right-click-drag zoom behavior.</summary>
@@ -205,6 +210,7 @@ public class UserInputProcessor
     }
 
     /// <summary>Processes the loss of focus using the configured action.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ProcessLostFocus() => LostFocusAction.Invoke(PlotControl);
 
     /// <summary>Updates the tracked keyboard state for a key action.</summary>

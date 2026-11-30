@@ -4,6 +4,7 @@
 
 using System;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive;
@@ -153,6 +154,7 @@ public sealed class DateTimeRange
     /// <summary>Formats a date/time value for display.</summary>
     /// <param name="value">The date/time value.</param>
     /// <returns>The formatted value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string FormatDateTime(DateTimeOffset value) =>
         value.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 

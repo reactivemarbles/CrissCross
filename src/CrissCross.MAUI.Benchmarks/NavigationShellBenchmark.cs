@@ -4,6 +4,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using BenchmarkDotNet.Attributes;
 using ReactiveUI;
 using Splat;
@@ -24,42 +25,52 @@ public partial class NavigationShellBenchmark : IDisposable
     private bool _disposedValue;
 
     /// <summary>Setups this instance.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [GlobalSetup]
     public void Setup() => ResetState();
 
     /// <summary>Restores the shell to the same empty navigation state before each measured iteration.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [IterationSetup]
     public void ResetBeforeIteration() => Setup();
 
     /// <summary>Seeds one history entry before measuring navigation back.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [IterationSetup(Target = nameof(NavigateBack))]
     public void SeedHistoryForNavigateBack() => SeedNavigationHistory();
 
     /// <summary>Seeds one history entry before measuring history clearing.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [IterationSetup(Target = nameof(ClearHistory))]
     public void SeedHistoryForClearHistory() => SeedHistoryForNavigateBack();
 
     /// <summary>Releases benchmark resources after all iterations complete.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [GlobalCleanup]
     public void Cleanup() => DisposeState();
 
     /// <summary>Navigates this instance.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void Navigate() => _host?.Navigate(new NavigationKeyRequest<DummyRxObject>());
 
     /// <summary>Navigates the with instance.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void NavigateWithInstance() => _host?.Navigate(_dummyViewModel!);
 
     /// <summary>Navigates the and reset.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void NavigateAndReset() => _host?.NavigateAndReset(new NavigationKeyRequest<DummyRxObject>());
 
     /// <summary>Navigates the back.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void NavigateBack() => _host?.NavigateBack();
 
     /// <summary>Clears the history.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void ClearHistory() => _host?.ClearHistory();
 
@@ -100,6 +111,7 @@ public partial class NavigationShellBenchmark : IDisposable
     }
 
     /// <summary>Creates the single deterministic history entry required by history benchmarks.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void SeedNavigationHistory() => _host!.Navigate(_dummyViewModel!);
 
     /// <summary>Disposes state created for the current benchmark invocation.</summary>
@@ -154,6 +166,7 @@ public partial class NavigationShellBenchmark : IDisposable
 
         /// <summary>Provides the SuppressChangeNotifications member.</summary>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable SuppressChangeNotifications() => EmptyDisposable.Instance;
 
         /// <summary>Provides the RaisePropertyChanging member.</summary>

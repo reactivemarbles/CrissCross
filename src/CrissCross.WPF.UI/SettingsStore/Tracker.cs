@@ -17,11 +17,11 @@ namespace CrissCross.WPF.UI;
 /// A StateTracker is an object responsible for tracking the specified properties of the specified target objects.
 /// Tracking means persisting the values of the specified object properties, and restoring this data when appropriate.
 /// </summary>
+/// <param name="store">The factory that will create an IStore for each tracked object's data.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="Tracker"/> class.
 /// Creates a new instance of the state tracker with the specified storage.
 /// </remarks>
-/// <param name="store">The factory that will create an IStore for each tracked object's data.</param>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Tracker(IStore store)
 {

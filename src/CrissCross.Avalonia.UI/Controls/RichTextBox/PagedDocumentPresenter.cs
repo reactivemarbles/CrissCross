@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -320,6 +321,7 @@ public sealed partial class PagedDocumentPresenter : Panel
 
     /// <summary>Gets the measured composition cursor in paged surface coordinates.</summary>
     /// <returns>The cursor rectangle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal Rect GetInputMethodCursorRectangle() => GetDocumentCaretRect(string.IsNullOrEmpty(_preeditText) ? CaretIndex : _preeditOffset + _preeditCursor);
 
     /// <inheritdoc/>
@@ -514,11 +516,13 @@ public sealed partial class PagedDocumentPresenter : Panel
     /// <summary>Responds to an edit of the attached document.</summary>
     /// <param name="sender">The attached document.</param>
     /// <param name="args">The change notification.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnDocumentChanged(object? sender, EventArgs args) => RefreshDocument();
 
     /// <summary>Forwards hyperlink activation from a sheet.</summary>
     /// <param name="sender">The sheet presenter.</param>
     /// <param name="args">The activation details.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnHyperlinkActivated(object? sender, RichTextHyperlinkEventArgs args) => HyperlinkActivated?.Invoke(this, args);
 
     /// <summary>Updates the document's content subscription.</summary>

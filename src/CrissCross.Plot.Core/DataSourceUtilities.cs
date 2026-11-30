@@ -255,12 +255,12 @@ public static class DataSourceUtilities
         (NumericConversion.GenericToDouble(ref value) * scalingFactor) + offset;
 
     /// <summary>Scales a value from a collection using the specified factor and offset.</summary>
+    /// <typeparam name="T">The element type.</typeparam>
     /// <param name="collection">The collection containing the value.</param>
     /// <param name="index">The index of the value within the collection.</param>
     /// <param name="scalingFactor">The factor applied to the value.</param>
     /// <param name="offset">The offset added after scaling.</param>
     /// <returns>The scaled value.</returns>
-    /// <typeparam name="T">The element type.</typeparam>
     [MethodImpl(NumericConversion.ImplOptions)]
     public static double ScaleXY<T>(T[] collection, int index, double scalingFactor, double offset) =>
         (NumericConversion.GenericToDouble(collection, index) * scalingFactor) + offset;
@@ -362,7 +362,6 @@ public static class DataSourceUtilities
         dataSource.IsSorted() ? GetNearestXFast(dataSource, mouseLocation, renderInfo, maxDistance, xAxis) : GetNearestX(dataSource, mouseLocation, renderInfo, maxDistance, xAxis);
 
     /// <summary>Get the nearest datapoint on the plot from the <paramref name="dataSource"/>, based on the <paramref name="mouseLocation"/> and the <paramref name="renderInfo"/></summary>
-    /// <remarks>This is the original way to locate the nearest DataPoint from the collection, and is safe for unsorted collections (such as Scatter).</remarks>
     /// <param name="dataSource">The data source</param>
     /// <param name="mouseLocation">the mouse coordinates from the plot. <see cref="Plot.GetCoordinates(Pixel, IXAxis?, IYAxis?)"/></param>
     /// <param name="renderInfo">The render details used to convert plot units to pixels.</param>
@@ -371,6 +370,7 @@ public static class DataSourceUtilities
     /// <param name="yAxis">The Y axis assigned to the data source. If not specified, the left axis is used.</param>
     /// <returns>The nearest data point, or <see cref="DataPoint.None"/> when no point is within range.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="dataSource"/> is <see langword="null"/>.</exception>
+    /// <remarks>This is the original way to locate the nearest DataPoint from the collection, and is safe for unsorted collections (such as Scatter).</remarks>
     [SuppressMessage("Style", "SST2309", Justification = "The optional axis parameters preserve the established public API.")]
     [SuppressMessage("Naming", "SST1305", Justification = "Axis parameter names are established public named-argument identifiers.")]
     public static DataPoint GetNearest(IDataSource dataSource, Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance, IXAxis? xAxis = null, IYAxis? yAxis = null)

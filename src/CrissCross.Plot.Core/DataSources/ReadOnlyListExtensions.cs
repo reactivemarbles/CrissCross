@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides allocation-conscious views over read-only lists.</summary>
@@ -16,12 +18,14 @@ internal static class ReadOnlyListExtensions
         /// <typeparam name="TOutput">The projected element type.</typeparam>
         /// <param name="mappingFunction">The function applied to each element.</param>
         /// <returns>A read-only projection view.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal IReadOnlyList<TOutput> SelectView<TOutput>(Func<T, TOutput> mappingFunction) => new SelectListView<T, TOutput>(inputList, mappingFunction);
 
         /// <summary>Creates a view that grows this list by applying a mapping function.</summary>
         /// <param name="growthFactor">The number of output elements generated per input element.</param>
         /// <param name="growthFunction">The function that generates each output element.</param>
         /// <returns>A read-only growth view.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal IReadOnlyList<T> GrowView(
             uint growthFactor,
             Func<int, int, IReadOnlyList<T>, T> growthFunction) => new GrowListView<T>(inputList, growthFactor, growthFunction);
@@ -29,11 +33,13 @@ internal static class ReadOnlyListExtensions
         /// <summary>Creates a view that skips the specified number of elements.</summary>
         /// <param name="toSkip">The number of elements to skip.</param>
         /// <returns>A read-only skip view.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal IReadOnlyList<T> SkipView(int toSkip) => new SkipListView<T>(inputList, Math.Max(0, toSkip));
 
         /// <summary>Creates a view that exposes at most the specified number of elements.</summary>
         /// <param name="toTake">The maximum number of elements to expose.</param>
         /// <returns>A read-only take view.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal IReadOnlyList<T> TakeView(int toTake) => new TakeListView<T>(inputList, Math.Max(0, toTake));
     }
 
@@ -48,6 +54,7 @@ internal static class ReadOnlyListExtensions
         /// <param name="toZipWith">The second list.</param>
         /// <param name="zippingFunction">The function that combines corresponding elements.</param>
         /// <returns>A read-only zip view.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal IReadOnlyList<TOutput> ZipView<TSecond, TOutput>(
             IReadOnlyList<TSecond> toZipWith,
             Func<TFirst, TSecond, TOutput> zippingFunction) => new ZipListView<TFirst, TSecond, TOutput>(inputList, toZipWith, zippingFunction);
@@ -81,6 +88,10 @@ internal static class ReadOnlyListExtensions
     /// A growth function is applied to each element such that element 0 could expand into
     /// element 0, 1, 2, ..., (_growthFactor - 1).
     /// </summary>
+    /// <typeparam name="T">The type of the input elements.</typeparam>
+    /// <param name="inputList">The original list.</param>
+    /// <param name="growthFactor">The number of output elements generated per input element.</param>
+    /// <param name="growthFunction">The function that generates each output element.</param>
     /// <example>
     /// The below example illustrates using this view to double the size of a list of strings,
     /// adding the number of each duplicate to the end of each string.
@@ -94,10 +105,6 @@ internal static class ReadOnlyListExtensions
     /// ]]>
     /// </code>
     /// </example>
-    /// <typeparam name="T">The type of the input elements.</typeparam>
-    /// <param name="inputList">The original list.</param>
-    /// <param name="growthFactor">The number of output elements generated per input element.</param>
-    /// <param name="growthFunction">The function that generates each output element.</param>
     private sealed class GrowListView<T>(
             IReadOnlyList<T> inputList,
             uint growthFactor,
@@ -226,6 +233,7 @@ internal static class ReadOnlyListExtensions
             }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

@@ -73,12 +73,12 @@ public abstract class IconElement : FrameworkElement
 
     /// <summary>Overrides <see cref="M:System.Windows.Media.Visual.GetVisualChild(System.Int32)" />, and returns a
     /// child at the specified index from a collection of child elements.</summary>
-    /// <exception cref="System.ArgumentOutOfRangeException">index - IconElement should have only 1 child.</exception>
     /// <param name="index">The zero-based index of the requested child element in the collection.</param>
     /// <returns>
     /// The requested child element. This should not return null; if the provided index is out of range, an exception is
     /// thrown.
     /// </returns>
+    /// <exception cref="System.ArgumentOutOfRangeException">index - IconElement should have only 1 child.</exception>
     protected override Visual GetVisualChild(int index)
     {
         if (index != 0)

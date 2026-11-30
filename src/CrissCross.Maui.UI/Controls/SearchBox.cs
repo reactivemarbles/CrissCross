@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVE_SHIM
 namespace CrissCross.Reactive.Maui.UI.Controls;
 #else
@@ -71,5 +73,6 @@ public class SearchBox : SearchBar
     /// <summary>Runs the search button pressed operation.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnSearchButtonPressed(object? sender, EventArgs e) => SubmitSearch();
 }

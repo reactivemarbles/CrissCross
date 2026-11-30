@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -602,9 +603,11 @@ public partial class FormattedTextPresenter : TextBlock
     }
 
     /// <summary>Appends a paragraph break.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void AppendParagraphBreak() => Inlines!.Add(new Run(Environment.NewLine));
 
     /// <summary>Appends a line break.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void AppendLineBreak() => AppendParagraphBreak();
 
     /// <summary>Builds independently aligned paragraph children when their alignments differ.</summary>
@@ -819,6 +822,7 @@ public partial class FormattedTextPresenter : TextBlock
     /// <summary>Forwards link activation from a nested table cell.</summary>
     /// <param name="sender">The nested presenter.</param>
     /// <param name="args">The hyperlink activation.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnCellHyperlinkActivated(object? sender, RichTextHyperlinkEventArgs args) => HyperlinkActivated?.Invoke(this, args);
 
     /// <summary>Appends a text run segment.</summary>

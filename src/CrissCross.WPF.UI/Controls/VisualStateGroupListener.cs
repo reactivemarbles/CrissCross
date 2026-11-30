@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
 #else
@@ -89,6 +91,7 @@ public class VisualStateGroupListener : FrameworkElement
     /// <summary>Provides the OnGroupChanged member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnGroupChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((VisualStateGroupListener)d).OnGroupChanged((VisualStateGroup)e.OldValue, (VisualStateGroup)e.NewValue);
 
@@ -131,6 +134,7 @@ public class VisualStateGroupListener : FrameworkElement
     /// <summary>Provides the OnCurrentStateChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnCurrentStateChanged(object? sender, VisualStateChangedEventArgs e) =>
         UpdateCurrentStateName(e.NewState);
 

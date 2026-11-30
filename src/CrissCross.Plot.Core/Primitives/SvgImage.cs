@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Renders and stores an SVG image using a Skia canvas.</summary>
@@ -37,6 +39,7 @@ internal class SvgImage : IDisposable
     public SKCanvas Canvas => _canvas ?? throw new InvalidOperationException("Canvas cannot be accessed after rendering.");
 
     /// <summary>Disposes the SVG canvas and stream.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => Dispose(true);
 
     /// <summary>Gets the rendered SVG document as XML.</summary>

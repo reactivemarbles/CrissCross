@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
 using Color = System.Windows.Media.Color;
@@ -239,9 +240,10 @@ public sealed class ProcessValueIndicatorTests
         indicator.Status);
 
     /// <summary>Runs a factory on an STA thread for WPF dependency object access.</summary>
-    /// <param name="action">The factory to run.</param>
     /// <typeparam name="TResult">The result type.</typeparam>
+    /// <param name="action">The factory to run.</param>
     /// <returns>A task that completes with the factory result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Task<TResult> RunOnStaThreadAsync<TResult>(Func<TResult> action) =>
         WpfTestDispatcher.RunAsync(action);
 

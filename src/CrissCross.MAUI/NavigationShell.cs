@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using ReactiveUI;
 using Splat;
 
@@ -212,6 +213,7 @@ public partial class NavigationShell
     /// <param name="viewModel">The view model.</param>
     /// <param name="contract">The contract.</param>
     /// <param name="parameter">The parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => InternalNavigateTyped(viewModel, contract, parameter);
 

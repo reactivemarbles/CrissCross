@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 #if REACTIVELIST_REACTIVE
@@ -1041,6 +1042,7 @@ internal sealed class RtfContentParser(string source)
     }
 
     /// <summary>Completes buffered table boundaries.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void CloseTable() => _tables.Close(_output);
 
     /// <summary>Tracks RGB components and automatic color entries.</summary>

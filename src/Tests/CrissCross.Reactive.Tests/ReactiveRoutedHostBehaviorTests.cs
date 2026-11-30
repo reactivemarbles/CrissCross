@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using Splat;
 
 namespace CrissCross.Reactive.Tests;
@@ -852,6 +853,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         public NavigationRequestOptions? LastOptions { get; private set; }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IObservable<NavigationResolution<TViewModel, TView>> NavigateViewModel<TViewModel, TView>(
             ViewModelNavigationRequest<TViewModel, TView> request)
             where TViewModel : class, IRxObject
@@ -929,6 +931,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         public object? ViewModel { get; set; } = viewModel;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Dispose() => CleanUp.Dispose();
     }
 
@@ -998,6 +1001,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         public void Setup() => SetupCount++;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Navigate<T>(T viewModel, string? contract, object? parameter)
             where T : class, IRxObject => Navigate((IRxObject)viewModel, contract, parameter);
 
@@ -1012,6 +1016,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NavigateAndReset<T>(T viewModel, string? contract, object? parameter)
             where T : class, IRxObject => NavigateAndReset((IRxObject)viewModel, contract, parameter);
 
@@ -1072,6 +1077,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         public void Navigate(NavigationResolution resolution) => LastResolution = resolution;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NavigateAndReset(NavigationResolution resolution) => Navigate(resolution);
     }
 }

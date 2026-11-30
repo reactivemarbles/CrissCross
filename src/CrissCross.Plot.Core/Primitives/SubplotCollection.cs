@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>
@@ -43,15 +45,18 @@ public class SubplotCollection
 
     /// <summary>Removes the specified plot from the collection.</summary>
     /// <param name="plot">The plot to remove.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Remove(Plot plot) => _plots.Remove(plot);
 
     /// <summary>Removes the plot at the specified index.</summary>
     /// <param name="index">The zero-based index of the plot to remove.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveAt(int index) => _plots.RemoveAt(index);
 
     /// <summary>Gets the plot at the specified index.</summary>
     /// <param name="index">The zero-based index of the plot to retrieve.</param>
     /// <returns>The plot at the specified index.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Plot GetPlot(int index) => _plots[index];
 
     /// <summary>Gets a copy of the plots in the collection.</summary>

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a scale bar with optional horizontal and vertical labels.</summary>
@@ -53,6 +55,7 @@ public class ScaleBar : IPlottable, IHasLine
 
     /// <summary>Gets the axis limits occupied by this scale bar.</summary>
     /// <returns>No axis limits, because this scale bar is positioned in pixel space.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.NoLimits;
 
     /// <summary>Renders this scale bar and its labels.</summary>

@@ -30,6 +30,8 @@ SOFTWARE.
 --- NOTICE END ---
 */
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Creates and queries a Delaunay triangulation.</summary>
@@ -223,6 +225,7 @@ public class Delaunator
     /// <param name="b">The second point.</param>
     /// <param name="c">The third point.</param>
     /// <returns>The circumcenter.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Coordinates3d GetCircumcenter(Coordinates3d a, Coordinates3d b, Coordinates3d c) => Circumcenter(a.X, a.Y, b.X, b.Y, c.X, c.Y);
 
     /// <summary>Gets the centroid of a polygon.</summary>
@@ -322,10 +325,12 @@ public class Delaunator
 
     /// <summary>Gets Voronoi edges based on triangle circumcenters.</summary>
     /// <returns>The Voronoi edges.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<Edge3D> GetVoronoEdgesBasedOnCircumCenter() => GetVoronoEdges(GetTriangleCircumcenter);
 
     /// <summary>Gets Voronoi edges based on triangle centroids.</summary>
     /// <returns>The Voronoi edges.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<Edge3D> GetVoronoEdgesBasedOnCentroids() => GetVoronoEdges(GetCentroid);
 
     /// <summary>Gets Voronoi cells using a triangle vertex selector.</summary>
@@ -362,18 +367,22 @@ public class Delaunator
 
     /// <summary>Gets Voronoi cells based on triangle circumcenters.</summary>
     /// <returns>The Voronoi cells.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<VoronoiCell> GetVoronoiCellsBasedOnCircumcenters() => GetVoronoiCells(GetTriangleCircumcenter);
 
     /// <summary>Gets Voronoi cells based on triangle centroids.</summary>
     /// <returns>The Voronoi cells.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<VoronoiCell> GetVoronoiCellsBasedOnCentroids() => GetVoronoiCells(GetCentroid);
 
     /// <summary>Gets the edges of the convex hull.</summary>
     /// <returns>The hull edges.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<Edge3D> GetHullEdges() => CreateHull(GetHullPoints());
 
     /// <summary>Gets the convex hull points in traversal order.</summary>
     /// <returns>The hull points.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Coordinates3d[] GetHullPoints() => Array.ConvertAll(Hull, x => Points[x]);
 
     /// <summary>Gets the vertices of a triangle.</summary>
@@ -406,6 +415,7 @@ public class Delaunator
     /// <summary>Gets the edges surrounding a triangle.</summary>
     /// <param name="t">The triangle index.</param>
     /// <returns>The triangle edges.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<Edge3D> GetEdgesOfTriangle(int t) => CreateHull(ProjectTrianglePoints(EdgesOfTriangle(t)));
 
     /// <summary>Gets the circumcenter of a triangle.</summary>
@@ -683,9 +693,8 @@ public class Delaunator
         var bl = (dx * dx) + (dy * dy);
         var cl = (ex * ex) + (ey * ey);
         var d = Half / ((dx * ey) - (dy * ex));
-        var x = ax + (((ey * bl) - (dy * cl)) * d);
 
-        return new(x, ay + (((dx * cl) - (ex * bl)) * d), 0);
+        return new(ax + (((ey * bl) - (dy * cl)) * d), ay + (((dx * cl) - (ex * bl)) * d), 0);
     }
 
     /// <summary>Calculates the squared distance between two points.</summary>

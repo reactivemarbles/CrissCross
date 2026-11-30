@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -26,6 +27,7 @@ public static class HostBuilderMixins
         /// <typeparam name="TPage">The TPage type.</typeparam>
         /// <param name="registration">The typed navigation registration.</param>
         /// <returns>The same instance of the <see cref="IHostBuilder"/> for chaining.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IHostBuilder ConfigureCrissCrossForPageNavigation<TWindow, TPage>(
             PageNavigationRegistration<TWindow, TPage> registration)
             where TWindow : Window, INavigationWindow
@@ -46,6 +48,7 @@ public static class HostBuilderMixins
         /// <typeparam name="TViewModel">The TViewModel type.</typeparam>
         /// <param name="registration">The typed navigation registration.</param>
         /// <returns>The same instance of the <see cref="IHostBuilder"/> for chaining.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IHostBuilder ConfigureCrissCrossForViewModelNavigation<TWindow, TViewModel>(
             ViewModelNavigationRegistration<TWindow, TViewModel> registration)
             where TWindow : NavigationWindow

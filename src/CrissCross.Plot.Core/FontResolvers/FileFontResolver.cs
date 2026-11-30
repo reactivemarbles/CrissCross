@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.FontResolvers;
 
 /// <summary>Font resolver that creates a typeface from a specified TTF file.</summary>
@@ -64,6 +66,7 @@ public class FileFontResolver(string name, string path, FontWeight weight, FontS
     /// <param name="bold">Whether the font is bold.</param>
     /// <param name="italic">Whether the font is italic.</param>
     /// <returns>The matching typeface, or <see langword="null"/> when this resolver does not match.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public SKTypeface? CreateTypeface(string fontName, bool bold, bool italic) => CreateTypeface(
             fontName,
             bold ? FontWeight.Bold : FontWeight.Normal,
@@ -76,6 +79,7 @@ public class FileFontResolver(string name, string path, FontWeight weight, FontS
     /// <param name="italic">Whether the font is italic.</param>
     /// <param name="width">The requested font width.</param>
     /// <returns>The matching typeface, or <see langword="null"/> when this resolver does not match.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public SKTypeface? CreateTypeface(string fontName, bool bold, bool italic, FontSpacing width) => CreateTypeface(
             fontName,
             bold ? FontWeight.Bold : FontWeight.Normal,

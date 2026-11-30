@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVE_SHIM
 namespace CrissCross.Reactive.Maui.UI.Controls;
 #else
@@ -130,6 +132,7 @@ public class ReactiveFormField : ContentView
     /// <param name="name">The property name.</param>
     /// <param name="defaultValue">The initial value.</param>
     /// <returns>The bindable property.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static BindableProperty CreateProperty<T>(string name, T defaultValue) => BindableProperty.Create(
         name,
         typeof(T),

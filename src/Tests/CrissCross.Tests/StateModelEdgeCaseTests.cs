@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Tests;
 
 /// <summary>Exercises boundary behavior for platform-neutral state projections.</summary>
@@ -331,10 +333,12 @@ public sealed class StateModelEdgeCaseTests
         /// <summary>Determines whether the command may execute.</summary>
         /// <param name="parameter">The optional command parameter.</param>
         /// <returns><c>true</c>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
         /// <summary>Executes the command and publishes its reactive event boundary.</summary>
         /// <param name="parameter">The optional command parameter.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Execute(object? parameter) => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 }

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows;
 using CrissCross.WPF.UI.Controls;
 using CrissCross.WPF.UI.Gallery.Views;
@@ -97,6 +98,7 @@ public partial class MainWindowViewModel : RxObject
     /// <summary>Registers one view model and its corresponding view.</summary>
     /// <typeparam name="TViewModel">The registered view model type.</typeparam>
     /// <typeparam name="TView">The registered view type.</typeparam>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Register<TViewModel, TView>()
         where TViewModel : class, IRxObject, new()
         where TView : class, IViewFor<TViewModel>, new() =>

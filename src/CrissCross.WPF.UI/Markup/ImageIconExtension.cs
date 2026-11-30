@@ -11,6 +11,10 @@ namespace CrissCross.WPF.UI.Markup;
 #endif
 
 /// <summary>Custom <see cref="MarkupExtension"/> which can provide <see cref="ImageIcon"/>.</summary>
+/// <param name="source">The source.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="ImageIconExtension"/> class.
+/// </remarks>
 /// <example>
 /// <code lang="xml">
 /// &lt;ui:Button
@@ -28,10 +32,6 @@ namespace CrissCross.WPF.UI.Markup;
 /// &lt;ui:TitleBar Icon="{ui:ImageIcon 'pack://application:,,,/Assets/iconImage.png'}" /&gt;
 /// </code>
 /// </example>
-/// <remarks>
-/// Initializes a new instance of the <see cref="ImageIconExtension"/> class.
-/// </remarks>
-/// <param name="source">The source.</param>
 [ContentProperty(nameof(Source))]
 [MarkupExtensionReturnType(typeof(ImageIcon))]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]

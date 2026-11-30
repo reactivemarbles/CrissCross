@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Text;
 using Avalonia;
 using Avalonia.Automation.Peers;
@@ -255,6 +256,7 @@ internal sealed class RichTextStoryAutomationPeer : ControlAutomationPeer, IValu
     /// <summary>Creates semantic children with story-local cell offsets.</summary>
     /// <param name="cell">The containing table cell.</param>
     /// <returns>The cell's semantic children.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private List<AutomationPeer> CreateCellSegments(RichTextTableCell cell) =>
         CreateSegments(cell.Segments, (_segment?.StartIndex ?? 0) + cell.StartIndex);
 

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive;
@@ -11,14 +12,14 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents a concrete field/operator/value filter expression.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="FilterExpression"/> class.
-/// </remarks>
 /// <param name="fieldKey">The stable field key.</param>
 /// <param name="operator">The comparison operator.</param>
 /// <param name="value">The comparison value.</param>
 /// <param name="displayName">The optional field display name override.</param>
 /// <param name="isEnabled">A value indicating whether the expression participates in filtering.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="FilterExpression"/> class.
+/// </remarks>
 public sealed class FilterExpression(
     string fieldKey,
     FilterOperator @operator,
@@ -68,6 +69,7 @@ public sealed class FilterExpression(
 
     /// <summary>Creates a token for this expression without descriptor metadata.</summary>
     /// <returns>The projected filter token.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public FilterToken ToToken() => ToToken(null);
 
     /// <summary>Creates a token for this expression using the supplied descriptor when available.</summary>

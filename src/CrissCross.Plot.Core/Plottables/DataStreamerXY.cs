@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.Collections;
 
 namespace CrissCross.Plot.Plottables;
@@ -93,11 +94,13 @@ public class DataStreamerXY(int capacity) : IPlottable, IManagesAxisLimits, IHas
     /// <summary>Adds a point with numeric X and Y coordinates.</summary>
     /// <param name="x">The X coordinate.</param>
     /// <param name="y">The Y coordinate.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Add(double x, double y) => Buffer.Add(new(x, y));
 
     /// <summary>Adds a point with a date/time X coordinate and numeric Y coordinate.</summary>
     /// <param name="x">The date/time converted to an OLE Automation date.</param>
     /// <param name="y">The Y coordinate.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2016:DateTime public boundary",
@@ -106,6 +109,7 @@ public class DataStreamerXY(int capacity) : IPlottable, IManagesAxisLimits, IHas
 
     /// <summary>Adds a coordinate pair to the stream.</summary>
     /// <param name="point">The coordinate pair to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Add(Coordinates point) => Buffer.Add(point);
 
     /// <summary>Renders the streamed points in ascending pixel X order.</summary>

@@ -87,6 +87,7 @@ public class AvaPlot : Controls.Control, IPlotControl
     public float DisplayScale { get; set; } = 1;
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Reset() => Reset(new() { PlotControl = this });
 
     /// <inheritdoc/>
@@ -109,9 +110,11 @@ public class AvaPlot : Controls.Control, IPlotControl
     public void Refresh() => _ = Dispatcher.UIThread.InvokeAsync(InvalidateVisual, DispatcherPriority.Background);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShowContextMenu(Pixel position) => Menu?.ShowContextMenu(position);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public float DetectDisplayScale() => 1.0F;
 
     /// <inheritdoc/>
@@ -196,9 +199,11 @@ public class AvaPlot : Controls.Control, IPlotControl
         public Rect Bounds { get; }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HitTest(Point p) => true;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Equals(ICustomDrawOperation? other) => ReferenceEquals(this, other);
 
         /// <inheritdoc/>

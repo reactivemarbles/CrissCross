@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Data;
 
 #if REACTIVELIST_REACTIVE
@@ -33,5 +34,6 @@ public class BoolToVisibilityConverter : IValueConverter
     /// <param name="parameter">The parameter.</param>
     /// <param name="culture">The culture.</param>
     /// <returns>An Object.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => value;
 }

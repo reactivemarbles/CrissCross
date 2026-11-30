@@ -44,8 +44,7 @@ public class DraggableRows() : IMultiplotLayout
         var plotHeightAbove = index;
         var plotHeightBelow = index + 1;
         var combinedHeight = heightBeforeDivider + _plotHeights[plotHeightAbove] + _plotHeights[plotHeightBelow];
-        var limit1 = heightBeforeDivider + MinimumHeight;
-        yPixel = NumericConversion.Clamp(yPixel, limit1, combinedHeight - MinimumHeight) - heightBeforeDivider;
+        yPixel = NumericConversion.Clamp(yPixel, heightBeforeDivider + MinimumHeight, combinedHeight - MinimumHeight) - heightBeforeDivider;
 
         var doubleHeight = _plotHeights[plotHeightAbove] + _plotHeights[plotHeightBelow];
         _plotHeights[plotHeightAbove] = yPixel;
@@ -92,12 +91,11 @@ public class DraggableRows() : IMultiplotLayout
         var dividers = GetDividerPositions();
         for (int i = 0; i < subplots.Count; i++)
         {
-            var isTopPlot = i == 0;
             rectangles[i] = new(
                 left: figureRect.Left,
                 right: figureRect.Right,
                 bottom: (i == subplots.Count - 1) ? figureRect.Bottom : dividers[i],
-                top: isTopPlot ? figureRect.Top : dividers[i - 1]);
+                top: (i == 0) ? figureRect.Top : dividers[i - 1]);
         }
 
         return rectangles;

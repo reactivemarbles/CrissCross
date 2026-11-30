@@ -12,10 +12,10 @@ namespace CrissCross;
 #endif
 
 /// <summary>View Model Navigation Base Event Args.</summary>
-/// <remarks>Initializes shared navigation event state.</remarks>
 /// <param name="from">The navigation source.</param>
 /// <param name="to">The navigation destination.</param>
 /// <param name="navigationParameter">The navigation parameter.</param>
+/// <remarks>Initializes shared navigation event state.</remarks>
 /// <seealso cref="EventArgs" />
 [DataContract]
 public class ViewModelNavigationBaseEventArgs(

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>A stateful counterpart to <see cref="AxisLimits"/> that expands to include data.</summary>
@@ -62,6 +64,7 @@ public sealed class ExpandingAxisLimits : IEquatable<ExpandingAxisLimits>
     /// <param name="a">The first limits.</param>
     /// <param name="b">The second limits.</param>
     /// <returns><see langword="true"/> when all bounds are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2464",
@@ -82,6 +85,7 @@ public sealed class ExpandingAxisLimits : IEquatable<ExpandingAxisLimits>
     /// <param name="a">The expanding limits.</param>
     /// <param name="b">The axis limits.</param>
     /// <returns><see langword="true"/> when all bounds are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2464",
@@ -135,6 +139,7 @@ public sealed class ExpandingAxisLimits : IEquatable<ExpandingAxisLimits>
 
     /// <summary>Expands the limits to include the specified coordinate.</summary>
     /// <param name="coordinates">The coordinate to include.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Expand(Coordinates coordinates) => Expand(coordinates.X, coordinates.Y);
 
     /// <summary>Expands the limits to include the specified coordinates.</summary>

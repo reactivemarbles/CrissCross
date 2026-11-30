@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using AngleSharp.Dom;
 using Avalonia.Media;
@@ -56,6 +57,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="source">The HTML element.</param>
     /// <param name="properties">The native property container.</param>
     /// <param name="cell">Whether the element is a cell.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ApplyTableStyles(IElement source, XElement properties, bool cell) =>
         ApplyTableStyles(source, Styles(source), properties, cell);
 
@@ -245,6 +247,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Rounds a native measurement to an invariant integer.</summary>
     /// <param name="number">The native measurement.</param>
     /// <returns>The rounded integer string.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string TableInteger(double number) =>
         Math.Round(Math.Clamp(number, 0, int.MaxValue)).ToString(CultureInfo.InvariantCulture);
 

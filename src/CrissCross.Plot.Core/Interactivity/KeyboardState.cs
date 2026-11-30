@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Interactivity;
 
 /// <summary>Tracks which keyboard keys are currently pressed.</summary>
@@ -25,6 +27,7 @@ public class KeyboardState
     }
 
     /// <summary>Clears the current pressed-key state.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Reset() => _pressedKeyNames.Clear();
 
     /// <summary>Adds a key to the pressed-key state.</summary>
@@ -38,6 +41,7 @@ public class KeyboardState
     /// <summary>Determines whether the specified key is pressed.</summary>
     /// <param name="key">The key to check.</param>
     /// <returns><see langword="true"/> when the key is pressed.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsPressed(Key key) => IsPressed(key.Name);
 
     /// <summary>Determines whether any of the specified keys are pressed.</summary>
@@ -59,6 +63,7 @@ public class KeyboardState
     /// <summary>Determines whether the key with the specified name is pressed.</summary>
     /// <param name="keyName">The key name to check.</param>
     /// <returns><see langword="true"/> when the named key is pressed.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsPressed(string keyName) => _pressedKeyNames.Contains(keyName);
 
     /// <summary>Returns a string describing the currently pressed keys.</summary>

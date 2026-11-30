@@ -4,6 +4,7 @@
 
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -346,18 +347,21 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
     /// <summary>Provides the OnRichTextBoldClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextBoldClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(static richTextBox => richTextBox.ToggleBold(), "Bold toggled for the current selection.");
 
     /// <summary>Provides the OnRichTextItalicClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextItalicClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(static richTextBox => richTextBox.ToggleItalic(), "Italic toggled for the current selection.");
 
     /// <summary>Provides the OnRichTextUnderlineClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextUnderlineClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.ToggleUnderline(),
@@ -366,6 +370,7 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
     /// <summary>Provides the OnRichTextStrikeClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextStrikeClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.ToggleStrikethrough(),
@@ -374,6 +379,7 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
     /// <summary>Provides the OnRichTextClearFormattingClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextClearFormattingClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.ClearFormatting(),
@@ -382,6 +388,7 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
     /// <summary>Provides the OnRichTextFontFamilyClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextFontFamilyClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.SetSelectionFontFamily("Consolas"),
@@ -390,6 +397,7 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
     /// <summary>Provides the OnRichTextFontSizeClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextFontSizeClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.SetSelectionFontSize(FormattingFontSize),
@@ -398,6 +406,7 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
     /// <summary>Provides the OnRichTextForegroundClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextForegroundClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.SetSelectionForeground(Colors.DeepSkyBlue),
@@ -406,6 +415,7 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
     /// <summary>Provides the OnRichTextHighlightClick member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextHighlightClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.SetSelectionHighlight(Colors.DarkSlateBlue),

@@ -9,11 +9,11 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Provides event data for the <see cref="AutoSuggestBox.QuerySubmitted"/> event.</summary>
+/// <param name="eventArgs">The event arguments.</param>
+/// <param name="sender">The sender.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="AutoSuggestBoxQuerySubmittedEventArgs"/> class.
 /// </remarks>
-/// <param name="eventArgs">The event arguments.</param>
-/// <param name="sender">The sender.</param>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class AutoSuggestBoxQuerySubmittedEventArgs(RoutedEvent eventArgs, object sender) : RoutedEventArgs(eventArgs, sender)
 {

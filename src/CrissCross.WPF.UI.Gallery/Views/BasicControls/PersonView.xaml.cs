@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows;
 using CrissCross.WPF.UI.Gallery.ViewModels;
 using ReactiveUI;
@@ -45,6 +46,7 @@ public partial class PersonView : IViewFor<Person>
 
     /// <summary>Binds the active view model to the view.</summary>
     /// <param name="disposables">The activation disposables.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void BindViewModel(CompositeDisposable disposables) =>
         this.OneWayBind(ViewModel, static vm => vm.DisplayName, static v => v.PersonName.Text).DisposeWith(disposables);
 }

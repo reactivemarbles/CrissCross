@@ -51,8 +51,7 @@ public abstract class XAxisBase : AxisBase, IXAxis
     /// <returns>The corresponding horizontal pixel position.</returns>
     public float GetPixel(double position, PixelRect dataArea)
     {
-        var pixelsPerUnit = dataArea.Width / Width;
-        var pixelsFromEdge = (float)((position - Min) * pixelsPerUnit);
+        var pixelsFromEdge = (float)((position - Min) * (dataArea.Width / Width));
         return dataArea.Left + pixelsFromEdge;
     }
 
@@ -63,8 +62,7 @@ public abstract class XAxisBase : AxisBase, IXAxis
     public double GetCoordinate(float pixel, PixelRect dataArea)
     {
         var pixelsPerUnit = dataArea.Width / Width;
-        var pixelsFromLeftEdge = pixel - dataArea.Left;
-        return Min + (pixelsFromLeftEdge / pixelsPerUnit);
+        return Min + ((pixel - dataArea.Left) / pixelsPerUnit);
     }
 
     /// <summary>Gets the rectangle occupied by the axis panel.</summary>

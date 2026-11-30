@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using BenchmarkDotNet.Attributes;
 using ReactiveUI.Binding;
 
@@ -36,6 +37,7 @@ public class NavigationRegistryBenchmark
 
     /// <summary>Benchmarks creation of an immutable navigator snapshot.</summary>
     /// <returns>The navigator created from the registry.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public IBidirectionalNavigator CreateNavigator() => _registry!.CreateNavigator();
 

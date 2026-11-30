@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -149,6 +150,7 @@ public partial class DateTimePicker : UserControl
     /// <summary>Provides the Time_SelectionChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Time_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
         CalDisplay_SelectedDatesChanged(sender, e);
 

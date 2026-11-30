@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia;
@@ -75,6 +76,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     internal bool IsDisposed => _disposed;
 
     /// <summary>Releases native hooks and managed peer event subscriptions.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => Dispatcher.UIThread.Invoke(Release);
 
     /// <summary>Gets the stable provider for a peer.</summary>
@@ -146,6 +148,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     /// <param name="x">The screen horizontal coordinate.</param>
     /// <param name="y">The screen vertical coordinate.</param>
     /// <returns>The point relative to the window.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal Point ToRootPoint(double x, double y) => _window.PointToClient(new((int)x, (int)y));
 
     /// <summary>Finds the focused managed control's automation provider.</summary>
@@ -158,6 +161,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     /// <param name="x">The screen horizontal coordinate.</param>
     /// <param name="y">The screen vertical coordinate.</param>
     /// <returns>The matching provider.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal WindowsAutomationNode? FromPoint(double x, double y) => FindPeer(RootNode, ToRootPoint(x, y));
 
     /// <summary>Rejects native islands whose providers cannot be preserved through public APIs.</summary>
@@ -274,6 +278,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     /// <summary>Releases hooks when the window closes.</summary>
     /// <param name="sender">The window.</param>
     /// <param name="args">The event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnClosed(object? sender, EventArgs args) => Release();
 
     /// <summary>Announces keyboard focus to native clients.</summary>

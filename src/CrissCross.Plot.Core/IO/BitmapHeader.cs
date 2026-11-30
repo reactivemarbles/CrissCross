@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace CrissCross.Plot.IO;
@@ -97,6 +98,7 @@ public readonly struct BitmapHeader : IEquatable<BitmapHeader>
     /// <param name="left">The first header.</param>
     /// <param name="right">The second header.</param>
     /// <returns><see langword="true"/> when the headers are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(BitmapHeader left, BitmapHeader right) => left.Equals(right);
 
     /// <summary>Determines whether two bitmap headers are not equal.</summary>

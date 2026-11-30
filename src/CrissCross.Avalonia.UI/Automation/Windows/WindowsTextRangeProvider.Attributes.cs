@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia.Media;
 
 #if REACTIVELIST_REACTIVE
@@ -47,9 +48,11 @@ internal sealed partial class WindowsTextRangeProvider
     private const double PointsPerDip = 0.75;
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object GetAttributeValue(int attributeId) => Invoke(() => GetAttributeValueCore(attributeId));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsTextRangeProvider? FindAttribute(int attributeId, object value, bool backward) => Invoke(() => FindAttributeCore(attributeId, value, backward));
 
     /// <summary>Resolves nested table-cell formatting at a document position.</summary>

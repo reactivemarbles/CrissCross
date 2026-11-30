@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.MAUI;
 using Microsoft.Maui.Controls;
 
@@ -123,6 +124,7 @@ public sealed class MauiNavigationShellBehaviorTests
         /// <summary>Projects a value to a MAUI page.</summary>
         /// <param name="value">The value to project.</param>
         /// <returns>The page value, when applicable.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Page? ProjectPage(object value) => ToPage(value);
     }
 }

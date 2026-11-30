@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if PLOT_MAUI && REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Maui.Plot;
 #elif PLOT_MAUI
@@ -33,6 +35,7 @@ public sealed partial record ReactivePlotSource(
     /// <param name="plotType">The chart type.</param>
     /// <param name="updates">The update stream.</param>
     /// <returns>A reactive plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromUpdates(
         PlotSeriesKey key,
         PlotType plotType,
@@ -210,6 +213,7 @@ public sealed partial record ReactivePlotSource(
     /// <summary>Adapts a SignalXY snapshot to a single replace update.</summary>
     /// <param name="data">The SignalXY snapshot.</param>
     /// <returns>A reactive SignalXY source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromSignalXySnapshot(
         (string? Name, IList<double>? Y, IList<double> X, int Axis) data) =>
         FromSignalXyPoints(Observable.Return(data));

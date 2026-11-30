@@ -11,11 +11,11 @@ namespace CrissCross.WPF.UI;
 #endif
 
 /// <summary>Represents NotifyableColor.</summary>
-/// <seealso cref="RxObject" />
+/// <param name="colorStateStorage">The color state storage.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="NotifyableColor"/> class.
 /// </remarks>
-/// <param name="colorStateStorage">The color state storage.</param>
+/// <seealso cref="RxObject" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class NotifyableColor(IColorStateStorage colorStateStorage) : RxObject
 {

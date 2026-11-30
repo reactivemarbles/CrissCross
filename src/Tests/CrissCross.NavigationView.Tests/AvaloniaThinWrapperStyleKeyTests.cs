@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
@@ -116,6 +117,7 @@ public sealed class AvaloniaThinWrapperStyleKeyTests
 
     /// <summary>Verifies wrappers keep their custom style keys and reuse native control themes.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task ThinWrappers_WhenAttached_ReuseNativeTemplatesWithCustomStyleKeys() => AvaloniaTestUiThread.RunAsync(static async () =>
     {
@@ -214,6 +216,7 @@ public sealed class AvaloniaThinWrapperStyleKeyTests
     /// <summary>Gets the path to an Avalonia theme file.</summary>
     /// <param name="themeFileName">The theme file name.</param>
     /// <returns>The full theme path.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string GetAvaloniaThemePath(string themeFileName) =>
         Path.Combine(SourceRoot, AvaloniaUiProject, ThemesDirectory, themeFileName);
 

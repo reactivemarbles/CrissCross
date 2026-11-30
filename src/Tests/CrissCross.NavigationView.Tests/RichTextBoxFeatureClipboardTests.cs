@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -228,6 +229,7 @@ public sealed partial class RichTextBoxFeatureTests
 
     /// <summary>Provides the InvokeMenuItem member.</summary>
     /// <param name="menuItem">The menuItem value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void InvokeMenuItem(AvaloniaMenuItem menuItem) =>
         menuItem.RaiseEvent(new(AvaloniaMenuItem.ClickEvent, menuItem));
 

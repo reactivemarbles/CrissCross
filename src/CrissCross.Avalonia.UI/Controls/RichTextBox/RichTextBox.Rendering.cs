@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -439,11 +440,13 @@ public partial class RichTextBox
 
     /// <summary>Provides the GetEstimatedCharacterWidth member.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private double GetEstimatedCharacterWidth() =>
         Math.Max(1, FontSize > 0 ? FontSize * CharacterWidthFontScale : DefaultCharacterWidth);
 
     /// <summary>Provides the GetEstimatedLineHeight member.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private double GetEstimatedLineHeight() =>
         Math.Max(1, FontSize > 0 ? FontSize * LineHeightFontScale : DefaultLineHeight);
 }

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Decorates a scatter source with cached axis limits.</summary>
@@ -71,6 +73,7 @@ public class CacheScatterLimitsDecorator(IScatterSource source) : IScatterSource
     /// <param name="renderInfo">The current render details.</param>
     /// <param name="maxDistance">The maximum pixel distance allowed.</param>
     /// <returns>The nearest data point.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearest(Coordinates location, RenderDetails renderInfo, float maxDistance = 15) => _source.GetNearest(location, renderInfo, maxDistance);
 
     /// <summary>Gets the data point with the nearest horizontal coordinate.</summary>
@@ -78,9 +81,11 @@ public class CacheScatterLimitsDecorator(IScatterSource source) : IScatterSource
     /// <param name="renderInfo">The current render details.</param>
     /// <param name="maxDistance">The maximum pixel distance allowed.</param>
     /// <returns>The nearest data point by horizontal coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearestX(Coordinates location, RenderDetails renderInfo, float maxDistance = 15) => _source.GetNearestX(location, renderInfo, maxDistance);
 
     /// <summary>Gets the scatter points from the wrapped source.</summary>
     /// <returns>The scatter points.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<Coordinates> GetScatterPoints() => _source.GetScatterPoints();
 }

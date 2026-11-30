@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Threading;
 using ReactiveUI;
 using ReactiveUI.Builder;
@@ -27,6 +28,7 @@ public class RxObjectMixinsTests
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Provides the InitializeReactiveUI member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Before(HookType.Class)]
     public static void InitializeReactiveUI() =>
         Locator.CurrentMutable.CreateReactiveUIBuilder().WithCoreServices().BuildApp();

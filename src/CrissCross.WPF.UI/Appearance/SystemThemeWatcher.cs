@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Window = System.Windows.Window;
 
 #if REACTIVELIST_REACTIVE
@@ -36,17 +37,20 @@ public static class SystemThemeWatcher
 
     /// <summary>Watches the Window and applies the background effect and theme according to the system theme.</summary>
     /// <param name="window">The window that will be updated.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Watch(Window? window) => Watch(window, WindowBackdropType.Mica, true, false);
 
     /// <summary>Watches the window for system theme changes.</summary>
     /// <param name="window">The window that will be updated.</param>
     /// <param name="backdrop">Background effect to apply when changing the theme.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Watch(Window? window, WindowBackdropType backdrop) => Watch(window, backdrop, true, false);
 
     /// <summary>Watches the window for system theme changes.</summary>
     /// <param name="window">The window that will be updated.</param>
     /// <param name="backdrop">Background effect to apply when changing the theme.</param>
     /// <param name="updateAccents">Whether accents are updated.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Watch(Window? window, WindowBackdropType backdrop, bool updateAccents) =>
         Watch(window, backdrop, updateAccents, false);
 
@@ -89,12 +93,12 @@ public static class SystemThemeWatcher
     }
 
     /// <summary>Unwatches the window and removes the hook to receive messages from the system.</summary>
+    /// <param name="window">The window.</param>
     /// <exception cref="InvalidOperationException">
     /// You cannot unwatch a window that is not yet loaded.
     /// or
     /// Could not get window handle.
     /// </exception>
-    /// <param name="window">The window.</param>
     public static void UnWatch(Window? window)
     {
         if (window is null)

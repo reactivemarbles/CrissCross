@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents a labeled major or minor axis tick.</summary>
@@ -54,6 +56,7 @@ public readonly struct Tick : IEquatable<Tick>
     /// <param name="left">The first tick.</param>
     /// <param name="right">The second tick.</param>
     /// <returns><see langword="true"/> when the ticks are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(Tick left, Tick right) => left.Equals(right);
 
     /// <summary>Determines whether two ticks differ.</summary>

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>A custom colormap created from a collection of colors.</summary>
@@ -17,5 +19,6 @@ public class Custom(Color[] colors, bool smooth = true) : IColormap
     /// <summary>Gets the color at the specified normalized position.</summary>
     /// <param name="position">The position within the colormap.</param>
     /// <returns>The color at the requested position.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color GetColor(double position) => _cmap.GetColor(position);
 }

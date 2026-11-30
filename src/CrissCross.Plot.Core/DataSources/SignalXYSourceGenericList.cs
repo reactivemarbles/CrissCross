@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides an XY signal data source backed by read-only generic lists.</summary>
@@ -380,6 +382,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     /// <param name="renderInfo">The current render information.</param>
     /// <param name="maxDistance">The maximum pixel distance for a match.</param>
     /// <returns>The nearest matching data point.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearest(Coordinates location, RenderDetails renderInfo, float maxDistance = 15) =>
         DataSourceUtilities.GetNearestFast(this, location, renderInfo, maxDistance);
 
@@ -388,6 +391,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     /// <param name="renderInfo">The current render information.</param>
     /// <param name="maxDistance">The maximum pixel distance for a match.</param>
     /// <returns>The nearest matching data point.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearestX(Coordinates location, RenderDetails renderInfo, float maxDistance = 15) =>
         DataSourceUtilities.GetNearestXFast(this, location, renderInfo, maxDistance);
 
@@ -555,6 +559,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
         ? DataSourceUtilities.ScaleXY(_xs, index, XScale, XOffset)
         : DataSourceUtilities.ScaleXY(_ys, index, YScale, YOffset);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     bool IDataSource.IsSorted() => true;
 
     /// <summary>Implements binary search for sorted generic coordinate values.</summary>

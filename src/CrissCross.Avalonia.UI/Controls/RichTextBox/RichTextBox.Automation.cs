@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
@@ -80,6 +81,7 @@ public partial class RichTextBox
     /// <summary>Activates a hyperlink through the same navigation path as pointer input.</summary>
     /// <param name="uri">The navigation URI.</param>
     /// <param name="target">The target frame.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void InvokeAutomationHyperlink(string uri, string? target) =>
         OnDocumentHyperlinkActivated(this, new(uri, target));
 

@@ -152,10 +152,7 @@ public abstract class PreviewColorSlider : Slider, INotifyPropertyChanged
     /// <summary>Provides the ColorStateChangedCallback member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="e">The event arguments.</param>
-    protected static void ColorStateChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        ((PreviewColorSlider)d).GenerateBackground();
-    }
+    protected static void ColorStateChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((PreviewColorSlider)d).GenerateBackground();
 
     /// <summary>Provides the GenerateBackground member.</summary>
     protected abstract void GenerateBackground();

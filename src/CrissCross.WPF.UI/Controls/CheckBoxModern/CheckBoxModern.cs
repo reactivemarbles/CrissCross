@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -439,6 +440,7 @@ public partial class CheckBoxModern : Control, ICommandSource, IDisposable
 
     /// <summary>Shows the warning.</summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task ShowWarning() => ShowWarning(false);
 
     /// <summary>Shows the warning.</summary>

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Creates and renders contour lines from scattered or gridded data.</summary>
@@ -61,6 +63,7 @@ public class ContourLines : IPlottable, IHasLine
 
     /// <summary>Gets the axis limits occupied by the contour lines.</summary>
     /// <returns>The cached axis limits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => _axisLimits;
 
     /// <summary>Updates contour lines from arbitrarily placed data points.</summary>

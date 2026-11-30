@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using ReactiveUI;
 
 #if REACTIVELIST_REACTIVE
@@ -242,15 +243,17 @@ public class MessageBox : System.Windows.Window
         throw new InvalidOperationException($"Use {nameof(Close)} with MessageBoxResult instead");
 
     /// <summary>Displays a message box.</summary>
-    /// <exception cref="TaskCanceledException">Thrown if the operation is canceled.</exception>
     /// <returns>
     ///   <see cref="MessageBoxResult" />.
     /// </returns>
+    /// <exception cref="TaskCanceledException">Thrown if the operation is canceled.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync() => ShowDialogAsync(true, CancellationToken.None);
 
     /// <summary>Shows the message box asynchronously.</summary>
     /// <param name="showAsDialog">Whether to show a modal dialog.</param>
     /// <returns>The selected result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync(bool showAsDialog) =>
         ShowDialogAsync(showAsDialog, CancellationToken.None);
 

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a polar coordinate system using configurable spokes and circles.</summary>
@@ -89,6 +91,7 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <summary>Replaces spokes with a set evenly spaced around the circle using degree labels.</summary>
     /// <param name="count">The number of spokes.</param>
     /// <param name="length">The length of each spoke.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetSpokes(int count, double length) => SetSpokes(count, length, true);
 
     /// <summary>Replaces spokes with a set evenly spaced around the circle.</summary>
@@ -166,12 +169,14 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <param name="radius">The distance from the origin.</param>
     /// <param name="degrees">The angle in degrees.</param>
     /// <returns>The rotated Cartesian coordinates.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Coordinates GetCoordinates(double radius, double degrees) => GetCoordinates(radius, Angle.FromDegrees(degrees));
 
     /// <summary>Converts a polar point to Cartesian coordinates.</summary>
     /// <param name="radius">The distance from the origin.</param>
     /// <param name="angle">The angle from the origin.</param>
     /// <returns>The rotated Cartesian coordinates.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Coordinates GetCoordinates(double radius, Angle angle) => GetCoordinates(new PolarCoordinates(radius, angle));
 
     /// <summary>Converts a polar point to Cartesian coordinates.</summary>

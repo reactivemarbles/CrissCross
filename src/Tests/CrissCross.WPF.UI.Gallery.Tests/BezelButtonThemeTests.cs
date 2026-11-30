@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -529,6 +530,7 @@ public sealed class BezelButtonThemeTests
     }
 
     /// <summary>Drains pending dispatcher work.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void DrainDispatcher() =>
         Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ApplicationIdle);
 
@@ -536,6 +538,7 @@ public sealed class BezelButtonThemeTests
     /// <typeparam name="TResult">The result type.</typeparam>
     /// <param name="action">The WPF action.</param>
     /// <returns>A task that completes with the action result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Task<TResult> RunOnStaThreadAsync<TResult>(Func<TResult> action) =>
         WpfTestDispatcher.RunAsync(action);
 

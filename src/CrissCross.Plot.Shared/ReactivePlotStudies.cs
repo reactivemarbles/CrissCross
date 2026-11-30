@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if PLOT_MAUI && REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Maui.Plot;
 #elif PLOT_MAUI
@@ -41,6 +43,7 @@ public static class ReactivePlotStudies
     /// <param name="source">The source to study.</param>
     /// <param name="period">The rolling period.</param>
     /// <returns>The derived plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource SimpleMovingAverage(IReactivePlotSource source, int period) =>
         SimpleMovingAverage(source, period, null, null);
 
@@ -50,6 +53,7 @@ public static class ReactivePlotStudies
     /// <param name="axis">An optional output Y-axis index.</param>
     /// <param name="style">Optional overlay styling.</param>
     /// <returns>The derived plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource SimpleMovingAverage(
         IReactivePlotSource source,
         int period,
@@ -67,6 +71,7 @@ public static class ReactivePlotStudies
     /// <param name="source">The source to study.</param>
     /// <param name="period">The smoothing period.</param>
     /// <returns>The derived plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource ExponentialMovingAverage(IReactivePlotSource source, int period) =>
         ExponentialMovingAverage(source, period, null, null);
 
@@ -76,6 +81,7 @@ public static class ReactivePlotStudies
     /// <param name="axis">An optional output Y-axis index.</param>
     /// <param name="style">Optional overlay styling.</param>
     /// <returns>The derived plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource ExponentialMovingAverage(
         IReactivePlotSource source,
         int period,
@@ -92,6 +98,7 @@ public static class ReactivePlotStudies
     /// <summary>Creates a reactive RSI study using its conventional period.</summary>
     /// <param name="source">The source to study.</param>
     /// <returns>The derived plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource RelativeStrengthIndex(IReactivePlotSource source) =>
         RelativeStrengthIndex(source, DefaultRelativeStrengthIndexPeriod, null, null);
 
@@ -99,6 +106,7 @@ public static class ReactivePlotStudies
     /// <param name="source">The source to study.</param>
     /// <param name="period">The RSI period.</param>
     /// <returns>The derived plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource RelativeStrengthIndex(IReactivePlotSource source, int period) =>
         RelativeStrengthIndex(source, period, null, null);
 
@@ -108,6 +116,7 @@ public static class ReactivePlotStudies
     /// <param name="axis">An optional output Y-axis index.</param>
     /// <param name="style">Optional study styling.</param>
     /// <returns>The derived plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource RelativeStrengthIndex(
         IReactivePlotSource source,
         int period,
@@ -124,6 +133,7 @@ public static class ReactivePlotStudies
     /// <summary>Creates reactive MACD studies using conventional periods.</summary>
     /// <param name="source">The source to study.</param>
     /// <returns>The MACD line, signal line, and histogram sources.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReadOnlyList<IReactivePlotSource> MovingAverageConvergenceDivergence(IReactivePlotSource source) =>
         MovingAverageConvergenceDivergence(
             source,
@@ -136,6 +146,7 @@ public static class ReactivePlotStudies
     /// <param name="source">The source to study.</param>
     /// <param name="axis">The output Y-axis index.</param>
     /// <returns>The MACD line, signal line, and histogram sources.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReadOnlyList<IReactivePlotSource> MovingAverageConvergenceDivergence(
         IReactivePlotSource source,
         int? axis) =>
@@ -198,6 +209,7 @@ public static class ReactivePlotStudies
     /// <summary>Creates reactive Bollinger Bands using conventional settings.</summary>
     /// <param name="source">The source to study.</param>
     /// <returns>The three band sources.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReadOnlyList<IReactivePlotSource> BollingerBands(IReactivePlotSource source) =>
         BollingerBands(source, DefaultBollingerBandPeriod, DefaultBollingerBandDeviations, null);
 
@@ -205,6 +217,7 @@ public static class ReactivePlotStudies
     /// <param name="source">The source to study.</param>
     /// <param name="axis">The output Y-axis index.</param>
     /// <returns>The three band sources.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReadOnlyList<IReactivePlotSource> BollingerBands(IReactivePlotSource source, int? axis) =>
         BollingerBands(source, DefaultBollingerBandPeriod, DefaultBollingerBandDeviations, axis);
 
@@ -249,6 +262,7 @@ public static class ReactivePlotStudies
     /// <summary>Creates the five reactive Ichimoku study sources.</summary>
     /// <param name="source">The source to study.</param>
     /// <returns>The conversion, base, leading-span, and lagging sources.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReadOnlyList<IReactivePlotSource> Ichimoku(IReactivePlotSource source) => Ichimoku(source, null);
 
     /// <summary>Creates the five reactive Ichimoku study sources.</summary>

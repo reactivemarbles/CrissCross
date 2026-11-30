@@ -167,11 +167,11 @@ public class TreeViewViewModel : RxObject
     }
 
     /// <summary>Provides the Dispose member.</summary>
+    /// <param name="disposing">true to release both managed and unmanaged resources; false to release only unmanaged
+    /// resources.</param>
     /// <remarks>This method overrides Dispose to ensure that all managed resources associated with the
     /// control are properly disposed when disposing is true. Call this method when you are finished using the control
     /// to free resources promptly.</remarks>
-    /// <param name="disposing">true to release both managed and unmanaged resources; false to release only unmanaged
-    /// resources.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

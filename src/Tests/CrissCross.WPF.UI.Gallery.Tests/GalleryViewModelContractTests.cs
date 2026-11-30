@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.WPF.UI.Gallery.ViewModels;
 using CrissCross.WPF.UI.Gallery.Views;
 using IViewFor = ReactiveUI.Binding.IViewFor;
@@ -52,6 +53,7 @@ public sealed class GalleryViewModelContractTests
     /// <typeparam name="TResult">The result type.</typeparam>
     /// <param name="action">The WPF action.</param>
     /// <returns>A task that completes with the action result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Task<TResult> RunOnStaThreadAsync<TResult>(Func<TResult> action) =>
         WpfTestDispatcher.RunAsync(action);
 }

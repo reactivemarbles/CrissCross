@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
 #else
@@ -20,9 +22,11 @@ public class ValidateNumberFormatter : INumberFormatter, INumberParser
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string FormatDouble(double? value) => Format(value);
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string FormatInt(int? value) => FormatDouble(value);
 
     /// <inheritdoc />
@@ -63,5 +67,6 @@ public class ValidateNumberFormatter : INumberFormatter, INumberParser
 
     /// <summary>Provides the GetCurrentCultureConverter member.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static CultureInfo GetCurrentCultureConverter() => CultureInfo.CurrentCulture;
 }

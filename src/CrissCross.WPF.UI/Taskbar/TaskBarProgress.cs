@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Window = System.Windows.Window;
 
 #if REACTIVELIST_REACTIVE
@@ -38,10 +39,10 @@ public static class TaskBarProgress
     }
 
     /// <summary>Allows to change the status of the progress bar in the task bar.</summary>
-    /// <exception cref="InvalidOperationException">Taskbar functions not available.</exception>
     /// <param name="windowHandle">Window handle.</param>
     /// <param name="taskBarProgressState">State of the progress indicator.</param>
     /// <returns>A bool.</returns>
+    /// <exception cref="InvalidOperationException">Taskbar functions not available.</exception>
     public static bool SetState(IntPtr windowHandle, TaskBarProgressState taskBarProgressState)
     {
         if (!IsSupported())
@@ -117,12 +118,12 @@ public static class TaskBarProgress
     }
 
     /// <summary>Allows to change the fill of the task bar.</summary>
-    /// <exception cref="Exception">Taskbar functions not available.</exception>
     /// <param name="windowHandle">Window handle.</param>
     /// <param name="taskBarProgressState">Progress sate to set.</param>
     /// <param name="current">Current value to display.</param>
     /// <param name="total">Total number for division.</param>
     /// <returns>A bool.</returns>
+    /// <exception cref="Exception">Taskbar functions not available.</exception>
     public static bool SetValue(IntPtr windowHandle, TaskBarProgressState taskBarProgressState, int current, int total)
     {
         if (!IsSupported())
@@ -139,5 +140,6 @@ public static class TaskBarProgress
 
     /// <summary>Gets a value indicating whether the current operating system supports task bar manipulation.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsSupported() => Win32.Utilities.IsOSWindows7OrNewer;
 }

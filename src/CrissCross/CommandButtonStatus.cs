@@ -11,13 +11,13 @@ namespace CrissCross;
 #endif
 
 /// <summary>Immutable status snapshot for controls that present a command execution surface.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="CommandButtonStatus"/> class.
-/// </remarks>
 /// <param name="state">The current command execution state.</param>
 /// <param name="canExecute">A value indicating whether the underlying command can execute.</param>
 /// <param name="isExecuting">A value indicating whether the command is currently executing.</param>
 /// <param name="error">The most recent command error, when the state is failed.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="CommandButtonStatus"/> class.
+/// </remarks>
 public sealed class CommandButtonStatus(
     CommandButtonState state,
     bool canExecute,

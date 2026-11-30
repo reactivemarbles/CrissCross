@@ -9,12 +9,12 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents DownloadProgressEventArgs.</summary>
-/// <seealso cref="System.Windows.RoutedEventArgs" />
+/// <param name="source">The source.</param>
+/// <param name="progress">The progress.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="DownloadProgressEventArgs"/> class.
 /// </remarks>
-/// <param name="source">The source.</param>
-/// <param name="progress">The progress.</param>
+/// <seealso cref="System.Windows.RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class DownloadProgressEventArgs(object source, int progress) : RoutedEventArgs(AnimationBehavior.DownloadProgressEvent, source)
 {

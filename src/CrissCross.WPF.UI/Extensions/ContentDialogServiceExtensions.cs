@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -22,6 +23,7 @@ public static class ContentDialogServiceExtensions
         /// <param name="message">The message.</param>
         /// <param name="closeButtonText">The close button text.</param>
         /// <returns>Result of the life cycle of the <see cref="ContentDialog"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Task<ContentDialogResult> ShowAlertAsync(string title, string message, string closeButtonText) =>
             dialogService.ShowAlertAsync(title, message, closeButtonText, CancellationToken.None);
 
@@ -51,6 +53,7 @@ public static class ContentDialogServiceExtensions
         /// <summary>Shows simple dialog.</summary>
         /// <param name="options">Set of parameters of the basic dialog box.</param>
         /// <returns>Result of the life cycle of the <see cref="ContentDialog"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Task<ContentDialogResult> ShowSimpleDialogAsync(SimpleContentDialogCreateOptions options) =>
             dialogService.ShowSimpleDialogAsync(options, CancellationToken.None);
 

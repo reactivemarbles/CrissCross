@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Text;
 using Avalonia;
 using Avalonia.Automation.Peers;
@@ -78,6 +79,7 @@ internal sealed class RichTextSemanticAutomationPeer : ControlAutomationPeer, II
     /// <summary>Creates semantic children from document segments in reading order.</summary>
     /// <param name="editor">The editor.</param>
     /// <returns>The document elements.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static IReadOnlyList<AutomationPeer> CreateChildren(RichTextBox editor) => CreateSegmentChildren(editor, editor.Document.Segments, 0);
 
     /// <inheritdoc/>

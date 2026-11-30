@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents a point in polar coordinate space.</summary>
@@ -23,6 +25,7 @@ public struct PolarCoordinates(double radius, Angle angle) : IEquatable<PolarCoo
     /// <param name="left">The first value.</param>
     /// <param name="right">The second value.</param>
     /// <returns><see langword="true"/> when the radius and angle are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(PolarCoordinates left, PolarCoordinates right) => left.Equals(right);
 
     /// <summary>Determines whether two polar coordinate values differ.</summary>
@@ -34,6 +37,7 @@ public struct PolarCoordinates(double radius, Angle angle) : IEquatable<PolarCoo
     /// <summary>Creates polar coordinates from Cartesian coordinates relative to the origin.</summary>
     /// <param name="pt">The Cartesian coordinates.</param>
     /// <returns>The equivalent polar coordinates.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static PolarCoordinates FromCartesian(Coordinates pt) => FromCartesian(pt, Coordinates.Origin);
 
     /// <summary>Creates polar coordinates from Cartesian coordinates relative to a specified origin.</summary>
@@ -73,6 +77,7 @@ public struct PolarCoordinates(double radius, Angle angle) : IEquatable<PolarCoo
 
     /// <summary>Converts these coordinates to Cartesian coordinates relative to the origin.</summary>
     /// <returns>The equivalent Cartesian coordinates.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly Coordinates ToCartesian() => ToCartesian(Coordinates.Origin);
 
     /// <summary>Converts these coordinates to Cartesian coordinates relative to a specified origin.</summary>

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -197,6 +198,7 @@ public class ColorPicker : Control
     /// <summary>Provides the CoerceChannel member.</summary>
     /// <param name="baseValue">The basevalue.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double CoerceChannel(object baseValue) => CoerceByteRange((double)baseValue);
 
     /// <summary>Provides the CoerceByteRange member.</summary>

@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using ReactiveUI;
 
@@ -122,6 +123,7 @@ internal sealed class BidirectionalNavigator : IBidirectionalNavigator
     /// <param name="navigationType">The navigation type.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The resolved navigation result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<NavigationResolution> ResolveViewModel(
         Type viewModelKey,
         IRxObject? suppliedViewModel,
@@ -156,6 +158,7 @@ internal sealed class BidirectionalNavigator : IBidirectionalNavigator
     /// <param name="navigationType">The navigation type.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The resolved navigation result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<NavigationResolution> ResolveView(
         Type viewKey,
         IViewFor? suppliedView,

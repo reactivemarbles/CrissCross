@@ -33,7 +33,6 @@ public class SquarePreserveY(IXAxis xAxis, IYAxis yAxis) : IAxisRule
 
         var coordinateUnitsPerPixelY = _verticalAxis.Height / rp.DataRect.Height;
         var halfWidth = rp.DataRect.Width / HalfSpanDivisor * coordinateUnitsPerPixelY;
-        var minimumHorizontalCoordinate = _horizontalAxis.Range.Center - halfWidth;
-        _horizontalAxis.Range.Set(minimumHorizontalCoordinate, _horizontalAxis.Range.Center + halfWidth);
+        _horizontalAxis.Range.Set(_horizontalAxis.Range.Center - halfWidth, _horizontalAxis.Range.Center + halfWidth);
     }
 }

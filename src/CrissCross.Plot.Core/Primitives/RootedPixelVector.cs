@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot;
 
@@ -26,6 +27,7 @@ public struct RootedPixelVector(Pixel point, Vector2 vector) : IEquatable<Rooted
     public readonly float Magnitude => Vector.Length();
 
     /// <summary>Determines whether two rooted pixel vectors are equal.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(RootedPixelVector left, RootedPixelVector right) => left.Equals(right);
 
     /// <summary>Determines whether two rooted pixel vectors are not equal.</summary>

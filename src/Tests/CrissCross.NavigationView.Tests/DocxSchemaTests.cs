@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
+using System.Runtime.CompilerServices;
 using CrissCross.Avalonia.UI.Controls;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
@@ -106,6 +107,7 @@ public sealed class DocxSchemaTests
     /// <summary>Finds the first authored run font in the native story.</summary>
     /// <param name="body">The native body.</param>
     /// <returns>The exported run font.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static DocumentFormat.OpenXml.Wordprocessing.RunFonts FindFont(DocumentFormat.OpenXml.Wordprocessing.Body body) => Required(
         body.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.Paragraph>()?.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.Run>()
             ?.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.RunProperties>()?.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.RunFonts>());

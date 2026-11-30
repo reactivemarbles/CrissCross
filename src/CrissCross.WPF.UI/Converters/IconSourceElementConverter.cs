@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Data;
 
 #if REACTIVELIST_REACTIVE
@@ -24,6 +25,7 @@ public class IconSourceElementConverter : IValueConverter
     /// <returns>
     /// The converted IconElement.
     /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static object ConvertToIconElement(DependencyObject _, object baseValue) => ConvertToIconElement(baseValue);
 
     /// <summary>Converts a value to an <see cref="IconElement"/>.</summary>
@@ -32,6 +34,7 @@ public class IconSourceElementConverter : IValueConverter
     /// <param name="parameter">The converter parameter.</param>
     /// <param name="culture">The culture to use in the converter.</param>
     /// <returns>The converted <see cref="IconElement"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         ConvertToIconElement(value);
 
@@ -41,6 +44,7 @@ public class IconSourceElementConverter : IValueConverter
     /// <param name="parameter">The converter parameter.</param>
     /// <param name="culture">The culture to use in the converter.</param>
     /// <returns>The converted IconSourceElement.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         Binding.DoNothing;
 

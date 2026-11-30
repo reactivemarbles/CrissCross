@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Reactive.Tests;
 
 /// <summary>Exercises reactive-shim object lifetime and navigation event behavior.</summary>
@@ -91,6 +93,7 @@ public sealed class ReactiveCoreBehaviorTests
 
         /// <summary>Adds a disposable to the object lifetime.</summary>
         /// <param name="disposable">The resource to own.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(IDisposable disposable) => Disposables.Add(disposable);
 
         /// <inheritdoc/>

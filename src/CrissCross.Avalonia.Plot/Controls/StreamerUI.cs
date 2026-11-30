@@ -164,11 +164,11 @@ public partial class StreamerUI : RxObject, IPlottableUI
     public DataStreamer? PlotLine { get; set; }
 
     /// <summary>Initializes a new data streamer line on the plot using the specified color.</summary>
+    /// <param name="color">A string representing the color of the streamer line, specified in hexadecimal format (e.g.,
+    /// "#FF0000" for red).</param>
     /// <remarks>The method configures the streamer line with default width and period settings, and scrolls
     /// the view to the left to display the most recent data points. The color parameter must be a valid hexadecimal
     /// color code; otherwise, an exception may be thrown by the color parsing logic.</remarks>
-    /// <param name="color">A string representing the color of the streamer line, specified in hexadecimal format (e.g.,
-    /// "#FF0000" for red).</param>
     public void CreateStreamer(string color)
     {
         PlotLine = Plot.Plot.Add.DataStreamer(_numberPointsPlottedSaved);

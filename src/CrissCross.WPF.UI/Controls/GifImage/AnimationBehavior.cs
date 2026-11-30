@@ -373,10 +373,7 @@ public static class AnimationBehavior
     /// <summary>Provides the AnimatorError member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
-    private static void AnimatorError(object? sender, AnimationErrorEventArgs e)
-    {
-        (e.Source as UIElement)?.RaiseEvent(e);
-    }
+    private static void AnimatorError(object? sender, AnimationErrorEventArgs e) => (e.Source as UIElement)?.RaiseEvent(e);
 
     /// <summary>Provides the CheckDesignMode member.</summary>
     /// <param name="image">The image value.</param>

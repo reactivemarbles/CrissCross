@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive;
@@ -29,6 +30,7 @@ internal readonly struct NavigationLookupKey(NavigationSourceKind sourceKind, Ty
     /// <param name="left">The left lookup key.</param>
     /// <param name="right">The right lookup key.</param>
     /// <returns><c>true</c> when the keys are equal; otherwise, <c>false</c>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(NavigationLookupKey left, NavigationLookupKey right) => left.Equals(right);
 
     /// <summary>Compares two lookup keys for inequality.</summary>

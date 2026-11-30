@@ -11,15 +11,15 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents the platform-neutral state projected by a search box and filter bar.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="SearchQueryState"/> class.
-/// </remarks>
 /// <param name="text">The current raw search text.</param>
 /// <param name="debouncedText">The latest debounced search text.</param>
 /// <param name="submittedText">The latest explicitly submitted search text.</param>
 /// <param name="isSearching">A value indicating whether a search operation is active.</param>
 /// <param name="resultCount">The current result count, when known.</param>
 /// <param name="filters">The active filter tokens.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="SearchQueryState"/> class.
+/// </remarks>
 public sealed class SearchQueryState(
     string? text = null,
     string? debouncedText = null,

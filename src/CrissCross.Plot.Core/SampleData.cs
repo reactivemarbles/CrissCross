@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 #nullable enable
@@ -53,6 +55,7 @@ public static class SampleData
 
     /// <summary>Returns the Mona Lisa sample image as a 100-by-65 array of grayscale values from 0 (dark) to 255 (bright).</summary>
     /// <returns>A new two-dimensional array containing the image's grayscale values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "A rectangular array preserves the documented image dimensions and existing public API.")]
     public static double[, ] MonaLisa() => MonaLisaImage.ClonePixels();
 
@@ -80,12 +83,14 @@ public static class SampleData
     /// <summary>Generates sample male heights using a normal distribution.</summary>
     /// <param name="count">The number of heights to generate.</param>
     /// <returns>The generated heights, in centimeters.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional count is part of the existing public API.")]
     public static double[] MaleHeights(int count = 1234) => Generate.RandomNormal(count, mean: 178.4, stdDev: 7.6);
 
     /// <summary>Generates sample female heights using a normal distribution.</summary>
     /// <param name="count">The number of heights to generate.</param>
     /// <returns>The generated heights, in centimeters.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional count is part of the existing public API.")]
     public static double[] FemaleHeights(int count = 1234) => Generate.RandomNormal(count, mean: 164.7, stdDev: 7.1);
 

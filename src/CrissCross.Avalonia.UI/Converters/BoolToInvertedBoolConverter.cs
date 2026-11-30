@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Avalonia.Data.Converters;
 
 #if REACTIVELIST_REACTIVE
@@ -22,6 +23,7 @@ public class BoolToInvertedBoolConverter : IValueConverter
         value is bool boolValue && !boolValue;
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Convert(value, targetType, parameter, culture);
 }

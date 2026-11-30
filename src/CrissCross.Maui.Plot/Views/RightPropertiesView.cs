@@ -5,6 +5,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Microsoft.Maui.Controls;
 using Label = Microsoft.Maui.Controls.Label;
 
@@ -211,20 +212,24 @@ public sealed class RightPropertiesView : ContentView, IDisposable
     /// <summary>Refreshes model changes.</summary>
     /// <param name="sender">The model.</param>
     /// <param name="args">The property event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ModelChanged(object? sender, PropertyChangedEventArgs args) => RefreshEditors();
 
     /// <summary>Refreshes available choices.</summary>
     /// <param name="sender">The collection.</param>
     /// <param name="args">The collection event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ChoicesChanged(object? sender, NotifyCollectionChangedEventArgs args) => Dispatcher.Dispatch(UpdateEditors);
 
     /// <summary>Reconnects editor observations.</summary>
     /// <param name="sender">The control.</param>
     /// <param name="args">The event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ViewLoaded(object? sender, EventArgs args) => ObserveModel();
 
     /// <summary>Disconnects editor observations.</summary>
     /// <param name="sender">The control.</param>
     /// <param name="args">The event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ViewUnloaded(object? sender, EventArgs args) => StopObserving();
 }

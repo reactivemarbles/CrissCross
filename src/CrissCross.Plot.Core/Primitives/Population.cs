@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Stores a population and its descriptive statistics.</summary>
@@ -72,5 +74,6 @@ public class Population
     /// <summary>Gets the value at the specified percentile.</summary>
     /// <param name="percentile">The percentile to retrieve, from 0 to 100.</param>
     /// <returns>The value at the requested percentile.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetPercentile(double percentile) => Statistics.Descriptive.SortedPercentile(SortedValues, percentile);
 }

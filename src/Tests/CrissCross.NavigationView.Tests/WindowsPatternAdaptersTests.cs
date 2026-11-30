@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
@@ -171,6 +172,7 @@ public sealed class WindowsPatternAdaptersTests
         public void RemoveFromSelection() => _selected = false;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Select() => AddToSelection();
     }
 

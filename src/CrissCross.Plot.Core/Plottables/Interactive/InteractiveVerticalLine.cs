@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a vertical line with an interactive handle and label.</summary>
@@ -47,6 +49,7 @@ public class InteractiveVerticalLine : LabelStyleProperties, IPlottable, IRender
 
     /// <summary>Gets the axis limits occupied by the line.</summary>
     /// <returns>The horizontal limits at the line's x-coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.HorizontalOnly(X, X);
 
     /// <summary>Gets an interactive handle when the specified rectangle contains the line.</summary>

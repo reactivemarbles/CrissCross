@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -110,6 +111,7 @@ public sealed class RichTextEditorRibbon : UserControl
     /// <param name="panel">The command group.</param>
     /// <param name="label">The button label.</param>
     /// <param name="command">The editor command.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void AddCommand(Panel panel, string label, ICommand? command) => panel.Children.Add(new RibbonButton
     {
         Content = label,
@@ -158,6 +160,7 @@ public sealed class RichTextEditorRibbon : UserControl
     /// <summary>Updates insertion availability when the target changes mode.</summary>
     /// <param name="sender">The editor.</param>
     /// <param name="e">The property change.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnEditorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e) => RefreshInsertionState();
 
     /// <summary>Refreshes document insertion availability.</summary>

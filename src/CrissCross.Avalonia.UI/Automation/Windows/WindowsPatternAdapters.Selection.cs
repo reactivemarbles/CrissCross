@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Provider;
@@ -33,12 +34,15 @@ internal static partial class WindowsPatternAdapters
         private readonly ISelectionProvider _provider = provider;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadCanSelectMultiple() => _node.Context.Invoke(() => _provider.CanSelectMultiple);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadIsSelectionRequired() => _node.Context.Invoke(() => _provider.IsSelectionRequired);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IWindowsRawElementProviderSimple[] GetSelection() => _node.Context.Invoke(() => MapSelection(_node, _provider));
     }
 }

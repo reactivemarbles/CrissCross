@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.UI.Controls;
@@ -57,9 +58,11 @@ public sealed class TextSelection
     }
 
     /// <summary>Selects the entire document.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SelectAll() => Select(_document.ContentStart, _document.ContentEnd);
 
     /// <summary>Clears the current selection.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Clear() => Select(_document.ContentStart, _document.ContentStart);
 
     /// <summary>Applies formatting to the current selection.</summary>
@@ -77,6 +80,7 @@ public sealed class TextSelection
 
     /// <summary>Gets the range represented by the selection.</summary>
     /// <returns>A tuple describing the range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (int start, int length) GetRange() => _document.GetRange(Start, End);
 
     /// <summary>Updates the selection using absolute offsets.</summary>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Provider;
@@ -33,12 +34,15 @@ internal static partial class WindowsPatternAdapters
         private readonly IExpandCollapseProvider _provider = provider;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Expand() => _node.Context.Invoke(_provider.Expand);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Collapse() => _node.Context.Invoke(_provider.Collapse);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetExpandCollapseState() => _node.Context.Invoke(() => (int)_provider.ExpandCollapseState);
     }
 }

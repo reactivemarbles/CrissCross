@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using ReactiveUI;
@@ -322,6 +323,7 @@ public sealed class AvaloniaWorkflowTemplateTests
     /// <param name="control">The rendered control.</param>
     /// <param name="text">The expected text.</param>
     /// <returns>Whether a visible text element contains the text.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool HasText(Control control, string text) =>
         HasVisual<TextBlock>(control, block => block.Text == text && block.IsEffectivelyVisible);
 

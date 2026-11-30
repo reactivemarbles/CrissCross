@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Describes a straight line in pixel space.</summary>
@@ -99,6 +101,7 @@ public readonly struct PixelLine : IEquatable<PixelLine>
     /// <param name="left">The first line.</param>
     /// <param name="right">The second line.</param>
     /// <returns><see langword="true"/> when all endpoints match.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(PixelLine left, PixelLine right) => left.Equals(right);
 
     /// <summary>Determines whether two lines differ.</summary>
@@ -131,10 +134,7 @@ public readonly struct PixelLine : IEquatable<PixelLine>
     /// <param name="y">The Y coordinate at which to evaluate the line.</param>
     /// <returns>The corresponding X coordinate.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional default is part of the existing public API.")]
-    public float X(float y = 0)
-    {
-        return X1 - ((Y1 - y) * Slope);
-    }
+    public float X(float y = 0) => X1 - ((Y1 - y) * Slope);
 
     /// <summary>Returns the Y position on the line at the given X.</summary>
     /// <param name="x">The X coordinate at which to evaluate the line.</param>

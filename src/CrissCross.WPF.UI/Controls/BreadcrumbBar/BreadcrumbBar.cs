@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using ReactiveUI;
@@ -105,6 +106,7 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
     /// <summary>Navigates to the specified view as registered to the viewmodel and updates the Breadcrumb.</summary>
     /// <typeparam name="T">Type of ViewModel.</typeparam>
     /// <param name="request">The typed navigation request.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateTo<T>(NavigationKeyRequest<T> request)
         where T : class, IRxObject => NavigateTo(request, null);
 
@@ -126,28 +128,31 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
     }
 
     /// <summary>Navigates to the specified view as registered to the viewmodel and updates the Breadcrumb.</summary>
-    /// <exception cref="System.ArgumentNullException">type.</exception>
     /// <param name="type">Type of ViewModel.</param>
+    /// <exception cref="System.ArgumentNullException">type.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateTo(Type type) => NavigateTo(type, null, null, null);
 
     /// <summary>Navigates to the specified view and updates the breadcrumb.</summary>
     /// <param name="type">Type of ViewModel.</param>
     /// <param name="contract">The viewmodel contract.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateTo(Type type, string? contract) => NavigateTo(type, contract, null, null);
 
     /// <summary>Navigates to the specified view and updates the breadcrumb.</summary>
     /// <param name="type">Type of ViewModel.</param>
     /// <param name="contract">The viewmodel contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateTo(Type type, string? contract, object? parameter) =>
         NavigateTo(type, contract, parameter, null);
 
     /// <summary>Navigates to the specified view and updates the breadcrumb.</summary>
-    /// <exception cref="System.ArgumentNullException">type.</exception>
     /// <param name="type">Type of ViewModel.</param>
     /// <param name="contract">The viewmodel contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
     /// <param name="breadcrumbItemContent">Content of the breadcrumb item.</param>
+    /// <exception cref="System.ArgumentNullException">type.</exception>
     public void NavigateTo(Type type, string? contract, object? parameter, string? breadcrumbItemContent)
     {
         if (string.IsNullOrEmpty(_hostName))
@@ -165,15 +170,16 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
     }
 
     /// <summary>Navigates back and updates the Breadcrumb to remove the last item.</summary>
+    /// <returns>The target ViewModel.</returns>
     /// <exception cref="System.InvalidOperationException">Host name is not set. Call SetupNavigation and pass the Host
     /// Name of the Navigation host.</exception>
-    /// <returns>The target ViewModel.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IRxObject? NavigateBack() => NavigateBack(null);
 
     /// <summary>Navigates back and updates the Breadcrumb to remove the last item.</summary>
-    /// <exception cref="System.InvalidOperationException">The host name is not set.</exception>
     /// <param name="parameter">The parameter.</param>
     /// <returns>The target ViewModel.</returns>
+    /// <exception cref="System.InvalidOperationException">The host name is not set.</exception>
     public IRxObject? NavigateBack(object? parameter)
     {
         if (string.IsNullOrEmpty(_hostName))
@@ -345,5 +351,6 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
     }
 
     /// <summary>Provides the UpdateLastContainer member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateLastContainer() => InteractWithItemContainer(1, static item => item.IsLast = true);
 }

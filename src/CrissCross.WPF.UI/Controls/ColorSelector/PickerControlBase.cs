@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -104,6 +105,7 @@ public partial class PickerControlBase : UserControl, IColorStateStorage
     /// <summary>Provides the OnColorStatePropertyChange member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnColorStatePropertyChange(DependencyObject d, DependencyPropertyChangedEventArgs args) =>
         ((PickerControlBase)d).Color.UpdateEverything((ColorState)args.OldValue);
 

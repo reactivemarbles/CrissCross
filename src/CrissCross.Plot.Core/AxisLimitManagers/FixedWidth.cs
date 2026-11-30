@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.AxisLimitManagers;
 
 /// <summary>Expands the vertical axis when data extends beyond the current view.</summary>
@@ -14,6 +16,7 @@ public class FixedWidth : IAxisLimitManager
     /// <param name="viewRangeX">The current horizontal view range.</param>
     /// <param name="dataRangeX">The horizontal range occupied by the data.</param>
     /// <returns>The horizontal data range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public CoordinateRange GetRangeX(CoordinateRange viewRangeX, CoordinateRange dataRangeX) => dataRangeX;
 
     /// <summary>Gets the vertical range, expanding it when the data extends beyond the current view.</summary>

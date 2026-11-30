@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Adjusts tick labels to scientific notation and displays their shared multiplier.</summary>
@@ -53,6 +55,7 @@ public class TickModifierLabel : IPlottable
 
     /// <summary>Gets the axis limits occupied by this tick modifier.</summary>
     /// <returns>No axis limits, because this plottable modifies axis labels.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.NoLimits;
 
     /// <summary>Updates the axis tick labels to use a shared power-of-ten multiplier.</summary>

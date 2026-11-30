@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.Grids;
 using CrissCross.Plot.Rendering;
 using CrissCross.Plot.Stylers;
@@ -148,6 +149,7 @@ public class Plot : IDisposable
     /// <summary>Maps plot coordinates to screen pixels using the default axes and most recent layout.</summary>
     /// <param name="coordinates">The plot coordinates to map.</param>
     /// <returns>The corresponding screen pixel.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pixel GetPixel(Coordinates coordinates) => GetPixel(coordinates, Axes.Bottom, Axes.Left);
 
     /// <summary>Maps plot coordinates to screen pixels using the specified axes and most recent layout.</summary>
@@ -252,6 +254,7 @@ public class Plot : IDisposable
     /// <param name="xAxis">The horizontal axis to use, or <see langword="null"/> to use the bottom axis.</param>
     /// <param name="yAxis">The vertical axis to use, or <see langword="null"/> to use the left axis.</param>
     /// <returns>The coordinate rectangle corresponding to the pixel hit area.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2309",
@@ -402,6 +405,7 @@ public class Plot : IDisposable
 
     /// <summary>Renders onto a surface using its local clip bounds.</summary>
     /// <param name="surface">The destination surface.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Render(SKSurface surface) => Render(surface.Canvas, surface.Canvas.LocalClipBounds.ToPixelRect());
 
     /// <summary>Renders the plot to an in-memory image to update its layout.</summary>
@@ -443,6 +447,7 @@ public class Plot : IDisposable
     /// <param name="width">The image width in pixels.</param>
     /// <param name="height">The image height in pixels.</param>
     /// <returns>The HTML image element.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2310",
@@ -471,6 +476,7 @@ public class Plot : IDisposable
     /// <param name="width">The SVG width in pixels.</param>
     /// <param name="height">The SVG height in pixels.</param>
     /// <returns>The SVG markup.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetSvgHtml(int width, int height) => GetSvgXml(width, height);
 
     /// <summary>Renders the plot and saves it as a JPEG image.</summary>
@@ -632,14 +638,17 @@ public class Plot : IDisposable
 
     /// <summary>Creates a raster image containing the legend.</summary>
     /// <returns>The legend image, which the caller must dispose.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Image GetLegendImage() => Legend.GetImage();
 
     /// <summary>Returns the legend as SVG markup.</summary>
     /// <returns>The legend's SVG document.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetLegendSvgXml() => Legend.GetSvgXml();
 
     /// <summary>Gets the plottables in their current rendering order.</summary>
     /// <returns>A live enumerable over the plot's plottable list.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<IPlottable> GetPlottables() => PlottableList;
 
     /// <summary>Gets plottables of the specified type in their current rendering order.</summary>
@@ -673,10 +682,12 @@ public class Plot : IDisposable
 
     /// <summary>Removes the specified panel from this plot's axes.</summary>
     /// <param name="panel">The panel to remove.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Remove(IPanel panel) => Axes.Remove(panel);
 
     /// <summary>Removes the specified axis from this plot.</summary>
     /// <param name="axis">The axis to remove.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Remove(IAxis axis) => Axes.Remove(axis);
 
     /// <summary>Removes plottables whose runtime type exactly matches the specified type.</summary>
@@ -702,8 +713,8 @@ public class Plot : IDisposable
         where T : IPlottable => _ = PlottableList.RemoveAll(static x => x is T);
 
     /// <summary>Removes plottables of the specified type that satisfy a predicate.</summary>
-    /// <param name="predicate">Returns <see langword="true"/> for each plottable to remove.</param>
     /// <typeparam name="T">The plottable type to examine.</typeparam>
+    /// <param name="predicate">Returns <see langword="true"/> for each plottable to remove.</param>
     public void Remove<T>(Func<T, bool> predicate)
         where T : IPlottable
     {
@@ -724,10 +735,12 @@ public class Plot : IDisposable
 
     /// <summary>Moves the specified plottable to the top of the rendering order.</summary>
     /// <param name="plottable">The plottable to move.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void MoveToTop(IPlottable plottable) => MoveToFront(plottable);
 
     /// <summary>Moves the specified plottable to the bottom of the rendering order.</summary>
     /// <param name="plottable">The plottable to move.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void MoveToBottom(IPlottable plottable) => MoveToBack(plottable);
 
     /// <summary>Moves the specified plottable to the end of the list so it renders last.</summary>
@@ -775,9 +788,11 @@ public class Plot : IDisposable
     }
 
     /// <summary>Disable visibility for all grids.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void HideGrid() => Axes.AllGrids.ForEach(static x => x.IsVisible = false);
 
     /// <summary>Enable visibility for all grids.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShowGrid() => Axes.AllGrids.ForEach(static x => x.IsVisible = true);
 
     /// <summary>Shows the legend without changing its current placement.</summary>
@@ -856,10 +871,12 @@ public class Plot : IDisposable
     }
 
     /// <summary>Removes all plottables from the plot.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Clear() => PlottableList.Clear();
 
     /// <summary>Removes all plottables assignable to the specified type.</summary>
     /// <typeparam name="T">The plottable type to remove.</typeparam>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2307",
@@ -928,14 +945,17 @@ public class Plot : IDisposable
 
     /// <summary>Creates a snapshot of this plot's style settings.</summary>
     /// <returns>The style settings for this plot.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public PlotStyle GetStyle() => PlotStyle.FromPlot(this);
 
     /// <summary>Applies the specified style settings to this plot.</summary>
     /// <param name="style">The settings to apply.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetStyle(PlotStyle style) => style.Apply(this);
 
     /// <summary>Copies the style settings from another plot to this plot.</summary>
     /// <param name="otherPlot">The plot whose style settings are copied.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetStyle(Plot otherPlot) => SetStyle(otherPlot.GetStyle());
 
     /// <summary>Shows or hides diagnostic details for every axis panel.</summary>

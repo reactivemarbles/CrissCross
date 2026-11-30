@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataGenerators;
 
 namespace CrissCross.Plot;
@@ -128,6 +129,7 @@ public static class Generate
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <param name="timeSpan">Interval added between consecutive date/time values.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2016",
@@ -139,6 +141,7 @@ public static class Generate
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <param name="timeSpan">Interval added between consecutive date/time values.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset[] ConsecutiveDateTimes(int count, DateTimeOffset start, TimeSpan timeSpan) => Consecutive(count, start, timeSpan);
 
     /// <summary>Returns consecutive calendar days beginning at the supplied date.</summary>
@@ -165,6 +168,7 @@ public static class Generate
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2016",
@@ -175,6 +179,7 @@ public static class Generate
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset[] ConsecutiveDays(int count, DateTimeOffset start) => Consecutive(count, start, TimeSpan.FromDays(1));
 
     /// <summary>Returns consecutive weekdays beginning at or after the supplied date.</summary>
@@ -266,6 +271,7 @@ public static class Generate
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2016",
@@ -276,12 +282,14 @@ public static class Generate
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset[] ConsecutiveHours(int count, DateTimeOffset start) => Consecutive(count, start, TimeSpan.FromHours(1));
 
     /// <summary>Returns consecutive date/time values at fifteen-minute intervals.</summary>
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2016",
@@ -292,12 +300,14 @@ public static class Generate
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset[] ConsecutiveQuarterHours(int count, DateTimeOffset start) => Consecutive(count, start, TimeSpan.FromMinutes(QuarterHourMinutes));
 
     /// <summary>Returns consecutive date/time values at one-minute intervals.</summary>
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2016",
@@ -308,12 +318,14 @@ public static class Generate
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset[] ConsecutiveMinutes(int count, DateTimeOffset start) => Consecutive(count, start, TimeSpan.FromMinutes(1));
 
     /// <summary>Returns consecutive date/time values at one-second intervals.</summary>
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2016",
@@ -324,6 +336,7 @@ public static class Generate
     /// <param name="count">Number of values to generate.</param>
     /// <param name="start">Starting value or date/time for the generated sequence.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset[] ConsecutiveSeconds(int count, DateTimeOffset start) => Consecutive(count, start, TimeSpan.FromSeconds(1));
 
     /// <summary>Returns sampled sine-wave values with the requested amplitude, offset, and phase.</summary>
@@ -516,11 +529,13 @@ public static class Generate
     /// <summary>Returns an array filled with zero values.</summary>
     /// <param name="count">Number of values to generate.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] Zeros(int count) => Repeating(count, 0);
 
     /// <summary>Returns an array filled with one values.</summary>
     /// <param name="count">Number of values to generate.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] Ones(int count) => Repeating(count, 1);
 
     /// <summary>Returns an array filled with the supplied value.</summary>
@@ -542,6 +557,7 @@ public static class Generate
     /// <summary>Returns an array filled with NaN values.</summary>
     /// <param name="count">Number of values to generate.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] NaN(int count) => Repeating(count, double.NaN);
 
     // TODO: obsolete this
@@ -565,6 +581,7 @@ public static class Generate
     /// <param name="stop">Ending value for the generated sequence.</param>
     /// <param name="step">Increment between generated values.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -576,6 +593,7 @@ public static class Generate
     /// <param name="stop">Ending value for the generated sequence.</param>
     /// <param name="count">Number of values to generate.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] RangeWithCount(double start, double stop, int count) => Range(start, stop, count);
 
     /// <summary>Returns a two-dimensional array with constant row-major spacing.</summary>
@@ -671,9 +689,8 @@ public static class Generate
 
             for (int x = 0; x < width; x++)
             {
-                var fracX = (double)x / width;
 
-                intensities[y, x] = (((fracX * span) + min) + valY) / HalvingDivisor;
+                intensities[y, x] = (((((double)x / width) * span) + min) + valY) / HalvingDivisor;
             }
         }
 
@@ -718,6 +735,7 @@ public static class Generate
     /// <param name="mult">Amplitude or scale applied to generated values.</param>
     /// <param name="offset">Value added to each generated sample.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -729,6 +747,7 @@ public static class Generate
     /// <param name="min">Inclusive lower bound or starting value.</param>
     /// <param name="max">Exclusive upper bound or ending value, depending on the operation.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -806,12 +825,14 @@ public static class Generate
     /// <summary>Returns a random integer within the requested exclusive upper bound.</summary>
     /// <param name="max">Exclusive upper bound or ending value, depending on the operation.</param>
     /// <returns>The generated integer.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int RandomInteger(int max) => RandomData.RandomInteger(max);
 
     /// <summary>Returns a random integer within the requested exclusive upper bound.</summary>
     /// <param name="min">Inclusive lower bound or starting value.</param>
     /// <param name="max">Exclusive upper bound or ending value, depending on the operation.</param>
     /// <returns>The generated integer.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int RandomInteger(int min, int max) => RandomData.RandomInteger(min, max);
 
     /// <summary>Returns random integers within the requested bounds.</summary>
@@ -849,23 +870,27 @@ public static class Generate
 
     /// <summary>Returns a random number within the requested bounds.</summary>
     /// <returns>The generated numeric value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double RandomNumber() => RandomData.RandomNumber(0, 1);
 
     /// <summary>Returns a random number within the requested bounds.</summary>
     /// <param name="max">Exclusive upper bound or ending value, depending on the operation.</param>
     /// <returns>The generated numeric value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double RandomNumber(double max) => RandomData.RandomNumber(0, max);
 
     /// <summary>Returns a random number within the requested bounds.</summary>
     /// <param name="min">Inclusive lower bound or starting value.</param>
     /// <param name="max">Exclusive upper bound or ending value, depending on the operation.</param>
     /// <returns>The generated numeric value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double RandomNumber(double min, double max) => RandomData.RandomNumber(min, max);
 
     /// <summary>Returns a random number from the requested normal distribution.</summary>
     /// <param name="mean">Mean of the normal distribution.</param>
     /// <param name="stdDev">Standard deviation of the normal distribution.</param>
     /// <returns>The generated numeric value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -876,6 +901,7 @@ public static class Generate
     /// <param name="count">Number of values to generate.</param>
     /// <param name="max">Exclusive upper bound or ending value, depending on the operation.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] RandomNumbers(int count, double max) => Generate.RandomSample(count, 0, max);
 
     /// <summary>Returns random numbers within the requested bounds.</summary>
@@ -883,12 +909,14 @@ public static class Generate
     /// <param name="min">Inclusive lower bound or starting value.</param>
     /// <param name="max">Exclusive upper bound or ending value, depending on the operation.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static double[] RandomNumbers(int count, double min, double max) => Generate.RandomSample(count, min, max);
 
     /// <summary>Returns a copy of the input values with random noise added.</summary>
     /// <param name="input">Source values copied before noise is added.</param>
     /// <param name="magnitude">Maximum scale of the random perturbation.</param>
     /// <returns>The generated array of values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -898,6 +926,7 @@ public static class Generate
     /// <summary>Adds random noise to each value in the supplied array.</summary>
     /// <param name="values">Array modified by the operation.</param>
     /// <param name="magnitude">Maximum scale of the random perturbation.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
@@ -1133,12 +1162,14 @@ public static class Generate
     /// <summary>Returns randomly generated OHLC samples.</summary>
     /// <param name="count">Number of values to generate.</param>
     /// <returns>The generated list of samples.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static List<OHLC> RandomOHLCs(int count) => RandomData.RandomOHLCs(count);
 
     /// <summary>Returns randomly generated OHLC samples.</summary>
     /// <param name="count">Number of values to generate.</param>
     /// <param name="startDate">Date of the first generated sample.</param>
     /// <returns>The generated list of samples.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2016",
@@ -1167,6 +1198,7 @@ public static class Generate
 
     /// <summary>Returns a randomly selected hue.</summary>
     /// <returns>The generated Color value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Color RandomHue() => Color.RandomHue();
 
     /// <summary>Returns a randomly generated color, optionally limited by a channel maximum.</summary>
@@ -1193,6 +1225,7 @@ public static class Generate
     /// <summary>Returns a randomly generated color, optionally limited by a channel maximum.</summary>
     /// <param name="colormap">Colormap used to convert a random value to a color.</param>
     /// <returns>The generated Color value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Color RandomColor(IColormap colormap) => colormap.GetColor(RandomData.RandomNumber());
 
     /// <summary>Returns colors sampled from the supplied colormap.</summary>
@@ -1369,6 +1402,7 @@ public static class Generate
         /// <summary>Returns consecutive weekdays beginning at or after the supplied date.</summary>
         /// <param name="count">Number of values to generate.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",
@@ -1379,6 +1413,7 @@ public static class Generate
         /// <param name="count">Number of values to generate.</param>
         /// <param name="start">Starting value or date/time for the generated sequence.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",
@@ -1388,6 +1423,7 @@ public static class Generate
         /// <summary>Returns consecutive daily date/time values.</summary>
         /// <param name="count">Number of values to generate.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",
@@ -1398,6 +1434,7 @@ public static class Generate
         /// <param name="count">Number of values to generate.</param>
         /// <param name="start">Starting value or date/time for the generated sequence.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",
@@ -1407,6 +1444,7 @@ public static class Generate
         /// <summary>Returns consecutive hourly date/time values.</summary>
         /// <param name="count">Number of values to generate.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",
@@ -1417,6 +1455,7 @@ public static class Generate
         /// <param name="count">Number of values to generate.</param>
         /// <param name="start">Starting value or date/time for the generated sequence.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",
@@ -1426,6 +1465,7 @@ public static class Generate
         /// <summary>Returns consecutive minute-spaced date/time values.</summary>
         /// <param name="count">Number of values to generate.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",
@@ -1440,6 +1480,7 @@ public static class Generate
         /// <param name="count">Number of values to generate.</param>
         /// <param name="start">Starting value or date/time for the generated sequence.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",
@@ -1449,6 +1490,7 @@ public static class Generate
         /// <summary>Returns consecutive second-spaced date/time values.</summary>
         /// <param name="count">Number of values to generate.</param>
         /// <returns>The generated array of values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "RoslynCommonAnalyzers",
             "SST2016",

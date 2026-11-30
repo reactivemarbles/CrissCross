@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>
@@ -133,6 +135,7 @@ public class RadialGaugePlot : IPlottable
 
     /// <summary>Replaces the gauge levels while retaining the current colors.</summary>
     /// <param name="levels">The new level for each gauge.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Update(double[] levels) => Update(levels, null);
 
     /// <summary>Replaces the gauge levels and optionally assigns new colors.</summary>
@@ -161,6 +164,7 @@ public class RadialGaugePlot : IPlottable
     }
 
     /// <summary>Validates the current gauge data.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ValidateData() => ValidateData(false);
 
     /// <summary>Validates the current gauge data.</summary>

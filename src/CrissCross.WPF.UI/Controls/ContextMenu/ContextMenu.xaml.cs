@@ -32,11 +32,7 @@ public partial class ContextMenu : ResourceDictionary
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Provides the OnResourceDictionaryLoaded member.</summary>
-    private void OnResourceDictionaryLoaded()
-    {
-
-        AddEditorContextMenuDefaultStyle(typeof(Application).Assembly);
-    }
+    private void OnResourceDictionaryLoaded() => AddEditorContextMenuDefaultStyle(typeof(Application).Assembly);
 
     /// <summary>Provides the AddEditorContextMenuDefaultStyle member.</summary>
     /// <param name="currentAssembly">The currentAssembly value.</param>

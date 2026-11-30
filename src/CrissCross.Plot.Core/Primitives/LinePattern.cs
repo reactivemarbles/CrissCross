@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Describes a line dash pattern.</summary>
@@ -50,6 +52,7 @@ public readonly struct LinePattern(float[] intervals, float phase, string name) 
     /// <param name="left">The first pattern.</param>
     /// <param name="right">The second pattern.</param>
     /// <returns><see langword="true"/> when the patterns are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(LinePattern left, LinePattern right) => left.Equals(right);
 
     /// <summary>Determines whether two line patterns differ.</summary>

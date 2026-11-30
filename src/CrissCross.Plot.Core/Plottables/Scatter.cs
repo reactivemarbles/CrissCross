@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataSources;
 
 namespace CrissCross.Plot.Plottables;
@@ -408,6 +409,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
     double IDataSource.GetX(int index) => _dataSource?.GetX(index) ?? Data.GetScatterPoints()[index].X;
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetXScaled(int index) => DataSourceUtilities.ScaleXY(
         value: _dataSource?.GetX(index) ?? Data.GetScatterPoints()[index].X,
         scalingFactor: ScaleX,
@@ -415,6 +417,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
     double IDataSource.GetY(int index) => _dataSource?.GetY(index) ?? Data.GetScatterPoints()[index].Y;
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetYScaled(int index) => DataSourceUtilities.ScaleXY(
         value: _dataSource?.GetY(index) ?? Data.GetScatterPoints()[index].Y,
         scalingFactor: ScaleY,

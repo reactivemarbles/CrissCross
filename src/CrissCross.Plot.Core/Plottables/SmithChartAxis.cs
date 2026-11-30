@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders a Smith chart with constant-resistance and constant-reactance circles.</summary>
@@ -157,11 +159,13 @@ public class SmithChartAxis : IPlottable, IManagesAxisLimits
     /// <param name="radius">The point's radius.</param>
     /// <param name="angle">The point's angle.</param>
     /// <returns>The rotated Cartesian coordinates of the point.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Coordinates GetCoordinates(double radius, Angle angle) => GetCoordinates(new(radius, angle));
 
     /// <summary>Returns the Cartesian position of a polar-coordinate point.</summary>
     /// <param name="point">The point in polar coordinates.</param>
     /// <returns>The rotated Cartesian coordinates of the point.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Coordinates GetCoordinates(PolarCoordinates point) => point.WithAngle(point.Angle + Rotation).ToCartesian();
 
     /// <summary>Returns the reflection coefficient of the specified impedance.</summary>

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Windows.Data;
 
@@ -77,9 +78,9 @@ public class ColorToHexConverter : DependencyObject, IValueConverter
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Convert a Color to a hex string without alpha.</summary>
-    /// <exception cref="System.ArgumentNullException">value.</exception>
     /// <param name="value">The value.</param>
     /// <returns>The converted value.</returns>
+    /// <exception cref="System.ArgumentNullException">value.</exception>
     public static object ConvertNoAlpha(object value)
     {
         ThrowHelper.ThrowIfNull(value, nameof(value));
@@ -93,11 +94,11 @@ public class ColorToHexConverter : DependencyObject, IValueConverter
     }
 
     /// <summary>Convert a hex string (without alpha) to a Color.</summary>
-    /// <exception cref="System.ArgumentNullException">value.</exception>
     /// <param name="value">The value.</param>
     /// <returns>
     /// The converted value.
     /// </returns>
+    /// <exception cref="System.ArgumentNullException">value.</exception>
     public static object ConvertBackNoAlpha(object value)
     {
         ThrowHelper.ThrowIfNull(value, nameof(value));
@@ -141,6 +142,7 @@ public class ColorToHexConverter : DependencyObject, IValueConverter
     }
 
     /// <summary>Raise the ShowAlpha changed event.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RaiseShowAlphaChange() => OnShowAlphaChange?.Invoke(this, EventArgs.Empty);
 
     /// <inheritdoc />

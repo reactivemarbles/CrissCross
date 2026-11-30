@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ReactiveUI;
 
@@ -126,6 +127,7 @@ public class AlarmBanner : ContentView
     /// <param name="name">The public property name.</param>
     /// <param name="defaultValue">The default value.</param>
     /// <returns>The bindable property definition.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static BindableProperty CreateProperty<T>(string name, T defaultValue) => BindableProperty.Create(
         name,
         typeof(T),

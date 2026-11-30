@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ReactiveUI;
 
@@ -52,6 +53,7 @@ public class BrowserViewModel : RxObject
     public ICommand? GotoFirst { get; private set; }
 
     /// <summary>Registers commands after construction and dependency registration.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeCommands() =>
         this.BuildComplete(() =>
         {

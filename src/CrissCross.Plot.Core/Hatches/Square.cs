@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using SkiaSharp;
 
 namespace CrissCross.Plot.Hatches;
@@ -25,6 +26,7 @@ public class Square : IHatch
     /// <param name="hatchColor">The hatch color.</param>
     /// <param name="rect">The plot rectangle.</param>
     /// <returns>The tiled square shader.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public SKShader GetShader(Color backgroundColor, Color hatchColor, PixelRect rect) => SKShader.CreateBitmap(
             _bmp,
             SKShaderTileMode.Repeat,

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Threading;
 using CrissCross.Avalonia.UI.Gallery;
@@ -23,6 +24,7 @@ internal static class AvaloniaTestUiThread
 
     /// <summary>Initializes Avalonia on the shared test UI thread.</summary>
     /// <returns>The platform initialization task.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task EnsureStartedAsync() => Startup.Value;
 
     /// <summary>Runs a test action on the shared Avalonia UI thread.</summary>

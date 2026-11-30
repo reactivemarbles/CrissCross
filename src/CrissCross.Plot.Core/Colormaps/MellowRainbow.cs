@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>
@@ -35,5 +37,6 @@ public class MellowRainbow : IColormap
     /// <summary>Gets the color at the specified position.</summary>
     /// <param name="position">The position in the palette.</param>
     /// <returns>The color at the specified position.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color GetColor(double position) => _colormap.GetColor(position);
 }

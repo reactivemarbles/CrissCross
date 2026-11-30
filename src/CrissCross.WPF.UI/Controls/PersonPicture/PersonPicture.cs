@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -192,6 +193,7 @@ public partial class PersonPicture : Control, IDisposable
 
     /// <summary>Helper to determine the image source that should be shown.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ImageSource? GetImageSource() => ProfilePicture;
 
     /// <summary>Updates Control elements, if available, with the latest values.</summary>
@@ -478,5 +480,6 @@ public partial class PersonPicture : Control, IDisposable
     /// <summary>Provides the OnUnloaded member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnUnloaded(object sender, RoutedEventArgs e) => Dispose();
 }

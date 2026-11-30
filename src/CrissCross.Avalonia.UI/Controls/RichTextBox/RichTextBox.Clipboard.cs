@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -18,6 +19,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 public partial class RichTextBox
 {
     /// <summary>Copies the selection to the clipboard.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Copy() => CopyCommand.Execute(null);
 
     /// <summary>Copies the selection to the configured or platform clipboard.</summary>
@@ -39,6 +41,7 @@ public partial class RichTextBox
     }
 
     /// <summary>Cuts the selection to the clipboard.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Cut() => CutCommand.Execute(null);
 
     /// <summary>Cuts the selection to the configured or platform clipboard.</summary>
@@ -55,6 +58,7 @@ public partial class RichTextBox
     }
 
     /// <summary>Pastes from the clipboard.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Paste() => PasteCommand.Execute(null);
 
     /// <summary>Pastes from the configured or platform clipboard.</summary>
@@ -130,13 +134,16 @@ public partial class RichTextBox
         imageSource is not null && TryInsertImage(imageSource, requireDragDrop: true);
 
     /// <summary>Undoes the last action.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Undo() => UndoCommand.Execute(null);
 
     /// <summary>Redoes the last undone action.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Redo() => RedoCommand.Execute(null);
 
     /// <summary>Saves content to a stream.</summary>
     /// <param name="stream">The stream to save to.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Save(Stream stream) => Save(stream, null);
 
     /// <summary>Saves content to a stream using the requested encoding.</summary>
@@ -153,6 +160,7 @@ public partial class RichTextBox
     /// <summary>Saves content to a stream in the requested format.</summary>
     /// <param name="stream">The stream to save to.</param>
     /// <param name="format">The data format to save.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Save(Stream stream, RichTextDataFormat format) => Save(stream, format, null);
 
     /// <summary>Saves content to a stream in the requested format and encoding.</summary>
@@ -184,6 +192,7 @@ public partial class RichTextBox
 
     /// <summary>Loads content from a stream.</summary>
     /// <param name="stream">The stream to load from.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Load(Stream stream) => Load(stream, null);
 
     /// <summary>Loads content from a stream using the requested encoding.</summary>
@@ -200,6 +209,7 @@ public partial class RichTextBox
     /// <summary>Loads content from a stream in the requested format.</summary>
     /// <param name="stream">The stream to load from.</param>
     /// <param name="format">The data format to load.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Load(Stream stream, RichTextDataFormat format) => Load(stream, format, null);
 
     /// <summary>Loads content from a stream in the requested format and encoding.</summary>
@@ -239,6 +249,7 @@ public partial class RichTextBox
     /// <summary>Creates an embeddable image source from a dropped storage file.</summary>
     /// <param name="file">The dropped storage file.</param>
     /// <returns>The embedded data URI, or <see langword="null"/> when the file is not a supported image.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task<string?> TryCreateDroppedImageSourceAsync(IStorageFile file) =>
         RichTextHelpers.TryCreateImageSourceAsync(file);
 

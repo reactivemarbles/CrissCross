@@ -9,9 +9,9 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents ContentDialogClosingEventArgs.</summary>
-/// <seealso cref="RoutedEventArgs" />
 /// <param name="routedEvent">The routedEvent value.</param>
 /// <param name="source">The source value.</param>
+/// <seealso cref="RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ContentDialogClosingEventArgs(RoutedEvent routedEvent, object source) : RoutedEventArgs(routedEvent, source)
 {

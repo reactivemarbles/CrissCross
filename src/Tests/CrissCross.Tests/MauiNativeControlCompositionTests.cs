@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using CrissCross.Maui.UI.Controls;
 using Microsoft.Maui.Controls;
@@ -352,6 +353,7 @@ public sealed class MauiNativeControlCompositionTests
         public object? LastParameter { get; private set; }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => CanExecuteResult;
 
         /// <inheritdoc/>
@@ -362,6 +364,7 @@ public sealed class MauiNativeControlCompositionTests
         }
 
         /// <summary>Raises command availability changes for tests.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 }

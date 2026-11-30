@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
 namespace CrissCross.Plot.DataSources;
@@ -167,12 +168,14 @@ public class SegmentedTree<T>
     /// <param name="from">The first source index to replace.</param>
     /// <param name="newData">The values to copy into the source array.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void updateData(int from, T[] newData) =>
         updateRange(from, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
 
     /// <summary>Replaces all source values with <paramref name="newData"/>.</summary>
     /// <param name="newData">The replacement source values.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void updateData(T[] newData) =>
         updateRange(0, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
 

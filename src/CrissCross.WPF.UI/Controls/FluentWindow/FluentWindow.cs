@@ -112,10 +112,10 @@ public class FluentWindow : System.Windows.Window, ICanShowMessages
     }
 
     /// <summary>This virtual method is called when <see cref="WindowBackdropType" /> is changed.</summary>
-    /// <exception cref="InvalidOperationException">Cannot apply backdrop effect if {nameof(ExtendsContentIntoTitleBar)}
-    /// is false.</exception>
     /// <param name="oldValue">The old value.</param>
     /// <param name="newValue">The new value.</param>
+    /// <exception cref="InvalidOperationException">Cannot apply backdrop effect if {nameof(ExtendsContentIntoTitleBar)}
+    /// is false.</exception>
     protected virtual void OnBackdropTypeChanged(WindowBackdropType oldValue, WindowBackdropType newValue)
     {
         if (Appearance.ApplicationThemeManager.GetAppTheme() == Appearance.ApplicationTheme.HighContrast)

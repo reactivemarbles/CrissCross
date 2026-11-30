@@ -82,10 +82,10 @@ public partial class LiveChartViewModel : RxObject
     private LegendPosition _legendPosition;
 
     /// <summary>Initializes a new instance of the <see cref="LiveChartViewModel"/> class.</summary>
+    /// <param name="grid">The optional grid that hosts the chart view.</param>
     /// <remarks>This constructor configures chart axes, UI collections, and command bindings required for
     /// interactive chart functionality. The chart view is added to the provided grid and initialized with default
     /// settings. If the grid is not null, its child elements are cleared before adding the chart view.</remarks>
-    /// <param name="grid">The optional grid that hosts the chart view.</param>
     public LiveChartViewModel(Grid grid)
     {
         InitializeChart(grid);
@@ -216,18 +216,18 @@ public partial class LiveChartViewModel : RxObject
     public static Action<RenderPack> AutoScaleX(IXAxis xaxis) => rp => rp.Plot.Axes.AutoScaleX(xaxis);
 
     /// <summary>Creates an action that automatically scales the plot Y-axis.</summary>
-    /// <remarks>This method is useful for ensuring that all data points are visible along the Y-axis after
-    /// data changes or updates. The X-axis range is not affected by this action.</remarks>
     /// <returns>An action that rescales the plot Y-axis in the render pack.
     /// provided <see cref="RenderPack"/> to encompass all visible data.</returns>
+    /// <remarks>This method is useful for ensuring that all data points are visible along the Y-axis after
+    /// data changes or updates. The X-axis range is not affected by this action.</remarks>
     public static Action<RenderPack> AutoScaleY() => static rp => rp.Plot.Axes.AutoScaleY();
 
     /// <summary>Creates an action that automatically adjusts all axes in a plot to fit the current data.</summary>
+    /// <returns>An action that rescales all plot axes in the render pack.
+    /// <see cref="RenderPack"/> to display all data points.</returns>
     /// <remarks>Use this action to ensure that all plot axes are scaled to include the full range of data.
     /// This is useful after adding, removing, or modifying data in the plot to guarantee that all content is
     /// visible.</remarks>
-    /// <returns>An action that rescales all plot axes in the render pack.
-    /// <see cref="RenderPack"/> to display all data points.</returns>
     public static Action<RenderPack> AutoScaleAll() => static rp => rp.Plot.Axes.AutoScale();
 
     /// <summary>Hides all Y-axis elements by setting their visibility to false.</summary>
@@ -506,11 +506,11 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Selects a predefined color from the legend item count.</summary>
-    /// <remarks>The returned color is chosen by computing the remainder of the legend's item count divided by
-    /// the number of available colors. If the legend is empty, the first color in the set is returned.</remarks>
     /// <typeparam name="T">The type of elements contained in the legend collection.</typeparam>
     /// <param name="legend">The collection whose item count determines the selected color. Cannot be null.</param>
     /// <returns>A string representing the selected color name from the predefined set.</returns>
+    /// <remarks>The returned color is chosen by computing the remainder of the legend's item count divided by
+    /// the number of available colors. If the legend is empty, the first color in the set is returned.</remarks>
     private static string SetColorLegend<T>(IEnumerable<T> legend)
     {
         List<string> colors =
@@ -642,9 +642,9 @@ public partial class LiveChartViewModel : RxObject
     /// Hides the left axis of the plot by setting its foreground and tick colors to a background color, and updates the
     /// axis frame color.
     /// </summary>
+    /// <param name="color">The color to apply to the left axis frame line.</param>
     /// <remarks>This method visually conceals the left axis labels and ticks by matching their colors to the
     /// plot background, while allowing the frame line to remain visible in the specified color.</remarks>
-    /// <param name="color">The color to apply to the left axis frame line.</param>
     private void HideLeftAxis(in Color color)
     {
         var l = AvaPlot1vm?.Plot.Axes.Left;

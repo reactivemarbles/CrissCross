@@ -28,16 +28,14 @@ public static class ImageScaleModeExtensions
                 {
                     var left = targetRect.Left;
                     var top = targetRect.Top;
-                    var right = left + imgWidth;
-                    return new(left, right, top + imgHeight, top);
+                    return new(left, left + imgWidth, top + imgHeight, top);
                 }
 
                 case ImagePosition.Center:
                 {
                     var left = targetRect.HorizontalCenter - (imgWidth / HalfDivisor);
                     var top = targetRect.VerticalCenter - (imgHeight / HalfDivisor);
-                    var right = left + imgWidth;
-                    return new(left, right, top + imgHeight, top);
+                    return new(left, left + imgWidth, top + imgHeight, top);
                 }
 
                 case ImagePosition.Stretch:
@@ -45,8 +43,7 @@ public static class ImageScaleModeExtensions
 
                 case ImagePosition.Fill:
                 {
-                    var ratioX = targetRect.Width / imgWidth;
-                    var minRatio = Math.Min(ratioX, targetRect.Height / imgHeight);
+                    var minRatio = Math.Min(targetRect.Width / imgWidth, targetRect.Height / imgHeight);
                     var width = minRatio * imgWidth;
                     var height = minRatio * imgHeight;
                     var left = targetRect.HorizontalCenter - (width / HalfDivisor);
@@ -58,8 +55,7 @@ public static class ImageScaleModeExtensions
 
                 case ImagePosition.Zoom:
                 {
-                    var ratioX = targetRect.Width / imgWidth;
-                    var maxRatio = Math.Max(ratioX, targetRect.Height / imgHeight);
+                    var maxRatio = Math.Max(targetRect.Width / imgWidth, targetRect.Height / imgHeight);
                     var width = maxRatio * imgWidth;
                     var height = maxRatio * imgHeight;
                     var left = targetRect.HorizontalCenter - (width / HalfDivisor);

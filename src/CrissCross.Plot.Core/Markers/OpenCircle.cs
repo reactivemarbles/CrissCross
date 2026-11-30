@@ -10,8 +10,5 @@ internal sealed class OpenCircle : IMarker
     private const float HalfSizeDivisor = 2;
 
     /// <inheritdoc/>
-    public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
-    {
-        Drawing.DrawCircle(canvas, center, size / HalfSizeDivisor, markerStyle.LineStyle, paint);
-    }
+    public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle) => Drawing.DrawCircle(canvas, center, size / HalfSizeDivisor, markerStyle.LineStyle, paint);
 }

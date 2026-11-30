@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Net;
+using System.Runtime.CompilerServices;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
@@ -89,6 +90,7 @@ public partial class RichTextBox
 
     /// <summary>Removes a comment and its highlight, retaining the annotated text.</summary>
     /// <param name="id">The comment identifier.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveComment(string id) => ResolveStructure("data-comment-id", id, removeContent: false);
 
     /// <summary>Replaces the selection with an explicitly tracked revision.</summary>
@@ -106,15 +108,18 @@ public partial class RichTextBox
 
     /// <summary>Accepts a tracked revision, removing deleted text and retaining inserted text.</summary>
     /// <param name="id">The revision identifier.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AcceptRevision(string id) => ResolveRevision(id, accept: true);
 
     /// <summary>Rejects a tracked revision, restoring deleted text and removing inserted text.</summary>
     /// <param name="id">The revision identifier.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RejectRevision(string id) => ResolveRevision(id, accept: false);
 
     /// <summary>Inserts a reference and an editable note at the document end.</summary>
     /// <param name="id">The unique note identifier.</param>
     /// <param name="text">The note plain text.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InsertNote(string id, string text) => InsertNote(id, text, isEndnote: false);
 
     /// <summary>Inserts a reference and an editable note at the document end.</summary>

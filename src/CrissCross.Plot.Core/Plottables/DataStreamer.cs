@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.AxisLimitManagers;
 using CrissCross.Plot.DataSources;
 using CrissCross.Plot.DataViews;
@@ -148,6 +149,7 @@ public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegend
 
     /// <summary>Adds a Y value to the data stream.</summary>
     /// <param name="value">The value to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Add(double value) => Data.Add(value);
 
     /// <summary>Adds several Y values to the data stream.</summary>
@@ -167,10 +169,12 @@ public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegend
 
     /// <summary>Adds a collection of Y values to the data stream.</summary>
     /// <param name="values">The values to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddRange(IEnumerable<double> values) => Data.AddRange(values);
 
     /// <summary>Clears the buffer by setting all Y points to the specified value.</summary>
     /// <param name="value">The value assigned to each buffer position.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309:Optional public API parameters",
@@ -213,6 +217,7 @@ public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegend
 
     /// <summary>Gets the axis limits occupied by the data.</summary>
     /// <returns>The calculated data limits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => Data.GetAxisLimits();
 
     /// <summary>Updates the axes limits when the streamed data changes.</summary>

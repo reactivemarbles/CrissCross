@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -231,6 +232,7 @@ public partial class RichTextBox
         /// <summary>Determines whether one segment contains object formatting.</summary>
         /// <param name="segment">The segment to inspect.</param>
         /// <returns><see langword="true"/> when object formatting is present.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static bool HasObjectFormatting(TextSegment segment) => segment.IsImage;
 
         /// <summary>Provides the GetImageMimeType member.</summary>

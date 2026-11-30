@@ -189,11 +189,11 @@ public partial class ScatterUI : RxObject, IPlottableUI
     public IAxes Axes { get; set; } = new Axes();
 
     /// <summary>Creates a scatter plot with the specified color.</summary>
+    /// <param name="color">A string representing the color of the scatter plot, specified in hexadecimal format (e.g.,
+    /// "#FF0000" for red).</param>
     /// <remarks>The scatter plot is initialized with a single data point at (0, 0). The line and marker sizes
     /// are set to minimal values for a simple visual representation. The color must be a valid hexadecimal color code;
     /// otherwise, an error may occur when parsing the color.</remarks>
-    /// <param name="color">A string representing the color of the scatter plot, specified in hexadecimal format (e.g.,
-    /// "#FF0000" for red).</param>
     public void CreateScatter(string color)
     {
         double[] y = [0];

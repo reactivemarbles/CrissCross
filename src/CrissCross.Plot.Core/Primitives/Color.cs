@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using SkiaSharp;
 
 namespace CrissCross.Plot;
@@ -142,10 +143,9 @@ public readonly struct Color : IEquatable<Color>
         get
         {
             var premultipliedRed = (byte)((Red * Alpha) / ByteMaximum);
-            var premultipliedGreen = (byte)((Green * Alpha) / ByteMaximum);
             return ((uint)Alpha << 24)
                 | ((uint)premultipliedRed << 16)
-                | ((uint)premultipliedGreen << 8)
+                | ((uint)((byte)((Green * Alpha) / ByteMaximum)) << 8)
                 | (uint)((byte)((Blue * Alpha) / ByteMaximum));
         }
     }
@@ -167,11 +167,13 @@ public readonly struct Color : IEquatable<Color>
     /// <summary>Creates a CrissCross.Plot color from a System.Drawing color.</summary>
     /// <param name="color">The System.Drawing color.</param>
     /// <returns>The corresponding CrissCross plot color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Color FromColor(System.Drawing.Color color) => FromSDColor(color);
 
     /// <summary>Gets a color from a signed ARGB value.</summary>
     /// <param name="argb">The signed ARGB value.</param>
     /// <returns>The corresponding color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Color FromARGB(int argb) => FromARGB((uint)argb);
 
     /// <summary>Gets a color from an unsigned ARGB value.</summary>
@@ -206,6 +208,7 @@ public readonly struct Color : IEquatable<Color>
     /// <summary>Converts a CrissCross plot color to a System.Drawing color.</summary>
     /// <param name="color">The CrissCross plot color.</param>
     /// <returns>The System.Drawing color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static System.Drawing.Color ToColor(Color color) => System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B);
 
     /// <summary>Creates a CrissCross.Plot color from a SkiaSharp color.</summary>
@@ -332,12 +335,14 @@ public readonly struct Color : IEquatable<Color>
     /// <param name="c1">The first color.</param>
     /// <param name="fraction">The interpolation fraction.</param>
     /// <returns>The interpolated color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color InterpolateRgb(Color c1, double fraction) => InterpolateRgb(this, c1, fraction);
 
     /// <summary>Creates an array of RGB interpolation steps between this color and another color.</summary>
     /// <param name="c1">The other color.</param>
     /// <param name="steps">The number of steps.</param>
     /// <returns>The interpolated colors.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color[] InterpolateArrayRgb(Color c1, int steps) => InterpolateRgbArray(this, c1, steps);
 
     /// <inheritdoc/>
@@ -382,11 +387,13 @@ public readonly struct Color : IEquatable<Color>
     /// <summary>Creates a copy with a replacement fractional alpha component.</summary>
     /// <param name="alpha">The alpha fraction from 0 to 1.</param>
     /// <returns>The updated color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color WithAlpha(double alpha) => WithAlpha((byte)(alpha * ByteMaximum));
 
     /// <summary>Creates a copy with a replacement opacity.</summary>
     /// <param name="opacity">The opacity fraction from 0 to 1.</param>
     /// <returns>The updated color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [SuppressMessage("Usage", "SST2309", Justification = "The optional opacity parameter is retained for compatibility with the existing public API.")]
     public Color WithOpacity(double opacity = .5) => WithAlpha((byte)(opacity * ByteMaximum));
 
@@ -457,12 +464,14 @@ public readonly struct Color : IEquatable<Color>
 
     /// <summary>Creates a copy with the hue rotated by half a cycle.</summary>
     /// <returns>The hue-inverted color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color InvertedHue() => FromHSL(Hue + FractionHalf, Saturation, Luminance);
 
     /// <summary>Mixes this color with another color.</summary>
     /// <param name="otherColor">The color to mix.</param>
     /// <param name="fraction">The fraction of <paramref name="otherColor"/> to use.</param>
     /// <returns>The mixed color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color MixedWith(Color otherColor, double fraction) => InterpolateRgb(otherColor, fraction);
 
     /// <summary>Returns this color formatted as hexadecimal RGB or RGBA text.</summary>

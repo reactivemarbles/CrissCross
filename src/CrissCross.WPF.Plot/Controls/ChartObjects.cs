@@ -234,10 +234,10 @@ public partial class ChartObjects : RxObject, IAppearance
     }
 
     /// <summary>Provides the AppearanceSubsriptions member.</summary>
+    /// <param name="wpfPlot">The plot control to refresh when appearance-related properties change.</param>
     /// <remarks>This method establishes reactive subscriptions to properties such as line width, color,
     /// visibility, and crosshair state. When these properties change, the plot control is refreshed to reflect the
     /// updated appearance. This ensures that UI elements remain synchronized with the underlying data model.</remarks>
-    /// <param name="wpfPlot">The plot control to refresh when appearance-related properties change.</param>
     public void AppearanceSubsriptions(WpfPlot wpfPlot)
     {
         _ = this.WhenAnyValue(static x => x.LineWidth, static x => x.Color, static x => x.Visibility, static (width, color, visibility) => (Value1: width, Value2: color, Value3: visibility))

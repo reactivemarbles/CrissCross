@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -83,6 +84,7 @@ internal static class DateTimeHelper
     /// <param name="date">The date value.</param>
     /// <param name="year">The year value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static DateTime? SetYear(DateTime date, int year) => AddYears(date, year - date.Year);
 
     /// <summary>Provides the SetYearMonth member.</summary>
@@ -104,6 +106,7 @@ internal static class DateTimeHelper
     /// <param name="dt1">The dt1 value.</param>
     /// <param name="dt2">The dt2 value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static int CompareDays(DateTime dt1, DateTime dt2) =>
         DateTime.Compare(DiscardTime(dt1)!.Value, DiscardTime(dt2)!.Value);
 
@@ -141,6 +144,7 @@ internal static class DateTimeHelper
 
     /// <summary>Provides the GetCurrentDateFormat member.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static DateTimeFormatInfo GetCurrentDateFormat() => GetDateFormat(CultureInfo.CurrentCulture);
 
     // returns if the date is included in the range
@@ -148,6 +152,7 @@ internal static class DateTimeHelper
     /// <param name="date">The date.</param>
     /// <param name="range">The range.</param>
     /// <returns>A bool.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static bool InRange(DateTime date, CalendarDateRange range) => InRange(date, range.Start, range.End);
 
     /// <summary>Returns if the date is included in the range.</summary>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using CrissCross.Reactive.Avalonia.UI.Converters;
 using ReactiveAppBar = CrissCross.Reactive.Avalonia.UI.Controls.AppBar;
@@ -24,6 +25,7 @@ public sealed class ReactiveAvaloniaCoverageTests
 
     /// <summary>Verifies every public parameterless reactive styled element can be constructed.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task ReactivePublicParameterlessStyledElements_WhenConstructed_ProduceStyledElements() => AvaloniaTestUiThread.RunAsync(static async () =>
     {
@@ -138,6 +140,7 @@ public sealed class ReactiveAvaloniaCoverageTests
         public string? Parameter { get; private set; }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
         /// <inheritdoc/>

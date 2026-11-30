@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Avalonia.Media;
 
 #if REACTIVELIST_REACTIVE
@@ -19,15 +20,19 @@ public partial class RichTextBox
     public bool ShouldSerializeDocument() => !string.IsNullOrWhiteSpace(Document.PlainText);
 
     /// <summary>Applies bold formatting to the selection.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ToggleBold() => ToggleBoldCommand.Execute(null);
 
     /// <summary>Applies italic formatting to the selection.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ToggleItalic() => ToggleItalicCommand.Execute(null);
 
     /// <summary>Applies underline formatting to the selection.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ToggleUnderline() => ToggleUnderlineCommand.Execute(null);
 
     /// <summary>Applies strikethrough formatting to the selection.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ToggleStrikethrough() => ToggleStrikethroughCommand.Execute(null);
 
     /// <summary>Applies a font family to the selected content.</summary>
@@ -53,15 +58,18 @@ public partial class RichTextBox
 
     /// <summary>Applies a foreground color to the selected content.</summary>
     /// <param name="color">The text color.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetSelectionForeground(in Color color) =>
         ApplySpanStyleToSelection($"color:{color};");
 
     /// <summary>Applies a highlight color to the selected content.</summary>
     /// <param name="color">The highlight color.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetSelectionHighlight(in Color color) =>
         ApplySpanStyleToSelection($"background-color:{color};");
 
     /// <summary>Selects all text.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SelectAll() => SelectAllCommand.Execute(null);
 
     /// <summary>Selects a range by offset and length.</summary>
@@ -116,6 +124,7 @@ public partial class RichTextBox
     }
 
     /// <summary>Clears all formatting.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ClearFormatting() => ClearFormattingCommand.Execute(null);
 
     /// <summary>Appends plain text to the end of the document.</summary>
@@ -139,14 +148,17 @@ public partial class RichTextBox
 
     /// <summary>Replaces the current content with HTML.</summary>
     /// <param name="html">The html content.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetHtml(string? html) => SetHtmlCore(html, resetUndo: true);
 
     /// <summary>Replaces the current content with plain text.</summary>
     /// <param name="text">The plain text content.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetPlainText(string? text) => SetHtml(HtmlClipboardUtilities.EncodePlainText(text));
 
     /// <summary>Replaces the current content with markdown converted to HTML.</summary>
     /// <param name="markdown">The markdown content.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetMarkdown(string? markdown) => SetHtml(MarkdownUtilities.ToHtml(markdown));
 
     /// <summary>Replaces the current selection with plain text.</summary>

@@ -70,9 +70,7 @@ public sealed partial class CircularGauge
         {
             return;
         }
-
-        var range = MaxValue - MinValue;
-        var newcurrRealworldunit = ((newValue - MinValue) / range) * ScaleSweepAngle;
+        var newcurrRealworldunit = ((newValue - MinValue) / (MaxValue - MinValue)) * ScaleSweepAngle;
 
         if (newcurrRealworldunit.Equals(double.NaN))
         {

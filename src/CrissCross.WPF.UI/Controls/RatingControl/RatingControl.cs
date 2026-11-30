@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 #if REACTIVELIST_REACTIVE
@@ -304,6 +305,7 @@ public class RatingControl : System.Windows.Controls.ContentControl
 
     /// <summary>Provides the UpdateStarsOnMousePreview member.</summary>
     /// <param name="offsetPercentage">The offsetPercentage value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateStarsOnMousePreview(double offsetPercentage) =>
         SetStarsPresence(ExtractValueFromOffset(offsetPercentage));
 
@@ -317,6 +319,7 @@ public class RatingControl : System.Windows.Controls.ContentControl
     }
 
     /// <summary>Provides the UpdateStarsFromValue member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateStarsFromValue() => SetStarsPresence(ExtractValueFromOffset(Value * PercentageScale / MaxValue));
 
     /// <summary>Provides the SetStarsPresence member.</summary>

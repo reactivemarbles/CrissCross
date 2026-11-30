@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.WPF.UI.Test.ViewModels;
 
 namespace CrissCross.WPF.UI.Test.Views;
@@ -68,6 +69,7 @@ public partial class MainWindow : INavigationWindow
     /// <returns>
     /// Instance of the <see cref="T:CrissCross.WPF.UI.Controls.INavigationView" /> control.
     /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public INavigationView GetNavigation() => RootNavigation;
 
     /// <summary>Lets you navigate to the selected page based on it's type. Should be used with <see cref="T:CrissCross.WPF.UI.IPageService" />.</summary>
@@ -75,17 +77,21 @@ public partial class MainWindow : INavigationWindow
     /// <returns>
     ///   <see langword="true" /> if the operation succeeds. <see langword="false" /> otherwise.
     /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Navigate(Type pageType) => RootNavigation.Navigate(pageType);
 
     /// <summary>Lets you attach the service that delivers page instances to <see cref="T:CrissCross.WPF.UI.Controls.INavigationView" />.</summary>
     /// <param name="pageService">Instance of the <see cref="T:CrissCross.WPF.UI.IPageService" /> with attached service
     /// provider.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetPageService(IPageService pageService) => RootNavigation.SetPageService(pageService);
 
     /// <summary>Triggers the command to open a window.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShowWindow() => Show();
 
     /// <summary>Triggers the command to close a window.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CloseWindow() => Close();
 
     /// <summary>Lets you attach the service provider that delivers page instances to <see cref="T:CrissCross.WPF.UI.Controls.INavigationView" />.</summary>

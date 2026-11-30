@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 
 #if REACTIVELIST_REACTIVE
@@ -52,10 +53,12 @@ public sealed class RichTextAutomationRange
 
     /// <summary>Gets all rendered text in the range.</summary>
     /// <returns>The current document text in the range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetText() => GetText(-1);
 
     /// <summary>Gets measured rectangles in top-level device-independent coordinates.</summary>
     /// <returns>One or more rectangles for laid out text.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<Rect> GetBoundingRectangles() => _editor.GetAutomationRangeRectangles(Start, End - Start);
 
     /// <summary>Selects the range without changing document content.</summary>
@@ -71,8 +74,10 @@ public sealed class RichTextAutomationRange
 
     /// <summary>Scrolls the start or end insertion position into view.</summary>
     /// <param name="alignToTop">Whether to expose the start instead of the end.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ScrollIntoView(bool alignToTop) => _editor.BringAutomationPositionIntoView(alignToTop ? Start : End);
 
     /// <summary>Scrolls the start insertion position into view.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ScrollIntoView() => ScrollIntoView(true);
 }

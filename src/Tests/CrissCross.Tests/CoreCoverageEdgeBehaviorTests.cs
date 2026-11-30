@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Tests;
 
 /// <summary>Exercises observable boundary behavior for core state models.</summary>
@@ -800,9 +802,11 @@ public sealed class CoreCoverageEdgeBehaviorTests
         public event EventHandler? CanExecuteChanged;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Execute(object? parameter) => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -875,6 +879,7 @@ public sealed class CoreCoverageEdgeBehaviorTests
         public int ViewRequestCount { get; private set; }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IObservable<NavigationResolution<TViewModel, TView>> NavigateViewModel<TViewModel, TView>(ViewModelNavigationRequest<TViewModel, TView> request)
             where TViewModel : class, IRxObject
             where TView : class, IViewFor<TViewModel> =>
@@ -890,6 +895,7 @@ public sealed class CoreCoverageEdgeBehaviorTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IObservable<NavigationResolution<TViewModel, TView>> NavigateView<TViewModel, TView>(ViewNavigationRequest<TViewModel, TView> request)
             where TViewModel : class, IRxObject
             where TView : class, IViewFor<TViewModel> =>

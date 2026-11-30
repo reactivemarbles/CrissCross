@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.Maui.Plot;
 
 namespace CrissCross.Maui.Plot.Example;
@@ -11,6 +12,7 @@ public static class MauiProgram
 {
     /// <summary>Creates the application and registers native plot handlers and reactive scheduling.</summary>
     /// <returns>The configured MAUI application.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
         .UseMauiApp<App>()
         .UseCrissCrossPlot()

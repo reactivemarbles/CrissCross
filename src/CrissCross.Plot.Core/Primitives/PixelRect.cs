@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents a rectangle defined by pixel coordinates.</summary>
@@ -230,6 +232,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <param name="a">The first rectangle.</param>
     /// <param name="b">The second rectangle.</param>
     /// <returns><see langword="true"/> if their edges are equal; otherwise, <see langword="false"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(PixelRect a, PixelRect b) => a.Equals(b);
 
     /// <summary>Determines whether two rectangles have different edges.</summary>
@@ -255,6 +258,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <summary>Contracts the rectangle equally on every edge.</summary>
     /// <param name="delta">The distance to contract each edge.</param>
     /// <returns>The contracted rectangle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public PixelRect Contract(float delta) => Contract(delta, delta);
 
     /// <summary>Contracts the rectangle by separate horizontal and vertical distances.</summary>
@@ -301,13 +305,13 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     {
         var left = Left - pad.Left;
         var right = Right + pad.Right;
-        var bottom = Bottom + pad.Bottom;
-        return new(left, right, bottom, Top - pad.Top);
+        return new(left, right, Bottom + pad.Bottom, Top - pad.Top);
     }
 
     /// <summary>Expands the rectangle equally on every edge.</summary>
     /// <param name="delta">The distance to expand each edge.</param>
     /// <returns>The expanded rectangle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public PixelRect Expand(float delta) => Contract(-delta);
 
     /// <summary>Returns the intersection with another rectangle.</summary>
@@ -353,6 +357,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <param name="x">The horizontal translation.</param>
     /// <param name="y">The vertical translation.</param>
     /// <returns>The translated rectangle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public PixelRect WithDelta(float x, float y) => WithPan(x, y);
 
     /// <summary>Returns a copy translated by the specified distances.</summary>
@@ -385,6 +390,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <summary>Determines whether the rectangle contains a pixel.</summary>
     /// <param name="px">The pixel to test.</param>
     /// <returns><see langword="true"/> if the pixel lies on or inside every edge; otherwise, <see langword="false"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Contains(Pixel px) => Contains(px.X, px.Y);
 
     /// <summary>Determines whether the rectangle contains the specified coordinates.</summary>
@@ -433,6 +439,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <param name="largerRect">The rectangle that will contain this rectangle.</param>
     /// <param name="alignment">The alignment position.</param>
     /// <returns>A rectangle with this rectangle's size positioned inside <paramref name="largerRect"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public PixelRect AlignedInside(PixelRect largerRect, Alignment alignment) => AlignedInside(largerRect, alignment, PixelPadding.Zero);
 
     /// <summary>Positions this rectangle inside a padded larger rectangle using the specified alignment.</summary>
@@ -512,7 +519,6 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     {
         var left = ((float)frac.Left * Width) + Left;
         var right = ((float)frac.Right * Width) + Left;
-        var top = ((float)frac.Top * Height) + Top;
-        return new(left, right, ((float)frac.Bottom * Height) + Top, top);
+        return new(left, right, ((float)frac.Bottom * Height) + Top, ((float)frac.Top * Height) + Top);
     }
 }

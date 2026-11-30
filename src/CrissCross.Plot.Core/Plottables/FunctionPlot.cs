@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Plots a function by sampling it across the visible x-axis range.</summary>
@@ -66,6 +68,7 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
     /// <summary>Gets the function value at the specified x-coordinate.</summary>
     /// <param name="x">The x-coordinate to evaluate.</param>
     /// <returns>The function value at <paramref name="x"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetY(double x) => Source.Get(x);
 
     /// <summary>Gets the axis limits occupied by this function.</summary>

@@ -52,6 +52,7 @@ internal static class Program
 
     /// <summary>Avalonia configuration, don't remove; also used by visual designer.</summary>
     /// <returns>AppBuilder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()

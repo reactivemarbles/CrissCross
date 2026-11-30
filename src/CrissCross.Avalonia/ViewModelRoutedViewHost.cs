@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Layout;
@@ -193,6 +194,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     /// <param name="viewModel">The view model.</param>
     /// <param name="contract">The contract.</param>
     /// <param name="parameter">The parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => NavigateTyped(viewModel, contract, parameter);
 
@@ -200,6 +202,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     /// <param name="viewModel">The view model.</param>
     /// <param name="contract">The contract.</param>
     /// <param name="parameter">The parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
     [RequiresUnreferencedCode(
@@ -506,6 +509,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     /// <param name="viewModel">The view model.</param>
     /// <param name="contract">The optional navigation contract.</param>
     /// <param name="parameter">The optional navigation parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void NavigateTyped<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject =>
         NavigateCore(viewModel, ViewLocator?.ResolveView<T>(viewModel, contract), parameter);
@@ -514,6 +518,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     /// <param name="viewModel">The view model.</param>
     /// <param name="contract">The optional navigation contract.</param>
     /// <param name="parameter">The optional navigation parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
     [RequiresUnreferencedCode(
@@ -525,6 +530,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     /// <param name="viewModel">The view model.</param>
     /// <param name="view">The resolved view.</param>
     /// <param name="parameter">The navigation parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void NavigateResolved(IRxObject viewModel, IViewFor view, object? parameter) =>
         NavigateCore(viewModel, view, parameter);
 

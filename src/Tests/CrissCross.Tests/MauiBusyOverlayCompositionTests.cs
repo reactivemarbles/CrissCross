@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using CrissCross.Maui.UI.Controls;
 using Microsoft.Maui;
@@ -111,6 +112,7 @@ public sealed class MauiBusyOverlayCompositionTests
     /// <summary>Gets the overlay layer that blocks covered content while busy.</summary>
     /// <param name="root">The template root.</param>
     /// <returns>The blocking layer.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Grid GetBlockingLayer(Grid root) =>
         FindChild<Grid>(root);
 
@@ -118,6 +120,7 @@ public sealed class MauiBusyOverlayCompositionTests
     /// <typeparam name="T">The descendant type.</typeparam>
     /// <param name="root">The root element.</param>
     /// <returns>The matching descendant.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static T FindSingleDescendant<T>(Element root)
         where T : Element =>
         GetSingle(FindDescendants<T>(root));
@@ -253,6 +256,7 @@ public sealed class MauiBusyOverlayCompositionTests
         public int ExecutionCount { get; private set; }
 
         /// <inheritdoc />
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
         /// <inheritdoc />

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -351,5 +352,6 @@ public partial class RichTextBox
     /// <summary>Notifies bindings after pagination changes.</summary>
     /// <param name="sender">The paged presenter.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnPaginationChanged(object? sender, EventArgs e) => RaisePropertyChanged(PageCountProperty, 0, PageCount);
 }

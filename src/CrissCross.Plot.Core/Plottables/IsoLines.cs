@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot.Plottables;
 
@@ -82,10 +83,12 @@ public class IsoLines : IPlottable, IHasLine
     /// <summary>Formats an automatic tick label by rounding the intercept to three decimal places.</summary>
     /// <param name="interceptY">The Y-intercept to format.</param>
     /// <returns>The rounded intercept using the current culture.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string DefaultTickFormatter(double interceptY) => Math.Round(interceptY, DefaultTickLabelDecimalPlaces).ToString();
 
     /// <summary>Gets the axis limits required by this plottable. Isolines do not impose limits.</summary>
     /// <returns>No axis limits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.NoLimits;
 
     /// <summary>Renders the isolines and their labels.</summary>

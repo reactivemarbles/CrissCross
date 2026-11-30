@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Appearance;
@@ -11,10 +12,10 @@ namespace CrissCross.WPF.UI.Appearance;
 #endif
 
 /// <summary>Allows managing application dictionaries.</summary>
+/// <param name="searchNamespace">The search namespace.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="ResourceDictionaryManager"/> class.
 /// </remarks>
-/// <param name="searchNamespace">The search namespace.</param>
 internal sealed class ResourceDictionaryManager(string searchNamespace)
 {
     /// <summary>Gets the namespace, e.g. the library the resource is being searched for.</summary>
@@ -88,6 +89,7 @@ internal sealed class ResourceDictionaryManager(string searchNamespace)
 
     /// <summary>Provides the GetApplicationMergedDictionaries member.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Collection<ResourceDictionary> GetApplicationMergedDictionaries() =>
         UiApplication.Current.Resources.MergedDictionaries;
 

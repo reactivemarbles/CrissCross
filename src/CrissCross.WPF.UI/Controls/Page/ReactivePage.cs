@@ -11,6 +11,9 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>A <see cref="Page"/> that is reactive.</summary>
+/// <typeparam name="TViewModel">
+/// The type of the view model backing the view.
+/// </typeparam>
 /// <remarks>
 /// <para>
 /// This class is a <see cref="Page"/> that is also reactive. That is, it implements <see cref="IViewFor{TViewModel}"/>.
@@ -39,9 +42,6 @@ namespace CrissCross.WPF.UI.Controls;
 /// </code>
 /// </para>
 /// </remarks>
-/// <typeparam name="TViewModel">
-/// The type of the view model backing the view.
-/// </typeparam>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ReactivePage<TViewModel> : Page, IViewFor<TViewModel>
     where TViewModel : class

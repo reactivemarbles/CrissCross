@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Provides sample images for demonstrations and testing.</summary>
@@ -92,11 +94,13 @@ public static class SampleImages
 
     /// <summary>Creates a logo image using the default dimensions.</summary>
     /// <returns>The generated logo image.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Image ScottPlotLogo() => ScottPlotLogo(DefaultImageSize, DefaultImageSize);
 
     /// <summary>Creates a logo image with the specified width and default height.</summary>
     /// <param name="width">The image width in pixels.</param>
     /// <returns>The generated logo image.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Image ScottPlotLogo(int width) => ScottPlotLogo(width, DefaultImageSize);
 
     /// <summary>Creates a logo image with the specified dimensions.</summary>
@@ -154,6 +158,7 @@ public static class SampleImages
     /// <param name="width">The image width in pixels.</param>
     /// <param name="height">The image height in pixels.</param>
     /// <returns>The generated noise image.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Image NoiseGrayscale(int width, int height) => NoiseGrayscale(width, height, DefaultNoiseSeed);
 
     /// <summary>Creates a grayscale noise image using the specified seed.</summary>

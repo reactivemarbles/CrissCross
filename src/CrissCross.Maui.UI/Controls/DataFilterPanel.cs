@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 #if REACTIVE_SHIM
 namespace CrissCross.Reactive.Maui.UI.Controls;
@@ -567,12 +568,14 @@ public class DataFilterPanel : ContentView
         public event EventHandler? CanExecuteChanged;
 
         /// <inheritdoc />
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => canExecute();
 
         /// <inheritdoc />
         public void Execute(object? parameter) => _ = execute();
 
         /// <summary>Raises command availability changes.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 }

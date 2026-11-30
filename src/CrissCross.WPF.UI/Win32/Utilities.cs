@@ -82,8 +82,8 @@ internal static class Utilities
     }
 
     /// <summary>Provides the SafeDispose member.</summary>
-    /// <param name="disposable">The disposable value.</param>
     /// <typeparam name="T">The type.</typeparam>
+    /// <param name="disposable">The disposable value.</param>
     internal static void SafeDispose<T>(ref T disposable)
         where T : IDisposable
     {
@@ -100,8 +100,8 @@ internal static class Utilities
     }
 
     /// <summary>Provides the SafeRelease member.</summary>
-    /// <param name="comObject">The comObject value.</param>
     /// <typeparam name="T">The type.</typeparam>
+    /// <param name="comObject">The comObject value.</param>
     internal static void SafeRelease<T>(ref T comObject)
         where T : class
     {

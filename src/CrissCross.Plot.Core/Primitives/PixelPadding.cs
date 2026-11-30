@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents pixel padding on each edge of a rectangle.</summary>
@@ -80,6 +82,7 @@ public struct PixelPadding : IEquatable<PixelPadding>
     /// <param name="left">The first padding value.</param>
     /// <param name="right">The second padding value.</param>
     /// <returns><see langword="true"/> when all edges are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(PixelPadding left, PixelPadding right) => left.Equals(right);
 
     /// <summary>Determines whether two padding values differ.</summary>
@@ -100,6 +103,7 @@ public struct PixelPadding : IEquatable<PixelPadding>
 
     /// <summary>Contracts all padding edges by an amount.</summary>
     /// <param name="amount">The amount to subtract from each edge.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Contract(float amount) => Expand(-amount);
 
     /// <summary>Determines whether this padding equals another padding value.</summary>

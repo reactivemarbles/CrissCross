@@ -175,11 +175,11 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     public IDisposable? MouseCoordinatesObs { get; set; }
 
     /// <summary>Creates a new signal plot line with the specified color.</summary>
+    /// <param name="color">A hexadecimal color string that determines the color of the signal line. Must be a valid hex
+    /// color code.</param>
     /// <remarks>The signal is initialized with a single data point at the origin. The line width is set to 1
     /// pixel. If the color string is not a valid hex code, an exception may be thrown by the underlying color
     /// conversion method.</remarks>
-    /// <param name="color">A hexadecimal color string that determines the color of the signal line. Must be a valid hex
-    /// color code.</param>
     public void CreateSignal(string color)
     {
         double[] y = [0];

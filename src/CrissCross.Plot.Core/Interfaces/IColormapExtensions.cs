@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.Colormaps;
 
 namespace CrissCross.Plot;
@@ -60,6 +61,7 @@ public static class IColormapExtensions
 
         /// <summary>Creates a colormap with the color order reversed.</summary>
         /// <returns>The reversed colormap.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IColormap Reversed() => new Reversed(colormap);
 
         /// <summary>Gets colors evenly spaced along the colormap.</summary>
@@ -152,10 +154,12 @@ public static class IColormapExtensions
 
         /// <summary>Creates a colormap with its colors inverted.</summary>
         /// <returns>The inverted colormap.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IColormap Invert() => new Inverted(colormap);
 
         /// <summary>Creates a colormap with its hue inverted.</summary>
         /// <returns>The hue-inverted colormap.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IColormap InvertHue() => new InvertedHue(colormap);
     }
 }

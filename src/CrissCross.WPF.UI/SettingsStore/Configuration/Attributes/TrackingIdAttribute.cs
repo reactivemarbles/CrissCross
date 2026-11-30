@@ -11,10 +11,10 @@ namespace CrissCross.WPF.UI.Configuration.Attributes;
 /// <summary>Represents TrackingIdAttribute.</summary>
 /// <param name="namespace">The namespace.</param>
 /// <param name="includeType">if set to <c>true</c> [include type].</param>
-/// <seealso cref="Attribute" />
 /// <remarks>
 /// Initializes a new instance of the <see cref="TrackingIdAttribute"/> class.
 /// </remarks>
+/// <seealso cref="Attribute" />
 [AttributeUsage(AttributeTargets.Property)]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class TrackingIdAttribute(object? @namespace = null, bool includeType = false) : Attribute

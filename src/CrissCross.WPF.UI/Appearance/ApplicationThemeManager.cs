@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using WpfWindow = System.Windows.Window;
 
 #if REACTIVELIST_REACTIVE
@@ -73,16 +74,19 @@ public static class ApplicationThemeManager
 
     /// <summary>Gets a value that indicates whether the Windows is currently using the high contrast theme.</summary>
     /// <returns><see langword="true"/> if system uses high contrast theme.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsSystemHighContrast() => SystemThemeManager.HighContrast;
 
     /// <summary>Changes the current application theme.</summary>
     /// <param name="applicationTheme">Theme to set.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(ApplicationTheme applicationTheme) =>
         Apply(applicationTheme, WindowBackdropType.Mica, true);
 
     /// <summary>Applies the requested theme and background effect.</summary>
     /// <param name="applicationTheme">Theme to set.</param>
     /// <param name="backgroundEffect">Whether the custom background effect should be applied.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(ApplicationTheme applicationTheme, WindowBackdropType backgroundEffect) =>
         Apply(applicationTheme, backgroundEffect, true);
 
@@ -191,6 +195,7 @@ public static class ApplicationThemeManager
     }
 
     /// <summary>Applies the system theme.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ApplySystemTheme() => ApplySystemTheme(true);
 
     /// <summary>Applies the system theme.</summary>
@@ -229,6 +234,7 @@ public static class ApplicationThemeManager
 
     /// <summary>Gets currently set system theme.</summary>
     /// <returns><see cref="SystemTheme.Unknown"/> if something goes wrong.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static SystemTheme GetSystemTheme() => SystemThemeManager.GetCachedSystemTheme();
 
     /// <summary>Gets a value that indicates whether the application is matching the system theme.</summary>

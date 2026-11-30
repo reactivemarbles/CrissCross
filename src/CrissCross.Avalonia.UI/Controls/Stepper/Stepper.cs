@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Data;
@@ -186,6 +187,7 @@ public class Stepper : ItemsControl
         /// <summary>Provides the CanExecute member.</summary>
         /// <param name="parameter">The parameter value.</param>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
         /// <summary>Provides the Execute member.</summary>

@@ -11,11 +11,11 @@ namespace CrissCross.WPF.UI.Configuration;
 #endif
 
 /// <summary>Represents Trigger.</summary>
+/// <param name="eventName">Name of the event.</param>
+/// <param name="sourceGetter">The source getter.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="Trigger"/> class.
 /// </remarks>
-/// <param name="eventName">Name of the event.</param>
-/// <param name="sourceGetter">The source getter.</param>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class Trigger(string eventName, Func<object, object> sourceGetter)
 {
@@ -39,10 +39,10 @@ public class Trigger(string eventName, Func<object, object> sourceGetter)
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Subscribes the specified target.</summary>
-    /// <exception cref="ArgumentException">Event '{EventName}' not found on target of type '{source.GetType().Name}'.
-    /// Check the tracking configuration for this type.</exception>
     /// <param name="target">The target.</param>
     /// <param name="action">The action.</param>
+    /// <exception cref="ArgumentException">Event '{EventName}' not found on target of type '{source.GetType().Name}'.
+    /// Check the tracking configuration for this type.</exception>
     public void Subscribe(object target, Action action) => _ = SubscribeDisposable(target, action);
 
     /// <summary>Subscribes the specified target and returns an <see cref="IDisposable"/> to unsubscribe.</summary>

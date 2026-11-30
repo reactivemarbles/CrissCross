@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents a point in coordinate space (X and Y axis units).</summary>
@@ -57,6 +59,7 @@ public struct Coordinates(double x, double y) : IEquatable<Coordinates>
     /// <param name="a">The first coordinate.</param>
     /// <param name="b">The second coordinate.</param>
     /// <returns><see langword="true"/> when both coordinates are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(Coordinates a, Coordinates b) => a.Equals(b);
 
     /// <summary>Determines whether two coordinates differ.</summary>
@@ -90,6 +93,7 @@ public struct Coordinates(double x, double y) : IEquatable<Coordinates>
     /// <summary>Gets the Euclidean distance to another coordinate.</summary>
     /// <param name="pt">The coordinate to measure to.</param>
     /// <returns>The distance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly double Distance(Coordinates pt) => Math.Sqrt(DistanceSquared(pt));
 
     /// <summary>Formats this coordinate as text.</summary>
@@ -124,6 +128,7 @@ public struct Coordinates(double x, double y) : IEquatable<Coordinates>
     /// <summary>Creates a square centered on this coordinate.</summary>
     /// <param name="radius">The radius for both axes.</param>
     /// <returns>The centered square.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly CoordinateRect ToRect(double radius) => ToRect(radius, radius);
 
     /// <summary>Creates a translated copy of this coordinate.</summary>

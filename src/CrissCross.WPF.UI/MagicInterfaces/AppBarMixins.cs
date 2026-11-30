@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI;
@@ -100,6 +101,7 @@ public static class AppBarMixins
         }
 
         /// <summary>Shows the application bar.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ShowAppBar() => dummy.ShowAppBar(false);
 
         /// <summary>Shows the application bar.</summary>

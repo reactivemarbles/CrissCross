@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Text;
 using CrissCross.Plot.FontResolvers;
 
@@ -47,12 +48,14 @@ public static class Fonts
     /// <summary>Adds an installed TTF file as a font resolver using regular upright style.</summary>
     /// <param name="name">The font family name.</param>
     /// <param name="path">The path to the font file.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddFontFile(string name, string path) => AddFontFile(name, path, false, false);
 
     /// <summary>Adds an installed TTF file as a font resolver with the specified weight.</summary>
     /// <param name="name">The font family name.</param>
     /// <param name="path">The path to the font file.</param>
     /// <param name="bold">Whether the font should use bold weight.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddFontFile(string name, string path, bool bold) => AddFontFile(name, path, bold, false);
 
     /// <summary>Adds a font resolver that creates a typeface from a TTF file.</summary>

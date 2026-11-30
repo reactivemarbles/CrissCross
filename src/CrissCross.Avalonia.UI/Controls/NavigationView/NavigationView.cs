@@ -5,6 +5,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -101,6 +102,7 @@ public partial class NavigationView : TemplatedControl, INavigationView
         _serviceProvider = serviceProvider;
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Navigate(Type pageType) => Navigate(pageType, null);
 
     /// <inheritdoc />
@@ -109,6 +111,7 @@ public partial class NavigationView : TemplatedControl, INavigationView
         : NavigateInternal(navigationViewItem, dataContext);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Navigate(string pageIdOrTargetTag) => Navigate(pageIdOrTargetTag, null);
 
     /// <inheritdoc />
@@ -117,6 +120,7 @@ public partial class NavigationView : TemplatedControl, INavigationView
         && NavigateInternal(navigationViewItem, dataContext);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool NavigateWithHierarchy(Type pageType) => NavigateWithHierarchy(pageType, null);
 
     /// <inheritdoc />
@@ -146,6 +150,7 @@ public partial class NavigationView : TemplatedControl, INavigationView
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool ReplaceContent(Control pageInstanceToEmbed) => ReplaceContent(pageInstanceToEmbed, null);
 
     /// <inheritdoc />
@@ -452,5 +457,6 @@ public partial class NavigationView : TemplatedControl, INavigationView
     /// <summary>Provides the OnMenuItemsCollectionChanged member.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="e">The e value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnMenuItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => AddItemsToDictionaries();
 }

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using CrissCross.Maui.UI;
 using CrissCross.Maui.UI.Resources.Styles;
@@ -240,6 +241,7 @@ public sealed class MauiHighContrastThemeTests
     /// <summary>Gets the path for a MAUI shared style dictionary.</summary>
     /// <param name="fileName">The style dictionary file name.</param>
     /// <returns>The style dictionary path.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string GetMauiStylePath(string fileName) =>
         Path.Combine(SourceRoot, MauiUiProject, ResourcesDirectory, StylesDirectory, fileName);
 
@@ -320,6 +322,7 @@ public sealed class MauiHighContrastThemeTests
     /// <param name="hex">The complete hexadecimal color.</param>
     /// <param name="offset">The byte offset.</param>
     /// <returns>The parsed byte.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static byte ParseHexByte(string hex, int offset) =>
         byte.Parse(hex.AsSpan(offset, HexByteLength), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 

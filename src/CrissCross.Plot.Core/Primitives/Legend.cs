@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Displays legend items for plottables on a plot.</summary>
@@ -205,6 +207,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
 
     /// <summary>Gets the axis limits for this legend.</summary>
     /// <returns>This legend does not occupy space in the data area.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.NoLimits;
 
     /// <summary>Gets the legend items in their display order.</summary>
@@ -229,6 +232,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <param name="size">The available size for the legend.</param>
     /// <param name="paint">The paint used to measure text.</param>
     /// <returns>The calculated legend layout.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LegendLayout GetLayout(PixelSize size, Paint paint) => Layout.GetLayout(this, GetItems(), size, paint);
 
     /// <summary>Gets an image containing just the legend.</summary>

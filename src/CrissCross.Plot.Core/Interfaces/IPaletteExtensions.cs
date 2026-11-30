@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Provides convenience operations for palettes.</summary>
@@ -55,6 +57,7 @@ public static class IPaletteExtensions
 
         /// <summary>Gets the number of colors in the palette.</summary>
         /// <returns>The number of colors.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int Count() => palette.Colors.Length;
     }
 }

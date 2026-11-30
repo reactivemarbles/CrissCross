@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents a single cell in a rectangular grid.</summary>
@@ -21,12 +23,12 @@ public class GridCell
     {
         var unitWidth = 1.0 / colCount;
         var unitHeight = 1.0 / rowCount;
-        var horizontalOffset = unitWidth * colIndex;
-        _fractionRect = new(horizontalOffset, unitHeight * rowIndex, unitWidth * colSpan, unitHeight * rowSpan);
+        _fractionRect = new(unitWidth * colIndex, unitHeight * rowIndex, unitWidth * colSpan, unitHeight * rowSpan);
     }
 
     /// <summary>Gets the rectangle for this cell within the specified figure rectangle.</summary>
     /// <param name="figureRect">The rectangle containing the entire grid.</param>
     /// <returns>The pixel rectangle occupied by this cell.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public PixelRect GetRect(PixelRect figureRect) => _fractionRect.GetPixelRect(figureRect.Width, figureRect.Height);
 }

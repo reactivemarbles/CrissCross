@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Primitives;
@@ -133,6 +134,7 @@ public class DateTimeRangePicker : TemplatedControl
     public DateTimeRange CreateRange() => new(Start, End, SelectedPreset, RangeLabel);
 
     /// <summary>Applies the current custom range values and emits a range-changed command.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ApplyRange() => EmitRange(CreateRange());
 
     /// <summary>Applies a named preset and emits a range-changed command.</summary>
@@ -233,6 +235,7 @@ public class DateTimeRangePicker : TemplatedControl
         /// <summary>Provides the CanExecute member.</summary>
         /// <param name="parameter">The parameter value.</param>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
         /// <summary>Provides the Execute member.</summary>
@@ -260,6 +263,7 @@ public class DateTimeRangePicker : TemplatedControl
         /// <summary>Provides the CanExecute member.</summary>
         /// <param name="parameter">The parameter value.</param>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
         /// <summary>Provides the Execute member.</summary>

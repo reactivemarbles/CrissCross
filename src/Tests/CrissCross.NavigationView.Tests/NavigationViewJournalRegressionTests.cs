@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using AvaloniaControls = CrissCross.Avalonia.UI.Controls;
 using WpfControls = CrissCross.WPF.UI.Controls;
 
@@ -180,6 +181,7 @@ public class NavigationViewJournalRegressionTests
     /// <summary>Provides the SetCurrentIndex member.</summary>
     /// <param name="navigationView">The navigationView value.</param>
     /// <param name="currentIndex">The currentIndex value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void SetCurrentIndex(object navigationView, int currentIndex) => FindField(navigationView.GetType(), "_currentIndexInJournal").SetValue(navigationView, currentIndex);
 
     /// <summary>Provides the RunOnStaThread member.</summary>

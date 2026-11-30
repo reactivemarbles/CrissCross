@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -170,14 +171,17 @@ public partial class PasswordBox : TextBox
 
     /// <summary>Called when <see cref="Password"/> is changed.</summary>
     /// <param name="control">The password box.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnPasswordPropertyChanged(PasswordBox control) => control.OnPasswordChanged();
 
     /// <summary>Called if the character is changed in the during the run.</summary>
     /// <param name="control">The password box.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnPasswordCharPropertyChanged(PasswordBox control) => control.OnPasswordCharChanged();
 
     /// <summary>Called if the reveal mode is changed in the during the run.</summary>
     /// <param name="control">The password box.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnPasswordRevealModePropertyChanged(PasswordBox control) => control.OnPasswordRevealModeChanged();
 
     /// <summary>Provides the UpdateTextContents member.</summary>

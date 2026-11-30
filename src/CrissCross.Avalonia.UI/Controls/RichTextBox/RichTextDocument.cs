@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.UI.Controls;
 #else
@@ -125,6 +127,7 @@ public class RichTextDocument
     /// <param name="offset">The rendered start offset.</param>
     /// <param name="length">The rendered range length.</param>
     /// <returns>The rendered text in the requested range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetTextRange(int offset, int length) => _projection.GetRangeText(offset, length);
 
     /// <summary>Gets the source HTML fragment for a rendered document range.</summary>

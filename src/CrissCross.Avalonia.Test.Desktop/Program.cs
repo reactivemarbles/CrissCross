@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 
 using Avalonia;
 using ReactiveUI.Avalonia;
@@ -14,6 +15,7 @@ internal static class Program
 {
     /// <summary>Avalonia configuration, don't remove; also used by visual designer.</summary>
     /// <returns>The configured Avalonia application builder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
@@ -26,6 +28,7 @@ internal static class Program
     /// yet and stuff might break.
     /// </summary>
     /// <param name="args">The command-line arguments passed to the application.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [STAThread]
     private static void Main(string[] args) => BuildAvaloniaApp()
         .StartWithClassicDesktopLifetime(args);

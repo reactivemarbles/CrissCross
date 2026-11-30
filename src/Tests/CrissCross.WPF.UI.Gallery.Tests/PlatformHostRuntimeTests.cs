@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Threading;
 using CrissCross.WPF;
@@ -130,6 +131,7 @@ public sealed class PlatformHostRuntimeTests
     }
 
     /// <summary>Runs queued reactive host notifications on the current Windows dispatcher.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void DrainDispatcher() =>
         Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ApplicationIdle);
 
@@ -211,6 +213,7 @@ public sealed class PlatformHostRuntimeTests
     /// <typeparam name="TResult">The result type.</typeparam>
     /// <param name="action">The platform action.</param>
     /// <returns>A task that completes with the action result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Task<TResult> RunOnStaThreadAsync<TResult>(Func<TResult> action) =>
         WpfTestDispatcher.RunAsync(action);
 

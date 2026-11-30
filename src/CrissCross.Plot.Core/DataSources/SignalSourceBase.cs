@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides shared coordinate and render-range behavior for signal sources.</summary>
@@ -75,10 +77,12 @@ public abstract class SignalSourceBase
 
     /// <summary>Gets the horizontal coordinate limits of the signal.</summary>
     /// <returns>The horizontal coordinate range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public CoordinateRange GetLimitsX() => GetLimits().Rect.XRange;
 
     /// <summary>Gets the vertical coordinate limits of the signal.</summary>
     /// <returns>The vertical coordinate range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public CoordinateRange GetLimitsY() => GetLimits().Rect.YRange;
 
     /// <summary>Gets the vertical signal limits within an index range.</summary>

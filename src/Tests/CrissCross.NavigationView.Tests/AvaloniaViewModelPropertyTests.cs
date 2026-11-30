@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using IViewFor = ReactiveUI.Binding.IViewFor;
 using NavigationControl = CrissCross.Avalonia.NavigationUserControl;
 using NavigationWindow = CrissCross.Avalonia.NavigationWindow;
@@ -35,6 +36,7 @@ public sealed class AvaloniaViewModelPropertyTests
 
     /// <summary>Verifies different generic window types register one XAML-addressable property.</summary>
     /// <returns>The asynchronous test operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task GenericWindowsUseNonGenericPropertyOwner() => AvaloniaTestUiThread.RunAsync(static async () =>
     {

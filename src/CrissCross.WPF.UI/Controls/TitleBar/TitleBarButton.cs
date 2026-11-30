@@ -178,10 +178,7 @@ public class TitleBarButton : Button
     /// <summary>Provides the ButtonTypePropertyCallback member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="e">The event arguments.</param>
-    private static void ButtonTypePropertyCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        ((TitleBarButton)d).UpdateReturnValue((TitleBarButtonType)e.NewValue);
-    }
+    private static void ButtonTypePropertyCallback(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((TitleBarButton)d).UpdateReturnValue((TitleBarButtonType)e.NewValue);
 
     /// <summary>Applies hover state and returns a hit-test result.</summary>
     /// <param name="returnIntPtr">The native hit-test return pointer.</param>

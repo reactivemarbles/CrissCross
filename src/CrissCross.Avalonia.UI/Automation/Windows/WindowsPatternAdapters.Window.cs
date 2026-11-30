@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Controls;
@@ -43,15 +44,19 @@ internal static partial class WindowsPatternAdapters
         private readonly global::Avalonia.Controls.Window _window = window;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadCanMaximize() => _node.Context.Invoke(() => _window.CanMaximize);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadCanMinimize() => _node.Context.Invoke(() => _window.CanMinimize);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadIsModal() => _node.Context.Invoke(() => _window.IsDialog);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetWindowVisualState() => _node.Context.Invoke(() => _window.WindowState switch
         {
             WindowState.Normal => 0,
@@ -61,12 +66,15 @@ internal static partial class WindowsPatternAdapters
         });
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetWindowInteractionState() => _node.Context.Invoke(() => _window.IsEnabled ? ReadyState : BlockedState);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadIsTopmost() => _node.Context.Invoke(() => _window.Topmost);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetVisualState(int state) => _node.Context.Invoke(() => _window.WindowState = state switch
         {
             0 => WindowState.Normal,
@@ -76,6 +84,7 @@ internal static partial class WindowsPatternAdapters
         });
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Close() => _node.Context.Invoke(_window.Close);
 
         /// <inheritdoc/>

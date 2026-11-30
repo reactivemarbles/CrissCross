@@ -9,15 +9,15 @@ namespace CrissCross;
 #endif
 
 /// <summary>Represents a removable or fixed filter chip/token used by search and filter controls.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="FilterToken"/> class.
-/// </remarks>
 /// <param name="field">The stable field key represented by the token.</param>
 /// <param name="operator">The comparison operator represented by the token.</param>
 /// <param name="value">The field value represented by the token.</param>
 /// <param name="displayText">The user-facing text shown for the token.</param>
 /// <param name="isRemovable">A value indicating whether the user may remove the token.</param>
 /// <param name="icon">Optional icon content or key used by a platform template.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="FilterToken"/> class.
+/// </remarks>
 public sealed class FilterToken(
     string field,
     FilterOperator @operator,

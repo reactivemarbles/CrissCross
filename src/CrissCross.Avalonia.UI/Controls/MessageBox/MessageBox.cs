@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 
 #if REACTIVELIST_REACTIVE
@@ -98,16 +99,19 @@ public class MessageBox : Window
 
     /// <summary>Displays a message box.</summary>
     /// <returns>MessageBoxResult.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync() => ShowDialogAsync(null, CancellationToken.None);
 
     /// <summary>Displays a message box.</summary>
     /// <param name="owner">The owner window.</param>
     /// <returns>MessageBoxResult.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync(Window? owner) => ShowDialogAsync(owner, CancellationToken.None);
 
     /// <summary>Displays a message box.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>MessageBoxResult.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync(CancellationToken cancellationToken) =>
         ShowDialogAsync(null, cancellationToken);
 

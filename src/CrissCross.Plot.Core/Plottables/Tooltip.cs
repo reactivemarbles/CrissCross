@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>
@@ -59,6 +61,7 @@ public class Tooltip : LabelStyleProperties, IPlottable, IHasLine, IHasFill
 
     /// <summary>Gets the axis limits occupied by this tooltip and its tail.</summary>
     /// <returns>The axis limits of the tooltip and its tail.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => new AxisLimits(LabelLocation)
             .Expanded(TipLocation);
 

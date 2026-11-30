@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.AxisRules;
 
 /// <summary>Locks the center coordinate of a horizontal axis.</summary>
@@ -25,5 +27,6 @@ public class LockedCenterX(IXAxis xAxis, double xCenter) : IAxisRule
     /// <summary>Applies this rule by panning the horizontal axis to the configured center.</summary>
     /// <param name="rp">The render pack containing the plot state.</param>
     /// <param name="beforeLayout">Whether the rule runs before layout.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Apply(RenderPack rp, bool beforeLayout) => XAxis.Range.Pan(_centerCoordinate - XAxis.Range.Center);
 }

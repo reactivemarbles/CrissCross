@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 
@@ -68,6 +69,7 @@ public partial class RichTextBox
 
     /// <summary>Parses the source while retaining element positions.</summary>
     /// <returns>The parsed document.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IDocument ParseStructures() => new HtmlParser(new HtmlParserOptions { IsKeepingSourceReferences = true }).ParseDocument(Document.Text);
 
     /// <summary>Rejects duplicate structure identifiers.</summary>

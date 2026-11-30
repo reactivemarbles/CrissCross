@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using CrissCross.Avalonia.UI;
@@ -429,6 +430,7 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
     }
 
     /// <summary>Requests cancellation without changing the current query or filter state.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void CancelImport() => _cancelImport?.Invoke();
 
     /// <summary>Provides the SearchAsync member.</summary>
@@ -485,6 +487,7 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
 
     /// <summary>Formats the injected current time for the gallery activation trace.</summary>
     /// <returns>The localized current time.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private string GetCurrentTimeText() => _timeProvider.GetLocalNow().ToString("T", CultureInfo.CurrentCulture);
 
     /// <summary>Provides the ApplySegment member.</summary>

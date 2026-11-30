@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using ReactiveUI;
 
 #if REACTIVELIST_REACTIVE
@@ -22,6 +23,7 @@ public sealed class NavigationRegistry : INavigationRegistry
     private readonly Dictionary<NavigationLookupKey, NavigationRegistrationDescriptor> _viewRegistrations = [];
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public INavigationRegistry Register<TViewModel, TView>(
         Func<IServiceProvider, TViewModel> createViewModel,
         Func<IServiceProvider, TView> createView,
@@ -69,6 +71,7 @@ public sealed class NavigationRegistry : INavigationRegistry
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IBidirectionalNavigator CreateNavigator(IServiceProvider? serviceProvider) =>
         new BidirectionalNavigator(
             _viewModelRegistrations.Values,

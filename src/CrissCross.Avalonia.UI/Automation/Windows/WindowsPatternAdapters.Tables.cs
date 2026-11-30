@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
@@ -70,6 +71,7 @@ internal static partial class WindowsPatternAdapters
         private readonly WindowsAutomationNode _node = node;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ScrollIntoView() => _node.Context.Invoke(_node.Peer.BringIntoView);
     }
 
@@ -86,21 +88,27 @@ internal static partial class WindowsPatternAdapters
         private readonly WindowsAutomationNode _node = node;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetRowCount() => _node.Context.Invoke(() => GetModel().RowCount);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetColumnCount() => _node.Context.Invoke(() => GetModel().ColumnCount);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetRowOrColumnMajor() => 0;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IWindowsRawElementProviderSimple GetItem(int row, int column) => _node.Context.Invoke(() => FindItem(row, column));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IWindowsRawElementProviderSimple[] GetRowHeaders() => _node.Context.Invoke(() => Headers(false));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IWindowsRawElementProviderSimple[] GetColumnHeaders() => _node.Context.Invoke(() => Headers(true));
 
         /// <summary>Gets the associated table model.</summary>
@@ -163,25 +171,32 @@ internal static partial class WindowsPatternAdapters
         private readonly WindowsAutomationNode _node = node;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetRow() => _node.Context.Invoke(() => GetModel().Row);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetColumn() => _node.Context.Invoke(() => GetModel().Column);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetRowSpan() => _node.Context.Invoke(() => GetModel().RowSpan);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetColumnSpan() => _node.Context.Invoke(() => GetModel().ColumnSpan);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IWindowsRawElementProviderSimple GetContainingGrid() => _node.Context.Invoke(() => _node.Context.Node(
             _node.Peer.GetParent() ?? throw new InvalidOperationException("The table cell has no parent.")));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IWindowsRawElementProviderSimple[] GetRowHeaderItems() => _node.Context.Invoke(() => Headers(false));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IWindowsRawElementProviderSimple[] GetColumnHeaderItems() => _node.Context.Invoke(() => Headers(true));
 
         /// <summary>Gets the associated cell model.</summary>

@@ -23,14 +23,14 @@ namespace CrissCross.WPF.Plot;
 public partial class LiveChartViewModel : RxObject
 {
     /// <summary>Gets the axis line located under the specified mouse coordinates, if any.</summary>
-    /// <remarks>This method checks for both horizontal and vertical axis lines near the given coordinates.
-    /// The search uses a small radius to determine proximity. If multiple axis lines overlap, the first one found is
-    /// returned.</remarks>
     /// <param name="x">The x-coordinate of the mouse position, in plot units.</param>
     /// <param name="y">The y-coordinate of the mouse position, in plot units.</param>
     /// <returns>An <see cref="AxisLine"/> representing the axis line under the mouse position, or <see
     /// langword="null"/> if no
     /// axis line is found.</returns>
+    /// <remarks>This method checks for both horizontal and vertical axis lines near the given coordinates.
+    /// The search uses a small radius to determine proximity. If multiple axis lines overlap, the first one found is
+    /// returned.</remarks>
     public AxisLine? GetLineUnderMouse(float x, float y)
     {
         var rect = WpfPlot1vm!.Plot.GetCoordinateRect(x, y, radius: 5, XAxis1, YAxisList[0]);

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>This object holds an X axis and Y axis and performs 2D coordinate/pixel conversions.</summary>
@@ -32,11 +34,13 @@ public class Axes : IAxes
     /// <summary>Converts a horizontal pixel position to a data coordinate.</summary>
     /// <param name="pixel">The horizontal pixel position.</param>
     /// <returns>The corresponding horizontal data coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetCoordinateX(float pixel) => XAxis.GetCoordinate(pixel, DataRect);
 
     /// <summary>Converts a vertical pixel position to a data coordinate.</summary>
     /// <param name="pixel">The vertical pixel position.</param>
     /// <returns>The corresponding vertical data coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetCoordinateY(float pixel) => YAxis.GetCoordinate(pixel, DataRect);
 
     /// <summary>Converts data coordinates to a pixel position.</summary>
@@ -62,6 +66,7 @@ public class Axes : IAxes
     /// <summary>Converts a horizontal data coordinate to a pixel position.</summary>
     /// <param name="xCoordinate">The horizontal data coordinate.</param>
     /// <returns>The corresponding horizontal pixel position.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST1305",
@@ -71,6 +76,7 @@ public class Axes : IAxes
     /// <summary>Converts a vertical data coordinate to a pixel position.</summary>
     /// <param name="yCoordinate">The vertical data coordinate.</param>
     /// <returns>The corresponding vertical pixel position.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST1305",

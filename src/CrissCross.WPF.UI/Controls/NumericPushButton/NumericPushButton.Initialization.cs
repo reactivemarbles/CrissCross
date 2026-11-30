@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Threading;
 #if !REACTIVE_SHIM
 using ReactiveUI;
@@ -68,6 +69,7 @@ public partial class NumericPushButton
     }
 
     /// <summary>Observes control loading.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ObserveLoaded() =>
         _keypadDisposable.Add(
             EventSignal

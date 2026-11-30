@@ -15,10 +15,10 @@ namespace CrissCross.Avalonia.UI;
 #endif
 
 /// <summary>A service that provides methods related to navigation.</summary>
+/// <param name="serviceProvider">Service provider providing page instances.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="NavigationService"/> class.
 /// </remarks>
-/// <param name="serviceProvider">Service provider providing page instances.</param>
 public class NavigationService(IServiceProvider serviceProvider) : INavigationService
 {
     /// <summary>Control representing navigation.</summary>

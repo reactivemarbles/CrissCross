@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.UI.Controls;
 #else
@@ -14,6 +16,7 @@ public static class MessageBoxAsync
     /// <summary>Displays a message box.</summary>
     /// <param name="text">The text to display.</param>
     /// <returns>MessageBoxResult.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<MessageBoxResult> ShowAsync(string text) =>
         ShowAsync(text, string.Empty, MessageBoxButton.Close, null);
 
@@ -21,6 +24,7 @@ public static class MessageBoxAsync
     /// <param name="text">The text to display.</param>
     /// <param name="title">The title.</param>
     /// <returns>MessageBoxResult.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<MessageBoxResult> ShowAsync(string text, string title) =>
         ShowAsync(text, title, MessageBoxButton.Close, null);
 
@@ -29,6 +33,7 @@ public static class MessageBoxAsync
     /// <param name="title">The title.</param>
     /// <param name="buttons">The buttons to show.</param>
     /// <returns>MessageBoxResult.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<MessageBoxResult> ShowAsync(string text, string title, MessageBoxButton buttons) =>
         ShowAsync(text, title, buttons, null);
 

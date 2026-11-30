@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using CrissCross.Plot.IO;
 
@@ -389,6 +390,7 @@ public class Image : IDisposable
     /// <param name="scale">The factor applied to both dimensions.</param>
     /// <param name="antiAlias">Whether to use antialiasing while resizing.</param>
     /// <returns>The scaled image.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional antialiasing default is part of the established public API.")]
     public Image Scaled(double scale, bool antiAlias = true) => Scaled(scale, scale, antiAlias);
 
@@ -398,11 +400,7 @@ public class Image : IDisposable
     /// <param name="antiAlias">Whether to use antialiasing while resizing.</param>
     /// <returns>The scaled image.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional antialiasing default is part of the established public API.")]
-    public Image Scaled(double scaleX, double scaleY, bool antiAlias = true)
-    {
-        var newWidth = (int)(scaleX * Width);
-        return Resized(newWidth, (int)(scaleY * Height), antiAlias);
-    }
+    public Image Scaled(double scaleX, double scaleY, bool antiAlias = true) => Resized((int)(scaleX * Width), (int)(scaleY * Height), antiAlias);
 
     /// <summary>Returns an image resized to the specified dimensions.</summary>
     /// <param name="newWidth">The output width in pixels.</param>
@@ -519,5 +517,6 @@ public class Image : IDisposable
 
     /// <summary>Returns the image as BMP-encoded bytes.</summary>
     /// <returns>The BMP file bytes.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private byte[] GetBitmapBytes() => GetBitmapBytes(SKImage);
 }

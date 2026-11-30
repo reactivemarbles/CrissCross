@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive;
@@ -89,6 +90,7 @@ public static partial class ViewModelRoutedViewHostMixins
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
             "Resolving a view from a runtime view model type may require members removed by trimming.")]
 #endif
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NavigateToView(Type rxObject) =>
             navigation.NavigateToView(rxObject, new());
 
@@ -131,6 +133,7 @@ public static partial class ViewModelRoutedViewHostMixins
 
         /// <summary>Navigates the primary host to the registered navigation key.</summary>
         /// <param name="navigationKey">The caller-facing view model or view lookup key.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NavigateTo(Type navigationKey) =>
             navigation.NavigateTo(navigationKey, new());
 

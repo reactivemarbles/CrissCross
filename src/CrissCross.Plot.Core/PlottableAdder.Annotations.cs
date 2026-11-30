@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.Plottables;
 
 namespace CrissCross.Plot;
@@ -85,6 +86,7 @@ public partial class PlottableAdder
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <param name="rotation">An optional rotation applied to the shape.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Existing public parameter names support named-argument callers.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1472", Justification = "The established overloads are retained for source compatibility.")]
@@ -107,6 +109,7 @@ public partial class PlottableAdder
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <param name="rotation">An optional rotation applied to the shape.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Ellipse AnnularSector(
         Coordinates center,
@@ -125,6 +128,7 @@ public partial class PlottableAdder
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <param name="rotation">An optional rotation applied to the shape.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Existing public parameter names support named-argument callers.")]
     public Ellipse AnnularSector(
@@ -142,6 +146,7 @@ public partial class PlottableAdder
     /// <param name="startAngle">The starting angle of the arc or sector.</param>
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Ellipse Arc(Coordinates center, double radius, Angle startAngle, Angle sweepAngle) => EllipticalArc(center, radius, radius, startAngle, sweepAngle);
 
     /// <summary>Creates and adds an Ellipse to this plot.</summary>
@@ -151,6 +156,7 @@ public partial class PlottableAdder
     /// <param name="startAngle">The starting angle of the arc or sector.</param>
     /// <param name="sweepAngle">The angular distance covered by the arc or sector.</param>
     /// <returns>The created Ellipse.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "Existing public parameter names support named-argument callers.")]
     public Ellipse Arc(double xCenter, double yCenter, double radius, Angle startAngle, Angle sweepAngle) => Arc(new(xCenter, yCenter), radius, startAngle, sweepAngle);
 
@@ -186,6 +192,7 @@ public partial class PlottableAdder
     /// <summary>Creates and adds an Arrow to this plot.</summary>
     /// <param name="line">The line defining the geometry.</param>
     /// <returns>The created Arrow.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Arrow Arrow(CoordinateLine line) => Arrow(line.Start, line.End);
 
     /// <summary>Creates and adds text behind the other plottables.</summary>
@@ -385,6 +392,7 @@ public partial class PlottableAdder
     /// <param name="line">The line defining the geometry.</param>
     /// <param name="label">The optional label text.</param>
     /// <returns>The created Bracket.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Bracket Bracket(CoordinateLine line, string? label = null) => Bracket(line.Start, line.End, label);
 

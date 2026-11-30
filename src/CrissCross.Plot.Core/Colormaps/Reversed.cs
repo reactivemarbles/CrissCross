@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Reverses the color order of another colormap.</summary>
@@ -16,5 +18,6 @@ public class Reversed(IColormap cmap) : IColormap
     /// <summary>Gets the color at the reversed normalized position.</summary>
     /// <param name="position">The position within the colormap.</param>
     /// <returns>The color at the corresponding reversed position.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color GetColor(double position) => _cmap.GetColor(1.0 - position);
 }

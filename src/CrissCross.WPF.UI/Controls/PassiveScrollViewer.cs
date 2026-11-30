@@ -63,8 +63,7 @@ public class PassiveScrollViewer : ScrollViewer
     {
         var isScrollingUp = e.Delta > 0;
         var isScrollingDown = e.Delta < 0;
-        var isTopOfViewport = VerticalOffset == 0;
 
-        return (isScrollingUp && isTopOfViewport) || (isScrollingDown && (VerticalOffset >= ScrollableHeight));
+        return (isScrollingUp && (VerticalOffset == 0)) || (isScrollingDown && (VerticalOffset >= ScrollableHeight));
     }
 }

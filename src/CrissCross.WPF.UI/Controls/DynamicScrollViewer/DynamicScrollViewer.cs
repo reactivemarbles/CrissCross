@@ -105,11 +105,11 @@ public class DynamicScrollViewer : PassiveScrollViewer
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Provides the OnScrollChanged member.</summary>
+    /// <param name="e">ScrollChangedEventArgs containing information about the change in scrolling state.</param>
     /// <remarks>
     /// OnScrollChanged fires the ScrollChangedEvent. Overriders of this method should call
     /// base.OnScrollChanged(args) if they want the event to be fired.
     /// </remarks>
-    /// <param name="e">ScrollChangedEventArgs containing information about the change in scrolling state.</param>
     protected override void OnScrollChanged(ScrollChangedEventArgs e)
     {
         base.OnScrollChanged(e);

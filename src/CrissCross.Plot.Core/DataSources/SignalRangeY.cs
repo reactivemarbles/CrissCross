@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Represents the minimum and maximum values in a signal range.</summary>
@@ -22,6 +24,7 @@ public readonly struct SignalRangeY : IEquatable<SignalRangeY>
     public double Max { get; }
 
     /// <summary>Determines whether two signal ranges are equal.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(SignalRangeY left, SignalRangeY right) => left.Equals(right);
 
     /// <summary>Determines whether two signal ranges are not equal.</summary>

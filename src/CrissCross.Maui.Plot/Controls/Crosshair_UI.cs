@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.Plot;
 using CrissCross.Plot.Plottables;
 using ReactiveUI.SourceGenerators;
@@ -216,11 +217,12 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     public Crosshair? PlotLine { get; set; }
 
     /// <summary>Adds a draggable crosshair to the plot at the specified position and color.</summary>
+    /// <param name="color">The name of the color to use for the crosshair lines and labels. Must be a valid system
+    /// color name.</param>
     /// <remarks>The crosshair consists of horizontal and vertical lines that can be dragged by the user. Both
     /// lines display a label with a customizable background color. If an invalid color name is provided, the crosshair
     /// may not display as intended.</remarks>
-    /// <param name="color">The name of the color to use for the crosshair lines and labels. Must be a valid system
-    /// color name.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CreateCrosshair(string color) => CreateCrosshair(color, 0.0);
 
     /// <summary>Adds a draggable crosshair to the plot at the specified position and color.</summary>

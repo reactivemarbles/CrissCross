@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 #if REACTIVE_SHIM
 namespace CrissCross.Reactive.Maui.UI.Controls;
@@ -449,6 +450,7 @@ public class PropertyGridLite : ContentView
 
     /// <summary>Determines whether changes can be committed.</summary>
     /// <returns><c>true</c> when changes can be committed.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool CanCommitChanges() => CreateCurrentState().CanCommit;
 
     /// <summary>Refreshes the native commit button command binding and payload.</summary>
@@ -477,12 +479,14 @@ public class PropertyGridLite : ContentView
         public event EventHandler? CanExecuteChanged;
 
         /// <inheritdoc />
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => canExecute();
 
         /// <inheritdoc />
         public void Execute(object? parameter) => _ = execute();
 
         /// <summary>Raises command availability changes.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 }

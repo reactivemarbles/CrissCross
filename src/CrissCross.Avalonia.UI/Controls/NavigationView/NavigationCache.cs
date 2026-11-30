@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 #if REACTIVELIST_REACTIVE
@@ -57,5 +58,6 @@ internal sealed class NavigationCache
     }
 
     /// <summary>Clears the cache.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void Clear() => _entries.Clear();
 }

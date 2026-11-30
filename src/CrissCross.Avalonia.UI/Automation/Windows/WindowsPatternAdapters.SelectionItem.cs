@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Provider;
@@ -33,18 +34,23 @@ internal static partial class WindowsPatternAdapters
         private readonly ISelectionItemProvider _provider = provider;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Select() => _node.Context.Invoke(_provider.Select);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void AddToSelection() => _node.Context.Invoke(_provider.AddToSelection);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveFromSelection() => _node.Context.Invoke(_provider.RemoveFromSelection);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadIsSelected() => _node.Context.Invoke(() => _provider.IsSelected);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IWindowsRawElementProviderSimple? GetSelectionContainer() => _node.Context.Invoke(FindSelectionContainer);
 
         /// <summary>Resolves an explicitly composed provider through its public parent peers.</summary>

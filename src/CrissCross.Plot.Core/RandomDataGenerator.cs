@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 #nullable enable
@@ -100,6 +102,7 @@ public class RandomDataGenerator
 
     /// <summary>Returns a uniformly distributed value from zero (inclusive) to one (exclusive).</summary>
     /// <returns>A pseudo-random value in the unit interval.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double RandomNumber() => _rand.NextDouble();
 
     /// <summary>Returns a uniformly distributed number from zero (inclusive) to the specified maximum (exclusive).</summary>
@@ -127,17 +130,20 @@ public class RandomDataGenerator
 
     /// <summary>Returns a pseudo-random non-negative integer.</summary>
     /// <returns>A non-negative integer.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int RandomInteger() => _rand.Next();
 
     /// <summary>Returns a random integer from zero (inclusive) to the specified maximum (exclusive).</summary>
     /// <param name="max">The exclusive upper bound.</param>
     /// <returns>A non-negative integer below the maximum.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int RandomInteger(int max) => _rand.Next(max);
 
     /// <summary>Returns a random integer in the specified half-open interval.</summary>
     /// <param name="min">The inclusive lower bound.</param>
     /// <param name="max">The exclusive upper bound.</param>
     /// <returns>An integer in the specified interval.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int RandomInteger(int min, int max) => _rand.Next(min, max);
 
     /// <summary>Returns a uniformly distributed random byte.</summary>
@@ -259,6 +265,7 @@ public class RandomDataGenerator
     /// <summary>Returns random OHLC samples starting from the default date.</summary>
     /// <param name="count">The number of OHLC samples to generate.</param>
     /// <returns>The generated OHLC samples.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public List<OHLC> RandomOHLCs(int count) => RandomOHLCs(count, DefaultOhlcStartDate);
 
     /// <summary>Returns random OHLC samples starting from the specified date.</summary>

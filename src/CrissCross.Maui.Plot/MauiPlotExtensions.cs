@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.Plot;
 using CrissCross.Plot.Interactivity;
 using SkiaSharp;
@@ -125,6 +126,7 @@ internal static class MauiPlotExtensions
 
         /// <summary>Processes desktop pointer movement.</summary>
         /// <param name="e">The touch event data.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void ProcessMouseMove(SKTouchEventArgs e) => processor.Process(new Interactivity.UserActions.MouseMove(e.Location.ToPixel()));
 
         /// <summary>Processes a desktop mouse-wheel update.</summary>

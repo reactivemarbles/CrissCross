@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Media;
 
@@ -109,6 +110,7 @@ public class GifImage : global::Avalonia.Controls.Image
     public void StopAnimation() => IsAnimating = false;
 
     /// <summary>Pauses the GIF animation.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void PauseAnimation() => StopAnimation();
 
     /// <summary>Resets the animation to the first frame.</summary>

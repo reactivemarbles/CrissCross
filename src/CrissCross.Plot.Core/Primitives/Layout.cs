@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Contains the figure and data-area rectangles and the measured panel layout.</summary>
@@ -32,6 +34,7 @@ public readonly struct Layout : IEquatable<Layout>
     public Dictionary<IPanel, float> PanelSizes { get; }
 
     /// <summary>Determines whether two layouts have equal figure and data-area rectangles.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(Layout left, Layout right) => left.Equals(right);
 
     /// <summary>Determines whether two layouts have different figure or data-area rectangles.</summary>

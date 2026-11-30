@@ -502,9 +502,9 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
     }
 
     /// <summary>Gets container style of the <see cref="ItemsControl"/>.</summary>
+    /// <typeparam name="T">The type.</typeparam>
     /// <param name="property">The property value.</param>
     /// <param name="fallbackValue">The fallbackvalue.</param>
-    /// <typeparam name="T">The type.</typeparam>
     /// <returns>The result.</returns>
     private T ReadItemContainerStyle<T>(DependencyProperty property, T fallbackValue)
         where T : notnull

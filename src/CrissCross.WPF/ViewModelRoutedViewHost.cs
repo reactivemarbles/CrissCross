@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using ReactiveUI;
 using Splat;
@@ -159,17 +160,20 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     public bool RequiresSetup => true;
 
     /// <summary>Clears the history.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ClearHistory() => NavigationStack.Clear();
 
     /// <summary>Navigates the ViewModel contract.</summary>
     /// <typeparam name="T">The Type.</typeparam>
     /// <param name="request">The typed navigation request.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(NavigationKeyRequest<T> request)
         where T : class, IRxObject => InternalNavigate<T>(request.Options.Contract, request.Options.Parameter);
 
     /// <summary>Navigates a view model instance whose type is known at compile time.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
     /// <param name="viewModel">The view model.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel)
         where T : class, IRxObject => Navigate((IRxObject)viewModel);
 
@@ -177,10 +181,12 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     /// <typeparam name="T">The view model type.</typeparam>
     /// <param name="viewModel">The view model.</param>
     /// <param name="options">The navigation options.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, NavigationRequestOptions options)
         where T : class, IRxObject => Navigate((IRxObject)viewModel, options);
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => Navigate((IRxObject)viewModel, contract, parameter);
 
@@ -192,6 +198,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
 #endif
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate(IRxObject viewModel) => Navigate(viewModel, null, null);
 
     /// <summary>Navigates the supplied view model with request options.</summary>
@@ -203,6 +210,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
 #endif
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate(IRxObject viewModel, NavigationRequestOptions options) =>
         Navigate(viewModel, options.Contract, options.Parameter);
 
@@ -213,6 +221,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
 #endif
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate(IRxObject viewModel, string? contract, object? parameter) =>
         InternalNavigate(viewModel, contract, parameter);
 
@@ -237,6 +246,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     /// <summary>Navigates a view model instance whose type is known at compile time and resets history.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
     /// <param name="viewModel">The view model.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateAndReset<T>(T viewModel)
         where T : class, IRxObject => NavigateAndReset((IRxObject)viewModel);
 
@@ -244,10 +254,12 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     /// <typeparam name="T">The view model type.</typeparam>
     /// <param name="viewModel">The view model.</param>
     /// <param name="options">The navigation options.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateAndReset<T>(T viewModel, NavigationRequestOptions options)
         where T : class, IRxObject => NavigateAndReset((IRxObject)viewModel, options);
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateAndReset<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => NavigateAndReset((IRxObject)viewModel, contract, parameter);
 
@@ -259,6 +271,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
 #endif
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateAndReset(IRxObject viewModel) => NavigateAndReset(viewModel, null, null);
 
     /// <summary>Navigates the supplied view model with request options and resets history.</summary>
@@ -270,6 +283,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
 #endif
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateAndReset(IRxObject viewModel, NavigationRequestOptions options) =>
         NavigateAndReset(viewModel, options.Contract, options.Parameter);
 
@@ -537,6 +551,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     /// <typeparam name="T">The view model type.</typeparam>
     /// <param name="contract">The navigation contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void InternalNavigate<T>(string? contract, object? parameter)
         where T : class, IRxObject => InternalNavigate(AppLocator.Current.GetService<T>(contract), contract, parameter);
 

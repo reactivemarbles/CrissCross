@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Markup;
 #else
@@ -72,6 +74,7 @@ public static class Design
     /// <summary>Sets the background.</summary>
     /// <param name="dependencyObject">The dependency object.</param>
     /// <param name="value">The value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetBackground(DependencyObject dependencyObject, Brush? value) =>
         dependencyObject?.SetValue(BackgroundProperty, value);
 
@@ -84,6 +87,7 @@ public static class Design
     /// <summary>Sets the foreground.</summary>
     /// <param name="dependencyObject">The dependency object.</param>
     /// <param name="value">The value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetForeground(DependencyObject dependencyObject, Brush? value) =>
         dependencyObject?.SetValue(ForegroundProperty, value);
 

@@ -79,9 +79,9 @@ public partial class NumberPad : IDisposable
     private bool _hasFocus;
 
     /// <summary>Initializes a new instance of the <see cref="NumberPad"/> class.</summary>
+    /// <param name="newOwner">The new owner.</param>
     /// <exception cref="ArgumentNullException">newOwner.</exception>
     /// <exception cref="ArgumentNullException">A ArgumentNullException.</exception>
-    /// <param name="newOwner">The new owner.</param>
     public NumberPad(INumberPadButton newOwner)
     {
         _owner = newOwner ?? throw new ArgumentNullException(nameof(newOwner));

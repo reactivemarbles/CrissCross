@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataSources;
 using CrissCross.Plot.Plottables;
 using Signal = CrissCross.Plot.Plottables.Signal;
@@ -268,6 +269,7 @@ public partial class PlottableAdder
     /// <summary>Creates and adds a Rectangle to this plot.</summary>
     /// <param name="rect">The rect to use.</param>
     /// <returns>The created Rectangle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Rectangle Rectangle(CoordinateRect rect) => Rectangle(rect.Left, rect.Right, rect.Top, rect.Bottom);
 
     /// <summary>Creates and adds a Rectangle to this plot.</summary>
@@ -777,6 +779,7 @@ public partial class PlottableAdder
     /// <param name="text">The text content to display.</param>
     /// <param name="location">The location to use.</param>
     /// <returns>The created Text.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Text Text(string text, Coordinates location) => Text(text, location.X, location.Y);
 
     /// <summary>Creates and adds a text label at the supplied plot coordinates.</summary>

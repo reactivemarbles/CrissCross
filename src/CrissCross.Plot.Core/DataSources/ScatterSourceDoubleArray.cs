@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>This data source manages X/Y points as separate X and Y collections.</summary>
@@ -26,6 +28,7 @@ public class ScatterSourceDoubleArray(double[] xs, double[] ys) : IScatterSource
 
     /// <summary>Gets the coordinates currently included in rendering.</summary>
     /// <returns>A read-only view of the visible coordinates.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<Coordinates> GetScatterPoints() => _xs.ZipView(_ys, static (x, y) => new Coordinates(x, y))
             .SkipView(MinRenderIndex)
             .TakeView(this.GetRenderIndexCount());
@@ -36,10 +39,12 @@ public class ScatterSourceDoubleArray(double[] xs, double[] ys) : IScatterSource
 
     /// <summary>Gets the horizontal range of the visible coordinates.</summary>
     /// <returns>The horizontal coordinate range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public CoordinateRange GetLimitsX() => CoordinateRange.Extrema(_xs.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
 
     /// <summary>Gets the vertical range of the visible coordinates.</summary>
     /// <returns>The vertical coordinate range.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public CoordinateRange GetLimitsY() => CoordinateRange.Extrema(_ys.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
 
     /// <summary>Gets the data point nearest to a location.</summary>
@@ -47,6 +52,7 @@ public class ScatterSourceDoubleArray(double[] xs, double[] ys) : IScatterSource
     /// <param name="renderInfo">The current render details.</param>
     /// <param name="maxDistance">The maximum pixel distance allowed.</param>
     /// <returns>The nearest data point.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearest(Coordinates location, RenderDetails renderInfo, float maxDistance = 15) =>
         DataSourceUtilities.GetNearestSmart(this, location, renderInfo, maxDistance);
 
@@ -55,22 +61,30 @@ public class ScatterSourceDoubleArray(double[] xs, double[] ys) : IScatterSource
     /// <param name="renderInfo">The current render details.</param>
     /// <param name="maxDistance">The maximum pixel distance allowed.</param>
     /// <returns>The nearest data point by horizontal coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearestX(Coordinates location, RenderDetails renderInfo, float maxDistance = 15) =>
         DataSourceUtilities.GetNearestXSmart(this, location, renderInfo, maxDistance);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     int IDataSource.GetXClosestIndex(Coordinates mouseLocation) => DataSourceUtilities.GetClosestIndex(_xs, mouseLocation.X, this.GetRenderIndexRange());
 
     Coordinates IDataSource.GetCoordinate(int index) => new(_xs[index], _ys[index]);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     Coordinates IDataSource.GetCoordinateScaled(int index) => ((IDataSource)this).GetCoordinate(index);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetX(int index) => _xs[index];
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetXScaled(int index) => ((IDataSource)this).GetX(index);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetY(int index) => _ys[index];
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetYScaled(int index) => ((IDataSource)this).GetY(index);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     bool IDataSource.IsSorted() => _xs.IsAscending(BinarySearchComparer.Instance);
 }

@@ -262,11 +262,11 @@ public partial class LiveChart
 #endif
 
     /// <summary>Handles changes to the right width property of a LiveChart control.</summary>
+    /// <param name="d">The changed LiveChart dependency object.</param>
+    /// <param name="e">The property-change event data.</param>
     /// <remarks>This callback is typically used as a property changed handler for a DependencyProperty
     /// representing the right width of a LiveChart. If the provided dependency object is not a LiveChart or the new
     /// value is not a GridLength, the callback does nothing.</remarks>
-    /// <param name="d">The changed LiveChart dependency object.</param>
-    /// <param name="e">The property-change event data.</param>
     private static void RightWidthCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not GridLength gridLength)
@@ -320,11 +320,11 @@ public partial class LiveChart
     /// Handles changes to the NSamples dependency property by updating the corresponding value on the associated
     /// LiveChart instance.
     /// </summary>
+    /// <param name="d">The changed LiveChart dependency object.</param>
+    /// <param name="e">The sample-count change event data.</param>
     /// <remarks>This callback is typically used in property metadata to synchronize the NSamples property
     /// value between the dependency property system and the LiveChart control. If the dependency object is not a
     /// LiveChart or the new value is not an integer, no action is taken.</remarks>
-    /// <param name="d">The changed LiveChart dependency object.</param>
-    /// <param name="e">The sample-count change event data.</param>
     private static void NSamplesCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not int sampleCount)
@@ -336,11 +336,11 @@ public partial class LiveChart
     }
 
     /// <summary>Updates the LiveChart sampling frequency.</summary>
+    /// <param name="d">The changed LiveChart dependency object.</param>
+    /// <param name="e">The frequency-change event data.</param>
     /// <remarks>This callback is typically used in property metadata to synchronize the LiveChart's Frequency
     /// property with the value of the dependency property. If the dependency object is not a LiveChart or the new value
     /// is not an integer, no action is taken.</remarks>
-    /// <param name="d">The changed LiveChart dependency object.</param>
-    /// <param name="e">The frequency-change event data.</param>
     private static void FrequencyCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not int frequency)
@@ -365,11 +365,11 @@ public partial class LiveChart
     }
 
     /// <summary>Handles changes to the Title property by updating the associated LiveChart's ViewModel title.</summary>
+    /// <param name="d">The dependency object whose Title property has changed. Must be a LiveChart instance.</param>
+    /// <param name="e">The fixed-point change event data.</param>
     /// <remarks>This callback is typically used as a property changed handler for the Title dependency
     /// property on LiveChart controls. If the dependency object is not a LiveChart or the new value is not a string, no
     /// action is taken.</remarks>
-    /// <param name="d">The dependency object whose Title property has changed. Must be a LiveChart instance.</param>
-    /// <param name="e">The fixed-point change event data.</param>
     private static void TitleCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not string title)
@@ -397,11 +397,11 @@ public partial class LiveChart
     /// Handles changes to the UseFixedNumberOfPoints dependency property by updating the corresponding property on the
     /// LiveChart and its ViewModel.
     /// </summary>
+    /// <param name="d">The changed LiveChart dependency object.</param>
+    /// <param name="e">The graph-count change event data.</param>
     /// <remarks>This callback is typically used in property metadata to synchronize the
     /// UseFixedNumberOfPoints setting between the LiveChart control and its associated ViewModel. The method expects
     /// the new value to be of type Boolean.</remarks>
-    /// <param name="d">The changed LiveChart dependency object.</param>
-    /// <param name="e">The graph-count change event data.</param>
     private static void UseFixedNumberOfPointsCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not bool fixedNumberOfSamples)

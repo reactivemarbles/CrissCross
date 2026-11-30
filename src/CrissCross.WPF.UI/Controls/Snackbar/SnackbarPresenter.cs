@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
 #else
@@ -139,6 +141,7 @@ public class SnackbarPresenter : System.Windows.Controls.ContentPresenter, IDisp
 
     /// <summary>Cancels the current token source.</summary>
     /// <returns>A task representing the cancellation operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private Task CancelCurrentAsync() => CancellationTokenSource.CancelAsync();
 
     /// <summary>Provides the ImmediatelyHideCurrent member.</summary>

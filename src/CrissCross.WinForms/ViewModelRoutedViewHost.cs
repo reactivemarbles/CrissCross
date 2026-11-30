@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using ReactiveUI;
 using Splat;
 
@@ -173,6 +174,7 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
     /// <param name="viewModel">The view model.</param>
     /// <param name="contract">The contract.</param>
     /// <param name="parameter">The parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => NavigateTyped(viewModel, contract, parameter);
 
@@ -186,6 +188,7 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
 #endif
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate(IRxObject viewModel, string? contract, object? parameter) =>
         NavigateRuntime(viewModel, contract, parameter);
 

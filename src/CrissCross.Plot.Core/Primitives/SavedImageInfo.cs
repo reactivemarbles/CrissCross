@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Provides information and actions for an image saved by a plot.</summary>
@@ -112,9 +114,11 @@ public class SavedImageInfo(string path, int fileSize)
     }
 
     /// <summary>Launches the saved image using the operating system's default application.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void LaunchFile() => Platform.LaunchFile(Path);
 
     /// <summary>Writes the saved image path to the console.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST1449",

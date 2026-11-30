@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive;
@@ -127,12 +128,14 @@ public sealed class FilterDescriptor
     /// <summary>Creates a removable filter token using the descriptor's default operator.</summary>
     /// <param name="value">The filter value.</param>
     /// <returns>The filter token projected from this descriptor.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public FilterToken CreateToken(object? value) => CreateToken(value, null, true);
 
     /// <summary>Creates a removable filter token using the supplied operator.</summary>
     /// <param name="value">The filter value.</param>
     /// <param name="operator">The optional operator; the default operator is used when omitted.</param>
     /// <returns>The filter token projected from this descriptor.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public FilterToken CreateToken(object? value, FilterOperator? @operator) => CreateToken(value, @operator, true);
 
     /// <summary>Creates a filter token for this descriptor.</summary>
@@ -150,6 +153,7 @@ public sealed class FilterDescriptor
     /// <param name="operator">The comparison operator.</param>
     /// <param name="value">The filter value.</param>
     /// <returns>The user-facing display text.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string CreateDisplayText(FilterOperator @operator, object? value) =>
         string.Format(
             CultureInfo.InvariantCulture,

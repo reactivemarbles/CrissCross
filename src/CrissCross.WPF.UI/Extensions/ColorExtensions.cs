@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Extensions;
 #else
@@ -178,12 +180,14 @@ public static class ColorExtensions
         /// <param name="brightnessFactor">The value of the brightness change factor from <see langword="100"/> to <see
         /// langword="-100"/>.</param>
         /// <returns>Updated <see cref="Color"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Color Update(float brightnessFactor) => color.Update(brightnessFactor, 0, 0);
 
         /// <summary>Updates the color brightness and saturation.</summary>
         /// <param name="brightnessFactor">The brightness change factor.</param>
         /// <param name="saturationFactor">The saturation change factor.</param>
         /// <returns>Updated <see cref="Color"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Color Update(float brightnessFactor, float saturationFactor) =>
             color.Update(brightnessFactor, saturationFactor, 0);
 

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides a fast signal source backed by double-precision Y values.</summary>
@@ -37,6 +39,7 @@ public class FastSignalSourceDouble : SignalSourceBase, ISignalSource, IDataSour
 
     /// <summary>Gets all signal values.</summary>
     /// <returns>The underlying read-only signal values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<double> GetYs() => _ys;
 
     /// <summary>Enumerates signal values within the specified index range.</summary>
@@ -56,6 +59,7 @@ public class FastSignalSourceDouble : SignalSourceBase, ISignalSource, IDataSour
     /// <summary>Gets the signal value at the specified index.</summary>
     /// <param name="index">The signal index.</param>
     /// <returns>The signal value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double GetY(int index) => _ys[index];
 
     /// <summary>Gets the minimum and maximum signal values in an index range.</summary>
@@ -99,6 +103,7 @@ public class FastSignalSourceDouble : SignalSourceBase, ISignalSource, IDataSour
         return new(pixelX, pixelYEnter, pixelYExit, pixelYBottom, pixelYTop);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     int IDataSource.GetXClosestIndex(Coordinates mouseLocation) => GetIndex(mouseLocation.X, true);
 
     Coordinates IDataSource.GetCoordinate(int index) => new(index * Period, _ys[index]);
@@ -109,9 +114,12 @@ public class FastSignalSourceDouble : SignalSourceBase, ISignalSource, IDataSour
 
     double IDataSource.GetXScaled(int index) => (index * Period) + XOffset;
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetY(int index) => GetY(index);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetYScaled(int index) => DataSourceUtilities.ScaleXY(_ys[index], YScale, YOffset);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     bool IDataSource.IsSorted() => true;
 }

@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
@@ -798,10 +799,12 @@ internal static class HtmlContentParser
         }
 
         /// <summary>Appends a page boundary that occupies no editable document positions.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void AppendPageBoundary() => _segments.Add(new(string.Empty, _offset) { BreakPageBefore = true });
 
         /// <summary>Appends a generated list marker without consuming document positions.</summary>
         /// <param name="marker">The marker text.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void AppendListMarker(string marker) => _segments.Add(new(string.Empty, _offset) { ListMarker = marker });
 
         /// <summary>Provides the AppendParagraphBreak member.</summary>
@@ -833,6 +836,7 @@ internal static class HtmlContentParser
 
         /// <summary>Provides the Build member.</summary>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal List<TextSegment> Build() => _segments;
 
         /// <summary>Appends a grid table with a plain text document projection.</summary>

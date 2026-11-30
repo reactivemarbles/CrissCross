@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
@@ -77,6 +78,7 @@ public sealed class AvaloniaNavigationHostTransitionCoverageTests
 
     /// <summary>Verifies named core and reactive navigation windows configure their routed frames.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task NavigationWindows_WhenInitializedWithNames_ConfigureMatchingNavigationFrames() => AvaloniaTestUiThread.RunAsync(static async () =>
     {
@@ -96,6 +98,7 @@ public sealed class AvaloniaNavigationHostTransitionCoverageTests
 
     /// <summary>Verifies unnamed core and reactive navigation windows allocate stable generated host names.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task NavigationWindows_WhenInitializedWithoutNames_AllocateGeneratedNavigationHostNames() => AvaloniaTestUiThread.RunAsync(static async () =>
     {
@@ -116,6 +119,7 @@ public sealed class AvaloniaNavigationHostTransitionCoverageTests
 
     /// <summary>Verifies closing one window that shares a visual frame alias keeps the other window's unique host channel registered.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task NavigationWindows_WithSharedVisualFrameAlias_CloseOneKeepsOtherHostRegistered() => AvaloniaTestUiThread.RunAsync(static async () =>
     {
@@ -252,6 +256,7 @@ public sealed class AvaloniaNavigationHostTransitionCoverageTests
     /// <summary>Loads a public Avalonia style resource by its assembly URI.</summary>
     /// <param name="resourceUri">The public resource URI.</param>
     /// <returns>The resource declared by the URI.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static object LoadStyles(string resourceUri) => AvaloniaXamlLoader.Load(new(resourceUri));
 
     /// <summary>Simple view model used by the public navigation lifecycle regression.</summary>
@@ -279,9 +284,11 @@ public sealed class AvaloniaNavigationHostTransitionCoverageTests
             where TViewModel : class => (LeanBinding.IViewFor<TViewModel>)(object)ResolveTypedView<TViewModel>();
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public LeanBinding.IViewFor? ResolveView(object? viewModel, string? contract) => ResolveUntypedView(viewModel);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public LeanBinding.IViewFor? ResolveViewUnsafe(object? viewModel, string? contract) => ResolveView(viewModel, contract);
 
         /// <summary>Resolves a typed test view.</summary>
@@ -303,9 +310,11 @@ public sealed class AvaloniaNavigationHostTransitionCoverageTests
     private sealed class TestCoreNavigationWindow : CoreNavigationWindow
     {
         /// <summary>Initializes the navigation window.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void InitializeForTest() => OnInitialized();
 
         /// <summary>Closes the navigation window for lifecycle tests.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void CloseForTest() => OnClosed(EventArgs.Empty);
     }
 
@@ -313,6 +322,7 @@ public sealed class AvaloniaNavigationHostTransitionCoverageTests
     private sealed class TestReactiveNavigationWindow : ReactiveNavigationWindow
     {
         /// <summary>Initializes the navigation window.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void InitializeForTest() => OnInitialized();
     }
 }

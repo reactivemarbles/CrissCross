@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Xml.Linq;
@@ -323,6 +324,7 @@ public class AppBarButton : WpfButton
         /// <summary>Gets the geometry for an icon.</summary>
         /// <param name="icon">The icon to load.</param>
         /// <returns>The cached icon geometry.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Geometry GetIcon(AppBarIcons icon) => _cache.GetOrAdd(icon, LoadIcon);
 
         /// <summary>Loads and parses an icon geometry.</summary>

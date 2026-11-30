@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot;
 
@@ -26,6 +27,7 @@ public struct RootedCoordinateVector(Coordinates point, Vector2 vector) : IEquat
     public readonly float Magnitude => Vector.Length();
 
     /// <summary>Determines whether two rooted coordinate vectors are equal.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(RootedCoordinateVector left, RootedCoordinateVector right) => left.Equals(right);
 
     /// <summary>Determines whether two rooted coordinate vectors are not equal.</summary>

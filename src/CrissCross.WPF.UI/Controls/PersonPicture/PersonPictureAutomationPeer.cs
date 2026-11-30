@@ -11,11 +11,11 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents PersonPictureAutomationPeer.</summary>
-/// <seealso cref="FrameworkElementAutomationPeer" />
+/// <param name="owner">The owner.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="PersonPictureAutomationPeer"/> class.
 /// </remarks>
-/// <param name="owner">The owner.</param>
+/// <seealso cref="FrameworkElementAutomationPeer" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class PersonPictureAutomationPeer(PersonPicture owner) : FrameworkElementAutomationPeer(owner)
 {

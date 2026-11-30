@@ -11,11 +11,11 @@ namespace CrissCross;
 #endif
 
 /// <summary>Groups descriptor-driven property inspector fields by category.</summary>
+/// <param name="name">The category name.</param>
+/// <param name="descriptors">The descriptors in the category.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="PropertyDescriptorGroup"/> class.
 /// </remarks>
-/// <param name="name">The category name.</param>
-/// <param name="descriptors">The descriptors in the category.</param>
 public sealed class PropertyDescriptorGroup(string name, IReadOnlyList<PropertyDescriptorModel>? descriptors = null)
 {
     /// <summary>Gets the category name.</summary>

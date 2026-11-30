@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Places a triangular axis on the plot and converts between ternary and Cartesian coordinates.</summary>
@@ -39,6 +41,7 @@ public class TriangularAxis(bool clockwise) : IPlottable
 
     /// <summary>Gets the axis limits occupied by this triangular axis.</summary>
     /// <returns>The axis limits of the triangular axis.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => TriangularAxisEdge.AxisLimits.WithZoom(1 - Padding, 1 - Padding);
 
     /// <summary>Gets a point on the triangle from fractional positions along the bottom and left axes.</summary>

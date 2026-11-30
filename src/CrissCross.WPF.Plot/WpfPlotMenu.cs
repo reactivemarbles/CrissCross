@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
@@ -180,13 +181,16 @@ public class WpfPlotMenu : IPlotMenu
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Clear() => ContextMenuItems.Clear();
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [SuppressMessage("Naming", "SST1313:Use camel case parameter names", Justification = "Preserve the existing parameter name for named arguments.")]
     [SuppressMessage("Naming", "SST1318:Match base member parameter names", Justification = "Preserve the existing parameter name for named arguments.")]
     public void Add(string Label, Action<PlotModel> action) => ContextMenuItems.Add(new() { Label = Label, OnInvoke = action });
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddSeparator() => ContextMenuItems.Add(new() { IsSeparator = true });
 }

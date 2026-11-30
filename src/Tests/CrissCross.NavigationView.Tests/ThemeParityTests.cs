@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
@@ -222,18 +223,21 @@ public sealed class ThemeParityTests
     /// <param name="hex">The complete hexadecimal color.</param>
     /// <param name="offset">The byte offset.</param>
     /// <returns>The parsed byte.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static byte ParseHexByte(string hex, int offset) =>
         byte.Parse(hex.AsSpan(offset, HexByteLength), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
     /// <summary>Gets an Avalonia UI theme resource path.</summary>
     /// <param name="themeName">The theme name.</param>
     /// <returns>The theme resource file path.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string GetAvaloniaThemePath(string themeName) =>
         Path.Combine(SourceRoot, AvaloniaUiProject, ResourcesDirectory, ThemeDirectory, $"{themeName}.axaml");
 
     /// <summary>Gets a WPF UI theme resource path.</summary>
     /// <param name="themeName">The theme name.</param>
     /// <returns>The theme resource file path.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string GetWpfThemePath(string themeName) =>
         Path.Combine(SourceRoot, WpfUiProject, ResourcesDirectory, ThemeDirectory, $"{themeName}.xaml");
 

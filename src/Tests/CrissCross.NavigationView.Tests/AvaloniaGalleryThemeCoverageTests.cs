@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Styling;
 using CrissCross.Avalonia.UI.Appearance;
@@ -18,22 +19,26 @@ public sealed class AvaloniaGalleryThemeCoverageTests
 
     /// <summary>Verifies every gallery page can initialize with the dark variant requested.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task GalleryPages_WhenDarkThemeIsRequested_Initialize() => AssertPagesInitializeAsync(ThemeVariant.Dark);
 
     /// <summary>Verifies every gallery page can initialize with the light variant requested.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task GalleryPages_WhenLightThemeIsRequested_Initialize() => AssertPagesInitializeAsync(ThemeVariant.Light);
 
     /// <summary>Verifies every gallery page inherits the custom high contrast variant.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task GalleryPages_WhenHighContrastIsRequested_Initialize() => AssertPagesInitializeAsync(ApplicationThemeManager.HighContrastThemeVariant);
 
     /// <summary>Creates and verifies every page for a requested theme variant.</summary>
     /// <param name="themeVariant">The requested theme variant.</param>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Task AssertPagesInitializeAsync(ThemeVariant themeVariant) => AvaloniaTestUiThread.RunAsync(async () =>
     {
         Control[] pages =

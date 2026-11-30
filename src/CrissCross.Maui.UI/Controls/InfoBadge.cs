@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVE_SHIM
 namespace CrissCross.Reactive.Maui.UI.Controls;
 #else
@@ -30,5 +32,6 @@ public class InfoBadge : Label
     }
 
     /// <summary>Updates the accessibility description from the semantic state.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void RefreshDescription() => SemanticProperties.SetDescription(this, $"{Severity}: {Text}");
 }

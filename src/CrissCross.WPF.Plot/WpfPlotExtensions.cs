@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -147,6 +148,7 @@ internal static class WpfPlotExtensions
         /// <summary>Gets the mouse position in device pixels.</summary>
         /// <param name="fe">The plot element.</param>
         /// <returns>The mouse position.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal Pixel ToPixel(FrameworkElement fe) => fe.ToPixel(e.GetPosition(fe));
     }
 

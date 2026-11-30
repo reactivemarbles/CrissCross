@@ -83,9 +83,9 @@ public partial class NavigationModel : RxObject
     private object? _parameter;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationModel" /> class.</summary>
-    /// <exception cref="System.ArgumentNullException">navigationModels.</exception>
     /// <param name="viewModel">The view model.</param>
     /// <param name="navigationModels">The navigation models.</param>
+    /// <exception cref="System.ArgumentNullException">navigationModels.</exception>
     public NavigationModel(Type? viewModel, ICollection<NavigationModel> navigationModels)
         : this(viewModel, navigationModels, null) { }
 

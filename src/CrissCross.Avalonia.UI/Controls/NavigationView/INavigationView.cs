@@ -190,11 +190,11 @@ public interface INavigationView
     bool ReplaceContent(Control pageInstanceToEmbed, object? dataContext);
 
     /// <summary>Navigates the NavigationView to the next journal entry.</summary>
+    /// <returns><see langword="true"/> if successfully navigated forward, otherwise <see langword="false"/>.</returns>
     /// <remarks>
     /// Forward journal navigation intentionally has no forward-requested event; only user back-button interactions
     /// raise <see cref="BackRequested"/>.
     /// </remarks>
-    /// <returns><see langword="true"/> if successfully navigated forward, otherwise <see langword="false"/>.</returns>
     bool GoForward();
 
     /// <summary>Navigates the NavigationView to the previous journal entry.</summary>

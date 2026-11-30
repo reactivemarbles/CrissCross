@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -13,11 +14,11 @@ namespace CrissCross.WPF.UI.Storage;
 #endif
 
 /// <summary>An implementation of IStore that saves data to a json file.</summary>
+/// <param name="storeFolderPath">The folder inside which the json files for tracked objects will be stored.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="JsonFileStore"/> class.
 /// Creates a JsonFileStore that will store files in the specified folder.
 /// </remarks>
-/// <param name="storeFolderPath">The folder inside which the json files for tracked objects will be stored.</param>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class JsonFileStore(string storeFolderPath) : IStore
 {
@@ -45,10 +46,10 @@ public class JsonFileStore(string storeFolderPath) : IStore
     /// Creates a JsonFileStore that will store files in a per-user or per-machine folder. (%appdata% or
     /// %allusersprofile% + \[companyname]\[productname]).
     /// </summary>
+    /// <param name="perUser">Specified if a per-user or per-machine folder will be used for storing the data.</param>
     /// <remarks>
     /// CompanyName and ProductName are read from the entry assembly's attributes.
     /// </remarks>
-    /// <param name="perUser">Specified if a per-user or per-machine folder will be used for storing the data.</param>
     public JsonFileStore(bool perUser)
         : this(
             ConstructPath(
@@ -172,6 +173,7 @@ public class JsonFileStore(string storeFolderPath) : IStore
 
     /// <summary>Clears the data.</summary>
     /// <param name="id">The identifier.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ClearData(string id) => File.Delete(GetfilePath(id));
 
     /// <summary>Clears all.</summary>
@@ -356,6 +358,7 @@ public class JsonFileStore(string storeFolderPath) : IStore
     /// <summary>Provides the GetfilePath member.</summary>
     /// <param name="id">The id value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private string GetfilePath(string id) => Path.Combine(FolderPath, $"{id}.json");
 
     /// <summary>Provides the IPAddressJsonConverter member.</summary>

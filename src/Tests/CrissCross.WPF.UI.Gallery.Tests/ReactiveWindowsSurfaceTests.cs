@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.WPF.UI.Gallery.Tests;
 
 /// <summary>Exercises the Windows reactive compatibility assemblies.</summary>
@@ -101,6 +103,7 @@ public sealed class ReactiveWindowsSurfaceTests
     /// <typeparam name="TResult">The result type.</typeparam>
     /// <param name="action">The platform action.</param>
     /// <returns>A task that completes with the action result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Task<TResult> RunOnStaThreadAsync<TResult>(Func<TResult> action) =>
         WpfTestDispatcher.RunAsync(action);
 

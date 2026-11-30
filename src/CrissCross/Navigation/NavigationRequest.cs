@@ -12,9 +12,6 @@ namespace CrissCross;
 #endif
 
 /// <summary>Describes a platform-neutral navigation request before host mutation.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="NavigationRequest"/> class.
-/// </remarks>
 /// <param name="sourceKind">The source side used to resolve the navigation pair.</param>
 /// <param name="sourceInstance">The optional source instance supplied by the caller.</param>
 /// <param name="sourceKey">The caller-facing source key.</param>
@@ -22,6 +19,9 @@ namespace CrissCross;
 /// <param name="parameter">The optional navigation parameter.</param>
 /// <param name="navigationType">The requested navigation operation type.</param>
 /// <param name="cancellationToken">The cancellation token observed before resolution.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="NavigationRequest"/> class.
+/// </remarks>
 public sealed class NavigationRequest(
     NavigationSourceKind sourceKind,
     object? sourceInstance,

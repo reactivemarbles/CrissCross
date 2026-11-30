@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Xml.Linq;
 
@@ -520,6 +521,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Preserves nonvisual Word property elements.</summary>
     /// <param name="output">The destination.</param>
     /// <param name="properties">The property element.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void PropertyAttribute(StringBuilder output, XElement? properties) => Attribute(output, "data-docx-properties", properties is null ? null : EncodeXml(properties));
 
     /// <summary>Preserves unsupported XML as an inert, noneditable template.</summary>

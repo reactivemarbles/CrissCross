@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.AxisLimitManagers;
 using CrissCross.Plot.DataSources;
 
@@ -225,11 +226,13 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
 
     /// <summary>Adds one coordinate to the data source.</summary>
     /// <param name="coordinates">The coordinate to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Add(Coordinates coordinates) => Data.Add(coordinates);
 
     /// <summary>Adds one X and Y coordinate pair to the data source.</summary>
     /// <param name="x">The X coordinate.</param>
     /// <param name="y">The Y coordinate.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Add(double x, double y) => Add(new Coordinates(x, y));
 
     /// <summary>Adds one Y value using the configured period to determine its X coordinate.</summary>
@@ -287,6 +290,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     }
 
     /// <summary>Removes all coordinates from the data source.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Clear() => Data.Clear();
 
     /// <summary>Updates the axes limits to include the data managed by this plottable.</summary>

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a horizontal line with an interactive handle.</summary>
@@ -26,6 +28,7 @@ public class InteractiveHorizontalLine : IPlottable, IHasInteractiveHandles
 
     /// <summary>Gets the axis limits occupied by the line.</summary>
     /// <returns>The vertical limits at the line's y-coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.VerticalOnly(Y, Y);
 
     /// <summary>Gets the interactive handle when the line is visible within the specified rectangle.</summary>

@@ -30,8 +30,8 @@ internal static class DelegateHelper
         where T : Delegate => (T)Delegate.CreateDelegate(typeof(T), firstArgument, method);
 
     /// <summary>Creates a delegate from a target type and method name.</summary>
-    /// <param name="target">The target object.</param>
     /// <typeparam name="T">The type.</typeparam>
+    /// <param name="target">The target object.</param>
     /// <param name="method">The method value.</param>
     /// <param name="bindingAttr">The bindingAttr value.</param>
     /// <returns>The result.</returns>
@@ -48,11 +48,11 @@ internal static class DelegateHelper
     }
 
     /// <summary>Creates a delegate from a target instance and method name.</summary>
-    /// <param name="target">The target object.</param>
     /// <typeparam name="T">The type.</typeparam>
-    /// <returns>The result.</returns>
+    /// <param name="target">The target object.</param>
     /// <param name="method">The method value.</param>
     /// <param name="bindingAttr">The bindingAttr value.</param>
+    /// <returns>The result.</returns>
     internal static T CreateDelegate<T>(object target, string method, BindingFlags bindingAttr = DefaultLookup)
         where T : Delegate
     {
@@ -67,11 +67,11 @@ internal static class DelegateHelper
 
     /// <summary>Provides the CreatePropertyGetter member.</summary>
     /// <typeparam name="TProperty">The TProperty type.</typeparam>
-    /// <param name="name">The name value.</param>
     /// <typeparam name="TType">The type that owns the property.</typeparam>
+    /// <param name="name">The name value.</param>
     /// <param name="bindingAttr">The bindingAttr value.</param>
-    /// <returns>The result.</returns>
     /// <param name="nonPublic">The nonPublic value.</param>
+    /// <returns>The result.</returns>
     internal static Func<TType, TProperty> CreatePropertyGetter<TType, TProperty>(
         string name,
         BindingFlags bindingAttr = DefaultLookup,
@@ -92,11 +92,11 @@ internal static class DelegateHelper
 
     /// <summary>Provides the CreatePropertySetter member.</summary>
     /// <typeparam name="TProperty">The TProperty type.</typeparam>
+    /// <typeparam name="TType">The type that owns the property.</typeparam>
     /// <param name="name">The name value.</param>
     /// <param name="bindingAttr">The bindingAttr value.</param>
     /// <param name="nonPublic">The nonPublic value.</param>
     /// <returns>The result.</returns>
-    /// <typeparam name="TType">The type that owns the property.</typeparam>
     internal static Action<TType, TProperty> CreatePropertySetter<TType, TProperty>(
         string name,
         BindingFlags bindingAttr = DefaultLookup,

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.Colormaps;
 
 namespace CrissCross.Plot;
@@ -79,6 +80,7 @@ public static class Colormap
     /// <summary>Creates a custom interpolated colormap from the specified colors.</summary>
     /// <param name="colors">The colors in the colormap.</param>
     /// <returns>The interpolated colormap.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IColormap FromColors(Color[] colors) => FromColors(colors, true);
 
     /// <summary>Creates a custom colormap from the specified colors.</summary>

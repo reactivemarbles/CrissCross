@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -36,6 +37,7 @@ public class HittablePlottableDecorator : IPlottable, IDisposable
 
     /// <summary>Gets the axis limits of the wrapped plottable.</summary>
     /// <returns>The wrapped plottable's axis limits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => Source.GetAxisLimits();
 
     /// <summary>Determines whether the rendered plottable is within <paramref name="radius"/> pixels of <paramref name="pixel"/>.</summary>

@@ -9,9 +9,9 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents NavigatingCancelEventArgs.</summary>
-/// <seealso cref="RoutedEventArgs" />
 /// <param name="routedEvent">The routedEvent value.</param>
 /// <param name="source">The source value.</param>
+/// <seealso cref="RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class NavigatingCancelEventArgs(RoutedEvent routedEvent, object source) : RoutedEventArgs(routedEvent, source)
 {

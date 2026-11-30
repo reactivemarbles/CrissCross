@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Provider;
@@ -33,9 +34,11 @@ internal static partial class WindowsPatternAdapters
         private readonly IToggleProvider _provider = provider;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Toggle() => _node.Context.Invoke(_provider.Toggle);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetToggleState() => _node.Context.Invoke(() => (int)_provider.ToggleState);
     }
 }

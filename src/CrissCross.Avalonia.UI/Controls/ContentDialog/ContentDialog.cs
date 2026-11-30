@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -336,6 +337,7 @@ public class ContentDialog : ContentControl
 
     /// <summary>Shows the dialog asynchronously.</summary>
     /// <returns>A ContentDialogResult.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<ContentDialogResult> ShowAsync() => ShowAsync(CancellationToken.None);
 
     /// <summary>Shows the dialog asynchronously.</summary>
@@ -371,6 +373,7 @@ public class ContentDialog : ContentControl
     }
 
     /// <summary>Hides the dialog.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Hide() => Hide(ContentDialogResult.None);
 
     /// <summary>Hides the dialog with result.</summary>

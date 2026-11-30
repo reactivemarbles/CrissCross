@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using SkiaSharp.HarfBuzz;
 
 namespace CrissCross.Plot;
@@ -180,11 +181,13 @@ public class LabelStyle
 
     /// <summary>Applies this label's text settings to the specified paint.</summary>
     /// <param name="paint">The paint to configure.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ApplyToPaint(Paint paint) => ApplyTextPaint(paint);
 
     /// <summary>Return size information for the contents of the <see cref="Text"/> property.</summary>
     /// <param name="paint">The paint used to measure the text.</param>
     /// <returns>The measured text dimensions and metrics.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public MeasuredText Measure(Paint paint) => Measure(Text, paint); // NOTE: This should never be called internally.
 
     /// <summary>Measures the supplied text or image.</summary>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using AngleSharp.Dom;
 using Avalonia.Media;
@@ -98,6 +99,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="properties">The paragraph properties.</param>
     /// <param name="number">The numbering identifier.</param>
     /// <param name="level">The level.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void SetNumber(XElement properties, string number, string level) =>
         Replace(properties, new(
             Word + "numPr",
@@ -108,6 +110,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="properties">The properties.</param>
     /// <param name="name">The property name.</param>
     /// <param name="value">The value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Set(XElement properties, string name, string value) =>
         Replace(properties, new(
             Word + name,

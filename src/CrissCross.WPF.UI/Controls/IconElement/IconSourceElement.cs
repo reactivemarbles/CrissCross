@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Markup;
 
 #if REACTIVELIST_REACTIVE
@@ -35,6 +36,7 @@ public class IconSourceElement : IconElement
 
     /// <summary>Creates the icon element.</summary>
     /// <returns>An IconElement.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IconElement? CreateIconElement() => IconSource?.CreateIconElement();
 
     /// <summary>Initializes the children.</summary>

@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Configuration;
 #else
@@ -13,12 +15,12 @@ namespace CrissCross.WPF.UI.Configuration;
 /// This includes list of properties to track, persist triggers and id getter.
 /// </summary>
 /// <typeparam name="T">The Type.</typeparam>
-/// <seealso cref="ITrackingConfiguration" />
 /// <remarks>
 /// Derives from TrackingConfiguration and adds a generic strongly typed API for configuring tracking.
 /// This class does not provide any new functionality nor store any additional state.All calls are forwarded to the base
 /// class.
 /// </remarks>
+/// <seealso cref="ITrackingConfiguration" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class TrackingConfiguration<T> : ITrackingConfiguration
 {
@@ -72,6 +74,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// listening for events that indicate persisting new data is required.
     /// </summary>
     /// <param name="target">The target object to track.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Track(T target) => _inner.Tracker?.Track(target!, _inner);
 
     /// <summary>Allows value conversion and cancellation when applying a stored value to a property.</summary>
@@ -114,12 +117,14 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <param name="idFunc">The provided function will be used to get an identifier for a target object in order to
     /// identify the data that belongs to it.</param>
     /// <returns>Tracking Configuration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TrackingConfiguration<T> Id(Func<T, string> idFunc) => Id(idFunc, null, true);
 
     /// <summary>Identifiers the specified identifier function.</summary>
     /// <param name="idFunc">The identifier function.</param>
     /// <param name="namespace">The optional namespace.</param>
     /// <returns>Tracking Configuration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TrackingConfiguration<T> Id(Func<T, string> idFunc, object? @namespace) => Id(idFunc, @namespace, true);
 
     /// <summary>Identifiers the specified identifier function.</summary>
@@ -180,20 +185,21 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <returns>
     /// ITracking Configuration.
     /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration CanPersist(Func<object, bool> canPersistFunc) => _inner.CanPersist(canPersistFunc);
 
     /// <summary>Provides the PersistOn member.</summary>
+    /// <param name="eventNames">The names of the events that will cause the target object's data to be
+    /// persisted.</param>
+    /// <returns>
+    /// Tracking Configuration.
+    /// </returns>
     /// <remarks>
     /// Automatically persist a target object when it fires the specified name.
     /// </remarks>
     /// <example>
     /// For a Window object, "LocationChanged" and/or "SizeChanged" would be appropriate.
     /// </example>
-    /// <param name="eventNames">The names of the events that will cause the target object's data to be
-    /// persisted.</param>
-    /// <returns>
-    /// Tracking Configuration.
-    /// </returns>
     public TrackingConfiguration<T> PersistOn(params Func<T, string>[] eventNames)
     {
         var names = new string[eventNames.Length];
@@ -269,6 +275,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <typeparam name="TResult">The type.</typeparam>
     /// <param name="propertyAccessExpression">The property access expression.</param>
     /// <returns>Tracking Configuration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TrackingConfiguration<T> Property<TResult>(Expression<Func<T, TResult?>> propertyAccessExpression) =>
         Property(null, propertyAccessExpression, false, default);
 
@@ -277,6 +284,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <param name="propertyAccessExpression">The property access expression.</param>
     /// <param name="name">The name.</param>
     /// <returns>Tracking Configuration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TrackingConfiguration<T> Property<TResult>(
         Expression<Func<T, TResult?>> propertyAccessExpression,
         string? name) => Property(name, propertyAccessExpression, false, default);
@@ -288,6 +296,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <param name="defaultValue">If there is no value in the store for the property, the defaultValue will be
     /// used.</param>
     /// <returns>Tracking Configuration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TrackingConfiguration<T> Property<TProperty>(
         Expression<Func<T, TProperty?>> propertyAccessExpression,
         TProperty defaultValue) => Property(propertyAccessExpression, defaultValue, null);
@@ -298,6 +307,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <param name="defaultValue">The default value.</param>
     /// <param name="name">The name of the property in the store.</param>
     /// <returns>Tracking Configuration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TrackingConfiguration<T> Property<TProperty>(
         Expression<Func<T, TProperty?>> propertyAccessExpression,
         TProperty defaultValue,
@@ -318,6 +328,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <returns>
     /// A string.
     /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetStoreId(object target) => _inner.GetStoreId(target);
 
     /// <summary>Persists the on.</summary>
@@ -437,11 +448,11 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     }
 
     /// <summary>Provides the Property member.</summary>
+    /// <typeparam name="TProperty">The type.</typeparam>
     /// <param name="name">The name value.</param>
     /// <param name="propertyAccessExpression">The propertyAccessExpression value.</param>
     /// <param name="defaultSpecified">The defaultSpecified value.</param>
     /// <param name="defaultValue">The defaultvalue.</param>
-    /// <typeparam name="TProperty">The type.</typeparam>
     /// <returns>The result.</returns>
     private TrackingConfiguration<T> Property<TProperty>(
         string? name,

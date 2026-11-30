@@ -5,6 +5,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 #if REACTIVELIST_REACTIVE
@@ -111,11 +112,13 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
     /// <summary>Gets the content of the header.</summary>
     /// <param name="target">The target.</param>
     /// <returns>An object.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static object? GetHeaderContent(FrameworkElement target) => target?.GetValue(HeaderContentProperty);
 
     /// <summary>Sets the content of the header.</summary>
     /// <param name="target">The target.</param>
     /// <param name="headerContent">Content of the header.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SetHeaderContent(FrameworkElement target, object headerContent) =>
         target?.SetValue(HeaderContentProperty, headerContent);
 

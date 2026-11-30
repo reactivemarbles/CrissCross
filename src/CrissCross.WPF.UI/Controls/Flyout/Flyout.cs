@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls.Primitives;
 
 #if REACTIVELIST_REACTIVE
@@ -149,10 +150,12 @@ public class Flyout : System.Windows.Controls.ContentControl
     /// <summary>Provides the OnPopupOpened member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnPopupOpened(object? sender, EventArgs e) => OnPopupOpened(e);
 
     /// <summary>Provides the OnPopupClosed member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnPopupClosed(object? sender, EventArgs e) => OnPopupClosed(e);
 }

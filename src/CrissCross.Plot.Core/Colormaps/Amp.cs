@@ -28,6 +28,8 @@ SOFTWARE.
 --- NOTICE END ---
 */
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Colormaps;
 
 /// <summary>Represents the Amp lookup-table colormap.</summary>
@@ -309,5 +311,6 @@ public class Amp : IColormap
     /// <summary>Gets the color at the specified position.</summary>
     /// <param name="position">The position in the palette.</param>
     /// <returns>The color at the specified position.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color GetColor(double position) => _colormap.GetColor(position);
 }

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Window = System.Windows.Window;
 
 #if REACTIVELIST_REACTIVE
@@ -108,9 +109,11 @@ public class UiApplication
     /// <summary>Gets or sets the application's main window.</summary>
     /// <param name="resourceKey">The resource key.</param>
     /// <returns>An object representing the resource.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object TryFindResource(object resourceKey) => Resources[resourceKey];
 
     /// <summary>Turns the application's into shutdown mode.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Shutdown() => _application?.Shutdown();
 
     /// <summary>Provides the ApplicationHasResources member.</summary>

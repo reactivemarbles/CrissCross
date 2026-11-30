@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia.Media;
 
 #if REACTIVELIST_REACTIVE
@@ -108,6 +109,7 @@ public static class ColorExtensions
 
         /// <summary>Converts a Color to a hex string.</summary>
         /// <returns>The hex string representation.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string ToHex() => color.ToString();
 
         /// <summary>Converts a Color to a hex string without alpha.</summary>

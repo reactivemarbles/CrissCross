@@ -36,6 +36,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 --- NOTICE END ---
 */
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Category 20 palette.</summary>
@@ -63,5 +65,6 @@ public class Category20 : IPalette
     /// <summary>Gets the palette color at the specified index, wrapping at the end.</summary>
     /// <param name="index">The color index.</param>
     /// <returns>The color at the requested index.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color GetColor(int index) => Colors[index % Colors.Length];
 }

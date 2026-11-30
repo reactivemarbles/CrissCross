@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents a mutable range of values between two coordinates on a single axis.</summary>
@@ -39,6 +41,7 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     /// <param name="a">The first range.</param>
     /// <param name="b">The second range.</param>
     /// <returns><see langword="true"/> when both bounds are equal.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2464", Justification = "Retained for compatibility with the existing public value-equality API.")]
     public static bool operator ==(CoordinateRangeMutable a, CoordinateRangeMutable b) => a.Equals(b);
 
@@ -166,14 +169,11 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     /// <summary>Pans the range by a pointer movement in pixels.</summary>
     /// <param name="mouseDeltaPx">The pointer movement in pixels.</param>
     /// <param name="dataSizePx">The pixel size of the data area.</param>
-    public void PanMouse(float mouseDeltaPx, float dataSizePx)
-    {
-        var pixelsPerUnit = dataSizePx / Span;
-        Pan(mouseDeltaPx / pixelsPerUnit);
-    }
+    public void PanMouse(float mouseDeltaPx, float dataSizePx) => Pan(mouseDeltaPx / (dataSizePx / Span));
 
     /// <summary>Zooms the range by a fraction around its center.</summary>
     /// <param name="frac">The zoom fraction.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ZoomFrac(double frac) => ZoomFrac(frac, Center);
 
     /// <summary>Zooms the range by a fraction around a coordinate.</summary>

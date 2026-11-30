@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SkiaSharp.HarfBuzz;
 
@@ -49,6 +50,7 @@ public static class Drawing
     /// <param name="canvas">The canvas that receives the drawing operation.</param>
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
     /// <param name="pixelLine">The line segment endpoints to render.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DrawLine(SKCanvas canvas, Paint paint, PixelLine pixelLine) => DrawLine(canvas, paint, pixelLine.Pixel1, pixelLine.Pixel2);
 
     /// <summary>Draws a line segment, optionally applying the supplied stroke style.</summary>
@@ -56,6 +58,7 @@ public static class Drawing
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
     /// <param name="pt1">The first endpoint of the line segment.</param>
     /// <param name="pt2">The second endpoint of the line segment.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DrawLine(SKCanvas canvas, Paint paint, Pixel pt1, Pixel pt2) => canvas.DrawLine(pt1.ToSKPoint(), pt2.ToSKPoint(), paint.SKPaint);
 
     /// <summary>Draws a line segment, optionally applying the supplied stroke style.</summary>
@@ -63,6 +66,7 @@ public static class Drawing
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
     /// <param name="pixelLine">The line segment endpoints to render.</param>
     /// <param name="lineStyle">The stroke configuration; rendering is skipped when it cannot be rendered.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DrawLine(SKCanvas canvas, Paint paint, PixelLine pixelLine, LineStyle lineStyle) => DrawLine(canvas, paint, pixelLine.Pixel1, pixelLine.Pixel2, lineStyle);
 
     /// <summary>Draws a line segment, optionally applying the supplied stroke style.</summary>
@@ -282,6 +286,7 @@ public static class Drawing
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
     /// <param name="path">The path or pixel sequence to render.</param>
     /// <param name="lineStyle">The stroke configuration; rendering is skipped when it cannot be rendered.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DrawPath(SKCanvas canvas, Paint paint, PixelPath path, LineStyle lineStyle) => DrawPath(canvas, paint, path.Pixels, lineStyle);
 
     /// <summary>Strokes the supplied path or pixel sequence with the selected line style.</summary>
@@ -291,6 +296,7 @@ public static class Drawing
     /// <param name="lineStyle">The stroke configuration; rendering is skipped when it cannot be rendered.</param>
     /// <param name="text">The text to draw.</param>
     /// <param name="labelStyle">The text style; the label is omitted when it is not visible.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DrawPath(SKCanvas canvas, Paint paint, PixelPath path, LineStyle lineStyle, string text, LabelStyle labelStyle) =>
         DrawPath(canvas, paint, path.Pixels, lineStyle, text, labelStyle);
 
@@ -299,6 +305,7 @@ public static class Drawing
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
     /// <param name="path">The path or pixel sequence to render.</param>
     /// <param name="fillStyle">The fill configuration used for rendering.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Obsolete("use FillPath()", false)]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2310:Deprecated public API", Justification = "The obsolete overload is retained for source compatibility.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2318:Equivalent forwarding API", Justification = "The forwarding overload preserves the existing public API.")]
@@ -309,6 +316,7 @@ public static class Drawing
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
     /// <param name="pixels">The ordered points that define the connected geometry.</param>
     /// <param name="fillStyle">The fill configuration used for rendering.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Obsolete("use FillPath()", false)]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2310:Deprecated public API", Justification = "The obsolete overload is retained for source compatibility.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2318:Equivalent forwarding API", Justification = "The forwarding overload preserves the existing public API.")]
@@ -345,6 +353,7 @@ public static class Drawing
     /// <param name="path">The path or pixel sequence to render.</param>
     /// <param name="fillStyle">The fill configuration used for rendering.</param>
     /// <param name="rect">The rectangle defining the drawing area.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Obsolete("use FillPath()", false)]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2310:Deprecated public API", Justification = "The obsolete overload is retained for source compatibility.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2318:Equivalent forwarding API", Justification = "The forwarding overload preserves the existing public API.")]
@@ -398,6 +407,7 @@ public static class Drawing
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
     /// <param name="path">The path or pixel sequence to render.</param>
     /// <param name="fillStyle">The fill configuration used for rendering.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void FillPath(SKCanvas canvas, Paint paint, PixelPath path, FillStyle fillStyle) => FillPath(canvas, paint, path.Pixels, fillStyle);
 
     /// <summary>Fills the path formed by ordered pixels, deriving its bounds for the fill.</summary>
@@ -496,6 +506,7 @@ public static class Drawing
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
     /// <param name="radiusX">The horizontal corner radius in pixels.</param>
     /// <param name="radiusY">The vertical corner radius in pixels.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DrawRoundRectangle(SKCanvas canvas, PixelRect rect, Paint paint, float radiusX, float radiusY) =>
         canvas.DrawRoundRect(rect.ToSKRect(), radiusX, radiusY, paint.SKPaint);
 
@@ -577,6 +588,7 @@ public static class Drawing
     /// <param name="radius">The circle radius in pixels.</param>
     /// <param name="fillStyle">The fill configuration used for rendering.</param>
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Obsolete("use FillCircle() instead of DrawCircle() when passing in a FillStyle", false)]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2310:Deprecated public API", Justification = "The obsolete overload is retained for source compatibility.")]
     public static void DrawCircle(SKCanvas canvas, Pixel center, float radius, FillStyle fillStyle, Paint paint) => FillCircle(canvas, center, radius, fillStyle, paint);
@@ -1030,6 +1042,7 @@ public static class Drawing
     /// <param name="text">The text to draw.</param>
     /// <param name="px">The text baseline position.</param>
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DrawText(SKCanvas canvas, string text, Pixel px, Paint paint) =>
         canvas.DrawText(text, px.X, px.Y, paint.SKTextAlign, paint.SKFont, paint.SKPaint);
 
@@ -1039,6 +1052,7 @@ public static class Drawing
     /// <param name="text">The text to draw.</param>
     /// <param name="px">The text baseline position.</param>
     /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DrawShapedText(SKCanvas canvas, SKShaper shaper, string text, Pixel px, Paint paint) =>
         canvas.DrawShapedText(shaper, text, px.X, px.Y, paint.SKTextAlign, paint.SKFont, paint.SKPaint);
 

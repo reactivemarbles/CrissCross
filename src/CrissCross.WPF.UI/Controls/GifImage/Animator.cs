@@ -250,11 +250,11 @@ public abstract partial class Animator : DependencyObject, IDisposable
     }
 
     /// <summary>Provides the CreateAsyncCore member.</summary>
+    /// <typeparam name="TAnimator">The type.</typeparam>
     /// <param name="sourceUri">The sourceUri value.</param>
     /// <param name="progress">The progress value.</param>
     /// <param name="create">The create value.</param>
     /// <returns>The result.</returns>
-    /// <typeparam name="TAnimator">The type.</typeparam>
     internal static async Task<TAnimator> CreateAsyncCore<TAnimator>(
         Uri sourceUri,
         IProgress<int>? progress,
@@ -279,10 +279,10 @@ public abstract partial class Animator : DependencyObject, IDisposable
     }
 
     /// <summary>Provides the CreateAsyncCore member.</summary>
+    /// <typeparam name="TAnimator">The type.</typeparam>
     /// <param name="sourceStream">The sourceStream value.</param>
     /// <param name="create">The create value.</param>
     /// <returns>The result.</returns>
-    /// <typeparam name="TAnimator">The type.</typeparam>
     internal static async Task<TAnimator> CreateAsyncCore<TAnimator>(
         Stream sourceStream,
         Func<GifDataStream, TAnimator> create)

@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
 #else
@@ -173,50 +175,54 @@ public partial class PersonPicture
     /// <param name="args">The event arguments.</param>
     private static void OnBadgeImageSourcePropertyChanged(
         DependencyObject sender,
-        DependencyPropertyChangedEventArgs args)
-    {
-        ((PersonPicture)sender).PrivateOnPropertyChanged(args);
-    }
+        DependencyPropertyChangedEventArgs args) => ((PersonPicture)sender).PrivateOnPropertyChanged(args);
 
     /// <summary>Provides the OnBadgeGlyphPropertyChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnBadgeGlyphPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         OnBadgeImageSourcePropertyChanged(sender, args);
 
     /// <summary>Provides the OnBadgeNumberPropertyChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnBadgeNumberPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         OnBadgeGlyphPropertyChanged(sender, args);
 
     /// <summary>Provides the OnBadgeTextPropertyChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnBadgeTextPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         OnBadgeNumberPropertyChanged(sender, args);
 
     /// <summary>Provides the OnDisplayNamePropertyChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnDisplayNamePropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         OnBadgeTextPropertyChanged(sender, args);
 
     /// <summary>Provides the OnInitialsPropertyChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnInitialsPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         OnDisplayNamePropertyChanged(sender, args);
 
     /// <summary>Provides the OnIsGroupPropertyChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnIsGroupPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         OnInitialsPropertyChanged(sender, args);
 
     /// <summary>Provides the OnProfilePicturePropertyChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnProfilePicturePropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         OnIsGroupPropertyChanged(sender, args);
 

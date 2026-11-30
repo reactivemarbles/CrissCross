@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Peers;
@@ -63,9 +64,11 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     private int End => Math.Clamp(_end, Start, Editor.Document.Length);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsTextRangeProvider Clone() => Invoke<IWindowsTextRangeProvider>(() => new WindowsTextRangeProvider(_node, Start, End));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Compare(IWindowsTextRangeProvider range) => Invoke(() =>
     {
         var other = ValidateRange(range);
@@ -73,6 +76,7 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     });
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int CompareEndpoints(
         WindowsTextPatternRangeEndpoint endpoint,
         IWindowsTextRangeProvider targetRange,
@@ -80,18 +84,23 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         Invoke(() => GetEndpoint(endpoint) - ValidateRange(targetRange).GetEndpoint(targetEndpoint));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ExpandToEnclosingUnit(WindowsTextUnit unit) => Invoke(() => ExpandCore(unit));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsTextRangeProvider? FindText(string text, bool backward, bool ignoreCase) => Invoke(() => FindTextCore(text, backward, ignoreCase));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double[] GetBoundingRectangles() => Invoke(GetBoundingRectanglesCore);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsRawElementProviderSimple GetEnclosingElement() => Invoke(GetEnclosingElementCore);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetText(int maxLength) => Invoke(() =>
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, -1);
@@ -100,9 +109,11 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     });
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Move(WindowsTextUnit unit, int count) => Invoke(() => MoveCore(unit, count));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int MoveEndpointByUnit(WindowsTextPatternRangeEndpoint endpoint, WindowsTextUnit unit, int count) => Invoke(() =>
     {
         var moved = WindowsTextUnits.MoveEndpoint(WindowsTextUnits.GetBoundaries(Editor, unit), GetEndpoint(endpoint), count);
@@ -111,6 +122,7 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     });
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void MoveEndpointByRange(
         WindowsTextPatternRangeEndpoint endpoint,
         IWindowsTextRangeProvider targetRange,
@@ -118,28 +130,35 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         Invoke(() => SetEndpoint(endpoint, ValidateRange(targetRange).GetEndpoint(targetEndpoint)));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Select() => Invoke(() => new RichTextAutomationRange(Editor, Start, End).Select());
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddToSelection() => Invoke(static () => throw new InvalidOperationException("The document supports one selection."));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveFromSelection() => AddToSelection();
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ScrollIntoView(bool alignToTop) => Invoke(() => Editor.ScrollAutomationRange(Start, End, alignToTop));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsRawElementProviderSimple[] GetChildren() => Invoke(GetChildrenCore);
 
     /// <summary>Runs an accessibility query on the editor thread.</summary>
     /// <typeparam name="T">The query result.</typeparam>
     /// <param name="action">The query.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private T Invoke<T>(Func<T> action) => _node.Context.Invoke(action);
 
     /// <summary>Runs an accessibility mutation on the editor thread.</summary>
     /// <param name="action">The mutation.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Invoke(Action action) => _node.Context.Invoke(action);
 
     /// <summary>Validates that a comparison range belongs to this document.</summary>

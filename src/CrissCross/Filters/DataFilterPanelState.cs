@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive;
@@ -130,11 +131,13 @@ public sealed class DataFilterPanelState
 
     /// <summary>Projects the active panel expressions into a search query state.</summary>
     /// <returns>The projected search query state.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public SearchQueryState ToSearchQueryState() => ToSearchQueryState(null, null);
 
     /// <summary>Projects the active panel expressions and query text into a search query state.</summary>
     /// <param name="text">The optional query text.</param>
     /// <returns>The projected search query state.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public SearchQueryState ToSearchQueryState(string? text) => ToSearchQueryState(text, null);
 
     /// <summary>Projects the active panel expressions into a search query state.</summary>

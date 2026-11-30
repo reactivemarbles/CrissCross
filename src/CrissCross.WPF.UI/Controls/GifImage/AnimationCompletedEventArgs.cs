@@ -9,11 +9,11 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents AnimationCompletedEventArgs.</summary>
-/// <seealso cref="System.Windows.RoutedEventArgs" />
+/// <param name="source">The source.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="AnimationCompletedEventArgs"/> class.
 /// </remarks>
-/// <param name="source">The source.</param>
+/// <seealso cref="System.Windows.RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class AnimationCompletedEventArgs(object source) : RoutedEventArgs(AnimationBehavior.AnimationCompletedEvent, source)
 {

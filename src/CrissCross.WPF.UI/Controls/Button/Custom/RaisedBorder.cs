@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -201,6 +202,7 @@ public class RaisedBorder : ContentControl
     /// <param name="height">The height value.</param>
     /// <param name="cornerRadius">The cornerRadius value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static PathGeometry CreateGeometryForPath(double width, double height, CornerRadius cornerRadius) =>
         CreateGeometryForPath(width, height, cornerRadius, new(0));
 
@@ -256,6 +258,7 @@ public class RaisedBorder : ContentControl
     /// <summary>Adds a line segment.</summary>
     /// <param name="figure">The path figure.</param>
     /// <param name="point">The end point.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void AddLine(PathFigure figure, Point point) => figure.Segments.Add(new LineSegment(point, false));
 
     /// <summary>Calculates a scale factor for adjacent corner radii.</summary>

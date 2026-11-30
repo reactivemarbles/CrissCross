@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot.DataSources;
 
@@ -108,6 +109,7 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// <param name="renderInfo">The current render details.</param>
     /// <param name="maxDistance">The maximum search distance in pixels.</param>
     /// <returns>The nearest data point within the search distance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearest(Coordinates location, RenderDetails renderInfo, float maxDistance = 15) =>
         DataSourceUtilities.GetNearestFast(this, location, renderInfo, maxDistance);
 
@@ -116,6 +118,7 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// <param name="renderInfo">The current render details.</param>
     /// <param name="maxDistance">The maximum search distance in pixels.</param>
     /// <returns>The nearest data point within the search distance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DataPoint GetNearestX(Coordinates location, RenderDetails renderInfo, float maxDistance = 15) =>
         DataSourceUtilities.GetNearestXFast(this, location, renderInfo, maxDistance);
 
@@ -537,5 +540,6 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
         ? DataSourceUtilities.ScaleXY(_xs, index, XScale, XOffset)
         : DataSourceUtilities.ScaleXY(_ys, index, YScale, YOffset);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     bool IDataSource.IsSorted() => true;
 }

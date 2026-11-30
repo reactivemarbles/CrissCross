@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive;
@@ -170,6 +171,7 @@ public sealed class PropertyDescriptorModel
     /// <param name="left">The left value.</param>
     /// <param name="right">The right value.</param>
     /// <returns><c>true</c> when the values are equal; otherwise, <c>false</c>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool ValuesEqual(object? left, object? right) => Equals(left, right);
 
     /// <summary>Determines whether a validation message meets the supplied condition.</summary>

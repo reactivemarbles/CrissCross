@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Avalonia;
@@ -45,6 +46,7 @@ public partial class RichTextBox
     }
 
     /// <summary>Removes the hyperlink at the selection start while preserving its label and formatting.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveHyperlink() => TransformSelectedHyperlink(static link =>
     {
         var parent = link.Parent ?? throw new InvalidOperationException("The hyperlink has no parent.");

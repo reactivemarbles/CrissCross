@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Provides built-in palette access and custom palette creation.</summary>
@@ -12,11 +14,13 @@ public static class Palette
     /// <summary>Creates a custom palette from hexadecimal color values.</summary>
     /// <param name="hexColors">The colors represented as hexadecimal strings.</param>
     /// <returns>The custom palette.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IPalette FromColors(string[] hexColors) => new Palettes.Custom(hexColors, string.Empty, string.Empty);
 
     /// <summary>Creates a custom palette from color values.</summary>
     /// <param name="colors">The colors in the palette.</param>
     /// <returns>The custom palette.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IPalette FromColors(Color[] colors) => new Palettes.Custom(colors, string.Empty, string.Empty);
 
     /// <summary>Gets every built-in palette.</summary>

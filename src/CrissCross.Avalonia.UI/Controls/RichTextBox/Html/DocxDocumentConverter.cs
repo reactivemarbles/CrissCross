@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.IO.Compression;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
@@ -441,6 +442,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Serializes original XML into an inert HTML attribute.</summary>
     /// <param name="element">The original XML.</param>
     /// <returns>The encoded XML.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string EncodeXml(XElement element) => Convert.ToBase64String(Encoding.UTF8.GetBytes(element.ToString(SaveOptions.DisableFormatting)));
 
     /// <summary>Decodes preserved XML with the same import limits.</summary>

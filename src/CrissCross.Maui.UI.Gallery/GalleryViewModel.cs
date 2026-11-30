@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using CrissCross;
 using Microsoft.Maui.Controls;
@@ -264,6 +265,7 @@ public sealed class GalleryViewModel : ReactiveObject, IDisposable
     } = "4 of 5 stars selected";
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => _operationCancellation?.Dispose();
 
     /// <summary>Creates a shared theme state snapshot for the selected gallery theme.</summary>
@@ -383,6 +385,7 @@ public sealed class GalleryViewModel : ReactiveObject, IDisposable
     }
 
     /// <summary>Cancels the active visual-QA operation.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void CancelOperation() => _operationCancellation?.Cancel();
 
     /// <summary>Updates the reactive search and paging snapshots.</summary>

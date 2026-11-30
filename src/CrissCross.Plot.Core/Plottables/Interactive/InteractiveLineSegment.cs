@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>Renders a straight line segment with interactive endpoint handles.</summary>
@@ -61,6 +63,7 @@ public class InteractiveLineSegment : IPlottable, IHasInteractiveHandles
 
     /// <summary>Gets the axis limits occupied by this segment.</summary>
     /// <returns>The axis limits of the line coordinates.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => MutableLine.AxisLimits;
 
     /// <summary>Gets an interactive handle when an endpoint lies in the specified rectangle.</summary>

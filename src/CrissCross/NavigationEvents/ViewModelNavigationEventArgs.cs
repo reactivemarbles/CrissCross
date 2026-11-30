@@ -12,15 +12,15 @@ namespace CrissCross;
 #endif
 
 /// <summary>View Model Navigation EventArgs.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="ViewModelNavigationEventArgs" /> class.
-/// </remarks>
 /// <param name="from">From.</param>
 /// <param name="to">To.</param>
 /// <param name="navType">Type of the nav.</param>
 /// <param name="view">The view.</param>
 /// <param name="hostName">The Hostname.</param>
 /// <param name="parmeter">The parmeter.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="ViewModelNavigationEventArgs" /> class.
+/// </remarks>
 [DataContract]
 public class ViewModelNavigationEventArgs(
     IRxObject? from,

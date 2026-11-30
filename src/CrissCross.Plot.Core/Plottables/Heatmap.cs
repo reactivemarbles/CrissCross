@@ -52,8 +52,7 @@ public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
             var rect = GetExtentOrDefault();
             var left = rect.Left;
             var right = rect.Left + (value * Intensities.GetLength(1));
-            var bottom = rect.Bottom;
-            Extent = new(left, right, bottom, rect.Top);
+            Extent = new(left, right, rect.Bottom, rect.Top);
         }
     }
 
@@ -246,9 +245,7 @@ public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
         var rect = GetAlignedExtent();
         var columnIndex = (int)((coordinates.X - rect.Left) / CellWidth);
 
-        var distanceFromTop = rect.Top - coordinates.Y;
-
-        return (columnIndex, (int)(distanceFromTop / CellHeight));
+        return (columnIndex, (int)((rect.Top - coordinates.Y) / CellHeight));
     }
 
     /// <summary>Gets the axis limits occupied by the heatmap.</summary>

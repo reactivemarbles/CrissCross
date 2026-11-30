@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 #if REACTIVELIST_REACTIVE
@@ -136,6 +137,7 @@ public class PropertyGridLite : Control
         /// <summary>Provides the CanExecute member.</summary>
         /// <param name="parameter">The parameter.</param>
         /// <returns>The result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
         /// <summary>Provides the Execute member.</summary>

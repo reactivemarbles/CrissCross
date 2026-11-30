@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -138,6 +139,7 @@ public class WindowHost<TWindow> : HwndHost
 
         /// <summary>Sets the wrapped handle after WPF creates the hosted window.</summary>
         /// <param name="windowHandle">The WPF-owned window handle.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Initialize(IntPtr windowHandle) => SetHandle(windowHandle);
 
         /// <summary>Creates a handle reference for the WPF hosting infrastructure.</summary>

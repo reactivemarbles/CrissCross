@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI;
 #else
@@ -147,12 +149,14 @@ public partial class DualPickerControlBase : PickerControlBase, ISecondColorStor
     /// <summary>Provides the OnSecondColorStatePropertyChange member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnSecondColorStatePropertyChange(DependencyObject d, DependencyPropertyChangedEventArgs args) =>
         ((DualPickerControlBase)d).SecondColor.UpdateEverything((ColorState)args.OldValue);
 
     /// <summary>Provides the OnHintColorStatePropertyChange member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="args">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnHintColorStatePropertyChange(DependencyObject d, DependencyPropertyChangedEventArgs args) =>
         ((DualPickerControlBase)d).HintNotifyableColor.UpdateEverything((ColorState)args.OldValue);
 

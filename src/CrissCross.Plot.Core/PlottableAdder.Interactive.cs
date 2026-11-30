@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataSources;
 using CrissCross.Plot.Plottables;
 using CrissCross.Plot.Plottables.Interactive;
@@ -157,6 +158,7 @@ public partial class PlottableAdder
     /// <summary>Creates and adds a LinePlot to this plot.</summary>
     /// <param name="line">The line defining the geometry.</param>
     /// <returns>The created LinePlot.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public LinePlot Line(CoordinateLine line) => Line(line.Start, line.End);
 
     /// <summary>Creates and adds a LinePlot to this plot.</summary>
@@ -229,6 +231,7 @@ public partial class PlottableAdder
     /// <param name="size">The size of the marker or text.</param>
     /// <param name="color">An optional color override; when omitted, the next palette color is used.</param>
     /// <returns>The created Marker.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Marker Marker(Coordinates location, MarkerShape shape = MarkerShape.FilledCircle, float size = 10, Color? color = null) => Marker(location.X, location.Y, shape, size, color);
 

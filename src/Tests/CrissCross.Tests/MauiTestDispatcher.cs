@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Microsoft.Maui.Dispatching;
 
 namespace CrissCross.Tests;
@@ -24,6 +25,7 @@ public sealed class MauiTestDispatcher : IDispatcher, IDispatcherProvider
     }
 
     /// <summary>Restores the original provider after the test assembly completes.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [After(HookType.Assembly)]
     public static void Restore() => DispatcherProvider.SetCurrent(_previousProvider);
 

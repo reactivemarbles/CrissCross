@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
 using Expression = System.Linq.Expressions.Expression;
 
@@ -170,18 +171,21 @@ public class TrackingConfiguration : ITrackingConfiguration
     /// <summary>Gets the store identifier.</summary>
     /// <param name="target">The target.</param>
     /// <returns>A string.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetStoreId(object target) => _idFunc!(target);
 
     /// <summary>Identifiers the specified identifier function.</summary>
     /// <param name="idFunc">The provided function will be used to get an identifier for a target object in order to
     /// identify the data that belongs to it.</param>
     /// <returns>ITrackingConfiguration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration Id(Func<object, string> idFunc) => Id(idFunc, null, true);
 
     /// <summary>Identifiers the specified identifier function.</summary>
     /// <param name="idFunc">The identifier function.</param>
     /// <param name="namespace">The optional namespace.</param>
     /// <returns>ITrackingConfiguration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration Id(Func<object, string> idFunc, object? @namespace) => Id(idFunc, @namespace, true);
 
     /// <summary>Identifiers the specified identifier function.</summary>
@@ -222,17 +226,17 @@ public class TrackingConfiguration : ITrackingConfiguration
     }
 
     /// <summary>Provides the PersistOn member.</summary>
+    /// <param name="eventNames">The names of the events that will cause the target object's data to be
+    /// persisted.</param>
+    /// <returns>
+    /// ITrackingConfiguration.
+    /// </returns>
     /// <remarks>
     /// Automatically persist a target object when it fires the specified name.
     /// </remarks>
     /// <example>
     /// For a Window object, "LocationChanged" and/or "SizeChanged" would be appropriate.
     /// </example>
-    /// <param name="eventNames">The names of the events that will cause the target object's data to be
-    /// persisted.</param>
-    /// <returns>
-    /// ITrackingConfiguration.
-    /// </returns>
     public ITrackingConfiguration PersistOn(params string[] eventNames)
     {
         ThrowHelper.ThrowIfNull(eventNames, nameof(eventNames));
@@ -272,12 +276,14 @@ public class TrackingConfiguration : ITrackingConfiguration
     /// <summary>Stop tracking the target when it fires the specified event.</summary>
     /// <param name="eventName">Name of the event.</param>
     /// <returns>ITrackingConfiguration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration StopTrackingOn(string eventName) => StopTrackingOn(eventName, static target => target);
 
     /// <summary>Stop tracking the target when the specified eventSource object fires the specified event.</summary>
     /// <param name="eventName">Name of the event.</param>
     /// <param name="eventSource">The event source.</param>
     /// <returns>ITrackingConfiguration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration StopTrackingOn(string eventName, object eventSource) =>
         StopTrackingOn(eventName, _ => eventSource);
 
@@ -302,6 +308,7 @@ public class TrackingConfiguration : ITrackingConfiguration
     /// <param name="propertyAccessExpression">The expression that points to the property to track. Supports accessing
     /// properties of nested objects.</param>
     /// <returns>ITracking Configuration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration Property<T, TProperty>(Expression<Func<T, TProperty?>> propertyAccessExpression) =>
         Property(null, propertyAccessExpression, false, default);
 
@@ -333,6 +340,7 @@ public class TrackingConfiguration : ITrackingConfiguration
     /// <param name="defaultValue">If there is no value in the store for the property, the defaultValue will be
     /// used.</param>
     /// <returns>ITrackingConfiguration.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ITrackingConfiguration Property<T, TProperty>(
         Expression<Func<T, TProperty?>> propertyAccessExpression,
         TProperty defaultValue) => Property(propertyAccessExpression, defaultValue, null);
@@ -777,6 +785,7 @@ public class TrackingConfiguration : ITrackingConfiguration
 
     /// <summary>Provides the OnStateApplied member.</summary>
     /// <param name="target">The target object.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnStateApplied(object target) => _appliedAction?.Invoke(target);
 
     /// <summary>Provides the OnPersistingProperty member.</summary>
@@ -794,5 +803,6 @@ public class TrackingConfiguration : ITrackingConfiguration
 
     /// <summary>Provides the OnStatePersisted member.</summary>
     /// <param name="target">The target object.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnStatePersisted(object target) => _persistedAction?.Invoke(target);
 }

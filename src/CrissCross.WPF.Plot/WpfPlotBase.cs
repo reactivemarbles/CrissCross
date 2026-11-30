@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -81,6 +82,7 @@ public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotContro
     public abstract void Refresh();
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Reset() => Reset(new());
 
     /// <inheritdoc/>
@@ -102,6 +104,7 @@ public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotContro
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ShowContextMenu(Pixel position) => Menu?.ShowContextMenu(position);
 
     /// <inheritdoc/>
@@ -110,10 +113,12 @@ public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotContro
     /// <summary>Gets the mouse position relative to the plot drawing surface.</summary>
     /// <param name="e">The mouse event arguments.</param>
     /// <returns>The mouse position in plot pixels.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pixel GetPlotPixelPosition(MouseEventArgs e) => e.ToPixel(PlotFrameworkElement);
 
     /// <summary>Gets the current mouse position relative to the plot drawing surface.</summary>
     /// <returns>The mouse position in plot pixels.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Pixel GetCurrentPlotPixelPosition() => PlotFrameworkElement.ToPixel(Mouse.GetPosition(PlotFrameworkElement));
 
     /// <inheritdoc/>
@@ -141,26 +146,31 @@ public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotContro
     /// <summary>Handles mouse movement on the rendering element.</summary>
     /// <param name="sender">The rendering element.</param>
     /// <param name="e">The mouse event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SKElement_MouseMove(object? sender, MouseEventArgs e) => UserInputProcessor.ProcessMouseMove(PlotFrameworkElement, e);
 
     /// <summary>Handles mouse wheel input on the rendering element.</summary>
     /// <param name="sender">The rendering element.</param>
     /// <param name="e">The mouse event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SKElement_MouseWheel(object? sender, MouseWheelEventArgs e) => UserInputProcessor.ProcessMouseWheel(PlotFrameworkElement, e);
 
     /// <summary>Handles a key press on the rendering element.</summary>
     /// <param name="sender">The rendering element.</param>
     /// <param name="e">The key event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SKElement_KeyDown(object? sender, KeyEventArgs e) => UserInputProcessor.ProcessKeyDown(e);
 
     /// <summary>Handles a key release on the rendering element.</summary>
     /// <param name="sender">The rendering element.</param>
     /// <param name="e">The key event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SKElement_KeyUp(object? sender, KeyEventArgs e) => UserInputProcessor.ProcessKeyUp(e);
 
     /// <summary>Clears the input state when focus is lost.</summary>
     /// <param name="sender">The rendering element.</param>
     /// <param name="e">The routed event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void SKElement_LostFocus(object sender, RoutedEventArgs e) => UserInputProcessor.ProcessLostFocus();
 
     /// <inheritdoc/>

@@ -11,13 +11,13 @@ namespace CrissCross;
 #endif
 
 /// <summary>Describes the operation projected by a regional busy overlay.</summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="BusyOperation"/> class.
-/// </remarks>
 /// <param name="title">The operation title displayed by the overlay.</param>
 /// <param name="message">Optional operation details.</param>
 /// <param name="progress">Optional normalized progress from 0.0 to 1.0.</param>
 /// <param name="cancelCommand">Optional command used to request operation cancellation.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="BusyOperation"/> class.
+/// </remarks>
 public sealed class BusyOperation(
     string title,
     string? message = null,

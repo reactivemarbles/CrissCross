@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables.Interactive;
 
 /// <summary>An infinite line defined by two points that extends infinitely in both directions.</summary>
@@ -61,6 +63,7 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
 
     /// <summary>Gets the axis limits occupied by the trend line.</summary>
     /// <returns>The axis limits of the line coordinates.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => MutableLine.AxisLimits;
 
     /// <summary>Gets an interactive handle for a point on the trend line.</summary>
@@ -236,8 +239,7 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
             var interceptY = line.Y1 - (slope * line.X1);
             var leftEdgeY = (slope * dataRect.Left) + interceptY;
             var rightEdgeY = (slope * dataRect.Right) + interceptY;
-            var topEdgeX = (dataRect.Top - interceptY) / slope;
-            var intersections = GetIntersections(dataRect, leftEdgeY, rightEdgeY, topEdgeX, (dataRect.Bottom - interceptY) / slope);
+            var intersections = GetIntersections(dataRect, leftEdgeY, rightEdgeY, (dataRect.Top - interceptY) / slope, (dataRect.Bottom - interceptY) / slope);
 
             return intersections.Count >= Constants.MinimumIntersectionCount
                 ? new PixelLine(intersections[0], intersections[1])

@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -280,11 +281,13 @@ public partial class MainWindow : Window
     /// <summary>Refreshes state after the editor selection changes.</summary>
     /// <param name="sender">The editor raising the selection event.</param>
     /// <param name="e">The routed event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void EditorSelectionChanged(object sender, RoutedEventArgs e) => UpdateState("selection changed");
 
     /// <summary>Refreshes state after the editor text changes.</summary>
     /// <param name="sender">The editor raising the text event.</param>
     /// <param name="e">The text change event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void EditorTextChanged(object sender, TextChangedEventArgs e) => UpdateState("text changed");
 
     /// <summary>Records drag enter data formats.</summary>
@@ -400,6 +403,7 @@ public partial class MainWindow : Window
     /// <summary>Refreshes visible clipboard state on a timer.</summary>
     /// <param name="sender">The timer raising the tick event.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ClipboardTimerTick(object? sender, EventArgs e) => UpdateState("clipboard poll");
 
     /// <summary>Executes an editor routed command and records command availability.</summary>

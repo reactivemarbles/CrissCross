@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -73,6 +74,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
 
     /// <summary>Navigates to the specified view as registered to the viewmodel and updates the Breadcrumb.</summary>
     /// <param name="type">Type of ViewModel.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
@@ -82,6 +84,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     /// <summary>Navigates to the specified view as registered to the viewmodel and updates the Breadcrumb.</summary>
     /// <param name="type">Type of ViewModel.</param>
     /// <param name="contract">The viewmodel contract.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
@@ -92,6 +95,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     /// <param name="type">Type of ViewModel.</param>
     /// <param name="contract">The viewmodel contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
@@ -126,6 +130,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
 
     /// <summary>Navigates back and updates the Breadcrumb to remove the last item.</summary>
     /// <returns>The target ViewModel.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IRxObject? NavigateBack() => NavigateBack(null);
 
     /// <summary>Navigates back and updates the Breadcrumb to remove the last item.</summary>

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.Triangulation;
 
 namespace CrissCross.Plot.Plottables;
@@ -47,6 +48,7 @@ public class TINPlot : IPlottable
 
     /// <summary>Gets the axis limits occupied by the triangulated network.</summary>
     /// <returns>The two-dimensional axis limits of the network.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => _triangulatedNetwork.AxisLimits.AxisLimits2d;
 
     /// <summary>Replaces the current network points and rebuilds the triangulation.</summary>

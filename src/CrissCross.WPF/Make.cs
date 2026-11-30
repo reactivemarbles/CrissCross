@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace System.Windows;
@@ -14,6 +15,7 @@ public static class Make
 
     /// <summary>Makes the specified application Single Instance.</summary>
     /// <param name="appName">Name of the application, use a Guid in the Name to ensure unique.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void SingleInstance(string appName) => SingleInstance(appName, true);
 
     /// <summary>Ensures that only one application instance is running.</summary>

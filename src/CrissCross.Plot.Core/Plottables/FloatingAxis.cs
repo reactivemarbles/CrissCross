@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders an axis line, ticks, and tick labels inside the data area.</summary>
@@ -63,6 +65,7 @@ public class FloatingAxis : IPlottable
 
     /// <summary>Gets the axis limits occupied by this floating axis.</summary>
     /// <returns>No axis limits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => AxisLimits.NoLimits;
 
     /// <summary>Renders this floating axis in its configured orientation.</summary>

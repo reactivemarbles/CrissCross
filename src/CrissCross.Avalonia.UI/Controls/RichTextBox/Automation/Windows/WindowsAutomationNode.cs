@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation;
@@ -67,6 +68,7 @@ internal sealed partial class WindowsAutomationNode : IWindowsRawElementProvider
 
     /// <summary>Gets native provider options for a managed server-side provider.</summary>
     /// <returns>The server-side provider flag.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetProviderOptions() => ServerSideProvider;
 
     /// <summary>Gets the HWND host provider only for the window root.</summary>
@@ -77,15 +79,18 @@ internal sealed partial class WindowsAutomationNode : IWindowsRawElementProvider
 
     /// <summary>Gets the screen-pixel bounding rectangle.</summary>
     /// <returns>The native screen bounds.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public WindowsAutomationRect GetBoundingRectangle() => Context.Invoke(() => Context.ToScreenRectangle(Peer.GetBoundingRectangle()));
 
     /// <summary>Gets the fragment root.</summary>
     /// <returns>The window's root provider.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsRawElementProviderFragmentRoot GetFragmentRoot() => Context.Invoke<IWindowsRawElementProviderFragmentRoot>(() => Context.RootNode);
 
     /// <summary>Gets the provider for a native pattern identifier.</summary>
     /// <param name="patternId">The UI Automation pattern identifier.</param>
     /// <returns>The native pattern provider, if supported.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object? GetPatternProvider(int patternId) => Context.Invoke(() => patternId == TextPatternId && Editor is not null
         ? new WindowsTextProvider(this)
         : WindowsPatternAdapters.GetProvider(this, patternId));
@@ -93,15 +98,18 @@ internal sealed partial class WindowsAutomationNode : IWindowsRawElementProvider
     /// <summary>Gets a native property value.</summary>
     /// <param name="propertyId">The UI Automation property identifier.</param>
     /// <returns>The property value, or null when unsupported.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object? GetPropertyValue(int propertyId) => Context.Invoke(() => ReadProperty(propertyId));
 
     /// <summary>Gets this peer's stable native runtime identifier.</summary>
     /// <returns>The native runtime identifier.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int[] GetRuntimeId() => Context.Invoke(() => (int[])_runtimeId.Clone());
 
     /// <summary>Navigates the managed automation tree.</summary>
     /// <param name="direction">The requested relationship.</param>
     /// <returns>The related native provider.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsRawElementProviderFragment? Navigate(WindowsNavigateDirection direction) => Context.Invoke(() => NavigateCore(direction));
 
     /// <summary>Gets embedded native fragment roots.</summary>
@@ -109,16 +117,19 @@ internal sealed partial class WindowsAutomationNode : IWindowsRawElementProvider
     public IWindowsRawElementProviderFragmentRoot[] GetEmbeddedFragmentRoots() => [];
 
     /// <summary>Focuses the associated managed control.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetFocus() => Context.Invoke(Peer.SetFocus);
 
     /// <summary>Gets the provider under a screen point.</summary>
     /// <param name="x">The horizontal screen coordinate.</param>
     /// <param name="y">The vertical screen coordinate.</param>
     /// <returns>The matching native fragment.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsRawElementProviderFragment? ElementProviderFromPoint(double x, double y) => Context.Invoke(() => Context.FromPoint(x, y));
 
     /// <summary>Gets the focused control provider.</summary>
     /// <returns>The focused fragment, if any.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsRawElementProviderFragment? GetFocus() => Context.Invoke(Context.GetFocus);
 
     /// <summary>Attaches subscriptions after construction completes.</summary>
@@ -196,16 +207,19 @@ internal sealed partial class WindowsAutomationNode : IWindowsRawElementProvider
     /// <summary>Announces tree invalidation.</summary>
     /// <param name="sender">The peer.</param>
     /// <param name="args">The event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnChildrenChanged(object? sender, EventArgs args) => WindowsAutomationNative.RaiseChildrenChanged(this);
 
     /// <summary>Announces document selection changes.</summary>
     /// <param name="sender">The peer.</param>
     /// <param name="args">The event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnTextSelectionChanged(object? sender, EventArgs args) => WindowsAutomationNative.RaiseEvent(this, TextSelectionChangedEventId);
 
     /// <summary>Announces document content changes.</summary>
     /// <param name="sender">The document.</param>
     /// <param name="args">The event.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnTextChanged(object? sender, EventArgs args) => WindowsAutomationNative.RaiseEvent(this, TextChangedEventId);
 
     /// <summary>Announces mapped managed property changes.</summary>

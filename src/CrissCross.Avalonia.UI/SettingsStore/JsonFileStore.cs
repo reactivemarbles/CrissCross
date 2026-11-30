@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -357,5 +358,6 @@ public class JsonFileStore : IStore
     /// <summary>Provides the GetFilePath member.</summary>
     /// <param name="id">The id value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private string GetFilePath(string id) => Path.Combine(FolderPath, $"{id}.json");
 }

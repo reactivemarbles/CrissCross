@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if PLOT_MAUI && REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Maui.Plot;
 #elif PLOT_MAUI
@@ -22,12 +24,14 @@ public sealed partial record ReactivePlotSource
     /// <summary>Creates a finite line source from a static series snapshot.</summary>
     /// <param name="series">The static series.</param>
     /// <returns>The finite plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromStatic(PlotSeriesData series) => FromStatic(series, PlotType.Line, null);
 
     /// <summary>Creates a finite source from a static series snapshot.</summary>
     /// <param name="series">The static series.</param>
     /// <param name="plotType">The rendered chart type.</param>
     /// <returns>The finite plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromStatic(PlotSeriesData series, PlotType plotType) =>
         FromStatic(series, plotType, null);
 
@@ -50,6 +54,7 @@ public sealed partial record ReactivePlotSource
     /// <param name="series">The full historic series.</param>
     /// <param name="targetPointCount">The maximum rendered point count.</param>
     /// <returns>The reduced finite plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromHistoric(PlotSeriesData series, int targetPointCount) =>
         FromHistoric(series, targetPointCount, PlotType.Line, null);
 
@@ -58,6 +63,7 @@ public sealed partial record ReactivePlotSource
     /// <param name="targetPointCount">The maximum rendered point count.</param>
     /// <param name="plotType">The rendered chart type.</param>
     /// <returns>The reduced finite plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromHistoric(PlotSeriesData series, int targetPointCount, PlotType plotType) =>
         FromHistoric(series, targetPointCount, plotType, null);
 
@@ -67,6 +73,7 @@ public sealed partial record ReactivePlotSource
     /// <param name="plotType">The rendered chart type.</param>
     /// <param name="style">Optional series styling.</param>
     /// <returns>The reduced finite plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromHistoric(
         PlotSeriesData series,
         int targetPointCount,
@@ -78,6 +85,7 @@ public sealed partial record ReactivePlotSource
     /// <param name="key">The stable output key.</param>
     /// <param name="points">The live point stream.</param>
     /// <returns>The live plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromLive(PlotSeriesKey key, IObservable<PlotDataPoint> points) =>
         FromLive(key, points, PlotType.Signal, PlotXAxisKind.Numeric, null, null);
 
@@ -87,6 +95,7 @@ public sealed partial record ReactivePlotSource
     /// <param name="plotType">The rendered chart type.</param>
     /// <param name="axisKind">The X-axis interpretation.</param>
     /// <returns>The live plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromLive(
         PlotSeriesKey key,
         IObservable<PlotDataPoint> points,
@@ -138,6 +147,7 @@ public sealed partial record ReactivePlotSource
     /// <param name="key">The stable output key.</param>
     /// <param name="points">The timestamped value stream.</param>
     /// <returns>The live date-time plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromDateTimeLive(
         PlotSeriesKey key,
         IObservable<(DateTime Timestamp, double Value)> points) =>
@@ -149,6 +159,7 @@ public sealed partial record ReactivePlotSource
     /// <param name="maxPoints">The rolling retention limit.</param>
     /// <param name="style">The series styling.</param>
     /// <returns>The live date-time plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromDateTimeLive(
         PlotSeriesKey key,
         IObservable<(DateTime Timestamp, double Value)> points,
@@ -160,6 +171,7 @@ public sealed partial record ReactivePlotSource
     /// <param name="points">The timestamped value stream.</param>
     /// <param name="plotType">The rendered chart type.</param>
     /// <returns>The live date-time plot source.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IReactivePlotSource FromDateTimeLive(
         PlotSeriesKey key,
         IObservable<(DateTime Timestamp, double Value)> points,

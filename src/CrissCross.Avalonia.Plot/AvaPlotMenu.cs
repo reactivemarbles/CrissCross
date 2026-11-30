@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -131,6 +132,7 @@ public class AvaPlotMenu : IPlotMenu
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Clear() => ContextMenuItems.Clear();
 
     /// <inheritdoc/>
@@ -141,6 +143,7 @@ public class AvaPlotMenu : IPlotMenu
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddSeparator() => ContextMenuItems.Add(new() { IsSeparator = true });
 
     /// <summary>Runs the save dialog and writes the selected image.</summary>

@@ -638,12 +638,12 @@ public static class NumericConversion
     }
 
     /// <summary>Converts between <see cref="DateTime"/> values and coordinates represented as doubles.</summary>
+    /// <param name="value">The coordinate value to convert.</param>
+    /// <returns>The corresponding date and time.</returns>
     /// <remarks>
     /// Converting between doubles and OLE Automation dates has limitations, including a restricted range.
     /// Keeping this conversion centralized allows its implementation to change without updating every call site.
     /// </remarks>
-    /// <param name="value">The coordinate value to convert.</param>
-    /// <returns>The corresponding date and time.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2016", Justification = "DateTime is part of the public API and conversion behavior must remain compatible.")]
     public static DateTime ToDateTime(double value)
     {

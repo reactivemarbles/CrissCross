@@ -9,11 +9,11 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Provides data for the <see cref="AutoSuggestBox.SuggestionChosen"/> event.</summary>
+/// <param name="eventArgs">The event arguments.</param>
+/// <param name="sender">The sender.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="AutoSuggestBoxSuggestionChosenEventArgs"/> class.
 /// </remarks>
-/// <param name="eventArgs">The event arguments.</param>
-/// <param name="sender">The sender.</param>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class AutoSuggestBoxSuggestionChosenEventArgs(RoutedEvent eventArgs, object sender) : RoutedEventArgs(eventArgs, sender)
 {

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot;
 
 /// <summary>Represents limits for the visible rectangular area on a two-dimensional coordinate system.</summary>
@@ -161,6 +163,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <param name="a">The first limits.</param>
     /// <param name="b">The second limits.</param>
     /// <returns><see langword="true"/> if the limits are equal; otherwise, <see langword="false"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(AxisLimits a, AxisLimits b) => a.Equals(b);
 
     /// <summary>Compares two limits for inequality.</summary>
@@ -210,34 +213,29 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <summary>Creates limits expanded to include the specified coordinate.</summary>
     /// <param name="coordinates">The coordinate to include.</param>
     /// <returns>A copy of these limits expanded to include the coordinate.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits Expanded(Coordinates coordinates) => Expanded(coordinates.X, coordinates.Y);
 
     /// <summary>Creates limits expanded to include all corners of the specified rectangle.</summary>
     /// <param name="rect">The rectangle to include.</param>
     /// <returns>A copy of these limits expanded to include the rectangle.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits Expanded(CoordinateRect rect) => Expanded(rect.TopLeft).Expanded(rect.BottomRight);
 
     /// <summary>Creates limits expanded to include the specified limits.</summary>
     /// <param name="limits">The limits to include.</param>
     /// <returns>A copy of these limits expanded to include the specified limits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits Expanded(AxisLimits limits) => limits.Expanded(Left, Bottom)
             .Expanded(Right, Top);
 
     /// <summary>Returns limits with their vertical direction reversed.</summary>
     /// <returns>A copy of these limits with the bottom and top values exchanged.</returns>
-    public AxisLimits InvertedVertically()
-    {
-        var invertedBottom = Top;
-        return new(Left, Right, invertedBottom, Bottom);
-    }
+    public AxisLimits InvertedVertically() => new(Left, Right, Top, Bottom);
 
     /// <summary>Returns limits with their horizontal direction reversed.</summary>
     /// <returns>A copy of these limits with the left and right values exchanged.</returns>
-    public AxisLimits InvertedHorizontally()
-    {
-        var invertedLeft = Right;
-        return new(invertedLeft, Left, Bottom, Top);
-    }
+    public AxisLimits InvertedHorizontally() => new(Right, Left, Bottom, Top);
 
     /// <summary>Returns limits expanded to include the specified limits.</summary>
     /// <param name="otherLimits">The limits to include.</param>
@@ -268,6 +266,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <param name="fracX">The horizontal zoom fraction.</param>
     /// <param name="fracY">The vertical zoom fraction.</param>
     /// <returns>A copy of these limits zoomed around their center.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits WithZoom(double fracX, double fracY) => WithZoom(fracX, fracY, HorizontalCenter, VerticalCenter);
 
     /// <summary>Returns limits zoomed by the specified fractions around a coordinate.</summary>
@@ -299,11 +298,13 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <param name="x">The horizontal coordinate to test.</param>
     /// <param name="y">The vertical coordinate to test.</param>
     /// <returns><see langword="true"/> if the coordinate is contained; otherwise, <see langword="false"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Contains(double x, double y) => Rect.Contains(x, y);
 
     /// <summary>Indicates whether the limits contain the specified coordinate.</summary>
     /// <param name="pt">The coordinate to test.</param>
     /// <returns><see langword="true"/> if the coordinate is contained; otherwise, <see langword="false"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Contains(Coordinates pt) => Rect.Contains(pt);
 
     /// <inheritdoc />

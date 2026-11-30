@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 #if NET6_0_OR_GREATER
 using System.Runtime.InteropServices;
 #endif
@@ -51,6 +52,7 @@ public partial class NavigationView
     public void SetServiceProvider(IServiceProvider serviceProvider) => _serviceProvider = serviceProvider;
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Navigate(Type pageType) => Navigate(pageType, null);
 
     /// <inheritdoc />
@@ -59,6 +61,7 @@ public partial class NavigationView
         : NavigateInternal(navigationViewItem, dataContext);
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Navigate(string pageIdOrTargetTag) => Navigate(pageIdOrTargetTag, null);
 
     /// <inheritdoc />
@@ -67,6 +70,7 @@ public partial class NavigationView
         && NavigateInternal(navigationViewItem, dataContext);
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool NavigateWithHierarchy(Type pageType) => NavigateWithHierarchy(pageType, null);
 
     /// <inheritdoc />
@@ -100,6 +104,7 @@ public partial class NavigationView
     }
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool ReplaceContent(UIElement pageInstanceToEmbed) => ReplaceContent(pageInstanceToEmbed, null);
 
     /// <inheritdoc />

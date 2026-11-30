@@ -9,14 +9,14 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents BreadcrumbBarItemClickedEventArgs.</summary>
-/// <seealso cref="RoutedEventArgs" />
-/// <remarks>
-/// Initializes a new instance of the <see cref="BreadcrumbBarItemClickedEventArgs"/> class.
-/// </remarks>
 /// <param name="routedEvent">The routed event.</param>
 /// <param name="source">The source.</param>
 /// <param name="item">The item.</param>
 /// <param name="index">The index.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="BreadcrumbBarItemClickedEventArgs"/> class.
+/// </remarks>
+/// <seealso cref="RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class BreadcrumbBarItemClickedEventArgs(RoutedEvent routedEvent, object source, object item, int index) : RoutedEventArgs(routedEvent, source)
 {

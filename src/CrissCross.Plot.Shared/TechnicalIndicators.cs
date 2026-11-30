@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 #if PLOT_MAUI && REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Maui.Plot;
 #elif PLOT_MAUI
@@ -47,6 +49,7 @@ public static class TechnicalIndicators
     /// <param name="source">The source series.</param>
     /// <param name="period">The rolling period.</param>
     /// <returns>The moving-average series.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static PlotSeriesData SimpleMovingAverage(PlotSeriesData source, int period) =>
         SimpleMovingAverage(source, period, null);
 
@@ -82,6 +85,7 @@ public static class TechnicalIndicators
     /// <param name="source">The source series.</param>
     /// <param name="period">The smoothing period.</param>
     /// <returns>The exponential moving-average series.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static PlotSeriesData ExponentialMovingAverage(PlotSeriesData source, int period) =>
         ExponentialMovingAverage(source, period, null);
 
@@ -117,6 +121,7 @@ public static class TechnicalIndicators
     /// <summary>Calculates RSI using its conventional period and an automatically derived key.</summary>
     /// <param name="source">The source series.</param>
     /// <returns>The zero-to-one-hundred RSI series.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static PlotSeriesData RelativeStrengthIndex(PlotSeriesData source) =>
         RelativeStrengthIndex(source, DefaultRelativeStrengthIndexPeriod, null);
 
@@ -124,6 +129,7 @@ public static class TechnicalIndicators
     /// <param name="source">The source series.</param>
     /// <param name="period">The RSI period.</param>
     /// <returns>The zero-to-one-hundred RSI series.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static PlotSeriesData RelativeStrengthIndex(PlotSeriesData source, int period) =>
         RelativeStrengthIndex(source, period, null);
 
@@ -167,6 +173,7 @@ public static class TechnicalIndicators
     /// <summary>Calculates MACD using its conventional periods.</summary>
     /// <param name="source">The source series.</param>
     /// <returns>The three MACD output series.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static MacdResult MovingAverageConvergenceDivergence(PlotSeriesData source) =>
         MovingAverageConvergenceDivergence(
             source,
@@ -216,6 +223,7 @@ public static class TechnicalIndicators
     /// <summary>Calculates Bollinger Bands using the conventional period and deviation multiplier.</summary>
     /// <param name="source">The source series.</param>
     /// <returns>The middle, upper, and lower bands.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static BollingerBandsResult BollingerBands(PlotSeriesData source) =>
         BollingerBands(source, DefaultBollingerBandPeriod, DefaultBollingerBandDeviations);
 
@@ -223,6 +231,7 @@ public static class TechnicalIndicators
     /// <param name="source">The source series.</param>
     /// <param name="period">The rolling period.</param>
     /// <returns>The middle, upper, and lower bands.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static BollingerBandsResult BollingerBands(PlotSeriesData source, int period) =>
         BollingerBands(source, period, DefaultBollingerBandDeviations);
 

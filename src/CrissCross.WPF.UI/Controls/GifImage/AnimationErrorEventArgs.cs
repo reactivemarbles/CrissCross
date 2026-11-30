@@ -9,13 +9,13 @@ namespace CrissCross.WPF.UI.Controls;
 #endif
 
 /// <summary>Represents AnimationErrorEventArgs.</summary>
-/// <seealso cref="RoutedEventArgs" />
-/// <remarks>
-/// Initializes a new instance of the <see cref="AnimationErrorEventArgs"/> class.
-/// </remarks>
 /// <param name="source">The source.</param>
 /// <param name="exception">The exception.</param>
 /// <param name="kind">The kind.</param>
+/// <remarks>
+/// Initializes a new instance of the <see cref="AnimationErrorEventArgs"/> class.
+/// </remarks>
+/// <seealso cref="RoutedEventArgs" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class AnimationErrorEventArgs(object source, Exception exception, AnimationErrorKind kind) : RoutedEventArgs(AnimationBehavior.ErrorEvent, source)
 {

@@ -54,10 +54,7 @@ public class TriangulatedIrregularNetwork
     /// <summary>Gets evenly spaced Z coordinates for a requested number of contour intervals.</summary>
     /// <param name="count">The number of intervals between the minimum and maximum Z values.</param>
     /// <returns>The generated Z coordinates.</returns>
-    public double[] GetZsByCount(int count)
-    {
-        return GetZsByInterval((MaxZ - MinZ) / (count + 1));
-    }
+    public double[] GetZsByCount(int count) => GetZsByInterval((MaxZ - MinZ) / (count + 1));
 
     /// <summary>Gets Z coordinates separated by the specified interval.</summary>
     /// <param name="interval">The distance between adjacent Z coordinates.</param>

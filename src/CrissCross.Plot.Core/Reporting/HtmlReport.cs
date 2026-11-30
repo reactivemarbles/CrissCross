@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Reporting;
 
 /// <summary>Builds an HTML report containing plots and custom content.</summary>
@@ -46,6 +48,7 @@ public class HtmlReport() : PlotCollection
     /// <param name="plot">The plot to add.</param>
     /// <param name="title">The plot title.</param>
     /// <param name="description">The plot description.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Optional defaults are retained for source and binary compatibility.")]
     public new void Add(Plot plot, string? title = null, string? description = null) => AddPlotPng(plot, title ?? string.Empty, description ?? string.Empty);
 
@@ -67,6 +70,7 @@ public class HtmlReport() : PlotCollection
     /// <param name="plot">The plot to add.</param>
     /// <param name="title">The plot title.</param>
     /// <param name="description">The plot description.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddPlotPng(Plot plot, string title, string description) => AddPlotPng(plot, title, description, DefaultPlotWidth, DefaultPlotHeight);
 
     /// <summary>Adds a plot as a PNG using the specified dimensions.</summary>
@@ -88,6 +92,7 @@ public class HtmlReport() : PlotCollection
     /// <param name="plot">The plot to add.</param>
     /// <param name="title">The plot title.</param>
     /// <param name="description">The plot description.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddPlotSvg(Plot plot, string title, string description) => AddPlotSvg(plot, title, description, DefaultPlotWidth, DefaultPlotHeight);
 
     /// <summary>Adds a plot as an SVG using the specified dimensions.</summary>
@@ -110,6 +115,7 @@ public class HtmlReport() : PlotCollection
 
     /// <summary>Builds and returns the complete HTML document.</summary>
     /// <returns>The report as an HTML document.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetHtml() => Template
             .Replace("{{ TITLE }}", Title)
             .Replace("{{ DESCRIPTION }}", Description)
@@ -117,5 +123,6 @@ public class HtmlReport() : PlotCollection
 
     /// <summary>Saves the report to a file.</summary>
     /// <param name="filePath">The destination file path.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SaveAs(string filePath) => File.WriteAllText(filePath, GetHtml());
 }

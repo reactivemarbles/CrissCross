@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.DataSources;
 
 /// <summary>Provides signal-source behavior for values stored in a read-only list.</summary>
@@ -30,6 +32,7 @@ public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IData
 
     /// <summary>Gets signal values converted to double precision.</summary>
     /// <returns>The converted values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<double> GetYs() => NumericConversion.GenericToDoubleArray(_ys);
 
     /// <summary>Enumerates signal values within the specified index range.</summary>
@@ -123,6 +126,7 @@ public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IData
         return new(pixelXCoordinate, entryPixelY, exitPixelY, bottomPixelY, topPixelY);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     int IDataSource.GetXClosestIndex(Coordinates mouseLocation) => GetIndex(mouseLocation.X, true);
 
     Coordinates IDataSource.GetCoordinate(int index) => new(index * Period, NumericConversion.GenericToDouble(_ys, index));
@@ -133,9 +137,12 @@ public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IData
 
     double IDataSource.GetXScaled(int index) => (index * Period) + XOffset;
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetY(int index) => GetY(index);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     double IDataSource.GetYScaled(int index) => DataSourceUtilities.ScaleXY(_ys, index, YScale, YOffset);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     bool IDataSource.IsSorted() => true;
 }

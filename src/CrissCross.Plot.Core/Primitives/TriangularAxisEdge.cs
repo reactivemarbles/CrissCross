@@ -134,11 +134,7 @@ public class TriangularAxisEdge
     /// <summary>Returns the point at a fraction along this axis edge.</summary>
     /// <param name="fraction">The fraction between zero and one.</param>
     /// <returns>The coordinate at the requested fraction.</returns>
-    public Coordinates GetCoordinates(double fraction)
-    {
-        var x = Start.X + ((End.X - Start.X) * fraction);
-        return new(x, Start.Y + ((End.Y - Start.Y) * fraction));
-    }
+    public Coordinates GetCoordinates(double fraction) => new(Start.X + ((End.X - Start.X) * fraction), Start.Y + ((End.Y - Start.Y) * fraction));
 
     /// <summary>Recreates the tick positions and labels for this edge.</summary>
     /// <param name="ticksPerEdge">The number of tick intervals along the edge.</param>
@@ -148,8 +144,7 @@ public class TriangularAxisEdge
         for (int i = 0; i <= ticksPerEdge; i++)
         {
             var fraction = i / (double)ticksPerEdge;
-            var tickX = Start.X + (fraction * (End.X - Start.X));
-            Coordinates tickPoint = new(tickX, Start.Y + (fraction * (End.Y - Start.Y)));
+            Coordinates tickPoint = new(Start.X + (fraction * (End.X - Start.X)), Start.Y + (fraction * (End.Y - Start.Y)));
             var tickLabel = $"{fraction * Defaults.TickLabelScale}";
             Ticks.Add((tickPoint, tickLabel));
         }

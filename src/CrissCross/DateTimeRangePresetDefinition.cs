@@ -11,11 +11,11 @@ namespace CrissCross;
 #endif
 
 /// <summary>Describes a reusable range preset based on a reference instant.</summary>
+/// <param name="preset">The preset identifier.</param>
+/// <param name="displayName">The user-facing preset name.</param>
 /// <remarks>
 /// Initializes a new instance of the <see cref="DateTimeRangePresetDefinition"/> class.
 /// </remarks>
-/// <param name="preset">The preset identifier.</param>
-/// <param name="displayName">The user-facing preset name.</param>
 public sealed class DateTimeRangePresetDefinition(DateTimeRangePreset preset, string displayName)
 {
     /// <summary>The trailing day offset used by the seven-day preset.</summary>

@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Palettes;
 
 /// <summary>Provides the Penumbra palette.</summary>
@@ -26,5 +28,6 @@ public class Penumbra : IPalette
     /// <summary>Gets the palette color at the specified index, wrapping at the end.</summary>
     /// <param name="index">The color index.</param>
     /// <returns>The color at the requested index.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color GetColor(int index) => Colors[index % Colors.Length];
 }

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using AvaloniaNavigationUserControl = CrissCross.Avalonia.NavigationUserControl;
 
 namespace CrissCross.NavigationView.Tests;
@@ -52,6 +53,7 @@ public class AvaloniaNavigationUserControlRegressionTests
     private sealed class TestNavigationUserControl : AvaloniaNavigationUserControl
     {
         /// <summary>Provides the InitializeForTest member.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void InitializeForTest() => OnInitialized();
     }
 }

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using ReactiveUI;
 using Splat;
@@ -267,6 +268,7 @@ public sealed class AvaloniaUiNavigationUserControlTests
         };
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public LeanBinding.IViewFor? ResolveViewUnsafe(object? viewModel, string? contract) => ResolveView(viewModel, contract);
     }
 
@@ -274,6 +276,7 @@ public sealed class AvaloniaUiNavigationUserControlTests
     private sealed class TestNavigationUserControl : UiNavigationUserControl
     {
         /// <summary>Initializes the navigation control for tests.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void InitializeForTest() => OnInitialized();
     }
 }

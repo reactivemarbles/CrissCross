@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -350,6 +351,7 @@ public partial class RichTextBox
     }
 
     /// <summary>Handles drag and drop enabled property updates.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnDragDropEnabledPropertyChanged() =>
         SetAllowDropOnSurfaces(IsDragDropEnabled && !IsReadOnlyInternal);
 
@@ -378,6 +380,7 @@ public partial class RichTextBox
 
     /// <summary>Gets the clipboard associated with the current top-level control.</summary>
     /// <returns>The platform clipboard when the control is attached to a top level.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private global::Avalonia.Input.Platform.IClipboard? GetSystemClipboard() =>
         TopLevel.GetTopLevel(this)?.Clipboard;
 

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.Statistics;
 
 /// <summary>A histogram that accumulates the number of values observed in a continuous range of evenly-sized, user defined bins.</summary>
@@ -49,9 +51,7 @@ public sealed class Histogram
         {
             throw new ArgumentException($"{lastBin} must be greater than {nameof(firstBin)}");
         }
-
-        var span = lastBin - firstBin;
-        var edges = new double[((int)(span / binSize)) + 1];
+        var edges = new double[((int)((lastBin - firstBin) / binSize)) + 1];
         for (int i = 0; i < edges.Length; i++)
         {
             edges[i] = firstBin + (i * binSize);
@@ -198,6 +198,7 @@ public sealed class Histogram
 
     /// <summary>Returns counts normalized so their sum equals one.</summary>
     /// <returns>The normalized bin probabilities.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double[] GetProbability() => GetProbability(1);
 
     /// <summary>Returns counts normalized so the sum of all values equals the specified scale.</summary>
@@ -222,6 +223,7 @@ public sealed class Histogram
 
     /// <summary>Returns each bin count scaled so the peak equals one.</summary>
     /// <returns>The normalized bin counts.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double[] GetNormalized() => GetNormalized(1);
 
     /// <summary>Returns each bin count scaled so the peak equals the specified value.</summary>
@@ -266,6 +268,7 @@ public sealed class Histogram
 
     /// <summary>Returns the cumulative probability histogram with a total scale of one.</summary>
     /// <returns>The fraction of counts in each bin and all lower bins.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double[] GetCumulativeProbability() => GetCumulativeProbability(1.0);
 
     /// <summary>Returns the cumulative probability histogram with the specified total scale.</summary>

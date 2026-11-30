@@ -4,6 +4,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ReactiveUI;
 
@@ -56,6 +57,7 @@ public class MainViewModel : RxObject
     }
 
     /// <summary>Initializes commands after the view model has been constructed.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void InitializeCommands() =>
         this.BuildComplete(() =>
             {

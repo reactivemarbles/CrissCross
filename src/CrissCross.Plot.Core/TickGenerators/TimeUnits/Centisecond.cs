@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot.TickGenerators.TimeUnits;
 
@@ -44,5 +45,6 @@ public class Centisecond : ITimeUnit
     }
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public DateTime Next(DateTime dateTime, int increment = 1) => dateTime.AddMilliseconds(increment * TimeUnitConstants.MillisecondsPerCentisecond);
 }

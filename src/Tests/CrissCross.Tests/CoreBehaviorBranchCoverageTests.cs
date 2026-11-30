@@ -2,6 +2,8 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Tests;
 
 /// <summary>Exercises public edge behavior that feeds core branch coverage.</summary>
@@ -116,8 +118,7 @@ public sealed class CoreBehaviorBranchCoverageTests
     {
         var start = new DateTimeOffset(2026, 9, 6, 8, 0, 0, TimeSpan.Zero);
         var end = start.AddHours(ExpectedTwoCount);
-        var reversedStart = end;
-        var reversed = new DateTimeRange(reversedStart, start, DateTimeRangePreset.Custom, ReviewKey);
+        var reversed = new DateTimeRange(end, start, DateTimeRangePreset.Custom, ReviewKey);
         var inclusive = new DateTimeRange(
             start,
             end,
@@ -341,10 +342,12 @@ public sealed class CoreBehaviorBranchCoverageTests
     {
         /// <summary>Gets the disposable collection owned by the object.</summary>
         /// <returns>The owned disposable collection.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public CompositeDisposable GetDisposables() => Disposables;
 
         /// <summary>Invokes the protected dispose path with the supplied flag.</summary>
         /// <param name="disposing">A value indicating whether managed resources should be disposed.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DisposeFromTest(bool disposing) => Dispose(disposing);
     }
 
@@ -353,6 +356,7 @@ public sealed class CoreBehaviorBranchCoverageTests
     private sealed class ActionDisposable(Action onDispose) : IDisposable
     {
         /// <summary>Invokes the configured disposal callback.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Dispose() => onDispose();
     }
 
@@ -386,6 +390,7 @@ public sealed class CoreBehaviorBranchCoverageTests
 
         /// <summary>Raises the event with the supplied arguments.</summary>
         /// <param name="args">The event arguments.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Raise(EventArgs args) => _raised?.Invoke(this, args);
     }
 
@@ -398,10 +403,12 @@ public sealed class CoreBehaviorBranchCoverageTests
         /// <summary>Determines whether the command can execute.</summary>
         /// <param name="parameter">The optional command parameter.</param>
         /// <returns><c>true</c>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
         /// <summary>Executes the command and raises the availability event.</summary>
         /// <param name="parameter">The optional command parameter.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Execute(object? parameter) => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates ticks from explicitly supplied date values.</summary>
@@ -62,11 +64,13 @@ public class DateTimeManual : ITickGenerator
 
     /// <summary>Adds a tick to the generator.</summary>
     /// <param name="tick">The tick to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Add(Tick tick) => _tickList.Add(tick);
 
     /// <summary>Adds a major tick at the specified date and label.</summary>
     /// <param name="position">The tick position.</param>
     /// <param name="label">The tick label.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2016",
@@ -75,6 +79,7 @@ public class DateTimeManual : ITickGenerator
 
     /// <summary>Adds a minor tick at the specified date.</summary>
     /// <param name="position">The tick position.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2016",

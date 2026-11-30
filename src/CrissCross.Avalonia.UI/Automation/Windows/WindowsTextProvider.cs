@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Peers;
@@ -32,21 +33,27 @@ internal sealed class WindowsTextProvider : IWindowsTextProvider
     private RichTextBox Editor => _node.Editor ?? throw new InvalidOperationException("The node does not own a rich document.");
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsTextRangeProvider GetDocumentRange() => _node.Context.Invoke<IWindowsTextRangeProvider>(() => CreateRange(0, Editor.Document.Length));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public WindowsSupportedTextSelection GetSupportedTextSelection() => _node.Context.Invoke(static () => WindowsSupportedTextSelection.Single);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsTextRangeProvider[] GetSelection() => _node.Context.Invoke<IWindowsTextRangeProvider[]>(() => [CreateRange(Editor.SelectionStart, Editor.SelectionEnd)]);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsTextRangeProvider[] GetVisibleRanges() => _node.Context.Invoke(GetVisibleRangesCore);
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsTextRangeProvider RangeFromChild(IWindowsRawElementProviderSimple childElement) => _node.Context.Invoke<IWindowsTextRangeProvider>(() => RangeFromChildCore(childElement));
 
     /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsTextRangeProvider RangeFromPoint(WindowsAutomationPoint point) => _node.Context.Invoke<IWindowsTextRangeProvider>(() =>
     {
         var offset = Editor.GetAutomationDocumentPosition(_node.Context.ToRootPoint(point.X, point.Y));
