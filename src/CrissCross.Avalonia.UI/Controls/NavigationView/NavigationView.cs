@@ -406,10 +406,7 @@ public partial class NavigationView : TemplatedControl, INavigationView
     /// <exception cref="InvalidOperationException">Thrown when <c>_serviceProvider.GetService(viewItem.TargetPageType)</c> is <see langword="null"/>.</exception>
     private object GetNavigationItemInstance(INavigationViewItem viewItem)
     {
-        if (viewItem.TargetPageType is null)
-        {
-            throw new ArgumentNullException(nameof(viewItem.TargetPageType));
-        }
+        ArgumentNullException.ThrowIfNull(viewItem.TargetPageType);
 
         if (_serviceProvider is not null)
         {

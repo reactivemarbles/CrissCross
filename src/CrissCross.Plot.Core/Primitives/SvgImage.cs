@@ -64,11 +64,12 @@ internal class SvgImage : IDisposable
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _canvas?.Dispose();
-            _stream.Dispose();
+            return;
         }
 
+        _canvas?.Dispose();
+        _stream.Dispose();
     }
 }

@@ -29,7 +29,6 @@ public static class Make
             return;
         }
 
-
         var eventName = uniquePerUser
             ? $"{appName}-{Environment.MachineName}-{Environment.UserDomainName}-{Environment.UserName}"
             : $"{appName}-{Environment.MachineName}";

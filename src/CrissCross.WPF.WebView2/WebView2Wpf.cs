@@ -473,21 +473,22 @@ public class WebView2Wpf : ContentControl, IWebView2
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            if (_parentWindow is not null)
-            {
-                _parentWindow.Loaded -= ParentWindow_Loaded;
-            }
-
-            _webBrowser.Unloaded -= OnWebBrowserUnloaded;
-            _webBrowser.Dispose();
-            _windowHost?.Close();
-            _windowHost?.Dispose();
-            _windowHost = null;
-            _parentWindow = null;
+            return;
         }
 
+        if (_parentWindow is not null)
+        {
+            _parentWindow.Loaded -= ParentWindow_Loaded;
+        }
+
+        _webBrowser.Unloaded -= OnWebBrowserUnloaded;
+        _webBrowser.Dispose();
+        _windowHost?.Close();
+        _windowHost?.Dispose();
+        _windowHost = null;
+        _parentWindow = null;
     }
 
     /// <summary>Runs the default Background Color Property Changed operation.</summary>

@@ -264,7 +264,7 @@ public class MessageBox : System.Windows.Window
     public async Task<MessageBoxResult> ShowDialogAsync(bool showAsDialog, CancellationToken cancellationToken)
     {
         Tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        var tokenRegistration = cancellationToken.Register(
+        var tokenRegistration = cancellationToken.UnsafeRegister(
             o => Tcs.TrySetCanceled((CancellationToken)o!),
             cancellationToken);
 

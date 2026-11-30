@@ -444,7 +444,7 @@ public class ContentDialog : ContentControl
         }
 
         Tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        var tokenRegistration = cancellationToken.Register(
+        var tokenRegistration = cancellationToken.UnsafeRegister(
             o => Tcs.TrySetCanceled((CancellationToken)o!),
             cancellationToken);
 

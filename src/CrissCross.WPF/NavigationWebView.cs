@@ -422,13 +422,14 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _webBrowser.Dispose();
-            _navigationWindowHost?.Close();
-            _navigationWindowHost?.Dispose();
+            return;
         }
 
+        _webBrowser.Dispose();
+        _navigationWindowHost?.Close();
+        _navigationWindowHost?.Dispose();
     }
 
     /// <summary>Runs the default Background Color Property Changed operation.</summary>

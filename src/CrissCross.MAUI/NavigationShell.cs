@@ -357,20 +357,21 @@ public partial class NavigationShell
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            UnregisterNavigationHost();
-
-            foreach (var subscription in _subscriptions)
-            {
-                subscription.Dispose();
-            }
-
-            _subscriptions.Clear();
-            _canNavigateBackSubject.Dispose();
-            _currentViewModel.Dispose();
+            return;
         }
 
+        UnregisterNavigationHost();
+
+        foreach (var subscription in _subscriptions)
+        {
+            subscription.Dispose();
+        }
+
+        _subscriptions.Clear();
+        _canNavigateBackSubject.Dispose();
+        _currentViewModel.Dispose();
     }
 
     /// <summary>Runs the name Changed operation.</summary>

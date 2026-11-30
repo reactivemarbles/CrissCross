@@ -418,14 +418,15 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            ViewModelRoutedViewHostMixins.UnregisterNavigationHost(this);
-            _navigationResultSubscription?.Dispose();
-            _canNavigateBackSubject.Dispose();
-            _currentViewModel.Dispose();
+            return;
         }
 
+        ViewModelRoutedViewHostMixins.UnregisterNavigationHost(this);
+        _navigationResultSubscription?.Dispose();
+        _canNavigateBackSubject.Dispose();
+        _currentViewModel.Dispose();
     }
 
     /// <summary>Handles a navigation result.</summary>

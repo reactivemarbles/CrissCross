@@ -21,7 +21,7 @@ internal static class CancellationExtensions
         {
             var tcs = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
             var registration = default(CancellationTokenRegistration);
-            registration = cancellationToken.Register(
+            registration = cancellationToken.UnsafeRegister(
                 o =>
                 {
                     if (o is TaskCompletionSource<int> tcs)

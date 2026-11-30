@@ -152,11 +152,13 @@ internal static class NavigationViewActivator
             var fullyResolved = true;
             foreach (var parameter in parameters)
             {
-                if (ResolveConstructorParameter(parameter.ParameterType, dataContext) is null)
+                if (ResolveConstructorParameter(parameter.ParameterType, dataContext) is not null)
                 {
-                    fullyResolved = false;
-                    break;
+                    continue;
                 }
+
+                fullyResolved = false;
+                break;
             }
 
             if (!fullyResolved || parameters.Length <= 0 || parameters.Length >= selectedScore)

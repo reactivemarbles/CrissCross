@@ -72,7 +72,7 @@ public static class Program
             .FirstAsync()
             .ConfigureAwait(false);
 
-        Console.Out.WriteLine(
+        await Console.Out.WriteLineAsync(
             $"ViewModel-first: {resolution.ViewModel.Source} -> {resolution.View.GetType().Name}; navigation type is {resolution.NavigationType}.");
     }
 
@@ -86,7 +86,7 @@ public static class Program
             .FirstAsync()
             .ConfigureAwait(false);
 
-        Console.Out.WriteLine(
+        await Console.Out.WriteLineAsync(
             $"View-first: {resolution.View.GetType().Name} -> {resolution.ViewModel.Source}; the view model is assigned to the view.");
     }
 
@@ -110,9 +110,9 @@ public static class Program
             .FirstAsync()
             .ConfigureAwait(false);
 
-        Console.Out.WriteLine(
+        await Console.Out.WriteLineAsync(
             $"Interface ViewModel key: {summary.View.GetType().Name}, contract '{summary.Contract}', parameter '{((CustomerNavigationParameter)summary.Parameter!).CustomerId}'.");
-        Console.Out.WriteLine($"Runtime View key: {detail.View.GetType().Name}, contract '{detail.Contract}'.");
+        await Console.Out.WriteLineAsync($"Runtime View key: {detail.View.GetType().Name}, contract '{detail.Contract}'.");
     }
 
     /// <summary>Demonstrates identity-preserving ViewModel and View inputs.</summary>
@@ -133,8 +133,8 @@ public static class Program
             .FirstAsync()
             .ConfigureAwait(false);
 
-        Console.Out.WriteLine($"Supplied ViewModel preserved: {ReferenceEquals(suppliedViewModel, viewModelResolution.ViewModel)}.");
-        Console.Out.WriteLine($"Supplied View and compatible ViewModel preserved: {ReferenceEquals(suppliedView, viewResolution.View)}.");
+        await Console.Out.WriteLineAsync($"Supplied ViewModel preserved: {ReferenceEquals(suppliedViewModel, viewModelResolution.ViewModel)}.");
+        await Console.Out.WriteLineAsync($"Supplied View and compatible ViewModel preserved: {ReferenceEquals(suppliedView, viewResolution.View)}.");
     }
 
     /// <summary>Demonstrates observable cancellation before factories can create a navigation pair.</summary>
@@ -155,7 +155,7 @@ public static class Program
         }
         catch (OperationCanceledException)
         {
-            Console.Out.WriteLine("Cancellation: the observable stopped before resolving a view and view model.");
+            await Console.Out.WriteLineAsync("Cancellation: the observable stopped before resolving a view and view model.");
         }
     }
 
