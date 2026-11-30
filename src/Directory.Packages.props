@@ -6,7 +6,7 @@
     <AvaloniaVersion>12.2.0</AvaloniaVersion>
     <ReactiveUIVersion>28.0.0</ReactiveUIVersion>
     <ReactiveUIBindingVersion>12.1.0</ReactiveUIBindingVersion>
-    <ReactiveUIPrimitivesVersion>10.2.4</ReactiveUIPrimitivesVersion>
+    <ReactiveUIPrimitivesVersion>10.3.0</ReactiveUIPrimitivesVersion>
     <DotNet10Version>10.0.15</DotNet10Version>
     <DotNet11Version>11.0.0</DotNet11Version>
     <ExtensionsHostingVersion>7.0.1</ExtensionsHostingVersion>
