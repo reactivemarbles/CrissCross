@@ -20,6 +20,7 @@ internal static class ThrowHelper
     internal static void ThrowIfNull(object? value, string paramName) =>
         ArgumentNullException.ThrowIfNull(value, paramName);
 #else
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     internal static void ThrowIfNull(object? value, string paramName)
     {
         if (value is not null)
@@ -56,6 +57,8 @@ internal static class ThrowHelper
     internal static void ThrowIfNegative(int value, string paramName) =>
         ArgumentOutOfRangeException.ThrowIfNegative(value, paramName);
 #else
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     internal static void ThrowIfNegative(int value, string paramName)
     {
         if (value >= 0)

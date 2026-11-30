@@ -44,6 +44,7 @@ internal static class ThrowHelper
     /// <param name="value">The value to validate.</param>
     /// <param name="paramName">The parameter name.</param>
     /// <param name="message">The exception message to use when the value is zero.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     internal static void ThrowIfZero(uint value, string paramName, string? message = null)
     {
         if (value != 0)

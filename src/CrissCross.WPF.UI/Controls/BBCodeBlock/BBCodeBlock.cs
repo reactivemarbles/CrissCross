@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -128,6 +129,7 @@ public class BBCodeBlock : TextBlock, ICommandSource
     /// <summary>Updates rendered content when the source property changes.</summary>
     /// <param name="dependencyObject">The changed control.</param>
     /// <param name="eventArgs">The property change.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnBBCodeChanged(
         DependencyObject dependencyObject,
         DependencyPropertyChangedEventArgs eventArgs) =>

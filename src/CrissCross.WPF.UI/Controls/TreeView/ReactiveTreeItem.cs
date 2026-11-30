@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if REACTIVELIST_REACTIVE
 using CP.Reactive.Collections;
 #else
@@ -84,6 +85,7 @@ public abstract partial class ReactiveTreeItem : RxObject
     }
 
     /// <summary>Removes the selected child and its children.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveChild() => _parent?.Children.Remove(this);
 
     /// <summary>Expands the path.</summary>

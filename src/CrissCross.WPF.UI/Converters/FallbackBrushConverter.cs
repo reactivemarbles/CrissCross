@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 #nullable enable
+using System.Runtime.CompilerServices;
 using System.Windows.Data;
 
 #if REACTIVELIST_REACTIVE
@@ -41,6 +42,7 @@ public sealed class FallbackBrushConverter : IValueConverter
     /// <param name="parameter">The parameter.</param>
     /// <param name="culture">The culture value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         Binding.DoNothing;
 }

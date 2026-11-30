@@ -5,6 +5,7 @@
 #if NET6_0_OR_GREATER
 using System.Runtime.InteropServices;
 #endif
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
 
 #if REACTIVELIST_REACTIVE
@@ -57,18 +58,22 @@ public class Tracker(IStore store)
     /// start listening for events that indicate persisting new data is required.
     /// </summary>
     /// <param name="target">The target.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Track(object target) => Track(target, Configure(target));
 
     /// <summary>Apply any previously stored data to the target object.</summary>
     /// <param name="target">The target.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Apply(object target) => Configure(target).Apply(target);
 
     /// <summary>Apply specified defaults to the tracked properties of the target object.</summary>
     /// <param name="target">The target.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ApplyDefaults(object target) => Configure(target).ApplyDefaults(target);
 
     /// <summary>Forget any saved state for the object with the specified id.</summary>
     /// <param name="id">The identifier.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Forget(string id) => Store.ClearData(id);
 
     /// <summary>Forget any saved state for the target object.</summary>
@@ -80,6 +85,7 @@ public class Tracker(IStore store)
     }
 
     /// <summary>Forget all saved state.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ForgetAll() => Store.ClearAll();
 
     /// <summary>Gets or creates a tracking configuration for the target object.</summary>
@@ -183,6 +189,7 @@ public class Tracker(IStore store)
 
     /// <summary>Persists the tracked properties of the target object.</summary>
     /// <param name="target">The target.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Persist(object target) => Configure(target).Persist(target);
 
     /// <summary>Runs a global persist for all objects that are still alive and tracked.</summary>

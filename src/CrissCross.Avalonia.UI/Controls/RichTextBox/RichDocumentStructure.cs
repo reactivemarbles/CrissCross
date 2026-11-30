@@ -110,6 +110,7 @@ internal static class RichDocumentStructure
     /// <param name="attribute">The attribute name.</param>
     /// <param name="fallback">The default value.</param>
     /// <returns>The geometry value.</returns>
+    /// <exception cref="FormatException">The operation cannot complete.</exception>
     private static double ReadNumber(IElement element, string attribute, double fallback)
     {
         var value = element.GetAttribute(attribute);

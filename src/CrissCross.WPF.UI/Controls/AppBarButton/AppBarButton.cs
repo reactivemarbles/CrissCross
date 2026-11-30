@@ -331,6 +331,7 @@ public class AppBarButton : WpfButton
         /// <summary>Loads and parses an icon geometry.</summary>
         /// <param name="icon">The icon to load.</param>
         /// <returns>The parsed icon geometry.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         private Geometry LoadIcon(AppBarIcons icon)
         {
             var iconName = icon.ToString();

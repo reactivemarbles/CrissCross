@@ -121,6 +121,8 @@ internal static partial class WindowsPatternAdapters
         /// <param name="row">The logical row.</param>
         /// <param name="column">The logical column.</param>
         /// <returns>The cell node.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+        /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
         private WindowsAutomationNode FindItem(int row, int column)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(row);

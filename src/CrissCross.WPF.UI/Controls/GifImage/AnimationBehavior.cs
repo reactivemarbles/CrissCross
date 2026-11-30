@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Markup;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -122,30 +123,35 @@ public static class AnimationBehavior
     /// <summary>Adds the animation completed handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddAnimationCompletedHandler(DependencyObject d, AnimationCompletedEventHandler handler) =>
         (d as UIElement)?.AddHandler(AnimationCompletedEvent, handler);
 
     /// <summary>Adds the animation started handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddAnimationStartedHandler(DependencyObject d, AnimationStartedEventHandler handler) =>
         (d as UIElement)?.AddHandler(AnimationStartedEvent, handler);
 
     /// <summary>Adds the download progress handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddDownloadProgressHandler(DependencyObject d, DownloadProgressEventHandler handler) =>
         (d as UIElement)?.AddHandler(DownloadProgressEvent, handler);
 
     /// <summary>Adds the error handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddErrorHandler(DependencyObject d, AnimationErrorEventHandler handler) =>
         (d as UIElement)?.AddHandler(ErrorEvent, handler);
 
     /// <summary>Adds the loaded handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddLoadedHandler(DependencyObject d, RoutedEventHandler handler) =>
         (d as UIElement)?.AddHandler(LoadedEvent, handler);
 
@@ -229,30 +235,35 @@ public static class AnimationBehavior
     /// <summary>Removes the animation completed handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveAnimationCompletedHandler(DependencyObject d, AnimationCompletedEventHandler handler) =>
         (d as UIElement)?.RemoveHandler(AnimationCompletedEvent, handler);
 
     /// <summary>Removes the animation started handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveAnimationStartedHandler(DependencyObject d, AnimationStartedEventHandler handler) =>
         (d as UIElement)?.RemoveHandler(AnimationStartedEvent, handler);
 
     /// <summary>Removes the download progress handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveDownloadProgressHandler(DependencyObject d, DownloadProgressEventHandler handler) =>
         (d as UIElement)?.RemoveHandler(DownloadProgressEvent, handler);
 
     /// <summary>Removes the error handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveErrorHandler(DependencyObject d, AnimationErrorEventHandler handler) =>
         (d as UIElement)?.RemoveHandler(ErrorEvent, handler);
 
     /// <summary>Removes the loaded handler.</summary>
     /// <param name="d">The d.</param>
     /// <param name="handler">The handler.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveLoadedHandler(DependencyObject d, RoutedEventHandler handler) =>
         (d as UIElement)?.RemoveHandler(LoadedEvent, handler);
 
@@ -329,6 +340,7 @@ public static class AnimationBehavior
     /// <summary>Provides the OnDownloadProgress member.</summary>
     /// <param name="image">The image value.</param>
     /// <param name="downloadPercentage">The downloadPercentage value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void OnDownloadProgress(System.Windows.Controls.Image image, int downloadPercentage) =>
         image.RaiseEvent(new DownloadProgressEventArgs(image, downloadPercentage));
 
@@ -336,6 +348,7 @@ public static class AnimationBehavior
     /// <param name="image">The image value.</param>
     /// <param name="exception">The exception value.</param>
     /// <param name="kind">The kind value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void OnError(System.Windows.Controls.Image image, Exception exception, AnimationErrorKind kind) =>
         image.RaiseEvent(new AnimationErrorEventArgs(image, exception, kind));
 
@@ -356,24 +369,28 @@ public static class AnimationBehavior
     /// <summary>Provides the AnimatorAnimationCompleted member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void AnimatorAnimationCompleted(object? sender, AnimationCompletedEventArgs e) =>
         (e.Source as System.Windows.Controls.Image)?.RaiseEvent(e);
 
     /// <summary>Provides the AnimatorAnimationStarted member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void AnimatorAnimationStarted(object? sender, AnimationStartedEventArgs e) =>
         RaiseAnimationEvent(e.Source as System.Windows.Controls.Image, e);
 
     /// <summary>Raises an animation routed event on its image source.</summary>
     /// <param name="image">The image source.</param>
     /// <param name="eventArgs">The routed event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void RaiseAnimationEvent(System.Windows.Controls.Image? image, RoutedEventArgs eventArgs) =>
         image?.RaiseEvent(eventArgs);
 
     /// <summary>Provides the AnimatorError member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void AnimatorError(object? sender, AnimationErrorEventArgs e) => (e.Source as UIElement)?.RaiseEvent(e);
 
     /// <summary>Provides the CheckDesignMode member.</summary>
@@ -628,15 +645,18 @@ public static class AnimationBehavior
     /// <summary>ReSharper disable once UnusedParameter.Local (used in WPF).</summary>
     /// <param name="obj">The obj value.</param>
     /// <returns><c>true</c> when the object is in design mode; otherwise, <c>false</c>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsInDesignMode(DependencyObject obj) => DesignerProperties.GetIsInDesignMode(obj);
 
     /// <summary>Provides the IsLoaded member.</summary>
     /// <param name="element">The element value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsLoaded(FrameworkElement element) => element.IsLoaded;
 
     /// <summary>Provides the OnLoaded member.</summary>
     /// <param name="sender">The event sender.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void OnLoaded(System.Windows.Controls.Image sender) => sender.RaiseEvent(new(LoadedEvent, sender));
 
     /// <summary>Provides the RepeatBehaviorChanged member.</summary>
@@ -652,6 +672,7 @@ public static class AnimationBehavior
     /// <summary>Provides the SetAnimator member.</summary>
     /// <param name="obj">The obj value.</param>
     /// <param name="value">The value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void SetAnimator(DependencyObject obj, Animator? value) => obj.SetValue(AnimatorProperty, value);
 
     /// <summary>Provides the SetAnimatorCore member.</summary>
@@ -669,6 +690,7 @@ public static class AnimationBehavior
     /// <summary>Provides the SetSeqNum member.</summary>
     /// <param name="obj">The obj value.</param>
     /// <param name="value">The value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void SetSeqNum(DependencyObject obj, int value) => obj.SetValue(SeqNumProperty, value);
 
     /// <summary>Provides the SetStaticImage member.</summary>

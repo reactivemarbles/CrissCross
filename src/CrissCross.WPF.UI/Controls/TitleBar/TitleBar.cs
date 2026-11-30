@@ -537,6 +537,7 @@ public class TitleBar : Control, IThemeControl
 
     /// <summary>Provides the OnTemplateButtonClick member.</summary>
     /// <param name="buttonType">The buttonType value.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private void OnTemplateButtonClick(TitleBarButtonType buttonType) =>
         _ = buttonType switch
         {

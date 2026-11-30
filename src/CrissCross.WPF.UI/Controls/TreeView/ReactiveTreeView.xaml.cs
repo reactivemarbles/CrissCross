@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using ReactiveUI;
 using Splat;
 
@@ -65,6 +66,7 @@ public partial class ReactiveTreeView : IViewFor<ReactiveTreeViewModel>
 
     /// <summary>Connects the tree items to the active view model.</summary>
     /// <param name="disposables">The activation disposables.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnActivated(ActivationDisposable disposables) =>
         this.WhenAnyValue(static v => v.ViewModel)
             .Where(static vm => vm is not null)

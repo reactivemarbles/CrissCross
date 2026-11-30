@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 #if REACTIVELIST_REACTIVE
@@ -178,6 +179,7 @@ public class TitleBarButton : Button
     /// <summary>Provides the ButtonTypePropertyCallback member.</summary>
     /// <param name="d">The d value.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ButtonTypePropertyCallback(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((TitleBarButton)d).UpdateReturnValue((TitleBarButtonType)e.NewValue);
 
     /// <summary>Applies hover state and returns a hit-test result.</summary>
@@ -215,6 +217,7 @@ public class TitleBarButton : Button
     }
 
     /// <summary>Provides the TitleBarButton_Unloaded member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void TitleBarButton_Unloaded() =>
         DependencyPropertyDescriptor
             .FromProperty(ButtonsForegroundProperty, typeof(Brush))
@@ -232,11 +235,13 @@ public class TitleBarButton : Button
     /// <summary>Provides the OnButtonsForegroundChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnButtonsForegroundChanged(object? sender, EventArgs e) =>
         SetCurrentValue(RenderButtonsForegroundProperty, IsHovered ? MouseOverButtonsForeground : ButtonsForeground);
 
     /// <summary>Provides the UpdateReturnValue member.</summary>
     /// <param name="buttonType">The buttonType value.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private void UpdateReturnValue(TitleBarButtonType buttonType) =>
         _returnValue = buttonType switch
         {

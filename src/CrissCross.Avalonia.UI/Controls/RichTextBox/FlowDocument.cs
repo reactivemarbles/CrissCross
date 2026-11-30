@@ -195,6 +195,7 @@ public sealed class FlowDocument
     /// <summary>Provides the ThrowIfNegative member.</summary>
     /// <param name="value">The value.</param>
     /// <param name="name">The name value.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private static void ThrowIfNegative(int value, string name)
     {
         if (value >= 0)
@@ -320,6 +321,7 @@ public sealed class FlowDocument
     /// <summary>Provides the ValidateOffset member.</summary>
     /// <param name="offset">The offset value.</param>
     /// <param name="allowEnd">The allowEnd value.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private void ValidateOffset(int offset, bool allowEnd)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
@@ -432,6 +434,8 @@ public sealed class FlowDocument
 
     /// <summary>Provides the ValidatePointer member.</summary>
     /// <param name="pointer">The pointer value.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     private void ValidatePointer(TextPointer pointer)
     {
         ArgumentNullException.ThrowIfNull(pointer);

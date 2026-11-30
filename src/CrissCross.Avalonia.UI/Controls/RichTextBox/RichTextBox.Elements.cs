@@ -100,6 +100,7 @@ public partial class RichTextBox
 
     /// <summary>Sets the alignment of paragraphs intersecting the selection.</summary>
     /// <param name="alignment">The paragraph alignment.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public void SetSelectionParagraphAlignment(TextAlignment alignment)
     {
         var value = alignment switch

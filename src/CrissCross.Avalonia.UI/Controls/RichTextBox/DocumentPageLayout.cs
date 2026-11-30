@@ -73,6 +73,7 @@ internal static class DocumentPageLayout
 
     /// <summary>Validates measured geometry before partitioning.</summary>
     /// <param name="line">The measured line.</param>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     private static void ValidateLine(MeasuredLine line)
     {
         if (double.IsFinite(line.Height) && line.Height >= 0 && line.Start >= 0 && line.End >= line.Start)

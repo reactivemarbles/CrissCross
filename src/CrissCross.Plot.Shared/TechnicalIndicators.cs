@@ -336,6 +336,7 @@ public static class TechnicalIndicators
     /// <summary>Validates a study input.</summary>
     /// <param name="source">The input series.</param>
     /// <param name="period">The requested period.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private static void Validate(PlotSeriesData source, int period)
     {
         ThrowHelper.ThrowIfNull(source, nameof(source));

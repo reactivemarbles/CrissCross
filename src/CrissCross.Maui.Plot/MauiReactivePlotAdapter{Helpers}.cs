@@ -143,6 +143,7 @@ internal sealed partial class MauiReactivePlotAdapter
     /// <param name="plottable">The plottable to update.</param>
     /// <param name="name">The series name.</param>
     /// <param name="showInLegend">Whether the label is visible in the legend.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private static void SetLegendText(IPlottable plottable, string name, bool showInLegend)
     {
         var legendText = showInLegend ? name : string.Empty;

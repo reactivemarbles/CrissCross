@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.Plot;
 using CrissCross.Plot.Plottables;
 #if !REACTIVE_SHIM
@@ -252,6 +253,7 @@ public partial class AxisLinesUI : RxObject
     /// <summary>Adds a vertical line to the plot at the specified position.</summary>
     /// <remarks>The line's appearance, including color and width, is determined by the current chart
     /// settings. The line will display the label text specified by the LabelText property.</remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CreateVerticalLine() => CreateVerticalLine(0.0);
 
     /// <summary>Adds a vertical line to the plot at the specified position.</summary>
@@ -266,6 +268,7 @@ public partial class AxisLinesUI : RxObject
     /// <summary>Adds a horizontal line to the plot at the specified vertical position.</summary>
     /// <remarks>The line's appearance, including color, width, label text, and alignment, is determined by
     /// the current chart settings. Use this method to highlight a specific value or threshold on the plot.</remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CreateHorizontalLine() => CreateHorizontalLine(0.0);
 
     /// <summary>Adds a horizontal line to the plot at the specified vertical position.</summary>
@@ -282,6 +285,7 @@ public partial class AxisLinesUI : RxObject
 
     /// <summary>Provides the UpdateAxisLineSubscription member.</summary>
     /// <param name="observable">The observable value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateAxisLineSubscription(IObservable<(string? Name, double? Position)> observable) =>
         observable
             .SubscribeOn(RxSchedulers.TaskpoolScheduler) // Procesa en un hilo de fondo

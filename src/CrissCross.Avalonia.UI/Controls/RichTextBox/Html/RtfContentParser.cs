@@ -268,6 +268,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Combines binary or hexadecimal picture bytes.</summary>
     /// <param name = "tokens">The tokens input.</param>
     /// <returns>The conversion result.</returns>
+    /// <exception cref="FormatException">The operation cannot complete.</exception>
     private static List<byte> ReadPictureData(List<Token> tokens)
     {
         var data = new List<byte>();
@@ -510,6 +511,7 @@ internal sealed class RtfContentParser(string source)
 
     /// <summary>Reads the default font and rejects unsupported byte encodings.</summary>
     /// <param name = "token">The token input.</param>
+    /// <exception cref="NotSupportedException">The operation is not supported.</exception>
     private void CheckHeader(Token token)
     {
         if (token.Word == "deff")

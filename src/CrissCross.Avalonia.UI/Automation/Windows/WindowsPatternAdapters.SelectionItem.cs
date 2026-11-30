@@ -55,6 +55,7 @@ internal static partial class WindowsPatternAdapters
 
         /// <summary>Resolves an explicitly composed provider through its public parent peers.</summary>
         /// <returns>The selection container node.</returns>
+        /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
         private WindowsAutomationNode? FindSelectionContainer()
         {
             var container = _provider.SelectionContainer;

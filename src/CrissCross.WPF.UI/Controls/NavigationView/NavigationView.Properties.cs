@@ -5,6 +5,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Animations;
@@ -674,6 +675,7 @@ public partial class NavigationView
     /// <summary>Provides the OnFooterMenuItems_CollectionChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnFooterMenuItems_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         OnMenuItems_CollectionChanged(sender, e);
 }

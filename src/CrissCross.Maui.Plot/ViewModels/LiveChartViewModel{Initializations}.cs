@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.Plot;
 using SkiaSharp.Views.Maui;
 #if !REACTIVE_SHIM
@@ -95,6 +96,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Initializes scatter plot lines using the provided collection of observable data series.</summary>
     /// <param name="observables">The observables value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeScatterPlotLines(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -105,6 +107,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Initializes plot lines for scatter plots using a collection of observable point sequences.</summary>
     /// <param name="observables">The observables value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForScatterObservablesPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -115,6 +118,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Initializes plot lines for signal data using the provided collection of observables.</summary>
     /// <param name="observables">The observables value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeSignalPlotLines(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -125,6 +129,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Provides the InitializeSignalPlotLines member.</summary>
     /// <param name="data">The data value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeSignalPlotLines(
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data) =>
         InitializeGenericPlotLines(
@@ -138,6 +143,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Initializes plot lines with data points for the data logger using the provided observables.</summary>
     /// <param name="observables">The observables value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeDataLoggerPlotLinesWithPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>> observables) =>
         InitializeGenericPlotLines(
@@ -151,6 +157,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Initializes plot lines for a single set of signal points using the specified data tuple.</summary>
     /// <param name="data">The data value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalPoints(
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data) =>
         InitializeGenericPlotLines(
@@ -165,6 +172,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Provides the InitializeLinesForSignalPoints member.</summary>
     /// <param name="data">The data value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalPoints(
         IEnumerable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> data) =>
         InitializeGenericPlotLines(
@@ -182,6 +190,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="observables">The observables value.</param>
     /// <param name="fs">The fs value.</param>
     /// <param name="sampleCount">The sample count value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeLinesForSignalObservablesPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>> observables,
         int fs,
@@ -264,6 +273,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Gets the plottable from a plot UI object.</summary>
     /// <param name="newItem">The plot UI object.</param>
     /// <returns>The plottable.</returns>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     private static IPlottable GetPlottable(object newItem) =>
         newItem switch
         {
@@ -377,6 +387,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Assigns the default Y axis.</summary>
     /// <param name="line">The plottable line.</param>
     /// <param name="lineUI">The plot UI element.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void AssignDefaultYAxis(IPlottable line, IPlottableUI lineUI) => AssignYAxis(0, line, lineUI);
 
     /// <summary>Gets a visible Y axis by index.</summary>
@@ -413,6 +424,7 @@ public partial class LiveChartViewModel : RxObject
     /// in the current mouse coordinates being emitted to observers. The observable sequence automatically retries on
     /// transient errors and disposes of its subscription when the parent disposables are disposed. This method should
     /// be called during view model initialization to ensure mouse coordinate updates are available.</remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void InitializeMouseObservable() =>
         EventSignal
             .From<EventHandler<SKTouchEventArgs>, SKTouchEventArgs>(

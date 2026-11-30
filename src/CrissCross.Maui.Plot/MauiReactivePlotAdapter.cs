@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
@@ -205,6 +206,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Creates plot-type specific adapter state.</summary>
     /// <param name="plotType">The plot type.</param>
     /// <returns>The initialized adapter state.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private PlotAdapterInitialization CreateInitialization(PlotType plotType) =>
         plotType switch
         {
@@ -274,6 +276,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Throws when the adapter has been disposed.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void EnsureNotDisposed() =>
         ThrowHelper.ThrowIfDisposed(_disposed, this);
 
@@ -298,6 +301,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
 
     /// <summary>Resolves the update applier for the current plot type.</summary>
     /// <returns>The update applier.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private Action<ReactivePlotUpdate> ResolvePlotUpdateApplier() =>
         PlotType switch
         {
@@ -315,6 +319,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
 
     /// <summary>Applies a signal XY update after preparing snapshot values.</summary>
     /// <param name="update">The update value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ApplySignalXySnapshot(ReactivePlotUpdate update) =>
         ApplySignalXy(PrepareSnapshotUpdate(update));
 
@@ -572,6 +577,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies the fixed-buffer stream view and sample interval.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private void ApplyStreamerSettings()
     {
         if (_ui is not StreamerUI { PlotLine: { } streamer })
@@ -621,12 +627,14 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
 
     /// <summary>Applies a data logger update.</summary>
     /// <param name="update">The update value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ApplyDataLogger(ReactivePlotUpdate update) =>
         _dataLoggerSubject?.OnNext(
             (update.Key.Name, CopyToList(update.Y), update.Key.Axis, Math.Min(update.MaxPoints ?? int.MaxValue, GetPointLimit())));
 
     /// <summary>Applies a streamer update.</summary>
     /// <param name="update">The update value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ApplyStreamer(ReactivePlotUpdate update) =>
         _streamerSubject?.OnNext((update.Key.Name, CopyToList(update.Y), CopyToList(update.X), update.Key.Axis));
 

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
 #if REACTIVELIST_REACTIVE
@@ -594,6 +595,7 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
 
     /// <summary>Gets the main menu collection for listener registration.</summary>
     /// <returns>The main menu collection.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ObservableCollection<FrameworkElement> GetMainMenu() => MainMenu;
 
     /// <summary>Determines whether the specified call is busy.</summary>
@@ -714,20 +716,24 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
     /// <summary>Called when [close window].</summary>
     /// <param name="target">The target.</param>
     /// <param name="e">The <see cref="ExecutedRoutedEventArgs"/> instance containing the event data.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnCloseWindow(object target, ExecutedRoutedEventArgs e) => SystemCommands.CloseWindow(this);
 
     /// <summary>Called when [maximize window].</summary>
     /// <param name="target">The target.</param>
     /// <param name="e">The <see cref="ExecutedRoutedEventArgs"/> instance containing the event data.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnMaximizeWindow(object target, ExecutedRoutedEventArgs e) => SystemCommands.MaximizeWindow(this);
 
     /// <summary>Called when [minimize window].</summary>
     /// <param name="target">The target.</param>
     /// <param name="e">The <see cref="ExecutedRoutedEventArgs"/> instance containing the event data.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnMinimizeWindow(object target, ExecutedRoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
 
     /// <summary>Called when [restore window].</summary>
     /// <param name="target">The target.</param>
     /// <param name="e">The <see cref="ExecutedRoutedEventArgs"/> instance containing the event data.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRestoreWindow(object target, ExecutedRoutedEventArgs e) => SystemCommands.RestoreWindow(this);
 }

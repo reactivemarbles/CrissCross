@@ -80,6 +80,7 @@ internal sealed class RichTextStoryAutomationPeer : ControlAutomationPeer, IValu
 
     /// <summary>Rejects changes to the separate read-only story.</summary>
     /// <param name="value">The proposed replacement.</param>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public void SetValue(string? value) => throw new InvalidOperationException("Page stories are read-only.");
 
     /// <summary>Invokes a story hyperlink through the editor's host event.</summary>

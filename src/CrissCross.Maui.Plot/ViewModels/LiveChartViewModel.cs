@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if REACTIVE_SHIM
 using CP.Reactive.Collections;
 #else
@@ -697,6 +698,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Logs a failure while publishing the current mouse location.</summary>
     /// <param name="exception">The publishing failure.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void LogMouseLocationError(Exception exception) => MouseLocationErrorLog(Logger, exception);
 
     /// <summary>

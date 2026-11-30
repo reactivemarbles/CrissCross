@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
@@ -145,6 +146,7 @@ public partial class NavigationModel : RxObject
     /// <returns>
     ///   <c>true</c> if [is name visible]; otherwise, <c>false</c>.
     /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<Visibility> ObserveIsNameVisible() =>
         this.WhenAnyValue(
             static x => x.IsExpanded,
@@ -153,16 +155,19 @@ public partial class NavigationModel : RxObject
 
     /// <summary>Provides the IsSelectedVisible member.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<Visibility> ObserveIsSelectedVisible() =>
         this.WhenAnyValue(static x => x.IsSelected).Select(static x => x ? Visibility.Visible : Visibility.Hidden);
 
     /// <summary>Provides the IsExpanderHorizontalAlignment member.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<HorizontalAlignment> ObserveIsExpanderHorizontalAlignment() =>
         this.WhenAnyValue(static x => x.IsExpander).Select(static x => x ? HorizontalAlignment.Left : HorizontalAlignment.Stretch);
 
     /// <summary>Provides the IsExpanderVerticalAlignment member.</summary>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IObservable<VerticalAlignment> ObserveIsExpanderVerticalAlignment() =>
         this.WhenAnyValue(static x => x.IsExpander).Select(static x => x ? VerticalAlignment.Top : VerticalAlignment.Stretch);
 

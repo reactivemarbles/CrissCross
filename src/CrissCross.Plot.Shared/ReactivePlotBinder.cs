@@ -5,6 +5,7 @@
 #if NET6_0_OR_GREATER
 using System.Runtime.InteropServices;
 #endif
+using System.Runtime.CompilerServices;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
@@ -55,6 +56,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
     }
 
     /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReactivePlotConnection Bind(LiveChartViewModel chart, IEnumerable<IReactivePlotSource> sources) =>
         Bind(chart, sources, null);
 
@@ -72,6 +74,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
     /// <summary>Binds the supplied sources using the adapter factory supplied to the constructor.</summary>
     /// <param name="sources">The sources to bind.</param>
     /// <returns>An owned connection.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReactivePlotConnection Bind(IEnumerable<IReactivePlotSource> sources) => Bind(sources, null);
 
     /// <summary>Binds the supplied sources using the adapter factory supplied to the constructor.</summary>
@@ -168,6 +171,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
     /// <typeparam name="T">The collaborator type.</typeparam>
     /// <param name="value">The collaborator value.</param>
     /// <param name="parameterName">The public parameter name.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ValidateBindingArgument<T>(T value, string parameterName)
         where T : class => ThrowHelper.ThrowIfNull(value, parameterName);
 

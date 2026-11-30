@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Media.Animation;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Controls.Decoding;
@@ -63,6 +64,7 @@ internal sealed class ImageAnimator : Animator
     /// <param name="progress">The progress value.</param>
     /// <param name="image">The image value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task<ImageAnimator> CreateAsync(
         Uri sourceUri,
         RepeatBehavior repeatBehavior,
@@ -76,6 +78,7 @@ internal sealed class ImageAnimator : Animator
     /// <param name="image">The image value.</param>
     /// <param name="cacheFrameDataInMemory">The cacheFrameDataInMemory value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task<ImageAnimator> CreateAsync(
         Uri sourceUri,
         RepeatBehavior repeatBehavior,
@@ -93,6 +96,7 @@ internal sealed class ImageAnimator : Animator
     /// <param name="repeatBehavior">The repeatBehavior value.</param>
     /// <param name="image">The image value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task<ImageAnimator> CreateAsync(
         Stream sourceStream,
         RepeatBehavior repeatBehavior,
@@ -104,6 +108,7 @@ internal sealed class ImageAnimator : Animator
     /// <param name="image">The image value.</param>
     /// <param name="cacheFrameDataInMemory">The cacheFrameDataInMemory value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task<ImageAnimator> CreateAsync(
         Stream sourceStream,
         RepeatBehavior repeatBehavior,

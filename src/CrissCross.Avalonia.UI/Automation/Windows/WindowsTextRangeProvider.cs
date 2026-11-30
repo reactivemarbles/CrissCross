@@ -164,6 +164,7 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     /// <summary>Validates that a comparison range belongs to this document.</summary>
     /// <param name="range">The comparison range.</param>
     /// <returns>The local range.</returns>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     private WindowsTextRangeProvider ValidateRange(IWindowsTextRangeProvider range) =>
         range is WindowsTextRangeProvider other && other._node.Context == _node.Context && ReferenceEquals(other.Editor, Editor)
             ? other
@@ -172,6 +173,7 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     /// <summary>Gets a validated insertion endpoint.</summary>
     /// <param name="endpoint">The requested endpoint.</param>
     /// <returns>The insertion position.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private int GetEndpoint(WindowsTextPatternRangeEndpoint endpoint) => endpoint switch
     {
         WindowsTextPatternRangeEndpoint.Start => Start,

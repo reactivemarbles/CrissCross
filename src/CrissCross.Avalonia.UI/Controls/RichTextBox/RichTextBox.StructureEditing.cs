@@ -75,6 +75,7 @@ public partial class RichTextBox
     /// <summary>Rejects duplicate structure identifiers.</summary>
     /// <param name="attribute">The identifier attribute.</param>
     /// <param name="id">The requested identifier.</param>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     private void EnsureUniqueStructure(string attribute, string id)
     {
         if (FindStructure(ParseStructures(), attribute, id) is null)

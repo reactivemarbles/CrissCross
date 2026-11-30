@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Extensions;
 #else
@@ -151,11 +152,13 @@ public static class ApplicationAccentColorManager
 
     /// <summary>Changes the color accents of the application based on the color entered.</summary>
     /// <param name="systemAccent">Primary accent color.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(Color systemAccent) => Apply(systemAccent, ApplicationTheme.Light, false);
 
     /// <summary>Applies an accent color for the specified application theme.</summary>
     /// <param name="systemAccent">Primary accent color.</param>
     /// <param name="applicationTheme">The application theme.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(Color systemAccent, ApplicationTheme applicationTheme) =>
         Apply(systemAccent, applicationTheme, false);
 
@@ -196,14 +199,17 @@ public static class ApplicationAccentColorManager
     /// <param name="primaryAccent">Alternative light or dark color.</param>
     /// <param name="secondaryAccent">Second alternative light or dark color (most used).</param>
     /// <param name="tertiaryAccent">Third alternative light or dark color.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(Color systemAccent, Color primaryAccent, Color secondaryAccent, Color tertiaryAccent) =>
         UpdateColorResources(systemAccent, primaryAccent, secondaryAccent, tertiaryAccent);
 
     /// <summary>Applies system accent color to the application.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ApplySystemAccent() => Apply(GetColorizationColor(), ApplicationThemeManager.GetAppTheme());
 
     /// <summary>Gets current Desktop Window Manager colorization color.</summary>
     /// <returns>A color.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Color GetColorizationColor() => UnsafeNativeMethods.GetDwmColor();
 
     /// <summary>Reuses a frozen brush while its accent color remains unchanged.</summary>

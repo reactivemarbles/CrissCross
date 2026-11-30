@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Controls;
@@ -355,6 +356,7 @@ public partial class MessageBoxAsync : IListenForMessages
     /// <summary>Gets the buttons.</summary>
     /// <param name="button">The button.</param>
     /// <returns>A IEnumerable of Buttons.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private List<Button> GetButtons(MessageBoxButton button) =>
         button switch
         {
@@ -367,9 +369,11 @@ public partial class MessageBoxAsync : IListenForMessages
 
     /// <summary>Gets the current custom message box result.</summary>
     /// <returns>The current custom message box result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private CustomMessageBoxResult GetCustomMessageBoxResult() => _customMessageBoxResult;
 
     /// <summary>Gets the current message box result.</summary>
     /// <returns>The current message box result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private MessageBoxResult GetMessageBoxResult() => _messageBoxResult;
 }

@@ -56,6 +56,7 @@ internal static class CancellationExtensions
         /// <summary>Provides the WithCancellationToken member.</summary>
         /// <param name="cancellationToken">The cancellationToken value.</param>
         /// <returns>The result.</returns>
+        /// <exception cref="OperationCanceledException">The operation cannot complete.</exception>
         internal async Task<T> WithCancellationToken(CancellationToken cancellationToken)
         {
             var firstTaskToFinish = await Task.WhenAny(task, cancellationToken.WhenCanceled());

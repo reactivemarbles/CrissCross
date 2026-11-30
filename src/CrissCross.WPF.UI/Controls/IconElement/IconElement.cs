@@ -52,6 +52,7 @@ public abstract class IconElement : FrameworkElement
     /// <param name="o">The dependency object (unused).</param>
     /// <param name="baseValue">The value to be coerced.</param>
     /// <returns>An IconElement, either directly or derived from an IconSourceElement.</returns>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     public static object? Coerce(DependencyObject o, object? baseValue) =>
         baseValue switch
         {

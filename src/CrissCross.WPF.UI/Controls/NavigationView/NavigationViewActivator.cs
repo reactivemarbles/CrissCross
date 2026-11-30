@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Designer;
 #else
@@ -206,6 +207,7 @@ internal static class NavigationViewActivator
     /// <summary>Provides the FindParameterlessConstructor member.</summary>
     /// <param name="pageType">The page type.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ConstructorInfo? FindParameterlessConstructor(Type? pageType) =>
         pageType?.GetConstructor(Type.EmptyTypes);
 

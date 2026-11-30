@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.Plot;
 using CrissCross.Plot.Plottables;
 #if !REACTIVE_SHIM
@@ -186,6 +187,7 @@ public partial class StreamerUI : RxObject, IPlottableUI
 
     /// <summary>Provides the UpdateStreamerFixedPoints member.</summary>
     /// <param name="observable">The observable value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateStreamerFixedPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> observable) =>
         observable

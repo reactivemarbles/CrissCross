@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Extensions;
 #else
@@ -62,11 +63,13 @@ public class TextBlock : System.Windows.Controls.TextBlock
 
     /// <summary>Provides the OnFontTypographyChanged member.</summary>
     /// <param name="newTypography">The newTypography value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnFontTypographyChanged(FontTypography newTypography) =>
         SetResourceReference(StyleProperty, newTypography.ToResourceValue());
 
     /// <summary>Provides the OnAppearanceChanged member.</summary>
     /// <param name="textColor">The textColor value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnAppearanceChanged(TextColor textColor) =>
         SetResourceReference(ForegroundProperty, textColor.ToResourceValue());
 }

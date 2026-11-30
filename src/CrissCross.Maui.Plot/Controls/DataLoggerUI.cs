@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using CrissCross.Plot.Plottables;
 #if !REACTIVE_SHIM
 using ReactiveUI;
@@ -228,6 +229,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
 
     /// <summary>Provides the UpdateDataLogger member.</summary>
     /// <param name="observable">The observable value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int NPoints)> observable) =>
         observable
             .ObserveOn(RxSchedulers.TaskpoolScheduler)

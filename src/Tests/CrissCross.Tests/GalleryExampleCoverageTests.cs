@@ -239,6 +239,7 @@ public class GalleryExampleCoverageTests
 
     /// <summary>Provides the LocateSourceRoot member.</summary>
     /// <returns>The result.</returns>
+    /// <exception cref="DirectoryNotFoundException">The operation cannot complete.</exception>
     private static string LocateSourceRoot()
     {
         var current = new DirectoryInfo(Directory.GetCurrentDirectory());

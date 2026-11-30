@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if REACTIVELIST_REACTIVE
 using ProcessValueState = CrissCross.Reactive.ProcessValueState;
 using ProcessValueStatus = CrissCross.Reactive.ProcessValueStatus;
@@ -155,6 +156,7 @@ public class ProcessValueIndicator : System.Windows.Controls.Control
     /// <param name="propertyType">The dependency property value type.</param>
     /// <param name="defaultValue">The dependency property default value.</param>
     /// <returns>The registered read-only dependency property key.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static DependencyPropertyKey CreateReadOnlyProperty(
         string propertyName,
         Type propertyType,

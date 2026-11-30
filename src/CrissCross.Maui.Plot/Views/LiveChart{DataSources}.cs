@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
@@ -192,6 +193,7 @@ public partial class LiveChart
 
     /// <summary>Handles the ChangeSignalDataWithPoints operation.</summary>
     /// <param name="input">The input value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalDataWithPoints(SignalXYPoints input) => ChangeSignalDataWithPoints(((string? Name, IList<double>? Y, IList<double> X, int Axis)[])[input.Data]);
 
     /// <summary>Handles the ChangeSignalDataWithPoints operation.</summary>
@@ -211,13 +213,16 @@ public partial class LiveChart
     }
 
     /// <summary>Handles the ChangeSignalDataWithPoints operation.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalDataWithPoints() => ChangeSignalDataWithPoints(((string? Name, IList<double>? Y, IList<double> X, int Axis)[])[SignalWithPoints]);
 
     /// <summary>Handles the ChangeSignalsDataWithPoints operation.</summary>
     /// <param name="input">The input value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalsDataWithPoints(SignalXYEnumPoints input) => ChangeSignalDataWithPoints(input.Data);
 
     /// <summary>Handles the ChangeSignalsDataWithPoints operation.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ChangeSignalsDataWithPoints() => ChangeSignalsDataWithPoints(new(SignalsWithPoints));
 
     /// <summary>Handles the ChangeSignalDataObserverWithPoints operation.</summary>

@@ -294,6 +294,7 @@ public class MessageBox : System.Windows.Window
     }
 
     /// <summary>Occurs after Loading event.</summary>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     protected virtual void OnLoaded()
     {
         var rootElement = (UIElement)GetVisualChild(0)!;

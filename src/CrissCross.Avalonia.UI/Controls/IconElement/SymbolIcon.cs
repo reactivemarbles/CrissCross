@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.Avalonia.UI.Extensions;
@@ -89,6 +90,7 @@ public class SymbolIcon : FontIcon
     }
 
     /// <summary>Provides the OnFilledChanged member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnFilledChanged() => OnGlyphChanged();
 
     /// <summary>Provides the OnGlyphChanged member.</summary>

@@ -99,6 +99,7 @@ internal sealed class WindowsAutomationContext : IDisposable
 
     /// <summary>Executes a provider operation on the UI thread.</summary>
     /// <param name="action">The operation.</param>
+    /// <exception cref="WindowsAutomationException">The operation cannot complete.</exception>
     internal void Invoke(Action action)
     {
         try
@@ -166,6 +167,7 @@ internal sealed class WindowsAutomationContext : IDisposable
 
     /// <summary>Rejects native islands whose providers cannot be preserved through public APIs.</summary>
     /// <param name="visual">The subtree to validate.</param>
+    /// <exception cref="NotSupportedException">The operation is not supported.</exception>
     private static void ValidateNativeHosts(Visual visual)
     {
         if (!HasNativeHosts(visual))

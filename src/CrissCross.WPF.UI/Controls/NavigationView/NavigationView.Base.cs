@@ -267,6 +267,7 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
     }
 
     /// <summary>This virtual method is called when <see cref="PaneDisplayMode"/> is changed.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     protected virtual void OnPaneDisplayModeChanged()
     {
         if (PaneDisplayMode == NavigationViewPaneDisplayMode.LeftFluent)
@@ -600,6 +601,7 @@ public partial class NavigationView : System.Windows.Controls.Control, INavigati
     /// <summary>Provides the NavigationStackOnCollectionChanged member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     [DebuggerStepThrough]
     private void NavigationStackOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {

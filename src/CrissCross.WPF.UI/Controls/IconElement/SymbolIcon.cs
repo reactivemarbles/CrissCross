@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Drawing;
+using System.Runtime.CompilerServices;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Extensions;
 #else
@@ -113,6 +114,7 @@ public partial class SymbolIcon : FontIcon
     }
 
     /// <summary>Provides the SetFontReference member.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void SetFontReference() =>
         SetResourceReference(FontFamilyProperty, Filled ? "FluentSystemIconsFilled" : "FluentSystemIcons");
 }

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 #if REACTIVELIST_REACTIVE
@@ -232,6 +233,7 @@ public abstract partial class Animator : DependencyObject, IDisposable
     }
 
     /// <summary>Pauses this instance.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Pause() => _timingManager.Pause();
 
     /// <summary>Plays this instance.</summary>

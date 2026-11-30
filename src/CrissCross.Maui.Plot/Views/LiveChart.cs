@@ -4,6 +4,7 @@
 
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using CrissCross.Plot;
 using CrissCross.Plot.Plottables;
 using Microsoft.Maui.Controls;
@@ -174,6 +175,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     }
 
     /// <summary>Reconnects the configured sources.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void BindReactivePlotSources() => RefreshReactivePlotSources();
 
     /// <summary>Shows the native chart and series editors.</summary>
@@ -373,6 +375,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <param name="label">The caption.</param>
     /// <param name="value">The value.</param>
     /// <param name="set">The setter.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void AddNumberEditor(string label, double value, Action<double> set) =>
         AddTextEditor(label, value.ToString(System.Globalization.CultureInfo.InvariantCulture), text =>
         {

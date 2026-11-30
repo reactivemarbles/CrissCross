@@ -325,6 +325,7 @@ public class SemanticThemePaletteTests
     /// <summary>Parses an RGB or ARGB hexadecimal resource color.</summary>
     /// <param name="value">The resource color value.</param>
     /// <returns>The parsed color.</returns>
+    /// <exception cref="FormatException">The operation cannot complete.</exception>
     private static RgbaColor ParseColor(string value)
     {
         var hex = value.Trim().TrimStart('#');
@@ -346,6 +347,7 @@ public class SemanticThemePaletteTests
 
     /// <summary>Locates the source root while supporting MTP's test working directory.</summary>
     /// <returns>The source root path.</returns>
+    /// <exception cref="DirectoryNotFoundException">The operation cannot complete.</exception>
     private static string LocateSourceRoot()
     {
         var current = new DirectoryInfo(Directory.GetCurrentDirectory());

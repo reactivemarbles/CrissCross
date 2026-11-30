@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -42,6 +43,7 @@ public abstract partial class Animator
     /// <param name="bitmap">The bitmap value.</param>
     /// <param name="offset">The offset value.</param>
     /// <param name="length">The length value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void CopyFromBitmap(byte[] buffer, WriteableBitmap bitmap, int offset, int length) =>
         Marshal.Copy(bitmap.BackBuffer + offset, buffer, 0, length);
 
@@ -50,6 +52,7 @@ public abstract partial class Animator
     /// <param name="bitmap">The bitmap value.</param>
     /// <param name="offset">The offset value.</param>
     /// <param name="length">The length value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void CopyToBitmap(byte[] buffer, WriteableBitmap bitmap, int offset, int length) =>
         Marshal.Copy(buffer, 0, bitmap.BackBuffer + offset, length);
 
@@ -220,6 +223,7 @@ public abstract partial class Animator
 
     /// <summary>Provides the ClearArea member.</summary>
     /// <param name="rect">The rect value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ClearArea(IGifRect? rect) => ClearArea(new Int32Rect(rect!.Left, rect.Top, rect.Width, rect.Height));
 
     /// <summary>Provides the ClearArea member.</summary>
@@ -529,6 +533,7 @@ public abstract partial class Animator
     /// <summary>Provides the TimingManagerCompleted member.</summary>
     /// <param name="sender">The event sender.</param>
     /// <param name="e">The event arguments.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void TimingManagerCompleted(object? sender, EventArgs e) => OnAnimationCompleted();
 
     /// <summary>Provides the GifPalette member.</summary>

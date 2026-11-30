@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Controls.Extensions;
 #else
@@ -50,6 +51,7 @@ internal static class GifHelpers
     /// <param name="sourceStream">The sourceStream value.</param>
     /// <param name="cancellationToken">The cancellationToken value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task ConsumeDataBlocksAsync(
         Stream sourceStream,
         CancellationToken cancellationToken = default) =>
@@ -128,12 +130,14 @@ internal static class GifHelpers
     /// <summary>Provides the UnknownBlockTypeException member.</summary>
     /// <param name="blockId">The blockId value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Exception UnknownBlockTypeException(int blockId) =>
         new UnknownBlockTypeException($"Unknown block type: 0x{blockId:x2}");
 
     /// <summary>Provides the UnknownExtensionTypeException member.</summary>
     /// <param name="extensionLabel">The extensionLabel value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Exception UnknownExtensionTypeException(int extensionLabel) =>
         new UnknownExtensionTypeException($"Unknown extension type: 0x{extensionLabel:x2}");
 
@@ -142,6 +146,7 @@ internal static class GifHelpers
     /// <param name="expectedBlockSize">The expectedBlockSize value.</param>
     /// <param name="actualBlockSize">The actualBlockSize value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Exception InvalidBlockSizeException(string blockName, int expectedBlockSize, int actualBlockSize) =>
         new InvalidBlockSizeException(
             $"Invalid block size for {blockName}. Expected {expectedBlockSize}, but was {actualBlockSize}");
@@ -149,12 +154,14 @@ internal static class GifHelpers
     /// <summary>Provides the InvalidSignatureException member.</summary>
     /// <param name="signature">The signature value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Exception InvalidSignatureException(string signature) =>
         new InvalidSignatureException($"Invalid file signature: {signature}");
 
     /// <summary>Provides the UnsupportedVersionException member.</summary>
     /// <param name="version">The version value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Exception UnsupportedVersionException(string version) =>
         new UnsupportedGifVersionException($"Unsupported version: {version}");
 
@@ -168,5 +175,6 @@ internal static class GifHelpers
     /// <param name="index">The index value.</param>
     /// <param name="count">The count value.</param>
     /// <returns>The result.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static string GetString(byte[] bytes, int index, int count) => Encoding.UTF8.GetString(bytes, index, count);
 }

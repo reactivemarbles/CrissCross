@@ -231,6 +231,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
 
     /// <summary>Provides the NavigateTo_WithIUseNavigation_ThrowsWhenNavigationKeyMissing member.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     [Test]
     public async Task NavigateTo_WithIUseNavigation_ThrowsWhenNavigationKeyMissing()
     {

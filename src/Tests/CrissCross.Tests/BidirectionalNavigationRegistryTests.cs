@@ -382,6 +382,7 @@ public class BidirectionalNavigationRegistryTests
     /// <summary>Provides the CaptureNavigationRegistrationException member.</summary>
     /// <param name="action">The action value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     private static Task<NavigationRegistrationException> CaptureNavigationRegistrationException(Action action)
     {
         try
@@ -399,6 +400,7 @@ public class BidirectionalNavigationRegistryTests
     /// <summary>Provides the CaptureNavigationResolutionException member.</summary>
     /// <param name="action">The action value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     private static async Task<NavigationResolutionException> CaptureNavigationResolutionException(
         Func<Task<NavigationResolution<CustomerPageViewModel, CustomerSummaryView>>> action)
     {
@@ -417,6 +419,7 @@ public class BidirectionalNavigationRegistryTests
     /// <summary>Provides the CaptureOperationCanceledException member.</summary>
     /// <param name="action">The action value.</param>
     /// <returns>The result.</returns>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     private static async Task<OperationCanceledException> CaptureOperationCanceledException(
         Func<Task<NavigationResolution<CustomerPageViewModel, CustomerPageView>>> action)
     {

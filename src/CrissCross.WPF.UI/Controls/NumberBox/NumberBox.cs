@@ -326,6 +326,7 @@ public partial class NumberBox : TextBox
 
     /// <summary>Provides the OnNumberFormatterPropertyChanged member.</summary>
     /// <param name="newValue">The new value.</param>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     private static void OnNumberFormatterPropertyChanged(object newValue)
     {
         if (newValue is INumberParser)

@@ -119,6 +119,7 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
     /// <param name="buffer">The buffer value.</param>
     /// <param name="offset">The offset value.</param>
     /// <param name="count">The count value.</param>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     [Conditional("DISABLED")]
     private static void ValidateReadArgs(byte[] buffer, int offset, int count)
     {

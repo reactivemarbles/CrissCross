@@ -49,5 +49,6 @@ namespace CrissCross.WPF.UI;
 internal static class Usings
 {
     /// <summary>Anchors the source file in the compilation.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void Anchor() => GC.KeepAlive(typeof(Usings));
 }

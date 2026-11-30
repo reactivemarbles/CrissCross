@@ -106,6 +106,8 @@ public sealed class TextSelection
 
     /// <summary>Provides the ValidatePointer member.</summary>
     /// <param name="pointer">The pointer value.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     private void ValidatePointer(TextPointer pointer)
     {
         ArgumentNullException.ThrowIfNull(pointer);

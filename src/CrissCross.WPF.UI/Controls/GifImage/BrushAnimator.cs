@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System.Windows.Media.Animation;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Controls.Decoding;
@@ -75,6 +76,7 @@ public sealed class BrushAnimator : Animator
     /// <param name="sourceUri">The source URI.</param>
     /// <param name="repeatBehavior">The repeat behavior.</param>
     /// <returns>A BrushAnimator.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(Uri sourceUri, RepeatBehavior repeatBehavior) =>
         CreateAsync(sourceUri, repeatBehavior, false, null);
 
@@ -83,6 +85,7 @@ public sealed class BrushAnimator : Animator
     /// <param name="repeatBehavior">The repeat behavior.</param>
     /// <param name="progress">The progress.</param>
     /// <returns>A BrushAnimator.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(
         Uri sourceUri,
         RepeatBehavior repeatBehavior,
@@ -93,6 +96,7 @@ public sealed class BrushAnimator : Animator
     /// <param name="repeatBehavior">The repeat behavior.</param>
     /// <param name="cacheFrameDataInMemory">if set to <c>true</c> [cache frame data in memory].</param>
     /// <returns>A BrushAnimator.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(
         Uri sourceUri,
         RepeatBehavior repeatBehavior,
@@ -104,6 +108,7 @@ public sealed class BrushAnimator : Animator
     /// <param name="cacheFrameDataInMemory">Whether to cache frame data in memory.</param>
     /// <param name="progress">The progress.</param>
     /// <returns>A BrushAnimator.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(
         Uri sourceUri,
         RepeatBehavior repeatBehavior,
@@ -119,6 +124,7 @@ public sealed class BrushAnimator : Animator
     /// <param name="sourceStream">The source stream.</param>
     /// <param name="repeatBehavior">The repeat behavior.</param>
     /// <returns>A BrushAnimator.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<BrushAnimator> CreateAsync(Stream sourceStream, RepeatBehavior repeatBehavior) =>
         CreateAsync(sourceStream, repeatBehavior, false);
 
