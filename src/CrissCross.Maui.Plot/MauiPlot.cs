@@ -159,7 +159,6 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
         {
             Plot.Dispose();
         }
-
     }
 
     /// <inheritdoc/>

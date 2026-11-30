@@ -2,14 +2,19 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Diagnostics;
 using System.Windows;
 using ReactiveUI.Builder;
 
 namespace CrissCross.WPF.Test;
 
 /// <summary>Interaction logic for App.xaml.</summary>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class App : Application
 {
+    /// <summary>Gets the text shown by the debugger.</summary>
+    private string DebuggerDisplay => nameof(App);
+
     /// <summary>Raises the <see cref="E:System.Windows.Application.Startup" /> event.</summary>
     /// <param name="e">A <see cref="T:System.Windows.StartupEventArgs" /> that contains the event data.</param>
     protected override void OnStartup(StartupEventArgs e)

@@ -73,8 +73,8 @@ public static class ColorExtensions
     /// <summary>Provides the yellow HSV sector index.</summary>
     private const int YellowHueSector = 5;
 
-    /// <summary>Provides extension members.</summary>
-    /// <param name="color">The color value.</param>
+    /// <summary>Provides extension members for <see cref="Color"/>.</summary>
+    /// <param name="color">The Color to extend.</param>
     extension(Color color)
     {
         /// <summary>Creates a <see cref="SolidColorBrush"/> from a <see cref="Color"/>.</summary>
@@ -338,7 +338,8 @@ public static class ColorExtensions
         }
     }
 
-    /// <param name="hue">The hue.</param>
+    /// <summary>Provides extension members for <see cref="float"/>.</summary>
+    /// <param name="hue">The float to extend.</param>
     extension(float hue)
     {
         /// <summary>Converts the color values stored as HSL to RGB.</summary>
@@ -366,11 +367,7 @@ public static class ColorExtensions
                 CalcHslChannel(hueAngle, saturation, lightness),
                 CalcHslChannel(hueAngle - OneThirdHue, saturation, lightness));
         }
-    }
 
-    /// <param name="hue">The hue.</param>
-    extension(float hue)
-    {
         /// <summary>Converts the color values stored as HSV (HSB) to RGB.</summary>
         /// <param name="saturation">The saturation.</param>
         /// <param name="brightness">The brightness.</param>

@@ -2,14 +2,19 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Diagnostics;
 using System.Windows;
 using ReactiveUI;
 
 namespace CrissCross.WPF.Test;
 
 /// <summary>Interaction logic for SecondWindow.xaml.</summary>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class SecondWindow : IUseNavigation
 {
+    /// <summary>Gets the text shown by the debugger.</summary>
+    private string DebuggerDisplay => nameof(SecondWindow);
+
     /// <summary>Initializes a new instance of the <see cref="SecondWindow"/> class.</summary>
     public SecondWindow()
     {

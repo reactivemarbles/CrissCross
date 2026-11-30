@@ -27,8 +27,8 @@ internal static class VisualStateGroupExtensions
     /// <summary>Gets the IsSupported value.</summary>
     internal static bool IsSupported => _setCurrentState.Value is not null;
 
-    /// <summary>Provides extension members.</summary>
-    /// <param name="group">The group value.</param>
+    /// <summary>Provides extension members for <see cref="VisualStateGroup"/>.</summary>
+    /// <param name="group">The VisualStateGroup to extend.</param>
     extension(VisualStateGroup group)
     {
         /// <summary>Provides the SetCurrentState member.</summary>
@@ -102,11 +102,7 @@ internal static class VisualStateGroupExtensions
                 // The original Silverlight seek is intentionally not applied here.
             }
         }
-    }
 
-    /// <param name="group">The group value.</param>
-    extension(VisualStateGroup group)
-    {
         /// <summary>Gets the currently running storyboards for the visual state group.</summary>
         /// <returns>The result.</returns>
         internal Collection<Storyboard> GetCurrentStoryboards()

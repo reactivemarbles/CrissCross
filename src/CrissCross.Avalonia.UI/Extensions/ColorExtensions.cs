@@ -24,7 +24,7 @@ public static class ColorExtensions
     private const double PercentDivisor = 100.0;
 
     /// <summary>Provides extension members for <see cref="Color"/>.</summary>
-    /// <param name="color">The input color.</param>
+    /// <param name="color">The Color to extend.</param>
     extension(Color color)
     {
         /// <summary>Creates a <see cref="SolidColorBrush"/> from a <see cref="Color"/>.</summary>
@@ -117,11 +117,13 @@ public static class ColorExtensions
         public string ToHexWithoutAlpha() => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 
-    /// <param name="hex">The hex string.</param>
+    /// <summary>Provides extension members for <see cref="string"/>.</summary>
+    /// <param name="hex">The string to extend.</param>
     extension(string hex)
     {
         /// <summary>Converts a hex string to a Color.</summary>
         /// <returns>The color, or null if parsing fails.</returns>
         public Color? FromHex() => Color.TryParse(hex, out var color) ? color : null;
     }
+
 }

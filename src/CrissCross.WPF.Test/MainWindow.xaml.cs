@@ -2,14 +2,19 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Diagnostics;
 using System.Windows;
 using ReactiveUI;
 
 namespace CrissCross.WPF.Test;
 
 /// <summary>Interaction logic for MainWindow.xaml.</summary>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class MainWindow
 {
+    /// <summary>Gets the text shown by the debugger.</summary>
+    private string DebuggerDisplay => nameof(MainWindow);
+
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
     {

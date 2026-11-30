@@ -20,6 +20,7 @@ public static class TextColorExtensions
         /// Name of the resource matching the <see cref="TextColor" />. <see cref="ArgumentOutOfRangeException" />
         /// otherwise.
         /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">The value has no matching resource.</exception>
         public string ToResourceValue() =>
             textColor switch
             {

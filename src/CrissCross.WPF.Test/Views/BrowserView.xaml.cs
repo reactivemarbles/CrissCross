@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Diagnostics;
 using System;
 using System.Windows;
 using ReactiveUI;
@@ -12,8 +13,12 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 namespace CrissCross.WPF.Test.Views;
 
 /// <summary>Interaction logic for MainView.xaml.</summary>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class BrowserView : IUseHostedNavigation
 {
+    /// <summary>Gets the text shown by the debugger.</summary>
+    private string DebuggerDisplay => nameof(BrowserView);
+
     /// <summary>The delay before navigating to the entered URL.</summary>
     private const double WebUrlThrottleSeconds = 0.8;
 
