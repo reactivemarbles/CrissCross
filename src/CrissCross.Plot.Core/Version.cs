@@ -66,11 +66,11 @@ public static class Version
     /// <returns>The informational version without build metadata.</returns>
     private static string GetVersionString()
     {
-        string v = Assembly.GetAssembly(typeof(Plot))!
+        var v = Assembly.GetAssembly(typeof(Plot))!
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
             .InformationalVersion;
 
-        int metadataIndex = v.IndexOf('+');
+        var metadataIndex = v.IndexOf('+');
         return metadataIndex >= 0 ? v.Remove(metadataIndex) : v;
     }
 }

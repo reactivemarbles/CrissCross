@@ -32,13 +32,13 @@ public class RandomWalker2D(int? seed = null)
         _velocityX += Generator.RandomNumber() - HalfUnitInterval;
         _velocityY += Generator.RandomNumber() - HalfUnitInterval;
 
-        double absoluteVelocityX = Math.Abs(_velocityX);
+        var absoluteVelocityX = Math.Abs(_velocityX);
         if (absoluteVelocityX > 1)
         {
             _velocityX *= 1 - absoluteVelocityX;
         }
 
-        double absoluteVelocityY = Math.Abs(_velocityY);
+        var absoluteVelocityY = Math.Abs(_velocityY);
         if (absoluteVelocityY > 1)
         {
             _velocityY *= 1 - absoluteVelocityY;

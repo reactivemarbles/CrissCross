@@ -345,9 +345,9 @@ public partial class MainViewModel : RxObject
         const double sparseBaseline = 20;
         const double sparsePeriod = 7;
         const double sparseAmplitude = 15;
-        double[] x = new double[sampleCount];
-        double[] wave = new double[sampleCount];
-        double[] step = new double[sampleCount];
+        var x = new double[sampleCount];
+        var wave = new double[sampleCount];
+        var step = new double[sampleCount];
         for (var index = 0; index < sampleCount; index++)
         {
             x[index] = index;
@@ -355,8 +355,8 @@ public partial class MainViewModel : RxObject
             step[index] = Math.Floor(x[index] / stepWidth) * stepWidth;
         }
 
-        double[] sparseX = new double[sparseSampleCount];
-        double[] sparseY = new double[sparseSampleCount];
+        var sparseX = new double[sparseSampleCount];
+        var sparseY = new double[sparseSampleCount];
         for (var index = 0; index < sparseSampleCount; index++)
         {
             sparseX[index] = index * sparseSpacing;
@@ -419,8 +419,8 @@ public partial class MainViewModel : RxObject
         const int simpleMovingAveragePeriod = 20;
         const int exponentialMovingAveragePeriod = 12;
         const int relativeStrengthIndexPeriod = 14;
-        double[] x = new double[sampleCount];
-        double[] close = new double[sampleCount];
+        var x = new double[sampleCount];
+        var close = new double[sampleCount];
         for (var index = 0; index < sampleCount; index++)
         {
             x[index] = index;
@@ -468,7 +468,7 @@ public partial class MainViewModel : RxObject
     /// <returns>The offset values.</returns>
     private static double[] OffsetValues(double[] values, double offset)
     {
-        double[] offsetValues = new double[values.Length];
+        var offsetValues = new double[values.Length];
         for (var index = 0; index < values.Length; index++)
         {
             offsetValues[index] = values[index] + offset;
@@ -490,8 +490,7 @@ public partial class MainViewModel : RxObject
             .Interval(TimeSpan.FromMilliseconds(DemoStreamIntervalMilliseconds))
             .Subscribe(index =>
             {
-                var x = (double)index;
-                var plotX = x * DemoPlotXScale;
+                var plotX = ((double)index) * DemoPlotXScale;
                 var signal = DemoWaveBaseline + (Math.Sin(index / SignalWavePeriod) * DemoWaveAmplitude);
                 var scatter = DemoWaveBaseline + (Math.Cos(index / ScatterWavePeriod) * DemoWaveAmplitude);
                 var logger = NextRandomValue();

@@ -132,13 +132,11 @@ public readonly struct CoordinateLine : IEquatable<CoordinateLine>
     /// <returns>The line segment clipped to the rectangle's top and bottom edges.</returns>
     public CoordinateLine ExtendTo(CoordinateRect rect)
     {
-        double bottomDeltaY = Y1 - rect.Bottom;
-        double horizontalAtBottom = X1 - (bottomDeltaY * Slope);
-        Coordinates bottom = new(horizontalAtBottom, rect.Bottom);
+        var bottomDeltaY = Y1 - rect.Bottom;
+        Coordinates bottom = new(X1 - (bottomDeltaY * Slope), rect.Bottom);
 
-        double topDeltaY = rect.Top - Y1;
-        double horizontalAtTop = X1 + (topDeltaY * Slope);
-        Coordinates top = new(horizontalAtTop, rect.Top);
+        var topDeltaY = rect.Top - Y1;
+        Coordinates top = new(X1 + (topDeltaY * Slope), rect.Top);
 
         return new(bottom, top);
     }
@@ -149,8 +147,7 @@ public readonly struct CoordinateLine : IEquatable<CoordinateLine>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "The optional default is retained for compatibility with the existing public API.")]
     public double X(double y = 0)
     {
-        double verticalDelta = Y1 - y;
-        return X1 - (verticalDelta * Slope);
+        return X1 - ((Y1 - y) * Slope);
     }
 
     /// <summary>Gets the Y position on the line at the given X coordinate.</summary>
@@ -198,7 +195,7 @@ public readonly struct CoordinateLine : IEquatable<CoordinateLine>
     {
         unchecked
         {
-            int hashCode = X1.GetHashCode();
+            var hashCode = X1.GetHashCode();
             hashCode = (hashCode * 397) ^ X2.GetHashCode();
             hashCode = (hashCode * 397) ^ Y1.GetHashCode();
             return (hashCode * 397) ^ Y2.GetHashCode();

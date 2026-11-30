@@ -27,12 +27,12 @@ public sealed class ResourceDictionaryRuntimeTests
     [Test]
     public async Task ResourceDictionaries_WhenThemeChanges_LoadStandardAndReactiveResources()
     {
-        ResourceSnapshot snapshot = await RunOnStaThreadAsync(LoadResources);
+        var snapshot = await RunOnStaThreadAsync(LoadResources);
         string[] expectedThemeSuffixes = [DarkThemeSuffix, LightThemeSuffix, HighContrastThemeSuffix];
 
         await Assert.That(snapshot.StandardControlsSource).Contains(StandardControlsAssembly);
         await Assert.That(snapshot.ReactiveControlsSource).Contains(ReactiveControlsAssembly);
-        foreach (string themeSuffix in expectedThemeSuffixes)
+        foreach (var themeSuffix in expectedThemeSuffixes)
         {
             await Assert.That(ContainsSuffix(snapshot.StandardThemeSources, themeSuffix)).IsTrue();
             await Assert.That(ContainsSuffix(snapshot.ReactiveThemeSources, themeSuffix)).IsTrue();
@@ -80,13 +80,13 @@ public sealed class ResourceDictionaryRuntimeTests
         List<string> standardThemeSources = [];
         List<string> reactiveThemeSources = [];
 
-        foreach (CrissCross.WPF.UI.Appearance.ApplicationTheme theme in Enum.GetValues<CrissCross.WPF.UI.Appearance.ApplicationTheme>())
+        foreach (var theme in Enum.GetValues<CrissCross.WPF.UI.Appearance.ApplicationTheme>())
         {
             standardThemes.Theme = theme;
             standardThemeSources.Add(GetRequiredUriText(standardThemes.Source));
         }
 
-        foreach (CrissCross.Reactive.WPF.UI.Appearance.ApplicationTheme theme in Enum.GetValues<CrissCross.Reactive.WPF.UI.Appearance.ApplicationTheme>())
+        foreach (var theme in Enum.GetValues<CrissCross.Reactive.WPF.UI.Appearance.ApplicationTheme>())
         {
             reactiveThemes.Theme = theme;
             reactiveThemeSources.Add(GetRequiredUriText(reactiveThemes.Source));
@@ -105,7 +105,7 @@ public sealed class ResourceDictionaryRuntimeTests
     /// <returns><c>true</c> when a matching source exists.</returns>
     private static bool ContainsSuffix(IEnumerable<string> sources, string suffix)
     {
-        foreach (string source in sources)
+        foreach (var source in sources)
         {
             if (source.EndsWith(suffix, StringComparison.Ordinal))
             {

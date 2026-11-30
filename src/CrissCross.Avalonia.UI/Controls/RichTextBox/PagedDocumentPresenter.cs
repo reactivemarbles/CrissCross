@@ -168,11 +168,13 @@ public sealed partial class PagedDocumentPresenter : Panel
         var page = _pages[^1];
         foreach (var candidate in _pages)
         {
-            if (point.Y < candidate.Top + candidate.SheetHeight + (PageSpacing * Half))
+            if (!(point.Y < candidate.Top + candidate.SheetHeight + (PageSpacing * Half)))
             {
-                page = candidate;
-                break;
+                continue;
             }
+
+            page = candidate;
+            break;
         }
 
         var bodyTop = page.Top + page.Padding.Top;
@@ -203,11 +205,13 @@ public sealed partial class PagedDocumentPresenter : Panel
         var page = _pages[^1];
         foreach (var candidate in _pages)
         {
-            if (offset < candidate.Slice.End)
+            if (offset >= candidate.Slice.End)
             {
-                page = candidate;
-                break;
+                continue;
             }
+
+            page = candidate;
+            break;
         }
 
         var caret = page.Viewport.Presenter.GetDocumentCaretRect(offset);
@@ -262,11 +266,13 @@ public sealed partial class PagedDocumentPresenter : Panel
         var pageIndex = _pages.Count - 1;
         for (var index = 0; index < _pages.Count; index++)
         {
-            if (offset < _pages[index].Slice.End)
+            if (offset >= _pages[index].Slice.End)
             {
-                pageIndex = index;
-                break;
+                continue;
             }
+
+            pageIndex = index;
+            break;
         }
 
         var page = _pages[pageIndex];

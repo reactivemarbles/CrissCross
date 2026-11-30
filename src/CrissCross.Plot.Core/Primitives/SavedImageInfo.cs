@@ -126,7 +126,7 @@ public class SavedImageInfo(string path, int fileSize)
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional parameter default is retained for source and binary compatibility.")]
     public void LaunchInBrowser(double refresh = 3)
     {
-        string html = _imageHtmlTemplate;
+        var html = _imageHtmlTemplate;
         html = html.Replace("{{ REFRESH_MSEC }}", $"{refresh * MillisecondsPerSecond}")
             .Replace("{{ WIDTH }}", $"{_renderDetails.FigureRect.Width}")
             .Replace("{{ HEIGHT }}", $"{_renderDetails.FigureRect.Height}")
@@ -134,7 +134,7 @@ public class SavedImageInfo(string path, int fileSize)
             .Replace("{{ FILE }}", Path)
             .Replace("{{ FILENAME }}", System.IO.Path.GetFileName(Path));
 
-        string htmlFilePath = $"{Path}-viewer.html"; // TODO: use a temporary file
+        var htmlFilePath = $"{Path}-viewer.html"; // TODO: use a temporary file
         File.WriteAllText(htmlFilePath, html);
         Platform.LaunchFile(htmlFilePath);
     }

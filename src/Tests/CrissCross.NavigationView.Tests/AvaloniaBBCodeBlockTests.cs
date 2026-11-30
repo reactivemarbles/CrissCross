@@ -127,11 +127,13 @@ public sealed class AvaloniaBBCodeBlockTests
         AvaloniaButton? button = null;
         foreach (var inline in EnumerateInlines(block.Inlines))
         {
-            if (inline is InlineUIContainer { Child: AvaloniaButton linkButton })
+            if (!(inline is InlineUIContainer { Child: AvaloniaButton linkButton }))
             {
-                button = linkButton;
-                break;
+                continue;
             }
+
+            button = linkButton;
+            break;
         }
 
         ArgumentNullException.ThrowIfNull(button);

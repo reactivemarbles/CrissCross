@@ -301,10 +301,7 @@ public class Dense : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Dense"/> class.</summary>
-    public Dense()
-    {
-        _colormap = new(_colors);
-    }
+    public Dense() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Dense";

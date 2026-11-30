@@ -19,7 +19,7 @@ public class QuadHalfPoint : IPathStrategy
     {
         using SKPathBuilder path = new();
 
-        bool moveToNextPoint = true;
+        var moveToNextPoint = true;
         SKPoint lastPoint = default;
 
         foreach (var pixel in pixels)
@@ -30,7 +30,7 @@ public class QuadHalfPoint : IPathStrategy
                 continue;
             }
 
-            SKPoint thisPoint = pixel.ToSKPoint();
+            var thisPoint = pixel.ToSKPoint();
 
             if (moveToNextPoint)
             {
@@ -39,8 +39,8 @@ public class QuadHalfPoint : IPathStrategy
             }
             else
             {
-                float halfX = (lastPoint.X + thisPoint.X) / MidpointDivisor;
-                float halfY = (lastPoint.Y + thisPoint.Y) / MidpointDivisor;
+                var halfX = (lastPoint.X + thisPoint.X) / MidpointDivisor;
+                var halfY = (lastPoint.Y + thisPoint.Y) / MidpointDivisor;
                 SKPoint halfPoint = new(halfX, halfY);
 
                 SKPoint controlPoint1 = new(halfPoint.X, lastPoint.Y);

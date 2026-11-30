@@ -52,14 +52,11 @@ internal sealed class BitReader(byte[] buffer)
         }
         else if (bitCount > ReadWindowBitCount - _bitPosition)
         {
-            var n = _bitPosition >> ByteShift;
-            _bytePosition += n;
+            _bytePosition += _bitPosition >> ByteShift;
             _bitPosition &= ByteAlignedBitPositionMask;
             _currentValue = ReadInt32() >> _bitPosition;
         }
-
-        var mask = (1 << bitCount) - 1;
-        var value = _currentValue & mask;
+        var value = _currentValue & ((1 << bitCount) - 1);
         _currentValue >>= bitCount;
         _bitPosition += bitCount;
         return value;

@@ -500,10 +500,7 @@ public sealed class FlowDocument
     {
         /// <summary>Initializes a new instance of the <see cref="ImageInline"/> class.</summary>
         /// <param name="source">The image source.</param>
-        public ImageInline(string source)
-        {
-            Source = source;
-        }
+        public ImageInline(string source) => Source = source;
 
         /// <summary>Gets the image source string.</summary>
         public string Source { get; }

@@ -18,10 +18,10 @@ public class MatchedDataRect(Plot referencePlot) : LayoutEngineBase, ILayoutEngi
     public Layout GetLayout(PixelRect figureRect, Plot plot, Paint paint)
     {
         IEnumerable<IPanel> panels = plot.Axes.GetPanels();
-        Dictionary<IPanel, float> panelSizes = LayoutEngineBase.MeasurePanels(panels, paint);
-        Dictionary<IPanel, float> panelOffsets = GetPanelOffsets(panels, panelSizes);
+        var panelSizes = LayoutEngineBase.MeasurePanels(panels, paint);
+        var panelOffsets = GetPanelOffsets(panels, panelSizes);
 
-        PixelRect dataRect = ReferencePlot.RenderManager.LastRender.DataRect;
+        var dataRect = ReferencePlot.RenderManager.LastRender.DataRect;
         return new(figureRect, dataRect, panelSizes, panelOffsets);
     }
 }

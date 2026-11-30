@@ -77,8 +77,8 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
             return new(Constants.DefaultRangeMinimum, Constants.DefaultRangeMaximum, Constants.DefaultRangeMinimum, Constants.DefaultRangeMaximum);
         }
 
-        bool sourceRangeIsFinite = !(double.IsInfinity(Source.RangeX.Min) || double.IsInfinity(Source.RangeX.Max));
-        CoordinateRange horizontalRange = sourceRangeIsFinite ? Source.RangeX : LastRenderHorizontalSpan;
+        var sourceRangeIsFinite = !(double.IsInfinity(Source.RangeX.Min) || double.IsInfinity(Source.RangeX.Max));
+        var horizontalRange = sourceRangeIsFinite ? Source.RangeX : LastRenderHorizontalSpan;
         return new(horizontalRange, MaxObservedRangeY);
     }
 
@@ -87,17 +87,17 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
     public virtual void Render(RenderPack rp)
     {
         var unitsPerPixel = Axes.XAxis.GetCoordinateDistance(1, rp.DataRect);
-        double max = double.MinValue;
-        double min = double.MaxValue;
+        var max = double.MinValue;
+        var min = double.MaxValue;
 
         using SKPathBuilder builder = new();
-        bool penIsDown = false;
-        double minX = Math.Max(MinX, Axes.XAxis.Min);
-        double maxX = Math.Min(MaxX, Axes.XAxis.Max);
+        var penIsDown = false;
+        var minX = Math.Max(MinX, Axes.XAxis.Min);
+        var maxX = Math.Min(MaxX, Axes.XAxis.Max);
 
         for (double x = minX; x <= maxX; x += unitsPerPixel)
         {
-            double y = Source.Get(x);
+            var y = Source.Get(x);
             if (!IsFinite(y))
             {
                 penIsDown = false;
@@ -106,7 +106,7 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
 
             max = Math.Max(max, y);
             min = Math.Min(min, y);
-            Pixel pixel = Axes.GetPixel(new(x, y));
+            var pixel = Axes.GetPixel(new(x, y));
 
             if (penIsDown)
             {
@@ -119,7 +119,7 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
             }
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(rp.Canvas, rp.Paint, path, LineStyle);
 
         if (min <= max)

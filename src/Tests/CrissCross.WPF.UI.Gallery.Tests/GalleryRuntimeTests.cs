@@ -172,7 +172,7 @@ public sealed class GalleryRuntimeTests
     private static int RoundTripPublicCrissCrossProperties(Type type, FrameworkElement element)
     {
         var roundTrippedPropertyCount = 0;
-        foreach (PropertyInfo property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
+        foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
         {
             if (
                 property is not { CanRead: true, SetMethod.IsPublic: true }

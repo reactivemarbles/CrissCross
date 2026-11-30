@@ -136,7 +136,7 @@ public readonly struct RenderDetails
         PreviousAxisLimitsByAxis = lastRender.AxisLimitsByAxis;
 
         var axisLimitsByAxis = new Dictionary<IAxis, CoordinateRange>();
-        foreach (IAxis axis in rp.Plot.Axes.GetAxes())
+        foreach (var axis in rp.Plot.Axes.GetAxes())
         {
             axisLimitsByAxis.Add(axis, axis.Range.ToCoordinateRange);
         }
@@ -252,7 +252,7 @@ public readonly struct RenderDetails
             return true;
         }
 
-        foreach (IAxis axis in AxisLimitsByAxis.Keys)
+        foreach (var axis in AxisLimitsByAxis.Keys)
         {
             if (axis is null)
             {
@@ -264,8 +264,8 @@ public readonly struct RenderDetails
                 return true;
             }
 
-            CoordinateRange rangeNow = AxisLimitsByAxis[axis];
-            CoordinateRange rangeBefore = PreviousAxisLimitsByAxis[axis];
+            var rangeNow = AxisLimitsByAxis[axis];
+            var rangeBefore = PreviousAxisLimitsByAxis[axis];
             if (rangeNow != rangeBefore)
             {
                 return true;

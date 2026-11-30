@@ -34,7 +34,7 @@ public class BoxPlot : IPlottable, IHasLegendText
         get => Boxes.Count > 0 ? Boxes[0].FillColor : default;
         set
         {
-            foreach (Box box in Boxes)
+            foreach (var box in Boxes)
             {
                 box.FillColor = value;
             }
@@ -47,7 +47,7 @@ public class BoxPlot : IPlottable, IHasLegendText
         get => Boxes.Count > 0 ? Boxes[0].LineColor : default;
         set
         {
-            foreach (Box box in Boxes)
+            foreach (var box in Boxes)
             {
                 box.LineColor = value;
             }
@@ -60,7 +60,7 @@ public class BoxPlot : IPlottable, IHasLegendText
         get => Boxes.Count > 0 ? Boxes[0].LineWidth : default;
         set
         {
-            foreach (Box box in Boxes)
+            foreach (var box in Boxes)
             {
                 box.LineWidth = value;
             }
@@ -91,7 +91,7 @@ public class BoxPlot : IPlottable, IHasLegendText
     {
         ExpandingAxisLimits limits = new();
 
-        foreach (Box box in Boxes)
+        foreach (var box in Boxes)
         {
             limits.Expand(box.GetAxisLimits());
         }
@@ -103,7 +103,7 @@ public class BoxPlot : IPlottable, IHasLegendText
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        foreach (Box box in Boxes)
+        foreach (var box in Boxes)
         {
             box.Render(rp, Axes);
         }

@@ -11,10 +11,7 @@ public class Polygon : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendTex
 
     /// <summary>Initializes a new instance of the <see cref="Polygon"/> class.</summary>
     /// <param name="coords">The polygon vertex coordinates.</param>
-    public Polygon(Coordinates[] coords)
-    {
-        UpdateCoordinates(coords);
-    }
+    public Polygon(Coordinates[] coords) => UpdateCoordinates(coords);
 
     /// <summary>Initializes a new instance of the <see cref="Polygon"/> class without coordinates.</summary>
     private Polygon()
@@ -96,13 +93,13 @@ public class Polygon : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendTex
     public IAxes Axes { get; set; } = new Axes();
 
     /// <summary>Gets the legend item represented by this polygon.</summary>
-    public IEnumerable<LegendItem> LegendItems => [new LegendItem() { LabelText = LegendText, FillStyle = FillStyle, OutlineStyle = LineStyle, MarkerStyle = MarkerStyle, }];
+    public IEnumerable<LegendItem> LegendItems => [new LegendItem { LabelText = LegendText, FillStyle = FillStyle, OutlineStyle = LineStyle, MarkerStyle = MarkerStyle, }];
 
     /// <summary>Returns a description of this polygon and its vertex count.</summary>
     /// <returns>A description of this polygon.</returns>
     public override string ToString()
     {
-        string label = string.IsNullOrWhiteSpace(LegendText) ? string.Empty : $" ({LegendText})";
+        var label = string.IsNullOrWhiteSpace(LegendText) ? string.Empty : $" ({LegendText})";
         return $"PlottablePolygon{label} with {PointCount} points";
     }
 
@@ -118,11 +115,11 @@ public class Polygon : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendTex
             return;
         }
 
-        double minimumX = Coordinates[0].X;
-        double maximumX = Coordinates[0].X;
-        double minimumY = Coordinates[0].Y;
-        double maximumY = Coordinates[0].Y;
-        foreach (Coordinates coordinate in Coordinates)
+        var minimumX = Coordinates[0].X;
+        var maximumX = Coordinates[0].X;
+        var minimumY = Coordinates[0].Y;
+        var maximumY = Coordinates[0].Y;
+        foreach (var coordinate in Coordinates)
         {
             minimumX = Math.Min(minimumX, coordinate.X);
             maximumX = Math.Max(maximumX, coordinate.X);
@@ -146,8 +143,8 @@ public class Polygon : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendTex
             return;
         }
 
-        Pixel[] pixels = new Pixel[Coordinates.Length + 1];
-        SKPoint[] points = new SKPoint[pixels.Length];
+        var pixels = new Pixel[Coordinates.Length + 1];
+        var points = new SKPoint[pixels.Length];
         for (int i = 0; i < Coordinates.Length; i++)
         {
             pixels[i] = Axes.GetPixel(Coordinates[i]);
@@ -157,15 +154,15 @@ public class Polygon : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendTex
         pixels[^1] = pixels[0];
         points[^1] = points[0];
         using SKPathBuilder builder = new();
-        SKPoint firstPoint = points[0];
+        var firstPoint = points[0];
         builder.MoveTo(firstPoint);
-        float maximumX = firstPoint.X;
-        float minimumX = firstPoint.X;
-        float maximumY = firstPoint.Y;
-        float minimumY = firstPoint.Y;
+        var maximumX = firstPoint.X;
+        var minimumX = firstPoint.X;
+        var maximumY = firstPoint.Y;
+        var minimumY = firstPoint.Y;
         for (int i = 1; i < points.Length; i++)
         {
-            SKPoint point = points[i];
+            var point = points[i];
             maximumX = Math.Max(maximumX, point.X);
             minimumX = Math.Min(minimumX, point.X);
             maximumY = Math.Max(maximumY, point.Y);
@@ -173,7 +170,7 @@ public class Polygon : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendTex
             builder.LineTo(point);
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         if (FillStyle.HasValue)
         {
             PixelRect rect = new(minimumX, maximumX, minimumY, maximumY);

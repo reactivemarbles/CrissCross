@@ -14,8 +14,8 @@ public sealed class PaletteTests
     [Test]
     public async Task GetPalettes_ReturnsEveryBuiltInPalette()
     {
-        IPalette[] palettes = Palette.GetPalettes();
-        string[] names = new string[palettes.Length];
+        var palettes = Palette.GetPalettes();
+        var names = new string[palettes.Length];
         for (int i = 0; i < palettes.Length; i++)
         {
             names[i] = palettes[i].GetType().Name;

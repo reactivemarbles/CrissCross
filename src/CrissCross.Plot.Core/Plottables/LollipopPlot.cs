@@ -91,7 +91,7 @@ public class LollipopPlot(IEnumerable<Coordinates> coordinates) : IPlottable, IH
     /// <returns>The nearest data point within the specified distance.</returns>
     public DataPoint GetNearest(Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance)
     {
-        DataSources.CoordinateDataSource dataSource = CreateDataSource();
+        var dataSource = CreateDataSource();
         return DataSourceUtilities.GetNearest(dataSource, mouseLocation, renderInfo, maxDistance, Axes.XAxis, Axes.YAxis);
     }
 
@@ -109,7 +109,7 @@ public class LollipopPlot(IEnumerable<Coordinates> coordinates) : IPlottable, IH
     /// <returns>The nearest data point within the specified distance.</returns>
     public DataPoint GetNearestX(Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance)
     {
-        DataSources.CoordinateDataSource dataSource = CreateDataSource();
+        var dataSource = CreateDataSource();
         return DataSourceUtilities.GetNearestX(dataSource, mouseLocation, renderInfo, maxDistance, Axes.XAxis);
     }
 
@@ -117,14 +117,14 @@ public class LollipopPlot(IEnumerable<Coordinates> coordinates) : IPlottable, IH
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        foreach (Coordinates coordinate in Coordinates)
+        foreach (var coordinate in Coordinates)
         {
             Coordinates lineBase = Orientation == Orientation.Vertical
                 ? new(coordinate.X, BaseValue)
                 : new(BaseValue, coordinate.Y);
             CoordinateLine line = new(lineBase, coordinate);
-            PixelLine pixelLine = Axes.GetPixelLine(line);
-            Pixel pixel = Axes.GetPixel(coordinate);
+            var pixelLine = Axes.GetPixelLine(line);
+            var pixel = Axes.GetPixel(coordinate);
             Drawing.DrawLine(rp.Canvas, rp.Paint, pixelLine, LineStyle);
             Drawing.DrawMarker(rp.Canvas, rp.Paint, pixel, MarkerStyle);
         }

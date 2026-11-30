@@ -166,12 +166,12 @@ public class Crosshair : IPlottable, IRenderLast, IHasMarker
     {
         get
         {
-            foreach (LegendItem item in HorizontalLine.LegendItems)
+            foreach (var item in HorizontalLine.LegendItems)
             {
                 yield return item;
             }
 
-            foreach (LegendItem item in VerticalLine.LegendItems)
+            foreach (var item in VerticalLine.LegendItems)
             {
                 yield return item;
             }
@@ -213,7 +213,7 @@ public class Crosshair : IPlottable, IRenderLast, IHasMarker
         VerticalLine.Axes = Axes;
         VerticalLine.RenderLast(rp);
 
-        Pixel pixel = Axes.GetPixel(new(X, Y));
+        var pixel = Axes.GetPixel(new(X, Y));
         MarkerStyle.Render(rp.Canvas, pixel, rp.Paint);
     }
 }

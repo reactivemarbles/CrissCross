@@ -12,10 +12,7 @@ public readonly record struct Key
 {
     /// <summary>Initializes a new instance of the <see cref="Key"/> struct.</summary>
     /// <param name="name">The name that identifies the key.</param>
-    public Key(string name)
-    {
-        Name = name.ToLower();
-    }
+    public Key(string name) => Name = name.ToLower();
 
     /// <summary>Gets a name that uniquely identifies a specific key.</summary>
     public string Name { get; }

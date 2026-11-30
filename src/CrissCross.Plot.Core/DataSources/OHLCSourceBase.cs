@@ -23,17 +23,17 @@ public abstract class OHLCSourceBase : IOHLCSource
     /// <returns>The earliest and latest timestamp coordinates.</returns>
     public CoordinateRange GetLimitsX()
     {
-        IReadOnlyList<OHLC> values = GetOHLCs();
+        var values = GetOHLCs();
         if (values.Count == 0)
         {
             throw new InvalidOperationException("Sequence contains no elements");
         }
 
-        DateTime minimumDate = values[0].DateTime;
-        DateTime maximumDate = minimumDate;
+        var minimumDate = values[0].DateTime;
+        var maximumDate = minimumDate;
         for (int i = 1; i < values.Count; i++)
         {
-            DateTime date = values[i].DateTime;
+            var date = values[i].DateTime;
             if (date < minimumDate)
             {
                 minimumDate = date;
@@ -52,14 +52,14 @@ public abstract class OHLCSourceBase : IOHLCSource
     /// <returns>The minimum low and maximum high prices.</returns>
     public CoordinateRange GetLimitsY()
     {
-        IReadOnlyList<OHLC> values = GetOHLCs();
+        var values = GetOHLCs();
         if (values.Count == 0)
         {
             throw new InvalidOperationException("Sequence contains no elements");
         }
 
-        double minimumPrice = values[0].Low;
-        double maximumPrice = values[0].High;
+        var minimumPrice = values[0].Low;
+        var maximumPrice = values[0].High;
         for (int i = 1; i < values.Count; i++)
         {
             minimumPrice = Math.Min(minimumPrice, values[i].Low);
@@ -80,9 +80,9 @@ public abstract class OHLCSourceBase : IOHLCSource
             return CoordinateRange.NotSet;
         }
 
-        IReadOnlyList<OHLC> values = GetOHLCs();
-        double minimumPrice = values[index1].Low;
-        double maximumPrice = values[index1].High;
+        var values = GetOHLCs();
+        var minimumPrice = values[index1].Low;
+        var maximumPrice = values[index1].High;
         for (int i = index1 + 1; i <= index2; i++)
         {
             minimumPrice = Math.Min(minimumPrice, values[i].Low);

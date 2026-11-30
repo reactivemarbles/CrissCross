@@ -37,7 +37,7 @@ public class Checker : IHatch
     private static SKBitmap CreateBitmap()
     {
         var bmp = new SKBitmap(TileSize, TileSize);
-        using var paint = new SKPaint() { Color = Colors.White.ToSKColor() };
+        using var paint = new SKPaint { Color = Colors.White.ToSKColor() };
         using var canvas = new SKCanvas(bmp);
 
         canvas.Clear(Colors.Black.ToSKColor());

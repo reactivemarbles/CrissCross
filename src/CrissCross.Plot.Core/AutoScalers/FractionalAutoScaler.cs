@@ -94,15 +94,15 @@ public class FractionalAutoScaler : IAutoScaler
         List<IYAxis> verticalAxes = [];
         HashSet<IYAxis> seenVerticalAxes = [];
 
-        foreach (IPlottable plottable in plotItems)
+        foreach (var plottable in plotItems)
         {
-            IXAxis horizontalAxis = plottable.Axes.XAxis;
+            var horizontalAxis = plottable.Axes.XAxis;
             if (seenHorizontalAxes.Add(horizontalAxis))
             {
                 horizontalAxes.Add(horizontalAxis);
             }
 
-            IYAxis verticalAxis = plottable.Axes.YAxis;
+            var verticalAxis = plottable.Axes.YAxis;
             if (seenVerticalAxes.Add(verticalAxis))
             {
                 verticalAxes.Add(verticalAxis);
@@ -113,12 +113,12 @@ public class FractionalAutoScaler : IAutoScaler
         ResetAxes(verticalAxes);
         ExpandRanges(plotItems);
 
-        foreach (IXAxis horizontalAxis in horizontalAxes)
+        foreach (var horizontalAxis in horizontalAxes)
         {
             ApplyHorizontalMargins(horizontalAxis);
         }
 
-        foreach (IYAxis verticalAxis in verticalAxes)
+        foreach (var verticalAxis in verticalAxes)
         {
             ApplyVerticalMargins(verticalAxis);
         }
@@ -133,8 +133,8 @@ public class FractionalAutoScaler : IAutoScaler
     [SuppressMessage("RoslynCommonAnalyzers", "SST1305", Justification = "These parameter names are part of the existing public API.")]
     public AxisLimits GetAxisLimits(Plot plot, IXAxis xAxis, IYAxis yAxis)
     {
-        AxisLimits dataLimits = plot.Axes.GetDataLimits(xAxis, yAxis);
-        ExpandingAxisLimits limits = CreateExpandedLimits(in dataLimits);
+        var dataLimits = plot.Axes.GetDataLimits(xAxis, yAxis);
+        var limits = CreateExpandedLimits(in dataLimits);
         AxisLimits newLimits = new(
             left: limits.Left - (limits.HorizontalSpan * LeftFraction),
             right: limits.Right + (limits.HorizontalSpan * RightFraction),
@@ -238,7 +238,7 @@ public class FractionalAutoScaler : IAutoScaler
     private static void ResetAxes<TAxis>(List<TAxis> axes)
         where TAxis : IAxis
     {
-        foreach (TAxis axis in axes)
+        foreach (var axis in axes)
         {
             axis.Range.Reset();
         }
@@ -248,14 +248,14 @@ public class FractionalAutoScaler : IAutoScaler
     /// <param name="plotItems">The plottables to include.</param>
     private static void ExpandRanges(List<IPlottable> plotItems)
     {
-        foreach (IPlottable plottable in plotItems)
+        foreach (var plottable in plotItems)
         {
             if (!plottable.IsVisible)
             {
                 continue;
             }
 
-            AxisLimits limits = plottable.GetAxisLimits();
+            var limits = plottable.GetAxisLimits();
             plottable.Axes.XAxis.Range.Expand(limits.XRange);
             plottable.Axes.YAxis.Range.Expand(limits.YRange);
         }
@@ -265,8 +265,8 @@ public class FractionalAutoScaler : IAutoScaler
     /// <param name="horizontalAxis">The axis to update.</param>
     private void ApplyHorizontalMargins(IXAxis horizontalAxis)
     {
-        double left = horizontalAxis.Range.Min - (horizontalAxis.Range.Span * LeftFraction);
-        double right = horizontalAxis.Range.Max + (horizontalAxis.Range.Span * RightFraction);
+        var left = horizontalAxis.Range.Min - (horizontalAxis.Range.Span * LeftFraction);
+        var right = horizontalAxis.Range.Max + (horizontalAxis.Range.Span * RightFraction);
         if (!NumericConversion.IsReal(left) || !NumericConversion.IsReal(right))
         {
             return;
@@ -292,8 +292,8 @@ public class FractionalAutoScaler : IAutoScaler
     /// <param name="verticalAxis">The axis to update.</param>
     private void ApplyVerticalMargins(IYAxis verticalAxis)
     {
-        double bottom = verticalAxis.Range.Min - (verticalAxis.Range.Span * BottomFraction);
-        double top = verticalAxis.Range.Max + (verticalAxis.Range.Span * TopFraction);
+        var bottom = verticalAxis.Range.Min - (verticalAxis.Range.Span * BottomFraction);
+        var top = verticalAxis.Range.Max + (verticalAxis.Range.Span * TopFraction);
         if (!NumericConversion.IsReal(bottom) || !NumericConversion.IsReal(top))
         {
             return;

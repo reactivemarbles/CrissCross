@@ -17,8 +17,8 @@ public sealed class NamedColorsBaseTests
     {
         const int ExpectedXkcdColorCount = 949;
         const int ExpectedWebColorCount = 148;
-        Color[] xkcdColors = new XkcdColors().GetAllColors();
-        Color[] webColors = new WebColors().GetAllColors();
+        var xkcdColors = new XkcdColors().GetAllColors();
+        var webColors = new WebColors().GetAllColors();
 
         await Assert.That(xkcdColors.Length).IsEqualTo(ExpectedXkcdColorCount);
         await Assert.That(webColors.Length).IsEqualTo(ExpectedWebColorCount);

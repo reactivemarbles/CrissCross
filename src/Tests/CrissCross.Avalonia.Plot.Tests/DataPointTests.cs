@@ -40,7 +40,7 @@ public sealed class DataPointTests
     [Test]
     public async Task None_UsesNonRealSentinel()
     {
-        DataPoint point = DataPoint.None;
+        var point = DataPoint.None;
 
         await Assert.That(double.IsNaN(point.X)).IsTrue();
         await Assert.That(double.IsNaN(point.Y)).IsTrue();

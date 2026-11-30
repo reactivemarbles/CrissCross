@@ -10,7 +10,7 @@ public class RenderPlottables : IRenderAction
     public void Render(RenderPack rp)
     {
         List<IPlottable> visiblePlottables = [];
-        foreach (IPlottable plottable in rp.Plot.PlottableList)
+        foreach (var plottable in rp.Plot.PlottableList)
         {
             if (plottable.IsVisible)
             {
@@ -18,7 +18,7 @@ public class RenderPlottables : IRenderAction
             }
         }
 
-        foreach (IPlottable plottable in visiblePlottables)
+        foreach (var plottable in visiblePlottables)
         {
             plottable.Axes.DataRect = rp.DataRect;
 

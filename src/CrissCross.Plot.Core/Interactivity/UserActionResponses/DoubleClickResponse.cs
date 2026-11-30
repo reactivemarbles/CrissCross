@@ -54,7 +54,7 @@ public class DoubleClickResponse(MouseButton button, Action<IPlotControl, Pixel>
                 return ResponseInfo.NoActionRequired;
             }
 
-            TimeSpan timeSinceFirstMouseDown = mouseAction.DateTime - _previousMouseDownTime;
+            var timeSinceFirstMouseDown = mouseAction.DateTime - _previousMouseDownTime;
             if (timeSinceFirstMouseDown < MaximumTimeBetweenClicks)
             {
                 ResponseAction.Invoke(plotControl, mouseAction.Pixel);

@@ -11,10 +11,7 @@ public class TriangulatedIrregularNetwork
 
     /// <summary>Initializes a new instance of the <see cref="TriangulatedIrregularNetwork"/> class.</summary>
     /// <param name="coordinates">The three-dimensional points to triangulate.</param>
-    public TriangulatedIrregularNetwork(IEnumerable<Coordinates3d> coordinates)
-    {
-        Update(coordinates);
-    }
+    public TriangulatedIrregularNetwork(IEnumerable<Coordinates3d> coordinates) => Update(coordinates);
 
     /// <summary>Gets the bounds of the network.</summary>
     public AxisLimits3d AxisLimits { get; private set; }
@@ -32,7 +29,7 @@ public class TriangulatedIrregularNetwork
     /// <param name="coordinates">The three-dimensional points to triangulate.</param>
     public void Update(IEnumerable<Coordinates3d> coordinates)
     {
-        Coordinates3d[] points = new List<Coordinates3d>(coordinates).ToArray();
+        var points = new List<Coordinates3d>(coordinates).ToArray();
         AxisLimits = AxisLimits3d.FromPoints(points);
         Points3D = points;
 
@@ -41,8 +38,8 @@ public class TriangulatedIrregularNetwork
             throw new InvalidOperationException("Sequence contains no elements.");
         }
 
-        double minimumZ = points[0].Z;
-        double maximumZ = points[0].Z;
+        var minimumZ = points[0].Z;
+        var maximumZ = points[0].Z;
         for (int i = 1; i < points.Length; i++)
         {
             minimumZ = Math.Min(minimumZ, points[i].Z);
@@ -59,8 +56,7 @@ public class TriangulatedIrregularNetwork
     /// <returns>The generated Z coordinates.</returns>
     public double[] GetZsByCount(int count)
     {
-        double interval = (MaxZ - MinZ) / (count + 1);
-        return GetZsByInterval(interval);
+        return GetZsByInterval((MaxZ - MinZ) / (count + 1));
     }
 
     /// <summary>Gets Z coordinates separated by the specified interval.</summary>
@@ -68,10 +64,10 @@ public class TriangulatedIrregularNetwork
     /// <returns>The generated Z coordinates.</returns>
     public double[] GetZsByInterval(double interval)
     {
-        int count = (int)((MaxZ - MinZ) / interval) + 1;
+        var count = (int)((MaxZ - MinZ) / interval) + 1;
         ArgumentChecks.ThrowIfNegative(count, nameof(count));
 
-        double[] zs = new double[count];
+        var zs = new double[count];
         for (int i = 0; i < count; i++)
         {
             zs[i] = MinZ + (interval * i);
@@ -113,12 +109,12 @@ public class TriangulatedIrregularNetwork
     {
         List<ContourLine> paths = [];
 
-        foreach (Triangle3D triangle in _delaunator.GetTriangles())
+        foreach (var triangle in _delaunator.GetTriangles())
         {
             List<Coordinates3d> trianglePoints = new(triangle.Points);
-            foreach (double z in zs)
+            foreach (var z in zs)
             {
-                ContourLine? contourLine = GetContourLine(triangle, trianglePoints, z);
+                var contourLine = GetContourLine(triangle, trianglePoints, z);
                 if (contourLine.HasValue)
                 {
                     paths.Add(contourLine.Value);
@@ -145,8 +141,7 @@ public class TriangulatedIrregularNetwork
         List<Coordinates> points = [];
         for (int i = 0; i < trianglePoints.Count; i++)
         {
-            int nextIndex = i < TriangleEdgeCount - 1 ? i + 1 : 0;
-            Coordinates3d? intersection = FindPointAtZ(trianglePoints[i], trianglePoints[nextIndex], z);
+            var intersection = FindPointAtZ(trianglePoints[i], trianglePoints[i < TriangleEdgeCount - 1 ? i + 1 : 0], z);
             if (intersection is not null)
             {
                 points.Add(new(intersection.Value.X, intersection.Value.Y));
@@ -163,15 +158,15 @@ public class TriangulatedIrregularNetwork
     /// <returns>The intersection point, or <see langword="null"/> when both endpoints are on the same side.</returns>
     private static Coordinates3d? FindPointAtZ(Coordinates3d startPoint, Coordinates3d endPoint, double z)
     {
-        bool bothValuesOnSameSideOfContour = (startPoint.Z < z && endPoint.Z < z) || (startPoint.Z > z && endPoint.Z > z);
+        var bothValuesOnSameSideOfContour = (startPoint.Z < z && endPoint.Z < z) || (startPoint.Z > z && endPoint.Z > z);
         if (bothValuesOnSameSideOfContour)
         {
             return null;
         }
 
-        double t = (z - startPoint.Z) / (endPoint.Z - startPoint.Z);
-        double x = startPoint.X + (t * (endPoint.X - startPoint.X));
-        double y = startPoint.Y + (t * (endPoint.Y - startPoint.Y));
+        var t = (z - startPoint.Z) / (endPoint.Z - startPoint.Z);
+        var x = startPoint.X + (t * (endPoint.X - startPoint.X));
+        var y = startPoint.Y + (t * (endPoint.Y - startPoint.Y));
         return new Coordinates3d(x, y, z);
     }
 }

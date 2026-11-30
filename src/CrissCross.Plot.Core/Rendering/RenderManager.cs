@@ -125,7 +125,7 @@ public class RenderManager(Plot plot)
         using RenderPack rp = new(Plot, rect, canvas);
 
         Stopwatch sw = new();
-        foreach (IRenderAction action in RenderActions)
+        foreach (var action in RenderActions)
         {
             sw.Restart();
             rp.CanvasState.Save();

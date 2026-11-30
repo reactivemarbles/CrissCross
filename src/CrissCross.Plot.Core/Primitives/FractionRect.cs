@@ -80,9 +80,8 @@ public readonly struct FractionRect : IEquatable<FractionRect>
     /// <returns>The fractional rectangle for the column.</returns>
     public static FractionRect Column(int columnIndex, int columnCount)
     {
-        double width = 1.0 / columnCount;
-        double x = width * columnIndex;
-        return new(x, 0, width, 1);
+        var width = 1.0 / columnCount;
+        return new(width * columnIndex, 0, width, 1);
     }
 
     /// <summary>Creates a fractional rectangle for one row in a grid.</summary>
@@ -91,9 +90,8 @@ public readonly struct FractionRect : IEquatable<FractionRect>
     /// <returns>The fractional rectangle for the row.</returns>
     public static FractionRect Row(int rowIndex, int rowCount)
     {
-        double height = 1.0 / rowCount;
-        double y = height * rowIndex;
-        return new(0, y, 1, height);
+        var height = 1.0 / rowCount;
+        return new(0, height * rowIndex, 1, height);
     }
 
     /// <summary>Creates a fractional rectangle for one grid cell.</summary>
@@ -104,11 +102,10 @@ public readonly struct FractionRect : IEquatable<FractionRect>
     /// <returns>The fractional rectangle for the cell.</returns>
     public static FractionRect GridCell(int columnIndex, int rowIndex, int columnCount, int rowCount)
     {
-        double width = 1.0 / columnCount;
-        double x = width * columnIndex;
-        double height = 1.0 / rowCount;
-        double y = height * rowIndex;
-        return new(x, y, width, height);
+        var width = 1.0 / columnCount;
+        var x = width * columnIndex;
+        var height = 1.0 / rowCount;
+        return new(x, height * rowIndex, width, height);
     }
 
     /// <summary>Creates a pixel rectangle within the specified parent rectangle.</summary>

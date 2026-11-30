@@ -294,10 +294,7 @@ internal static class InitialsGeneratorExtensions
             index++;
         }
 
-        // Determine number of diacritics by adjusting for our initial offset.
-        var strLength = index - start;
-
-        return str.SafeSubstring(start, strLength);
+        return str.SafeSubstring(start, index - start);
     }
 
     /// <summary>Determines whether the code point is in one of the supplied ranges.</summary>

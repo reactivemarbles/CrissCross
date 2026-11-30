@@ -82,9 +82,7 @@ internal sealed class RichPageRegion
         {
             return firstHtml;
         }
-
-        var parity = (page & 1) == 0 ? "even" : "odd";
-        return _variants.TryGetValue(parity, out var html) ? html : _variants.GetValueOrDefault("default") ?? string.Empty;
+        return _variants.TryGetValue((page & 1) == 0 ? "even" : "odd", out var html) ? html : _variants.GetValueOrDefault("default") ?? string.Empty;
     }
 
     /// <summary>Adds one variant, treating unmarked templates as default.</summary>

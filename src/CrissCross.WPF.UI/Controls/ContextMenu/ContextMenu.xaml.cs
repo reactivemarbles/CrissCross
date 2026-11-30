@@ -34,9 +34,8 @@ public partial class ContextMenu : ResourceDictionary
     /// <summary>Provides the OnResourceDictionaryLoaded member.</summary>
     private void OnResourceDictionaryLoaded()
     {
-        var currentAssembly = typeof(Application).Assembly;
 
-        AddEditorContextMenuDefaultStyle(currentAssembly);
+        AddEditorContextMenuDefaultStyle(typeof(Application).Assembly);
     }
 
     /// <summary>Provides the AddEditorContextMenuDefaultStyle member.</summary>

@@ -75,7 +75,7 @@ public class MouseDragPan(MouseButton button) : IUserActionResponse
     /// <returns>The response for the mouse-down action.</returns>
     private ResponseInfo StartDrag(IPlotControl plotControl, IMouseButtonAction mouseDownAction)
     {
-        Plot? plot = plotControl.GetPlotAtPixel(mouseDownAction.Pixel);
+        var plot = plotControl.GetPlotAtPixel(mouseDownAction.Pixel);
         if (plot is not null)
         {
             _rememberedLimits = new(plot);
@@ -93,7 +93,7 @@ public class MouseDragPan(MouseButton button) : IUserActionResponse
     private ResponseInfo EndDrag(IMouseButtonAction mouseUpAction, MultiAxisLimits rememberedLimits, KeyboardState keys)
     {
         rememberedLimits.Recall();
-        Plot plot = rememberedLimits.Plot;
+        var plot = rememberedLimits.Plot;
         _rememberedLimits = null;
         ApplyToPlot(plot, _mouseDownPixel, mouseUpAction.Pixel, keys);
         return ResponseInfo.Refresh;
@@ -108,7 +108,7 @@ public class MouseDragPan(MouseButton button) : IUserActionResponse
     {
         double horizontalDragDistance = Math.Abs(mouseAction.Pixel.X - _mouseDownPixel.X);
         double verticalDragDistance = Math.Abs(mouseAction.Pixel.Y - _mouseDownPixel.Y);
-        double maximumDragDistance = Math.Max(horizontalDragDistance, verticalDragDistance);
+        var maximumDragDistance = Math.Max(horizontalDragDistance, verticalDragDistance);
         if (maximumDragDistance < MinimumDragDistance)
         {
             return ResponseInfo.NoActionRequired;

@@ -38,12 +38,9 @@ public class VisualStateGroupListener : FrameworkElement
     public static readonly DependencyProperty CurrentStateNameProperty = CurrentStateNamePropertyKey.DependencyProperty;
 
     /// <summary>Provides the VisualStateGroupListener member.</summary>
-    static VisualStateGroupListener()
-    {
-        VisibilityProperty.OverrideMetadata(
+    static VisualStateGroupListener() => VisibilityProperty.OverrideMetadata(
             typeof(VisualStateGroupListener),
             new FrameworkPropertyMetadata(Visibility.Collapsed));
-    }
 
     /// <summary>Gets or sets the group.</summary>
     /// <value>

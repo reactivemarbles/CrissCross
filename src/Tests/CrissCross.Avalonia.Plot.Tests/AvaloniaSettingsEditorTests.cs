@@ -117,8 +117,7 @@ public sealed class AvaloniaSettingsEditorTests
             panel.LineWidthNumberBox.Value = EditedPointCount;
             var knownColor = panel.ColorsComboBox.SelectedItem;
             replacement.LineColor = "#0C223880";
-            var retainedColor = replacement.LineColor;
-            return (retainedColor, ColorCount: panel.ColorsComboBox.Items.Count, Visibility: panel.VisibilityComboBox.SelectedItem, Color: knownColor, initialName,
+            return (retainedColor: replacement.LineColor, ColorCount: panel.ColorsComboBox.Items.Count, Visibility: panel.VisibilityComboBox.SelectedItem, Color: knownColor, initialName,
                 CurrentName: replacement.ItemName, replacement.LineWidth, PriorName: original.ItemName);
         });
         await Assert.That(observed.ColorCount).IsGreaterThan(0);

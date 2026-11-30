@@ -77,10 +77,10 @@ public class Box : IHasFill, IHasLine
     /// <returns>The axis limits of the box.</returns>
     public AxisLimits GetAxisLimits()
     {
-        double minimumHorizontal = Position - (Width * Constants.Half);
-        double maximumHorizontal = Position + (Width * Constants.Half);
-        double minimumVertical = WhiskerMin.HasValue ? Math.Min(BoxMin, WhiskerMin.Value) : BoxMin;
-        double maximumVertical = WhiskerMax.HasValue ? Math.Max(BoxMin, WhiskerMax.Value) : BoxMax;
+        var minimumHorizontal = Position - (Width * Constants.Half);
+        var maximumHorizontal = Position + (Width * Constants.Half);
+        var minimumVertical = WhiskerMin.HasValue ? Math.Min(BoxMin, WhiskerMin.Value) : BoxMin;
+        var maximumVertical = WhiskerMax.HasValue ? Math.Max(BoxMin, WhiskerMax.Value) : BoxMax;
         return new(minimumHorizontal, maximumHorizontal, minimumVertical, maximumVertical);
     }
 
@@ -94,32 +94,32 @@ public class Box : IHasFill, IHasLine
             return;
         }
 
-        Paint paint = rp.Paint;
+        var paint = rp.Paint;
         if (Orientation != Orientation.Vertical)
         {
             throw new NotSupportedException("Only vertical boxes are supported.");
         }
 
         CoordinateRect bodyRect = new(Position - (Width * Constants.Half), Position + (Width * Constants.Half), BoxMin, BoxMax);
-        PixelRect bodyRectPx = axes.GetPixelRect(bodyRect);
+        var bodyRectPx = axes.GetPixelRect(bodyRect);
         Drawing.FillRectangle(rp.Canvas, bodyRectPx, paint, FillStyle);
         Drawing.DrawRectangle(rp.Canvas, bodyRectPx, paint, LineStyle);
 
         if (BoxMiddle.HasValue)
         {
             CoordinateLine lineMid = new(bodyRect.Left, BoxMiddle.Value, bodyRect.Right, BoxMiddle.Value);
-            PixelLine lineMidPx = axes.GetPixelLine(lineMid);
+            var lineMidPx = axes.GetPixelLine(lineMid);
             LineStyle.Render(rp.Canvas, lineMidPx, paint);
         }
 
         if (WhiskerMax.HasValue)
         {
             CoordinateLine lineMax = new(Position, BoxMax, Position, WhiskerMax.Value);
-            PixelLine lineMaxPx = axes.GetPixelLine(lineMax);
+            var lineMaxPx = axes.GetPixelLine(lineMax);
             LineStyle.Render(rp.Canvas, lineMaxPx, paint);
 
             CoordinateLine lineMaxAcross = new(Position - (WhiskerSize * Constants.Half), WhiskerMax.Value, Position + (WhiskerSize * Constants.Half), WhiskerMax.Value);
-            PixelLine lineMaxAcrossPx = axes.GetPixelLine(lineMaxAcross);
+            var lineMaxAcrossPx = axes.GetPixelLine(lineMaxAcross);
             LineStyle.Render(rp.Canvas, lineMaxAcrossPx, paint);
         }
 
@@ -129,11 +129,11 @@ public class Box : IHasFill, IHasLine
         }
 
         CoordinateLine lineMin = new(Position, BoxMin, Position, WhiskerMin.Value);
-        PixelLine lineMinPx = axes.GetPixelLine(lineMin);
+        var lineMinPx = axes.GetPixelLine(lineMin);
         LineStyle.Render(rp.Canvas, lineMinPx, paint);
 
         CoordinateLine lineMinAcross = new(Position - (WhiskerSize * Constants.Half), WhiskerMin.Value, Position + (WhiskerSize * Constants.Half), WhiskerMin.Value);
-        PixelLine lineMinAcrossPx = axes.GetPixelLine(lineMinAcross);
+        var lineMinAcrossPx = axes.GetPixelLine(lineMinAcross);
         LineStyle.Render(rp.Canvas, lineMinAcrossPx, paint);
     }
 

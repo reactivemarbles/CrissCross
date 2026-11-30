@@ -189,7 +189,7 @@ internal static class ColorSpaceHelper
         const double doubleScale = 2.0;
 
         var hsl_l = v * (1 - (s / doubleScale));
-        double hsl_s = AreClose(hsl_l, 0D) || AreClose(hsl_l, 1D)
+        var hsl_s = AreClose(hsl_l, 0D) || AreClose(hsl_l, 1D)
             ? undefinedChannel
             : (v - hsl_l) / Math.Min(hsl_l, 1 - hsl_l);
 
@@ -241,7 +241,7 @@ internal static class ColorSpaceHelper
         const double doubleScale = 2.0;
 
         var hsv_v = l + (s * Math.Min(l, 1 - l));
-        double hsv_s = AreClose(hsv_v, 0D) ? undefinedChannel : doubleScale * (1 - (l / hsv_v));
+        var hsv_s = AreClose(hsv_v, 0D) ? undefinedChannel : doubleScale * (1 - (l / hsv_v));
 
         return (h, hsv_s, hsv_v);
     }

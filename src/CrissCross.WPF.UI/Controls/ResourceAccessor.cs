@@ -473,8 +473,7 @@ internal sealed class ResourceAccessor(Type controlType)
         {
             var assembly = _controlType.Assembly;
             var assemblyName = assembly.GetName().Name;
-            var controlName = _controlType.Name;
-            var baseName = $"{assemblyName}.Controls.{controlName}.Strings.Resources";
+            var baseName = $"{assemblyName}.Controls.{_controlType.Name}.Strings.Resources";
             _resourceManager = new(baseName, assembly);
         }
 

@@ -49,7 +49,7 @@ public class Viridis : IColormap
             15_524_890, 15_656_219, 15_852_828, 15_983_902, 16_180_767, 16_311_841, 16_442_914, 16_639_780,
         ];
 
-        Color[] colors = new Color[rgbColors.Length];
+        var colors = new Color[rgbColors.Length];
         for (int index = 0; index < rgbColors.Length; index++)
         {
             colors[index] = Color.FromARGB(unchecked((uint)(0xFF << 24) | rgbColors[index]));

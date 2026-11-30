@@ -12,7 +12,7 @@ public class KeyboardAutoscale(Key key) : KeyPressResponse(key, AutoScale)
     /// <param name="pixel">The pixel used to locate the plot.</param>
     public static void AutoScale(IPlotControl plotControl, Pixel pixel)
     {
-        Plot? plot = plotControl.GetPlotAtPixel(pixel);
+        var plot = plotControl.GetPlotAtPixel(pixel);
         if (plot is null)
         {
             return;

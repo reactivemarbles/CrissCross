@@ -92,9 +92,9 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
         }
 
         // Determine which control point is closer to the mouse and return that point.
-        Coordinates mousePos = rect.Center;
-        double dist1 = mousePos.Distance(MutableLine.Point1);
-        double dist2 = mousePos.Distance(MutableLine.Point2);
+        var mousePos = rect.Center;
+        var dist1 = mousePos.Distance(MutableLine.Point1);
+        var dist2 = mousePos.Distance(MutableLine.Point2);
 
         return dist1 < dist2
             ? new InteractiveHandle(this, Cursor)
@@ -136,10 +136,10 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
             return;
         }
 
-        PixelLine pixelLine = Axes.GetPixelLine(MutableLine.CoordinateLine);
+        var pixelLine = Axes.GetPixelLine(MutableLine.CoordinateLine);
 
         // Calculate the slope and extend the line to the edges of the data area.
-        PixelLine extendedLine = GeometryHelpers.ExtendLineToEdges(pixelLine, rp.DataRect);
+        var extendedLine = GeometryHelpers.ExtendLineToEdges(pixelLine, rp.DataRect);
 
         LineStyle.Render(rp.Canvas, extendedLine, rp.Paint);
         StartMarkerStyle.Render(rp.Canvas, pixelLine.Pixel1, rp.Paint);
@@ -151,7 +151,7 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
     /// <returns><see langword="true"/> when the line intersects the rectangle.</returns>
     private bool LineIntersectsRect(CoordinateRect rect)
     {
-        CoordinateLine line = MutableLine.CoordinateLine;
+        var line = MutableLine.CoordinateLine;
         var deltaX = line.X2 - line.X1;
         if (Math.Abs(deltaX) < Constants.CoordinateTolerance)
         {
@@ -219,8 +219,8 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
         /// <returns>The line segment extended to the rectangle edges.</returns>
         internal static PixelLine ExtendLineToEdges(PixelLine line, PixelRect dataRect)
         {
-            float deltaX = line.X2 - line.X1;
-            float deltaY = line.Y2 - line.Y1;
+            var deltaX = line.X2 - line.X1;
+            var deltaY = line.Y2 - line.Y1;
 
             if (Math.Abs(deltaX) < Constants.PixelTolerance)
             {
@@ -232,13 +232,12 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
                 return new(dataRect.Left, line.Y1, dataRect.Right, line.Y1);
             }
 
-            float slope = deltaY / deltaX;
-            float interceptY = line.Y1 - (slope * line.X1);
-            float leftEdgeY = (slope * dataRect.Left) + interceptY;
-            float rightEdgeY = (slope * dataRect.Right) + interceptY;
-            float topEdgeX = (dataRect.Top - interceptY) / slope;
-            float bottomEdgeX = (dataRect.Bottom - interceptY) / slope;
-            List<Pixel> intersections = GetIntersections(dataRect, leftEdgeY, rightEdgeY, topEdgeX, bottomEdgeX);
+            var slope = deltaY / deltaX;
+            var interceptY = line.Y1 - (slope * line.X1);
+            var leftEdgeY = (slope * dataRect.Left) + interceptY;
+            var rightEdgeY = (slope * dataRect.Right) + interceptY;
+            var topEdgeX = (dataRect.Top - interceptY) / slope;
+            var intersections = GetIntersections(dataRect, leftEdgeY, rightEdgeY, topEdgeX, (dataRect.Bottom - interceptY) / slope);
 
             return intersections.Count >= Constants.MinimumIntersectionCount
                 ? new PixelLine(intersections[0], intersections[1])

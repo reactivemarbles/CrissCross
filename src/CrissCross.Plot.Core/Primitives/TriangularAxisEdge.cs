@@ -136,9 +136,8 @@ public class TriangularAxisEdge
     /// <returns>The coordinate at the requested fraction.</returns>
     public Coordinates GetCoordinates(double fraction)
     {
-        double x = Start.X + ((End.X - Start.X) * fraction);
-        double y = Start.Y + ((End.Y - Start.Y) * fraction);
-        return new(x, y);
+        var x = Start.X + ((End.X - Start.X) * fraction);
+        return new(x, Start.Y + ((End.Y - Start.Y) * fraction));
     }
 
     /// <summary>Recreates the tick positions and labels for this edge.</summary>
@@ -148,11 +147,10 @@ public class TriangularAxisEdge
         Ticks.Clear();
         for (int i = 0; i <= ticksPerEdge; i++)
         {
-            double fraction = i / (double)ticksPerEdge;
-            double tickX = Start.X + (fraction * (End.X - Start.X));
-            double tickY = Start.Y + (fraction * (End.Y - Start.Y));
-            Coordinates tickPoint = new(tickX, tickY);
-            string tickLabel = $"{fraction * Defaults.TickLabelScale}";
+            var fraction = i / (double)ticksPerEdge;
+            var tickX = Start.X + (fraction * (End.X - Start.X));
+            Coordinates tickPoint = new(tickX, Start.Y + (fraction * (End.Y - Start.Y)));
+            var tickLabel = $"{fraction * Defaults.TickLabelScale}";
             Ticks.Add((tickPoint, tickLabel));
         }
     }

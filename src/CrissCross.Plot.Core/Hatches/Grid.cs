@@ -56,7 +56,7 @@ public class Grid(bool rotate) : IHatch
     private static SKBitmap CreateBitmap()
     {
         var bmp = new SKBitmap(TileSize, TileSize);
-        using var paint = new SKPaint() { Color = Colors.White.ToSKColor(), IsStroke = true, StrokeWidth = GridLineWidth };
+        using var paint = new SKPaint { Color = Colors.White.ToSKColor(), IsStroke = true, StrokeWidth = GridLineWidth };
         using var canvas = new SKCanvas(bmp);
 
         canvas.Clear(Colors.Black.ToSKColor());

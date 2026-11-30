@@ -50,9 +50,8 @@ public sealed class Histogram
             throw new ArgumentException($"{lastBin} must be greater than {nameof(firstBin)}");
         }
 
-        double span = lastBin - firstBin;
-        int binCount = (int)(span / binSize);
-        double[] edges = new double[binCount + 1];
+        var span = lastBin - firstBin;
+        var edges = new double[((int)(span / binSize)) + 1];
         for (int i = 0; i < edges.Length; i++)
         {
             edges[i] = firstBin + (i * binSize);
@@ -74,15 +73,15 @@ public sealed class Histogram
             throw new InvalidOperationException(EmptySequenceMessage);
         }
 
-        double min = valueArray[0];
-        double max = valueArray[0];
+        var min = valueArray[0];
+        var max = valueArray[0];
         for (int i = 1; i < valueArray.Length; i++)
         {
             min = Math.Min(min, valueArray[i]);
             max = Math.Max(max, valueArray[i]);
         }
 
-        Histogram hist = WithBinSize(binSize, min, max);
+        var hist = WithBinSize(binSize, min, max);
         hist.AddRange(valueArray);
         return hist;
     }
@@ -99,7 +98,7 @@ public sealed class Histogram
             throw new ArgumentException($"{maxValue} must be greater than {nameof(minValue)}");
         }
 
-        double[] edges = new double[count + 1];
+        var edges = new double[count + 1];
 
         for (int i = 0; i < count; i++)
         {
@@ -124,15 +123,15 @@ public sealed class Histogram
             throw new InvalidOperationException(EmptySequenceMessage);
         }
 
-        double min = valueArray[0];
-        double max = valueArray[0];
+        var min = valueArray[0];
+        var max = valueArray[0];
         for (int i = 1; i < valueArray.Length; i++)
         {
             min = Math.Min(min, valueArray[i]);
             max = Math.Max(max, valueArray[i]);
         }
 
-        Histogram hist = WithBinCount(count, min, max);
+        var hist = WithBinCount(count, min, max);
         hist.AddRange(valueArray);
         return hist;
     }
@@ -175,9 +174,9 @@ public sealed class Histogram
         }
 
         // NOTE: This works, but requires that this class only uses evenly sized and spaced bins.
-        double min = Edges[0];
-        double binWidth = (Edges[^1] - min) / Counts.Length;
-        int index = (int)((value - min) / binWidth);
+        var min = Edges[0];
+        var binWidth = (Edges[^1] - min) / Counts.Length;
+        var index = (int)((value - min) / binWidth);
 
         if (value == Edges[^1])
         {
@@ -191,7 +190,7 @@ public sealed class Histogram
     /// <param name="values">The values to add.</param>
     public void AddRange(IEnumerable<double> values)
     {
-        foreach (double value in values)
+        foreach (var value in values)
         {
             Add(value);
         }
@@ -206,13 +205,13 @@ public sealed class Histogram
     /// <returns>The normalized bin probabilities.</returns>
     public double[] GetProbability(double scale)
     {
-        int valuesCounted = 0;
+        var valuesCounted = 0;
         for (int i = 0; i < Counts.Length; i++)
         {
             valuesCounted += Counts[i];
         }
 
-        double[] probabilities = new double[Counts.Length];
+        var probabilities = new double[Counts.Length];
         for (int i = 0; i < Counts.Length; i++)
         {
             probabilities[i] = scale * Counts[i] / valuesCounted;
@@ -235,14 +234,14 @@ public sealed class Histogram
             throw new InvalidOperationException(EmptySequenceMessage);
         }
 
-        int maximumCount = Counts[0];
+        var maximumCount = Counts[0];
         for (int i = 1; i < Counts.Length; i++)
         {
             maximumCount = Math.Max(maximumCount, Counts[i]);
         }
 
-        double scale = maxValue / maximumCount;
-        double[] normalized = new double[Counts.Length];
+        var scale = maxValue / maximumCount;
+        var normalized = new double[Counts.Length];
         for (int i = 0; i < Counts.Length; i++)
         {
             normalized[i] = Counts[i] * scale;
@@ -255,7 +254,7 @@ public sealed class Histogram
     /// <returns>Each bin count added to all counts in lower bins.</returns>
     public int[] GetCumulativeCounts()
     {
-        int[] cumulative = new int[Counts.Length];
+        var cumulative = new int[Counts.Length];
         cumulative[0] = Counts[0];
         for (int i = 1; i < Counts.Length; i++)
         {
@@ -274,9 +273,9 @@ public sealed class Histogram
     /// <returns>The fraction of counts in each bin and all lower bins.</returns>
     public double[] GetCumulativeProbability(double scale)
     {
-        int[] cumulative = GetCumulativeCounts();
+        var cumulative = GetCumulativeCounts();
         double final = cumulative[^1];
-        double[] probabilities = new double[cumulative.Length];
+        var probabilities = new double[cumulative.Length];
         for (int i = 0; i < cumulative.Length; i++)
         {
             probabilities[i] = scale * cumulative[i] / final;

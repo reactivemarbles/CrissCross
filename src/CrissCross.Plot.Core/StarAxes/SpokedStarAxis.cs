@@ -31,7 +31,7 @@ public abstract class SpokedStarAxis : IStarAxis
     public virtual void RenderSpokes(RenderPack rp, IAxes axes, double spokeLength, int numSpokes, float rotationDegrees = 0)
     {
         var sweepAngle = FullTurnMultiplier * Math.PI / numSpokes;
-        Pixel origin = axes.GetPixel(Coordinates.Origin);
+        var origin = axes.GetPixel(Coordinates.Origin);
 
         using SKAutoCanvasRestore _ = new(rp.Canvas);
         rp.Canvas.Translate(origin.X, origin.Y);

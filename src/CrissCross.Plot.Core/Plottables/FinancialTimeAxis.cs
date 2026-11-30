@@ -58,16 +58,16 @@ public class FinancialTimeAxis(DateTime[] dateTimes) : IPlottable
         rp.CanvasState.DisableClipping();
 
         // get the best tick generator given the field of view
-        int minIndexInView = (int)(Math.Max(0, Axes.XAxis.Range.Min));
-        int maxIndexInView = (int)(Math.Min(DateTimes.Length - 1, Axes.XAxis.Range.Max));
+        var minIndexInView = (int)(Math.Max(0, Axes.XAxis.Range.Min));
+        var maxIndexInView = (int)(Math.Min(DateTimes.Length - 1, Axes.XAxis.Range.Max));
         if (maxIndexInView <= minIndexInView)
         {
             return;
         }
 
         _widthOfCandleInPixels = rp.DataRect.Width / Axes.XAxis.Range.Span;
-        TickGenerators.Financial.EveryNthUnit tickGenerator = GetBestTickGenerator(rp.Paint);
-        List<(int Index, string Label)> ticks = tickGenerator.GetTicks(DateTimes, minIndexInView, maxIndexInView);
+        var tickGenerator = GetBestTickGenerator(rp.Paint);
+        var ticks = tickGenerator.GetTicks(DateTimes, minIndexInView, maxIndexInView);
         if (ticks.Count == 0)
         {
             return;

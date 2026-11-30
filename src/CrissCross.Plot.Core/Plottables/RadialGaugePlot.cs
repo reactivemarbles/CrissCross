@@ -119,7 +119,7 @@ public class RadialGaugePlot : IPlottable
             List<LegendItem> legendItems = [];
             for (int i = 0; i < Labels.Length; i++)
             {
-                var item = new LegendItem() { LabelText = Labels[i], LineColor = Colors[i], LineWidth = Constants.LegendLineWidth, MarkerStyle = MarkerStyle.None };
+                var item = new LegendItem { LabelText = Labels[i], LineColor = Colors[i], LineWidth = Constants.LegendLineWidth, MarkerStyle = MarkerStyle.None };
                 legendItems.Add(item);
             }
 
@@ -145,7 +145,7 @@ public class RadialGaugePlot : IPlottable
             throw new ArgumentException("Values must not be null or empty");
         }
 
-        bool numberOfGroupsChanged = (Levels is null) || (levels.Length != Levels.Length);
+        var numberOfGroupsChanged = (Levels is null) || (levels.Length != Levels.Length);
         if (numberOfGroupsChanged)
         {
             if (colors is null || colors.Length != levels.Length)
@@ -199,7 +199,7 @@ public class RadialGaugePlot : IPlottable
     /// <returns>The axis limits of the gauge plot.</returns>
     public AxisLimits GetAxisLimits()
     {
-        double radius = 1 + (Constants.HalfGaugeRadius / GaugeCount) - (SpaceFraction / GaugeCount / Constants.GaugeSpacingDivisor);
+        var radius = 1 + (Constants.HalfGaugeRadius / GaugeCount) - (SpaceFraction / GaugeCount / Constants.GaugeSpacingDivisor);
         return new(-radius, radius, -radius, radius);
     }
 
@@ -217,14 +217,14 @@ public class RadialGaugePlot : IPlottable
             mode: GaugeMode);
 
         // Copied from Pie plottable to get the maximum radius centered on the plot area
-        Pixel origin = Axes.GetPixel(Coordinates.Origin);
-        float minX = Math.Abs(Axes.GetPixelX(1) - origin.X);
-        float minY = Math.Abs(Axes.GetPixelY(1) - origin.Y);
-        float radius = Math.Min(minX, minY) / GaugeCount;
+        var origin = Axes.GetPixel(Coordinates.Origin);
+        var minX = Math.Abs(Axes.GetPixelX(1) - origin.X);
+        var minY = Math.Abs(Axes.GetPixelY(1) - origin.Y);
+        var radius = Math.Min(minX, minY) / GaugeCount;
 
-        float gaugeWidth = radius / ((float)SpaceFraction + 1);
+        var gaugeWidth = radius / ((float)SpaceFraction + 1);
 
-        byte backgroundAlpha = (byte)(Constants.MaximumAlpha * BackgroundTransparencyFraction);
+        var backgroundAlpha = (byte)(Constants.MaximumAlpha * BackgroundTransparencyFraction);
 
         int index;
         int position;
@@ -261,9 +261,7 @@ public class RadialGaugePlot : IPlottable
                 LabelPositionFraction = LabelPositionFraction,
                 ShowLabels = ShowLevels,
             };
-
-            float radiusPx = position * radius;
-            gauge.Render(rp, radiusPx);
+            gauge.Render(rp, position * radius);
         }
     }
 
@@ -287,26 +285,26 @@ public class RadialGaugePlot : IPlottable
         }
 
         (double scaleMin, double scaleRange) = GetGaugeScale(values, mode);
-        int gaugeCount = values.Length;
-        double[] startAngles = new double[gaugeCount];
-        double[] sweepAngles = new double[gaugeCount];
+        var gaugeCount = values.Length;
+        var startAngles = new double[gaugeCount];
+        var sweepAngles = new double[gaugeCount];
         angleStart = RadialGauge.ReduceAngle(angleStart);
-        double angleSum = angleStart;
+        var angleSum = angleStart;
         for (int i = 0; i < gaugeCount; i++)
         {
-            double angleSwept = scaleRange > 0 ? angleRange * values[i] / scaleRange : 0;
+            var angleSwept = scaleRange > 0 ? angleRange * values[i] / scaleRange : 0;
             if (!clockwise)
             {
                 angleSwept *= -1;
             }
 
-            double initialAngle = mode == RadialGaugeMode.Stacked ? angleStart : angleSum;
+            var initialAngle = mode == RadialGaugeMode.Stacked ? angleStart : angleSum;
             angleSum += angleSwept;
             startAngles[i] = initialAngle;
             sweepAngles[i] = angleSwept;
         }
 
-        double backOffset = scaleRange > 0 ? angleRange * scaleMin / scaleRange : 0;
+        var backOffset = scaleRange > 0 ? angleRange * scaleMin / scaleRange : 0;
         if (!clockwise)
         {
             backOffset *= -1;
@@ -321,13 +319,13 @@ public class RadialGaugePlot : IPlottable
     /// <returns>The minimum scale value and total scale range.</returns>
     private static (double scaleMinimum, double scaleRange) GetGaugeScale(double[] values, RadialGaugeMode mode)
     {
-        double minimumValue = values[0];
-        double maximumAbsoluteValue = Math.Abs(values[0]);
-        double absoluteValueSum = maximumAbsoluteValue;
+        var minimumValue = values[0];
+        var maximumAbsoluteValue = Math.Abs(values[0]);
+        var absoluteValueSum = maximumAbsoluteValue;
         for (int i = 1; i < values.Length; i++)
         {
             minimumValue = Math.Min(minimumValue, values[i]);
-            double absoluteValue = Math.Abs(values[i]);
+            var absoluteValue = Math.Abs(values[i]);
             maximumAbsoluteValue = Math.Max(maximumAbsoluteValue, absoluteValue);
             absoluteValueSum += absoluteValue;
         }
@@ -337,7 +335,7 @@ public class RadialGaugePlot : IPlottable
             return (0, absoluteValueSum);
         }
 
-        double scaleMinimum = Math.Min(0, minimumValue);
+        var scaleMinimum = Math.Min(0, minimumValue);
         return (scaleMinimum, maximumAbsoluteValue - scaleMinimum);
     }
 

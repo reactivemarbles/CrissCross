@@ -67,7 +67,7 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
             return;
         }
 
-        double tickDelta = ticks.Second - ticks.First;
+        var tickDelta = ticks.Second - ticks.First;
         (double newLeft, double newRight) = SnapCalculations.GetInitialSnappedLimits(state, change, ticks, tickDelta);
         if (change.IsPanning && Math.Abs(state.CurrentMaximum - state.OldRight) < tickDelta / HalfTickIntervalDivisor)
         {
@@ -108,10 +108,10 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
     /// <returns>The inversion state and the preceding and current axis limits.</returns>
     private (bool Inverted, double OldRight, double OldLeft, double NewRight, double NewLeft, double CurrentMaximum) GetAxisState(RenderPack rp)
     {
-        CoordinateRange previousLimits = rp.Plot.LastRender.AxisLimitsByAxis[XAxis];
-        bool inverted = previousLimits.IsInverted;
-        double oldRight = inverted ? previousLimits.Min : previousLimits.Max;
-        double oldLeft = inverted ? previousLimits.Max : previousLimits.Min;
+        var previousLimits = rp.Plot.LastRender.AxisLimitsByAxis[XAxis];
+        var inverted = previousLimits.IsInverted;
+        var oldRight = inverted ? previousLimits.Min : previousLimits.Max;
+        var oldLeft = inverted ? previousLimits.Max : previousLimits.Min;
         return (inverted, oldRight, oldLeft, XAxis.Range.Max, XAxis.Range.Min, XAxis.Range.Max);
     }
 
@@ -120,9 +120,9 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
     /// <returns>The axis and edge lock state.</returns>
     private (bool AxisLocked, bool LeftIsLocked, bool RightIsLocked) GetLockedEdges(RenderPack rp)
     {
-        bool leftIsLocked = false;
-        bool rightIsLocked = false;
-        foreach (IAxisRule rule in rp.Plot.Axes.Rules)
+        var leftIsLocked = false;
+        var rightIsLocked = false;
+        foreach (var rule in rp.Plot.Axes.Rules)
         {
             if (rule is LockedHorizontal lockedHorizontalRule && lockedHorizontalRule.XAxis == XAxis)
             {
@@ -147,13 +147,13 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
     /// <returns>The count, first two major ticks, and minimum and maximum tick positions.</returns>
     private (int Count, double First, double Second, double Minimum, double Maximum) GetMajorTickData()
     {
-        int tickCount = 0;
-        double firstTick = 0D;
-        double secondTick = 0D;
-        double minimumTick = double.PositiveInfinity;
-        double maximumTick = double.NegativeInfinity;
+        var tickCount = 0;
+        var firstTick = 0D;
+        var secondTick = 0D;
+        var minimumTick = double.PositiveInfinity;
+        var maximumTick = double.NegativeInfinity;
 
-        foreach (Tick tick in XAxis.TickGenerator.Ticks)
+        foreach (var tick in XAxis.TickGenerator.Ticks)
         {
             if (!tick.IsMajor)
             {
@@ -202,7 +202,7 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
             return false;
         }
 
-        double newTickDelta = ticks.Second - ticks.First;
+        var newTickDelta = ticks.Second - ticks.First;
         if (SnapCalculations.AreCoordinatesClose(newTickDelta, tickDelta))
         {
             return false;
@@ -231,8 +231,8 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
             (int Count, double First, double Second, double Minimum, double Maximum) ticks,
             double tickDelta)
         {
-            double newRight = state.Inverted ? ticks.Minimum - tickDelta : ticks.Maximum + tickDelta;
-            double newLeft = state.Inverted ? ticks.Maximum + tickDelta : ticks.Minimum - tickDelta;
+            var newRight = state.Inverted ? ticks.Minimum - tickDelta : ticks.Maximum + tickDelta;
+            var newLeft = state.Inverted ? ticks.Maximum + tickDelta : ticks.Minimum - tickDelta;
 
             if (change.ZoomedInRight)
             {
@@ -259,9 +259,9 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
         public static (bool ZoomedInRight, bool ZoomedInLeft, bool IsPanning) GetAxisChange(
             (bool Inverted, double OldRight, double OldLeft, double NewRight, double NewLeft, double CurrentMaximum) state)
         {
-            bool zoomedInRight = Math.Abs(state.NewRight - state.OldLeft) < Math.Abs(state.OldRight - state.OldLeft);
-            bool zoomedInLeft = Math.Abs(state.NewLeft - state.OldRight) < Math.Abs(state.OldLeft - state.OldRight);
-            bool isPanning = (zoomedInLeft ^ zoomedInRight)
+            var zoomedInRight = Math.Abs(state.NewRight - state.OldLeft) < Math.Abs(state.OldRight - state.OldLeft);
+            var zoomedInLeft = Math.Abs(state.NewLeft - state.OldRight) < Math.Abs(state.OldLeft - state.OldRight);
+            var isPanning = (zoomedInLeft ^ zoomedInRight)
                 && !AreCoordinatesClose(state.NewLeft, state.OldLeft)
                 && !AreCoordinatesClose(state.NewRight, state.OldRight);
             return (zoomedInRight, zoomedInLeft, isPanning);
@@ -273,7 +273,7 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
         /// <returns><see langword="true"/> when the coordinates are sufficiently close.</returns>
         public static bool AreCoordinatesClose(double first, double second)
         {
-            double tolerance = CoordinateComparisonTolerance * Math.Max(1, Math.Max(Math.Abs(first), Math.Abs(second)));
+            var tolerance = CoordinateComparisonTolerance * Math.Max(1, Math.Max(Math.Abs(first), Math.Abs(second)));
             return Math.Abs(first - second) <= tolerance;
         }
 
@@ -292,13 +292,13 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
             double tickDelta,
             ref double newRight)
         {
-            double rightTick = inverted ? ticks.Minimum : ticks.Maximum;
+            var rightTick = inverted ? ticks.Minimum : ticks.Maximum;
             if (AreCoordinatesClose(newRight, rightTick) || isLocked)
             {
                 return;
             }
 
-            double rightOutsideTick = inverted ? ticks.Minimum - tickDelta : ticks.Maximum + tickDelta;
+            var rightOutsideTick = inverted ? ticks.Minimum - tickDelta : ticks.Maximum + tickDelta;
             newRight = zoomedIn ? rightTick : rightOutsideTick;
         }
 
@@ -317,13 +317,13 @@ public class SnapToTicksX(IXAxis xAxis) : IAxisRule
             double tickDelta,
             ref double newLeft)
         {
-            double leftTick = inverted ? ticks.Maximum : ticks.Minimum;
+            var leftTick = inverted ? ticks.Maximum : ticks.Minimum;
             if (AreCoordinatesClose(newLeft, leftTick) || isLocked)
             {
                 return;
             }
 
-            double leftOutsideTick = inverted ? ticks.Maximum + tickDelta : ticks.Minimum - tickDelta;
+            var leftOutsideTick = inverted ? ticks.Maximum + tickDelta : ticks.Minimum - tickDelta;
             newLeft = zoomedIn ? leftTick : leftOutsideTick;
         }
     }

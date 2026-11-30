@@ -65,8 +65,8 @@ public readonly struct MeasuredText : IEquatable<MeasuredText>
     /// <returns>The bounding rectangle centered on the alignment point.</returns>
     public PixelRect Rect(Alignment alignment)
     {
-        float horizontalOffset = Width * alignment.HorizontalFraction();
-        float verticalOffset = Height * alignment.VerticalFraction();
+        var horizontalOffset = Width * alignment.HorizontalFraction();
+        var verticalOffset = Height * alignment.VerticalFraction();
         return new PixelRect(Size).WithDelta(-horizontalOffset, verticalOffset - Height);
     }
 }

@@ -15,8 +15,8 @@ internal sealed class HashTag : IMarker
     /// <inheritdoc/>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float sixthOffset = size / SixthSizeDivisor;
-        float halfOffset = size / HalfSizeDivisor;
+        var sixthOffset = size / SixthSizeDivisor;
+        var halfOffset = size / HalfSizeDivisor;
 
         using SKPathBuilder builder = new();
 
@@ -32,7 +32,7 @@ internal sealed class HashTag : IMarker
         builder.MoveTo(center.X + halfOffset, center.Y - sixthOffset);
         builder.LineTo(center.X - halfOffset, center.Y - sixthOffset);
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(canvas, paint, path, markerStyle.LineStyle);
     }
 }

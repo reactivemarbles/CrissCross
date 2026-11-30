@@ -12,7 +12,7 @@ internal sealed class OpenDiamond : IMarker
     /// <inheritdoc/>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float radius = size / HalfSizeDivisor;
+        var radius = size / HalfSizeDivisor;
 
         SKPoint[] pointsList =
         {
@@ -24,7 +24,7 @@ internal sealed class OpenDiamond : IMarker
 
         using SKPathBuilder builder = new();
         builder.AddPoly(pointsList);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
 
         Drawing.DrawPath(canvas, paint, path, markerStyle.LineStyle);
     }

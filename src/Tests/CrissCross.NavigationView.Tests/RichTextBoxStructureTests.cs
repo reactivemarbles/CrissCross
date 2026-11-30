@@ -144,11 +144,13 @@ public sealed class RichTextBoxStructureTests
         var footers = 0;
         foreach (var visual in presenter.GetVisualDescendants())
         {
-            if (visual is FormattedTextPresenter region)
+            if (!(visual is FormattedTextPresenter region))
             {
-                headers += region.Document?.PlainText.Contains("Report header", StringComparison.Ordinal) == true ? 1 : 0;
-                footers += region.Document?.PlainText.Contains("Footer", StringComparison.Ordinal) == true ? 1 : 0;
+                continue;
             }
+
+            headers += region.Document?.PlainText.Contains("Report header", StringComparison.Ordinal) == true ? 1 : 0;
+            footers += region.Document?.PlainText.Contains("Footer", StringComparison.Ordinal) == true ? 1 : 0;
         }
 
         await Assert.That(headers).IsEqualTo(TwoPages);
@@ -198,11 +200,13 @@ public sealed class RichTextBoxStructureTests
         var found = false;
         foreach (var visual in presenter.GetVisualDescendants())
         {
-            if (visual is FormattedTextPresenter region && region.Document?.PlainText.Contains(EditedFootnoteText, StringComparison.Ordinal) == true)
+            if (!(visual is FormattedTextPresenter region) || region.Document?.PlainText.Contains(EditedFootnoteText, StringComparison.Ordinal) != true)
             {
-                found = true;
-                await Assert.That(region.TranslatePoint(default, presenter)?.Y ?? FirstPageIndex).IsGreaterThan(FootnotePageThreshold);
+                continue;
             }
+
+            found = true;
+            await Assert.That(region.TranslatePoint(default, presenter)?.Y ?? FirstPageIndex).IsGreaterThan(FootnotePageThreshold);
         }
 
         await Assert.That(found).IsTrue();

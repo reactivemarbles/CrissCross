@@ -42,7 +42,7 @@ public class ScatterSourceGenericList<T1, T2>(List<T1> xs, List<T2> ys) : IScatt
     /// <returns>The horizontal coordinate range.</returns>
     public CoordinateRange GetLimitsX()
     {
-        double[] values = NumericConversion.GenericToDoubleArray(_xs.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
+        var values = NumericConversion.GenericToDoubleArray(_xs.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
         return CoordinateRange.Extrema(values);
     }
 
@@ -50,7 +50,7 @@ public class ScatterSourceGenericList<T1, T2>(List<T1> xs, List<T2> ys) : IScatt
     /// <returns>The vertical coordinate range.</returns>
     public CoordinateRange GetLimitsY()
     {
-        double[] values = NumericConversion.GenericToDoubleArray(_ys.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
+        var values = NumericConversion.GenericToDoubleArray(_ys.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
         return CoordinateRange.Extrema(values);
     }
 

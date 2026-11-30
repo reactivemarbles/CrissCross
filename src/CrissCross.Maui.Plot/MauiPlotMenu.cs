@@ -73,7 +73,7 @@ public class MauiPlotMenu : IPlotMenu
     /// <inheritdoc/>
     public void ShowContextMenu(Pixel pixel)
     {
-        PlotModel? plot = _control.GetPlotAtPixel(pixel);
+        var plot = _control.GetPlotAtPixel(pixel);
         if (plot is null || ContextMenuItems.Count == 0)
         {
             return;
@@ -101,7 +101,7 @@ public class MauiPlotMenu : IPlotMenu
     {
         MenuFlyout flyout = [];
 
-        foreach (ContextMenuItem item in ContextMenuItems)
+        foreach (var item in ContextMenuItems)
         {
             if (item.IsSeparator)
             {
@@ -151,13 +151,13 @@ public class MauiPlotMenu : IPlotMenu
     /// <returns>A task that completes after the dialog and save operation finish.</returns>
     private async Task SaveImageDialogAsync(PlotModel plot)
     {
-        Page? page = Application.Current is { Windows.Count: > 0 } application ? application.Windows[0].Page : null;
+        var page = Application.Current is { Windows.Count: > 0 } application ? application.Windows[0].Page : null;
         if (page is null)
         {
             return;
         }
 
-        (string Extension, PlotImageFormat Format)? selection = await SelectImageFormatAsync(page);
+        var selection = await SelectImageFormatAsync(page);
         if (selection is null)
         {
             return;
@@ -168,13 +168,13 @@ public class MauiPlotMenu : IPlotMenu
         static async Task<(string Extension, PlotImageFormat Format)?> SelectImageFormatAsync(Page currentPage)
         {
             string[] formats = ["PNG Files .png", "JPEG Files .jpg", "BMP Files .bmp", "WebP Files .webp", "SVG Files .svg"];
-            string? selectedFormat = await currentPage.DisplayActionSheetAsync("Select a format", null, null, formats);
+            var selectedFormat = await currentPage.DisplayActionSheetAsync("Select a format", null, null, formats);
             if (string.IsNullOrWhiteSpace(selectedFormat))
             {
                 return null;
             }
 
-            string extension = Path.GetExtension(selectedFormat);
+            var extension = Path.GetExtension(selectedFormat);
             try
             {
                 return (extension, ImageFormats.FromFilename(extension));
@@ -195,18 +195,18 @@ public class MauiPlotMenu : IPlotMenu
     /// <returns>A task that completes after the prompt and save operation finish.</returns>
     private async Task PromptForImageNameAndSaveAsync(PlotModel plot, Page page, string extension, PlotImageFormat imageFormat)
     {
-        string defaultName = $"Plot_{_timeProvider.GetLocalNow():yyyyMMdd_HHmmss}";
-        string? requestedName = await page.DisplayPromptAsync("File name", "Enter the file name", placeholder: defaultName);
+        var defaultName = $"Plot_{_timeProvider.GetLocalNow():yyyyMMdd_HHmmss}";
+        var requestedName = await page.DisplayPromptAsync("File name", "Enter the file name", placeholder: defaultName);
         if (requestedName is null or "Cancel")
         {
             return;
         }
 
-        string requestedFileName = string.IsNullOrWhiteSpace(requestedName) ? defaultName : Path.GetFileName(requestedName);
-        string fileName = Path.ChangeExtension(requestedFileName, extension);
-        string folder = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
-        string filePath = Path.Combine(folder, fileName);
-        PixelSize renderSize = plot.RenderManager.LastRender.FigureRect.Size;
+        var requestedFileName = string.IsNullOrWhiteSpace(requestedName) ? defaultName : Path.GetFileName(requestedName);
+        var fileName = Path.ChangeExtension(requestedFileName, extension);
+        var folder = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        var filePath = Path.Combine(folder, fileName);
+        var renderSize = plot.RenderManager.LastRender.FigureRect.Size;
 
         try
         {

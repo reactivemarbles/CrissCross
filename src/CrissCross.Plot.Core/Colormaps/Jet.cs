@@ -77,7 +77,7 @@ public class Jet : IColormap
             10_420_224, 10_092_544, 9_830_400, 9_502_720, 9_240_576, 8_912_896, 8_650_752, 8_323_072,
         };
 
-        Color[] colors = new Color[rgbColors.Length];
+        var colors = new Color[rgbColors.Length];
         for (int index = 0; index < rgbColors.Length; index++)
         {
             colors[index] = Color.FromARGB(unchecked((uint)(0xFF << 24) | (uint)rgbColors[index]));

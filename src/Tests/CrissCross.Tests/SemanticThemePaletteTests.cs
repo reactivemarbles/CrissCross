@@ -243,14 +243,16 @@ public class SemanticThemePaletteTests
 
             var key = GetXamlKey(element);
             const string lightSuffix = "Light";
-            if (key?.EndsWith(lightSuffix, StringComparison.Ordinal) == true)
+            if (key?.EndsWith(lightSuffix, StringComparison.Ordinal) != true)
             {
-                var semanticKey = key[..^lightSuffix.Length];
-                var darkElement = FindThemeVariant(element.Parent, semanticKey, "Dark");
-                if (darkElement is not null)
-                {
-                    colors.Add(semanticKey, new(ParseColor(element.Value), ParseColor(darkElement.Value)));
-                }
+                continue;
+            }
+
+            var semanticKey = key[..^lightSuffix.Length];
+            var darkElement = FindThemeVariant(element.Parent, semanticKey, "Dark");
+            if (darkElement is not null)
+            {
+                colors.Add(semanticKey, new(ParseColor(element.Value), ParseColor(darkElement.Value)));
             }
         }
 

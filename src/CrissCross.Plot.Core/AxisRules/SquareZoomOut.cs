@@ -31,15 +31,14 @@ public class SquareZoomOut(IXAxis xAxis, IYAxis yAxis) : IAxisRule
             return;
         }
 
-        double unitsPerPixelX = Math.Abs(_horizontalAxis.Width / rp.DataRect.Width);
-        double unitsPerPixelY = Math.Abs(_verticalAxis.Height / rp.DataRect.Height);
-        double maximumUnitsPerPixel = Math.Max(unitsPerPixelX, unitsPerPixelY);
+        var unitsPerPixelX = Math.Abs(_horizontalAxis.Width / rp.DataRect.Width);
+        var unitsPerPixelY = Math.Abs(_verticalAxis.Height / rp.DataRect.Height);
+        var maximumUnitsPerPixel = Math.Max(unitsPerPixelX, unitsPerPixelY);
 
-        double halfHeight = rp.DataRect.Height / HalfDimensionDivisor * maximumUnitsPerPixel;
-        double minimumVerticalCoordinate = _verticalAxis.Range.Center - halfHeight;
-        double maximumVerticalCoordinate = _verticalAxis.Range.Center + halfHeight;
-        bool verticalAxisInverted = _verticalAxis.Min > _verticalAxis.Max;
-        if (verticalAxisInverted)
+        var halfHeight = rp.DataRect.Height / HalfDimensionDivisor * maximumUnitsPerPixel;
+        var minimumVerticalCoordinate = _verticalAxis.Range.Center - halfHeight;
+        var maximumVerticalCoordinate = _verticalAxis.Range.Center + halfHeight;
+        if ((_verticalAxis.Min > _verticalAxis.Max))
         {
             _verticalAxis.Range.Set(maximumVerticalCoordinate, minimumVerticalCoordinate);
         }
@@ -48,10 +47,10 @@ public class SquareZoomOut(IXAxis xAxis, IYAxis yAxis) : IAxisRule
             _verticalAxis.Range.Set(minimumVerticalCoordinate, maximumVerticalCoordinate);
         }
 
-        double halfWidth = rp.DataRect.Width / HalfDimensionDivisor * maximumUnitsPerPixel;
-        double minimumHorizontalCoordinate = _horizontalAxis.Range.Center - halfWidth;
-        double maximumHorizontalCoordinate = _horizontalAxis.Range.Center + halfWidth;
-        bool horizontalAxisInverted = _horizontalAxis.Min > _horizontalAxis.Max;
+        var halfWidth = rp.DataRect.Width / HalfDimensionDivisor * maximumUnitsPerPixel;
+        var minimumHorizontalCoordinate = _horizontalAxis.Range.Center - halfWidth;
+        var maximumHorizontalCoordinate = _horizontalAxis.Range.Center + halfWidth;
+        var horizontalAxisInverted = _horizontalAxis.Min > _horizontalAxis.Max;
         if (horizontalAxisInverted)
         {
             _horizontalAxis.Range.Set(maximumHorizontalCoordinate, minimumHorizontalCoordinate);

@@ -31,10 +31,9 @@ public class SquarePreserveX(IXAxis xAxis, IYAxis yAxis) : IAxisRule
             return;
         }
 
-        double coordinateUnitsPerPixelX = _horizontalAxis.Width / rp.DataRect.Width;
-        double halfHeight = rp.DataRect.Height / HalfSpanDivisor * coordinateUnitsPerPixelX;
-        double minimumVerticalCoordinate = _verticalAxis.Range.Center - halfHeight;
-        double maximumVerticalCoordinate = _verticalAxis.Range.Center + halfHeight;
-        _verticalAxis.Range.Set(minimumVerticalCoordinate, maximumVerticalCoordinate);
+        var coordinateUnitsPerPixelX = _horizontalAxis.Width / rp.DataRect.Width;
+        var halfHeight = rp.DataRect.Height / HalfSpanDivisor * coordinateUnitsPerPixelX;
+        var minimumVerticalCoordinate = _verticalAxis.Range.Center - halfHeight;
+        _verticalAxis.Range.Set(minimumVerticalCoordinate, _verticalAxis.Range.Center + halfHeight);
     }
 }

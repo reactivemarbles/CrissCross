@@ -72,7 +72,7 @@ public class InteractiveMarker : IPlottable, IHasInteractiveHandles
             return;
         }
 
-        Pixel markerPixel = Axes.GetPixel(Point);
+        var markerPixel = Axes.GetPixel(Point);
         MarkerStyle.Render(rp, markerPixel);
     }
 

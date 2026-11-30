@@ -177,7 +177,7 @@ public partial class PlottableAdder
     /// <returns>The created LollipopPlot.</returns>
     public LollipopPlot Lollipop(double[] values)
     {
-        Coordinates[] coordinates = new Coordinates[values.Length];
+        var coordinates = new Coordinates[values.Length];
         for (int i = 0; i < values.Length; i++)
         {
             coordinates[i] = new(i, values[i]);
@@ -192,7 +192,7 @@ public partial class PlottableAdder
     /// <returns>The created LollipopPlot.</returns>
     public LollipopPlot Lollipop(double[] values, double[] positions)
     {
-        Coordinates[] coordinates = Coordinates.Zip(positions, values);
+        var coordinates = Coordinates.Zip(positions, values);
         return Lollipop(coordinates);
     }
 

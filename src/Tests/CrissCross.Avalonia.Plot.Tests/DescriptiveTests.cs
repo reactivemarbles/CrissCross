@@ -90,7 +90,7 @@ public sealed class DescriptiveTests
         const int Four = 4;
         double[] values = [Two, Four];
         int[] genericValues = [Two, Four];
-        double sampleDeviation = Math.Sqrt(Two);
+        var sampleDeviation = Math.Sqrt(Two);
 
         await Assert.That(Descriptive.StandardDeviation(values)).IsEqualTo(sampleDeviation);
         await Assert.That(Descriptive.StandardDeviation(genericValues)).IsEqualTo(sampleDeviation);
@@ -107,8 +107,8 @@ public sealed class DescriptiveTests
         const float Three = 3;
         float[] genericValues = [float.NaN, 1, Three, float.NaN];
         double[] values = [double.NaN, 1, Three, double.NaN];
-        IReadOnlyList<double> genericResult = Descriptive.RemoveNaN((IReadOnlyList<float>)genericValues);
-        double[] result = Descriptive.RemoveNaN(values);
+        var genericResult = Descriptive.RemoveNaN((IReadOnlyList<float>)genericValues);
+        var result = Descriptive.RemoveNaN(values);
 
         await AssertValues(genericResult, 1, Three);
         await AssertValues(result, 1, Three);

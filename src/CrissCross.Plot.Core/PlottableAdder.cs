@@ -97,7 +97,7 @@ public partial class PlottableAdder(Plot plot)
             _nextColorIndex = 0;
         }
 
-        Color color = Palette.GetColor(_nextColorIndex);
+        var color = Palette.GetColor(_nextColorIndex);
 
         if (incrementCounter)
         {

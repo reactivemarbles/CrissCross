@@ -12,10 +12,7 @@ public sealed class CompilerFeatureRequiredAttribute : Attribute
 {
     /// <summary>Initializes a new instance of the <see cref="CompilerFeatureRequiredAttribute"/> class.</summary>
     /// <param name="featureName">The required compiler feature name.</param>
-    public CompilerFeatureRequiredAttribute(string featureName)
-    {
-        FeatureName = featureName;
-    }
+    public CompilerFeatureRequiredAttribute(string featureName) => FeatureName = featureName;
 
     /// <summary>Gets the required compiler feature name.</summary>
     public string FeatureName { get; }

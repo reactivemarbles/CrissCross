@@ -52,10 +52,7 @@ public class MessageBox : Window
     private TaskCompletionSource<MessageBoxResult>? _tcs;
 
     /// <summary>Initializes a new instance of the <see cref="MessageBox"/> class.</summary>
-    public MessageBox()
-    {
-        Topmost = true;
-    }
+    public MessageBox() => Topmost = true;
 
     /// <summary>Gets or sets a value indicating whether to show the Title.</summary>
     public bool ShowTitle

@@ -65,7 +65,7 @@ public class DateTimeFixedInterval(
     /// <returns>The corresponding coordinate values.</returns>
     public IEnumerable<double> ConvertToCoordinateSpace(IEnumerable<DateTime> dates)
     {
-        foreach (DateTime date in dates)
+        foreach (var date in dates)
         {
             yield return NumericConversion.ToNumber(date);
         }
@@ -83,13 +83,13 @@ public class DateTimeFixedInterval(
         HashSet<DateTime> timesWithTicks = new(); // Avoid having minor and major ticks at same time
 
         // Modify the start time of the ticks if a delegate was provided
-        DateTime rangeMin = NumericConversion.ToDateTime(range.Min);
-        DateTime start = GetIntervalStartFunc?.Invoke(rangeMin) ?? Interval.Next(rangeMin, -1 * IntervalsPerTick);
+        var rangeMin = NumericConversion.ToDateTime(range.Min);
+        var start = GetIntervalStartFunc?.Invoke(rangeMin) ?? Interval.Next(rangeMin, -1 * IntervalsPerTick);
 
-        DateTime end = Interval.Next(NumericConversion.ToDateTime(range.Max));
+        var end = Interval.Next(NumericConversion.ToDateTime(range.Max));
         for (DateTime dt = start; dt <= end; dt = Interval.Next(dt, IntervalsPerTick))
         {
-            string tickLabel = LabelFormatter is null
+            var tickLabel = LabelFormatter is null
                 ? dt.ToString(Interval.GetDateTimeFormatString())
                 : LabelFormatter(dt);
 
@@ -111,7 +111,7 @@ public class DateTimeFixedInterval(
         }
 
         List<Tick> filteredTicks = [with(capacity: ticks.Count)];
-        foreach (Tick tick in ticks)
+        foreach (var tick in ticks)
         {
             if (range.Contains(tick.Position))
             {

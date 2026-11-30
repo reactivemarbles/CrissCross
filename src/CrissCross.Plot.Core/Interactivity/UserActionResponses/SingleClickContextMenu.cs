@@ -12,7 +12,7 @@ public class SingleClickContextMenu(MouseButton button) : SingleClickResponse(bu
     /// <param name="pixel">The clicked pixel position.</param>
     public static void LaunchContextMenu(IPlotControl plotControl, Pixel pixel)
     {
-        Plot? plot = plotControl.GetPlotAtPixel(pixel);
+        var plot = plotControl.GetPlotAtPixel(pixel);
         if (plot is null)
         {
             return;

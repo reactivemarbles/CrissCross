@@ -99,7 +99,7 @@ public class KeyboardPanAndZoom : IUserActionResponse
     /// <returns>The response indicating whether the plot should refresh.</returns>
     private ResponseInfo HandleKeyDown(IPlotControl plotControl, KeyDown keyDown, KeyboardState keys)
     {
-        Plot? plot = plotControl.GetPlotAtPixel(_mousePixel);
+        var plot = plotControl.GetPlotAtPixel(_mousePixel);
         if (plot is null)
         {
             return ResponseInfo.NoActionRequired;
@@ -143,7 +143,7 @@ public class KeyboardPanAndZoom : IUserActionResponse
     /// <returns>The response indicating whether the plot should refresh.</returns>
     private ResponseInfo ApplyPanForKey(Plot plot, Key key, KeyboardState keys)
     {
-        float delta = StepDistance;
+        var delta = StepDistance;
         if (keys.IsPressed(LargeStepKey))
         {
             delta = LargeStepDistance;

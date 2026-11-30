@@ -27,7 +27,7 @@ public static class Series
             throw new ArgumentException("period cannot be longer than number of values");
         }
 
-        double[] sma = new double[values.Length];
+        var sma = new double[values.Length];
 
         for (int i = 0; i < values.Length; i++)
         {
@@ -45,7 +45,7 @@ public static class Series
 
         if (!preserveLength)
         {
-            double[] trimmedAverage = new double[sma.Length - window];
+            var trimmedAverage = new double[sma.Length - window];
             Array.Copy(sma, window, trimmedAverage, 0, trimmedAverage.Length);
             sma = trimmedAverage;
         }
@@ -71,7 +71,7 @@ public static class Series
             throw new ArgumentException("period cannot be longer than number of values");
         }
 
-        double[] standardDeviations = new double[values.Length];
+        var standardDeviations = new double[values.Length];
 
         for (int i = 0; i < values.Length; i++)
         {
@@ -88,7 +88,7 @@ public static class Series
 
         if (!preserveLength)
         {
-            double[] trimmedDeviations = new double[standardDeviations.Length - window];
+            var trimmedDeviations = new double[standardDeviations.Length - window];
             Array.Copy(standardDeviations, window, trimmedDeviations, 0, trimmedDeviations.Length);
             standardDeviations = trimmedDeviations;
         }

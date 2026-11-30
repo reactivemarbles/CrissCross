@@ -22,10 +22,10 @@ public class FixedWidth : IAxisLimitManager
     /// <returns>The vertical range to display.</returns>
     public CoordinateRange GetRangeY(CoordinateRange viewRangeY, CoordinateRange dataRangeY)
     {
-        double expandY = ExpandFractionY * dataRangeY.Span;
+        var expandY = ExpandFractionY * dataRangeY.Span;
 
-        double minimumY = (dataRangeY.Min < viewRangeY.Min) ? dataRangeY.Min - expandY : viewRangeY.Min;
-        double maximumY = (dataRangeY.Max > viewRangeY.Max) ? dataRangeY.Max + expandY : viewRangeY.Max;
+        var minimumY = (dataRangeY.Min < viewRangeY.Min) ? dataRangeY.Min - expandY : viewRangeY.Min;
+        var maximumY = (dataRangeY.Max > viewRangeY.Max) ? dataRangeY.Max + expandY : viewRangeY.Max;
 
         return new(minimumY, maximumY);
     }

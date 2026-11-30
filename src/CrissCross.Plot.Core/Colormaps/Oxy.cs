@@ -275,10 +275,7 @@ public class Oxy : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Oxy"/> class.</summary>
-    public Oxy()
-    {
-        _colormap = new(_colors);
-    }
+    public Oxy() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Oxy";

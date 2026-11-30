@@ -117,8 +117,7 @@ public class RichTextDocument
     /// <summary>Clears all formatting information, keeping the textual content.</summary>
     public void ClearFormatting()
     {
-        var plain = _projection.Text;
-        _rawText = HtmlClipboardUtilities.EncodePlainText(plain);
+        _rawText = HtmlClipboardUtilities.EncodePlainText(_projection.Text);
         RebuildSegments();
     }
 

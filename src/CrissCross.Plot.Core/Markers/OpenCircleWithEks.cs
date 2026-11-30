@@ -12,15 +12,15 @@ internal sealed class OpenCircleWithEks : IMarker
     /// <inheritdoc/>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float radius = size / HalfSizeDivisor;
+        var radius = size / HalfSizeDivisor;
 
         using SKPathBuilder builder = new();
-        float eksRadius = (float)Math.Sqrt(radius * radius / HalfSizeDivisor);
+        var eksRadius = (float)Math.Sqrt(radius * radius / HalfSizeDivisor);
         builder.MoveTo(center.X + eksRadius, center.Y + eksRadius);
         builder.LineTo(center.X - eksRadius, center.Y - eksRadius);
         builder.MoveTo(center.X - eksRadius, center.Y + eksRadius);
         builder.LineTo(center.X + eksRadius, center.Y - eksRadius);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
 
         Drawing.DrawPath(canvas, paint, path, markerStyle.LineStyle);
         Drawing.DrawCircle(canvas, center, radius, markerStyle.LineStyle, paint);

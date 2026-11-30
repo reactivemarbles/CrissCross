@@ -123,7 +123,7 @@ public sealed partial class ReactivePlotBinderTests
     [Test]
     public async Task SignalTicksAdapter_EmitsAppendUpdateWithTicksXAxisKind()
     {
-        IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> ticks = Observable.Return(
+        var ticks = Observable.Return(
             (
                 Name: (string?)MotorSeriesName,
                 Value: (IList<double>?)[FirstSampleValue, SecondSampleValue],
@@ -148,7 +148,7 @@ public sealed partial class ReactivePlotBinderTests
     [Test]
     public async Task SignalPointsAdapter_EmitsAppendUpdateWithNumericXAxisKind()
     {
-        IObservable<(string? Name, IList<double>? Value, IList<double> X, int Axis)> points = Observable.Return(
+        var points = Observable.Return(
             (
                 Name: (string?)MotorSeriesName,
                 Value: (IList<double>?)[FirstSampleValue, SecondSampleValue],
@@ -204,7 +204,7 @@ public sealed partial class ReactivePlotBinderTests
     {
         var factory = new RecordingReactivePlotAdapterFactory();
         var binder = new ReactivePlotBinder(factory);
-        IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> scatter = Observable.Return(
+        var scatter = Observable.Return(
             (
                 Name: (string?)"Scatter",
                 X: (IList<double>?)[FirstSampleValue],

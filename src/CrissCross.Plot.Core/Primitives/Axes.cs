@@ -24,8 +24,8 @@ public class Axes : IAxes
     /// <returns>The corresponding data coordinates.</returns>
     public Coordinates GetCoordinates(Pixel pixel)
     {
-        double x = XAxis.GetCoordinate(pixel.X, DataRect);
-        double y = YAxis.GetCoordinate(pixel.Y, DataRect);
+        var x = XAxis.GetCoordinate(pixel.X, DataRect);
+        var y = YAxis.GetCoordinate(pixel.Y, DataRect);
         return new(x, y);
     }
 
@@ -44,8 +44,8 @@ public class Axes : IAxes
     /// <returns>The corresponding pixel position.</returns>
     public Pixel GetPixel(Coordinates coordinates)
     {
-        float x = XAxis.GetPixel(coordinates.X, DataRect);
-        float y = YAxis.GetPixel(coordinates.Y, DataRect);
+        var x = XAxis.GetPixel(coordinates.X, DataRect);
+        var y = YAxis.GetPixel(coordinates.Y, DataRect);
         return new(x, y);
     }
 
@@ -54,8 +54,8 @@ public class Axes : IAxes
     /// <returns>The corresponding pixel line.</returns>
     public PixelLine GetPixelLine(CoordinateLine line)
     {
-        Pixel pt1 = GetPixel(line.Start);
-        Pixel pt2 = GetPixel(line.End);
+        var pt1 = GetPixel(line.Start);
+        var pt2 = GetPixel(line.End);
         return new(pt1, pt2);
     }
 

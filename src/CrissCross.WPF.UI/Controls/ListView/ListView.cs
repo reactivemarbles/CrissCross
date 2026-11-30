@@ -33,13 +33,10 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ListView), new FrameworkPropertyMetadata(typeof(ListView)));
 
     /// <summary>Initializes a new instance of the <see cref="ListView"/> class.</summary>
-    public ListView()
-    {
-        _ = Observable
+    public ListView() => _ = Observable
             .FromEventPattern<RoutedEventHandler, RoutedEventArgs>(h => Loaded += h, h => Loaded -= h)
             .Take(1)
             .Subscribe(_ => OnLoadedReactive());
-    }
 
     /// <summary>Gets or sets the current visual state of the list (Default or GridView).</summary>
     public ListViewViewState ViewState

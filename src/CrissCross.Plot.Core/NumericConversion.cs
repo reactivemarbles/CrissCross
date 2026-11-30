@@ -44,7 +44,7 @@ public static class NumericConversion
     [MethodImpl(ImplOptions)]
     public static double[] GenericToDoubleArray<T>(T[] values)
     {
-        double[] values2 = new double[values.Length];
+        var values2 = new double[values.Length];
 
         for (int i = 0; i < values.Length; i++)
         {
@@ -64,9 +64,9 @@ public static class NumericConversion
         ArgumentChecks.ThrowIfNull(values, nameof(values));
 
         List<double> converted = [];
-        foreach (T value in values)
+        foreach (var value in values)
         {
-            T item = value;
+            var item = value;
             converted.Add(GenericToDouble(ref item));
         }
 
@@ -137,14 +137,14 @@ public static class NumericConversion
     [MethodImpl(ImplOptions)]
     public static Coordinates[] GenericToCoordinates<T1, T2>(IEnumerable<T1> xs, IEnumerable<T2> ys)
     {
-        double[] xs2 = GenericToDoubleArray(xs);
-        double[] ys2 = GenericToDoubleArray(ys);
+        var xs2 = GenericToDoubleArray(xs);
+        var ys2 = GenericToDoubleArray(ys);
         if (xs2.Length != ys2.Length)
         {
             throw new ArgumentException($"{nameof(xs)} and {nameof(ys)} must have equal length");
         }
 
-        Coordinates[] coordinates = new Coordinates[xs2.Length];
+        var coordinates = new Coordinates[xs2.Length];
         for (int i = 0; i < coordinates.Length; i++)
         {
             coordinates[i] = new(xs2[i], ys2[i]);
@@ -196,7 +196,7 @@ public static class NumericConversion
         [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the target type through the required generic type argument.")]
         public T[] DoubleToGeneric<T>()
         {
-            T[] result = new T[input.Length];
+            var result = new T[input.Length];
             for (int i = 0; i < input.Length; i++)
             {
                 DoubleToGeneric(input[i], out result[i]);
@@ -211,7 +211,7 @@ public static class NumericConversion
         [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the target type through the required generic type argument.")]
         public T[] ToGenericArray<T>()
         {
-            T[] result = new T[input.Length];
+            var result = new T[input.Length];
             for (int i = 0; i < input.Length; i++)
             {
                 DoubleToGeneric(input[i], out result[i]);
@@ -281,9 +281,9 @@ public static class NumericConversion
             return (Func<T, T, T>)(object)(Func<decimal?, decimal?, decimal?>)(static (a, b) => a + b);
         }
 
-        ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
-        ParameterExpression paramB = Expression.Parameter(typeof(T), "b");
-        BinaryExpression body = Expression.Add(paramA, paramB);
+        var paramA = Expression.Parameter(typeof(T), "a");
+        var paramB = Expression.Parameter(typeof(T), "b");
+        var body = Expression.Add(paramA, paramB);
         return Expression.Lambda<Func<T, T, T>>(body, paramA, paramB).Compile();
     }
 
@@ -323,9 +323,9 @@ public static class NumericConversion
             return (Func<T, T, T>)(object)(Func<decimal?, decimal?, decimal?>)(static (a, b) => a * b);
         }
 
-        ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
-        ParameterExpression paramB = Expression.Parameter(typeof(T), "b");
-        BinaryExpression body = Expression.Multiply(paramA, paramB);
+        var paramA = Expression.Parameter(typeof(T), "a");
+        var paramB = Expression.Parameter(typeof(T), "b");
+        var body = Expression.Multiply(paramA, paramB);
         return Expression.Lambda<Func<T, T, T>>(body, paramA, paramB).Compile();
     }
 
@@ -365,9 +365,9 @@ public static class NumericConversion
             return (Func<T, T, T>)(object)(Func<decimal?, decimal?, decimal?>)(static (a, b) => a - b);
         }
 
-        ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
-        ParameterExpression paramB = Expression.Parameter(typeof(T), "b");
-        BinaryExpression body = Expression.Subtract(paramA, paramB);
+        var paramA = Expression.Parameter(typeof(T), "a");
+        var paramB = Expression.Parameter(typeof(T), "b");
+        var body = Expression.Subtract(paramA, paramB);
         return Expression.Lambda<Func<T, T, T>>(body, paramA, paramB).Compile();
     }
 
@@ -407,9 +407,9 @@ public static class NumericConversion
             return (Func<T, T, bool>)(object)(Func<decimal?, decimal?, bool>)(static (a, b) => a <= b);
         }
 
-        ParameterExpression paramA = Expression.Parameter(typeof(T), "a");
-        ParameterExpression paramB = Expression.Parameter(typeof(T), "b");
-        BinaryExpression body = Expression.LessThanOrEqual(paramA, paramB);
+        var paramA = Expression.Parameter(typeof(T), "a");
+        var paramB = Expression.Parameter(typeof(T), "b");
+        var body = Expression.LessThanOrEqual(paramA, paramB);
         return Expression.Lambda<Func<T, T, bool>>(body, paramA, paramB).Compile();
     }
 
@@ -678,9 +678,8 @@ public static class NumericConversion
     /// <returns>The next representable double value.</returns>
     public static double IncrementLargeDouble(double value)
     {
-        long bits = BitConverter.DoubleToInt64Bits(value);
-        long nextBits = bits + 1;
-        return BitConverter.Int64BitsToDouble(nextBits);
+        var bits = BitConverter.DoubleToInt64Bits(value);
+        return BitConverter.Int64BitsToDouble(bits + 1);
     }
 
     /// <summary>Returns the previous representable double value by decrementing the 64-bit representation.</summary>
@@ -688,8 +687,7 @@ public static class NumericConversion
     /// <returns>The previous representable double value.</returns>
     public static double DecrementLargeDouble(double value)
     {
-        long bits = BitConverter.DoubleToInt64Bits(value);
-        long nextBits = bits - 1;
-        return BitConverter.Int64BitsToDouble(nextBits);
+        var bits = BitConverter.DoubleToInt64Bits(value);
+        return BitConverter.Int64BitsToDouble(bits - 1);
     }
 }

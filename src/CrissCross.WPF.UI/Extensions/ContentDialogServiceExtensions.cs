@@ -66,7 +66,7 @@ public static class ContentDialogServiceExtensions
 
             ThrowHelper.ThrowIfNull(options, nameof(options));
 
-            var dialog = new ContentDialog()
+            var dialog = new ContentDialog
             {
                 Title = options.Title,
                 Content = options.Content,

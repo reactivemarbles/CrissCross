@@ -74,9 +74,7 @@ public class NavigationViewContentPresenter : Frame
             {
                 return;
             }
-
-            var self = (NavigationViewContentPresenter)sender;
-            self.OnNavigating(eventArgs);
+            ((NavigationViewContentPresenter)sender).OnNavigating(eventArgs);
         };
 
         Navigated += static (sender, eventArgs) =>

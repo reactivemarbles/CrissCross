@@ -200,10 +200,10 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <returns>A copy of these limits expanded to include the point.</returns>
     public AxisLimits Expanded(double x, double y)
     {
-        double minX = !double.IsNaN(Left) ? Math.Min(Left, x) : x;
-        double maxX = !double.IsNaN(Right) ? Math.Max(Right, x) : x;
-        double minY = !double.IsNaN(Bottom) ? Math.Min(Bottom, y) : y;
-        double maxY = !double.IsNaN(Top) ? Math.Max(Top, y) : y;
+        var minX = !double.IsNaN(Left) ? Math.Min(Left, x) : x;
+        var maxX = !double.IsNaN(Right) ? Math.Max(Right, x) : x;
+        var minY = !double.IsNaN(Bottom) ? Math.Min(Bottom, y) : y;
+        var maxY = !double.IsNaN(Top) ? Math.Max(Top, y) : y;
         return new(minX, maxX, minY, maxY);
     }
 
@@ -227,18 +227,16 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <returns>A copy of these limits with the bottom and top values exchanged.</returns>
     public AxisLimits InvertedVertically()
     {
-        double invertedBottom = Top;
-        double invertedTop = Bottom;
-        return new(Left, Right, invertedBottom, invertedTop);
+        var invertedBottom = Top;
+        return new(Left, Right, invertedBottom, Bottom);
     }
 
     /// <summary>Returns limits with their horizontal direction reversed.</summary>
     /// <returns>A copy of these limits with the left and right values exchanged.</returns>
     public AxisLimits InvertedHorizontally()
     {
-        double invertedLeft = Right;
-        double invertedRight = Left;
-        return new(invertedLeft, invertedRight, Bottom, Top);
+        var invertedLeft = Right;
+        return new(invertedLeft, Left, Bottom, Top);
     }
 
     /// <summary>Returns limits expanded to include the specified limits.</summary>
@@ -280,17 +278,17 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <returns>A copy of these limits zoomed around the specified coordinate.</returns>
     public AxisLimits WithZoom(double fracX, double fracY, double zoomToX, double zoomToY)
     {
-        double left = Left;
-        double right = Right;
-        double spanLeft = zoomToX - left;
-        double spanRight = right - zoomToX;
+        var left = Left;
+        var right = Right;
+        var spanLeft = zoomToX - left;
+        var spanRight = right - zoomToX;
         left = zoomToX - (spanLeft / fracX);
         right = zoomToX + (spanRight / fracX);
 
-        double bottom = Bottom;
-        double top = Top;
-        double spanBottom = zoomToY - bottom;
-        double spanTop = top - zoomToY;
+        var bottom = Bottom;
+        var top = Top;
+        var spanBottom = zoomToY - bottom;
+        var spanTop = top - zoomToY;
         bottom = zoomToY - (spanBottom / fracY);
         top = zoomToY + (spanTop / fracY);
 
@@ -329,7 +327,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <returns>The midpoint of the two values.</returns>
     private static double Midpoint(double first, double second)
     {
-        double sum = first + second;
+        var sum = first + second;
         return double.IsInfinity(sum) && !double.IsInfinity(first) && !double.IsInfinity(second)
             ? first + ((second - first) * Half)
             : sum * Half;

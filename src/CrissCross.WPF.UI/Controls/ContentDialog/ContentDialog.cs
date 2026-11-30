@@ -225,8 +225,7 @@ public class ContentDialog : ContentControl
 
         Loaded += static (sender, _) =>
         {
-            var self = (ContentDialog)sender;
-            self.OnLoaded();
+            ((ContentDialog)sender).OnLoaded();
         };
     }
 
@@ -241,8 +240,7 @@ public class ContentDialog : ContentControl
 
         Loaded += static (sender, _) =>
         {
-            var self = (ContentDialog)sender;
-            self.OnLoaded();
+            ((ContentDialog)sender).OnLoaded();
         };
     }
 
@@ -553,9 +551,8 @@ public class ContentDialog : ContentControl
         var paddingHeight = Padding.Top + Padding.Bottom;
 
         var marginHeight = DialogMargin.Bottom + DialogMargin.Top;
-        var marginWidth = DialogMargin.Left + DialogMargin.Right;
 
-        var width = desiredSize.Width - marginWidth + paddingWidth;
+        var width = desiredSize.Width - (DialogMargin.Left + DialogMargin.Right) + paddingWidth;
         var height = desiredSize.Height - marginHeight + paddingHeight;
 
         return new(width, height);

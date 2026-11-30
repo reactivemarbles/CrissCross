@@ -279,13 +279,15 @@ public sealed class LiveChartSettingsTests
 
         foreach (var child in LogicalTreeHelper.GetChildren(root))
         {
-            if (child is DependencyObject dependency)
+            if (!(child is DependencyObject dependency))
             {
-                var result = FindActionOrNull(dependency, label);
-                if (result is not null)
-                {
-                    return result;
-                }
+                continue;
+            }
+
+            var result = FindActionOrNull(dependency, label);
+            if (result is not null)
+            {
+                return result;
             }
         }
 
@@ -343,7 +345,7 @@ public sealed class LiveChartSettingsTests
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
-            T result = default!;
+            var result = default(T)!;
             Exception? failure = null;
             var previousContext = SynchronizationContext.Current;
             var previous = RxSchedulers.MainThreadScheduler;

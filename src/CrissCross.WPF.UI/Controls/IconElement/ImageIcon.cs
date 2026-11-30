@@ -42,8 +42,7 @@ public class ImageIcon : IconElement
     /// </returns>
     protected override UIElement InitializeChildren()
     {
-        var source = Source;
-        Image = new() { Source = source, Stretch = Stretch.UniformToFill };
+        Image = new() { Source = Source, Stretch = Stretch.UniformToFill };
 
         return Image;
     }

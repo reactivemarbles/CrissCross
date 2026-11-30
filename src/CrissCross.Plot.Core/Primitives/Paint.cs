@@ -7,10 +7,7 @@ namespace CrissCross.Plot;
 public sealed class Paint : IDisposable
 {
     /// <summary>Initializes a new instance of the <see cref="Paint"/> class for internal use.</summary>
-    private Paint()
-    {
-        SKFont.Hinting = SKFontHinting.Slight;
-    }
+    private Paint() => SKFont.Hinting = SKFontHinting.Slight;
 
     /// <summary>Gets or sets the paint color.</summary>
     public Color Color { get => Color.FromSKColor(SKPaint.Color); set => SKPaint.Color = value.ToSKColor(); }
@@ -116,7 +113,7 @@ public sealed class Paint : IDisposable
     /// <returns>The measured pixel bounds.</returns>
     public PixelRect MeasureText(string str)
     {
-        float width = SKFont.MeasureText(str, out SKRect textBounds);
+        var width = SKFont.MeasureText(str, out SKRect textBounds);
         return new(width, textBounds.Height);
     }
 
@@ -124,7 +121,7 @@ public sealed class Paint : IDisposable
     /// <returns>The line height and font metrics.</returns>
     public (float lineHeight, SKFontMetrics metrics) GetFontMetrics()
     {
-        float lineHeight = SKFont.GetFontMetrics(out SKFontMetrics metrics);
+        var lineHeight = SKFont.GetFontMetrics(out SKFontMetrics metrics);
         return (lineHeight, metrics);
     }
 }

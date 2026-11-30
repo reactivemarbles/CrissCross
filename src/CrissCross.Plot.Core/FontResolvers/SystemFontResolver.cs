@@ -14,8 +14,8 @@ public class SystemFontResolver : IFontResolver
     /// <returns>The default system typeface.</returns>
     public static SKTypeface CreateDefaultTypeface()
     {
-        string fontName = DefaultSystemFont();
-        SKTypeface? typeface = SKTypeface.FromFamilyName(fontName);
+        var fontName = DefaultSystemFont();
+        var typeface = SKTypeface.FromFamilyName(fontName);
         return typeface is null
             ? throw new InvalidOperationException($"Unable to create typeface using the default system font ({fontName})")
             : typeface;

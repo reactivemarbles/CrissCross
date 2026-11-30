@@ -31,11 +31,11 @@ public sealed class DataStreamerRenderingTests
         streamer.Add([magnitude, magnitude, -magnitude, -magnitude]);
         plot.Axes.SetLimits(-1, capacity, -verticalLimit, verticalLimit);
 
-        using SKBitmap bitmap = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
-        Pixel above = plot.GetPixel(new(sampleX, 1));
-        Pixel below = plot.GetPixel(new(capacity - 1 - sampleX, -1));
-        SKColor aboveColor = bitmap.GetPixel((int)above.X, (int)above.Y);
-        SKColor belowColor = bitmap.GetPixel((int)below.X, (int)below.Y);
+        using var bitmap = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
+        var above = plot.GetPixel(new(sampleX, 1));
+        var below = plot.GetPixel(new(capacity - 1 - sampleX, -1));
+        var aboveColor = bitmap.GetPixel((int)above.X, (int)above.Y);
+        var belowColor = bitmap.GetPixel((int)below.X, (int)below.Y);
 
         await Assert.That(aboveColor).IsEqualTo(SKColors.Red);
         await Assert.That(belowColor).IsEqualTo(SKColors.Blue);

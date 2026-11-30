@@ -156,11 +156,13 @@ internal static class NavigationViewActivator
                 }
             }
 
-            if (fullyResolved && parameters.Length > 0 && parameters.Length < selectedScore)
+            if (!fullyResolved || parameters.Length <= 0 || parameters.Length >= selectedScore)
             {
-                selectedConstructor = constructor;
-                selectedScore = parameters.Length;
+                continue;
             }
+
+            selectedConstructor = constructor;
+            selectedScore = parameters.Length;
         }
 
         return selectedConstructor;

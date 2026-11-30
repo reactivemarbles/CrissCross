@@ -16,10 +16,7 @@ public class DateTimeManual : ITickGenerator
 
     /// <summary>Initializes a new instance of the <see cref="DateTimeManual"/> class with specified ticks.</summary>
     /// <param name="ticks">The ticks to include.</param>
-    public DateTimeManual(Tick[] ticks)
-    {
-        _tickList.AddRange(ticks);
-    }
+    public DateTimeManual(Tick[] ticks) => _tickList.AddRange(ticks);
 
     /// <summary>Initializes a new instance of the <see cref="DateTimeManual"/> class with date positions and labels.</summary>
     /// <param name="positions">The tick positions.</param>
@@ -52,7 +49,7 @@ public class DateTimeManual : ITickGenerator
     public void Regenerate(CoordinateRange range, Edge edge, PixelLength size, Paint paint, LabelStyle labelStyle)
     {
         List<Tick> visibleTicks = [];
-        foreach (Tick tick in _tickList)
+        foreach (var tick in _tickList)
         {
             if (range.Contains(tick.Position))
             {

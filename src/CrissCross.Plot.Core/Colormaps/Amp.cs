@@ -301,10 +301,7 @@ public class Amp : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Amp"/> class.</summary>
-    public Amp()
-    {
-        _colormap = new(_colors);
-    }
+    public Amp() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Amp";

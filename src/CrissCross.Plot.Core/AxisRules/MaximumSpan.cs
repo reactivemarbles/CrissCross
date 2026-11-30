@@ -46,15 +46,15 @@ public class MaximumSpan(IXAxis xAxis, IYAxis yAxis, double xSpan, double ySpan)
         {
             if (Math.Abs(_horizontalAxis.Range.Span) > XSpan)
             {
-                double minimumX = _horizontalAxis.Range.Center - (XSpan / HalfSpanDivisor);
-                double maximumX = _horizontalAxis.Range.Center + (XSpan / HalfSpanDivisor);
+                var minimumX = _horizontalAxis.Range.Center - (XSpan / HalfSpanDivisor);
+                var maximumX = _horizontalAxis.Range.Center + (XSpan / HalfSpanDivisor);
                 _horizontalAxis.Range.Set(maximumX, minimumX);
             }
         }
         else if (_horizontalAxis.Range.Span > XSpan)
         {
-            double minimumX = _horizontalAxis.Range.Center - (XSpan / HalfSpanDivisor);
-            double maximumX = _horizontalAxis.Range.Center + (XSpan / HalfSpanDivisor);
+            var minimumX = _horizontalAxis.Range.Center - (XSpan / HalfSpanDivisor);
+            var maximumX = _horizontalAxis.Range.Center + (XSpan / HalfSpanDivisor);
             _horizontalAxis.Range.Set(minimumX, maximumX);
         }
 
@@ -62,15 +62,15 @@ public class MaximumSpan(IXAxis xAxis, IYAxis yAxis, double xSpan, double ySpan)
         {
             if (Math.Abs(_verticalAxis.Range.Span) > YSpan)
             {
-                double minimumY = _verticalAxis.Range.Center - (YSpan / HalfSpanDivisor);
-                double maximumY = _verticalAxis.Range.Center + (YSpan / HalfSpanDivisor);
+                var minimumY = _verticalAxis.Range.Center - (YSpan / HalfSpanDivisor);
+                var maximumY = _verticalAxis.Range.Center + (YSpan / HalfSpanDivisor);
                 _verticalAxis.Range.Set(maximumY, minimumY);
             }
         }
         else if (_verticalAxis.Range.Span > YSpan)
         {
-            double minimumY = _verticalAxis.Range.Center - (YSpan / HalfSpanDivisor);
-            double maximumY = _verticalAxis.Range.Center + (YSpan / HalfSpanDivisor);
+            var minimumY = _verticalAxis.Range.Center - (YSpan / HalfSpanDivisor);
+            var maximumY = _verticalAxis.Range.Center + (YSpan / HalfSpanDivisor);
             _verticalAxis.Range.Set(minimumY, maximumY);
         }
     }

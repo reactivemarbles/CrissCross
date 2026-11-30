@@ -18,17 +18,17 @@ public class DecimalTickSpacingCalculator
     {
         const int CandidateTickAdjustment = 2;
 
-        double tickSpacing = GetIdealTickSpacing(range, axisLength, maxLabelLength);
+        var tickSpacing = GetIdealTickSpacing(range, axisLength, maxLabelLength);
 
-        double firstTickOffset = range.Min % tickSpacing;
-        int tickCount = (int)(range.Length / tickSpacing) + CandidateTickAdjustment;
+        var firstTickOffset = range.Min % tickSpacing;
+        var tickCount = (int)(range.Length / tickSpacing) + CandidateTickAdjustment;
         tickCount = Math.Min(MaximumTickCount, tickCount);
         tickCount = Math.Max(1, tickCount);
 
         List<double> majorTickPositions = [with(capacity: tickCount)];
         for (int i = 0; i < tickCount; i++)
         {
-            double position = range.Min - firstTickOffset + (tickSpacing * i);
+            var position = range.Min - firstTickOffset + (tickSpacing * i);
             if (range.Contains(position))
             {
                 majorTickPositions.Add(position);
@@ -37,10 +37,8 @@ public class DecimalTickSpacingCalculator
 
         if (majorTickPositions.Count < 2)
         {
-            double tickBelow = range.Min - firstTickOffset;
-            double firstTick = majorTickPositions.Count > 0 ? majorTickPositions[0] : tickBelow;
-            double nextTick = firstTick + tickSpacing;
-            return [firstTick, nextTick];
+            var firstTick = majorTickPositions.Count > 0 ? majorTickPositions[0] : (range.Min - firstTickOffset);
+            return [firstTick, (firstTick + tickSpacing)];
         }
 
         return [.. majorTickPositions];
@@ -63,20 +61,20 @@ public class DecimalTickSpacingCalculator
         const double MediumLabelSpacingScale = 1.5;
         const double LargeLabelSpacingScale = 1.2;
 
-        int targetTickCount = (int)(axisLength.Length / maxLabelLength.Length) + 1;
+        var targetTickCount = (int)(axisLength.Length / maxLabelLength.Length) + 1;
 
-        int exponent = (int)Math.Log(range.Length, Radix) + 1;
-        double initialSpace = Math.Pow(Radix, exponent);
+        var exponent = (int)Math.Log(range.Length, Radix) + 1;
+        var initialSpace = Math.Pow(Radix, exponent);
         List<double> tickSpacings = [initialSpace];
         double[] divisors = [FirstDecimalDivisor, SecondDecimalDivisor, FractionalDecimalDivisor];
 
         // Generate possible tick spacings.
         while (tickSpacings.Count < MaximumTickCount)
         {
-            double divisor = divisors[tickSpacings.Count % divisors.Length];
-            double smallerSpacing = tickSpacings[tickSpacings.Count - 1] / divisor;
+            var divisor = divisors[tickSpacings.Count % divisors.Length];
+            var smallerSpacing = tickSpacings[tickSpacings.Count - 1] / divisor;
             tickSpacings.Add(smallerSpacing);
-            int tickCount = (int)(range.Length / tickSpacings[tickSpacings.Count - 1]);
+            var tickCount = (int)(range.Length / tickSpacings[tickSpacings.Count - 1]);
             if (tickCount > targetTickCount)
             {
                 break;
@@ -86,9 +84,8 @@ public class DecimalTickSpacingCalculator
         // Choose the densest tick spacing that is still suitable.
         for (int i = 0; i < tickSpacings.Count; i++)
         {
-            double thisTickSpacing = tickSpacings[tickSpacings.Count - 1 - i];
-            double thisTickCount = range.Length / thisTickSpacing;
-            double spacePerTick = axisLength.Length / thisTickCount;
+            var thisTickSpacing = tickSpacings[tickSpacings.Count - 1 - i];
+            var spacePerTick = axisLength.Length / (range.Length / thisTickSpacing);
             double neededSpacePerTick = maxLabelLength.Length;
 
             if (neededSpacePerTick < SmallLabelThreshold)

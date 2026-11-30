@@ -70,13 +70,13 @@ public class Markers(IScatterSource data) : IPlottable, IHasMarker, IHasLegendTe
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        IReadOnlyList<Coordinates> points = Data.GetScatterPoints();
+        var points = Data.GetScatterPoints();
         if (MarkerStyle == MarkerStyle.None || points.Count == 0)
         {
             return;
         }
 
-        Pixel[] markerPixels = new Pixel[points.Count];
+        var markerPixels = new Pixel[points.Count];
         for (int i = 0; i < points.Count; i++)
         {
             markerPixels[i] = Axes.GetPixel(points[i]);

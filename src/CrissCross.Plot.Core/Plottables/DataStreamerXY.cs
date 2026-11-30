@@ -85,7 +85,7 @@ public class DataStreamerXY(int capacity) : IPlottable, IManagesAxisLimits, IHas
             return;
         }
 
-        AxisLimits dataLimits = GetAxisLimits();
+        var dataLimits = GetAxisLimits();
         Axes.XAxis.Range.Set(dataLimits.XRange);
         Axes.YAxis.Range.Set(dataLimits.YRange);
     }
@@ -113,8 +113,8 @@ public class DataStreamerXY(int capacity) : IPlottable, IManagesAxisLimits, IHas
     public virtual void Render(RenderPack rp)
     {
         List<(Pixel Point, int Order)> orderedPixels = [];
-        int order = 0;
-        foreach (Coordinates coordinate in Buffer)
+        var order = 0;
+        foreach (var coordinate in Buffer)
         {
             orderedPixels.Add((Axes.GetPixel(coordinate), order));
             order++;
@@ -122,11 +122,11 @@ public class DataStreamerXY(int capacity) : IPlottable, IManagesAxisLimits, IHas
 
         orderedPixels.Sort(static (left, right) =>
         {
-            int horizontalOrder = left.Point.X.CompareTo(right.Point.X);
+            var horizontalOrder = left.Point.X.CompareTo(right.Point.X);
             return horizontalOrder != 0 ? horizontalOrder : left.Order.CompareTo(right.Order);
         });
 
-        Pixel[] pixels = new Pixel[orderedPixels.Count];
+        var pixels = new Pixel[orderedPixels.Count];
         for (int i = 0; i < orderedPixels.Count; i++)
         {
             pixels[i] = orderedPixels[i].Point;

@@ -301,10 +301,7 @@ public class Delta : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Delta"/> class.</summary>
-    public Delta()
-    {
-        _colormap = new(_colors);
-    }
+    public Delta() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Delta";

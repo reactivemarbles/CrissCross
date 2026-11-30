@@ -146,10 +146,7 @@ public partial class NumericPushButton : System.Windows.Controls.Button, INumber
     private bool _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="NumericPushButton"/> class.</summary>
-    public NumericPushButton()
-    {
-        DefaultStyleKey = typeof(NumericPushButton);
-    }
+    public NumericPushButton() => DefaultStyleKey = typeof(NumericPushButton);
 
     /// <summary>Value changed and if user changed it</summary>
     public event EventHandler<NumberPadValueChangedEventArgs>? ValueChanged;

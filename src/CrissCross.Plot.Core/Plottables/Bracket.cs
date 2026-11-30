@@ -63,26 +63,26 @@ public class Bracket : IPlottable
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        double x1 = Point1.X;
-        double y1 = Point1.Y;
-        double x2 = Point2.X;
-        double y2 = Point2.Y;
-        double pixelsPerUnitX = rp.DataRect.Width / Axes.XAxis.Width;
-        double pixelsPerUnitY = rp.DataRect.Height / Axes.YAxis.Height;
+        var x1 = Point1.X;
+        var y1 = Point1.Y;
+        var x2 = Point2.X;
+        var y2 = Point2.Y;
+        var pixelsPerUnitX = rp.DataRect.Width / Axes.XAxis.Width;
+        var pixelsPerUnitY = rp.DataRect.Height / Axes.YAxis.Height;
 
         Vector2 coordinateVector = new((float)(x2 - x1), (float)(y2 - y1));
         Vector2 pixelVector = new((float)(coordinateVector.X * pixelsPerUnitX), (float)(coordinateVector.Y * pixelsPerUnitY));
         (Vector2 clockwiseNormal, Vector2 counterClockwiseNormal, Vector2 antiNormal) = GetEdgeVectors(pixelVector, coordinateVector);
-        Vector2 edgeVector = LabelCounterClockwise ? counterClockwiseNormal : clockwiseNormal;
+        var edgeVector = LabelCounterClockwise ? counterClockwiseNormal : clockwiseNormal;
 
-        Vector2 globalTranslation = edgeVector * EdgeLength;
+        var globalTranslation = edgeVector * EdgeLength;
         rp.CanvasState.Translate(new(globalTranslation.X, globalTranslation.Y));
 
-        Pixel start1 = Axes.GetPixel(new(x1, y1));
-        Pixel end1 = Axes.GetPixel(new(x2, y2));
-        Vector2 bracketHeadTranslation = edgeVector * EdgeLength;
-        Pixel start2 = start1.WithOffset(bracketHeadTranslation.X, bracketHeadTranslation.Y);
-        Pixel end2 = end1.WithOffset(bracketHeadTranslation.X, bracketHeadTranslation.Y);
+        var start1 = Axes.GetPixel(new(x1, y1));
+        var end1 = Axes.GetPixel(new(x2, y2));
+        var bracketHeadTranslation = edgeVector * EdgeLength;
+        var start2 = start1.WithOffset(bracketHeadTranslation.X, bracketHeadTranslation.Y);
+        var end2 = end1.WithOffset(bracketHeadTranslation.X, bracketHeadTranslation.Y);
         PixelLine mainLine = new(start1.X, start1.Y, start2.X, start2.Y);
         PixelLine edgeLine1 = new(end1.X, end1.Y, end2.X, end2.Y);
         PixelLine edgeLine2 = new(start2.X, start2.Y, end2.X, end2.Y);
@@ -105,16 +105,16 @@ public class Bracket : IPlottable
     /// <returns>The clockwise and counter-clockwise directions and the anti-normal vector.</returns>
     private static (Vector2 ClockwiseNormal, Vector2 CounterClockwiseNormal, Vector2 AntiNormal) GetEdgeVectors(Vector2 pixelVector, Vector2 coordinateVector)
     {
-        Vector2 direction = Vector2.Normalize(pixelVector);
+        var direction = Vector2.Normalize(pixelVector);
         if (coordinateVector.X < 0 || (coordinateVector.X == 0 && coordinateVector.Y < 0))
         {
             direction = Vector2.Negate(direction);
         }
 
-        Vector2 normal = Vector2.Normalize(new(pixelVector.Y, pixelVector.X));
-        Vector2 antiNormal = Vector2.Negate(normal);
-        Vector2 clockwiseNormal = AngleBetweenVectors(direction, normal) > 0 ? normal : antiNormal;
-        Vector2 counterClockwiseNormal = normal == clockwiseNormal ? antiNormal : normal;
+        var normal = Vector2.Normalize(new(pixelVector.Y, pixelVector.X));
+        var antiNormal = Vector2.Negate(normal);
+        var clockwiseNormal = AngleBetweenVectors(direction, normal) > 0 ? normal : antiNormal;
+        var counterClockwiseNormal = normal == clockwiseNormal ? antiNormal : normal;
         return (clockwiseNormal, counterClockwiseNormal, antiNormal);
     }
 
@@ -148,20 +148,20 @@ public class Bracket : IPlottable
     {
         Vector2 halfVector = new((float)Point1.X, (float)Point1.Y);
         halfVector += Half * coordinateVector;
-        Pixel stubPixel1 = Axes.GetPixel(new(halfVector.X, halfVector.Y)).WithOffset(bracketHeadTranslation.X, bracketHeadTranslation.Y);
-        Pixel stubPixel2 = stubPixel1.WithOffset(bracketHeadTranslation.X, bracketHeadTranslation.Y);
+        var stubPixel1 = Axes.GetPixel(new(halfVector.X, halfVector.Y)).WithOffset(bracketHeadTranslation.X, bracketHeadTranslation.Y);
+        var stubPixel2 = stubPixel1.WithOffset(bracketHeadTranslation.X, bracketHeadTranslation.Y);
         PixelLine stubLine = new(stubPixel1, stubPixel2);
 
         Drawing.DrawLine(rp.Canvas, rp.Paint, stubLine, LineStyle);
         rp.CanvasState.Translate(stubPixel2);
 
-        float angle = (float)(-Math.Atan2(coordinateVector.Y * pixelsPerUnitY, coordinateVector.X * pixelsPerUnitX) * HalfTurnDegrees / Math.PI);
+        var angle = (float)(-Math.Atan2(coordinateVector.Y * pixelsPerUnitY, coordinateVector.X * pixelsPerUnitX) * HalfTurnDegrees / Math.PI);
         if (angle < 0)
         {
             angle += FullTurnDegrees;
         }
 
-        bool flippedText = angle is > UprightRangeStartDegrees and < UprightRangeEndDegrees;
+        var flippedText = angle is > UprightRangeStartDegrees and < UprightRangeEndDegrees;
         if (flippedText)
         {
             angle -= HalfTurnDegrees;
@@ -169,9 +169,9 @@ public class Bracket : IPlottable
 
         rp.CanvasState.RotateDegrees(angle);
 
-        bool isInverted = edgeVector == antiNormal;
-        float labelHeight = LabelStyle.Measure(Text, rp.Paint).Height;
-        float translateY = labelHeight * ((isInverted ^ flippedText) ? 0 : 1);
+        var isInverted = edgeVector == antiNormal;
+        var labelHeight = LabelStyle.Measure(Text, rp.Paint).Height;
+        var translateY = labelHeight * ((isInverted ^ flippedText) ? 0 : 1);
         rp.CanvasState.Translate(new(0, translateY));
         LabelStyle.Render(rp.Canvas, Pixel.Zero, rp.Paint, Text);
     }

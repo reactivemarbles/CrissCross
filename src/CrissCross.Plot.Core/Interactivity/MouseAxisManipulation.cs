@@ -19,7 +19,7 @@ public static class MouseAxisManipulation
     {
         pixel = pixel.Divide(plot.ScaleFactorF);
         MultiAxisLimits originalLimits = new(plot);
-        PixelRect dataRect = plot.RenderManager.LastRender.DataRect;
+        var dataRect = plot.RenderManager.LastRender.DataRect;
 
         // restore MouseDown limits
         originalLimits.Recall();
@@ -38,8 +38,8 @@ public static class MouseAxisManipulation
             }
             else
             {
-                double frac = axisUnderMouse.IsHorizontal() ? fracX : fracY;
-                float scaledCoord = (axisUnderMouse.IsHorizontal() ? pixel.X : pixel.Y);
+                var frac = axisUnderMouse.IsHorizontal() ? fracX : fracY;
+                var scaledCoord = (axisUnderMouse.IsHorizontal() ? pixel.X : pixel.Y);
                 axisUnderMouse.Range.ZoomFrac(frac, axisUnderMouse.GetCoordinate(scaledCoord, dataRect));
             }
         }
@@ -61,15 +61,15 @@ public static class MouseAxisManipulation
         mouseDown = mouseDown.Divide(plot.ScaleFactorF);
         mouseNow = mouseNow.Divide(plot.ScaleFactorF);
 
-        float pixelDeltaX = -(mouseNow.X - mouseDown.X);
-        float pixelDeltaY = mouseNow.Y - mouseDown.Y;
+        var pixelDeltaX = -(mouseNow.X - mouseDown.X);
+        var pixelDeltaY = mouseNow.Y - mouseDown.Y;
 
-        float scaledDeltaX = pixelDeltaX / plot.ScaleFactorF;
-        float scaledDeltaY = pixelDeltaY / plot.ScaleFactorF;
+        var scaledDeltaX = pixelDeltaX / plot.ScaleFactorF;
+        var scaledDeltaY = pixelDeltaY / plot.ScaleFactorF;
 
-        IAxis? axisUnderMouse = plot.GetAxis(mouseDown);
+        var axisUnderMouse = plot.GetAxis(mouseDown);
 
-        PixelRect dataRect = plot.RenderManager.LastRender.DataRect;
+        var dataRect = plot.RenderManager.LastRender.DataRect;
 
         if (axisUnderMouse is not null)
         {
@@ -83,8 +83,8 @@ public static class MouseAxisManipulation
             }
             else
             {
-                float scaledDelta = axisUnderMouse.IsHorizontal() ? scaledDeltaX : scaledDeltaY;
-                float dataSize = axisUnderMouse.IsHorizontal() ? dataRect.Width : dataRect.Height;
+                var scaledDelta = axisUnderMouse.IsHorizontal() ? scaledDeltaX : scaledDeltaY;
+                var dataSize = axisUnderMouse.IsHorizontal() ? dataRect.Width : dataRect.Height;
                 axisUnderMouse.Range.PanMouse(scaledDelta, dataSize);
             }
         }
@@ -106,12 +106,12 @@ public static class MouseAxisManipulation
         mouseDown = mouseDown.Divide(plot.ScaleFactorF);
         mouseNow = mouseNow.Divide(plot.ScaleFactorF);
 
-        float pixelDeltaX = mouseNow.X - mouseDown.X;
-        float pixelDeltaY = -(mouseNow.Y - mouseDown.Y);
+        var pixelDeltaX = mouseNow.X - mouseDown.X;
+        var pixelDeltaY = -(mouseNow.Y - mouseDown.Y);
 
-        IAxis? axisUnderMouse = plot.GetAxis(mouseDown);
+        var axisUnderMouse = plot.GetAxis(mouseDown);
 
-        PixelRect lastRenderDataRect = plot.RenderManager.LastRender.DataRect;
+        var lastRenderDataRect = plot.RenderManager.LastRender.DataRect;
 
         if (axisUnderMouse is not null)
         {
@@ -126,8 +126,8 @@ public static class MouseAxisManipulation
             else
             {
                 // modify a single axis
-                float pixelDelta = axisUnderMouse.IsHorizontal() ? pixelDeltaX : pixelDeltaY;
-                float dataSize = axisUnderMouse.IsHorizontal() ? lastRenderDataRect.Width : lastRenderDataRect.Height;
+                var pixelDelta = axisUnderMouse.IsHorizontal() ? pixelDeltaX : pixelDeltaY;
+                var dataSize = axisUnderMouse.IsHorizontal() ? lastRenderDataRect.Width : lastRenderDataRect.Height;
                 axisUnderMouse.Range.ZoomMouseDelta(pixelDelta, dataSize);
             }
         }
@@ -148,19 +148,20 @@ public static class MouseAxisManipulation
         mouseDown = mouseDown.Divide(plot.ScaleFactorF);
         mouseNow = mouseNow.Divide(plot.ScaleFactorF);
 
-        IAxis? axisUnderMouse = plot.GetAxis(mouseDown);
+        var axisUnderMouse = plot.GetAxis(mouseDown);
         if (axisUnderMouse is not null)
         {
             // Do not respond if the axis under the mouse has no data
-            bool axisIsUsedByPlottables = false;
+            var axisIsUsedByPlottables = false;
             foreach (var plottable in plot.GetPlottables())
             {
-                if (EqualityComparer<IAxis>.Default.Equals(axisUnderMouse, plottable.Axes.XAxis)
-                    || EqualityComparer<IAxis>.Default.Equals(axisUnderMouse, plottable.Axes.YAxis))
+                if (!EqualityComparer<IAxis>.Default.Equals(axisUnderMouse, plottable.Axes.XAxis) && !EqualityComparer<IAxis>.Default.Equals(axisUnderMouse, plottable.Axes.YAxis))
                 {
-                    axisIsUsedByPlottables = true;
-                    break;
+                    continue;
                 }
+
+                axisIsUsedByPlottables = true;
+                break;
             }
 
             if (!axisIsUsedByPlottables)
@@ -185,7 +186,7 @@ public static class MouseAxisManipulation
     public static void AutoScale(Plot plot, Pixel pixel, bool allParallelAxes)
     {
         pixel = pixel.Divide(plot.ScaleFactorF);
-        IAxis? axisUnderMouse = plot.GetAxis(pixel);
+        var axisUnderMouse = plot.GetAxis(pixel);
 
         if (axisUnderMouse is null)
         {

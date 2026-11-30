@@ -33,7 +33,7 @@ public class SingleClickResponse(MouseButton button, Action<IPlotControl, Pixel>
     {
         if (userActions is IMouseButtonAction buttonAction && buttonAction.Button == MouseButton)
         {
-            Plot? plot = plotControl.GetPlotAtPixel(buttonAction.Pixel);
+            var plot = plotControl.GetPlotAtPixel(buttonAction.Pixel);
             if (plot is null)
             {
                 return ResponseInfo.NoActionRequired;
@@ -53,7 +53,7 @@ public class SingleClickResponse(MouseButton button, Action<IPlotControl, Pixel>
             // do not respond to mouse dragging
             double horizontalDistance = Math.Abs(_mouseDownPixel.X - buttonAction.Pixel.X);
             double verticalDistance = Math.Abs(_mouseDownPixel.Y - buttonAction.Pixel.Y);
-            double dragDistance = Math.Max(horizontalDistance, verticalDistance);
+            var dragDistance = Math.Max(horizontalDistance, verticalDistance);
             if (dragDistance >= MaximumClickDragDistance)
             {
                 _mouseDownPixel = Pixel.NaN;

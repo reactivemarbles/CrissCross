@@ -142,14 +142,12 @@ public class AutoSuggestBox : ItemsControl, IIconControl
     {
         Loaded += static (sender, _) =>
         {
-            var self = (AutoSuggestBox)sender;
-            self.AcquireTemplateResources();
+            ((AutoSuggestBox)sender).AcquireTemplateResources();
         };
 
         Unloaded += static (sender, _) =>
         {
-            var self = (AutoSuggestBox)sender;
-            self.ReleaseTemplateResources();
+            ((AutoSuggestBox)sender).ReleaseTemplateResources();
         };
 
         SetValue(FocusCommandProperty, ReactiveCommand.Create(Focus));
@@ -560,9 +558,7 @@ public class AutoSuggestBox : ItemsControl, IIconControl
             return IntPtr.Zero;
         }
 
-        var message = (User32.WM)msg;
-
-        if (message is User32.WM.NCACTIVATE or User32.WM.WINDOWPOSCHANGED)
+        if (((User32.WM)msg) is User32.WM.NCACTIVATE or User32.WM.WINDOWPOSCHANGED)
         {
             SetCurrentValue(IsSuggestionListOpenProperty, false);
         }

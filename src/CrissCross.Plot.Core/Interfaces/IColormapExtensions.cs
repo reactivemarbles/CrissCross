@@ -29,9 +29,8 @@ public static class IColormapExtensions
                 return colormap.GetColor(MidpointFraction);
             }
 
-            double fraction = (double)index / (count - 1);
-            double fractionRange = endFraction - startFraction;
-            fraction = (fraction * fractionRange) + startFraction;
+            var fraction = (double)index / (count - 1);
+            fraction = (fraction * (endFraction - startFraction)) + startFraction;
             return colormap.GetColor(fraction);
         }
 
@@ -55,7 +54,7 @@ public static class IColormapExtensions
                 return colormap.GetColor(0);
             }
 
-            double normalizedPosition = range.Normalize(position, true);
+            var normalizedPosition = range.Normalize(position, true);
             return colormap.GetColor(normalizedPosition);
         }
 
@@ -93,8 +92,8 @@ public static class IColormapExtensions
 
             maxFraction = NumericConversion.Clamp(maxFraction, 0, 1);
             minFraction = NumericConversion.Clamp(minFraction, 0, maxFraction);
-            double fractionStep = (maxFraction - minFraction) / (count - 1);
-            Color[] colors = new Color[count];
+            var fractionStep = (maxFraction - minFraction) / (count - 1);
+            var colors = new Color[count];
             for (int i = 0; i < count; i++)
             {
                 colors[i] = colormap.GetColor((i * fractionStep) + minFraction);
@@ -112,15 +111,14 @@ public static class IColormapExtensions
         {
             using SKBitmap bitmap = new(width, height);
             using SKCanvas canvas = new(bitmap);
-            using Paint paint = Paint.NewDisposablePaint();
+            using var paint = Paint.NewDisposablePaint();
             paint.IsStroke = true;
             paint.IsAntialias = false;
             paint.StrokeWidth = 1;
 
             for (int x = 0; x < width; x++)
             {
-                double fraction = (double)x / (width - 1);
-                paint.Color = colormap.GetColor(fraction);
+                paint.Color = colormap.GetColor((double)x / (width - 1));
                 PixelLine line = new(x, 0, x, height);
                 Drawing.DrawLine(canvas, paint, line);
             }
@@ -137,15 +135,14 @@ public static class IColormapExtensions
         {
             using SKBitmap bitmap = new(width, height);
             using SKCanvas canvas = new(bitmap);
-            using Paint paint = Paint.NewDisposablePaint();
+            using var paint = Paint.NewDisposablePaint();
             paint.IsStroke = true;
             paint.IsAntialias = false;
             paint.StrokeWidth = 1;
 
             for (int y = 0; y < height; y++)
             {
-                double fraction = 1.0 - ((double)y / (height - 1));
-                paint.Color = colormap.GetColor(fraction);
+                paint.Color = colormap.GetColor(1.0 - ((double)y / (height - 1)));
                 PixelLine line = new(0, y, width, y);
                 Drawing.DrawLine(canvas, paint, line);
             }

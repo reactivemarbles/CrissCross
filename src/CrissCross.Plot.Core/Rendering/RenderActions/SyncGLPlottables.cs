@@ -12,11 +12,13 @@ public class SyncGLPlottables : IRenderAction
     {
         foreach (var plottable in rp.Plot.PlottableList)
         {
-            if (plottable is IPlottableGL graphicsPlottable)
+            if (!(plottable is IPlottableGL graphicsPlottable))
             {
-                graphicsPlottable.GLFinish();
-                break;
+                continue;
             }
+
+            graphicsPlottable.GLFinish();
+            break;
         }
     }
 }

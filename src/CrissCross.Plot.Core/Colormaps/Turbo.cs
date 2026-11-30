@@ -48,7 +48,7 @@ public class Turbo : IColormap
             4_287_761_153, 4_287_498_753, 4_287_301_890, 4_287_105_026, 4_286_908_162, 4_286_645_762, 4_286_448_898, 4_286_186_499,
         ];
 
-        Color[] colors = new Color[argbs.Length];
+        var colors = new Color[argbs.Length];
         for (int index = 0; index < argbs.Length; index++)
         {
             colors[index] = Color.FromARGB(argbs[index]);

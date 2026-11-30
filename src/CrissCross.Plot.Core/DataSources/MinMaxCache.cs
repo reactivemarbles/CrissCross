@@ -45,17 +45,17 @@ public class MinMaxCache
 
         _data = data;
         CachePeriod = cachePeriod;
-        int cacheSize = data.Count / cachePeriod;
+        var cacheSize = data.Count / cachePeriod;
         _cache = new SignalRangeY[cacheSize];
 
         _ = Parallel.For(0, cacheSize, i =>
         {
-            double min = double.PositiveInfinity;
-            double max = double.NegativeInfinity;
+            var min = double.PositiveInfinity;
+            var max = double.NegativeInfinity;
 
             for (int j = 0; j < cachePeriod; j++)
             {
-                double sample = data[(i * cachePeriod) + j];
+                var sample = data[(i * cachePeriod) + j];
                 AddSample(sample, ref min, ref max);
             }
 
@@ -72,24 +72,24 @@ public class MinMaxCache
     /// <returns>The minimum and maximum values in the range.</returns>
     public SignalRangeY GetMinMax(int start, int end)
     {
-        double min = double.PositiveInfinity;
-        double max = double.NegativeInfinity;
+        var min = double.PositiveInfinity;
+        var max = double.NegativeInfinity;
 
-        int firstCachedPeriod = (start / CachePeriod) + 1;
-        int startOfCachedRange = firstCachedPeriod * CachePeriod;
+        var firstCachedPeriod = (start / CachePeriod) + 1;
+        var startOfCachedRange = firstCachedPeriod * CachePeriod;
         if (end - start < CachePeriod || startOfCachedRange >= end)
         {
             AddDataRange(start, end, ref min, ref max);
             return new(min, max);
         }
 
-        int lastCachedPeriod = end / CachePeriod;
-        int endOfCachedRange = lastCachedPeriod * CachePeriod;
+        var lastCachedPeriod = end / CachePeriod;
+        var endOfCachedRange = lastCachedPeriod * CachePeriod;
         AddDataRange(start, startOfCachedRange, ref min, ref max);
 
         for (int i = firstCachedPeriod; i < lastCachedPeriod; i++)
         {
-            SignalRangeY cachedRange = _cache[i];
+            var cachedRange = _cache[i];
             AddSample(cachedRange.Min, ref min, ref max);
             AddSample(cachedRange.Max, ref min, ref max);
         }

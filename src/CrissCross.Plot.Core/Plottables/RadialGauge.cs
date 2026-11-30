@@ -77,7 +77,7 @@ internal class RadialGauge
     {
         get
         {
-            double maximumBackgroundAngle = CircularBackground ? FullTurnDegrees : MaximumSizeAngle;
+            var maximumBackgroundAngle = CircularBackground ? FullTurnDegrees : MaximumSizeAngle;
             return Clockwise ? maximumBackgroundAngle : -maximumBackgroundAngle;
         }
     }
@@ -117,7 +117,7 @@ internal class RadialGauge
             new(rp.FigureRect.BottomCenter.X - radius, rp.FigureRect.LeftCenter.Y - radius, rp.FigureRect.BottomCenter.X + radius, rp.FigureRect.LeftCenter.Y + radius),
             (float)StartAngle,
             (float)SweepAngle);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         rp.Canvas.DrawPath(path, paint);
     }
 
@@ -137,7 +137,7 @@ internal class RadialGauge
             new(rp.FigureRect.BottomCenter.X - radius, rp.FigureRect.LeftCenter.Y - radius, rp.FigureRect.BottomCenter.X + radius, rp.FigureRect.LeftCenter.Y + radius),
             (float)BackStartAngle,
             (float)BackAngleSweep);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         rp.Canvas.DrawPath(path, paint);
     }
 
@@ -156,10 +156,10 @@ internal class RadialGauge
         rp.Paint.SubpixelText = true;
         rp.Paint.Color = Font.Color;
         rp.Paint.SKTypeface = Font.Typeface;
-        PixelRect textBounds = rp.Paint.MeasureText(Label);
-        double textAngle = DegreesPerRadian * textBounds.Width / radius;
-        double angle = ReduceAngle(StartAngle + (SweepAngle * LabelPositionFraction) - (textAngle / HalfTurnDivisor));
-        bool isBelow = angle <= HalfTurnDegrees && angle > 0;
+        var textBounds = rp.Paint.MeasureText(Label);
+        var textAngle = DegreesPerRadian * textBounds.Width / radius;
+        var angle = ReduceAngle(StartAngle + (SweepAngle * LabelPositionFraction) - (textAngle / HalfTurnDivisor));
+        var isBelow = angle <= HalfTurnDegrees && angle > 0;
         float additionalSpace = 0;
         if (Math.Abs(LabelPositionFraction - 1) < EndpointTolerance || Math.Abs(LabelPositionFraction) < EndpointTolerance)
         {
@@ -176,10 +176,10 @@ internal class RadialGauge
             new(rp.FigureRect.BottomCenter.X - radius, rp.FigureRect.LeftCenter.Y - radius, rp.FigureRect.BottomCenter.X + radius, rp.FigureRect.LeftCenter.Y + radius),
             (float)StartAngle,
             (float)SweepAngle);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         using SKPathMeasure pathMeasure = new(path);
-        float verticalTextOffset = textBounds.VerticalCenter;
-        float horizontalTextOffset = ((float)(LabelPositionFraction / HalfTurnDivisor) * (pathMeasure.Length - textBounds.Width)) + additionalSpace;
+        var verticalTextOffset = textBounds.VerticalCenter;
+        var horizontalTextOffset = ((float)(LabelPositionFraction / HalfTurnDivisor) * (pathMeasure.Length - textBounds.Width)) + additionalSpace;
         Drawing.DrawTextOnPath(rp.Canvas, rp.Paint, path, Label, horizontalTextOffset, verticalTextOffset);
 
         void ReversePath()

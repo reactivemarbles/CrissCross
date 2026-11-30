@@ -270,12 +270,14 @@ internal static class DateTimeHelper
             // Otherwise return the first Gregorian calendar
             foundCal ??= optionalCalendar as GregorianCalendar;
 
-            if (((GregorianCalendar)cal).CalendarType == GregorianCalendarTypes.Localized)
+            if (((GregorianCalendar)cal).CalendarType != GregorianCalendarTypes.Localized)
             {
-                foundCal = cal as GregorianCalendar;
-
-                break;
+                continue;
             }
+
+            foundCal = cal as GregorianCalendar;
+
+            break;
         }
 
         DateTimeFormatInfo dtfi;

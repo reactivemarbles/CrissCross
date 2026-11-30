@@ -52,7 +52,7 @@ public static class Descriptive
     /// <returns>The sum of the values.</returns>
     public static double Sum<T>(IReadOnlyList<T> values)
     {
-        double[] values2 = NumericConversion.GenericToDoubleArray(values);
+        var values2 = NumericConversion.GenericToDoubleArray(values);
         return Sum(values2);
     }
 
@@ -76,7 +76,7 @@ public static class Descriptive
     /// <returns>The arithmetic mean of the values.</returns>
     public static double Mean<T>(IEnumerable<T> values)
     {
-        double[] values2 = NumericConversion.GenericToDoubleArray(values);
+        var values2 = NumericConversion.GenericToDoubleArray(values);
         return Mean(values2);
     }
 
@@ -91,7 +91,7 @@ public static class Descriptive
             throw new ArgumentException($"{nameof(values)} cannot be empty");
         }
 
-        double[] sorted = (double[])values.Clone();
+        var sorted = (double[])values.Clone();
         Array.Sort(sorted);
 
         return SortedMedian(sorted);
@@ -107,8 +107,8 @@ public static class Descriptive
             return sortedValues[sortedValues.Count / Two];
         }
 
-        double left = sortedValues[(sortedValues.Count / Two) - One];
-        double right = sortedValues[sortedValues.Count / Two];
+        var left = sortedValues[(sortedValues.Count / Two) - One];
+        var right = sortedValues[sortedValues.Count / Two];
         return (left + right) / Two;
     }
 
@@ -118,7 +118,7 @@ public static class Descriptive
     /// <returns>The value at the requested percentile.</returns>
     public static double SortedPercentile(IReadOnlyList<double> sortedValues, double percentile)
     {
-        int index = (int)(percentile * sortedValues.Count / Percent);
+        var index = (int)(percentile * sortedValues.Count / Percent);
         index = Math.Max(0, index);
         index = Math.Min(sortedValues.Count - One, index);
         return sortedValues[index];
@@ -130,7 +130,7 @@ public static class Descriptive
     /// <returns>The value at the requested percentile.</returns>
     public static double Percentile(IReadOnlyList<double> values, double percentile)
     {
-        double[] sorted = new double[values.Count];
+        var sorted = new double[values.Count];
         for (int i = 0; i < values.Count; i++)
         {
             sorted[i] = values[i];
@@ -160,11 +160,11 @@ public static class Descriptive
             return 0;
         }
 
-        double mean = Mean(values);
+        var mean = Mean(values);
         double variance = 0;
         for (int i = 0; i < values.Length; i++)
         {
-            double difference = values[i] - mean;
+            var difference = values[i] - mean;
             variance += difference * difference;
         }
 
@@ -182,7 +182,7 @@ public static class Descriptive
     /// <returns>The sample variance.</returns>
     public static double Variance<T>(IReadOnlyList<T> values)
     {
-        double[] values2 = NumericConversion.GenericToDoubleArray(values);
+        var values2 = NumericConversion.GenericToDoubleArray(values);
         return Variance(values2);
     }
 
@@ -206,11 +206,11 @@ public static class Descriptive
             return 0;
         }
 
-        double mean = Mean(values);
+        var mean = Mean(values);
         double variance = 0;
         for (int i = 0; i < values.Length; i++)
         {
-            double difference = values[i] - mean;
+            var difference = values[i] - mean;
             variance += difference * difference;
         }
 
@@ -228,7 +228,7 @@ public static class Descriptive
     /// <returns>The population variance.</returns>
     public static double VarianceP<T>(IReadOnlyList<T> values)
     {
-        double[] values2 = NumericConversion.GenericToDoubleArray(values);
+        var values2 = NumericConversion.GenericToDoubleArray(values);
         return VarianceP(values2);
     }
 
@@ -243,7 +243,7 @@ public static class Descriptive
     /// <returns>The sample standard deviation.</returns>
     public static double StandardDeviation<T>(IEnumerable<T> values)
     {
-        double[] values2 = NumericConversion.GenericToDoubleArray(values);
+        var values2 = NumericConversion.GenericToDoubleArray(values);
         return StandardDeviation(values2);
     }
 
@@ -264,7 +264,7 @@ public static class Descriptive
     /// <returns>The population standard deviation.</returns>
     public static double StandardDeviationP<T>(IEnumerable<T> values)
     {
-        double[] values2 = NumericConversion.GenericToDoubleArray(values);
+        var values2 = NumericConversion.GenericToDoubleArray(values);
         return StandardDeviationP(values2);
     }
 
@@ -280,10 +280,10 @@ public static class Descriptive
     /// <returns>A read-only list containing only non-NaN values.</returns>
     public static IReadOnlyList<double> RemoveNaN<T>(IReadOnlyList<T> values)
     {
-        double[] values2 = NumericConversion.GenericToDoubleArray(values);
+        var values2 = NumericConversion.GenericToDoubleArray(values);
         List<double> values3 = new();
 
-        foreach (double value in values2)
+        foreach (var value in values2)
         {
             if (!double.IsNaN(value))
             {
@@ -301,7 +301,7 @@ public static class Descriptive
     {
         List<double> values2 = new();
 
-        foreach (double value in values)
+        foreach (var value in values)
         {
             if (!double.IsNaN(value))
             {
@@ -318,7 +318,7 @@ public static class Descriptive
     /// <returns>The NaN-aware arithmetic mean.</returns>
     public static double NanMean<T>(IReadOnlyList<T> values)
     {
-        IReadOnlyList<double> real = RemoveNaN(values);
+        var real = RemoveNaN(values);
 
         return (real.Count == 0) ? double.NaN : Mean(real);
     }
@@ -332,7 +332,7 @@ public static class Descriptive
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanMean(double[, ] values, uint row = 0, uint? column = null)
     {
-        double[] vector = ArrayToVector(values, row, column);
+        var vector = ArrayToVector(values, row, column);
         return NanMean(vector);
     }
 
@@ -347,7 +347,7 @@ public static class Descriptive
     /// <returns>The NaN-aware sample variance.</returns>
     public static double NanVariance<T>(IReadOnlyList<T> values)
     {
-        IReadOnlyList<double> real = RemoveNaN(values);
+        var real = RemoveNaN(values);
 
         return real.Count < Two ? double.NaN : Variance(real);
     }
@@ -364,7 +364,7 @@ public static class Descriptive
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanVariance<T>(double[, ] values, uint row = 0, uint? column = null)
     {
-        double[] vector = ArrayToVector(values, row, column);
+        var vector = ArrayToVector(values, row, column);
         return Variance(RemoveNaN(vector));
     }
 
@@ -379,7 +379,7 @@ public static class Descriptive
     /// <returns>The NaN-aware population variance.</returns>
     public static double NanVarianceP<T>(IReadOnlyList<T> values)
     {
-        IReadOnlyList<double> real = RemoveNaN(values);
+        var real = RemoveNaN(values);
 
         return real.Count < Two ? double.NaN : VarianceP(real);
     }
@@ -396,7 +396,7 @@ public static class Descriptive
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanVarianceP<T>(double[, ] values, uint row = 0, uint? column = null)
     {
-        double[] vector = ArrayToVector(values, row, column);
+        var vector = ArrayToVector(values, row, column);
         return VarianceP(RemoveNaN(vector));
     }
 
@@ -406,7 +406,7 @@ public static class Descriptive
     /// <returns>The NaN-aware sample standard deviation.</returns>
     public static double NanStandardDeviation<T>(IReadOnlyList<T> values)
     {
-        IReadOnlyList<double> real = RemoveNaN(values);
+        var real = RemoveNaN(values);
 
         return real.Count < Two ? double.NaN : StandardDeviation(real);
     }
@@ -423,7 +423,7 @@ public static class Descriptive
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanStandardDeviation<T>(double[, ] values, uint row = 0, uint? column = null)
     {
-        double[] vector = ArrayToVector(values, row, column);
+        var vector = ArrayToVector(values, row, column);
         return StandardDeviation(RemoveNaN(vector));
     }
 
@@ -433,7 +433,7 @@ public static class Descriptive
     /// <returns>The NaN-aware population standard deviation.</returns>
     public static double NanStandardDeviationP<T>(IReadOnlyList<T> values)
     {
-        IReadOnlyList<double> real = RemoveNaN(values);
+        var real = RemoveNaN(values);
 
         return real.Count < Two ? double.NaN : StandardDeviationP(real);
     }
@@ -450,7 +450,7 @@ public static class Descriptive
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanStandardDeviationP<T>(double[, ] values, uint row = 0, uint? column = null)
     {
-        double[] vector = ArrayToVector(values, row, column);
+        var vector = ArrayToVector(values, row, column);
         return StandardDeviationP(RemoveNaN(vector));
     }
 
@@ -460,7 +460,7 @@ public static class Descriptive
     /// <returns>The NaN-aware standard error of the mean.</returns>
     public static double NanStandardError<T>(IReadOnlyList<T> values)
     {
-        IReadOnlyList<double> real = RemoveNaN(values);
+        var real = RemoveNaN(values);
 
         return (real.Count == 0) ? double.NaN : StandardError(real);
     }
@@ -477,7 +477,7 @@ public static class Descriptive
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanStandardError<T>(double[, ] values, uint row = 0, uint? column = null)
     {
-        double[] vector = ArrayToVector(values, row, column);
+        var vector = ArrayToVector(values, row, column);
         return NanStandardError(RemoveNaN(vector));
     }
 
@@ -487,9 +487,9 @@ public static class Descriptive
     [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     public static double[, ] ArrayTranspose(double[, ] matrix)
     {
-        int rows = matrix.GetLength(0);
-        int cols = matrix.GetLength(One);
-        double[, ] result = new double[cols, rows];
+        var rows = matrix.GetLength(0);
+        var cols = matrix.GetLength(One);
+        var result = new double[cols, rows];
 
         for (int i = 0; i < rows; i++)
         {
@@ -538,7 +538,7 @@ public static class Descriptive
     [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     public static double[] VerticalSlice(double[, ] values, int columnIndex)
     {
-        double[] slice = new double[values.GetLength(0)];
+        var slice = new double[values.GetLength(0)];
 
         for (int y = 0; y < slice.Length; y++)
         {
@@ -554,7 +554,7 @@ public static class Descriptive
     [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     public static double[] VerticalMean(double[, ] values)
     {
-        double[] result = new double[values.GetLength(1)];
+        var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
         {
             result[column] = Mean(VerticalSlice(values, column));
@@ -569,7 +569,7 @@ public static class Descriptive
     [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     public static double[] VerticalNanMean(double[, ] values)
     {
-        double[] result = new double[values.GetLength(1)];
+        var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
         {
             result[column] = NanMean(VerticalSlice(values, column));
@@ -584,7 +584,7 @@ public static class Descriptive
     [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     public static double[] VerticalStandardDeviation(double[, ] values)
     {
-        double[] result = new double[values.GetLength(1)];
+        var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
         {
             result[column] = StandardDeviation(VerticalSlice(values, column));
@@ -599,7 +599,7 @@ public static class Descriptive
     [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     public static double[] VerticalNanStandardDeviation(double[, ] values)
     {
-        double[] result = new double[values.GetLength(1)];
+        var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
         {
             result[column] = NanStandardDeviation(VerticalSlice(values, column));
@@ -614,7 +614,7 @@ public static class Descriptive
     [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     public static double[] VerticalStandardError(double[, ] values)
     {
-        double[] result = new double[values.GetLength(1)];
+        var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
         {
             result[column] = StandardError(VerticalSlice(values, column));
@@ -629,7 +629,7 @@ public static class Descriptive
     [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     public static double[] VerticalNanStandardError(double[, ] values)
     {
-        double[] result = new double[values.GetLength(1)];
+        var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
         {
             result[column] = NanStandardError(VerticalSlice(values, column));

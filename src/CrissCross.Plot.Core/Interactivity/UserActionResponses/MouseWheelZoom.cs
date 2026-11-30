@@ -58,14 +58,14 @@ public class MouseWheelZoom(Key horizontalLockKey, Key verticalLockKey) : IUserA
     /// <returns>The response indicating whether the plot should refresh.</returns>
     private ResponseInfo Zoom(IPlotControl plotControl, Pixel pixel, double zoomFraction, KeyboardState keys)
     {
-        Plot? plot = plotControl.GetPlotAtPixel(pixel);
+        var plot = plotControl.GetPlotAtPixel(pixel);
         if (plot is null)
         {
             return ResponseInfo.NoActionRequired;
         }
 
-        double horizontalFraction = keys.IsPressed(LockHorizontalKey) ? 1 : zoomFraction;
-        double verticalFraction = keys.IsPressed(LockVerticalKey) ? 1 : zoomFraction;
+        var horizontalFraction = keys.IsPressed(LockHorizontalKey) ? 1 : zoomFraction;
+        var verticalFraction = keys.IsPressed(LockVerticalKey) ? 1 : zoomFraction;
         MouseAxisManipulation.MouseWheelZoom(plot, horizontalFraction, verticalFraction, pixel, LockParallelAxes);
         return new() { RefreshNeeded = true };
     }

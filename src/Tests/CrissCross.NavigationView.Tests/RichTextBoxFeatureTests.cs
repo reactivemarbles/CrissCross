@@ -121,11 +121,13 @@ public sealed partial class RichTextBoxFeatureTests
         TextSegment? image = null;
         foreach (var segment in document.Segments)
         {
-            if (segment.IsImage)
+            if (!segment.IsImage)
             {
-                image = segment;
-                break;
+                continue;
             }
+
+            image = segment;
+            break;
         }
 
         ArgumentNullException.ThrowIfNull(image);
@@ -215,11 +217,13 @@ public sealed partial class RichTextBoxFeatureTests
         var matchingSegmentsAreItalic = true;
         foreach (var segment in richTextBox.Document.Segments)
         {
-            if (segment.Text is "bold" or " plain" && !segment.IsItalic)
+            if (!(segment.Text is "bold" or " plain") || segment.IsItalic)
             {
-                matchingSegmentsAreItalic = false;
-                break;
+                continue;
             }
+
+            matchingSegmentsAreItalic = false;
+            break;
         }
 
         await Assert.That(matchingSegmentsAreItalic).IsTrue();

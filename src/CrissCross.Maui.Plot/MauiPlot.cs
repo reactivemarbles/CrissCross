@@ -105,7 +105,7 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
             return;
         }
 
-        PlotModel previous = Plot;
+        var previous = Plot;
         Plot = plot;
         previous.Dispose();
         Plot.PlotControl = this;

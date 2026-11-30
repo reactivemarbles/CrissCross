@@ -233,11 +233,13 @@ public sealed partial class MainPage
         double? liveX = null;
         foreach (var plottable in plot.GetPlottables())
         {
-            if (plottable is DataLogger logger && logger.Data.Coordinates.Count > 0)
+            if (!(plottable is DataLogger logger) || logger.Data.Coordinates.Count <= 0)
             {
-                liveX = logger.Data.Coordinates[logger.Data.Coordinates.Count - 1].X;
-                break;
+                continue;
             }
+
+            liveX = logger.Data.Coordinates[logger.Data.Coordinates.Count - 1].X;
+            break;
         }
 
         var (nativeRender, hasNativeRender) = GetResponsivenessRender(plot);

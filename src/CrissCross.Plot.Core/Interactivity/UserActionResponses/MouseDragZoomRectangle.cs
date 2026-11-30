@@ -86,14 +86,14 @@ public class MouseDragZoomRectangle(MouseButton button) : IUserActionResponse
             return false;
         }
 
-        bool isPrimaryButton = buttonAction.Button == MouseButton;
-        bool isSecondaryButtonAndKey = buttonAction.Button == SecondaryMouseButton && keys.IsPressed(SecondaryKey);
+        var isPrimaryButton = buttonAction.Button == MouseButton;
+        var isSecondaryButtonAndKey = buttonAction.Button == SecondaryMouseButton && keys.IsPressed(SecondaryKey);
         if (!isPrimaryButton && !isSecondaryButtonAndKey)
         {
             return false;
         }
 
-        Plot? plotUnderMouse = plotControl.GetPlotAtPixel(buttonAction.Pixel);
+        var plotUnderMouse = plotControl.GetPlotAtPixel(buttonAction.Pixel);
         if (plotUnderMouse is null)
         {
             return false;
@@ -116,7 +116,7 @@ public class MouseDragZoomRectangle(MouseButton button) : IUserActionResponse
         double verticalDragDistance = Math.Abs(_mouseDownPixel.Y - mouseMoveAction.Pixel.Y);
         if (horizontalDragDistance < MinimumDragDistance && verticalDragDistance < MinimumDragDistance)
         {
-            bool wasVisible = plot.ZoomRectangle.IsVisible;
+            var wasVisible = plot.ZoomRectangle.IsVisible;
             plot.ZoomRectangle.IsVisible = false;
             return new() { RefreshNeeded = wasVisible, IsPrimary = false };
         }
@@ -139,7 +139,7 @@ public class MouseDragZoomRectangle(MouseButton button) : IUserActionResponse
             return ResponseInfo.NoActionRequired;
         }
 
-        foreach (IAxis axis in plot.Axes.GetAxes())
+        foreach (var axis in plot.Axes.GetAxes())
         {
             if (axis is IXAxis horizontalAxis)
             {
@@ -147,7 +147,7 @@ public class MouseDragZoomRectangle(MouseButton button) : IUserActionResponse
             }
         }
 
-        foreach (IAxis axis in plot.Axes.GetAxes())
+        foreach (var axis in plot.Axes.GetAxes())
         {
             if (axis is IYAxis verticalAxis)
             {

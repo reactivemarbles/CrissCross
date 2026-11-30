@@ -15,9 +15,8 @@ public abstract class YAxisBase : AxisBase, IYAxis
     /// <returns>The corresponding vertical pixel position.</returns>
     public float GetPixel(double position, PixelRect dataArea)
     {
-        double pixelsPerUnit = dataArea.Height / Height;
-        double unitsFromMinimum = position - Min;
-        float pixelsFromEdge = (float)(unitsFromMinimum * pixelsPerUnit);
+        var pixelsPerUnit = dataArea.Height / Height;
+        var pixelsFromEdge = (float)((position - Min) * pixelsPerUnit);
         return dataArea.Bottom - pixelsFromEdge;
     }
 
@@ -27,10 +26,9 @@ public abstract class YAxisBase : AxisBase, IYAxis
     /// <returns>The corresponding coordinate position.</returns>
     public double GetCoordinate(float pixel, PixelRect dataArea)
     {
-        double pixelsPerUnit = dataArea.Height / Height;
-        float pixelsFromMinimum = pixel - dataArea.Bottom;
-        double unitsFromMinimum = pixelsFromMinimum / pixelsPerUnit;
-        return Min - unitsFromMinimum;
+        var pixelsPerUnit = dataArea.Height / Height;
+        var pixelsFromMinimum = pixel - dataArea.Bottom;
+        return Min - (pixelsFromMinimum / pixelsPerUnit);
     }
 
     /// <summary>Measures the space required to render the axis.</summary>
@@ -49,13 +47,13 @@ public abstract class YAxisBase : AxisBase, IYAxis
         }
 
         float maxTickLabelWidth = 0;
-        foreach (Tick tick in TickGenerator.Ticks)
+        foreach (var tick in TickGenerator.Ticks)
         {
-            float tickLabelWidth = TickLabelStyle.Measure(tick.Label, paint).Width;
+            var tickLabelWidth = TickLabelStyle.Measure(tick.Label, paint).Width;
             maxTickLabelWidth = Math.Max(maxTickLabelWidth, tickLabelWidth);
         }
 
-        float axisLabelHeight = string.IsNullOrEmpty(LabelStyle.Text) && LabelStyle.Image is null
+        var axisLabelHeight = string.IsNullOrEmpty(LabelStyle.Text) && LabelStyle.Image is null
             ? EmptyLabelPadding.Horizontal
             : LabelStyle.Measure(LabelText, paint).Height
                 + PaddingBetweenTickAndAxisLabels.Horizontal
@@ -85,8 +83,8 @@ public abstract class YAxisBase : AxisBase, IYAxis
             return;
         }
 
-        PixelRect panelRect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
-        float x = Edge == Edge.Left
+        var panelRect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
+        var x = Edge == Edge.Left
             ? panelRect.Left + PaddingOutsideAxisLabels.Horizontal
             : panelRect.Right - PaddingOutsideAxisLabels.Horizontal;
         Pixel labelPoint = new(x, rp.DataRect.VerticalCenter);

@@ -232,9 +232,9 @@ public class Delaunator
     {
         ValidateNotNull(points, nameof(points));
 
-        double accumulatedArea = 0.0;
-        double centerX = 0.0;
-        double centerY = 0.0;
+        var accumulatedArea = 0.0;
+        var centerX = 0.0;
+        var centerY = 0.0;
 
         for (int i = 0, j = points.Length - 1; i < points.Length; j = i, i++)
         {
@@ -289,12 +289,14 @@ public class Delaunator
     {
         for (var e = 0; e < Triangles.Length; e++)
         {
-            if (e > HalfEdges[e])
+            if (e <= HalfEdges[e])
             {
-                var p = Points[Triangles[e]];
-                var q = Points[Triangles[NextHalfedge(e)]];
-                yield return new Edge3D(e, p, q);
+                continue;
             }
+
+            var p = Points[Triangles[e]];
+            var q = Points[Triangles[NextHalfedge(e)]];
+            yield return new Edge3D(e, p, q);
         }
     }
 
@@ -307,12 +309,14 @@ public class Delaunator
         triangleVerticeSelector ??= GetCentroid;
         for (var e = 0; e < Triangles.Length; e++)
         {
-            if (e < HalfEdges[e])
+            if (e >= HalfEdges[e])
             {
-                var p = triangleVerticeSelector(TriangleOfEdge(e));
-                var q = triangleVerticeSelector(TriangleOfEdge(HalfEdges[e]));
-                yield return new Edge3D(e, p, q);
+                continue;
             }
+
+            var p = triangleVerticeSelector(TriangleOfEdge(e));
+            var q = triangleVerticeSelector(TriangleOfEdge(HalfEdges[e]));
+            yield return new Edge3D(e, p, q);
         }
     }
 
@@ -340,17 +344,19 @@ public class Delaunator
             var pointIndex = Triangles[NextHalfedge(e)];
 
             // True if element was added, If resize the set? O(n) : O(1)
-            if (seen.Add(pointIndex))
+            if (!seen.Add(pointIndex))
             {
-                foreach (var edge in EdgesAroundPoint(e))
-                {
-                    // triangleVerticeSelector cant be null, no need to check before invoke (?.).
-                    vertices.Add(triangleVerticeSelector.Invoke(TriangleOfEdge(edge)));
-                }
-
-                yield return new VoronoiCell(pointIndex, vertices.ToArray());
-                vertices.Clear(); // Clear elements, keep capacity
+                continue;
             }
+
+            foreach (var edge in EdgesAroundPoint(e))
+            {
+                // triangleVerticeSelector cant be null, no need to check before invoke (?.).
+                vertices.Add(triangleVerticeSelector.Invoke(TriangleOfEdge(edge)));
+            }
+
+            yield return new VoronoiCell(pointIndex, vertices.ToArray());
+            vertices.Clear(); // Clear elements, keep capacity
         }
     }
 
@@ -678,9 +684,8 @@ public class Delaunator
         var cl = (ex * ex) + (ey * ey);
         var d = Half / ((dx * ey) - (dy * ex));
         var x = ax + (((ey * bl) - (dy * cl)) * d);
-        var y = ay + (((dx * cl) - (ex * bl)) * d);
 
-        return new(x, y, 0);
+        return new(x, ay + (((dx * cl) - (ex * bl)) * d), 0);
     }
 
     /// <summary>Calculates the squared distance between two points.</summary>
@@ -1003,11 +1008,13 @@ public class Delaunator
         for (int i = 0; i < Points.Length; i++)
         {
             var d = Dist(cx, cy, _coordinates[CoordinateComponentCount * i], _coordinates[(CoordinateComponentCount * i) + 1]);
-            if (d < minDist)
+            if (!(d < minDist))
             {
-                i0 = i;
-                minDist = d;
+                continue;
             }
+
+            i0 = i;
+            minDist = d;
         }
 
         return i0;
@@ -1033,11 +1040,13 @@ public class Delaunator
             }
 
             var d = Dist(i0x, i0y, _coordinates[CoordinateComponentCount * i], _coordinates[(CoordinateComponentCount * i) + 1]);
-            if (d < minDist && d > 0)
+            if (!(d < minDist) || !(d > 0))
             {
-                i1 = i;
-                minDist = d;
+                continue;
             }
+
+            i1 = i;
+            minDist = d;
         }
 
         return i1;
@@ -1066,11 +1075,13 @@ public class Delaunator
             }
 
             var r = Circumradius(i0x, i0y, i1x, i1y, _coordinates[CoordinateComponentCount * i], _coordinates[(CoordinateComponentCount * i) + 1]);
-            if (r < minRadius)
+            if (!(r < minRadius))
             {
-                i2 = i;
-                minRadius = r;
+                continue;
             }
+
+            i2 = i;
+            minRadius = r;
         }
 
         return (i2, minRadius);
@@ -1155,7 +1166,7 @@ public class Delaunator
              *          \||/                  \  /
              *           pr                    pr
              */
-            int a0 = a - (a % EdgePointCount);
+            var a0 = a - (a % EdgePointCount);
             ar = a0 + ((a + (EdgePointCount - 1)) % EdgePointCount);
 
             if (b == -1)
@@ -1189,12 +1200,10 @@ public class Delaunator
             {
                 FlipEdge(a, b, ar, bl, p0, p1);
 
-                var br = b0 + ((b + 1) % EdgePointCount);
-
                 // don't worry about hitting the cap: it can only happen on extremely degenerate input
                 if (i < _edgeStack.Length)
                 {
-                    _edgeStack[i] = br;
+                    _edgeStack[i] = b0 + ((b + 1) % EdgePointCount);
                     i++;
                 }
             }

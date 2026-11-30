@@ -78,7 +78,7 @@ public class HtmlReport() : PlotCollection
     public void AddPlotPng(Plot plot, string title, string description, int width, int height)
     {
         base.Add(plot, title, description);
-        string plotHtml = plot.GetPngHtml(width, height, styleContent: "max-width: 100%");
+        var plotHtml = plot.GetPngHtml(width, height, styleContent: "max-width: 100%");
         _ = _stringBuilder.AppendLine($"<h1>{title}</h1>");
         _ = _stringBuilder.AppendLine($"<p>{description}</p>");
         _ = _stringBuilder.AppendLine($"<div>{plotHtml}</div>");
@@ -99,7 +99,7 @@ public class HtmlReport() : PlotCollection
     public void AddPlotSvg(Plot plot, string title, string description, int width, int height)
     {
         base.Add(plot, title, description);
-        string plotHtml = plot.GetSvgHtml(width, height);
+        var plotHtml = plot.GetSvgHtml(width, height);
         _ = _stringBuilder.AppendLine($"<h1>{title}</h1>");
         _ = _stringBuilder.AppendLine($"<p>{description}</p>");
         _ = _stringBuilder.AppendLine($"<div>{plotHtml}</div>");

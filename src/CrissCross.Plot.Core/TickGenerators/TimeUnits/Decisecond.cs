@@ -23,7 +23,7 @@ public class Decisecond : ITimeUnit
     /// <inheritdoc/>
     public DateTime Snap(DateTime dateTime)
     {
-        int snappedMilliseconds = (dateTime.Millisecond / TimeUnitConstants.MillisecondsPerDecisecond) * TimeUnitConstants.MillisecondsPerDecisecond;
+        var snappedMilliseconds = (dateTime.Millisecond / TimeUnitConstants.MillisecondsPerDecisecond) * TimeUnitConstants.MillisecondsPerDecisecond;
         return new(dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, dateTime.Minute, dateTime.Second, snappedMilliseconds, DateTimeKind.Unspecified);
     }
 
@@ -31,11 +31,11 @@ public class Decisecond : ITimeUnit
     public string GetDateTimeFormatString()
     {
 #if NETFRAMEWORK
-        bool clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.IndexOf('H') >= 0;
+        var clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.IndexOf('H') >= 0;
 #else
-        bool clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.Contains('H');
+        var clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.Contains('H');
 #endif
-        string hourSpecifier = clockHas24Hours ? "HH" : "hh";
+        var hourSpecifier = clockHas24Hours ? "HH" : "hh";
         return $"{CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern}\n{hourSpecifier}:mm:ss.f";
     }
 

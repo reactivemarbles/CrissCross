@@ -23,8 +23,7 @@ public class SnackbarPresenter : System.Windows.Controls.ContentPresenter, IDisp
     public SnackbarPresenter() =>
         Unloaded += static (sender, _) =>
         {
-            var self = (SnackbarPresenter)sender;
-            self.OnUnloaded();
+            ((SnackbarPresenter)sender).OnUnloaded();
         };
 
     /// <summary>Gets the queue.</summary>

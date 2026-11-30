@@ -13,16 +13,13 @@ public sealed class ExpandingAxisLimits : IEquatable<ExpandingAxisLimits>
 
     /// <summary>Initializes a new instance of the <see cref="ExpandingAxisLimits"/> class with the specified initial limits.</summary>
     /// <param name="initialLimits">The initial axis limits.</param>
-    public ExpandingAxisLimits(AxisLimits initialLimits)
-    {
-        Expand(initialLimits);
-    }
+    public ExpandingAxisLimits(AxisLimits initialLimits) => Expand(initialLimits);
 
     /// <summary>Initializes a new instance of the <see cref="ExpandingAxisLimits"/> class from the limits of the specified plottables.</summary>
     /// <param name="plottables">The plottables whose limits are included.</param>
     public ExpandingAxisLimits(IEnumerable<IPlottable> plottables)
     {
-        foreach (IPlottable plottable in plottables)
+        foreach (var plottable in plottables)
         {
             Expand(plottable.GetAxisLimits());
         }
@@ -132,7 +129,7 @@ public sealed class ExpandingAxisLimits : IEquatable<ExpandingAxisLimits>
     /// <param name="plottable">The plottable whose limits are included.</param>
     public void Expand(IPlottable plottable)
     {
-        AxisLimits limits = plottable.GetAxisLimits();
+        var limits = plottable.GetAxisLimits();
         Expand(limits);
     }
 
@@ -144,7 +141,7 @@ public sealed class ExpandingAxisLimits : IEquatable<ExpandingAxisLimits>
     /// <param name="coordinates">The coordinates to include.</param>
     public void Expand(IEnumerable<Coordinates> coordinates)
     {
-        foreach (Coordinates coordinate in coordinates)
+        foreach (var coordinate in coordinates)
         {
             Expand(coordinate);
         }
@@ -154,7 +151,7 @@ public sealed class ExpandingAxisLimits : IEquatable<ExpandingAxisLimits>
     /// <param name="coordinates">The coordinates to include, using their X and Y values.</param>
     public void Expand(IEnumerable<Coordinates3d> coordinates)
     {
-        foreach (Coordinates3d coordinate in coordinates)
+        foreach (var coordinate in coordinates)
         {
             Expand(coordinate.X, coordinate.Y);
         }

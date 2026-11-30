@@ -24,10 +24,9 @@ public class HistogramBars : IPlottable
         Bars = new Bar[histogram.Bins.Length];
         for (int i = 0; i < histogram.Bins.Length; i++)
         {
-            double left = histogram.Edges[i];
-            double right = histogram.Edges[i + 1];
-            double center = (left + right) / Half;
-            Bars[i] = new() { Position = center };
+            var left = histogram.Edges[i];
+            var right = histogram.Edges[i + 1];
+            Bars[i] = new() { Position = (left + right) / Half };
         }
 
         BarWidthFraction = 1.0;
@@ -61,8 +60,8 @@ public class HistogramBars : IPlottable
             field = value;
             for (int i = 0; i < _histogram.Bins.Length; i++)
             {
-                double left = _histogram.Edges[i];
-                double right = _histogram.Edges[i + 1];
+                var left = _histogram.Edges[i];
+                var right = _histogram.Edges[i + 1];
                 Bars[i].Size = (right - left) * value;
             }
         }
@@ -97,7 +96,7 @@ public class HistogramBars : IPlottable
             throw new InvalidOperationException("Sequence contains no elements");
         }
 
-        int maximumCount = counts[0];
+        var maximumCount = counts[0];
         for (int i = 1; i < counts.Length; i++)
         {
             maximumCount = Math.Max(maximumCount, counts[i]);

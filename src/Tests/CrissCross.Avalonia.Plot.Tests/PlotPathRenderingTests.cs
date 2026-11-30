@@ -23,13 +23,13 @@ public sealed class PlotPathRenderingTests
         plot.Axes.SetLimits(-1, 1, -1, 1);
         var tooltip = plot.Add.Tooltip(new(0, 0), "Label", new(0, 0));
         tooltip.FillColor = Colors.Red;
-        using SKBitmap withoutTail = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
-        Pixel sample = plot.GetPixel(new(sampleX, 0));
+        using var withoutTail = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
+        var sample = plot.GetPixel(new(sampleX, 0));
 
         tooltip.TipLocation = new(tipX, 0);
-        using SKBitmap withTail = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
-        SKColor before = withoutTail.GetPixel((int)sample.X, (int)sample.Y);
-        SKColor after = withTail.GetPixel((int)sample.X, (int)sample.Y);
+        using var withTail = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
+        var before = withoutTail.GetPixel((int)sample.X, (int)sample.Y);
+        var after = withTail.GetPixel((int)sample.X, (int)sample.Y);
 
         await Assert.That(before).IsNotEqualTo(SKColors.Red);
         await Assert.That(after).IsEqualTo(SKColors.Red);
@@ -47,14 +47,14 @@ public sealed class PlotPathRenderingTests
         using CrissCross.Plot.Plot plot = new();
         _ = plot.Add.Coxcomb(new List<PieSlice> { new(1, Colors.Red), new(1, Colors.Blue) });
         plot.Axes.AutoScale();
-        using SKBitmap bitmap = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
-        int redPixels = 0;
-        int bluePixels = 0;
+        using var bitmap = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
+        var redPixels = 0;
+        var bluePixels = 0;
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
-                SKColor pixel = bitmap.GetPixel(x, y);
+                var pixel = bitmap.GetPixel(x, y);
                 if (pixel.Red > colorThreshold && pixel.Green < lowThreshold && pixel.Blue < lowThreshold)
                 {
                     redPixels++;

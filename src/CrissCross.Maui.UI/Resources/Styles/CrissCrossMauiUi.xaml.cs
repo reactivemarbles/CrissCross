@@ -12,8 +12,5 @@ namespace CrissCross.Maui.UI.Resources.Styles;
 public partial class CrissCrossMauiUi : ResourceDictionary
 {
     /// <summary>Initializes a new instance of the <see cref="CrissCrossMauiUi"/> class.</summary>
-    public CrissCrossMauiUi()
-    {
-        InitializeComponent();
-    }
+    public CrissCrossMauiUi() => InitializeComponent();
 }

@@ -91,8 +91,7 @@ public class FontIconSource : IconSource
     /// <returns>A IconElement.</returns>
     public override IconElement CreateIconElement()
     {
-        var glyph = Glyph;
-        var fontIcon = new FontIcon() { Glyph = glyph };
+        var fontIcon = new FontIcon { Glyph = Glyph };
 
         if (!Equals(FontFamily, SystemFonts.MessageFontFamily))
         {

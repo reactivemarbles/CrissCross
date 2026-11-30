@@ -49,9 +49,9 @@ public class NumericAutomatic : ITickGenerator
     {
         const int EstimatedTickLabelHeight = 12;
 
-        Tick[] generatedTicks = GenerateTicks(range, edge, size, new(EstimatedTickLabelHeight), paint, labelStyle);
+        var generatedTicks = GenerateTicks(range, edge, size, new(EstimatedTickLabelHeight), paint, labelStyle);
         List<Tick> visibleTicks = [];
-        foreach (Tick tick in generatedTicks)
+        foreach (var tick in generatedTicks)
         {
             if (range.Contains(tick.Position))
             {
@@ -80,15 +80,15 @@ public class NumericAutomatic : ITickGenerator
             Debug.WriteLine($"Warning: Tick recursion depth = {depth}");
         }
 
-        float labelWidth = Math.Max(MinimumTickSpacing, maxLabelLength.Length * (1 / (float)TickDensity));
+        var labelWidth = Math.Max(MinimumTickSpacing, maxLabelLength.Length * (1 / (float)TickDensity));
 
         if (TargetTickCount.HasValue)
         {
             labelWidth = axisLength.Length / (TargetTickCount.Value + 1);
         }
 
-        double[] majorTickPositions = TickSpacingCalculator.GenerateTickPositions(range, axisLength, labelWidth);
-        string[] majorTickLabels = new string[majorTickPositions.Length];
+        var majorTickPositions = TickSpacingCalculator.GenerateTickPositions(range, axisLength, labelWidth);
+        var majorTickLabels = new string[majorTickPositions.Length];
         for (int i = 0; i < majorTickPositions.Length; i++)
         {
             majorTickLabels[i] = LabelFormatter(majorTickPositions[i]);
@@ -116,7 +116,7 @@ public class NumericAutomatic : ITickGenerator
         List<Tick> majorTicks = [with(capacity: positions.Length)];
         for (int i = 0; i < positions.Length; i++)
         {
-            double position = positions[i];
+            var position = positions[i];
             if (IntegerTicksOnly && Math.Abs(position - (int)position) >= IntegerPositionTolerance)
             {
                 continue;
@@ -127,8 +127,8 @@ public class NumericAutomatic : ITickGenerator
         }
 
         double[] minorSourcePositions = [.. retainedPositions];
-        List<Tick> ticks = majorTicks;
-        foreach (double minorPosition in MinorTickGenerator.GetMinorTicks(minorSourcePositions, visibleRange))
+        var ticks = majorTicks;
+        foreach (var minorPosition in MinorTickGenerator.GetMinorTicks(minorSourcePositions, visibleRange))
         {
             ticks.Add(Tick.Minor(minorPosition));
         }

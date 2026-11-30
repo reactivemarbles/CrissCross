@@ -136,8 +136,7 @@ public partial class RichTextBox
         var start = Math.Min(SelectionStart, SelectionEnd);
         Document.Replace(start, Math.Abs(SelectionEnd - SelectionStart), $"<sup><a href=\"#note-{safeId}\">[{safeId}]</a></sup>");
         var tag = isEndnote ? "aside" : "template";
-        var kind = isEndnote ? "endnote" : "footnote";
-        Document.AppendText($"<{tag} id=\"note-{safeId}\" data-note-kind=\"{kind}\"><p>[{safeId}] {WebUtility.HtmlEncode(text)}</p></{tag}>");
+        Document.AppendText($"<{tag} id=\"note-{safeId}\" data-note-kind=\"{(isEndnote ? "endnote" : "footnote")}\"><p>[{safeId}] {WebUtility.HtmlEncode(text)}</p></{tag}>");
         SyncTextFromDocument();
         Select(start + id.Length + NoteMarkerPunctuationLength, 0);
         CommitHistory(before);

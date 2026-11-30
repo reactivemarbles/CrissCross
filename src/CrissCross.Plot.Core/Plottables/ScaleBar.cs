@@ -59,11 +59,11 @@ public class ScaleBar : IPlottable, IHasLine
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        Pixel corner = Axes.GetPixel(new(Axes.XAxis.Max, Axes.YAxis.Min));
+        var corner = Axes.GetPixel(new(Axes.XAxis.Max, Axes.YAxis.Min));
         corner = corner.WithOffset(-EdgePadding.Left, -EdgePadding.Bottom);
 
-        PixelSize horizontalLabelSize = XLabelStyle.Measure(XLabel, rp.Paint).Size;
-        PixelSize verticalLabelSize = YLabelStyle.Measure(YLabel, rp.Paint).Size;
+        var horizontalLabelSize = XLabelStyle.Measure(XLabel, rp.Paint).Size;
+        var verticalLabelSize = YLabelStyle.Measure(YLabel, rp.Paint).Size;
         corner = corner.WithOffset(-verticalLabelSize.Width, -horizontalLabelSize.Height);
 
         using SKPathBuilder builder = new();
@@ -71,8 +71,7 @@ public class ScaleBar : IPlottable, IHasLine
 
         if (Width > 0)
         {
-            double pixelsPerUnitHorizontal = rp.DataRect.Width / Axes.XAxis.Width;
-            double horizontalPixelWidth = pixelsPerUnitHorizontal * Width;
+            var horizontalPixelWidth = (rp.DataRect.Width / Axes.XAxis.Width) * Width;
             builder.RLineTo(new((float)-horizontalPixelWidth, 0));
             builder.RLineTo(new((float)+horizontalPixelWidth, 0));
 
@@ -82,8 +81,7 @@ public class ScaleBar : IPlottable, IHasLine
 
         if (Height > 0)
         {
-            double pixelsPerUnitVertical = rp.DataRect.Height / Axes.YAxis.Height;
-            double verticalPixelHeight = pixelsPerUnitVertical * Height;
+            var verticalPixelHeight = (rp.DataRect.Height / Axes.YAxis.Height) * Height;
             builder.RLineTo(new(0, (float)-verticalPixelHeight));
             builder.RLineTo(new(0, (float)+verticalPixelHeight));
 
@@ -91,7 +89,7 @@ public class ScaleBar : IPlottable, IHasLine
             YLabelStyle.Render(rp.Canvas, verticalLabelCenter, rp.Paint, YLabel);
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(rp.Canvas, rp.Paint, path, LineStyle);
     }
 

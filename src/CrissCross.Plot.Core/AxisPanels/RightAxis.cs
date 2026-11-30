@@ -12,10 +12,7 @@ public class RightAxis : YAxisBase
     private const float DefaultLabelRotation = 90F;
 
     /// <summary>Initializes a new instance of the <see cref="RightAxis"/> class.</summary>
-    public RightAxis()
-    {
-        LabelRotation = DefaultLabelRotation;
-    }
+    public RightAxis() => LabelRotation = DefaultLabelRotation;
 
     /// <inheritdoc />
     public override ITickGenerator TickGenerator { get; set; } = new NumericAutomatic();

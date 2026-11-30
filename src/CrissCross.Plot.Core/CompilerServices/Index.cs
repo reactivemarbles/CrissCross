@@ -30,10 +30,7 @@ internal readonly struct Index : IEquatable<Index>
 
     /// <summary>Initializes a new instance of the <see cref="Index"/> class from its encoded value without validation.</summary>
     /// <param name="value">The encoded index value.</param>
-    private Index(int value)
-    {
-        _value = value;
-    }
+    private Index(int value) => _value = value;
 
     /// <summary>Gets an index pointing to the first element.</summary>
     internal static Index Start => new(0);
@@ -105,7 +102,7 @@ internal readonly struct Index : IEquatable<Index>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal int GetOffset(int length)
     {
-        int offset = _value;
+        var offset = _value;
         if (IsFromEnd)
         {
             offset += length + 1;

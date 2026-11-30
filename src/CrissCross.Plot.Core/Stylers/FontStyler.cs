@@ -24,7 +24,7 @@ public class FontStyler(Plot plot)
         FontSpacing spacing = FontSpacing.Normal)
     {
         // do nothing if the font can't be located.
-        SKTypeface? typeFace = Fonts.GetTypeface(fontName, weight, slant, spacing);
+        var typeFace = Fonts.GetTypeface(fontName, weight, slant, spacing);
         if (typeFace is null)
         {
             return null;
@@ -39,7 +39,7 @@ public class FontStyler(Plot plot)
         _plot.Axes.Title.Label.Font = typeFace;
 
         // axis labels and ticks
-        foreach (IAxis axis in _plot.Axes.GetAxes())
+        foreach (var axis in _plot.Axes.GetAxes())
         {
             axis.Label.FontName = fontName;
             axis.Label.Font = typeFace;
@@ -63,7 +63,7 @@ public class FontStyler(Plot plot)
         _plot.Axes.Title.Label.SetBestFont();
 
         // axis labels and ticks
-        foreach (IAxis axis in _plot.Axes.GetAxes())
+        foreach (var axis in _plot.Axes.GetAxes())
         {
             axis.Label.SetBestFont();
             axis.TickLabelStyle.SetBestFont();

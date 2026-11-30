@@ -150,11 +150,13 @@ public sealed class RichTextBoxDocumentClipboardTests
         TextSegment? matchingSegment = null;
         foreach (var segment in editor.Document.Segments)
         {
-            if (segment.Text == "Word text")
+            if (segment.Text != "Word text")
             {
-                matchingSegment = segment;
-                break;
+                continue;
             }
+
+            matchingSegment = segment;
+            break;
         }
 
         await Assert.That(matchingSegment).IsNotNull();

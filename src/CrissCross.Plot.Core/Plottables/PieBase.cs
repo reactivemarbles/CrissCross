@@ -21,7 +21,7 @@ public abstract class PieBase : IPlottable, IManagesAxisLimits, IHasLine
         get
         {
             List<LegendItem> items = [with(capacity: Slices.Count)];
-            foreach (PieSlice slice in Slices)
+            foreach (var slice in Slices)
             {
                 items.Add(new LegendItem { LabelText = slice.LegendText, FillStyle = slice.Fill });
             }
@@ -59,7 +59,7 @@ public abstract class PieBase : IPlottable, IManagesAxisLimits, IHasLine
     /// <param name="plot">The plot whose axis rules are updated.</param>
     public virtual void UpdateAxisLimits(Plot plot)
     {
-        foreach (IAxisRule rule in plot.Axes.Rules)
+        foreach (var rule in plot.Axes.Rules)
         {
             if (rule is AxisRules.SquareZoomOut)
             {

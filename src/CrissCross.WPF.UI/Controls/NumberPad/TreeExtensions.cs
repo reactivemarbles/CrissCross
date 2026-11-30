@@ -135,10 +135,7 @@ internal static class TreeExtensions
             {
                 return null;
             }
-
-            // check if the parent matches the type we're looking for
-            var parent = parentObject as T;
-            return parent ?? TryFindParent<T>(parentObject);
+            return (parentObject as T) ?? TryFindParent<T>(parentObject);
 
             // use recursion to proceed with next level
         }

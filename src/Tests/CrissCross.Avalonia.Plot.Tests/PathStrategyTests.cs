@@ -20,7 +20,7 @@ public sealed class PathStrategyTests
         const int lastIndex = 3;
         Pixel first = new(0, 0);
         Pixel last = new(1, 1);
-        using SKPath path = new Straight().GetPath([first, last, Pixel.NaN, first, last]);
+        using var path = new Straight().GetPath([first, last, Pixel.NaN, first, last]);
 
         await Assert.That(path.PointCount).IsEqualTo(expectedPoints);
         await Assert.That(path.VerbCount).IsEqualTo(expectedPoints);
@@ -41,7 +41,7 @@ public sealed class PathStrategyTests
         const float width = 4;
         const float height = 2;
         const float midpoint = 2;
-        using SKPath path = new QuadHalfPoint().GetPath([new(0, 0), new(width, height)]);
+        using var path = new QuadHalfPoint().GetPath([new(0, 0), new(width, height)]);
 
         await Assert.That(path.PointCount).IsEqualTo(expectedPoints);
         await Assert.That(path.VerbCount).IsEqualTo(expectedVerbs);
@@ -68,7 +68,7 @@ public sealed class PathStrategyTests
         Pixel second = new(secondCoordinate, secondCoordinate);
         Pixel third = new(thirdX, 1);
         Pixel fourth = new(fourthX, fourthY);
-        using SKPath path = new QuadHalfPoint().GetPath([Pixel.NaN, first, second, Pixel.NaN, third, fourth, Pixel.NaN]);
+        using var path = new QuadHalfPoint().GetPath([Pixel.NaN, first, second, Pixel.NaN, third, fourth, Pixel.NaN]);
 
         await Assert.That(path.PointCount).IsEqualTo(expectedPoints);
         await Assert.That(path.VerbCount).IsEqualTo(expectedVerbs);

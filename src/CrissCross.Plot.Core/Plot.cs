@@ -133,7 +133,7 @@ public class Plot : IDisposable
         DataBackground?.Dispose();
         FigureBackground?.Dispose();
 
-        foreach (IPlottable plottable in PlottableList)
+        foreach (var plottable in PlottableList)
         {
             if (plottable is IDisposable disposablePlottable)
             {
@@ -161,8 +161,8 @@ public class Plot : IDisposable
         Justification = "The established public axis parameter names preserve named-argument source compatibility.")]
     public Pixel GetPixel(Coordinates coordinates, IXAxis xAxis, IYAxis yAxis)
     {
-        float xPixel = xAxis.GetPixel(coordinates.X, RenderManager.LastRender.DataRect);
-        float yPixel = yAxis.GetPixel(coordinates.Y, RenderManager.LastRender.DataRect);
+        var xPixel = xAxis.GetPixel(coordinates.X, RenderManager.LastRender.DataRect);
+        var yPixel = yAxis.GetPixel(coordinates.Y, RenderManager.LastRender.DataRect);
 
         return new Pixel(xPixel, yPixel).Multiply(ScaleFactorF);
     }
@@ -182,10 +182,10 @@ public class Plot : IDisposable
         Justification = "The established public axis parameter names preserve named-argument source compatibility.")]
     public Coordinates GetCoordinates(Pixel pixel, IXAxis? xAxis = null, IYAxis? yAxis = null)
     {
-        Pixel scaledPixel = pixel.Divide(ScaleFactorF);
-        PixelRect dataRect = RenderManager.LastRender.DataRect;
-        double xCoordinate = (xAxis ?? Axes.Bottom).GetCoordinate(scaledPixel.X, dataRect);
-        double yCoordinate = (yAxis ?? Axes.Left).GetCoordinate(scaledPixel.Y, dataRect);
+        var scaledPixel = pixel.Divide(ScaleFactorF);
+        var dataRect = RenderManager.LastRender.DataRect;
+        var xCoordinate = (xAxis ?? Axes.Bottom).GetCoordinate(scaledPixel.X, dataRect);
+        var yCoordinate = (yAxis ?? Axes.Left).GetCoordinate(scaledPixel.Y, dataRect);
         return new(xCoordinate, yCoordinate);
     }
 
@@ -226,22 +226,22 @@ public class Plot : IDisposable
         Justification = "The established public coordinate and axis parameter names preserve named-argument source compatibility.")]
     public CoordinateRect GetCoordinateRect(float x, float y, float radius = 10, IXAxis? xAxis = null, IYAxis? yAxis = null)
     {
-        float leftPixel = (x - radius) / ScaleFactorF;
-        float rightPixel = (x + radius) / ScaleFactorF;
-        float topPixel = (y - radius) / ScaleFactorF;
-        float bottomPixel = (y + radius) / ScaleFactorF;
+        var leftPixel = (x - radius) / ScaleFactorF;
+        var rightPixel = (x + radius) / ScaleFactorF;
+        var topPixel = (y - radius) / ScaleFactorF;
+        var bottomPixel = (y + radius) / ScaleFactorF;
 
-        PixelRect dataRect = RenderManager.LastRender.DataRect;
-        double firstXCoordinate = (xAxis ?? Axes.Bottom).GetCoordinate(leftPixel, dataRect);
-        double secondXCoordinate = (xAxis ?? Axes.Bottom).GetCoordinate(rightPixel, dataRect);
-        double firstYCoordinate = (yAxis ?? Axes.Left).GetCoordinate(topPixel, dataRect);
-        double secondYCoordinate = (yAxis ?? Axes.Left).GetCoordinate(bottomPixel, dataRect);
+        var dataRect = RenderManager.LastRender.DataRect;
+        var firstXCoordinate = (xAxis ?? Axes.Bottom).GetCoordinate(leftPixel, dataRect);
+        var secondXCoordinate = (xAxis ?? Axes.Bottom).GetCoordinate(rightPixel, dataRect);
+        var firstYCoordinate = (yAxis ?? Axes.Left).GetCoordinate(topPixel, dataRect);
+        var secondYCoordinate = (yAxis ?? Axes.Left).GetCoordinate(bottomPixel, dataRect);
 
         // rectify rectangles for inverted axes
-        double left = Math.Min(firstXCoordinate, secondXCoordinate);
-        double right = Math.Max(firstXCoordinate, secondXCoordinate);
-        double bottom = Math.Min(firstYCoordinate, secondYCoordinate);
-        double top = Math.Max(firstYCoordinate, secondYCoordinate);
+        var left = Math.Min(firstXCoordinate, secondXCoordinate);
+        var right = Math.Max(firstXCoordinate, secondXCoordinate);
+        var bottom = Math.Min(firstYCoordinate, secondYCoordinate);
+        var top = Math.Max(firstYCoordinate, secondYCoordinate);
 
         return new(left, right, bottom, top);
     }
@@ -280,9 +280,9 @@ public class Plot : IDisposable
     {
         radius /= ScaleFactorF;
 
-        PixelRect dataRect = RenderManager.LastRender.DataRect;
-        double radiusX = (xAxis ?? Axes.Bottom).GetCoordinateDistance(radius, dataRect);
-        double radiusY = (yAxis ?? Axes.Left).GetCoordinateDistance(radius, dataRect);
+        var dataRect = RenderManager.LastRender.DataRect;
+        var radiusX = (xAxis ?? Axes.Bottom).GetCoordinateDistance(radius, dataRect);
+        var radiusY = (yAxis ?? Axes.Left).GetCoordinateDistance(radius, dataRect);
         return coordinates.ToRect(radiusX, radiusY);
     }
 
@@ -291,7 +291,7 @@ public class Plot : IDisposable
     /// <returns>The axis at the pixel, or <see langword="null"/> when no axis contains it.</returns>
     public IAxis? GetAxis(Pixel pixel)
     {
-        IPanel? panel = GetPanel(pixel, axesOnly: true);
+        var panel = GetPanel(pixel, axesOnly: true);
         return panel is IAxis axis ? axis : null;
     }
 
@@ -301,22 +301,22 @@ public class Plot : IDisposable
     /// <returns>The panel at the pixel, or <see langword="null"/> when no matching panel contains it.</returns>
     public IPanel? GetPanel(Pixel pixel, bool axesOnly)
     {
-        PixelRect dataRect = RenderManager.LastRender.Layout.DataRect;
-        using Paint paint = Paint.NewDisposablePaint();
-        IPanel[] panels = Axes.GetPanels();
+        var dataRect = RenderManager.LastRender.Layout.DataRect;
+        using var paint = Paint.NewDisposablePaint();
+        var panels = Axes.GetPanels();
 
         // Reverse here so the "highest" axis is returned in the case some overlap.
         for (int panelIndex = panels.Length - 1; panelIndex >= 0; panelIndex--)
         {
-            IPanel panel = panels[panelIndex];
+            var panel = panels[panelIndex];
             if (axesOnly && panel is not IAxis)
             {
                 continue;
             }
 
-            float axisPanelSize = RenderManager.LastRender.Layout.PanelSizes[panel];
-            float axisPanelOffset = RenderManager.LastRender.Layout.PanelOffsets[panel];
-            PixelRect axisRect = panel.GetPanelRect(dataRect, axisPanelSize, axisPanelOffset, paint);
+            var axisPanelSize = RenderManager.LastRender.Layout.PanelSizes[panel];
+            var axisPanelOffset = RenderManager.LastRender.Layout.PanelOffsets[panel];
+            var axisRect = panel.GetPanelRect(dataRect, axisPanelSize, axisPanelOffset, paint);
             if (axisRect.Contains(pixel))
             {
                 return panel;
@@ -343,7 +343,7 @@ public class Plot : IDisposable
         Justification = "The established public pixel and axis parameter names preserve named-argument source compatibility.")]
     public InteractiveHandle? GetInteractiveHandle(float xPixel, float yPixel, float radius = 10, IXAxis? xAxis = null, IYAxis? yAxis = null)
     {
-        CoordinateRect rect = GetCoordinateRect(xPixel, yPixel, radius, xAxis, yAxis);
+        var rect = GetCoordinateRect(xPixel, yPixel, radius, xAxis, yAxis);
         for (int index = PlottableList.Count - 1; index >= 0; index--)
         {
             if (PlottableList[index] is not IHasInteractiveHandles plottable)
@@ -351,7 +351,7 @@ public class Plot : IDisposable
                 continue;
             }
 
-            InteractiveHandle? handle = plottable.GetHandle(rect);
+            var handle = plottable.GetHandle(rect);
             if (handle is not null)
             {
                 return handle;
@@ -413,7 +413,7 @@ public class Plot : IDisposable
         Justification = "The optional dimensions are part of the established public API; removing their defaults would break source callers.")]
     public void RenderInMemory(int width = 400, int height = 300)
     {
-        using Image image = GetImage(width, height);
+        using var image = GetImage(width, height);
     }
 
     /// <summary>Creates an image of the specified dimensions and renders the plot into it.</summary>
@@ -433,7 +433,7 @@ public class Plot : IDisposable
         }
 
         SKImageInfo info = new(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-        using SKSurface surface = SKSurface.Create(info);
+        using var surface = SKSurface.Create(info);
 
         Render(surface.Canvas, width, height);
         return new(surface);
@@ -462,8 +462,8 @@ public class Plot : IDisposable
         Justification = "The optional HTML attribute defaults are part of the established public API; removing them would break source callers.")]
     public string GetPngHtml(int width, int height, string classContent = "", string styleContent = "")
     {
-        using Image image = GetImage(width, height);
-        byte[] bytes = image.GetImageBytes();
+        using var image = GetImage(width, height);
+        var bytes = image.GetImageBytes();
         return ImageOperations.GetImageHtml(bytes, "png", classContent, styleContent);
     }
 
@@ -485,7 +485,7 @@ public class Plot : IDisposable
         Justification = "The established JPEG quality default is retained for source compatibility.")]
     public SavedImageInfo SaveJpeg(string filePath, int width, int height, int quality = 85)
     {
-        using Image image = GetImage(width, height);
+        using var image = GetImage(width, height);
         return image.SaveJpeg(filePath, quality).WithRenderDetails(RenderManager.LastRender);
     }
 
@@ -496,7 +496,7 @@ public class Plot : IDisposable
     /// <returns>Information about the saved image and render.</returns>
     public SavedImageInfo SavePng(string filePath, int width, int height)
     {
-        using Image image = GetImage(width, height);
+        using var image = GetImage(width, height);
         return image.SavePng(filePath).WithRenderDetails(RenderManager.LastRender);
     }
 
@@ -507,7 +507,7 @@ public class Plot : IDisposable
     /// <returns>Information about the saved image and render.</returns>
     public SavedImageInfo SaveBmp(string filePath, int width, int height)
     {
-        using Image image = GetImage(width, height);
+        using var image = GetImage(width, height);
         return image.SaveBmp(filePath).WithRenderDetails(RenderManager.LastRender);
     }
 
@@ -523,7 +523,7 @@ public class Plot : IDisposable
         Justification = "The established WebP quality default is retained for source compatibility.")]
     public SavedImageInfo SaveWebp(string filePath, int width, int height, int quality = 85)
     {
-        using Image image = GetImage(width, height);
+        using var image = GetImage(width, height);
         return image.SaveWebp(filePath, quality).WithRenderDetails(RenderManager.LastRender);
     }
 
@@ -534,7 +534,7 @@ public class Plot : IDisposable
     /// <returns>Information about the saved image and render.</returns>
     public SavedImageInfo SaveSvg(string filePath, int width, int height)
     {
-        string xml = GetSvgXml(width, height);
+        var xml = GetSvgXml(width, height);
         File.WriteAllText(filePath, xml);
         return new SavedImageInfo(filePath, xml.Length).WithRenderDetails(RenderManager.LastRender);
     }
@@ -553,7 +553,7 @@ public class Plot : IDisposable
         using SvgImage svgImage = new(width, height);
         lock (Sync)
         {
-            bool originalClearState = RenderManager.ClearCanvasBeforeEachRender;
+            var originalClearState = RenderManager.ClearCanvasBeforeEachRender;
             try
             {
                 RenderManager.ClearCanvasBeforeEachRender = false;
@@ -574,7 +574,7 @@ public class Plot : IDisposable
     /// <returns>Information about the saved image and render.</returns>
     public SavedImageInfo Save(string filePath, int width, int height)
     {
-        ImageFormat format = ImageFormats.FromFilename(filePath);
+        var format = ImageFormats.FromFilename(filePath);
         return Save(filePath, width, height, format);
     }
 
@@ -608,7 +608,7 @@ public class Plot : IDisposable
 
         if (format.IsRasterFormat())
         {
-            using Image image = GetImage(width, height);
+            using var image = GetImage(width, height);
             return image.Save(filePath, format, quality).WithRenderDetails(RenderManager.LastRender);
         }
 
@@ -626,7 +626,7 @@ public class Plot : IDisposable
         Justification = "The established BMP format default is retained for source compatibility.")]
     public byte[] GetImageBytes(int width, int height, ImageFormat format = ImageFormat.Bmp)
     {
-        using Image image = GetImage(width, height);
+        using var image = GetImage(width, height);
         return image.GetImageBytes(format);
     }
 
@@ -652,7 +652,7 @@ public class Plot : IDisposable
     public IEnumerable<T> GetPlottables<T>()
         where T : IPlottable
     {
-        foreach (IPlottable plottable in PlottableList)
+        foreach (var plottable in PlottableList)
         {
             if (plottable is T matchingPlottable)
             {
@@ -708,7 +708,7 @@ public class Plot : IDisposable
         where T : IPlottable
     {
         List<T> toRemove = [];
-        foreach (IPlottable plottable in PlottableList)
+        foreach (var plottable in PlottableList)
         {
             if (plottable is T typedPlottable && predicate(typedPlottable))
             {
@@ -716,7 +716,7 @@ public class Plot : IDisposable
             }
         }
 
-        foreach (T plottable in toRemove)
+        foreach (var plottable in toRemove)
         {
             _ = PlottableList.Remove(plottable);
         }
@@ -734,7 +734,7 @@ public class Plot : IDisposable
     /// <param name="plottable">The plottable to move.</param>
     public void MoveToFront(IPlottable plottable)
     {
-        int index = PlottableList.IndexOf(plottable);
+        var index = PlottableList.IndexOf(plottable);
 
         if (index < 0)
         {
@@ -749,7 +749,7 @@ public class Plot : IDisposable
     /// <param name="plottable">The plottable to move.</param>
     public void MoveToBack(IPlottable plottable)
     {
-        int index = PlottableList.IndexOf(plottable);
+        var index = PlottableList.IndexOf(plottable);
 
         if (index < 0)
         {

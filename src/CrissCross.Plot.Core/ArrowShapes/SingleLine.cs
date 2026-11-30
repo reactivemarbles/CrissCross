@@ -19,10 +19,9 @@ public class SingleLine : IArrowShape
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Retained parameter name for compatibility with existing named-argument callers.")]
     public void Render(RenderPack rp, PixelLine pixelLine, ArrowStyle arrowStyle)
     {
-        float length = pixelLine.Length;
 
         PixelLine[] lines = [
-            new PixelLine(0, 0, length, 0),
+            new PixelLine(0, 0, pixelLine.Length, 0),
             new PixelLine(0, 0, arrowStyle.ArrowheadLength, arrowStyle.ArrowheadWidth / HalfDivisor),
             new PixelLine(0, 0, arrowStyle.ArrowheadLength, -arrowStyle.ArrowheadWidth / HalfDivisor),
         ];

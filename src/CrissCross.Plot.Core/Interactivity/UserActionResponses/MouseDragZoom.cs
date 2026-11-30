@@ -91,7 +91,7 @@ public class MouseDragZoom(MouseButton button) : IUserActionResponse
     private ResponseInfo StartDrag(IPlotControl plotControl, IMouseButtonAction mouseDownAction)
     {
         _mouseDownPixel = mouseDownAction.Pixel;
-        Plot? plot = plotControl.GetPlotAtPixel(mouseDownAction.Pixel);
+        var plot = plotControl.GetPlotAtPixel(mouseDownAction.Pixel);
         if (plot is null)
         {
             return new() { IsPrimary = true };
@@ -133,10 +133,10 @@ public class MouseDragZoom(MouseButton button) : IUserActionResponse
     /// <param name="keys">The current keyboard state.</param>
     private void ApplyToPlot(Plot plot, Pixel startPixel, Pixel endPixel, KeyboardState keys)
     {
-        float startX = startPixel.X;
-        float startY = startPixel.Y;
-        float endX = endPixel.X;
-        float endY = endPixel.Y;
+        var startX = startPixel.X;
+        var startY = startPixel.Y;
+        var endX = endPixel.X;
+        var endY = endPixel.Y;
 
         if (LockX || keys.IsPressed(KeysThatLockX))
         {

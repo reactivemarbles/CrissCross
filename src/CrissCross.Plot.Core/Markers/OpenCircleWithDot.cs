@@ -12,10 +12,9 @@ internal sealed class OpenCircleWithDot : IMarker
     /// <inheritdoc/>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float radius = size / HalfSizeDivisor;
-        Drawing.DrawCircle(canvas, center, radius, markerStyle.LineStyle, paint);
+        Drawing.DrawCircle(canvas, center, size / HalfSizeDivisor, markerStyle.LineStyle, paint);
 
-        float dotRadius = markerStyle.LineStyle.Width > 0
+        var dotRadius = markerStyle.LineStyle.Width > 0
             ? markerStyle.LineStyle.Width
             : 1;
 

@@ -360,9 +360,7 @@ public class CircularGauge : TemplatedControl
         {
             return;
         }
-
-        var normalizedValue = (clampedValue - MinValue) / range;
-        PointerAngle = ScaleStartAngle + (normalizedValue * ScaleSweepAngle);
+        PointerAngle = ScaleStartAngle + (((clampedValue - MinValue) / range) * ScaleSweepAngle);
     }
 
     /// <summary>Provides the RedrawScale member.</summary>
@@ -397,9 +395,7 @@ public class CircularGauge : TemplatedControl
         {
             var angle = ScaleStartAngle + (i * majorTickUnitAngle);
             var angleRadian = angle * Math.PI / degreesInHalfCircle;
-
-            var labelValue = MinValue + (i * majorTicksUnitValue);
-            DrawMajorTickAndLabel(angleRadian, labelValue, canvasCenterX, canvasCenterY, majorTickLength);
+            DrawMajorTickAndLabel(angleRadian, MinValue + (i * majorTicksUnitValue), canvasCenterX, canvasCenterY, majorTickLength);
 
             // Minor ticks (except after last major tick)
             if (i < MajorDivisionsCount)
@@ -474,8 +470,7 @@ public class CircularGauge : TemplatedControl
         var minorTickUnitAngle = majorTickUnitAngle / MinorDivisionsCount;
         for (var index = 1; index < MinorDivisionsCount; index++)
         {
-            var minorAngle = angle + (index * minorTickUnitAngle);
-            var minorAngleRadian = minorAngle * Math.PI / degreesInHalfCircle;
+            var minorAngleRadian = (angle + (index * minorTickUnitAngle)) * Math.PI / degreesInHalfCircle;
             var minorStartX = canvasCenterX + (ScaleRadius * Math.Cos(minorAngleRadian));
             var minorStartY = canvasCenterY + (ScaleRadius * Math.Sin(minorAngleRadian));
             var minorEndX = canvasCenterX + ((ScaleRadius - minorTickLength) * Math.Cos(minorAngleRadian));

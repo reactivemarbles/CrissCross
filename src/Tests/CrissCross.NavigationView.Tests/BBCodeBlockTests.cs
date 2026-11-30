@@ -77,11 +77,13 @@ public class BBCodeBlockTests
             Hyperlink? hyperlink = null;
             foreach (var inline in EnumerateInlines(block.Inlines))
             {
-                if (inline is Hyperlink candidate)
+                if (!(inline is Hyperlink candidate))
                 {
-                    hyperlink = candidate;
-                    break;
+                    continue;
                 }
+
+                hyperlink = candidate;
+                break;
             }
 
             ArgumentNullException.ThrowIfNull(hyperlink);
@@ -132,11 +134,13 @@ public class BBCodeBlockTests
             var hasDynamicThemeResource = false;
             foreach (var border in borders)
             {
-                if (DependencyPropertyHelper.GetValueSource(border, WpfBorder.BackgroundProperty).IsExpression)
+                if (!DependencyPropertyHelper.GetValueSource(border, WpfBorder.BackgroundProperty).IsExpression)
                 {
-                    hasDynamicThemeResource = true;
-                    break;
+                    continue;
                 }
+
+                hasDynamicThemeResource = true;
+                break;
             }
 
             return new StructureResult(
@@ -155,7 +159,7 @@ public class BBCodeBlockTests
     /// <returns>The inline sequence.</returns>
     private static IEnumerable<Inline> EnumerateInlines(InlineCollection inlines)
     {
-        foreach (Inline inline in inlines)
+        foreach (var inline in inlines)
         {
             yield return inline;
             if (inline is Span span)

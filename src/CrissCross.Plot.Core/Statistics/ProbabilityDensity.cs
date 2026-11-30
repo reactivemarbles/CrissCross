@@ -43,7 +43,7 @@ public class ProbabilityDensity
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional scale default is retained for source and binary compatibility.")]
     public double GetY(double x, double scale = 1)
     {
-        double u = (x - Mean) / StDev;
+        var u = (x - Mean) / StDev;
         return Math.Exp(GaussianExponentMultiplier * u * u) * scale;
     }
 
@@ -54,7 +54,7 @@ public class ProbabilityDensity
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional scale default is retained for source and binary compatibility.")]
     public double[] GetYs(double[] xs, double scale = 1)
     {
-        double[] ys = new double[xs.Length];
+        var ys = new double[xs.Length];
         for (int i = 0; i < xs.Length; i++)
         {
             ys[i] = GetY(xs[i], scale);

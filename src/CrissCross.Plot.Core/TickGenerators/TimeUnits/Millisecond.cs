@@ -27,11 +27,11 @@ public class Millisecond : ITimeUnit
     public string GetDateTimeFormatString()
     {
 #if NETFRAMEWORK
-        bool clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.IndexOf('H') >= 0;
+        var clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.IndexOf('H') >= 0;
 #else
-        bool clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.Contains('H');
+        var clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.Contains('H');
 #endif
-        string hourSpecifier = clockHas24Hours ? "HH" : "hh";
+        var hourSpecifier = clockHas24Hours ? "HH" : "hh";
         return $"{CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern}\n{hourSpecifier}:mm:ss.fff";
     }
 

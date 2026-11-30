@@ -48,12 +48,12 @@ public class HorizontalLine : AxisLine
             return;
         }
 
-        double x1 = Math.Max(Minimum, Math.Min(Axes.XAxis.Min, Axes.XAxis.Max));
-        double x2 = Math.Min(Maximum, Math.Max(Axes.XAxis.Min, Axes.XAxis.Max));
+        var x1 = Math.Max(Minimum, Math.Min(Axes.XAxis.Min, Axes.XAxis.Max));
+        var x2 = Math.Min(Maximum, Math.Max(Axes.XAxis.Min, Axes.XAxis.Max));
         Coordinates firstPoint = new(x1, Y);
         Coordinates secondPoint = new(x2, Y);
         CoordinateLine line = new(firstPoint, secondPoint);
-        PixelLine pixelLine = Axes.GetPixelLine(line);
+        var pixelLine = Axes.GetPixelLine(line);
         LineStyle.Render(rp.Canvas, pixelLine, rp.Paint);
     }
 
@@ -66,17 +66,17 @@ public class HorizontalLine : AxisLine
             return;
         }
 
-        float y = Axes.GetPixelY(Y);
+        var y = Axes.GetPixelY(Y);
         if (!rp.DataRect.ContainsY(y))
         {
             return;
         }
 
-        float x = LabelOppositeAxis
+        var x = LabelOppositeAxis
             ? rp.DataRect.Right + LabelStyle.PixelPadding.Right + rp.Layout.PanelOffsets[Axes.YAxis]
             : rp.DataRect.Left - LabelStyle.PixelPadding.Left - rp.Layout.PanelOffsets[Axes.YAxis];
 
-        Alignment defaultAlignment = LabelOppositeAxis
+        var defaultAlignment = LabelOppositeAxis
             ? Alignment.UpperCenter
             : Alignment.LowerCenter;
         LabelStyle.Alignment = ManualLabelAlignment ?? defaultAlignment;

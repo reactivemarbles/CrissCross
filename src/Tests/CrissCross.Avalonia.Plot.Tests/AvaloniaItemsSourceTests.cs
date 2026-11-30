@@ -67,7 +67,7 @@ public sealed class AvaloniaItemsSourceTests
 
                 await Assert.That(enumeratedCount).IsEqualTo(1);
                 await Assert.That(enumeratedItem).IsSameReferenceAs(items[0]);
-                object?[] copy = new object?[items.Count];
+                var copy = new object?[items.Count];
                 items.CopyTo(copy, 0);
                 await Assert.That(copy[0]).IsSameReferenceAs(items[0]);
                 await firstNotification.Task.WaitAsync(TimeSpan.FromSeconds(NotificationTimeoutSeconds));

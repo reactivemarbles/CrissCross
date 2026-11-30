@@ -28,7 +28,7 @@ internal static class WpfPlotExtensions
         /// <returns>The position in device pixels.</returns>
         internal Pixel ToPixel(Point position)
         {
-            DpiScale dpiScale = VisualTreeHelper.GetDpi(fe);
+            var dpiScale = VisualTreeHelper.GetDpi(fe);
             return new((float)(position.X * dpiScale.DpiScaleX), (float)(position.Y * dpiScale.DpiScaleY));
         }
     }
@@ -43,7 +43,7 @@ internal static class WpfPlotExtensions
         internal void ProcessMouseDown(FrameworkElement fe, MouseButtonEventArgs e)
         {
             SyncModifierKeys(processor);
-            Pixel pixel = e.ToPixel(fe);
+            var pixel = e.ToPixel(fe);
 
             Interactivity.IUserAction action = e.ChangedButton switch
             {
@@ -62,7 +62,7 @@ internal static class WpfPlotExtensions
         internal void ProcessMouseUp(FrameworkElement fe, MouseButtonEventArgs e)
         {
             SyncModifierKeys(processor);
-            Pixel pixel = e.ToPixel(fe);
+            var pixel = e.ToPixel(fe);
 
             Interactivity.IUserAction action = e.ChangedButton switch
             {
@@ -81,7 +81,7 @@ internal static class WpfPlotExtensions
         internal void ProcessMouseMove(FrameworkElement fe, MouseEventArgs e)
         {
             SyncModifierKeys(processor);
-            Pixel pixel = e.ToPixel(fe);
+            var pixel = e.ToPixel(fe);
             Interactivity.IUserAction action = new Interactivity.UserActions.MouseMove(pixel);
             processor.Process(action);
         }
@@ -92,7 +92,7 @@ internal static class WpfPlotExtensions
         internal void ProcessMouseWheel(FrameworkElement fe, MouseWheelEventArgs e)
         {
             SyncModifierKeys(processor);
-            Pixel pixel = e.ToPixel(fe);
+            var pixel = e.ToPixel(fe);
 
             Interactivity.IUserAction action = e.Delta > 0
                 ? new Interactivity.UserActions.MouseWheelUp(pixel)
@@ -105,7 +105,7 @@ internal static class WpfPlotExtensions
         /// <param name="e">The WPF event.</param>
         internal void ProcessKeyDown(KeyEventArgs e)
         {
-            Interactivity.Key key = e.ToKey();
+            var key = e.ToKey();
             Interactivity.IUserAction action = new Interactivity.UserActions.KeyDown(key);
             processor.Process(action);
         }
@@ -114,7 +114,7 @@ internal static class WpfPlotExtensions
         /// <param name="e">The WPF event.</param>
         internal void ProcessKeyUp(KeyEventArgs e)
         {
-            Interactivity.Key key = e.ToKey();
+            var key = e.ToKey();
             Interactivity.IUserAction action = new Interactivity.UserActions.KeyUp(key);
             processor.Process(action);
         }
@@ -128,7 +128,7 @@ internal static class WpfPlotExtensions
         /// <returns>The plot key.</returns>
         internal Interactivity.Key ToKey()
         {
-            Key key = e.Key == Key.System ? e.SystemKey : e.Key; // required to capture Alt
+            var key = e.Key == Key.System ? e.SystemKey : e.Key; // required to capture Alt
 
             return key switch
             {
@@ -180,7 +180,7 @@ internal static class WpfPlotExtensions
         /// <returns>The rendered bitmap.</returns>
         internal BitmapImage GetBitmapImage(int width, int height)
         {
-            byte[] bytes = plot.GetImageBytes(width, height);
+            var bytes = plot.GetImageBytes(width, height);
             using MemoryStream ms = new(bytes);
 
             BitmapImage bmp = new();
@@ -198,7 +198,7 @@ internal static class WpfPlotExtensions
     /// <param name="processor">The input processor.</param>
     private static void SyncModifierKeys(Interactivity.UserInputProcessor processor)
     {
-        ModifierKeys mods = Keyboard.Modifiers;
+        var mods = Keyboard.Modifiers;
         processor.KeyState.Remove(Interactivity.StandardKeys.Alt);
         processor.KeyState.Remove(Interactivity.StandardKeys.Control);
         processor.KeyState.Remove(Interactivity.StandardKeys.Shift);

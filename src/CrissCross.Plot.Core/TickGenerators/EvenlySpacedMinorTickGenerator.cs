@@ -21,8 +21,8 @@ public class EvenlySpacedMinorTickGenerator(double minorTickPerMajorTick) : IMin
             return [];
         }
 
-        double majorTickSpacing = majorTicks[1] - majorTicks[0];
-        double minorTickSpacing = majorTickSpacing / MinorTicksPerMajorTick;
+        var majorTickSpacing = majorTicks[1] - majorTicks[0];
+        var minorTickSpacing = majorTickSpacing / MinorTicksPerMajorTick;
 
         List<double> majorTicksWithPadding = [majorTicks[0] - majorTickSpacing, .. majorTicks];
 
@@ -31,7 +31,7 @@ public class EvenlySpacedMinorTickGenerator(double minorTickPerMajorTick) : IMin
         {
             for (int i = 1; i < MinorTicksPerMajorTick; i++)
             {
-                double minorTickPosition = majorTickPosition + (minorTickSpacing * i);
+                var minorTickPosition = majorTickPosition + (minorTickSpacing * i);
                 if (visibleRange.Contains(minorTickPosition))
                 {
                     minorTicks.Add(minorTickPosition);

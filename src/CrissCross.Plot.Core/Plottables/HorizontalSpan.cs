@@ -41,7 +41,7 @@ public class HorizontalSpan : AxisSpan
         PixelRangeX horiz = new(Axes.GetPixelX(Left), Axes.GetPixelX(Right));
         if (horiz.Span < Constants.MinimumPixelSpan)
         {
-            float middle = (horiz.Left + horiz.Right) / Constants.HalfPixelDivisor;
+            var middle = (horiz.Left + horiz.Right) / Constants.HalfPixelDivisor;
             horiz = new(middle - Constants.HalfPixelSpan, middle + Constants.HalfPixelSpan);
         }
 
@@ -86,7 +86,7 @@ public class HorizontalSpan : AxisSpan
         }
         else
         {
-            double deltaX = start.MouseStart.X - mouseNow.X;
+            var deltaX = start.MouseStart.X - mouseNow.X;
             X1 = start.OriginalRange.Min - deltaX;
             X2 = start.OriginalRange.Max - deltaX;
         }

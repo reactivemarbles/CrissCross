@@ -49,7 +49,7 @@ public class Magma : IColormap
             16_576_689, 16_576_947, 16_577_461, 16_577_975, 16_512_953, 16_513_467, 16_513_725, 16_514_239,
         };
 
-        Color[] colors = new Color[rgbColors.Length];
+        var colors = new Color[rgbColors.Length];
         for (int index = 0; index < rgbColors.Length; index++)
         {
             colors[index] = Color.FromARGB(unchecked((uint)(0xFF << 24) | (uint)rgbColors[index]));

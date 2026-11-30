@@ -10,8 +10,8 @@ public class AutoScaleUnsetAxes : IRenderAction
     /// <param name="rp">The render pack for the current render.</param>
     public void Render(RenderPack rp)
     {
-        bool hasVisiblePlottables = false;
-        foreach (IPlottable plottable in rp.Plot.PlottableList)
+        var hasVisiblePlottables = false;
+        foreach (var plottable in rp.Plot.PlottableList)
         {
             if (!plottable.IsVisible)
             {
@@ -53,10 +53,10 @@ public class AutoScaleUnsetAxes : IRenderAction
     /// <param name="plot">The plot whose axes are updated.</param>
     private void AutoscaleUnsetAxesToData(Plot plot)
     {
-        foreach (IPlottable plottable in plot.PlottableList)
+        foreach (var plottable in plot.PlottableList)
         {
-            bool shouldScaleXAxis = !plottable.Axes.XAxis.Range.HasBeenSet;
-            bool shouldScaleYAxis = !plottable.Axes.YAxis.Range.HasBeenSet;
+            var shouldScaleXAxis = !plottable.Axes.XAxis.Range.HasBeenSet;
+            var shouldScaleYAxis = !plottable.Axes.YAxis.Range.HasBeenSet;
             if (shouldScaleXAxis || shouldScaleYAxis)
             {
                 plot.Axes.AutoScale(

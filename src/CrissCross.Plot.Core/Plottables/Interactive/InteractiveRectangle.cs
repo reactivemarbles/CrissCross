@@ -111,11 +111,10 @@ public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
         }
         else if (handle.Index == (int)Handles.Body)
         {
-            double x1 = point.X - (Rect.Width / Constants.Half);
-            double x2 = point.X + (Rect.Width / Constants.Half);
-            double y1 = point.Y - (Rect.Height / Constants.Half);
-            double y2 = point.Y + (Rect.Height / Constants.Half);
-            Rect = new(x1, x2, y1, y2);
+            var x1 = point.X - (Rect.Width / Constants.Half);
+            var x2 = point.X + (Rect.Width / Constants.Half);
+            var y1 = point.Y - (Rect.Height / Constants.Half);
+            Rect = new(x1, x2, y1, point.Y + (Rect.Height / Constants.Half));
         }
     }
 
@@ -136,7 +135,7 @@ public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
             return;
         }
 
-        PixelRect pixelRect = Axes.GetPixelRect(Rect);
+        var pixelRect = Axes.GetPixelRect(Rect);
         FillStyle.Render(rp, pixelRect);
         LineStyle.Render(rp, pixelRect);
     }
@@ -146,7 +145,7 @@ public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
     /// <returns>The matching vertical-edge handle, or <see langword="null"/>.</returns>
     private InteractiveHandle? GetXEdgeHandle(CoordinateRect rect)
     {
-        bool centerWithinY = rect.Center.Y >= YMin && rect.Center.Y <= YMax;
+        var centerWithinY = rect.Center.Y >= YMin && rect.Center.Y <= YMax;
         if (rect.ContainsX(X1) && centerWithinY)
         {
             return new(this, Cursor.SizeWestEast);
@@ -162,7 +161,7 @@ public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
     /// <returns>The matching horizontal-edge handle, or <see langword="null"/>.</returns>
     private InteractiveHandle? GetYEdgeHandle(CoordinateRect rect)
     {
-        bool centerWithinX = rect.Center.X >= XMin && rect.Center.X <= XMax;
+        var centerWithinX = rect.Center.X >= XMin && rect.Center.X <= XMax;
         if (rect.ContainsY(Y1) && centerWithinX)
         {
             return new(this, Cursor.SizeNorthSouth, (int)Handles.Y1);
@@ -178,8 +177,8 @@ public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
     /// <returns>The body handle, or <see langword="null"/>.</returns>
     private InteractiveHandle? GetBodyHandle(CoordinateRect rect)
     {
-        bool centerWithinX = rect.Center.X >= XMin && rect.Center.X <= XMax;
-        bool centerWithinY = rect.Center.Y >= YMin && rect.Center.Y <= YMax;
+        var centerWithinX = rect.Center.X >= XMin && rect.Center.X <= XMax;
+        var centerWithinY = rect.Center.Y >= YMin && rect.Center.Y <= YMax;
         return centerWithinX && centerWithinY ? new InteractiveHandle(this, Cursor.SizeAll, (int)Handles.Body) : null;
     }
 

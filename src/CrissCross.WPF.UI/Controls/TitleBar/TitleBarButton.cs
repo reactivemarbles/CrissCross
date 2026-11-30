@@ -180,8 +180,7 @@ public class TitleBarButton : Button
     /// <param name="e">The event arguments.</param>
     private static void ButtonTypePropertyCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        var titleBarButton = (TitleBarButton)d;
-        titleBarButton.UpdateReturnValue((TitleBarButtonType)e.NewValue);
+        ((TitleBarButton)d).UpdateReturnValue((TitleBarButtonType)e.NewValue);
     }
 
     /// <summary>Applies hover state and returns a hit-test result.</summary>

@@ -21,8 +21,8 @@ public sealed class GroupedStudyReplayTests
     [Test]
     public async Task StaticSource_AllGroupedStudies_ReceiveSnapshot()
     {
-        double[] x = new double[HistoryLength];
-        double[] y = new double[HistoryLength];
+        var x = new double[HistoryLength];
+        var y = new double[HistoryLength];
         for (var index = 0; index < x.Length; index++)
         {
             x[index] = index;

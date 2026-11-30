@@ -74,7 +74,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] Consecutive(int count = 51, double delta = 1, double first = 0)
     {
-        double[] ys = new double[count];
+        var ys = new double[count];
         for (int i = 0; i < ys.Length; i++)
         {
             ys[i] = (i * delta) + first;
@@ -94,7 +94,7 @@ public static class Generate
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
     public static System.DateTime[] Consecutive(int count, System.DateTime start, TimeSpan timeSpan)
     {
-        System.DateTime[] dates = new System.DateTime[count];
+        var dates = new System.DateTime[count];
 
         for (int i = 0; i < count; i++)
         {
@@ -112,7 +112,7 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     public static DateTimeOffset[] Consecutive(int count, DateTimeOffset start, TimeSpan timeSpan)
     {
-        DateTimeOffset[] dates = new DateTimeOffset[count];
+        var dates = new DateTimeOffset[count];
 
         for (int i = 0; i < count; i++)
         {
@@ -207,9 +207,9 @@ public static class Generate
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
     public static System.DateTime[] ConsecutiveWeekdays(int count, System.DateTime start)
     {
-        System.DateTime[] dates = new System.DateTime[count];
-        TimeSpan step = TimeSpan.FromDays(1);
-        int i = 0;
+        var dates = new System.DateTime[count];
+        var step = TimeSpan.FromDays(1);
+        var i = 0;
         while (i < count)
         {
             while (start.DayOfWeek == DayOfWeek.Saturday || start.DayOfWeek == DayOfWeek.Sunday)
@@ -231,9 +231,9 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     public static DateTimeOffset[] ConsecutiveWeekdays(int count, DateTimeOffset start)
     {
-        DateTimeOffset[] dates = new DateTimeOffset[count];
-        TimeSpan step = TimeSpan.FromDays(1);
-        int i = 0;
+        var dates = new DateTimeOffset[count];
+        var step = TimeSpan.FromDays(1);
+        var i = 0;
         while (i < count)
         {
             while (start.DayOfWeek == DayOfWeek.Saturday || start.DayOfWeek == DayOfWeek.Sunday)
@@ -339,8 +339,8 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] Sin(int count = 51, double mult = 1, double offset = 0, double oscillations = 1, double phase = 0)
     {
-        double sinScale = TwoPiFactor * Math.PI * oscillations / (count - 1);
-        double[] ys = new double[count];
+        var sinScale = TwoPiFactor * Math.PI * oscillations / (count - 1);
+        var ys = new double[count];
         for (int i = 0; i < ys.Length; i++)
         {
             ys[i] = (Math.Sin((i * sinScale) + (phase * Math.PI * TwoPiFactor)) * mult) + offset;
@@ -360,11 +360,11 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] Sigmoidal(int count, double mult = 1.0, double steepness = 1.0)
     {
-        double[] ys = new double[count];
+        var ys = new double[count];
 
         for (int i = 0; i < count; i++)
         {
-            double x = ((double)i / count * SigmoidScale) - SigmoidMidpoint;
+            var x = ((double)i / count * SigmoidScale) - SigmoidMidpoint;
             ys[i] = mult / (1 + Math.Exp(-x * steepness));
         }
 
@@ -384,8 +384,8 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] Cos(int count = 51, double mult = 1, double offset = 0, double oscillations = 1, double phase = 0)
     {
-        double sinScale = TwoPiFactor * Math.PI * oscillations / (count - 1);
-        double[] ys = new double[count];
+        var sinScale = TwoPiFactor * Math.PI * oscillations / (count - 1);
+        var ys = new double[count];
         for (int i = 0; i < ys.Length; i++)
         {
             ys[i] = (Math.Cos((i * sinScale) + (phase * Math.PI * TwoPiFactor)) * mult) + offset;
@@ -409,7 +409,7 @@ public static class Generate
     [Obsolete("use Generate.Sin() then Generate.AddNoise()")]
     public static double[] NoisySin(int count = 51, double magnitude = 1)
     {
-        double[] sin = Sin(count);
+        var sin = Sin(count);
         AddNoiseInPlace(sin, magnitude);
         return sin;
     }
@@ -426,15 +426,14 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] NoisyExponential(int count, double mult = 1000, double noise = .5, double tau = 5)
     {
-        double[] values = new double[count];
+        var values = new double[count];
 
         // add this to ensure we never actually return 0, so Log10() never returns infinity
-        double offset = mult * NonZeroOffsetRatio;
+        var offset = mult * NonZeroOffsetRatio;
 
         for (int i = 0; i < values.Length; i++)
         {
-            double x = (double)i / (count - 1);
-            double y = (Math.Exp(tau * x) - 1) / Math.Exp(tau); // 0 to 1
+            var y = (Math.Exp(tau * ((double)i / (count - 1))) - 1) / Math.Exp(tau); // 0 to 1
             y *= mult;
             y += Math.Abs(RandomData.RandomNormalNumber()) * noise * y;
             y += offset;
@@ -462,11 +461,11 @@ public static class Generate
             throw new ArgumentException($"{nameof(duty)} must be in the range [0, 1]");
         }
 
-        uint points = cycles * pointsPerCycle;
-        uint cyclePointsHigh = (uint)(pointsPerCycle * duty);
-        uint cyclePointsLow = pointsPerCycle - cyclePointsHigh;
+        var points = cycles * pointsPerCycle;
+        var cyclePointsHigh = (uint)(pointsPerCycle * duty);
+        var cyclePointsLow = pointsPerCycle - cyclePointsHigh;
 
-        double[] values = new double[points];
+        var values = new double[points];
 
         uint i = 0;
 
@@ -499,12 +498,12 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] SquareWaveFromSines(int pointCount = 1000, double oscillations = 2, int sineCount = 5)
     {
-        double[] values = new double[pointCount];
-        double deltaX = Math.PI * TwoPiFactor * oscillations / (pointCount - 1);
+        var values = new double[pointCount];
+        var deltaX = Math.PI * TwoPiFactor * oscillations / (pointCount - 1);
 
         for (int j = 0; j < sineCount; j++)
         {
-            int harmonic = (j * HarmonicStep) + 1;
+            var harmonic = (j * HarmonicStep) + 1;
             for (int i = 0; i < pointCount; i++)
             {
                 values[i] += Math.Sin(i * deltaX * harmonic) / harmonic;
@@ -530,7 +529,7 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     public static double[] Repeating(int count, double value)
     {
-        double[] values = new double[count];
+        var values = new double[count];
 
         for (int i = 0; i < values.Length; i++)
         {
@@ -557,7 +556,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] Range(double start, double stop, double step = 1)
     {
-        int n = (int)Math.Round((stop - start) / step) + 1;
+        var n = (int)Math.Round((stop - start) / step) + 1;
         return Range(start, stop, n);
     }
 
@@ -595,7 +594,7 @@ public static class Generate
         Justification = "The multidimensional-array return type is part of the existing public API and data contract.")]
     public static double[, ] Consecutive2D(int rows, int columns, double spacing = 1, double offset = 0)
     {
-        double[, ] data = new double[rows, columns];
+        var data = new double[rows, columns];
 
         var count = offset;
         for (var y = 0; y < data.GetLength(0); y++)
@@ -631,14 +630,14 @@ public static class Generate
         Justification = "These coordinate-prefixed parameter names are public named-argument identifiers and cannot be changed compatibly.")]
     public static double[, ] Sin2D(int width, int height, double xPeriod = .2, double yPeriod = .2, double multiple = 100)
     {
-        double[, ] intensities = new double[height, width];
+        var intensities = new double[height, width];
 
         for (int y = 0; y < height; y++)
         {
-            double siny = Math.Cos(y * yPeriod) * multiple;
+            var siny = Math.Cos(y * yPeriod) * multiple;
             for (int x = 0; x < width; x++)
             {
-                double sinx = Math.Sin(x * xPeriod) * multiple;
+                var sinx = Math.Sin(x * xPeriod) * multiple;
                 intensities[y, x] = sinx + siny;
             }
         }
@@ -662,21 +661,19 @@ public static class Generate
         Justification = "The multidimensional-array return type is part of the existing public API and data contract.")]
     public static double[, ] Ramp2D(int width, int height, double min = 0, double max = 1)
     {
-        double[, ] intensities = new double[height, width];
+        var intensities = new double[height, width];
 
-        double span = max - min;
+        var span = max - min;
 
         for (int y = 0; y < height; y++)
         {
-            double fracY = (double)y / height;
-            double valY = (fracY * span) + min;
+            var valY = (((double)y / height) * span) + min;
 
             for (int x = 0; x < width; x++)
             {
-                double fracX = (double)x / width;
-                double valX = (fracX * span) + min;
+                var fracX = (double)x / width;
 
-                intensities[y, x] = (valX + valY) / HalvingDivisor;
+                intensities[y, x] = (((fracX * span) + min) + valY) / HalvingDivisor;
             }
         }
 
@@ -694,18 +691,18 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static RootedCoordinateVector[] SampleVectors(int columns = 10, int rows = 10, double oscillations = 1)
     {
-        double[] xs = Consecutive(columns);
-        double[] ys = Consecutive(rows);
+        var xs = Consecutive(columns);
+        var ys = Consecutive(rows);
 
         List<RootedCoordinateVector> vectors = new();
         for (int i = 0; i < xs.Length; i++)
         {
             for (int j = 0; j < ys.Length; j++)
             {
-                double x = (double)i / xs.Length * Math.PI * oscillations;
-                double y = (double)j / xs.Length * Math.PI * oscillations;
-                double deltaX = Math.Sin(x) + Math.Sin(y);
-                double deltaY = Math.Sin(x) - Math.Sin(y);
+                var x = (double)i / xs.Length * Math.PI * oscillations;
+                var y = (double)j / xs.Length * Math.PI * oscillations;
+                var deltaX = Math.Sin(x) + Math.Sin(y);
+                var deltaY = Math.Sin(x) - Math.Sin(y);
                 System.Numerics.Vector2 v = new((float)deltaX, (float)deltaY);
                 Coordinates pt = new(xs[i], ys[j]);
                 RootedCoordinateVector vector = new(pt, v);
@@ -755,7 +752,7 @@ public static class Generate
     public static double[] RandomSample(int count, double min = 0, double max = 1)
     {
         ThrowIfNegative(count, nameof(count));
-        double[] values = new double[count];
+        var values = new double[count];
         for (int i = 0; i < count; i++)
         {
             values[i] = RandomData.RandomNumber(min, max);
@@ -775,7 +772,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] RandomAscending(int count, double minDelta = 0, double maxDelta = 1)
     {
-        double[] values = RandomSample(count, minDelta, maxDelta);
+        var values = RandomSample(count, minDelta, maxDelta);
 
         for (int i = 1; i < count; i++)
         {
@@ -797,7 +794,7 @@ public static class Generate
     public static double[] RandomNormal(int count, double mean = 0, double stdDev = 1)
     {
         ThrowIfNegative(count, nameof(count));
-        double[] values = new double[count];
+        var values = new double[count];
         for (int i = 0; i < count; i++)
         {
             values[i] = RandomData.RandomNormalNumber(mean, stdDev);
@@ -824,7 +821,7 @@ public static class Generate
     public static int[] RandomIntegers(int count, int max)
     {
         ThrowIfNegative(count, nameof(count));
-        int[] values = new int[count];
+        var values = new int[count];
         for (int i = 0; i < count; i++)
         {
             values[i] = RandomData.RandomInteger(max);
@@ -841,7 +838,7 @@ public static class Generate
     public static int[] RandomIntegers(int count, int min, int max)
     {
         ThrowIfNegative(count, nameof(count));
-        int[] values = new int[count];
+        var values = new int[count];
         for (int i = 0; i < count; i++)
         {
             values[i] = RandomData.RandomInteger(min, max);
@@ -920,7 +917,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] AddSinInPlace(double[] values, double mult = 1, double offset = 0, double oscillations = 1, double phase = 0)
     {
-        double sinScale = TwoPiFactor * Math.PI * oscillations / (values.Length - 1);
+        var sinScale = TwoPiFactor * Math.PI * oscillations / (values.Length - 1);
         for (int i = 0; i < values.Length; i++)
         {
             values[i] += (Math.Sin((i * sinScale) + (phase * Math.PI * TwoPiFactor)) * mult) + offset;
@@ -942,7 +939,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] AddSin(double[] values, double mult = 1, double offset = 0, double oscillations = 1, double phase = 0)
     {
-        double[] values2 = new double[values.Length];
+        var values2 = new double[values.Length];
         Array.Copy(values, values2, values.Length);
         _ = AddSinInPlace(values2, mult, offset, oscillations, phase);
         return values2;
@@ -957,7 +954,7 @@ public static class Generate
     /// <returns>The generated string value.</returns>
     public static string RandomString(int length)
     {
-        char[] chars = new char[length];
+        var chars = new char[length];
 
         for (int i = 0; i < chars.Length; i++)
         {
@@ -983,13 +980,13 @@ public static class Generate
         Justification = "These coordinate-prefixed parameter names are public named-argument identifiers and cannot be changed compatibly.")]
     public static CoordinateRect RandomCoordinateRect(double xMult = 1, double yMult = 1, double width = .1, double height = .1)
     {
-        Coordinates center = RandomCoordinates(xMult, yMult);
+        var center = RandomCoordinates(xMult, yMult);
         width *= RandomNumber(1, RandomScaleUpperBound);
         height *= RandomNumber(1, RandomScaleUpperBound);
-        double x1 = center.X - (width / HalvingDivisor * xMult);
-        double x2 = center.X + (width / HalvingDivisor * xMult);
-        double y1 = center.Y - (height / HalvingDivisor * xMult);
-        double y2 = center.Y + (height / HalvingDivisor * xMult);
+        var x1 = center.X - (width / HalvingDivisor * xMult);
+        var x2 = center.X + (width / HalvingDivisor * xMult);
+        var y1 = center.Y - (height / HalvingDivisor * xMult);
+        var y2 = center.Y + (height / HalvingDivisor * xMult);
         return new(x1, x2, y1, y2);
     }
 
@@ -1009,8 +1006,8 @@ public static class Generate
         Justification = "These coordinate-prefixed parameter names are public named-argument identifiers and cannot be changed compatibly.")]
     public static CoordinateLine RandomCoordinateLine(double xMult = 1, double yMult = 1, double xOffset = 0, double yOffset = 0)
     {
-        Coordinates pt1 = RandomCoordinates(xMult, yMult, xOffset, yOffset);
-        Coordinates pt2 = RandomCoordinates(xMult, yMult, xOffset, yOffset);
+        var pt1 = RandomCoordinates(xMult, yMult, xOffset, yOffset);
+        var pt2 = RandomCoordinates(xMult, yMult, xOffset, yOffset);
         return new(pt1, pt2);
     }
 
@@ -1030,8 +1027,8 @@ public static class Generate
         Justification = "These coordinate-prefixed parameter names are public named-argument identifiers and cannot be changed compatibly.")]
     public static Coordinates RandomCoordinates(double xMult = 1, double yMult = 1, double xOffset = 0, double yOffset = 0)
     {
-        double x = (RandomData.RandomNumber() * xMult) + xOffset;
-        double y = (RandomData.RandomNumber() * yMult) + yOffset;
+        var x = (RandomData.RandomNumber() * xMult) + xOffset;
+        var y = (RandomData.RandomNumber() * yMult) + yOffset;
         return new(x, y);
     }
 
@@ -1052,7 +1049,7 @@ public static class Generate
         Justification = "These coordinate-prefixed parameter names are public named-argument identifiers and cannot be changed compatibly.")]
     public static Coordinates[] RandomCoordinates(int count, double xMult = 1, double yMult = 1, double xOffset = 0, double yOffset = 0)
     {
-        Coordinates[] cs = new Coordinates[count];
+        var cs = new Coordinates[count];
 
         for (int i = 0; i < count; i++)
         {
@@ -1075,8 +1072,8 @@ public static class Generate
     /// <returns>The generated Coordinates value.</returns>
     public static Coordinates RandomLocation(AxisLimits limits)
     {
-        double x = (RandomData.RandomNumber() * limits.HorizontalSpan) + limits.Left;
-        double y = (RandomData.RandomNumber() * limits.VerticalSpan) + limits.Bottom;
+        var x = (RandomData.RandomNumber() * limits.HorizontalSpan) + limits.Left;
+        var y = (RandomData.RandomNumber() * limits.VerticalSpan) + limits.Bottom;
         return new(x, y);
     }
 
@@ -1086,7 +1083,7 @@ public static class Generate
     public static Coordinates[] RandomLocations(int count)
     {
         ThrowIfNegative(count, nameof(count));
-        Coordinates[] coordinates = new Coordinates[count];
+        var coordinates = new Coordinates[count];
         for (int i = 0; i < count; i++)
         {
             coordinates[i] = RandomCoordinates();
@@ -1102,7 +1099,7 @@ public static class Generate
     public static Coordinates[] RandomLocations(int count, AxisLimits limits)
     {
         ThrowIfNegative(count, nameof(count));
-        Coordinates[] coordinates = new Coordinates[count];
+        var coordinates = new Coordinates[count];
         for (int i = 0; i < count; i++)
         {
             coordinates[i] = RandomLocation(limits);
@@ -1115,7 +1112,7 @@ public static class Generate
     /// <returns>The generated OHLC value.</returns>
     public static OHLC RandomOHLC()
     {
-        List<OHLC> values = RandomData.RandomOHLCs(1);
+        var values = RandomData.RandomOHLCs(1);
         return values[0];
     }
 
@@ -1128,7 +1125,7 @@ public static class Generate
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
     public static OHLC RandomOHLC(System.DateTime date)
     {
-        OHLC ohlc = RandomOHLC();
+        var ohlc = RandomOHLC();
         ohlc.DateTime = date;
         return ohlc;
     }
@@ -1154,16 +1151,16 @@ public static class Generate
     public static Box RandomBox(double position)
     {
         const int n = 50;
-        double mean = RandomData.RandomNumber(BoxDistributionMaximum);
-        double stdDev = RandomData.RandomNumber(BoxDistributionMaximum);
+        var mean = RandomData.RandomNumber(BoxDistributionMaximum);
+        var stdDev = RandomData.RandomNumber(BoxDistributionMaximum);
 
-        double[] values = Generate.RandomNormal(n, mean, stdDev);
+        var values = Generate.RandomNormal(n, mean, stdDev);
         Array.Sort(values);
-        double min = values[0];
-        double q1 = values[n / QuartileDivisor];
-        double median = values[n / HalvingDivisor];
-        double q3 = values[UpperQuartileMultiplier * n / QuartileDivisor];
-        double max = values[n - 1];
+        var min = values[0];
+        var q1 = values[n / QuartileDivisor];
+        var median = values[n / HalvingDivisor];
+        var q3 = values[UpperQuartileMultiplier * n / QuartileDivisor];
+        var max = values[n - 1];
 
         return new Box { Position = position, WhiskerMin = min, BoxMin = q1, BoxMiddle = median, BoxMax = q3, WhiskerMax = max, };
     }
@@ -1176,9 +1173,9 @@ public static class Generate
     /// <returns>The generated Color value.</returns>
     public static Color RandomColor()
     {
-        byte r = RandomData.RandomByte();
-        byte g = RandomData.RandomByte();
-        byte b = RandomData.RandomByte();
+        var r = RandomData.RandomByte();
+        var g = RandomData.RandomByte();
+        var b = RandomData.RandomByte();
         return new(r, g, b);
     }
 
@@ -1187,9 +1184,9 @@ public static class Generate
     /// <returns>The generated Color value.</returns>
     public static Color RandomColor(byte max)
     {
-        byte r = (byte)RandomData.RandomInteger(max);
-        byte g = (byte)RandomData.RandomInteger(max);
-        byte b = (byte)RandomData.RandomInteger(max);
+        var r = (byte)RandomData.RandomInteger(max);
+        var g = (byte)RandomData.RandomInteger(max);
+        var b = (byte)RandomData.RandomInteger(max);
         return new(r, g, b);
     }
 
@@ -1204,8 +1201,8 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     public static Color[] RandomColors(int count, IColormap colormap)
     {
-        double[] samples = RandomSample(count);
-        Color[] colors = new Color[count];
+        var samples = RandomSample(count);
+        var colors = new Color[count];
         for (int i = 0; i < count; i++)
         {
             colors[i] = colormap.GetColor(samples[i]);
@@ -1218,9 +1215,9 @@ public static class Generate
     /// <returns>The generated MarkerShape value.</returns>
     public static MarkerShape RandomMarkerShape()
     {
-        MarkerShape[] markerShapes = GetMarkerShapes();
+        var markerShapes = GetMarkerShapes();
 
-        int i = RandomInteger(markerShapes.Length);
+        var i = RandomInteger(markerShapes.Length);
         return markerShapes[i];
     }
 
@@ -1228,9 +1225,9 @@ public static class Generate
     /// <returns>The generated MarkerShape value.</returns>
     public static MarkerShape RandomFilledMarkerShape()
     {
-        MarkerShape[] allMarkerShapes = GetMarkerShapes();
+        var allMarkerShapes = GetMarkerShapes();
         List<MarkerShape> filledMarkerShapes = new();
-        foreach (MarkerShape markerShape in allMarkerShapes)
+        foreach (var markerShape in allMarkerShapes)
         {
             if (!markerShape.IsLineOnly())
             {
@@ -1238,9 +1235,9 @@ public static class Generate
             }
         }
 
-        MarkerShape[] markerShapes = filledMarkerShapes.ToArray();
+        var markerShapes = filledMarkerShapes.ToArray();
 
-        int i = RandomInteger(markerShapes.Length);
+        var i = RandomInteger(markerShapes.Length);
         return markerShapes[i];
     }
 
@@ -1252,8 +1249,8 @@ public static class Generate
     /// <returns>The generated LinePattern value.</returns>
     public static LinePattern RandomLinePattern()
     {
-        LinePattern[] linePatterns = LinePattern.GetAllPatterns();
-        int i = RandomInteger(linePatterns.Length);
+        var linePatterns = LinePattern.GetAllPatterns();
+        var i = RandomInteger(linePatterns.Length);
         return linePatterns[i];
     }
 
@@ -1265,7 +1262,7 @@ public static class Generate
     private static double[] Range(double start, double stop, int n)
     {
         ThrowIfNegative(n, nameof(n));
-        double[] values = new double[n];
+        var values = new double[n];
         for (int i = 0; i < values.Length; i++)
         {
             values[i] = ((stop - start) * i / (n - 1)) + start;
@@ -1332,8 +1329,8 @@ public static class Generate
             Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
         public static System.DateTime[] Consecutive(int count, System.DateTime start, TimeSpan step)
         {
-            System.DateTime dt = start;
-            System.DateTime[] values = new System.DateTime[count];
+            var dt = start;
+            var values = new System.DateTime[count];
             for (int i = 0; i < count; i++)
             {
                 values[i] = dt;
@@ -1353,8 +1350,8 @@ public static class Generate
             Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
         public static System.DateTime[] Weekdays(int count, System.DateTime start)
         {
-            System.DateTime[] dates = new System.DateTime[count];
-            int i = 0;
+            var dates = new System.DateTime[count];
+            var i = 0;
             while (i < count)
             {
                 if (start.DayOfWeek != DayOfWeek.Saturday && start.DayOfWeek != DayOfWeek.Sunday)

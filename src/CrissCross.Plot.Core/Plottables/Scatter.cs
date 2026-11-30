@@ -148,7 +148,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
     public double SmoothTension
     {
         get => PathStrategy is PathStrategies.CubicSpline cs ? cs.Tension : 0;
-        set => PathStrategy = new PathStrategies.CubicSpline() { Tension = value };
+        set => PathStrategy = new PathStrategies.CubicSpline { Tension = value };
     }
 
     /// <summary>Gets or sets the strategy used to generate the path connecting points.</summary>
@@ -172,8 +172,8 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
     /// <returns>The pixels that form the stepped path.</returns>
     public static IReadOnlyList<Pixel> GetStepDisplayPixels(IReadOnlyList<Pixel> pixels, bool right)
     {
-        int offsetX = right ? 1 : 0;
-        int offsetY = right ? 0 : 1;
+        var offsetX = right ? 1 : 0;
+        var offsetY = right ? 0 : 1;
         return pixels.GrowView(PointsPerStep, (step, originalIndex, originalList) =>
             step == 0 || originalIndex >= originalList.Count - 1
                 ? originalList[originalIndex]
@@ -232,7 +232,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
     public virtual void Render(RenderPack rp)
     {
         var coordinates = Data.GetScatterPoints();
-        IReadOnlyList<Pixel> markerPixels = coordinates.SelectView(coordinate =>
+        var markerPixels = coordinates.SelectView(coordinate =>
             Axes.GetPixel(new((coordinate.X * ScaleX) + OffsetX, (coordinate.Y * ScaleY) + OffsetY)));
 
         if (markerPixels.Count == 0)
@@ -240,7 +240,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
             return;
         }
 
-        IReadOnlyList<Pixel> linePixels = ConnectStyle switch
+        var linePixels = ConnectStyle switch
         {
             ConnectStyle.Straight => markerPixels,
             ConnectStyle.StepHorizontal => GetStepDisplayPixels(markerPixels, true),
@@ -248,7 +248,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
             _ => throw new ArgumentOutOfRangeException(nameof(ConnectStyle), ConnectStyle, "Unsupported connection style."),
         };
 
-        using SKPath path = PathStrategy.GetPath(linePixels);
+        using var path = PathStrategy.GetPath(linePixels);
 
         if (FillY)
         {
@@ -290,12 +290,12 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
         PixelRect dataPixelRect = new(markerPixels);
         PixelRect linePixelRect = new(linePixels);
-        float fillYValuePixel = Axes.YAxis.GetPixel(FillYValue + OffsetY, rp.DataRect);
+        var fillYValuePixel = Axes.YAxis.GetPixel(FillYValue + OffsetY, rp.DataRect);
 
         using SKPathBuilder builder = new(path);
         builder.LineTo(linePixelRect.Right, fillYValuePixel);
         builder.LineTo(linePixelRect.Left, fillYValuePixel);
-        using SKPath fillPath = builder.Detach();
+        using var fillPath = builder.Detach();
 
         if (AxisGradientDirection == AxisGradientDirection.Horizontal)
         {
@@ -316,11 +316,10 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
     /// <param name="fillYValuePixel">The pixel coordinate of the fill baseline.</param>
     private void RenderHorizontalFill(RenderPack rp, SKPath fillPath, FillStyle fillStyle, PixelRect dataPixelRect, PixelRect linePixelRect, float fillYValuePixel)
     {
-        bool fillBothSides = fillYValuePixel < dataPixelRect.Bottom && fillYValuePixel > dataPixelRect.Top;
-        bool fillBelowOnly = fillYValuePixel <= dataPixelRect.Top;
-        bool fillAboveOnly = fillYValuePixel >= dataPixelRect.Bottom;
+        var fillBothSides = fillYValuePixel < dataPixelRect.Bottom && fillYValuePixel > dataPixelRect.Top;
+        var fillBelowOnly = fillYValuePixel <= dataPixelRect.Top;
 
-        if (fillBothSides || fillAboveOnly)
+        if (fillBothSides || (fillYValuePixel >= dataPixelRect.Bottom))
         {
             PixelRect aboveRect = new(rp.DataRect.Left, rp.DataRect.Right, fillYValuePixel, linePixelRect.Top);
             RenderFillSection(rp, fillPath, fillStyle, aboveRect, ColorPositions.Count > 0 ? Colors.Black : FillYAboveColor);
@@ -372,24 +371,26 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
                 BinarySearchComparer.Instance);
         }
 
-        int closestIndex = -1;
-        double closestDistance = double.PositiveInfinity;
+        var closestIndex = -1;
+        var closestDistance = double.PositiveInfinity;
         mouseLocation = DataSourceUtilities.UnScaleCoordinate(mouseLocation, ScaleX, OffsetX, ScaleY, OffsetY);
 
         for (int i = 0; i < points.Count; i++)
         {
-            double dx = mouseLocation.X - points[i].X;
+            var dx = mouseLocation.X - points[i].X;
 
-            if (dx < closestDistance)
+            if (!(dx < closestDistance))
             {
-                if (dx is 0)
-                {
-                    return i;
-                }
-
-                closestDistance = dx;
-                closestIndex = i;
+                continue;
             }
+
+            if (dx is 0)
+            {
+                return i;
+            }
+
+            closestDistance = dx;
+            closestIndex = i;
         }
 
         return closestIndex;
@@ -402,7 +403,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
         IDataSource dataSource = this;
         return dataSource.PreferCoordinates
             ? DataSourceUtilities.ScaleCoordinate(dataSource.GetCoordinate(index), ScaleX, OffsetX, ScaleY, OffsetY)
-            : new Coordinates() { X = dataSource.GetXScaled(index), Y = dataSource.GetYScaled(index) };
+            : new Coordinates { X = dataSource.GetXScaled(index), Y = dataSource.GetYScaled(index) };
     }
 
     double IDataSource.GetX(int index) => _dataSource?.GetX(index) ?? Data.GetScatterPoints()[index].X;

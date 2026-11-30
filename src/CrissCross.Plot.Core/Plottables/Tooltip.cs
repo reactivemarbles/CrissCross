@@ -66,24 +66,24 @@ public class Tooltip : LabelStyleProperties, IPlottable, IHasLine, IHasFill
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        MeasuredText measured = LabelStyle.Measure(LabelStyle.Text, rp.Paint);
-        PixelRect bubbleBodyRect = measured.Rect(LabelAlignment)
+        var measured = LabelStyle.Measure(LabelStyle.Text, rp.Paint);
+        var bubbleBodyRect = measured.Rect(LabelAlignment)
             .Expand(new PixelPadding(
                 Padding + LabelPixelPadding.Left,
                 Padding + LabelPixelPadding.Right,
                 Padding + LabelPixelPadding.Bottom,
                 Padding + LabelPixelPadding.Top));
 
-        Pixel px = Axes.GetPixel(LabelLocation);
+        var px = Axes.GetPixel(LabelLocation);
         bubbleBodyRect = bubbleBodyRect.WithOffset(new(px.X, px.Y));
 
         using SKRoundRect roundedBody = new(bubbleBodyRect.ToSKRect(), Padding);
         using SKPathBuilder bodyBuilder = new();
         bodyBuilder.AddRoundRect(roundedBody);
-        using SKPath bubbleBodyPath = bodyBuilder.Detach();
+        using var bubbleBodyPath = bodyBuilder.Detach();
 
         var tailPoint = Axes.GetPixel(TipLocation).ToSKPoint();
-        float tailWidth = Math.Min(bubbleBodyRect.Width, bubbleBodyRect.Height)
+        var tailWidth = Math.Min(bubbleBodyRect.Width, bubbleBodyRect.Height)
             * (float)NumericConversion.Clamp(TailWidthPercentage, 0, 1);
 
         SKPath getTooltipShapePath()
@@ -98,12 +98,12 @@ public class Tooltip : LabelStyleProperties, IPlottable, IHasLine, IHasFill
                 GetTailBasePoints(tailPoint, bubbleCenter, tailWidth);
             using SKPathBuilder tailBuilder = new();
             tailBuilder.AddPoly([tailPoint, tailBase1, tailBase2]);
-            using SKPath bubbleTailPath = tailBuilder.Detach();
+            using var bubbleTailPath = tailBuilder.Detach();
 
             return bubbleBodyPath.Op(bubbleTailPath, SKPathOp.Union);
         }
 
-        using SKPath path = getTooltipShapePath();
+        using var path = getTooltipShapePath();
         Drawing.FillPath(rp.Canvas, rp.Paint, path, FillStyle);
         Drawing.DrawPath(rp.Canvas, rp.Paint, path, LineStyle);
         LabelStyle.Render(rp.Canvas, px, rp.Paint, LabelText);
@@ -116,10 +116,10 @@ public class Tooltip : LabelStyleProperties, IPlottable, IHasLine, IHasFill
     /// <returns>The two tail base points.</returns>
     private static (SKPoint firstBasePoint, SKPoint secondBasePoint) GetTailBasePoints(SKPoint tailTip, SKPoint bodyCenter, float length)
     {
-        SKPoint direction = bodyCenter - tailTip;
-        float unitX = -direction.Y / direction.Length;
-        float unitY = direction.X / direction.Length;
-        float halfLength = length / Constants.HalfTailWidthDivisor;
+        var direction = bodyCenter - tailTip;
+        var unitX = -direction.Y / direction.Length;
+        var unitY = direction.X / direction.Length;
+        var halfLength = length / Constants.HalfTailWidthDivisor;
         return (new(bodyCenter.X + (halfLength * unitX), bodyCenter.Y + (halfLength * unitY)),
                 new(bodyCenter.X - (halfLength * unitX), bodyCenter.Y - (halfLength * unitY)));
     }

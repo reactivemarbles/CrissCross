@@ -14,8 +14,7 @@ public class MultiplotLayoutSnapshot
     /// <param name="subplotRect">The subplot rectangle in pixels.</param>
     public void Remember(Plot plot, PixelRect subplotRect)
     {
-        var axisLimits = plot.RenderManager.LastRender.AxisLimits;
-        _snapshots[plot] = new(axisLimits, subplotRect);
+        _snapshots[plot] = new(plot.RenderManager.LastRender.AxisLimits, subplotRect);
     }
 
     /// <summary>Gets the rectangle used for the plot's most recent render.</summary>

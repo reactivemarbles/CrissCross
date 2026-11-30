@@ -23,13 +23,13 @@ internal sealed class TriangleWithLineLeft : IMarker
     /// <param name="markerStyle">The style used to render the marker.</param>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float halfWidth = size / HalfDimensionDivisor;
+        var halfWidth = size / HalfDimensionDivisor;
 
         // Horizontal line
         using SKPathBuilder lineBuilder = new();
         lineBuilder.MoveTo(center.X + halfWidth, center.Y);
         lineBuilder.LineTo(center.X - halfWidth, center.Y);
-        using SKPath line = lineBuilder.Detach();
+        using var line = lineBuilder.Detach();
         Drawing.DrawPath(canvas, paint, line, markerStyle.LineStyle);
 
         // Triangle
@@ -51,7 +51,7 @@ internal sealed class TriangleWithLineLeft : IMarker
 
         using SKPathBuilder builder = new();
         builder.AddPoly(pointsList);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
 
         PixelRect rect = new(left, right, bottom, top);
         Drawing.FillPath(canvas, paint, path, markerStyle.FillStyle, rect);

@@ -33,8 +33,8 @@ public static class LabelFormatters
         // use system culture
         // if the number is round or large, use the numeric format
         // https://docs.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#the-numeric-n-format-specifier
-        bool isRoundNumber = (int)value == value;
-        bool isLargeNumber = Math.Abs(value) > LargeNumberThreshold;
+        var isRoundNumber = (int)value == value;
+        var isLargeNumber = Math.Abs(value) > LargeNumberThreshold;
         if (isRoundNumber || isLargeNumber)
         {
             return value.ToString("N0");
@@ -42,7 +42,7 @@ public static class LabelFormatters
 
         // otherwise the number is probably small or very precise to use the general format (with slight rounding)
         // https://docs.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings#the-general-g-format-specifier
-        string label = Math.Round(value, GeneralFormatPrecision).ToString("G");
+        var label = Math.Round(value, GeneralFormatPrecision).ToString("G");
         return label == "-0" ? "0" : label;
     }
 }

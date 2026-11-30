@@ -174,7 +174,7 @@ public abstract class AxisBase : LabelStyleProperties
     /// <returns>A string representation of this axis and its range.</returns>
     public override string ToString()
     {
-        string? baseText = base.ToString();
+        var baseText = base.ToString();
         return $"{baseText} {Range}";
     }
 
@@ -232,7 +232,7 @@ public abstract class AxisBase : LabelStyleProperties
             throw new InvalidOperationException();
         }
 
-        foreach (Tick tick in ticks)
+        foreach (var tick in ticks)
         {
             DrawHorizontalTick(rp, label, panelRect, tick, axis, majorStyle, minorStyle);
         }
@@ -255,12 +255,12 @@ public abstract class AxisBase : LabelStyleProperties
         TickMarkStyle majorStyle,
         TickMarkStyle minorStyle)
     {
-        bool isBottom = axis.Edge == Edge.Bottom;
-        TickMarkStyle tickStyle = tick.IsMajor ? majorStyle : minorStyle;
-        float tickLength = tickStyle.Length;
-        float x = axis.GetPixel(tick.Position, panelRect);
-        float axisY = isBottom ? panelRect.Top : panelRect.Bottom;
-        float tickEndY = isBottom ? axisY + tickLength : axisY - tickLength;
+        var isBottom = axis.Edge == Edge.Bottom;
+        var tickStyle = tick.IsMajor ? majorStyle : minorStyle;
+        var tickLength = tickStyle.Length;
+        var x = axis.GetPixel(tick.Position, panelRect);
+        var axisY = isBottom ? panelRect.Top : panelRect.Bottom;
+        var tickEndY = isBottom ? axisY + tickLength : axisY - tickLength;
         PixelLine line = new(x, axisY, x, tickEndY);
         DrawTickMark(rp, tickStyle, line);
 
@@ -270,8 +270,8 @@ public abstract class AxisBase : LabelStyleProperties
         }
 
         label.Text = tick.Label;
-        float labelDistance = tickLength + HorizontalTickLabelDistance;
-        float labelY = isBottom ? axisY + labelDistance : axisY - labelDistance;
+        var labelDistance = tickLength + HorizontalTickLabelDistance;
+        var labelY = isBottom ? axisY + labelDistance : axisY - labelDistance;
         Pixel labelPixel = new(x, labelY);
         if (label.Rotation == 0)
         {
@@ -303,7 +303,7 @@ public abstract class AxisBase : LabelStyleProperties
             throw new InvalidOperationException();
         }
 
-        foreach (Tick tick in ticks)
+        foreach (var tick in ticks)
         {
             DrawVerticalTick(rp, label, panelRect, tick, axis, majorStyle, minorStyle);
         }
@@ -326,12 +326,12 @@ public abstract class AxisBase : LabelStyleProperties
         TickMarkStyle majorStyle,
         TickMarkStyle minorStyle)
     {
-        bool isLeft = axis.Edge == Edge.Left;
-        TickMarkStyle tickStyle = tick.IsMajor ? majorStyle : minorStyle;
-        float tickLength = tickStyle.Length;
-        float y = axis.GetPixel(tick.Position, panelRect);
-        float axisX = isLeft ? panelRect.Right : panelRect.Left;
-        float tickEndX = isLeft ? axisX - tickLength : axisX + tickLength;
+        var isLeft = axis.Edge == Edge.Left;
+        var tickStyle = tick.IsMajor ? majorStyle : minorStyle;
+        var tickLength = tickStyle.Length;
+        var y = axis.GetPixel(tick.Position, panelRect);
+        var axisX = isLeft ? panelRect.Right : panelRect.Left;
+        var tickEndX = isLeft ? axisX - tickLength : axisX + tickLength;
         PixelLine line = new(axisX, y, tickEndX, y);
         DrawTickMark(rp, tickStyle, line);
 
@@ -341,8 +341,8 @@ public abstract class AxisBase : LabelStyleProperties
         }
 
         label.Text = tick.Label;
-        float labelDistance = tickLength + VerticalTickLabelDistance;
-        float labelX = isLeft ? axisX - labelDistance : axisX + labelDistance;
+        var labelDistance = tickLength + VerticalTickLabelDistance;
+        var labelX = isLeft ? axisX - labelDistance : axisX + labelDistance;
         Pixel labelPixel = new(labelX, y);
         if (label.Rotation == 0)
         {
@@ -358,7 +358,7 @@ public abstract class AxisBase : LabelStyleProperties
     /// <param name="line">The pixel line representing the tick mark.</param>
     private static void DrawTickMark(RenderPack rp, TickMarkStyle style, PixelLine line)
     {
-        Paint paint = rp.Paint;
+        var paint = rp.Paint;
         paint.Color = style.Color;
         paint.StrokeWidth = style.Width;
         paint.IsAntialias = style.AntiAlias;

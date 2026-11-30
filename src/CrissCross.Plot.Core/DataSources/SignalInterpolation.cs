@@ -29,20 +29,19 @@ public static class SignalInterpolation
             return;
         }
 
-        Pixel lastOutsidePoint = pixels[0];
-        Pixel firstInsidePoint = pixels[1];
+        var lastOutsidePoint = pixels[0];
+        var firstInsidePoint = pixels[1];
         if (Math.Abs(lastOutsidePoint.X - firstInsidePoint.X) <= float.Epsilon)
         {
             return;
         }
 
-        float boundaryPixel = rp.DataRect.Left - 1;
-        float verticalDifference = lastOutsidePoint.Y - firstInsidePoint.Y;
-        float horizontalOffset = boundaryPixel - firstInsidePoint.X;
-        float segmentWidth = lastOutsidePoint.X - firstInsidePoint.X;
-        float boundaryY = connectStyle switch
+        var boundaryPixel = rp.DataRect.Left - 1;
+        var verticalDifference = lastOutsidePoint.Y - firstInsidePoint.Y;
+        var horizontalOffset = boundaryPixel - firstInsidePoint.X;
+        var boundaryY = connectStyle switch
         {
-            ConnectStyle.Straight => firstInsidePoint.Y + (verticalDifference * horizontalOffset / segmentWidth),
+            ConnectStyle.Straight => firstInsidePoint.Y + (verticalDifference * horizontalOffset / (lastOutsidePoint.X - firstInsidePoint.X)),
             ConnectStyle.StepHorizontal => lastOutsidePoint.Y,
             ConnectStyle.StepVertical => firstInsidePoint.Y,
             _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, UnsupportedConnectionStyleMessage),
@@ -65,20 +64,19 @@ public static class SignalInterpolation
             return;
         }
 
-        Pixel lastOutsidePoint = pixels[0];
-        Pixel firstInsidePoint = pixels[1];
+        var lastOutsidePoint = pixels[0];
+        var firstInsidePoint = pixels[1];
         if (Math.Abs(lastOutsidePoint.Y - firstInsidePoint.Y) <= float.Epsilon)
         {
             return;
         }
 
-        float boundaryPixel = rp.DataRect.Bottom + 1;
-        float horizontalDifference = lastOutsidePoint.X - firstInsidePoint.X;
-        float verticalOffset = boundaryPixel - firstInsidePoint.Y;
-        float segmentHeight = lastOutsidePoint.Y - firstInsidePoint.Y;
-        float boundaryX = connectStyle switch
+        var boundaryPixel = rp.DataRect.Bottom + 1;
+        var horizontalDifference = lastOutsidePoint.X - firstInsidePoint.X;
+        var verticalOffset = boundaryPixel - firstInsidePoint.Y;
+        var boundaryX = connectStyle switch
         {
-            ConnectStyle.Straight => firstInsidePoint.X + (horizontalDifference * verticalOffset / segmentHeight),
+            ConnectStyle.Straight => firstInsidePoint.X + (horizontalDifference * verticalOffset / (lastOutsidePoint.Y - firstInsidePoint.Y)),
             ConnectStyle.StepHorizontal => lastOutsidePoint.X,
             ConnectStyle.StepVertical => firstInsidePoint.X,
             _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, UnsupportedConnectionStyleMessage),
@@ -101,20 +99,19 @@ public static class SignalInterpolation
             return;
         }
 
-        Pixel lastInsidePoint = pixels[^SecondToLastIndex];
-        Pixel firstOutsidePoint = pixels[^1];
+        var lastInsidePoint = pixels[^SecondToLastIndex];
+        var firstOutsidePoint = pixels[^1];
         if (Math.Abs(firstOutsidePoint.X - lastInsidePoint.X) <= float.Epsilon)
         {
             return;
         }
 
-        float boundaryPixel = rp.DataRect.Right + 1;
-        float verticalDifference = firstOutsidePoint.Y - lastInsidePoint.Y;
-        float horizontalOffset = boundaryPixel - lastInsidePoint.X;
-        float segmentWidth = firstOutsidePoint.X - lastInsidePoint.X;
-        float boundaryY = connectStyle switch
+        var boundaryPixel = rp.DataRect.Right + 1;
+        var verticalDifference = firstOutsidePoint.Y - lastInsidePoint.Y;
+        var horizontalOffset = boundaryPixel - lastInsidePoint.X;
+        var boundaryY = connectStyle switch
         {
-            ConnectStyle.Straight => lastInsidePoint.Y + (verticalDifference * horizontalOffset / segmentWidth),
+            ConnectStyle.Straight => lastInsidePoint.Y + (verticalDifference * horizontalOffset / (firstOutsidePoint.X - lastInsidePoint.X)),
             ConnectStyle.StepHorizontal => lastInsidePoint.Y,
             ConnectStyle.StepVertical => firstOutsidePoint.Y,
             _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, UnsupportedConnectionStyleMessage),
@@ -137,20 +134,19 @@ public static class SignalInterpolation
             return;
         }
 
-        Pixel lastInsidePoint = pixels[^SecondToLastIndex];
-        Pixel firstOutsidePoint = pixels[^1];
+        var lastInsidePoint = pixels[^SecondToLastIndex];
+        var firstOutsidePoint = pixels[^1];
         if (Math.Abs(firstOutsidePoint.Y - lastInsidePoint.Y) <= float.Epsilon)
         {
             return;
         }
 
-        float boundaryPixel = rp.DataRect.Top - 1;
-        float horizontalDifference = firstOutsidePoint.X - lastInsidePoint.X;
-        float verticalOffset = boundaryPixel - lastInsidePoint.Y;
-        float segmentHeight = firstOutsidePoint.Y - lastInsidePoint.Y;
-        float boundaryX = connectStyle switch
+        var boundaryPixel = rp.DataRect.Top - 1;
+        var horizontalDifference = firstOutsidePoint.X - lastInsidePoint.X;
+        var verticalOffset = boundaryPixel - lastInsidePoint.Y;
+        var boundaryX = connectStyle switch
         {
-            ConnectStyle.Straight => lastInsidePoint.X + (horizontalDifference * verticalOffset / segmentHeight),
+            ConnectStyle.Straight => lastInsidePoint.X + (horizontalDifference * verticalOffset / (firstOutsidePoint.Y - lastInsidePoint.Y)),
             ConnectStyle.StepHorizontal => firstOutsidePoint.X,
             ConnectStyle.StepVertical => lastInsidePoint.X,
             _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, UnsupportedConnectionStyleMessage),

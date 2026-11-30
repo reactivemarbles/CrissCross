@@ -15,8 +15,8 @@ internal sealed class Asterisk : IMarker
     /// <inheritdoc/>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float crossOffset = size / HalfSizeDivisor;
-        float eksOffset = (float)(size / DiagonalOffsetDivisor);
+        var crossOffset = size / HalfSizeDivisor;
+        var eksOffset = (float)(size / DiagonalOffsetDivisor);
 
         using SKPathBuilder builder = new();
 
@@ -32,7 +32,7 @@ internal sealed class Asterisk : IMarker
         builder.MoveTo(center.X - eksOffset, center.Y + eksOffset);
         builder.LineTo(center.X + eksOffset, center.Y - eksOffset);
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(canvas, paint, path, markerStyle.LineStyle);
     }
 }

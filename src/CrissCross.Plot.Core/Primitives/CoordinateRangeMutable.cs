@@ -58,8 +58,8 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     /// <returns><see langword="true"/> when the position is within the range.</returns>
     public bool Contains(double position)
     {
-        double lower = Math.Min(Min, Max);
-        double upper = Math.Max(Min, Max);
+        var lower = Math.Min(Min, Max);
+        var upper = Math.Max(Min, Max);
         return position >= lower && position <= upper;
     }
 
@@ -168,9 +168,8 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     /// <param name="dataSizePx">The pixel size of the data area.</param>
     public void PanMouse(float mouseDeltaPx, float dataSizePx)
     {
-        double pixelsPerUnit = dataSizePx / Span;
-        double delta = mouseDeltaPx / pixelsPerUnit;
-        Pan(delta);
+        var pixelsPerUnit = dataSizePx / Span;
+        Pan(mouseDeltaPx / pixelsPerUnit);
     }
 
     /// <summary>Zooms the range by a fraction around its center.</summary>
@@ -182,8 +181,8 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     /// <param name="zoomTo">The coordinate to zoom around.</param>
     public void ZoomFrac(double frac, double zoomTo)
     {
-        double spanLeftX = zoomTo - Min;
-        double spanRightX = Max - zoomTo;
+        var spanLeftX = zoomTo - Min;
+        var spanRightX = Max - zoomTo;
         Min = zoomTo - (spanLeftX / frac);
         Max = zoomTo + (spanRightX / frac);
     }
@@ -192,8 +191,7 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     /// <param name="multiple">The span multiplier.</param>
     public void ZoomOut(double multiple)
     {
-        double newSpan = Span * multiple;
-        double halfSpan = newSpan / Constants.HalfDivisor;
+        var halfSpan = (Span * multiple) / Constants.HalfDivisor;
         Set(Center - halfSpan, Center + halfSpan);
     }
 
@@ -203,7 +201,7 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     public void ZoomMouseDelta(float deltaPx, float dataSizePx)
     {
         double deltaFraction = deltaPx / (Math.Abs(deltaPx) + dataSizePx);
-        double zoomFraction = Math.Pow(Constants.ZoomBase, deltaFraction);
+        var zoomFraction = Math.Pow(Constants.ZoomBase, deltaFraction);
         ZoomFrac(zoomFraction);
     }
 

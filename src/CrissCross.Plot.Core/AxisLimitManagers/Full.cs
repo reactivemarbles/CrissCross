@@ -18,10 +18,9 @@ public class Full : IAxisLimitManager
     /// <returns>The horizontal range to display.</returns>
     public CoordinateRange GetRangeX(CoordinateRange viewRangeX, CoordinateRange dataRangeX)
     {
-        bool rightEdgeIsTooClose = viewRangeX.Max < dataRangeX.Max;
-        bool rightEdgeIsTooFar = viewRangeX.Max > dataRangeX.Max + dataRangeX.Span;
-        bool replaceRight = rightEdgeIsTooClose || rightEdgeIsTooFar;
-        double horizontalMaximum = replaceRight
+        var rightEdgeIsTooClose = viewRangeX.Max < dataRangeX.Max;
+        var rightEdgeIsTooFar = viewRangeX.Max > dataRangeX.Max + dataRangeX.Span;
+        var horizontalMaximum = (rightEdgeIsTooClose || rightEdgeIsTooFar)
             ? dataRangeX.Max + (dataRangeX.Span * ExpansionRatio)
             : viewRangeX.Max;
 
@@ -34,17 +33,16 @@ public class Full : IAxisLimitManager
     /// <returns>The vertical range to display.</returns>
     public CoordinateRange GetRangeY(CoordinateRange viewRangeY, CoordinateRange dataRangeY)
     {
-        bool topEdgeIsTooClose = viewRangeY.Max < dataRangeY.Max;
-        bool topEdgeIsTooFar = viewRangeY.Max < dataRangeY.Max + dataRangeY.Span;
-        bool replaceMax = topEdgeIsTooClose || topEdgeIsTooFar;
-        double verticalMaximum = replaceMax
+        var topEdgeIsTooClose = viewRangeY.Max < dataRangeY.Max;
+        var topEdgeIsTooFar = viewRangeY.Max < dataRangeY.Max + dataRangeY.Span;
+        var verticalMaximum = (topEdgeIsTooClose || topEdgeIsTooFar)
             ? dataRangeY.Max + (dataRangeY.Span * ExpansionRatio)
             : viewRangeY.Max;
 
-        bool bottomEdgeIsTooClose = viewRangeY.Min > dataRangeY.Min;
-        bool bottomEdgeIsTooFar = viewRangeY.Min > dataRangeY.Min - dataRangeY.Span;
-        bool replaceMin = bottomEdgeIsTooClose || bottomEdgeIsTooFar;
-        double verticalMinimum = replaceMin
+        var bottomEdgeIsTooClose = viewRangeY.Min > dataRangeY.Min;
+        var bottomEdgeIsTooFar = viewRangeY.Min > dataRangeY.Min - dataRangeY.Span;
+        var replaceMin = bottomEdgeIsTooClose || bottomEdgeIsTooFar;
+        var verticalMinimum = replaceMin
             ? dataRangeY.Min - (dataRangeY.Span * ExpansionRatio)
             : viewRangeY.Min;
 

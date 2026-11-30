@@ -67,14 +67,13 @@ public sealed class HsvColorSlider : PreviewColorSlider
             case "H":
             {
                 var rgbtuple = ColorSpaceHelper.HsvToRgb(value, CurrentColorState.HSV_S, CurrentColorState.HSV_V);
-                double r = rgbtuple.Item1;
-                double g = rgbtuple.Item2;
-                double b = rgbtuple.Item3;
+                var r = rgbtuple.Item1;
+                var g = rgbtuple.Item2;
                 return Color.FromArgb(
                     (byte)(CurrentColorState.A * ColorChannelScale),
                     (byte)(r * ColorChannelScale),
                     (byte)(g * ColorChannelScale),
-                    (byte)(b * ColorChannelScale));
+                    (byte)(rgbtuple.Item3 * ColorChannelScale));
             }
 
             case "S":
@@ -83,14 +82,13 @@ public sealed class HsvColorSlider : PreviewColorSlider
                     CurrentColorState.HSV_H,
                     value / ColorChannelScale,
                     CurrentColorState.HSV_V);
-                double r = rgbtuple.Item1;
-                double g = rgbtuple.Item2;
-                double b = rgbtuple.Item3;
+                var r = rgbtuple.Item1;
+                var g = rgbtuple.Item2;
                 return Color.FromArgb(
                     (byte)(CurrentColorState.A * ColorChannelScale),
                     (byte)(r * ColorChannelScale),
                     (byte)(g * ColorChannelScale),
-                    (byte)(b * ColorChannelScale));
+                    (byte)(rgbtuple.Item3 * ColorChannelScale));
             }
 
             case "V":
@@ -99,14 +97,13 @@ public sealed class HsvColorSlider : PreviewColorSlider
                     CurrentColorState.HSV_H,
                     CurrentColorState.HSV_S,
                     value / ColorChannelScale);
-                double r = rgbtuple.Item1;
-                double g = rgbtuple.Item2;
-                double b = rgbtuple.Item3;
+                var r = rgbtuple.Item1;
+                var g = rgbtuple.Item2;
                 return Color.FromArgb(
                     (byte)(CurrentColorState.A * ColorChannelScale),
                     (byte)(r * ColorChannelScale),
                     (byte)(g * ColorChannelScale),
-                    (byte)(b * ColorChannelScale));
+                    (byte)(rgbtuple.Item3 * ColorChannelScale));
             }
 
             default:

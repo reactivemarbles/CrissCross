@@ -71,7 +71,7 @@ public class ContourLines : IPlottable, IHasLine
         Triangulation.TriangulatedIrregularNetwork tin = new(coordinates);
         MinZ = tin.MinZ;
         MaxZ = tin.MaxZ;
-        double[] levels = ContourLineLevels ?? tin.GetZsByCount(ContourLineCount);
+        var levels = ContourLineLevels ?? tin.GetZsByCount(ContourLineCount);
         Lines.Clear();
         Lines.AddRange(tin.GetContourLines(levels));
         UpdateAxisLimits();
@@ -83,11 +83,11 @@ public class ContourLines : IPlottable, IHasLine
     public void Update(Coordinates3d[, ] coordinateGrid)
     {
         _rectangularGrid = true;
-        bool hasCoordinates = false;
+        var hasCoordinates = false;
         double minZ = 0;
         double maxZ = 0;
 
-        foreach (Coordinates3d coordinate in coordinateGrid)
+        foreach (var coordinate in coordinateGrid)
         {
             if (!hasCoordinates)
             {
@@ -108,7 +108,7 @@ public class ContourLines : IPlottable, IHasLine
 
         MinZ = minZ;
         MaxZ = maxZ;
-        double[] levels = ContourLineLevels ?? GetAutomaticLevels();
+        var levels = ContourLineLevels ?? GetAutomaticLevels();
         Lines = Triangulation.RectangularGrid.GetContourLines(coordinateGrid, levels);
         UpdateAxisLimits();
     }
@@ -124,11 +124,11 @@ public class ContourLines : IPlottable, IHasLine
 
         for (int i = 0; i < Lines.Count; i++)
         {
-            PixelPath path = Axes.GetPixelPath(Lines[i].Path);
+            var path = Axes.GetPixelPath(Lines[i].Path);
 
             if (Colormap is not null)
             {
-                double fraction = (Lines[i].Z - MinZ) / (MaxZ - MinZ);
+                var fraction = (Lines[i].Z - MinZ) / (MaxZ - MinZ);
                 LineStyle.Color = Colormap.GetColor(fraction);
             }
 
@@ -147,8 +147,7 @@ public class ContourLines : IPlottable, IHasLine
     /// <returns>The automatically generated contour levels.</returns>
     private double[] GetAutomaticLevels()
     {
-        int levelCount = ContourLineCount + EndpointLevelCount;
-        double[] levels = new double[levelCount];
+        var levels = new double[(ContourLineCount + EndpointLevelCount)];
         for (int i = 0; i < levels.Length; i++)
         {
             levels[i] = MinZ + ((MaxZ - MinZ) * i / (ContourLineCount + 1));
@@ -161,9 +160,9 @@ public class ContourLines : IPlottable, IHasLine
     private void UpdateAxisLimits()
     {
         ExpandingAxisLimits limits = new();
-        foreach (ContourLine line in Lines)
+        foreach (var line in Lines)
         {
-            foreach (Coordinates point in line.Path.Points)
+            foreach (var point in line.Path.Points)
             {
                 limits.Expand(point);
             }

@@ -21,20 +21,20 @@ public static class DataOperations
         Justification = "Changing this public rectangular-array API to jagged arrays would break compatibility.")]
     public static double[, ] ResizeHalf(double[, ] values)
     {
-        int height = values.GetLength(0);
-        int width = values.GetLength(1);
+        var height = values.GetLength(0);
+        var width = values.GetLength(1);
 
-        int heightNew = height / ReductionFactor;
-        int widthNew = width / ReductionFactor;
-        double[, ] output = new double[heightNew, widthNew];
+        var heightNew = height / ReductionFactor;
+        var widthNew = width / ReductionFactor;
+        var output = new double[heightNew, widthNew];
 
         for (int y = 0; y < heightNew; y++)
         {
             for (int x = 0; x < widthNew; x++)
             {
-                int sourceY = y * ReductionFactor;
-                int sourceX = x * ReductionFactor;
-                double sum = values[sourceY, sourceX]
+                var sourceY = y * ReductionFactor;
+                var sourceX = x * ReductionFactor;
+                var sum = values[sourceY, sourceX]
                     + values[sourceY + 1, sourceX]
                     + values[sourceY, sourceX + 1]
                     + values[sourceY + 1, sourceX + 1];
@@ -54,9 +54,9 @@ public static class DataOperations
         Justification = "Changing this public rectangular-array API to jagged arrays would break compatibility.")]
     public static double[, ] ReplaceNullWithNaN(double?[, ] values)
     {
-        int height = values.GetLength(0);
-        int width = values.GetLength(1);
-        double[, ] output = new double[height, width];
+        var height = values.GetLength(0);
+        var width = values.GetLength(1);
+        var output = new double[height, width];
 
         for (int y = 0; y < height; y++)
         {
@@ -78,9 +78,9 @@ public static class DataOperations
         Justification = "Changing this public rectangular-array API to jagged arrays would break compatibility.")]
     public static double?[, ] ReplaceNaNWithNull(double[, ] values)
     {
-        int height = values.GetLength(0);
-        int width = values.GetLength(1);
-        double?[, ] output = new double?[height, width];
+        var height = values.GetLength(0);
+        var width = values.GetLength(1);
+        var output = new double?[height, width];
 
         for (int y = 0; y < height; y++)
         {
@@ -121,14 +121,14 @@ public static class DataOperations
     {
         ArgumentChecks.ThrowIfNull(arrays, nameof(arrays));
 
-        using IEnumerator<double[]> enumerator = arrays.GetEnumerator();
+        using var enumerator = arrays.GetEnumerator();
         if (!enumerator.MoveNext())
         {
             throw new InvalidOperationException("Sequence contains no elements");
         }
 
-        double[] firstArray = enumerator.Current;
-        double[] result = new double[firstArray.Length];
+        var firstArray = enumerator.Current;
+        var result = new double[firstArray.Length];
         AddValues(firstArray, result);
 
         while (enumerator.MoveNext())

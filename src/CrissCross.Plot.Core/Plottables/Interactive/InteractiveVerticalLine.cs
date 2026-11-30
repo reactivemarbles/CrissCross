@@ -77,7 +77,7 @@ public class InteractiveVerticalLine : LabelStyleProperties, IPlottable, IRender
             return;
         }
 
-        float x = Axes.GetPixelX(X);
+        var x = Axes.GetPixelX(X);
         PixelLine line = new(x, rp.DataRect.Bottom, x, rp.DataRect.Top);
         LineStyle.Render(rp.Canvas, line, rp.Paint);
     }
@@ -91,13 +91,13 @@ public class InteractiveVerticalLine : LabelStyleProperties, IPlottable, IRender
             return;
         }
 
-        float x = Axes.GetPixelX(X);
+        var x = Axes.GetPixelX(X);
         if (!rp.DataRect.ContainsX(x))
         {
             return;
         }
 
-        float y = LabelOppositeAxis
+        var y = LabelOppositeAxis
             ? rp.DataRect.Top - LabelStyle.PixelPadding.Top
             : rp.DataRect.Bottom + LabelStyle.PixelPadding.Bottom;
         LabelStyle.Alignment = LabelOppositeAxis

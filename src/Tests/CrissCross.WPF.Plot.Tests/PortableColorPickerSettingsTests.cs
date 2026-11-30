@@ -431,7 +431,7 @@ public sealed class PortableColorPickerSettingsTests
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
-            T result = default!;
+            var result = default(T)!;
             Exception? failure = null;
             var previous = RxSchedulers.MainThreadScheduler;
             var previousContext = SynchronizationContext.Current;
@@ -496,7 +496,7 @@ public sealed class PortableColorPickerSettingsTests
         var completion = new TaskCompletionSource<TResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
-            TResult result = default!;
+            var result = default(TResult)!;
             Exception? failure = null;
             var previous = RxSchedulers.MainThreadScheduler;
             var previousContext = SynchronizationContext.Current;

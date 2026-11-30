@@ -198,17 +198,17 @@ public class LabelStyle
             return new() { Size = Image.Size, LineHeight = Image.Height, LineWidths = [Image.Width], VerticalOffset = 0, Bottom = 0, };
         }
 
-        string[] lines = string.IsNullOrEmpty(text) ? [] : text.Split('\n');
+        var lines = string.IsNullOrEmpty(text) ? [] : text.Split('\n');
         ApplyToPaint(paint);
         (float lineHeight, SKFontMetrics metrics) = paint.GetFontMetrics();
-        float[] lineWidths = new float[lines.Length];
+        var lineWidths = new float[lines.Length];
         for (int i = 0; i < lines.Length; i++)
         {
             lineWidths[i] = paint.MeasureText(lines[i]).Width;
         }
 
         float maxWidth = 0;
-        foreach (float lineWidth in lineWidths)
+        foreach (var lineWidth in lineWidths)
         {
             if (lineWidth > maxWidth)
             {
@@ -218,7 +218,7 @@ public class LabelStyle
 
         PixelSize size = new(maxWidth, lineHeight * lines.Length);
 
-        float verticalOffset = metrics.Top + metrics.CapHeight - (metrics.Bottom / HalfDivisor);
+        var verticalOffset = metrics.Top + metrics.CapHeight - (metrics.Bottom / HalfDivisor);
 
         return new() { Size = size, LineHeight = lineHeight, LineWidths = lineWidths, VerticalOffset = verticalOffset, Bottom = metrics.Bottom, };
     }
@@ -235,14 +235,14 @@ public class LabelStyle
     /// <returns>The label's render location.</returns>
     public Pixel GetRenderLocation(PixelRect rect, Alignment rectAlignment, float offsetX, float offsetY, Paint paint)
     {
-        PixelSize textSize = Measure(Text, paint).Size;
+        var textSize = Measure(Text, paint).Size;
         if (Alignment != Alignment.UpperLeft)
         {
             throw new NotSupportedException("This method only works for labels with upper-left aligned text.");
         }
 
-        float x = GetHorizontalLocation(rect, rectAlignment, textSize.Width, offsetX);
-        float y = GetVerticalLocation(rect, rectAlignment, textSize.Height, offsetY);
+        var x = GetHorizontalLocation(rect, rectAlignment, textSize.Width, offsetX);
+        var y = GetVerticalLocation(rect, rectAlignment, textSize.Height, offsetY);
         return new(x, y);
 
         static float GetHorizontalLocation(PixelRect bounds, Alignment alignment, float textWidth, float horizontalOffset) => alignment switch
@@ -295,8 +295,8 @@ public class LabelStyle
         }
 
         ApplyToPaint(paint);
-        MeasuredText measured = Measure(Text, paint);
-        PixelRect textRect = measured.Rect(Alignment);
+        var measured = Measure(Text, paint);
+        var textRect = measured.Rect(Alignment);
 
         CanvasState canvasState = new(canvas);
         canvasState.Save();
@@ -326,16 +326,18 @@ public class LabelStyle
     public (string text, float height) MeasureHighestString(string[] strings, Paint paint)
     {
         float maxHeight = 0;
-        string maxText = string.Empty;
+        var maxText = string.Empty;
 
         for (int i = 0; i < strings.Length; i++)
         {
-            PixelSize size = Measure(strings[i], paint).Size;
-            if (size.Height > maxHeight)
+            var size = Measure(strings[i], paint).Size;
+            if (!(size.Height > maxHeight))
             {
-                maxHeight = size.Height;
-                maxText = strings[i];
+                continue;
             }
+
+            maxHeight = size.Height;
+            maxText = strings[i];
         }
 
         return (maxText, maxHeight);
@@ -348,16 +350,18 @@ public class LabelStyle
     public (string text, PixelLength width) MeasureWidestString(string[] strings, Paint paint)
     {
         float maxWidth = 0;
-        string maxText = string.Empty;
+        var maxText = string.Empty;
 
         for (int i = 0; i < strings.Length; i++)
         {
-            PixelSize size = Measure(strings[i], paint).Size;
-            if (size.Width > maxWidth)
+            var size = Measure(strings[i], paint).Size;
+            if (!(size.Width > maxWidth))
             {
-                maxWidth = size.Width;
-                maxText = strings[i];
+                continue;
             }
+
+            maxWidth = size.Width;
+            maxText = strings[i];
         }
 
         return (maxText, maxWidth);
@@ -420,7 +424,7 @@ public class LabelStyle
             return;
         }
 
-        PixelRect backgroundRect = textRect.Expand(PixelPadding);
+        var backgroundRect = textRect.Expand(PixelPadding);
         ApplyBorderPaint(paint);
         Drawing.DrawRoundRectangle(canvas, backgroundRect, paint, BorderRadiusX, BorderRadiusY);
     }
@@ -439,7 +443,7 @@ public class LabelStyle
         }
 
         ApplyTextPaint(paint);
-        float verticalOffset = bottom ? -measured.Bottom : measured.VerticalOffset;
+        var verticalOffset = bottom ? -measured.Bottom : measured.VerticalOffset;
 
 #if NETFRAMEWORK
         if (Text.IndexOf('\n') >= 0)
@@ -464,14 +468,14 @@ public class LabelStyle
     /// <param name="verticalOffset">The vertical offset from the measured baseline.</param>
     private void DrawMultilineText(SKCanvas canvas, string[] lines, in MeasuredText measured, Paint paint, PixelRect textRect, float verticalOffset)
     {
-        float lineHeight = LineSpacing ?? paint.FontSpacing;
-        float horizontalFraction = Alignment.HorizontalFraction();
+        var lineHeight = LineSpacing ?? paint.FontSpacing;
+        var horizontalFraction = Alignment.HorizontalFraction();
 
         for (int i = 0; i < lines.Length; i++)
         {
-            float horizontalOffset = GetHorizontalOffset(horizontalFraction, textRect.Width, measured.LineWidths[i]);
-            float pixelX = textRect.Left + horizontalOffset;
-            float pixelY = textRect.Top + ((i + 1) * lineHeight) + verticalOffset;
+            var horizontalOffset = GetHorizontalOffset(horizontalFraction, textRect.Width, measured.LineWidths[i]);
+            var pixelX = textRect.Left + horizontalOffset;
+            var pixelY = textRect.Top + ((i + 1) * lineHeight) + verticalOffset;
             DrawTextLine(canvas, lines[i], new(pixelX, pixelY), paint);
         }
 
@@ -519,7 +523,7 @@ public class LabelStyle
     /// <param name="textWidth">The width of the rendered text.</param>
     private void DrawUnderline(SKCanvas canvas, Paint paint, Pixel location, float textWidth)
     {
-        float underlineY = location.Y + (float)UnderlineOffset;
+        var underlineY = location.Y + (float)UnderlineOffset;
         paint.StrokeWidth = (float)UnderlineWidth;
         paint.IsStroke = true;
         PixelLine line = new(location.X, underlineY, location.X + textWidth, underlineY);
@@ -533,8 +537,8 @@ public class LabelStyle
     /// <param name="textRect">The measured text rectangle.</param>
     private void DrawBackground(SKCanvas canvas, Pixel px, Paint paint, PixelRect textRect)
     {
-        PixelRect backgroundRect = textRect.Expand(PixelPadding);
-        PixelRect shadowRect = backgroundRect.WithOffset(ShadowOffset);
+        var backgroundRect = textRect.Expand(PixelPadding);
+        var shadowRect = backgroundRect.WithOffset(ShadowOffset);
 
         if (ShadowColor != Colors.Transparent)
         {

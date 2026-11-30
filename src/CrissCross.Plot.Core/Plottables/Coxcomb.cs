@@ -10,10 +10,7 @@ public class Coxcomb : PieBase
     /// <summary>Initializes a new instance of the <see cref="Coxcomb"/> class.</summary>
     /// <param name="slices">The slices displayed by the plot.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2241", Justification = "The constructor assigns the inherited Slices property without hiding its public API.")]
-    public Coxcomb(IList<PieSlice> slices)
-    {
-        Slices = slices;
-    }
+    public Coxcomb(IList<PieSlice> slices) => Slices = slices;
 
     /// <summary>Gets or sets the axis used to render the radial grid.</summary>
     public IStarAxis StarAxis { get; set; } = new StarAxes.CircularStarAxis();
@@ -23,7 +20,7 @@ public class Coxcomb : PieBase
     public override AxisLimits GetAxisLimits()
     {
         double maxRadius = GetMaximumRadius(GetNormalizedSlices());
-        double radius = Math.Max(maxRadius * SliceLabelDistance, maxRadius) + Padding;
+        var radius = Math.Max(maxRadius * SliceLabelDistance, maxRadius) + Padding;
         return new(-radius, radius, -radius, radius);
     }
 
@@ -33,13 +30,13 @@ public class Coxcomb : PieBase
     {
         rp.Paint.IsAntialias = true;
 
-        float startAngle = (float)Rotation.Degrees;
-        float[] sliceSizes = GetNormalizedSlices();
+        var startAngle = (float)Rotation.Degrees;
+        var sliceSizes = GetNormalizedSlices();
         double maxRadius = GetMaximumRadius(sliceSizes);
         StarAxis.Render(rp, Axes, maxRadius, Slices.Count, startAngle);
 
-        Pixel origin = Axes.GetPixel(Coordinates.Origin);
-        float rotationPerSlice = CoxcombConstants.FullCircleDegrees / Slices.Count;
+        var origin = Axes.GetPixel(Coordinates.Origin);
+        var rotationPerSlice = CoxcombConstants.FullCircleDegrees / Slices.Count;
 
         using SKAutoCanvasRestore _ = new(rp.Canvas);
         rp.Canvas.Translate(origin.X, origin.Y);
@@ -49,11 +46,11 @@ public class Coxcomb : PieBase
         for (int i = 0; i < Slices.Count; i++)
         {
             rp.Canvas.RotateDegrees(rotationPerSlice);
-            SKPoint point = GetRotatedPoint(sliceSizes[i], 0F);
+            var point = GetRotatedPoint(sliceSizes[i], 0F);
 
-            float minX = Math.Abs(Axes.GetPixelX(sliceSizes[i]) - origin.X);
-            float minY = Math.Abs(Axes.GetPixelY(sliceSizes[i]) - origin.Y);
-            float radius = Math.Min(minX, minY);
+            var minX = Math.Abs(Axes.GetPixelX(sliceSizes[i]) - origin.X);
+            var minY = Math.Abs(Axes.GetPixelY(sliceSizes[i]) - origin.Y);
+            var radius = Math.Min(minX, minY);
             SKRect rect = new(-radius, -radius, radius, radius);
 
             using SKPathBuilder builder = new();
@@ -69,18 +66,17 @@ public class Coxcomb : PieBase
                 builder.AddOval(rect);
             }
 
-            using SKPath path = builder.Detach();
+            using var path = builder.Detach();
             Slices[i].Fill.ApplyToPaint(rp.Paint, new(origin, radius));
-            SKShader? shader = rp.Paint.SKShader?.WithLocalMatrix(SKMatrix.CreateRotationDegrees((-rotationPerSlice * i) - startAngle));
+            var shader = rp.Paint.SKShader?.WithLocalMatrix(SKMatrix.CreateRotationDegrees((-rotationPerSlice * i) - startAngle));
             Drawing.DrawPath(rp.Canvas, rp.Paint, path, shader);
             Drawing.DrawPath(rp.Canvas, rp.Paint, path, LineStyle);
 
             double cumulativeRotation = i * rotationPerSlice;
-            double halfSliceRotation = rotationPerSlice * CoxcombConstants.Half;
-            double labelAngle = -(cumulativeRotation + startAngle + halfSliceRotation) * Math.PI / CoxcombConstants.DegreesPerHalfTurn;
-            double x = SliceLabelDistance * maxRadius * Math.Cos(labelAngle);
-            double y = SliceLabelDistance * maxRadius * Math.Sin(labelAngle);
-            Pixel labelPixel = Axes.GetPixel(new(x, y));
+            var labelAngle = -(cumulativeRotation + startAngle + (rotationPerSlice * CoxcombConstants.Half)) * Math.PI / CoxcombConstants.DegreesPerHalfTurn;
+            var x = SliceLabelDistance * maxRadius * Math.Cos(labelAngle);
+            var y = SliceLabelDistance * maxRadius * Math.Sin(labelAngle);
+            var labelPixel = Axes.GetPixel(new(x, y));
 
             using var textTransform = new SKAutoCanvasRestore(rp.Canvas);
             rp.CanvasState.RotateDegrees((float)-cumulativeRotation - startAngle);
@@ -99,7 +95,7 @@ public class Coxcomb : PieBase
             throw new InvalidOperationException("Sequence contains no elements");
         }
 
-        float maximumRadius = normalizedSlices[0];
+        var maximumRadius = normalizedSlices[0];
         for (int i = 1; i < normalizedSlices.Length; i++)
         {
             maximumRadius = Math.Max(maximumRadius, normalizedSlices[i]);
@@ -114,7 +110,7 @@ public class Coxcomb : PieBase
     /// <returns>The point expressed in pixel-like coordinate units.</returns>
     private static SKPoint GetRotatedPoint(double radius, double angleInDegrees)
     {
-        Coordinates point = new PolarCoordinates(radius, Angle.FromDegrees(angleInDegrees)).ToCartesian();
+        var point = new PolarCoordinates(radius, Angle.FromDegrees(angleInDegrees)).ToCartesian();
         return new((float)point.X, (float)point.Y);
     }
 
@@ -123,12 +119,12 @@ public class Coxcomb : PieBase
     private float[] GetNormalizedSlices()
     {
         double total = 0;
-        foreach (PieSlice slice in Slices)
+        foreach (var slice in Slices)
         {
             total += slice.Value;
         }
 
-        float[] normalizedSlices = new float[Slices.Count];
+        var normalizedSlices = new float[Slices.Count];
         for (int i = 0; i < Slices.Count; i++)
         {
             normalizedSlices[i] = (float)(Slices[i].Value / total);

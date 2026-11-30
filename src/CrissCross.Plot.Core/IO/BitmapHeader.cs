@@ -119,10 +119,10 @@ public readonly struct BitmapHeader : IEquatable<BitmapHeader>
     /// <returns>The hash code.</returns>
     public override int GetHashCode()
     {
-        int firstHalf = CrissCross.Plot.HashCodeCombiner.Combine(
+        var firstHalf = CrissCross.Plot.HashCodeCombiner.Combine(
             CrissCross.Plot.HashCodeCombiner.Combine(MagicNumberHighByte, MagicNumberLowByte, Size, Reserved1, Reserved2),
             CrissCross.Plot.HashCodeCombiner.Combine(Offset, BitmapInfoHeaderSize, Width));
-        int secondHalf = CrissCross.Plot.HashCodeCombiner.Combine(
+        var secondHalf = CrissCross.Plot.HashCodeCombiner.Combine(
             CrissCross.Plot.HashCodeCombiner.Combine(Height, ColorPlanes, BitsPerPixel, CompressionMethod, PixelSize),
             CrissCross.Plot.HashCodeCombiner.Combine(HorizontalResolution, VerticalResolution, ColorsInPalette));
         return CrissCross.Plot.HashCodeCombiner.Combine(firstHalf, secondHalf, ImportantColors);

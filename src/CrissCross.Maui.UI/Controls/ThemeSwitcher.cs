@@ -65,8 +65,7 @@ public class ThemeSwitcher : ContentView
     /// <returns><c>true</c> when the command was invoked; otherwise, <c>false</c>.</returns>
     public bool SelectTheme(ThemeChoice choice)
     {
-        var state = ThemeState ?? DefaultThemeState;
-        if (!state.SupportsChoice(choice) || ChangeThemeCommand?.CanExecute(choice) != true)
+        if (!(ThemeState ?? DefaultThemeState).SupportsChoice(choice) || ChangeThemeCommand?.CanExecute(choice) != true)
         {
             return false;
         }

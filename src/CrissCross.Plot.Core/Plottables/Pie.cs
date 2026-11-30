@@ -9,10 +9,7 @@ public class Pie : PieBase
     /// <summary>Initializes a new instance of the <see cref="Pie"/> class with the specified slices.</summary>
     /// <param name="slices">The slices displayed by the plot.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2241", Justification = "Retained as an explicit public constructor for binary compatibility.")]
-    public Pie(IList<PieSlice> slices)
-    {
-        Slices = slices;
-    }
+    public Pie(IList<PieSlice> slices) => Slices = slices;
 
     /// <summary>Gets or sets the radius of the pie.</summary>
     public double Radius { get; set; } = 1.0;
@@ -27,7 +24,7 @@ public class Pie : PieBase
     /// <returns>The axis limits of the pie and its labels.</returns>
     public override AxisLimits GetAxisLimits()
     {
-        double radius = Math.Max(SliceLabelDistance, Radius + ExplodeFraction) + Padding;
+        var radius = Math.Max(SliceLabelDistance, Radius + ExplodeFraction) + Padding;
         return new(-radius, radius, -radius, radius);
     }
 
@@ -35,24 +32,24 @@ public class Pie : PieBase
     /// <param name="rp">The render context.</param>
     public override void Render(RenderPack rp)
     {
-        Pixel origin = Axes.GetPixel(Coordinates.Origin);
-        float minX = Math.Abs(Axes.GetPixelX(Radius) - origin.X);
-        float minY = Math.Abs(Axes.GetPixelY(Radius) - origin.Y);
-        float outerRadius = Math.Min(minX, minY);
+        var origin = Axes.GetPixel(Coordinates.Origin);
+        var minX = Math.Abs(Axes.GetPixelX(Radius) - origin.X);
+        var minY = Math.Abs(Axes.GetPixelY(Radius) - origin.Y);
+        var outerRadius = Math.Min(minX, minY);
         double totalValue = 0;
-        foreach (PieSlice slice in Slices)
+        foreach (var slice in Slices)
         {
             totalValue += slice.Value;
         }
 
-        Angle totalAngle = Rotation;
-        foreach (PieSlice slice in Slices)
+        var totalAngle = Rotation;
+        foreach (var slice in Slices)
         {
             using SKAutoCanvasRestore _ = new(rp.Canvas);
-            Angle sliceAngle = Angle.FromFraction(slice.Value / totalValue);
-            Angle centerAngle = totalAngle + (sliceAngle / PieConstants.HalfCircleDivisor);
+            var sliceAngle = Angle.FromFraction(slice.Value / totalValue);
+            var centerAngle = totalAngle + (sliceAngle / PieConstants.HalfCircleDivisor);
             PolarCoordinates slicePolar = new(ExplodeFraction * outerRadius, centerAngle);
-            Coordinates explosionOffset = slicePolar.ToCartesian();
+            var explosionOffset = slicePolar.ToCartesian();
             rp.Canvas.Translate((float)(origin.X + explosionOffset.X), (float)(origin.Y + explosionOffset.Y));
 
             if (DonutFraction > 0)
@@ -64,9 +61,9 @@ public class Pie : PieBase
                 RenderSlice(rp, rp.Paint, LineStyle, slice.Fill, outerRadius, (float)sliceAngle.Degrees, (float)totalAngle.Degrees);
             }
 
-            Coordinates textPolar = slicePolar.WithRadius(Radius * SliceLabelDistance).ToCartesian();
+            var textPolar = slicePolar.WithRadius(Radius * SliceLabelDistance).ToCartesian();
             textPolar.Y = -textPolar.Y;
-            Pixel labelPixel = Axes.GetPixel(textPolar) - origin;
+            var labelPixel = Axes.GetPixel(textPolar) - origin;
             slice.LabelStyle.Render(rp.Canvas, labelPixel, rp.Paint);
             totalAngle += sliceAngle;
         }
@@ -83,7 +80,7 @@ public class Pie : PieBase
     protected virtual void RenderDonutSlice(RenderPack rp, Paint paint, LineStyle lineStyle, FillStyle fillStyle, float radius, float sliceAngle, float startAngle)
     {
         PixelRect outerRect = new(-radius, radius, -radius, radius);
-        float innerRadius = radius * (float)DonutFraction;
+        var innerRadius = radius * (float)DonutFraction;
         PixelRect innerRect = new(-innerRadius, innerRadius, -innerRadius, innerRadius);
         if (Math.Abs(sliceAngle) < PieConstants.FullCircleDegrees)
         {

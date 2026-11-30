@@ -25,12 +25,12 @@ public class LogMinorTickGenerator : IMinorTickGenerator
         }
 
         // determine range of major ticks to iterate (assume even spacing of all ticks)
-        double deltaMajor = majorTicks[1] - majorTicks[0];
-        double lowestMajor = majorTicks[0] - deltaMajor;
-        double highestMajor = majorTicks[^1] + deltaMajor;
+        var deltaMajor = majorTicks[1] - majorTicks[0];
+        var lowestMajor = majorTicks[0] - deltaMajor;
+        var highestMajor = majorTicks[^1] + deltaMajor;
 
         // Precalculate the log-distributed offset positions between major ticks.
-        int offsetCount = Divisions - 1;
+        var offsetCount = Divisions - 1;
         if (offsetCount < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(Divisions));
@@ -46,7 +46,7 @@ public class LogMinorTickGenerator : IMinorTickGenerator
         List<double> minorTicks = [];
         for (double major = lowestMajor; major <= highestMajor; major += deltaMajor)
         {
-            foreach (double offset in minorTickOffsets)
+            foreach (var offset in minorTickOffsets)
             {
                 minorTicks.Add(major + offset);
             }

@@ -37,10 +37,7 @@ public class SymbolIcon : FontIcon
     }
 
     /// <summary>Initializes a new instance of the <see cref="SymbolIcon"/> class.</summary>
-    public SymbolIcon()
-    {
-        FontFamily = new("Segoe Fluent Icons, Segoe MDL2 Assets");
-    }
+    public SymbolIcon() => FontFamily = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
     /// <summary>Initializes a new instance of the <see cref="SymbolIcon"/> class.</summary>
     /// <param name="symbol">The symbol.</param>

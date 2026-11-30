@@ -43,11 +43,13 @@ public partial class RichTextBox
         {
             foreach (var paragraph in paragraphs)
             {
-                if (paragraph.LocalName == "li" && paragraph.ParentElement?.LocalName == "ol")
+                if (paragraph.LocalName != "li" || paragraph.ParentElement?.LocalName != "ol")
                 {
-                    paragraph.SetAttribute("value", start.ToString(CultureInfo.InvariantCulture));
-                    start++;
+                    continue;
                 }
+
+                paragraph.SetAttribute("value", start.ToString(CultureInfo.InvariantCulture));
+                start++;
             }
         });
     }

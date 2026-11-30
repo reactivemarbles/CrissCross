@@ -223,7 +223,7 @@ public sealed class CircularBufferTests
         CircularBuffer<int> buffer = new(BufferCapacity);
         buffer.Add(SecondItem);
         buffer.Add(ThirdItem);
-        int[] destination = new int[DestinationLength];
+        var destination = new int[DestinationLength];
 
         buffer.CopyTo(destination, 1);
 
@@ -240,17 +240,17 @@ public sealed class CircularBufferTests
     public async Task ToArrayAndEnumerators_PreserveLogicalOrder()
     {
         CircularBuffer<int> buffer = new(SmallBufferCapacity);
-        int[] empty = buffer.ToArray();
+        var empty = buffer.ToArray();
         buffer.Add(FirstItem);
         buffer.Add(SecondItem);
         buffer.Add(ThirdItem);
-        int[] copy = buffer.ToArray();
+        var copy = buffer.ToArray();
         copy[0] = MissingItem;
 
         await Assert.That(empty.Length).IsEqualTo(0);
         await AssertContents(buffer, SecondItem, ThirdItem);
         await Assert.That(buffer.SequenceEqual([SecondItem, ThirdItem])).IsTrue();
-        IEnumerator enumerator = ((IEnumerable)buffer).GetEnumerator();
+        var enumerator = ((IEnumerable)buffer).GetEnumerator();
         await Assert.That(enumerator.MoveNext()).IsTrue();
         await Assert.That(enumerator.Current).IsEqualTo(SecondItem);
         await Assert.That(enumerator.MoveNext()).IsTrue();

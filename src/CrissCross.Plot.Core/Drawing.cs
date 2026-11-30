@@ -121,7 +121,7 @@ public static class Drawing
     /// <param name="lineStyle">The stroke configuration; rendering is skipped when it cannot be rendered.</param>
     public static void DrawLines(SKCanvas canvas, Paint paint, IEnumerable<PixelLine> pixelLines, LineStyle lineStyle)
     {
-        foreach (PixelLine line in pixelLines)
+        foreach (var line in pixelLines)
         {
             DrawLine(canvas, paint, line.Pixel1, line.Pixel2, lineStyle);
         }
@@ -139,7 +139,7 @@ public static class Drawing
             return;
         }
 
-        Pixel[] pixelArray = CopyPixels(pixels);
+        var pixelArray = CopyPixels(pixels);
         if (pixelArray.Length < MinimumLinePointCount)
         {
             return;
@@ -151,7 +151,7 @@ public static class Drawing
             paint.StrokeWidth = HairlineStrokeWidth / canvas.TotalMatrix.ScaleX;
         }
 
-        using SKPath path = StraightLineStrategy.GetPath(pixelArray);
+        using var path = StraightLineStrategy.GetPath(pixelArray);
         canvas.DrawPath(path, paint.SKPaint);
     }
 
@@ -212,12 +212,12 @@ public static class Drawing
             return;
         }
 
-        Pixel[] pixelArray = CopyPixels(pixels);
+        var pixelArray = CopyPixels(pixels);
         using SKPathBuilder builder = new();
         builder.MoveTo(pixelArray[0].ToSKPoint());
         for (int i = 1; i < pixelArray.Length; i++)
         {
-            Pixel px = pixelArray[i];
+            var px = pixelArray[i];
             builder.LineTo(px.ToSKPoint());
         }
 
@@ -226,7 +226,7 @@ public static class Drawing
             builder.LineTo(pixelArray[0].ToSKPoint());
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         DrawPath(canvas, paint, path, lineStyle);
     }
 
@@ -246,12 +246,12 @@ public static class Drawing
             return;
         }
 
-        Pixel[] pixelArray = CopyPixels(pixels);
+        var pixelArray = CopyPixels(pixels);
         using SKPathBuilder builder = new();
         builder.MoveTo(pixelArray[0].ToSKPoint());
         for (int i = 1; i < pixelArray.Length; i++)
         {
-            Pixel px = pixelArray[i];
+            var px = pixelArray[i];
             builder.LineTo(px.ToSKPoint());
         }
 
@@ -260,7 +260,7 @@ public static class Drawing
             builder.LineTo(pixelArray[0].ToSKPoint());
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         DrawPath(canvas, paint, path, lineStyle);
 
         if (!labelStyle.IsVisible)
@@ -272,7 +272,7 @@ public static class Drawing
 
         var measuredText = paint.MeasureText(label).Width;
         using SKPathMeasure pathMeasure = new(path, false, PathMeasurePrecisionScale);
-        float horizontalOffset = (pathMeasure.Length / PathTextCenterDivisor) - (measuredText / PathTextCenterDivisor);
+        var horizontalOffset = (pathMeasure.Length / PathTextCenterDivisor) - (measuredText / PathTextCenterDivisor);
         const float verticalOffset = 0;
         DrawTextOnPath(canvas, paint, path, label, horizontalOffset, verticalOffset);
     }
@@ -363,16 +363,16 @@ public static class Drawing
             return;
         }
 
-        Pixel[] pixelArray = CopyPixels(pixels);
+        var pixelArray = CopyPixels(pixels);
         using SKPathBuilder builder = new();
         builder.MoveTo(pixelArray[0].ToSKPoint());
         for (int i = 1; i < pixelArray.Length; i++)
         {
-            Pixel px = pixelArray[i];
+            var px = pixelArray[i];
             builder.LineTo(px.ToSKPoint());
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         fillStyle.ApplyToPaint(paint, rect);
         canvas.DrawPath(path, paint.SKPaint);
     }
@@ -412,17 +412,17 @@ public static class Drawing
             return;
         }
 
-        Pixel[] pixelArray = CopyPixels(pixels);
-        float minimumX = pixelArray[0].X;
-        float maximumX = pixelArray[0].X;
-        float minimumY = pixelArray[0].Y;
-        float maximumY = pixelArray[0].Y;
+        var pixelArray = CopyPixels(pixels);
+        var minimumX = pixelArray[0].X;
+        var maximumX = pixelArray[0].X;
+        var minimumY = pixelArray[0].Y;
+        var maximumY = pixelArray[0].Y;
 
         using SKPathBuilder builder = new();
         builder.MoveTo(pixelArray[0].ToSKPoint());
         for (int i = 1; i < pixelArray.Length; i++)
         {
-            Pixel px = pixelArray[i];
+            var px = pixelArray[i];
             builder.LineTo(px.ToSKPoint());
             minimumX = Math.Min(minimumX, px.X);
             maximumX = Math.Max(maximumX, px.X);
@@ -430,7 +430,7 @@ public static class Drawing
             maximumY = Math.Max(maximumY, px.Y);
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         PixelRect rect = new(minimumX, maximumX, maximumY, minimumY);
         FillPath(canvas, paint, path, fillStyle, rect);
     }
@@ -718,7 +718,7 @@ public static class Drawing
             paint.StrokeWidth = HairlineStrokeWidth / canvas.TotalMatrix.ScaleX;
         }
 
-        using SKPath path = GetEllipticalAnnularSector(rect, innerRect, startAngle, sweepAngle);
+        using var path = GetEllipticalAnnularSector(rect, innerRect, startAngle, sweepAngle);
         canvas.DrawPath(path, paint.SKPaint);
     }
 
@@ -744,7 +744,7 @@ public static class Drawing
 
         fillStyle.ApplyToPaint(paint, rect);
 
-        using SKPath path = GetEllipticalAnnularSector(rect, innerRect, startAngle, sweepAngle);
+        using var path = GetEllipticalAnnularSector(rect, innerRect, startAngle, sweepAngle);
         canvas.DrawPath(path, paint.SKPaint);
     }
 
@@ -796,7 +796,7 @@ public static class Drawing
         using SKPathBuilder builder = new() { FillType = SKPathFillType.EvenOdd };
         builder.AddOval(outerRect.ToSKRect());
         builder.AddOval(innerRect.ToSKRect());
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
 
         canvas.DrawPath(path, paint.SKPaint);
 
@@ -866,7 +866,7 @@ public static class Drawing
             return;
         }
 
-        IMarker marker = style.CustomRenderer ?? style.Shape.GetMarker();
+        var marker = style.CustomRenderer ?? style.Shape.GetMarker();
 
         marker.Render(canvas, paint, pixel, style.Size, style);
     }
@@ -883,9 +883,9 @@ public static class Drawing
             return;
         }
 
-        IMarker marker = style.CustomRenderer ?? style.Shape.GetMarker();
+        var marker = style.CustomRenderer ?? style.Shape.GetMarker();
 
-        foreach (Pixel pixel in pixels)
+        foreach (var pixel in pixels)
         {
             marker.Render(canvas, paint, pixel, style.Size, style);
         }
@@ -904,11 +904,11 @@ public static class Drawing
             return;
         }
 
-        IMarker marker = style.CustomRenderer ?? style.Shape.GetMarker();
+        var marker = style.CustomRenderer ?? style.Shape.GetMarker();
 
         for (int i = 0; i < pixels.Count; i++)
         {
-            Pixel pixel = pixels[i];
+            var pixel = pixels[i];
             style.MarkerColor = colormap.GetColor(i, pixels.Count);
             marker.Render(canvas, paint, pixel, style.Size, style);
         }
@@ -921,7 +921,7 @@ public static class Drawing
     /// <returns>The bitmap containing the supplied pixels.</returns>
     public static SKBitmap BitmapFromArgbs(uint[] argbs, int width, int height)
     {
-        GCHandle handle = GCHandle.Alloc(argbs, GCHandleType.Pinned);
+        var handle = GCHandle.Alloc(argbs, GCHandleType.Pinned);
 
         // We need to specify a colour type for platforms where BGRA is not the default
         // BGRA is the SKia name for ARGB, the ambiguity in naming comes from endianness
@@ -1052,16 +1052,16 @@ public static class Drawing
         Angle Correct(Angle angle)
         {
             // Calculate the coordinates on the circle
-            double x = Math.Cos(angle.Radians);
-            double y = Math.Sin(angle.Radians);
+            var x = Math.Cos(angle.Radians);
+            var y = Math.Sin(angle.Radians);
 
             // Map back to the ellipse and use atan2 to calculate the corrected angle
             var correctAngle =
                 Angle.FromRadians(Math.Atan2(y * rect.Right, x * rect.Bottom));
 
             // Map back to the original range
-            int absAngleDegrees = (int)Math.Abs(angle.Degrees);
-            int scalar = absAngleDegrees switch
+            var absAngleDegrees = (int)Math.Abs(angle.Degrees);
+            var scalar = absAngleDegrees switch
             {
                 < (int)HalfCircleDegrees => 0,
                 < (int)FullCircleDegrees => 1,
@@ -1075,12 +1075,11 @@ public static class Drawing
             };
         }
 
-        Angle start = startAngle;
-        Angle end = start + sweepAngle;
-        Angle correctedStart = Correct(start);
-        Angle correctedEnd = Correct(end);
-        Angle correctedSweep = correctedEnd - correctedStart;
-        return (correctedStart, correctedSweep);
+        var start = startAngle;
+        var end = start + sweepAngle;
+        var correctedStart = Correct(start);
+        var correctedEnd = Correct(end);
+        return (correctedStart, correctedEnd - correctedStart);
     }
 
     /// <summary>Creates the path for an elliptical annular sector.</summary>
@@ -1093,24 +1092,24 @@ public static class Drawing
     {
         (Angle correctedStart, Angle correctedSweep) =
             CorrectEllipseAngle(Angle.FromDegrees(startAngle), Angle.FromDegrees(sweepAngle), outerRect);
-        float start = (float)correctedStart.Degrees;
-        float sweep = (float)correctedSweep.Degrees;
+        var start = (float)correctedStart.Degrees;
+        var sweep = (float)correctedSweep.Degrees;
 
         static SKPoint GetPointOnEllipse(double centerX, double centerY, double a, double b, Angle theta)
         {
-            double x = centerX + (a * Math.Cos(theta.Radians));
-            double y = centerY + (b * Math.Sin(theta.Radians));
+            var x = centerX + (a * Math.Cos(theta.Radians));
+            var y = centerY + (b * Math.Sin(theta.Radians));
             return new((float)x, (float)y);
         }
 
-        SKPoint innerArcEndPoint = GetPointOnEllipse(
+        var innerArcEndPoint = GetPointOnEllipse(
             innerRect.Center.X,
             innerRect.Center.Y,
             innerRect.Right,
             innerRect.Bottom,
             correctedStart + correctedSweep);
 
-        SKPoint outerArcStartPoint = GetPointOnEllipse(
+        var outerArcStartPoint = GetPointOnEllipse(
             outerRect.Center.X,
             outerRect.Center.Y,
             outerRect.Right,

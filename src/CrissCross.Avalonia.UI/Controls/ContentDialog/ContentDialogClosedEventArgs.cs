@@ -15,10 +15,7 @@ public class ContentDialogClosedEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="ContentDialogClosedEventArgs"/> class.</summary>
     /// <param name="result">The dialog result.</param>
-    public ContentDialogClosedEventArgs(ContentDialogResult result)
-    {
-        Result = result;
-    }
+    public ContentDialogClosedEventArgs(ContentDialogResult result) => Result = result;
 
     /// <summary>Gets the dialog result.</summary>
     public ContentDialogResult Result { get; }

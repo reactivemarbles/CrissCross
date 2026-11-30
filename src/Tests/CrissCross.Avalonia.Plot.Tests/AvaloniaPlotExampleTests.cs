@@ -119,8 +119,7 @@ public sealed class AvaloniaPlotExampleTests
             bitmap.Save(imagePath, new PngBitmapEncoderOptions());
             var imageLength = new FileInfo(imagePath).Length;
             var theme = vm.IsLightTheme;
-            var restoredCount = chartModel.SeriesSettings.Count;
-            var result = (historicCount, studyCount, theme, restoredCount, imageLength,
+            var result = (historicCount, studyCount, theme, restoredCount: chartModel.SeriesSettings.Count, imageLength,
                 LiveCount: chartModel.PlotLinesCollectionUI.Count, Title: chart.ChartTitleTextBlock.Text, RightPanelVisible: chart.RightPropertiesPanel.IsVisible);
             window.Close();
             return result;

@@ -343,15 +343,17 @@ public partial class RichTextBox
 
         foreach (var list in document.QuerySelectorAll(markupElementName))
         {
-            if (list.PreviousElementSibling is { } previous && previous.LocalName == markupElementName && previous.Attributes.Length == 0 && list.Attributes.Length == 0)
+            if (!(list.PreviousElementSibling is { } previous) || previous.LocalName != markupElementName || previous.Attributes.Length != 0 || list.Attributes.Length != 0)
             {
-                while (list.FirstChild is { } child)
-                {
-                    _ = previous.AppendChild(child);
-                }
-
-                list.Remove();
+                continue;
             }
+
+            while (list.FirstChild is { } child)
+            {
+                _ = previous.AppendChild(child);
+            }
+
+            list.Remove();
         }
     });
 }

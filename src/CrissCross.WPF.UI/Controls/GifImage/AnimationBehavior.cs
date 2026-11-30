@@ -375,8 +375,7 @@ public static class AnimationBehavior
     /// <param name="e">The event arguments.</param>
     private static void AnimatorError(object? sender, AnimationErrorEventArgs e)
     {
-        var source = e.Source as UIElement;
-        source?.RaiseEvent(e);
+        (e.Source as UIElement)?.RaiseEvent(e);
     }
 
     /// <summary>Provides the CheckDesignMode member.</summary>

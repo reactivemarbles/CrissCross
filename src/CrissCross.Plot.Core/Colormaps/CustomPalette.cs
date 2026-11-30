@@ -28,7 +28,6 @@ public class CustomPalette : IColormap
     public Color GetColor(double position)
     {
         position = NumericConversion.Clamp(position, 0, 1);
-        int index = (int)((_colors.Length - 1) * position);
-        return _colors[index];
+        return _colors[(int)((_colors.Length - 1) * position)];
     }
 }

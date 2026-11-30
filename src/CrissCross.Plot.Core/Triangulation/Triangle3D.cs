@@ -74,14 +74,14 @@ public readonly record struct Triangle3D(int Index, IEnumerable<Coordinates3d> P
     /// <returns>The minimum and maximum Z coordinates.</returns>
     private (double Min, double Max) GetZRange()
     {
-        using IEnumerator<Coordinates3d> points = Points.GetEnumerator();
+        using var points = Points.GetEnumerator();
         if (!points.MoveNext())
         {
             throw new InvalidOperationException("Sequence contains no elements.");
         }
 
-        double min = points.Current.Z;
-        double max = points.Current.Z;
+        var min = points.Current.Z;
+        var max = points.Current.Z;
         while (points.MoveNext())
         {
             min = Math.Min(min, points.Current.Z);

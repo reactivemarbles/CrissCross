@@ -193,13 +193,15 @@ public partial class FormattedTextPresenter : TextBlock
                 }
             }
 
-            if (range.Child is Grid grid && range.Table is { } table)
+            if (!(range.Child is Grid grid) || !(range.Table is { } table))
             {
-                var position = HitTestTable(point, grid, table);
-                if (position.HasValue)
-                {
-                    return range.DocumentStart + position.Value;
-                }
+                continue;
+            }
+
+            var position = HitTestTable(point, grid, table);
+            if (position.HasValue)
+            {
+                return range.DocumentStart + position.Value;
             }
         }
 
@@ -220,13 +222,15 @@ public partial class FormattedTextPresenter : TextBlock
                 return paragraphCaret.Value;
             }
 
-            if (range.Table is { } table && range.Child is Grid grid)
+            if (!(range.Table is { } table) || !(range.Child is Grid grid))
             {
-                var rectangle = GetTableCaretRect(documentOffset - range.DocumentStart, grid, table);
-                if (rectangle.HasValue)
-                {
-                    return rectangle.Value;
-                }
+                continue;
+            }
+
+            var rectangle = GetTableCaretRect(documentOffset - range.DocumentStart, grid, table);
+            if (rectangle.HasValue)
+            {
+                return rectangle.Value;
             }
         }
 
@@ -527,11 +531,13 @@ public partial class FormattedTextPresenter : TextBlock
     {
         foreach (var segment in segments)
         {
-            if (segment.HyperlinkNavigationUri is { } uri && offset >= segment.StartIndex && offset < segment.EndIndex)
+            if (!(segment.HyperlinkNavigationUri is { } uri) || offset < segment.StartIndex || offset >= segment.EndIndex)
             {
-                HyperlinkActivated?.Invoke(this, new RichTextHyperlinkEventArgs(uri, segment.HyperlinkTarget));
-                return;
+                continue;
             }
+
+            HyperlinkActivated?.Invoke(this, new RichTextHyperlinkEventArgs(uri, segment.HyperlinkTarget));
+            return;
         }
     }
 
@@ -766,15 +772,17 @@ public partial class FormattedTextPresenter : TextBlock
     {
         for (var index = 0; index < grid.Children.Count; index++)
         {
-            if (grid.Children[index] is Border { Child: FormattedTextPresenter presenter } border)
+            if (!(grid.Children[index] is Border { Child: FormattedTextPresenter presenter } border))
             {
-                var cellPoint = this.TranslatePoint(point, presenter);
-                var borderPoint = this.TranslatePoint(point, border);
-                if (cellPoint is { } cellLocal && borderPoint is { } borderLocal
-                    && new Rect(border.Bounds.Size).Contains(borderLocal))
-                {
-                    return table.Cells[index].StartIndex + presenter.GetDocumentPosition(cellLocal);
-                }
+                continue;
+            }
+
+            var cellPoint = this.TranslatePoint(point, presenter);
+            var borderPoint = this.TranslatePoint(point, border);
+            if (cellPoint is { } cellLocal && borderPoint is { } borderLocal
+                && new Rect(border.Bounds.Size).Contains(borderLocal))
+            {
+                return table.Cells[index].StartIndex + presenter.GetDocumentPosition(cellLocal);
             }
         }
 
@@ -792,15 +800,16 @@ public partial class FormattedTextPresenter : TextBlock
         {
             var cell = table.Cells[index];
             var relative = offset - cell.StartIndex;
-            if (relative >= 0 && relative <= cell.Length
-                && grid.Children[index] is Border { Child: FormattedTextPresenter presenter })
+            if (relative < 0 || relative > cell.Length || !(grid.Children[index] is Border { Child: FormattedTextPresenter presenter }))
             {
-                var rect = presenter.GetDocumentCaretRect(relative);
-                var origin = presenter.TranslatePoint(rect.Position, this);
-                if (origin.HasValue)
-                {
-                    return new(origin.Value, rect.Size);
-                }
+                continue;
+            }
+
+            var rect = presenter.GetDocumentCaretRect(relative);
+            var origin = presenter.TranslatePoint(rect.Position, this);
+            if (origin.HasValue)
+            {
+                return new(origin.Value, rect.Size);
             }
         }
 

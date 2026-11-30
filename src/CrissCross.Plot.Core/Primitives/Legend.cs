@@ -211,7 +211,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <returns>The visible legend items collected from manual items and plottables.</returns>
     public virtual LegendItem[] GetItems()
     {
-        List<LegendItem> items = GetIndexedManualItems();
+        var items = GetIndexedManualItems();
 
         if (DisplayPlottableLegendItems)
         {
@@ -235,10 +235,10 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <returns>An image rendered from the current legend items.</returns>
     public Image GetImage()
     {
-        using Paint paint = Paint.NewDisposablePaint();
-        LegendItem[] items = GetItems();
+        using var paint = Paint.NewDisposablePaint();
+        var items = GetItems();
 
-        LegendLayout lp = items.Length > 0
+        var lp = items.Length > 0
             ? Layout.GetLayout(this, items, PixelSize.Infinity, paint)
             : LegendLayout.NoLegend;
 
@@ -248,7 +248,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
             colorType: SKColorType.Rgba8888,
             alphaType: SKAlphaType.Premul);
 
-        using SKSurface surface = SKSurface.Create(info);
+        using var surface = SKSurface.Create(info);
 
         RenderLayout(surface.Canvas, paint, lp);
 
@@ -259,15 +259,15 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <returns>The SVG document for the rendered legend.</returns>
     public string GetSvgXml()
     {
-        LegendItem[] items = GetItems();
+        var items = GetItems();
 
-        using Paint paint = Paint.NewDisposablePaint();
-        LegendLayout lp = items.Length > 0
+        using var paint = Paint.NewDisposablePaint();
+        var lp = items.Length > 0
             ? Layout.GetLayout(this, items, PixelSize.Infinity, paint)
             : LegendLayout.NoLegend;
 
-        int width = (int)Math.Ceiling(lp.LegendRect.Width);
-        int height = (int)Math.Ceiling(lp.LegendRect.Height);
+        var width = (int)Math.Ceiling(lp.LegendRect.Width);
+        var height = (int)Math.Ceiling(lp.LegendRect.Height);
         using SvgImage svg = new(width, height);
         RenderLayout(svg.Canvas, paint, lp);
         return svg.GetXml();
@@ -282,15 +282,15 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
             return;
         }
 
-        LegendItem[] items = GetItems();
+        var items = GetItems();
         if (items.Length == 0)
         {
             return;
         }
 
-        PixelRect dataRectAfterMargin = rp.DataRect.Contract(Margin);
-        LegendLayout tightLayout = Layout.GetLayout(this, items, dataRectAfterMargin.Size, rp.Paint);
-        PixelRect standaloneLegendRect = tightLayout.LegendRect.AlignedInside(dataRectAfterMargin, Alignment);
+        var dataRectAfterMargin = rp.DataRect.Contract(Margin);
+        var tightLayout = Layout.GetLayout(this, items, dataRectAfterMargin.Size, rp.Paint);
+        var standaloneLegendRect = tightLayout.LegendRect.AlignedInside(dataRectAfterMargin, Alignment);
         PixelOffset legendOffset = new(standaloneLegendRect.Left, standaloneLegendRect.Top);
         LegendLayout layout = new()
         {
@@ -310,14 +310,14 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <param name="alignment">The alignment of the legend within the rectangle.</param>
     public void Render(SKCanvas canvas, Paint paint, PixelRect rect, Alignment alignment)
     {
-        LegendItem[] items = GetItems();
+        var items = GetItems();
         if (items.Length == 0)
         {
             return;
         }
 
-        LegendLayout tightLayout = Layout.GetLayout(this, items, rect.Size, paint);
-        PixelRect standaloneLegendRect = tightLayout.LegendRect.AlignedInside(rect, alignment);
+        var tightLayout = Layout.GetLayout(this, items, rect.Size, paint);
+        var standaloneLegendRect = tightLayout.LegendRect.AlignedInside(rect, alignment);
         PixelOffset legendOffset = new(standaloneLegendRect.Left, standaloneLegendRect.Top);
         LegendLayout layout = new()
         {
@@ -336,7 +336,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <returns>A new array containing the translated rectangles.</returns>
     private static PixelRect[] OffsetRects(PixelRect[] rects, PixelOffset offset)
     {
-        PixelRect[] result = new PixelRect[rects.Length];
+        var result = new PixelRect[rects.Length];
         for (int i = 0; i < rects.Length; i++)
         {
             result[i] = rects[i].WithOffset(offset);
@@ -350,8 +350,8 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     private List<LegendItem> GetIndexedManualItems()
     {
         List<(LegendItem Item, int Index, int Order)> indexedItems = [];
-        int manualItemOrder = 0;
-        foreach (LegendItem item in ManualItems)
+        var manualItemOrder = 0;
+        foreach (var item in ManualItems)
         {
             if (item.Index is int index)
             {
@@ -363,7 +363,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
 
         indexedItems.Sort(static (left, right) =>
         {
-            int indexComparison = left.Index.CompareTo(right.Index);
+            var indexComparison = left.Index.CompareTo(right.Index);
             return indexComparison != 0 ? indexComparison : left.Order.CompareTo(right.Order);
         });
 
@@ -380,14 +380,14 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <param name="items">The destination list.</param>
     private void AddPlottableItems(List<LegendItem> items)
     {
-        foreach (IPlottable plottable in Plot.PlottableList)
+        foreach (var plottable in Plot.PlottableList)
         {
             if (!ShowItemsFromHiddenPlottables && !plottable.IsVisible)
             {
                 continue;
             }
 
-            foreach (LegendItem item in plottable.LegendItems)
+            foreach (var item in plottable.LegendItems)
             {
                 if (!string.IsNullOrEmpty(item.LabelText))
                 {
@@ -401,7 +401,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <param name="items">The destination list.</param>
     private void AddUnindexedManualItems(List<LegendItem> items)
     {
-        foreach (LegendItem item in ManualItems)
+        foreach (var item in ManualItems)
         {
             if (item.Index is null)
             {
@@ -414,7 +414,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
     /// <param name="items">The items to update.</param>
     private void ApplyItemAppearance(List<LegendItem> items)
     {
-        foreach (LegendItem item in items)
+        foreach (var item in items)
         {
             if (SetBestFontOnEachRender)
             {
@@ -447,7 +447,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
         LastRenderSize = layout.LegendRect.Size;
 
         // render the legend panel
-        PixelRect shadowRect = layout.LegendRect.WithOffset(ShadowOffset);
+        var shadowRect = layout.LegendRect.WithOffset(ShadowOffset);
         Drawing.FillRectangle(canvas, shadowRect, paint, ShadowFillStyle);
         Drawing.FillRectangle(canvas, layout.LegendRect, paint, BackgroundFillStyle);
         Drawing.DrawRectangle(canvas, layout.LegendRect, paint, OutlineStyle);
@@ -455,17 +455,17 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
         CanvasState canvasState = new(canvas);
         canvasState.Save();
 
-        PixelRect clipRect = layout.LegendRect.Contract(Padding).Expand(1F);
+        var clipRect = layout.LegendRect.Contract(Padding).Expand(1F);
         canvasState.Clip(clipRect);
 
         // render items inside the legend
         for (int i = 0; i < layout.LegendItems.Length; i++)
         {
-            LegendItem item = layout.LegendItems[i];
-            PixelRect labelRect = layout.LabelRects[i];
-            PixelRect symbolRect = layout.SymbolRects[i];
-            PixelRect symbolFillRect = symbolRect.Contract(0, symbolRect.Height * SymbolFillInsetRatio);
-            PixelRect symbolFillOutlineRect = symbolFillRect.Expand(1 - item.OutlineWidth);
+            var item = layout.LegendItems[i];
+            var labelRect = layout.LabelRects[i];
+            var symbolRect = layout.SymbolRects[i];
+            var symbolFillRect = symbolRect.Contract(0, symbolRect.Height * SymbolFillInsetRatio);
+            var symbolFillOutlineRect = symbolFillRect.Expand(1 - item.OutlineWidth);
             PixelLine symbolLine = new(symbolRect.RightCenter, symbolRect.LeftCenter);
 
             if (ShowItemRectangles_DEBUG)
@@ -503,12 +503,14 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
             }
 
             // Partially hide legend item to reflect that plottable is invisible
-            if (item.Plottable?.IsVisible == false)
+            if (item.Plottable?.IsVisible != false)
             {
-                PixelRect itemRect = new(symbolRect.TopLeft, labelRect.BottomRight);
-                FillStyle fs = new() { Color = BackgroundColor.WithAlpha(1.0 - HiddenItemOpacity) };
-                Drawing.FillRectangle(canvas, itemRect, paint, fs);
+                continue;
             }
+
+            PixelRect itemRect = new(symbolRect.TopLeft, labelRect.BottomRight);
+            FillStyle fs = new() { Color = BackgroundColor.WithAlpha(1.0 - HiddenItemOpacity) };
+            Drawing.FillRectangle(canvas, itemRect, paint, fs);
         }
 
         canvasState.Restore();

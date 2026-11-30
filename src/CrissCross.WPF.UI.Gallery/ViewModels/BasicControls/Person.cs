@@ -26,7 +26,7 @@ public class Person : ReactiveTreeItem
         : base(children)
     {
         DisplayName = name;
-        Icon = new ImageIcon()
+        Icon = new ImageIcon
         {
             Height = IconSize,
             Width = IconSize,

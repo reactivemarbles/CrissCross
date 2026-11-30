@@ -41,7 +41,7 @@ public readonly struct AxisLimits3d : IEquatable<AxisLimits3d>
         CoordinateRangeMutable horizontalRange = new(double.MaxValue, double.MinValue);
         CoordinateRangeMutable verticalRange = new(double.MaxValue, double.MinValue);
         CoordinateRangeMutable depthRange = new(double.MaxValue, double.MinValue);
-        foreach (Coordinates3d coordinate in coordinates)
+        foreach (var coordinate in coordinates)
         {
             horizontalRange.Expand(coordinate.X);
             verticalRange.Expand(coordinate.Y);
@@ -89,7 +89,7 @@ public readonly struct AxisLimits3d : IEquatable<AxisLimits3d>
     {
         unchecked
         {
-            int hashCode = XMin.GetHashCode();
+            var hashCode = XMin.GetHashCode();
             hashCode = (hashCode * 397) ^ XMax.GetHashCode();
             hashCode = (hashCode * 397) ^ YMin.GetHashCode();
             hashCode = (hashCode * 397) ^ YMax.GetHashCode();

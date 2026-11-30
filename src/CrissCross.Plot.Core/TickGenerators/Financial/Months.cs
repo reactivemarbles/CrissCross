@@ -15,16 +15,18 @@ public class Months : IFinancialTickGenerator
     {
         List<(int Index, string Label)> ticks = [];
 
-        int lastMonth = dateTimes[0].Month;
+        var lastMonth = dateTimes[0].Month;
         for (int i = minIndexInView; i <= maxIndexInView; i++)
         {
-            DateTime dt = dateTimes[i];
-            if (dt.Month != lastMonth)
+            var dt = dateTimes[i];
+            if (dt.Month == lastMonth)
             {
-                string label = dt.Month == 1 ? dt.Year.ToString() : dt.ToString("MMM");
-                ticks.Add((i, label));
-                lastMonth = dt.Month;
+                continue;
             }
+
+            var label = dt.Month == 1 ? dt.Year.ToString() : dt.ToString("MMM");
+            ticks.Add((i, label));
+            lastMonth = dt.Month;
         }
 
         return ticks;

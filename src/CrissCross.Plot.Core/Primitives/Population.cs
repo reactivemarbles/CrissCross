@@ -22,8 +22,8 @@ public class Population
         SortedValues = sortedValues;
         Count = values.Length;
 
-        double min = values[0];
-        double max = values[0];
+        var min = values[0];
+        var max = values[0];
         for (int i = 1; i < values.Length; i++)
         {
             min = Math.Min(min, values[i]);

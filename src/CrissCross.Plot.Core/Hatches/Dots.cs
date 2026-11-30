@@ -40,7 +40,7 @@ public class Dots : IHatch
     private static SKBitmap CreateBitmap()
     {
         var bmp = new SKBitmap(TileSize, TileSize);
-        using var paint = new SKPaint() { Color = Colors.White.ToSKColor(), IsAntialias = true };
+        using var paint = new SKPaint { Color = Colors.White.ToSKColor(), IsAntialias = true };
         using var canvas = new SKCanvas(bmp);
 
         canvas.Clear(Colors.Black.ToSKColor());

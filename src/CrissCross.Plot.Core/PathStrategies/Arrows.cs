@@ -21,9 +21,9 @@ public static class Arrows // TODO: use an interface to let users inject custom 
 
         using SKPathBuilder path = new();
 
-        foreach (RootedPixelVector vector in vectors)
+        foreach (var vector in vectors)
         {
-            SKPoint start = style.Anchor switch
+            var start = style.Anchor switch
             {
                 ArrowAnchor.Center => new(vector.Point.X - (centerAnchorOffset * vector.Vector.X), vector.Point.Y - (centerAnchorOffset * vector.Vector.Y)),
                 ArrowAnchor.Tail => vector.Point.ToSKPoint(),
@@ -33,7 +33,7 @@ public static class Arrows // TODO: use an interface to let users inject custom 
 
             path.MoveTo(start);
             path.RLineTo(vector.Vector.X, vector.Vector.Y);
-            SKPoint head = start + new SKPoint(vector.Vector.X, vector.Vector.Y);
+            var head = start + new SKPoint(vector.Vector.X, vector.Vector.Y);
 
             var junction = head + new SKPoint(-bladeLengthFactor * vector.Vector.X, -bladeLengthFactor * vector.Vector.Y);
 

@@ -59,7 +59,7 @@ public static class Colormap
         using SKBitmap bmp = new(width, height);
         using SKCanvas canvas = new(bmp);
 
-        using Paint paint = Paint.NewDisposablePaint();
+        using var paint = Paint.NewDisposablePaint();
         paint.IsAntialias = false;
         paint.IsStroke = true;
 
@@ -72,7 +72,7 @@ public static class Colormap
 
         using MemoryStream ms = new();
         _ = bmp.Encode(ms, SKEncodedImageFormat.Jpeg, quality: 85);
-        byte[] bytes = ms.ToArray();
+        var bytes = ms.ToArray();
         return new(bytes);
     }
 

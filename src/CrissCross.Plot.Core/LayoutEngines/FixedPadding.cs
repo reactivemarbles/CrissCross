@@ -21,7 +21,7 @@ public class FixedPadding(PixelPadding padding) : LayoutEngineBase, ILayoutEngin
 
         // must recalculate ticks before measuring panels
         // NOTE: the actual ticks will be regenerated later, after the layout is determined
-        foreach (IPanel panel in panels)
+        foreach (var panel in panels)
         {
             if (panel is IXAxis xAxis)
             {
@@ -29,7 +29,7 @@ public class FixedPadding(PixelPadding padding) : LayoutEngineBase, ILayoutEngin
             }
         }
 
-        foreach (IPanel panel in panels)
+        foreach (var panel in panels)
         {
             if (panel is IYAxis yAxis)
             {
@@ -37,8 +37,8 @@ public class FixedPadding(PixelPadding padding) : LayoutEngineBase, ILayoutEngin
             }
         }
 
-        Dictionary<IPanel, float> panelSizes = LayoutEngineBase.MeasurePanels(panels, paint);
-        Dictionary<IPanel, float> panelOffsets = GetPanelOffsets(panels, panelSizes);
+        var panelSizes = LayoutEngineBase.MeasurePanels(panels, paint);
+        var panelOffsets = GetPanelOffsets(panels, panelSizes);
 
         PixelRect dataRect = new(
             left: figureRect.Left + Padding.Left,

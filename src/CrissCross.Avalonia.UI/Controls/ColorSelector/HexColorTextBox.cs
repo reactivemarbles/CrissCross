@@ -29,10 +29,7 @@ public class HexColorTextBox : TextBox
     }
 
     /// <summary>Initializes a new instance of the <see cref="HexColorTextBox"/> class.</summary>
-    public HexColorTextBox()
-    {
-        Text = "#FF0000";
-    }
+    public HexColorTextBox() => Text = "#FF0000";
 
     /// <summary>Gets or sets the color.</summary>
     public Color Color

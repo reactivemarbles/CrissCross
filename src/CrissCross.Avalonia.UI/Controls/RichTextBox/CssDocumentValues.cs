@@ -87,11 +87,13 @@ internal static class CssDocumentValues
 
         foreach (var unit in AbsoluteUnits)
         {
-            if (text.EndsWith(unit.Key, StringComparison.Ordinal))
+            if (!text.EndsWith(unit.Key, StringComparison.Ordinal))
             {
-                text = text[..^unit.Key.Length];
-                return unit.Value;
+                continue;
             }
+
+            text = text[..^unit.Key.Length];
+            return unit.Value;
         }
 
         return GetFontUnitMultiplier(ref text, inherited);

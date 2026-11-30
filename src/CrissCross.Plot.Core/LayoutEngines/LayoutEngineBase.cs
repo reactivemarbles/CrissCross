@@ -22,7 +22,7 @@ public class LayoutEngineBase
     {
         Dictionary<IPanel, float> measuredPanels = new();
 
-        foreach (IPanel panel in panels)
+        foreach (var panel in panels)
         {
             measuredPanels[panel] = panel.MinimumSize == panel.MaximumSize
                 ? panel.MinimumSize
@@ -39,7 +39,7 @@ public class LayoutEngineBase
     internal static void CalculateOffsets(IEnumerable<IPanel> panels, Dictionary<IPanel, float> sizes, Dictionary<IPanel, float> offsets)
     {
         float offset = 0;
-        foreach (IPanel panel in panels)
+        foreach (var panel in panels)
         {
             offsets[panel] = offset;
             offset += sizes[panel];
@@ -56,9 +56,9 @@ public class LayoutEngineBase
         List<IPanel> rightPanels = [];
         List<IPanel> bottomPanels = [];
         List<IPanel> topPanels = [];
-        foreach (IPanel panel in panels)
+        foreach (var panel in panels)
         {
-            List<IPanel>? edgePanels = panel.Edge switch
+            var edgePanels = panel.Edge switch
             {
                 Edge.Left => leftPanels,
                 Edge.Right => rightPanels,

@@ -83,11 +83,13 @@ internal sealed class BbCodeParser
         BbCodeNode? matchingNode = null;
         foreach (var node in stack)
         {
-            if (string.Equals(node.Name, tag.Name, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(node.Name, tag.Name, StringComparison.OrdinalIgnoreCase))
             {
-                matchingNode = node;
-                break;
+                continue;
             }
+
+            matchingNode = node;
+            break;
         }
 
         if (matchingNode is null)

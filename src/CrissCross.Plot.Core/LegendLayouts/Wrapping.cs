@@ -15,9 +15,9 @@ public class Wrapping : ILegendLayout
     public LegendLayout GetLayout(Legend legend, LegendItem[] items, PixelSize maxSize, Paint paint)
     {
         (PixelSize[] labelSizes, float maxLabelWidth, float maxLabelHeight, float maxMarkerSize) = MeasureItems(items, paint);
-        float maxItemWidth = Math.Max(legend.SymbolWidth, maxMarkerSize) + legend.SymbolPadding + maxLabelWidth;
-        float maxItemHeight = Math.Max(maxLabelHeight, Math.Max(legend.SymbolHeight, maxMarkerSize));
-        PixelSize maxSizeAfterPadding = maxSize.Contracted(legend.Padding);
+        var maxItemWidth = Math.Max(legend.SymbolWidth, maxMarkerSize) + legend.SymbolPadding + maxLabelWidth;
+        var maxItemHeight = Math.Max(maxLabelHeight, Math.Max(legend.SymbolHeight, maxMarkerSize));
+        var maxSizeAfterPadding = maxSize.Contracted(legend.Padding);
         PixelRect maxRectAfterPadding = new(0, maxSizeAfterPadding.Width, maxSizeAfterPadding.Height, 0);
         (PixelRect[] labelRects, PixelRect[] symbolRects) = CreateItemRectangles(
             legend,
@@ -55,13 +55,13 @@ public class Wrapping : ILegendLayout
     /// <returns>The label sizes and the maximum measured dimensions.</returns>
     private static (PixelSize[] LabelSizes, float MaxLabelWidth, float MaxLabelHeight, float MaxMarkerSize) MeasureItems(LegendItem[] items, Paint paint)
     {
-        PixelSize[] labelSizes = new PixelSize[items.Length];
+        var labelSizes = new PixelSize[items.Length];
         float maxLabelWidth = 0;
         float maxLabelHeight = 0;
         float maxMarkerSize = 0;
         for (int i = 0; i < items.Length; i++)
         {
-            PixelSize labelSize = items[i].LabelStyle.Measure(items[i].LabelText, paint).Size;
+            var labelSize = items[i].LabelStyle.Measure(items[i].LabelText, paint).Size;
             labelSizes[i] = labelSize;
             maxLabelWidth = Math.Max(maxLabelWidth, labelSize.Width);
             maxLabelHeight = Math.Max(maxLabelHeight, labelSize.Height);
@@ -89,12 +89,12 @@ public class Wrapping : ILegendLayout
         PixelSize maxSizeAfterPadding,
         PixelRect maxRectAfterPadding)
     {
-        PixelRect[] labelRects = new PixelRect[items.Length];
-        PixelRect[] symbolRects = new PixelRect[items.Length];
+        var labelRects = new PixelRect[items.Length];
+        var symbolRects = new PixelRect[items.Length];
         Pixel nextPixel = new(0, 0);
         for (int i = 0; i < items.Length; i++)
         {
-            float itemWidth = legend.TightHorizontalWrapping
+            var itemWidth = legend.TightHorizontalWrapping
                 ? legend.SymbolWidth + legend.SymbolPadding + labelSizes[i].Width
                 : maxItemWidth;
 
@@ -110,8 +110,8 @@ public class Wrapping : ILegendLayout
                 nextPixel = new(nextPixel.X + itemWidth + legend.InterItemPadding.Right, 0);
             }
 
-            PixelRect itemRect = new PixelRect(nextPixel, new PixelSize(itemWidth, maxItemHeight)).Intersect(maxRectAfterPadding);
-            float symbolWidth = Math.Max(legend.SymbolWidth, items[i].MarkerStyle.Size);
+            var itemRect = new PixelRect(nextPixel, new PixelSize(itemWidth, maxItemHeight)).Intersect(maxRectAfterPadding);
+            var symbolWidth = Math.Max(legend.SymbolWidth, items[i].MarkerStyle.Size);
             symbolRects[i] = new(itemRect.Left, itemRect.Left + symbolWidth, itemRect.Bottom, itemRect.Top);
             labelRects[i] = new(
                 left: itemRect.Left + symbolWidth + legend.SymbolPadding,

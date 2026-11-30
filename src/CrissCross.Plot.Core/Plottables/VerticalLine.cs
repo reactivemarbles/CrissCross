@@ -45,13 +45,13 @@ public class VerticalLine : AxisLine
             return;
         }
 
-        double y1 = Math.Max(Minimum, Math.Min(Axes.YAxis.Min, Axes.YAxis.Max));
-        double y2 = Math.Min(Maximum, Math.Max(Axes.YAxis.Min, Axes.YAxis.Max));
+        var y1 = Math.Max(Minimum, Math.Min(Axes.YAxis.Min, Axes.YAxis.Max));
+        var y2 = Math.Min(Maximum, Math.Max(Axes.YAxis.Min, Axes.YAxis.Max));
         Coordinates pt1 = new(X, y1);
         Coordinates pt2 = new(X, y2);
 
         CoordinateLine line = new(pt1, pt2);
-        PixelLine pixelLine = Axes.GetPixelLine(line);
+        var pixelLine = Axes.GetPixelLine(line);
         LineStyle.Render(rp.Canvas, pixelLine, rp.Paint);
     }
 
@@ -65,7 +65,7 @@ public class VerticalLine : AxisLine
         }
 
         // determine location
-        float x = Axes.GetPixelX(X);
+        var x = Axes.GetPixelX(X);
 
         // do not render if the axis line is outside the data area
         if (!rp.DataRect.ContainsX(x))
@@ -73,11 +73,11 @@ public class VerticalLine : AxisLine
             return;
         }
 
-        float y = LabelOppositeAxis
+        var y = LabelOppositeAxis
             ? rp.DataRect.Top - LabelStyle.PixelPadding.Top
             : rp.DataRect.Bottom + LabelStyle.PixelPadding.Bottom;
 
-        Alignment defaultAlignment = LabelOppositeAxis
+        var defaultAlignment = LabelOppositeAxis
             ? Alignment.LowerCenter
             : Alignment.UpperCenter;
 

@@ -121,7 +121,7 @@ public partial class PlottableAdder
     public Coxcomb Coxcomb(IEnumerable<double> values)
     {
         List<PieSlice> slices = new();
-        foreach (double value in values)
+        foreach (var value in values)
         {
             PieSlice slice = new() { Value = value, FillColor = Palette.GetColor(slices.Count).WithOpacity(), };
 
@@ -140,7 +140,7 @@ public partial class PlottableAdder
     public Crosshair Crosshair(double x, double y)
     {
         Crosshair ch = new() { Position = new(x, y) };
-        Color color = GetNextColor();
+        var color = GetNextColor();
         ch.LineColor = color;
         ch.TextColor = color;
         Plot.PlottableList.Add(ch);
@@ -174,7 +174,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public DataStreamer DataStreamer(int points, double period = 1)
     {
-        double[] data = Generate.NaN(points);
+        var data = Generate.NaN(points);
 
         DataStreamer streamer = new(Plot, data) { Color = GetNextColor(), Period = period, };
 
@@ -204,7 +204,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Ellipse Ellipse(Coordinates center, double radiusX, double radiusY, Angle? rotation = null)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
 
         Ellipse ellipse = new() { Center = center, RadiusX = radiusX, RadiusY = radiusY, Rotation = rotation ?? Angle.FromDegrees(0), LineColor = color, };
 
@@ -234,7 +234,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Ellipse EllipticalArc(Coordinates center, double radiusX, double radiusY, Angle startAngle, Angle sweepAngle, Angle? rotation = null)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
 
         Ellipse ellipticalSector = new()
         {
@@ -277,7 +277,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Ellipse EllipticalSector(Coordinates center, double radiusX, double radiusY, Angle startAngle, Angle sweepAngle, Angle? rotation = null)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
 
         Ellipse ellipticalSector = new()
         {
@@ -419,9 +419,9 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "Existing rectangular-array overloads are part of the public API.")]
     public Heatmap Heatmap(Coordinates3d[, ] values)
     {
-        int height = values.GetLength(0);
-        int width = values.GetLength(1);
-        double[, ] intensities = new double[height, width];
+        var height = values.GetLength(0);
+        var width = values.GetLength(1);
+        var intensities = new double[height, width];
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
@@ -468,7 +468,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public HorizontalLine HorizontalLine(double y, float width = 2, Color? color = null, LinePattern pattern = default)
     {
-        Color color2 = color ?? GetNextColor();
+        var color2 = color ?? GetNextColor();
         HorizontalLine line = new() { LineWidth = width, LineColor = color2, LabelBackgroundColor = color2, LabelFontColor = Colors.White, LinePattern = pattern, Y = y };
         Plot.PlottableList.Add(line);
         return line;

@@ -37,7 +37,7 @@ public class ImageRect : IPlottable
             return;
         }
 
-        PixelRect imagePixelRect = Axes.GetPixelRect(Rect);
+        var imagePixelRect = Axes.GetPixelRect(Rect);
         Image.Render(rp.Canvas, imagePixelRect, rp.Paint, AntiAlias);
     }
 

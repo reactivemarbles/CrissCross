@@ -117,8 +117,7 @@ public sealed class CoreBehaviorBranchCoverageTests
         var start = new DateTimeOffset(2026, 9, 6, 8, 0, 0, TimeSpan.Zero);
         var end = start.AddHours(ExpectedTwoCount);
         var reversedStart = end;
-        var reversedEnd = start;
-        var reversed = new DateTimeRange(reversedStart, reversedEnd, DateTimeRangePreset.Custom, ReviewKey);
+        var reversed = new DateTimeRange(reversedStart, start, DateTimeRangePreset.Custom, ReviewKey);
         var inclusive = new DateTimeRange(
             start,
             end,

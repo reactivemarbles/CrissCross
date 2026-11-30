@@ -27,7 +27,7 @@ public partial class PlottableAdder
     {
         Phasor phasor = new();
 
-        Color color = GetNextColor().WithAlpha(PhasorAlpha);
+        var color = GetNextColor().WithAlpha(PhasorAlpha);
         phasor.ArrowFillColor = color;
         phasor.ArrowLineColor = color;
         phasor.LabelStyle.ForeColor = phasor.ArrowFillColor;
@@ -41,7 +41,7 @@ public partial class PlottableAdder
     /// <returns>The created Phasor.</returns>
     public Phasor Phasor(IEnumerable<PolarCoordinates> points)
     {
-        Phasor phasor = Phasor();
+        var phasor = Phasor();
         phasor.Points.AddRange(points);
         return phasor;
     }
@@ -62,7 +62,7 @@ public partial class PlottableAdder
     public Pie Pie(IEnumerable<double> values)
     {
         List<PieSlice> slices = new();
-        foreach (double value in values)
+        foreach (var value in values)
         {
             PieSlice slice = new() { Value = value, FillColor = Palette.GetColor(slices.Count), };
 
@@ -106,7 +106,7 @@ public partial class PlottableAdder
     /// <returns>The created Polygon.</returns>
     public Polygon Polygon(Coordinates[] coordinates)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
         Polygon poly = new(coordinates) { LineColor = color, FillColor = color.WithAlpha(PlottableFillAlpha), };
         Plot.PlottableList.Add(poly);
         return poly;
@@ -120,7 +120,7 @@ public partial class PlottableAdder
     /// <returns>The created Polygon.</returns>
     public Polygon Polygon<TX, TY>(IEnumerable<TX> xs, IEnumerable<TY> ys)
     {
-        Coordinates[] coordinates = NumericConversion.GenericToCoordinates(xs, ys);
+        var coordinates = NumericConversion.GenericToCoordinates(xs, ys);
         return Polygon(coordinates);
     }
 
@@ -131,7 +131,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public PopulationSymbol Population(double[] values, double x = 0)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
         Population pop = new(values);
         PopulationSymbol sym = new(pop);
         sym.X = x;
@@ -175,7 +175,7 @@ public partial class PlottableAdder
 
         for (int i = 0; i < values.GetLength(0); i++)
         {
-            double[] row = new double[values.GetLength(1)];
+            var row = new double[values.GetLength(1)];
             for (int j = 0; j < row.Length; j++)
             {
                 row[j] = values[i, j];
@@ -192,10 +192,10 @@ public partial class PlottableAdder
     /// <returns>The created Radar.</returns>
     public Radar Radar(IEnumerable<IEnumerable<double>> series)
     {
-        List<double[]> seriesValues = MaterializeRadarSeries(series);
-        int spokeCount = GetRadarSpokeCount(seriesValues);
+        var seriesValues = MaterializeRadarSeries(series);
+        var spokeCount = GetRadarSpokeCount(seriesValues);
         Radar radar = new();
-        double maxValue = AddRadarSeries(radar, seriesValues);
+        var maxValue = AddRadarSeries(radar, seriesValues);
         radar.PolarAxis.SetCircles(maxValue, RadarCircleCount);
         radar.PolarAxis.SetSpokes(spokeCount, maxValue * RadarSpokeMargin, degreeLabels: false);
         Plot.PlottableList.Add(radar);
@@ -211,7 +211,7 @@ public partial class PlottableAdder
         List<double> valuesList = [];
         valuesList.AddRange(values);
 
-        Color[] colors = new Color[valuesList.Count];
+        var colors = new Color[valuesList.Count];
         for (int i = 0; i < colors.Length; i++)
         {
             colors[i] = Palette.GetColor(i);
@@ -232,21 +232,21 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public BarPlot Ranges(List<(string name, CoordinateRange range)> ranges, Color? color = null, bool horizontal = false)
     {
-        Color barColor = color ?? GetNextColor();
+        var barColor = color ?? GetNextColor();
 
         // create a bar plot from the collection of ranges
-        Bar[] bars = new Bar[ranges.Count];
+        var bars = new Bar[ranges.Count];
         for (int i = 0; i < ranges.Count; i++)
         {
             bars[i] = new() { ValueBase = ranges[i].range.Min, Value = ranges[i].range.Max, Position = i, FillColor = barColor, };
         }
 
-        BarPlot bp = Bars(bars);
+        var bp = Bars(bars);
         bp.Horizontal = horizontal;
 
         // use manaul tick labels displaying category names
-        double[] positions = new double[bars.Length];
-        string[] labels = new string[ranges.Count];
+        var positions = new double[bars.Length];
+        var labels = new string[ranges.Count];
         for (int i = 0; i < ranges.Count; i++)
         {
             positions[i] = bars[i].Position;
@@ -278,7 +278,7 @@ public partial class PlottableAdder
     /// <returns>The created Rectangle.</returns>
     public Rectangle Rectangle(double left, double right, double bottom, double top)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
         Rectangle rp = new() { X1 = left, X2 = right, Y1 = bottom, Y2 = top, LineColor = color, FillColor = color.WithAlpha(PlottableFillAlpha), };
 
         Plot.PlottableList.Add(rp);
@@ -304,7 +304,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Scatter Scatter(IScatterSource source, Color? color = null)
     {
-        Color nextColor = color ?? GetNextColor();
+        var nextColor = color ?? GetNextColor();
         Scatter scatter = new(source) { LineColor = nextColor, MarkerFillColor = nextColor, MarkerLineColor = nextColor, };
         Plot.PlottableList.Add(scatter);
         return scatter;
@@ -380,7 +380,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Scatter Scatter<T1, T2>(T1[] xs, T2[] ys, Color? color = null)
     {
-        Color nextColor = color ?? GetNextColor();
+        var nextColor = color ?? GetNextColor();
         ScatterSourceGenericArray<T1, T2> source = new(xs, ys);
         Scatter scatter = new(source);
         scatter.LineStyle.Color = nextColor;
@@ -399,7 +399,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public Scatter Scatter<T1, T2>(List<T1> xs, List<T2> ys, Color? color = null)
     {
-        Color nextColor = color ?? GetNextColor();
+        var nextColor = color ?? GetNextColor();
         ScatterSourceGenericList<T1, T2> source = new(xs, ys);
         Scatter scatter = new(source);
         scatter.LineStyle.Color = nextColor;
@@ -717,7 +717,7 @@ public partial class PlottableAdder
             -SmithChartFive,
             -SmithChartThirty
         ];
-        foreach (double position in imaginaryPositions)
+        foreach (var position in imaginaryPositions)
         {
             var imaginaryPart = smithChartAxis.AddImaginaryTick(position);
             if (position == 0)
@@ -740,11 +740,11 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public BarPlot[] StackedRanges(List<(string name, double[] edgeValues)> ranges, IPalette? palette = null, bool horizontal = false)
     {
-        BarPlot[] bps = new BarPlot[ranges.Count];
+        var bps = new BarPlot[ranges.Count];
         for (int i = 0; i < ranges.Count; i++)
         {
-            double[] edgeValues = ranges[i].edgeValues;
-            Bar[] bars = new Bar[edgeValues.Length - 1];
+            var edgeValues = ranges[i].edgeValues;
+            var bars = new Bar[edgeValues.Length - 1];
             for (int j = 0; j < bars.Length; j++)
             {
                 bars[j] = new() { ValueBase = edgeValues[j], Value = edgeValues[j + 1], Position = i, FillColor = (palette ?? Palette).GetColor(j), };
@@ -754,13 +754,13 @@ public partial class PlottableAdder
             bps[i].Horizontal = horizontal;
         }
 
-        string[] labels = new string[ranges.Count];
+        var labels = new string[ranges.Count];
         for (int i = 0; i < ranges.Count; i++)
         {
             labels[i] = ranges[i].name;
         }
 
-        double[] positions = Generate.Consecutive(labels.Length);
+        var positions = Generate.Consecutive(labels.Length);
         if (horizontal)
         {
             Plot.Axes.Left.SetTicks(positions, labels);
@@ -876,7 +876,7 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public VerticalLine VerticalLine(double x, float width = 2, Color? color = null, LinePattern pattern = default)
     {
-        Color color2 = color ?? GetNextColor();
+        var color2 = color ?? GetNextColor();
         VerticalLine line = new() { LineWidth = width, LineColor = color2, LabelBackgroundColor = color2, LinePattern = pattern, X = x };
         Plot.PlottableList.Add(line);
         return line;
@@ -903,7 +903,7 @@ public partial class PlottableAdder
     private static List<double[]> MaterializeRadarSeries(IEnumerable<IEnumerable<double>> series)
     {
         List<double[]> seriesValues = [];
-        foreach (IEnumerable<double> values in series)
+        foreach (var values in series)
         {
             List<double> valuesList = [];
             valuesList.AddRange(values);
@@ -923,8 +923,8 @@ public partial class PlottableAdder
             throw new InvalidOperationException("Sequence contains no elements");
         }
 
-        int spokeCount = seriesValues[0].Length;
-        foreach (double[] values in seriesValues)
+        var spokeCount = seriesValues[0].Length;
+        foreach (var values in seriesValues)
         {
             if (values.Length != spokeCount)
             {
@@ -946,14 +946,14 @@ public partial class PlottableAdder
     /// <returns>The maximum value across all series.</returns>
     private double AddRadarSeries(Radar radar, List<double[]> seriesValues)
     {
-        double maxValue = double.NegativeInfinity;
+        var maxValue = double.NegativeInfinity;
         for (int seriesIndex = 0; seriesIndex < seriesValues.Count; seriesIndex++)
         {
-            double[] values = seriesValues[seriesIndex];
-            Color color = Palette.GetColor(seriesIndex);
+            var values = seriesValues[seriesIndex];
+            var color = Palette.GetColor(seriesIndex);
             RadarSeries radarSeries = new() { Values = values, FillColor = color.WithOpacity(), LineColor = color.WithOpacity(1), };
             radar.Series.Add(radarSeries);
-            foreach (double value in values)
+            foreach (var value in values)
             {
                 if (double.IsNaN(value))
                 {

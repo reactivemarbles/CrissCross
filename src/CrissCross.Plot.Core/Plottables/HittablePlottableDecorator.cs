@@ -20,10 +20,7 @@ public class HittablePlottableDecorator : IPlottable, IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="HittablePlottableDecorator"/> class.</summary>
     /// <param name="plottable">The plottable to wrap.</param>
-    public HittablePlottableDecorator(IPlottable plottable)
-    {
-        Source = plottable;
-    }
+    public HittablePlottableDecorator(IPlottable plottable) => Source = plottable;
 
     /// <summary>Gets the wrapped plottable.</summary>
     public IPlottable Source { get; }
@@ -55,11 +52,11 @@ public class HittablePlottableDecorator : IPlottable, IDisposable
                 return false;
             }
 
-            float radiusHalf = radius / Constants.RadiusDivisor;
-            int fromX = Math.Max(0, (int)(pixel.X - radiusHalf));
-            int toX = Math.Min(_bitmap.Width, (int)(pixel.X + radiusHalf));
-            int fromY = Math.Max(0, (int)(pixel.Y - radiusHalf));
-            int toY = Math.Min(_bitmap.Height, (int)(pixel.Y + radiusHalf));
+            var radiusHalf = radius / Constants.RadiusDivisor;
+            var fromX = Math.Max(0, (int)(pixel.X - radiusHalf));
+            var toX = Math.Min(_bitmap.Width, (int)(pixel.X + radiusHalf));
+            var fromY = Math.Max(0, (int)(pixel.Y - radiusHalf));
+            var toY = Math.Min(_bitmap.Height, (int)(pixel.Y + radiusHalf));
             for (int i = fromX; i < toX; i++)
             {
                 for (int j = fromY; j < toY; j++)

@@ -13,10 +13,7 @@ public class TINPlot : IPlottable
 
     /// <summary>Initializes a new instance of the <see cref="TINPlot"/> class.</summary>
     /// <param name="coordinates">The three-dimensional points used to create the network.</param>
-    public TINPlot(IEnumerable<Coordinates3d> coordinates)
-    {
-        Update(coordinates);
-    }
+    public TINPlot(IEnumerable<Coordinates3d> coordinates) => Update(coordinates);
 
     /// <summary>Gets or sets the text displayed for this plot in the legend.</summary>
     public string LegendText { get; set; } = string.Empty;
@@ -71,9 +68,9 @@ public class TINPlot : IPlottable
     /// <param name="paint">The paint used for drawing.</param>
     private void DrawNetworkLines(RenderPack rp, Paint paint)
     {
-        foreach (CoordinateLine line in _triangulatedNetwork.GetLines())
+        foreach (var line in _triangulatedNetwork.GetLines())
         {
-            PixelLine pixelLine = Axes.GetPixelLine(line);
+            var pixelLine = Axes.GetPixelLine(line);
             Drawing.DrawLine(rp.Canvas, paint, pixelLine, NetworkLineStyle);
         }
     }
@@ -83,10 +80,10 @@ public class TINPlot : IPlottable
     /// <param name="paint">The paint used for drawing.</param>
     private void DrawVoronoi(RenderPack rp, Paint paint)
     {
-        foreach (CoordinatePath cell in _triangulatedNetwork.GetCells())
+        foreach (var cell in _triangulatedNetwork.GetCells())
         {
             List<Pixel> pixels = [];
-            foreach (Coordinates point in cell.Points)
+            foreach (var point in cell.Points)
             {
                 pixels.Add(Axes.GetPixel(point));
             }
@@ -102,7 +99,7 @@ public class TINPlot : IPlottable
     private void DrawMarkers(RenderPack rp, Paint paint)
     {
         List<Pixel> markerPixels = [];
-        foreach (Coordinates3d point in _triangulatedNetwork.Points3D)
+        foreach (var point in _triangulatedNetwork.Points3D)
         {
             markerPixels.Add(Axes.GetPixel(point.Coordinates2d()));
         }
@@ -115,11 +112,11 @@ public class TINPlot : IPlottable
     /// <param name="paint">The paint used for drawing.</param>
     private void DrawContours(RenderPack rp, Paint paint)
     {
-        double[] contourLevels = _triangulatedNetwork.GetZsByInterval(ContourLineInterval);
-        foreach (ContourLine line in _triangulatedNetwork.GetContourLines(contourLevels))
+        var contourLevels = _triangulatedNetwork.GetZsByInterval(ContourLineInterval);
+        foreach (var line in _triangulatedNetwork.GetContourLines(contourLevels))
         {
             List<Pixel> pixels = [];
-            foreach (Coordinates point in line.Path.Points)
+            foreach (var point in line.Path.Points)
             {
                 pixels.Add(Axes.GetPixel(point));
             }

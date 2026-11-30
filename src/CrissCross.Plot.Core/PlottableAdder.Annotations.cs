@@ -54,7 +54,7 @@ public partial class PlottableAdder
         Angle sweepAngle,
         Angle? rotation = null)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
 
         Ellipse ellipticalSector = new()
         {
@@ -160,7 +160,7 @@ public partial class PlottableAdder
     /// <returns>The created Arrow.</returns>
     public Arrow Arrow(Coordinates arrowBase, Coordinates arrowTip)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
 
         Arrow arrow = new() { Base = arrowBase, Tip = arrowTip, ArrowLineColor = color, ArrowFillColor = color.WithAlpha(ArrowFillAlpha), };
 
@@ -224,11 +224,11 @@ public partial class PlottableAdder
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
     public (Annotation line1, Annotation line2) BackgroundText(string line1, string line2, Color? color = null, double size1 = 48, double size2 = 24)
     {
-        Annotation an1 = BackgroundText(line1, color, size1);
+        var an1 = BackgroundText(line1, color, size1);
         an1.Alignment = Alignment.LowerCenter;
         an1.FractionRect = FractionRect.Row(0, BackgroundTextRowCount);
 
-        Annotation an2 = BackgroundText(line2, color, size2);
+        var an2 = BackgroundText(line2, color, size2);
         an2.Alignment = Alignment.UpperCenter;
         an2.FractionRect = FractionRect.Row(1, BackgroundTextRowCount);
 
@@ -283,7 +283,7 @@ public partial class PlottableAdder
     /// <returns>The created BarPlot.</returns>
     public BarPlot Bars(double[] values)
     {
-        double[] positions = new double[values.Length];
+        var positions = new double[values.Length];
         for (int i = 0; i < positions.Length; i++)
         {
             positions[i] = i;
@@ -299,7 +299,7 @@ public partial class PlottableAdder
     /// <returns>The created BarPlot.</returns>
     public BarPlot Bars<T>(IEnumerable<double> positions, IEnumerable<T> values)
     {
-        double[] values2 = NumericConversion.GenericToDoubleArray(values);
+        var values2 = NumericConversion.GenericToDoubleArray(values);
         return Bars(positions, values2);
     }
 
@@ -317,7 +317,7 @@ public partial class PlottableAdder
             throw new ArgumentException($"{nameof(positions)} and {nameof(values)} have different lengths");
         }
 
-        Color color = GetNextColor();
+        var color = GetNextColor();
         List<Bar> bars = [with(capacity: positionList.Count)];
         for (int i = 0; i < positionList.Count; i++)
         {
@@ -409,7 +409,7 @@ public partial class PlottableAdder
     /// <returns>The created Callout.</returns>
     public Callout Callout(string text, Coordinates textLocation, Coordinates tipLocation)
     {
-        Color color = GetNextColor();
+        var color = GetNextColor();
 
         Callout callout = new()
         {

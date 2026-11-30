@@ -34,7 +34,7 @@ public class Radar() : IPlottable, IManagesAxisLimits
         get
         {
             List<LegendItem> items = [with(capacity: Series.Count)];
-            foreach (RadarSeries series in Series)
+            foreach (var series in Series)
             {
                 items.Add(new LegendItem { LabelText = series.LegendText, FillStyle = series.FillStyle, LineStyle = series.LineStyle });
             }
@@ -67,8 +67,8 @@ public class Radar() : IPlottable, IManagesAxisLimits
 
         for (int i = 0; i < Series.Count; i++)
         {
-            Coordinates[] coordinates = PolarAxis.GetCoordinates(Series[i].Values);
-            Pixel[] pixels = new Pixel[coordinates.Length];
+            var coordinates = PolarAxis.GetCoordinates(Series[i].Values);
+            var pixels = new Pixel[coordinates.Length];
             for (int j = 0; j < coordinates.Length; j++)
             {
                 pixels[j] = Axes.GetPixel(coordinates[j]);

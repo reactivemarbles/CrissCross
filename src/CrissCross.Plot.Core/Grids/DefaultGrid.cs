@@ -108,10 +108,10 @@ public class DefaultGrid(IXAxis xAxis, IYAxis yAxis) : IGrid
 
         if (XAxisStyle.IsVisible)
         {
-            double minimumHorizontalCoordinate = Math.Min(XAxis.Min, XAxis.Max);
-            double maximumHorizontalCoordinate = Math.Max(XAxis.Min, XAxis.Max);
+            var minimumHorizontalCoordinate = Math.Min(XAxis.Min, XAxis.Max);
+            var maximumHorizontalCoordinate = Math.Max(XAxis.Min, XAxis.Max);
             List<Tick> horizontalTicks = [];
-            foreach (Tick tick in XAxis.TickGenerator.Ticks)
+            foreach (var tick in XAxis.TickGenerator.Ticks)
             {
                 if (tick.Position >= minimumHorizontalCoordinate && tick.Position <= maximumHorizontalCoordinate)
                 {
@@ -124,10 +124,10 @@ public class DefaultGrid(IXAxis xAxis, IYAxis yAxis) : IGrid
 
         if (YAxisStyle.IsVisible)
         {
-            double minimumVerticalCoordinate = Math.Min(YAxis.Min, YAxis.Max);
-            double maximumVerticalCoordinate = Math.Max(YAxis.Min, YAxis.Max);
+            var minimumVerticalCoordinate = Math.Min(YAxis.Min, YAxis.Max);
+            var maximumVerticalCoordinate = Math.Max(YAxis.Min, YAxis.Max);
             List<Tick> verticalTicks = [];
-            foreach (Tick tick in YAxis.TickGenerator.Ticks)
+            foreach (var tick in YAxis.TickGenerator.Ticks)
             {
                 if (tick.Position >= minimumVerticalCoordinate && tick.Position <= maximumVerticalCoordinate)
                 {

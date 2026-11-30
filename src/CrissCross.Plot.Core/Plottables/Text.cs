@@ -109,7 +109,7 @@ public class Text : LabelStyleProperties, IPlottable
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        Pixel pixelLocation = Axes.GetPixel(Location);
+        var pixelLocation = Axes.GetPixel(Location);
         pixelLocation.X += OffsetX;
         pixelLocation.Y += OffsetY;
         LabelStyle.Render(rp.Canvas, pixelLocation, rp.Paint);

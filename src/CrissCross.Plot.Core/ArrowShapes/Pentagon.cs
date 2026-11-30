@@ -19,7 +19,7 @@ public class Pentagon : IArrowShape
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Retained parameter name for compatibility with existing named-argument callers.")]
     public void Render(RenderPack rp, PixelLine pixelLine, ArrowStyle arrowStyle)
     {
-        float length = pixelLine.Length;
+        var length = pixelLine.Length;
 
         rp.CanvasState.Save();
         rp.CanvasState.Translate(pixelLine.Pixel2);

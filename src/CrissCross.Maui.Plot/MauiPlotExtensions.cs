@@ -86,7 +86,7 @@ internal static class MauiPlotExtensions
                 return;
             }
 
-            Pixel pixel = e.ScaleOrigin.ToPixelScaled(width, height);
+            var pixel = e.ScaleOrigin.ToPixelScaled(width, height);
             MouseAxisManipulation.MouseWheelZoom(plot.Plot, e.Scale, e.Scale, pixel, false);
             plot.Refresh();
         }
@@ -95,7 +95,7 @@ internal static class MauiPlotExtensions
         /// <param name="e">The touch event data.</param>
         internal void ProcessMouseDown(SKTouchEventArgs e)
         {
-            Pixel pixel = e.Location.ToPixel();
+            var pixel = e.Location.ToPixel();
             IUserAction action = e.MouseButton switch
             {
                 SKMouseButton.Left => new Interactivity.UserActions.LeftMouseDown(pixel),
@@ -111,7 +111,7 @@ internal static class MauiPlotExtensions
         /// <param name="e">The touch event data.</param>
         internal void ProcessMouseUp(SKTouchEventArgs e)
         {
-            Pixel pixel = e.Location.ToPixel();
+            var pixel = e.Location.ToPixel();
             IUserAction action = e.MouseButton switch
             {
                 SKMouseButton.Left => new Interactivity.UserActions.LeftMouseUp(pixel),
@@ -131,7 +131,7 @@ internal static class MauiPlotExtensions
         /// <param name="e">The touch event data.</param>
         internal void ProcessWheelChanged(SKTouchEventArgs e)
         {
-            Pixel pixel = e.Location.ToPixel();
+            var pixel = e.Location.ToPixel();
             IUserAction action = e.WheelDelta switch
             {
                 > 0 => new Interactivity.UserActions.MouseWheelUp(pixel),

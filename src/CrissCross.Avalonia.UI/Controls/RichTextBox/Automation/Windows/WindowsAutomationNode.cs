@@ -181,11 +181,13 @@ internal sealed partial class WindowsAutomationNode : IWindowsRawElementProvider
         var siblings = parent.GetChildren();
         for (var index = 0; index < siblings.Count; index++)
         {
-            if (ReferenceEquals(siblings[index], Peer))
+            if (!ReferenceEquals(siblings[index], Peer))
             {
-                var target = index + offset;
-                return target >= 0 && target < siblings.Count ? Context.Node(siblings[target]) : null;
+                continue;
             }
+
+            var target = index + offset;
+            return target >= 0 && target < siblings.Count ? Context.Node(siblings[target]) : null;
         }
 
         return null;

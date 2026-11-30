@@ -9,13 +9,15 @@ public class StoreGLState : IRenderAction
     /// <inheritdoc/>
     public void Render(RenderPack rp)
     {
-        foreach (IPlottable plottable in rp.Plot.PlottableList)
+        foreach (var plottable in rp.Plot.PlottableList)
         {
-            if (plottable is IPlottableGL glPlottable)
+            if (!(plottable is IPlottableGL glPlottable))
             {
-                glPlottable.StoreGLState();
-                break;
+                continue;
             }
+
+            glPlottable.StoreGLState();
+            break;
         }
     }
 }

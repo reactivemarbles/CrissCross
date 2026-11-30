@@ -27,8 +27,8 @@ public class MaximumBoundary(IXAxis xAxis, IYAxis yAxis, AxisLimits limits) : IA
     /// <param name="beforeLayout">Whether the rule runs before layout.</param>
     public void Apply(RenderPack rp, bool beforeLayout)
     {
-        CoordinateRange horizontalLimits = Limits.XRange;
-        CoordinateRange verticalLimits = Limits.YRange;
+        var horizontalLimits = Limits.XRange;
+        var verticalLimits = Limits.YRange;
         AdjustAxis(_horizontalAxis, in horizontalLimits);
         AdjustAxis(_verticalAxis, in verticalLimits);
     }
@@ -38,7 +38,7 @@ public class MaximumBoundary(IXAxis xAxis, IYAxis yAxis, AxisLimits limits) : IA
     /// <param name="limits">The maximum coordinate range.</param>
     private static void AdjustAxis(IAxis axis, in CoordinateRange limits)
     {
-        double span = Math.Min(Math.Abs(axis.Range.Span), limits.Span);
+        var span = Math.Min(Math.Abs(axis.Range.Span), limits.Span);
         if (axis.IsInverted())
         {
             AdjustInvertedAxis(axis.Range, in limits, span);

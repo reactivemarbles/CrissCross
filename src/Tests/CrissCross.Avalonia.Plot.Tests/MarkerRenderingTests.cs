@@ -21,7 +21,7 @@ public sealed class MarkerRenderingTests
         Pixel[] pixels = [new(center, center)];
         using SKBitmap bitmap = new(dimension, dimension);
         using SKCanvas canvas = new(bitmap);
-        using Paint paint = Paint.NewDisposablePaint();
+        using var paint = Paint.NewDisposablePaint();
         canvas.Clear(SKColors.Transparent);
         MarkerStyle style = new(MarkerShape.None, markerSize, Colors.Blue) { CustomRenderer = MarkerShape.FilledCircle.GetMarker() };
 
@@ -41,7 +41,7 @@ public sealed class MarkerRenderingTests
         const int size = 24;
         using SKBitmap bitmap = new(dimension, dimension);
         using SKCanvas canvas = new(bitmap);
-        using Paint paint = Paint.NewDisposablePaint();
+        using var paint = Paint.NewDisposablePaint();
         canvas.Clear(SKColors.Transparent);
         MarkerStyle style = new(MarkerShape.HashTag, size, Colors.Black);
 
@@ -69,7 +69,7 @@ public sealed class MarkerRenderingTests
         const int size = 24;
         using SKBitmap bitmap = new(dimension, dimension);
         using SKCanvas canvas = new(bitmap);
-        using Paint paint = Paint.NewDisposablePaint();
+        using var paint = Paint.NewDisposablePaint();
         canvas.Clear(SKColors.Transparent);
         MarkerStyle style = new(shape, size, Colors.Black);
 
@@ -117,22 +117,24 @@ public sealed class MarkerRenderingTests
         const int size = 24;
         using SKBitmap bitmap = new(dimension, dimension);
         using SKCanvas canvas = new(bitmap);
-        using Paint paint = Paint.NewDisposablePaint();
+        using var paint = Paint.NewDisposablePaint();
         canvas.Clear(SKColors.Transparent);
         MarkerStyle style = new(shape, size, Colors.Black);
 
         style.Render(canvas, new(center, center), paint);
 
-        bool hasVisiblePixel = false;
+        var hasVisiblePixel = false;
         for (int y = 0; y < dimension && !hasVisiblePixel; y++)
         {
             for (int x = 0; x < dimension; x++)
             {
-                if (bitmap.GetPixel(x, y).Alpha != 0)
+                if (bitmap.GetPixel(x, y).Alpha == 0)
                 {
-                    hasVisiblePixel = true;
-                    break;
+                    continue;
                 }
+
+                hasVisiblePixel = true;
+                break;
             }
         }
 

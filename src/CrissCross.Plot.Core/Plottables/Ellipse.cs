@@ -97,13 +97,13 @@ public class Ellipse : IPlottable, IHasLine, IHasFill, IHasLegendText
             return new(Center.ToRect(RadiusX, RadiusY));
         }
 
-        double radians = -Rotation.Normalized.Radians;
-        double cosineSquared = Math.Pow(Math.Cos(radians), Constants.SquarePower);
-        double sineSquared = Math.Pow(Math.Sin(radians), Constants.SquarePower);
-        double radiusXSquared = Math.Pow(RadiusX, Constants.SquarePower);
-        double radiusYSquared = Math.Pow(RadiusY, Constants.SquarePower);
-        double x = Math.Sqrt((radiusXSquared * cosineSquared) + (radiusYSquared * sineSquared));
-        double y = Math.Sqrt((radiusXSquared * sineSquared) + (radiusYSquared * cosineSquared));
+        var radians = -Rotation.Normalized.Radians;
+        var cosineSquared = Math.Pow(Math.Cos(radians), Constants.SquarePower);
+        var sineSquared = Math.Pow(Math.Sin(radians), Constants.SquarePower);
+        var radiusXSquared = Math.Pow(RadiusX, Constants.SquarePower);
+        var radiusYSquared = Math.Pow(RadiusY, Constants.SquarePower);
+        var x = Math.Sqrt((radiusXSquared * cosineSquared) + (radiusYSquared * sineSquared));
+        var y = Math.Sqrt((radiusXSquared * sineSquared) + (radiusYSquared * cosineSquared));
         return new(Center.ToRect(x, y));
     }
 
@@ -119,8 +119,8 @@ public class Ellipse : IPlottable, IHasLine, IHasFill, IHasLegendText
         rp.Canvas.Translate(Axes.GetPixel(Center).ToSKPoint());
         rp.Canvas.RotateDegrees((float)-Rotation.Normalized.Degrees);
 
-        float rx = Axes.GetPixelX(RadiusX) - Axes.GetPixelX(0);
-        float ry = Axes.GetPixelY(RadiusY) - Axes.GetPixelY(0);
+        var rx = Axes.GetPixelX(RadiusX) - Axes.GetPixelX(0);
+        var ry = Axes.GetPixelY(RadiusY) - Axes.GetPixelY(0);
         PixelRect rect = new(-rx, rx, ry, -ry);
 
         if (IsAnnulus)
@@ -139,8 +139,8 @@ public class Ellipse : IPlottable, IHasLine, IHasFill, IHasLegendText
     /// <param name="rect">The outer pixel bounds.</param>
     protected virtual void RenderAnnulus(RenderPack rp, Paint paint, PixelRect rect)
     {
-        float innerRx = Axes.GetPixelX(InnerRadiusX) - Axes.GetPixelX(0);
-        float innerRy = Axes.GetPixelY(InnerRadiusY) - Axes.GetPixelY(0);
+        var innerRx = Axes.GetPixelX(InnerRadiusX) - Axes.GetPixelX(0);
+        var innerRy = Axes.GetPixelY(InnerRadiusY) - Axes.GetPixelY(0);
         PixelRect innerRect = new(-innerRx, innerRx, innerRy, -innerRy);
         if (SweepAngle.Normalized.Degrees == 0
             || Math.Abs(SweepAngle.Degrees) >= Constants.FullTurnDegrees)
@@ -150,7 +150,7 @@ public class Ellipse : IPlottable, IHasLine, IHasFill, IHasLegendText
         }
         else
         {
-            double startAngle = StartAngle.Normalized.Degrees;
+            var startAngle = StartAngle.Normalized.Degrees;
             Drawing.FillAnnularSector(rp.Canvas, paint, FillStyle, rect, innerRect, (float)-startAngle, (float)-SweepAngle.Degrees);
             Drawing.DrawAnnularSector(rp.Canvas, paint, LineStyle, rect, innerRect, (float)-startAngle, (float)-SweepAngle.Degrees);
         }
@@ -170,7 +170,7 @@ public class Ellipse : IPlottable, IHasLine, IHasFill, IHasLegendText
         }
         else
         {
-            double startAngle = StartAngle.Normalized.Degrees;
+            var startAngle = StartAngle.Normalized.Degrees;
             if (IsSector)
             {
                 Drawing.FillSector(rp.Canvas, paint, FillStyle, rect, (float)-startAngle, (float)-SweepAngle.Degrees);

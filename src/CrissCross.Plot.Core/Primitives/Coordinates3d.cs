@@ -47,9 +47,9 @@ public struct Coordinates3d(double x, double y, double z) : IEquatable<Coordinat
     /// <returns>The squared distance.</returns>
     public readonly double DistanceSquared(Coordinates3d pt)
     {
-        double deltaX = Math.Abs(X - pt.X);
-        double deltaY = Math.Abs(Y - pt.Y);
-        double deltaZ = Math.Abs(Z - pt.Z);
+        var deltaX = Math.Abs(X - pt.X);
+        var deltaY = Math.Abs(Y - pt.Y);
+        var deltaZ = Math.Abs(Z - pt.Z);
         return (deltaX * deltaX) + (deltaY * deltaY) + (deltaZ * deltaZ);
     }
 

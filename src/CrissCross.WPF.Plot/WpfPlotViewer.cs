@@ -21,7 +21,7 @@ public static class WpfPlotViewer
     public static void Launch(CrissCross.Plot.Plot plot, string title = "", int width = 600, int height = 400)
     {
         ThrowHelper.ThrowIfNull(plot, nameof(plot));
-        IPlotControl? originalControl = plot.PlotControl;
+        var originalControl = plot.PlotControl;
         WpfPlot wpfPlot = new();
         try
         {

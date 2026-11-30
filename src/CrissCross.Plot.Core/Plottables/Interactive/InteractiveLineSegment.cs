@@ -116,7 +116,7 @@ public class InteractiveLineSegment : IPlottable, IHasInteractiveHandles
             return;
         }
 
-        PixelLine pixelLine = Axes.GetPixelLine(MutableLine.CoordinateLine);
+        var pixelLine = Axes.GetPixelLine(MutableLine.CoordinateLine);
         LineStyle.Render(rp.Canvas, pixelLine, rp.Paint);
         StartMarkerStyle.Render(rp.Canvas, pixelLine.Pixel1, rp.Paint);
         EndMarkerStyle.Render(rp.Canvas, pixelLine.Pixel2, rp.Paint);

@@ -13,10 +13,10 @@ public class CircularStarAxis : SpokedStarAxis
     public override void Render(RenderPack rp, IAxes axes, double maxSpokeLength, int numSpokes, float rotationDegrees = 0)
     {
         var ticks = new float[] { 0.25F, 0.5F, 1 };
-        Pixel origin = axes.GetPixel(Coordinates.Origin);
+        var origin = axes.GetPixel(Coordinates.Origin);
 
-        float minX = Math.Abs(axes.GetPixelX(1) - origin.X);
-        float minY = Math.Abs(axes.GetPixelY(1) - origin.Y);
+        var minX = Math.Abs(axes.GetPixelX(1) - origin.X);
+        var minY = Math.Abs(axes.GetPixelY(1) - origin.Y);
         var maxRadius = Math.Min(minX, minY) * maxSpokeLength;
 
         RenderSpokes(rp, axes, maxRadius, numSpokes, rotationDegrees);

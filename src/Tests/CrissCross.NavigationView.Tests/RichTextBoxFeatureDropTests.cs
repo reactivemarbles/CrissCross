@@ -177,11 +177,13 @@ public sealed partial class RichTextBoxFeatureTests
         TextSegment? image = null;
         foreach (var segment in richTextBox.Document.Segments)
         {
-            if (segment.IsImage)
+            if (!segment.IsImage)
             {
-                image = segment;
-                break;
+                continue;
             }
+
+            image = segment;
+            break;
         }
 
         await Assert.That(image).IsNotNull();
@@ -258,11 +260,13 @@ public sealed partial class RichTextBoxFeatureTests
         TextSegment? imageSegment = null;
         foreach (var segment in document.Segments)
         {
-            if (segment.IsImage)
+            if (!segment.IsImage)
             {
-                imageSegment = segment;
-                break;
+                continue;
             }
+
+            imageSegment = segment;
+            break;
         }
 
         ArgumentNullException.ThrowIfNull(imageSegment);

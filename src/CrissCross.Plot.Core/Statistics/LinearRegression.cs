@@ -27,8 +27,8 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
             throw new ArgumentException($"{nameof(coordinates)} must have at least 2 points");
         }
 
-        double[] xs = new double[coordinates.Length];
-        double[] ys = new double[coordinates.Length];
+        var xs = new double[coordinates.Length];
+        var ys = new double[coordinates.Length];
         for (int i = 0; i < coordinates.Length; i++)
         {
             xs[i] = coordinates[i].X;
@@ -53,8 +53,8 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
             throw new ArgumentException($"{nameof(coordinates)} must have at least 2 points");
         }
 
-        double[] xs = new double[points.Count];
-        double[] ys = new double[points.Count];
+        var xs = new double[points.Count];
+        var ys = new double[points.Count];
         for (int i = 0; i < points.Count; i++)
         {
             xs[i] = points[i].X;
@@ -100,7 +100,7 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
             throw new ArgumentException($"{nameof(ys)} must have at least 2 points");
         }
 
-        double[] xs = Generate.Consecutive(count: ys.Length, delta: xSpacing, first: firstX);
+        var xs = Generate.Consecutive(count: ys.Length, delta: xSpacing, first: firstX);
         (Slope, Offset, Rsquared) = GetCoefficients(xs, ys);
     }
 
@@ -132,7 +132,7 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
     /// <returns>The corresponding Y values.</returns>
     public double[] GetValues(double[] xs)
     {
-        double[] ys = new double[xs.Length];
+        var ys = new double[xs.Length];
 
         for (int i = 0; i < ys.Length; i++)
         {
@@ -171,33 +171,33 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
             sumY += ys[i];
         }
 
-        double meanX = sumX / xs.Length;
-        double meanY = sumY / ys.Length;
+        var meanX = sumX / xs.Length;
+        var meanY = sumY / ys.Length;
         double sumXYResidual = 0;
         double sumXSquareResidual = 0;
         for (int i = 0; i < xs.Length; i++)
         {
-            double centeredXValue = xs[i] - meanX;
+            var centeredXValue = xs[i] - meanX;
             sumXYResidual += centeredXValue * (ys[i] - meanY);
             sumXSquareResidual += centeredXValue * centeredXValue;
         }
 
-        double slope = sumXYResidual / sumXSquareResidual;
-        double offset = meanY - (slope * meanX);
+        var slope = sumXYResidual / sumXSquareResidual;
+        var offset = meanY - (slope * meanX);
 
         double sumSquaredTotal = 0;
         double sumSquaredResidual = 0;
         for (int i = 0; i < ys.Length; i++)
         {
-            double meanResidual = ys[i] - meanY;
+            var meanResidual = ys[i] - meanY;
             sumSquaredTotal += meanResidual * meanResidual;
 
-            double modelY = (slope * xs[i]) + offset;
-            double modelResidual = ys[i] - modelY;
+            var modelY = (slope * xs[i]) + offset;
+            var modelResidual = ys[i] - modelY;
             sumSquaredResidual += modelResidual * modelResidual;
         }
 
-        double coefficientOfDetermination = 1 - (sumSquaredResidual / sumSquaredTotal);
+        var coefficientOfDetermination = 1 - (sumSquaredResidual / sumSquaredTotal);
         return (slope, offset, coefficientOfDetermination);
     }
 }

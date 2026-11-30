@@ -275,10 +275,7 @@ public class Phase : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Phase"/> class.</summary>
-    public Phase()
-    {
-        _colormap = new(_colors);
-    }
+    public Phase() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Phase";

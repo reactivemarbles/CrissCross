@@ -69,24 +69,24 @@ public static class SampleImages
         Justification = "SampleData.MonaLisa exposes a rectangular array as public API; preserving that shape avoids a breaking API change and an extra conversion allocation.")]
     public static Image MonaLisa()
     {
-        double[, ] data = SampleData.MonaLisa();
-        int height = data.GetLength(0);
-        int width = data.GetLength(1);
-        Range range = Range.GetRange(data);
+        var data = SampleData.MonaLisa();
+        var height = data.GetLength(0);
+        var width = data.GetLength(1);
+        var range = Range.GetRange(data);
 
         Colormaps.Viridis colormap = new();
 
-        uint[] argb = new uint[data.Length];
+        var argb = new uint[data.Length];
         for (int y = 0; y < height; y++)
         {
-            int rowOffset = y * width;
+            var rowOffset = y * width;
             for (int x = 0; x < width; x++)
             {
                 argb[rowOffset + x] = colormap.GetColor(data[y, x], range).ARGB;
             }
         }
 
-        SKBitmap bmp = Drawing.BitmapFromArgbs(argb, width, height);
+        var bmp = Drawing.BitmapFromArgbs(argb, width, height);
         return new(bmp);
     }
 
@@ -105,9 +105,9 @@ public static class SampleImages
     /// <returns>The generated logo image.</returns>
     public static Image ScottPlotLogo(int width, int height)
     {
-        using SKSurface surface = Drawing.CreateSurface(width, height);
-        using SKCanvas canvas = surface.Canvas;
-        using Paint paint = Paint.NewDisposablePaint();
+        using var surface = Drawing.CreateSurface(width, height);
+        using var canvas = surface.Canvas;
+        using var paint = Paint.NewDisposablePaint();
         PixelRect canvasRect = new(0, width, height, 0);
 
         FillStyle fillStyle = new();
@@ -169,7 +169,7 @@ public static class SampleImages
     {
         RandomDataGenerator gen = new(seed);
 
-        byte[, ] noise = new byte[height, width];
+        var noise = new byte[height, width];
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
@@ -189,11 +189,11 @@ public static class SampleImages
     public static Image NoisyText(string text, int width, int height)
     {
         PixelRect rect = new(0, width, height, 0);
-        using SKSurface surface = Drawing.CreateSurface((int)rect.Width, (int)rect.Height);
-        using SKCanvas canvas = surface.Canvas;
-        using Paint paint = Paint.NewDisposablePaint();
+        using var surface = Drawing.CreateSurface((int)rect.Width, (int)rect.Height);
+        using var canvas = surface.Canvas;
+        using var paint = Paint.NewDisposablePaint();
 
-        Image noiseImage = NoiseGrayscale(width, height);
+        var noiseImage = NoiseGrayscale(width, height);
         noiseImage.Render(canvas, rect, paint, false);
 
         LineStyle ls = new(1, Colors.LightBlue.WithAlpha(HalfAlpha));
@@ -224,7 +224,7 @@ public static class SampleImages
 
         builder.Close();
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.FillPath(canvas, paint, path, fillStyle, canvasRect);
     }
 }

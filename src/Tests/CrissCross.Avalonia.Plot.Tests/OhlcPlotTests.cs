@@ -29,11 +29,11 @@ public sealed class OhlcPlotTests
         bars.FallingStyle.Color = Colors.Blue;
         plot.Axes.SetLimits(-1, rightLimit, 0, topLimit);
 
-        using SKBitmap bitmap = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
-        Pixel rising = plot.GetPixel(new(0, high));
-        Pixel falling = plot.GetPixel(new(1, high));
-        SKColor risingPixel = bitmap.GetPixel((int)rising.X, (int)rising.Y + 1);
-        SKColor fallingPixel = bitmap.GetPixel((int)falling.X, (int)falling.Y + 1);
+        using var bitmap = SKBitmap.Decode(plot.GetImageBytes(width, height, ImageFormat.Png));
+        var rising = plot.GetPixel(new(0, high));
+        var falling = plot.GetPixel(new(1, high));
+        var risingPixel = bitmap.GetPixel((int)rising.X, (int)rising.Y + 1);
+        var fallingPixel = bitmap.GetPixel((int)falling.X, (int)falling.Y + 1);
 
         await Assert.That(risingPixel.Red).IsGreaterThan(risingPixel.Blue);
         await Assert.That(fallingPixel.Blue).IsGreaterThan(fallingPixel.Red);

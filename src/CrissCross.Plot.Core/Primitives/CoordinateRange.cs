@@ -59,10 +59,10 @@ public readonly struct CoordinateRange(double value1, double value2) : IEquatabl
     /// <returns>The minimum and maximum values, or <see cref="NoLimits"/> when none are real.</returns>
     public static CoordinateRange Extrema(IEnumerable<double> values)
     {
-        double minimum = double.PositiveInfinity;
-        double maximum = double.NegativeInfinity;
-        bool hasValue = false;
-        foreach (double value in values)
+        var minimum = double.PositiveInfinity;
+        var maximum = double.NegativeInfinity;
+        var hasValue = false;
+        foreach (var value in values)
         {
             if (double.IsNaN(value))
             {
@@ -103,8 +103,8 @@ public readonly struct CoordinateRange(double value1, double value2) : IEquatabl
     /// <returns>The expanded range.</returns>
     public CoordinateRange Expanded(double value)
     {
-        double minimum = Math.Min(Min, value);
-        double maximum = Math.Max(Max, value);
+        var minimum = Math.Min(Min, value);
+        var maximum = Math.Max(Max, value);
         return new(minimum, maximum);
     }
 
@@ -122,7 +122,7 @@ public readonly struct CoordinateRange(double value1, double value2) : IEquatabl
     /// <returns>A hash code based on both endpoints.</returns>
     public override int GetHashCode()
     {
-        int hash = 17;
+        var hash = 17;
         hash = (hash * 23) + Value1.GetHashCode();
         hash = (hash * 23) + Value2.GetHashCode();
         return hash;

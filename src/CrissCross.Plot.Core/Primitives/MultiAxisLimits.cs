@@ -29,7 +29,7 @@ public class MultiAxisLimits(Plot plot)
     private static Dictionary<IAxis, CoordinateRange> CreateInitialAxisRanges(Plot plot)
     {
         Dictionary<IAxis, CoordinateRange> ranges = [];
-        foreach (IAxis axis in plot.Axes.GetAxes())
+        foreach (var axis in plot.Axes.GetAxes())
         {
             ranges.Add(axis, axis.Range.ToCoordinateRange);
         }

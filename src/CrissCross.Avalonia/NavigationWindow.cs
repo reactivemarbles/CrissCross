@@ -43,9 +43,7 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     private string? _navigationHostName;
 
     /// <summary>Initializes static members of the <see cref="NavigationWindow"/> class.</summary>
-    static NavigationWindow()
-    {
-        _ = NavigationFrameProperty.Changed.Subscribe(
+    static NavigationWindow() => _ = NavigationFrameProperty.Changed.Subscribe(
             static (e) =>
             {
                 if (
@@ -57,7 +55,6 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
 
                 navigationWindow.ConfigureNavigationHost(host, nameof(NavigationWindow));
             });
-    }
 
     /// <summary>Gets the can navigate back.</summary>
     /// <value>

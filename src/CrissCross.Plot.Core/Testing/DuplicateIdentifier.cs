@@ -26,7 +26,7 @@ public class DuplicateIdentifier<T>(string title)
         HashSet<string> seenIDs = new();
         for (int i = 0; i < _things.Count; i++)
         {
-            string id = _things[i].Key;
+            var id = _things[i].Key;
             if (seenIDs.Contains(id))
             {
                 _ = duplicateIDs.Add(id);
@@ -41,10 +41,10 @@ public class DuplicateIdentifier<T>(string title)
         }
 
         StringBuilder sb = new();
-        foreach (string id in duplicateIDs)
+        foreach (var id in duplicateIDs)
         {
             List<T> duplicateThings = [];
-            foreach (KeyValuePair<string, T> thing in _things)
+            foreach (var thing in _things)
             {
                 if (thing.Key == id)
                 {
@@ -52,7 +52,7 @@ public class DuplicateIdentifier<T>(string title)
                 }
             }
 
-            string duplicateThingsString = string.Join(", ", duplicateThings);
+            var duplicateThingsString = string.Join(", ", duplicateThings);
             _ = sb.AppendLine($"The {_title} \"{id}\" is not unique as it is shared by: {duplicateThingsString}");
         }
 

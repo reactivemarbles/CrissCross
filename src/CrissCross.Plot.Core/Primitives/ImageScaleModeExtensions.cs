@@ -19,27 +19,25 @@ public static class ImageScaleModeExtensions
         /// <returns>The rectangle occupied by the image.</returns>
         public PixelRect GetRect(PixelSize imageSize, PixelRect targetRect)
         {
-            float imgWidth = imageSize.Width;
-            float imgHeight = imageSize.Height;
+            var imgWidth = imageSize.Width;
+            var imgHeight = imageSize.Height;
 
             switch (position)
             {
                 case ImagePosition.TopLeft:
                 {
-                    float left = targetRect.Left;
-                    float top = targetRect.Top;
-                    float right = left + imgWidth;
-                    float bottom = top + imgHeight;
-                    return new(left, right, bottom, top);
+                    var left = targetRect.Left;
+                    var top = targetRect.Top;
+                    var right = left + imgWidth;
+                    return new(left, right, top + imgHeight, top);
                 }
 
                 case ImagePosition.Center:
                 {
-                    float left = targetRect.HorizontalCenter - (imgWidth / HalfDivisor);
-                    float top = targetRect.VerticalCenter - (imgHeight / HalfDivisor);
-                    float right = left + imgWidth;
-                    float bottom = top + imgHeight;
-                    return new(left, right, bottom, top);
+                    var left = targetRect.HorizontalCenter - (imgWidth / HalfDivisor);
+                    var top = targetRect.VerticalCenter - (imgHeight / HalfDivisor);
+                    var right = left + imgWidth;
+                    return new(left, right, top + imgHeight, top);
                 }
 
                 case ImagePosition.Stretch:
@@ -47,29 +45,27 @@ public static class ImageScaleModeExtensions
 
                 case ImagePosition.Fill:
                 {
-                    float ratioX = targetRect.Width / imgWidth;
-                    float ratioY = targetRect.Height / imgHeight;
-                    float minRatio = Math.Min(ratioX, ratioY);
-                    float width = minRatio * imgWidth;
-                    float height = minRatio * imgHeight;
-                    float left = targetRect.HorizontalCenter - (width / HalfDivisor);
-                    float right = targetRect.HorizontalCenter + (width / HalfDivisor);
-                    float bottom = targetRect.VerticalCenter + (height / HalfDivisor);
-                    float top = targetRect.VerticalCenter - (height / HalfDivisor);
+                    var ratioX = targetRect.Width / imgWidth;
+                    var minRatio = Math.Min(ratioX, targetRect.Height / imgHeight);
+                    var width = minRatio * imgWidth;
+                    var height = minRatio * imgHeight;
+                    var left = targetRect.HorizontalCenter - (width / HalfDivisor);
+                    var right = targetRect.HorizontalCenter + (width / HalfDivisor);
+                    var bottom = targetRect.VerticalCenter + (height / HalfDivisor);
+                    var top = targetRect.VerticalCenter - (height / HalfDivisor);
                     return new(left, right, bottom, top);
                 }
 
                 case ImagePosition.Zoom:
                 {
-                    float ratioX = targetRect.Width / imgWidth;
-                    float ratioY = targetRect.Height / imgHeight;
-                    float maxRatio = Math.Max(ratioX, ratioY);
-                    float width = maxRatio * imgWidth;
-                    float height = maxRatio * imgHeight;
-                    float left = targetRect.HorizontalCenter - (width / HalfDivisor);
-                    float right = targetRect.HorizontalCenter + (width / HalfDivisor);
-                    float bottom = targetRect.VerticalCenter + (height / HalfDivisor);
-                    float top = targetRect.VerticalCenter - (height / HalfDivisor);
+                    var ratioX = targetRect.Width / imgWidth;
+                    var maxRatio = Math.Max(ratioX, targetRect.Height / imgHeight);
+                    var width = maxRatio * imgWidth;
+                    var height = maxRatio * imgHeight;
+                    var left = targetRect.HorizontalCenter - (width / HalfDivisor);
+                    var right = targetRect.HorizontalCenter + (width / HalfDivisor);
+                    var bottom = targetRect.VerticalCenter + (height / HalfDivisor);
+                    var top = targetRect.VerticalCenter - (height / HalfDivisor);
                     return new(left, right, bottom, top);
                 }
 

@@ -28,7 +28,7 @@ public class Phasor : IPlottable, IHasArrow, IHasLegendText
     public IAxes Axes { get; set; } = new Axes();
 
     /// <summary>Gets the legend item represented by this plot.</summary>
-    public IEnumerable<LegendItem> LegendItems => [new LegendItem() { LineStyle = ArrowStyle.LineStyle, LabelText = LegendText }];
+    public IEnumerable<LegendItem> LegendItems => [new LegendItem { LineStyle = ArrowStyle.LineStyle, LabelText = LegendText }];
 
     /// <summary>Gets or sets the text shown for this plot in the legend.</summary>
     public string LegendText { get; set; } = string.Empty;
@@ -82,7 +82,7 @@ public class Phasor : IPlottable, IHasArrow, IHasLegendText
         }
 
         List<Coordinates> points = [with(capacity: Points.Count + 1)];
-        foreach (PolarCoordinates point in Points)
+        foreach (var point in Points)
         {
             points.Add(point.ToCartesian());
         }
@@ -100,11 +100,11 @@ public class Phasor : IPlottable, IHasArrow, IHasLegendText
             return;
         }
 
-        Pixel basePixel = Axes.GetPixel(Coordinates.Origin);
+        var basePixel = Axes.GetPixel(Coordinates.Origin);
         for (int i = 0; i < Points.Count; i++)
         {
-            PolarCoordinates point = Points[i];
-            Pixel tipPixel = Axes.GetPixel(point.ToCartesian());
+            var point = Points[i];
+            var tipPixel = Axes.GetPixel(point.ToCartesian());
             PixelLine pixelLine = new(basePixel, tipPixel);
             if (ArrowOffset != 0)
             {
@@ -118,15 +118,14 @@ public class Phasor : IPlottable, IHasArrow, IHasLegendText
             }
 
             LabelStyle.Text = Labels[i];
-            Angle angle = point.Radius > 0
+            var angle = point.Radius > 0
                 ? Angle.FromRadians(point.Angle.Radians + (PaddingArc / point.Radius))
                 : Angle.FromRadians(point.Angle.Radians);
-            double padding = Math.Min(Axes.XAxis.Range.Span, Axes.YAxis.Range.Span) * PaddingFraction;
+            var padding = Math.Min(Axes.XAxis.Range.Span, Axes.YAxis.Range.Span) * PaddingFraction;
             PolarCoordinates labelPoint = new(point.Radius + padding, angle);
-            Pixel labelPixel = Axes.GetPixel(labelPoint.ToCartesian());
-            PixelRect labelRect = LabelStyle.Measure(rp.Paint).Rect(Alignment.MiddleCenter);
-            Pixel labelOffset = labelRect.Center - labelRect.TopLeft;
-            labelPixel -= labelOffset;
+            var labelPixel = Axes.GetPixel(labelPoint.ToCartesian());
+            var labelRect = LabelStyle.Measure(rp.Paint).Rect(Alignment.MiddleCenter);
+            labelPixel -= labelRect.Center - labelRect.TopLeft;
             LabelStyle.Render(rp.Canvas, labelPixel, rp.Paint);
         }
     }

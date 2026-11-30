@@ -393,7 +393,7 @@ public sealed class ConverterSurfaceTests
         var standardRange = new StandardConverters.RangeConstrainedDoubleToDoubleConverter { Min = Zero, Max = Ten };
         var reactiveRange = new ReactiveConverters.RangeConstrainedDoubleToDoubleConverter { Min = Zero, Max = Ten };
 
-        foreach (IValueConverter converter in new IValueConverter[] { standardRange, reactiveRange })
+        foreach (var converter in new IValueConverter[] { standardRange, reactiveRange })
         {
             await Assert.That(converter.Convert(Four, typeof(double), null!, CultureInfo.InvariantCulture)).IsEqualTo(Four);
             await Assert.That(converter.ConvertBack("20", typeof(double), null!, CultureInfo.InvariantCulture)).IsEqualTo(Ten);

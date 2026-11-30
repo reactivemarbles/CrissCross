@@ -28,14 +28,14 @@ public class SimpleMovingAverage
     /// <param name="n">The moving-average window size.</param>
     public SimpleMovingAverage(IReadOnlyList<OHLC> ohlcs, int n)
     {
-        double[] prices = new double[ohlcs.Count];
+        var prices = new double[ohlcs.Count];
         for (int i = 0; i < ohlcs.Count; i++)
         {
             prices[i] = ohlcs[i].Close;
         }
 
         Means = Series.MovingAverage(prices, n);
-        int skippedCount = Math.Max(0, n);
+        var skippedCount = Math.Max(0, n);
         DateTimes = new DateTime[Math.Max(0, ohlcs.Count - skippedCount)];
         Dates = new double[DateTimes.Length];
         for (int i = 0; i < DateTimes.Length; i++)

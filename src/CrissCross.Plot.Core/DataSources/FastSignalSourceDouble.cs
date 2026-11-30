@@ -74,10 +74,10 @@ public class FastSignalSourceDouble : SignalSourceBase, ISignalSource, IDataSour
         Justification = "The parameter name matches the implemented interface contract.")]
     public PixelColumn GetPixelColumn(IAxes axes, int xPixelIndex)
     {
-        float pixelX = axes.DataRect.Left + xPixelIndex;
-        double coordinateMinimum = axes.GetCoordinateX(pixelX);
-        float unitsPerPixelX = (float)(axes.XAxis.Width / axes.DataRect.Width);
-        double coordinateMaximum = coordinateMinimum + Math.Abs(unitsPerPixelX);
+        var pixelX = axes.DataRect.Left + xPixelIndex;
+        var coordinateMinimum = axes.GetCoordinateX(pixelX);
+        var unitsPerPixelX = (float)(axes.XAxis.Width / axes.DataRect.Width);
+        var coordinateMaximum = coordinateMinimum + Math.Abs(unitsPerPixelX);
 
         // Add slight overlap to prevent floating-point errors from missing points.
         coordinateMaximum += unitsPerPixelX * PixelOverlapFraction;
@@ -87,14 +87,14 @@ public class FastSignalSourceDouble : SignalSourceBase, ISignalSource, IDataSour
             return PixelColumn.WithoutData(pixelX);
         }
 
-        int firstIndex = GetIndex(coordinateMinimum, true);
-        int lastIndex = GetIndex(coordinateMaximum, true);
+        var firstIndex = GetIndex(coordinateMinimum, true);
+        var lastIndex = GetIndex(coordinateMaximum, true);
 
-        float pixelYEnter = axes.GetPixelY(_ys[firstIndex] + YOffset);
-        float pixelYExit = axes.GetPixelY(_ys[lastIndex] + YOffset);
-        SignalRangeY rangeY = GetLimitsY(firstIndex, lastIndex);
-        float pixelYBottom = axes.GetPixelY(rangeY.Min + YOffset);
-        float pixelYTop = axes.GetPixelY(rangeY.Max + YOffset);
+        var pixelYEnter = axes.GetPixelY(_ys[firstIndex] + YOffset);
+        var pixelYExit = axes.GetPixelY(_ys[lastIndex] + YOffset);
+        var rangeY = GetLimitsY(firstIndex, lastIndex);
+        var pixelYBottom = axes.GetPixelY(rangeY.Min + YOffset);
+        var pixelYTop = axes.GetPixelY(rangeY.Max + YOffset);
 
         return new(pixelX, pixelYEnter, pixelYExit, pixelYBottom, pixelYTop);
     }

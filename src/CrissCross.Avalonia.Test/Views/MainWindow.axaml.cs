@@ -19,10 +19,7 @@ public partial class MainWindow : NavigationWindow<MainWindowViewModel>
     private Button? _navBack;
 
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
-    public MainWindow()
-    {
-        InitializeComponent();
-    }
+    public MainWindow() => InitializeComponent();
 
     /// <summary>Creates a navigation host and registers activation after construction.</summary>
     /// <returns>The initialized navigation host.</returns>

@@ -21,7 +21,7 @@ public class Automatic : LayoutEngineBase, ILayoutEngine
         // Regenerate ticks using the figure area to estimate the space required by axis panels.
         List<IPanel> panels = [.. plot.Axes.GetPanels()];
 
-        foreach (IPanel panel in panels)
+        foreach (var panel in panels)
         {
             if (panel is IXAxis xAxis)
             {
@@ -34,14 +34,14 @@ public class Automatic : LayoutEngineBase, ILayoutEngine
             }
         }
 
-        Dictionary<IPanel, float> panelSizes = LayoutEngineBase.MeasurePanels(panels, paint);
-        Dictionary<IPanel, float> panelOffsets = GetPanelOffsets(panels, panelSizes);
+        var panelSizes = LayoutEngineBase.MeasurePanels(panels, paint);
+        var panelOffsets = GetPanelOffsets(panels, panelSizes);
         float left = 0;
         float right = 0;
         float bottom = 0;
         float top = 0;
 
-        foreach (IPanel panel in panels)
+        foreach (var panel in panels)
         {
             (left, right, bottom, top) = panel.Edge switch
             {
@@ -54,11 +54,11 @@ public class Automatic : LayoutEngineBase, ILayoutEngine
         }
 
         PixelPadding paddingNeededForPanels = new(left, right, bottom, top);
-        float dataRectWidth = Math.Max(0, figureRect.Width - paddingNeededForPanels.Horizontal);
-        float dataRectHeight = Math.Max(0, figureRect.Height - paddingNeededForPanels.Vertical);
+        var dataRectWidth = Math.Max(0, figureRect.Width - paddingNeededForPanels.Horizontal);
+        var dataRectHeight = Math.Max(0, figureRect.Height - paddingNeededForPanels.Vertical);
         PixelSize dataRectSize = new(dataRectWidth, dataRectHeight);
         Pixel dataRectLocation = new(paddingNeededForPanels.Left, paddingNeededForPanels.Top);
-        PixelRect dataRect = new PixelRect(dataRectLocation, dataRectSize)
+        var dataRect = new PixelRect(dataRectLocation, dataRectSize)
             .WithPan(figureRect.Left, figureRect.Top);
 
         return new(figureRect, dataRect, panelSizes, panelOffsets);

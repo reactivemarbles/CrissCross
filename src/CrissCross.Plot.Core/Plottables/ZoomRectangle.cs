@@ -41,11 +41,11 @@ public class ZoomRectangle(Plot plot) : IZoomRectangle
             return;
         }
 
-        PixelRect dataRect = Plot.RenderManager.LastRender.DataRect;
-        double x1 = xAxes.GetCoordinate(MouseDown.X, dataRect);
-        double x2 = xAxes.GetCoordinate(MouseUp.X, dataRect);
-        double minimumCoordinate = Math.Min(x1, x2);
-        double maximumCoordinate = Math.Max(x1, x2);
+        var dataRect = Plot.RenderManager.LastRender.DataRect;
+        var x1 = xAxes.GetCoordinate(MouseDown.X, dataRect);
+        var x2 = xAxes.GetCoordinate(MouseUp.X, dataRect);
+        var minimumCoordinate = Math.Min(x1, x2);
+        var maximumCoordinate = Math.Max(x1, x2);
         CoordinateRange horizontalRange = xAxes.IsInverted() ? new(maximumCoordinate, minimumCoordinate) : new(minimumCoordinate, maximumCoordinate);
         xAxes.Range.Set(horizontalRange);
     }
@@ -60,11 +60,11 @@ public class ZoomRectangle(Plot plot) : IZoomRectangle
             return;
         }
 
-        PixelRect dataRect = Plot.RenderManager.LastRender.DataRect;
-        double y1 = yAxes.GetCoordinate(MouseDown.Y, dataRect);
-        double y2 = yAxes.GetCoordinate(MouseUp.Y, dataRect);
-        double minimumCoordinate = Math.Min(y1, y2);
-        double maximumCoordinate = Math.Max(y1, y2);
+        var dataRect = Plot.RenderManager.LastRender.DataRect;
+        var y1 = yAxes.GetCoordinate(MouseDown.Y, dataRect);
+        var y2 = yAxes.GetCoordinate(MouseUp.Y, dataRect);
+        var minimumCoordinate = Math.Min(y1, y2);
+        var maximumCoordinate = Math.Max(y1, y2);
         CoordinateRange verticalRange = yAxes.IsInverted() ? new(maximumCoordinate, minimumCoordinate) : new(minimumCoordinate, maximumCoordinate);
         yAxes.Range.Set(verticalRange);
     }
@@ -73,8 +73,8 @@ public class ZoomRectangle(Plot plot) : IZoomRectangle
     /// <param name="rp">The render context.</param>
     public void Render(RenderPack rp)
     {
-        SKCanvas canvas = rp.Canvas;
-        PixelRect dataRect = rp.DataRect;
+        var canvas = rp.Canvas;
+        var dataRect = rp.DataRect;
 
         SKRect rect = new(MouseDown.X, MouseDown.Y, MouseUp.X, MouseUp.Y);
 

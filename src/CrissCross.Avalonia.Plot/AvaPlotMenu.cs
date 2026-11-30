@@ -77,7 +77,7 @@ public class AvaPlotMenu : IPlotMenu
     public ContextMenu GetContextMenu(PlotModel plot)
     {
         List<MenuItem> items = [];
-        foreach (ContextMenuItem contextMenuItem in ContextMenuItems)
+        foreach (var contextMenuItem in ContextMenuItems)
         {
             if (contextMenuItem.IsSeparator)
             {
@@ -112,13 +112,13 @@ public class AvaPlotMenu : IPlotMenu
     /// <inheritdoc/>
     public void ShowContextMenu(Pixel pixel)
     {
-        PlotModel? plot = _control.GetPlotAtPixel(pixel);
+        var plot = _control.GetPlotAtPixel(pixel);
         if (plot is null || ContextMenuItems.Count == 0)
         {
             return;
         }
 
-        ContextMenu contextMenu = GetContextMenu(plot);
+        var contextMenu = GetContextMenu(plot);
         contextMenu.PlacementRect = new(pixel.X, pixel.Y, 1, 1);
         contextMenu.Open(_control);
     }
@@ -148,22 +148,22 @@ public class AvaPlotMenu : IPlotMenu
     /// <returns>A task that completes after the dialog and save operation finish.</returns>
     private async Task OpenSaveImageDialogAsync(PlotModel plot)
     {
-        TopLevel? topLevel = TopLevel.GetTopLevel(_control);
+        var topLevel = TopLevel.GetTopLevel(_control);
         if (topLevel is null)
         {
             return;
         }
 
         FilePickerSaveOptions options = new() { SuggestedFileName = DefaultSaveImageFilename, FileTypeChoices = FilePickerFileTypes };
-        IStorageFile? destinationFile = await topLevel.StorageProvider.SaveFilePickerAsync(options);
+        var destinationFile = await topLevel.StorageProvider.SaveFilePickerAsync(options);
 
-        string? path = destinationFile?.TryGetLocalPath();
+        var path = destinationFile?.TryGetLocalPath();
         if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        PixelSize renderSize = plot.RenderManager.LastRender.FigureRect.Size;
+        var renderSize = plot.RenderManager.LastRender.FigureRect.Size;
         try
         {
             _ = plot.Save(path, (int)renderSize.Width, (int)renderSize.Height, ImageFormats.FromFilename(path));
@@ -179,26 +179,26 @@ public class AvaPlotMenu : IPlotMenu
     /// <returns>A task that completes after the clipboard operation finishes.</returns>
     private async Task CopyToClipboardAsync(PlotModel plot)
     {
-        TopLevel? topLevel = TopLevel.GetTopLevel(_control);
+        var topLevel = TopLevel.GetTopLevel(_control);
         if (topLevel?.Clipboard is not { } clipboard)
         {
             return;
         }
 
-        PixelSize renderSize = plot.RenderManager.LastRender.FigureRect.Size;
-        using PlotImage image = plot.GetImage((int)renderSize.Width, (int)renderSize.Height);
-        byte[] bytes = image.GetImageBytes(ImageFormat.Bmp);
-        AvaPixelFormat pixelFormat = image.PixelFormat == PlotPixelFormat.Bgra8888
+        var renderSize = plot.RenderManager.LastRender.FigureRect.Size;
+        using var image = plot.GetImage((int)renderSize.Width, (int)renderSize.Height);
+        var bytes = image.GetImageBytes(ImageFormat.Bmp);
+        var pixelFormat = image.PixelFormat == PlotPixelFormat.Bgra8888
             ? AvaPixelFormat.Bgra8888
             : AvaPixelFormat.Rgba8888;
-        AlphaFormat alphaFormat = image.AlphaType switch
+        var alphaFormat = image.AlphaType switch
         {
             AlphaType.Opaque => AlphaFormat.Opaque,
             AlphaType.Premultiplied => AlphaFormat.Premul,
             _ => AlphaFormat.Unpremul,
         };
 
-        IntPtr pixels = Marshal.AllocHGlobal(bytes.Length - BitmapHeader.FileHeaderSize);
+        var pixels = Marshal.AllocHGlobal(bytes.Length - BitmapHeader.FileHeaderSize);
         try
         {
             Marshal.Copy(bytes, BitmapHeader.FileHeaderSize, pixels, bytes.Length - BitmapHeader.FileHeaderSize);

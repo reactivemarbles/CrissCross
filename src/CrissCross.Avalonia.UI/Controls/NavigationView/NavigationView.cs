@@ -83,11 +83,8 @@ public partial class NavigationView : TemplatedControl, INavigationView
     private ToggleButton? _toggleButton;
 
     /// <summary>Provides the NavigationView member.</summary>
-    static NavigationView()
-    {
-        _ = IsPaneOpenProperty.Changed.AddClassHandler<NavigationView>(
+    static NavigationView() => _ = IsPaneOpenProperty.Changed.AddClassHandler<NavigationView>(
             static (x, e) => x.OnIsPaneOpenChanged(e));
-    }
 
     /// <summary>Initializes a new instance of the <see cref="NavigationView"/> class.</summary>
     public NavigationView()

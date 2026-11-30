@@ -22,10 +22,7 @@ public class TreeGrid : TemplatedControl
     >(nameof(Headers));
 
     /// <summary>Initializes a new instance of the <see cref="TreeGrid"/> class.</summary>
-    public TreeGrid()
-    {
-        _ = SetValue(HeadersProperty, new());
-    }
+    public TreeGrid() => _ = SetValue(HeadersProperty, new());
 
     /// <summary>Gets content used to generate the child elements of this control.</summary>
     public ObservableCollection<object> Headers

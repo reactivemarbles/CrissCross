@@ -33,7 +33,7 @@ public class Wipe : IDataStreamerView
     /// <param name="rp">The render pack to draw into.</param>
     public void Render(RenderPack rp)
     {
-        foreach (Pixel[] seg in GetSegments(rp))
+        foreach (var seg in GetSegments(rp))
         {
             Drawing.DrawLines(rp.Canvas, rp.Paint, seg, Streamer.LineStyle);
             Drawing.DrawMarkers(rp.Canvas, rp.Paint, seg, Streamer.MarkerStyle);
@@ -45,11 +45,11 @@ public class Wipe : IDataStreamerView
     /// <returns>The pixel segments to draw.</returns>
     public IReadOnlyList<Pixel[]> GetSegments(RenderPack rp)
     {
-        int newestCount = Streamer.Data.NextIndex;
-        int oldestCount = Streamer.Data.Data.Length - newestCount;
-        double maximumHorizontalCoordinate = (Streamer.Data.Data.Length * Streamer.Data.SamplePeriod) + Streamer.Data.OffsetX;
-        Pixel[] newest = CreateSegment(0, newestCount, maximumHorizontalCoordinate);
-        Pixel[] oldest = CreateSegment(newestCount, oldestCount, maximumHorizontalCoordinate);
+        var newestCount = Streamer.Data.NextIndex;
+        var oldestCount = Streamer.Data.Data.Length - newestCount;
+        var maximumHorizontalCoordinate = (Streamer.Data.Data.Length * Streamer.Data.SamplePeriod) + Streamer.Data.OffsetX;
+        var newest = CreateSegment(0, newestCount, maximumHorizontalCoordinate);
+        var oldest = CreateSegment(newestCount, oldestCount, maximumHorizontalCoordinate);
 
         ApplyBlankFraction(ref newest, ref oldest);
         if (!_wipeRight)
@@ -85,7 +85,7 @@ public class Wipe : IDataStreamerView
             return [];
         }
 
-        Pixel[] result = new Pixel[pixels.Length - count];
+        var result = new Pixel[pixels.Length - count];
         Array.Copy(pixels, count, result, 0, result.Length);
         return result;
     }
@@ -97,12 +97,12 @@ public class Wipe : IDataStreamerView
     /// <returns>The pixel segment.</returns>
     private Pixel[] CreateSegment(int firstDataIndex, int count, double maximumHorizontalCoordinate)
     {
-        Pixel[] pixels = new Pixel[count];
+        var pixels = new Pixel[count];
         for (int i = 0; i < count; i++)
         {
-            int dataIndex = firstDataIndex + i;
-            double horizontalCoordinate = (dataIndex * Streamer.Data.SamplePeriod) + Streamer.Data.OffsetX;
-            double displayedCoordinate = _wipeRight ? horizontalCoordinate : maximumHorizontalCoordinate - horizontalCoordinate;
+            var dataIndex = firstDataIndex + i;
+            var horizontalCoordinate = (dataIndex * Streamer.Data.SamplePeriod) + Streamer.Data.OffsetX;
+            var displayedCoordinate = _wipeRight ? horizontalCoordinate : maximumHorizontalCoordinate - horizontalCoordinate;
             pixels[i] = new(
                 Streamer.Axes.GetPixelX(displayedCoordinate),
                 Streamer.Axes.GetPixelY(Streamer.Data.Data[dataIndex] + Streamer.Data.OffsetY));
@@ -121,7 +121,7 @@ public class Wipe : IDataStreamerView
             return;
         }
 
-        int blankCount = (int)(BlankFraction * Streamer.Data.Length);
+        var blankCount = (int)(BlankFraction * Streamer.Data.Length);
         if (blankCount <= oldest.Length)
         {
             oldest = SkipPixels(oldest, blankCount);

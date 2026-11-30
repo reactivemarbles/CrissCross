@@ -275,10 +275,7 @@ public class Solar : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Solar"/> class.</summary>
-    public Solar()
-    {
-        _colormap = new(_colors);
-    }
+    public Solar() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Solar";

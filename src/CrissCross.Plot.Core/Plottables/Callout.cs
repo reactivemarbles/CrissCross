@@ -146,7 +146,7 @@ public class Callout : LabelStyleProperties, IPlottable, IHasArrow
     /// <returns>The coordinates of the attachment point on the label.</returns>
     public Coordinates CalculateClosestAttachPoint(Paint paint)
     {
-        PixelSize labelSize = LabelStyle.Measure(LabelStyle.Text, paint).Size;
+        var labelSize = LabelStyle.Measure(LabelStyle.Text, paint).Size;
 
         Pixel[] attachPoints = [
             new(TextPixel.X - LabelStyle.PixelPadding.Left, TextPixel.Y + (labelSize.Height / HalfDivisor)), // west
@@ -159,17 +159,19 @@ public class Callout : LabelStyleProperties, IPlottable, IHasArrow
             new(TextPixel.X + labelSize.Width + LabelStyle.PixelPadding.Right, TextPixel.Y + labelSize.Height + LabelStyle.PixelPadding.Bottom) // southEast
         ];
 
-        Pixel closestAttachPoint = attachPoints[0];
-        float distanceMin = TipPixel.DistanceFrom(attachPoints[0]);
+        var closestAttachPoint = attachPoints[0];
+        var distanceMin = TipPixel.DistanceFrom(attachPoints[0]);
 
         for (int i = 1; i < attachPoints.Length; i++)
         {
-            float distance = TipPixel.DistanceFrom(attachPoints[i]);
-            if (distance < distanceMin)
+            var distance = TipPixel.DistanceFrom(attachPoints[i]);
+            if (!(distance < distanceMin))
             {
-                closestAttachPoint = attachPoints[i];
-                distanceMin = distance;
+                continue;
             }
+
+            closestAttachPoint = attachPoints[i];
+            distanceMin = distance;
         }
 
         return Axes.GetCoordinates(closestAttachPoint);

@@ -111,8 +111,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
         using var vm = new TestViewModel(hostName);
         using var setNav = new TestSetNavigationViewModel(hostName);
         var viewHost = new TestViewModelRoutedViewHost(hostName);
-        var resolver = AppLocator.CurrentMutable;
-        resolver.SetupComplete();
+        AppLocator.CurrentMutable.SetupComplete();
 
         // Act
         setNav.SetMainNavigationHost(viewHost);
@@ -167,8 +166,7 @@ public partial class ViewModelRoutedViewHostMixinsTests
         using var vm = new TestViewModel(hostName);
         using var setNav = new TestSetNavigationViewModel(hostName);
         var viewHost = new TestViewModelRoutedViewHost(hostName);
-        var resolver = AppLocator.CurrentMutable;
-        resolver.SetupComplete();
+        AppLocator.CurrentMutable.SetupComplete();
         setNav.SetMainNavigationHost(viewHost);
 
         // Act

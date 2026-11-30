@@ -15,10 +15,7 @@ namespace CrissCross.Avalonia.Test.Views;
 public partial class MainView : ReactiveUserControl<MainViewModel>
 {
     /// <summary>Initializes a new instance of the <see cref="MainView"/> class.</summary>
-    public MainView()
-    {
-        InitializeComponent();
-    }
+    public MainView() => InitializeComponent();
 
     /// <summary>Creates a view and registers activation after construction.</summary>
     /// <returns>The initialized view.</returns>

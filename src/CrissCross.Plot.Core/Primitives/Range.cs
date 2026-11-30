@@ -61,13 +61,13 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
         Justification = "The multidimensional array rank syntax requires adjacent commas.")]
     public static Range GetRange(double[,] input)
     {
-        double min = double.PositiveInfinity;
-        double max = double.NegativeInfinity;
+        var min = double.PositiveInfinity;
+        var max = double.NegativeInfinity;
         for (int row = 0; row < input.GetLength(0); row++)
         {
             for (int column = 0; column < input.GetLength(1); column++)
             {
-                double current = input[row, column];
+                var current = input[row, column];
                 if (double.IsNaN(current))
                 {
                     continue;
@@ -86,8 +86,8 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
     /// <returns>The range of finite values.</returns>
     public static Range GetRange(IEnumerable<double> input)
     {
-        double min = double.PositiveInfinity;
-        double max = double.NegativeInfinity;
+        var min = double.PositiveInfinity;
+        var max = double.NegativeInfinity;
         foreach (var curr in input)
         {
             if (double.IsNaN(curr))
@@ -119,7 +119,7 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
             throw new ArgumentException($"Cannot normalize to the range if {nameof(Min)} == {nameof(Max)}");
         }
 
-        double normalized = (value - Min) / (Max - Min);
+        var normalized = (value - Min) / (Max - Min);
 
         Range unitRange = new(0, 1);
         return clamp ? unitRange.Clamp(normalized) : normalized;

@@ -171,8 +171,7 @@ internal static class ReadOnlyListExtensions
         {
             get
             {
-                int mappedIndex = index + _toSkip;
-                return _originalList[mappedIndex];
+                return _originalList[index + _toSkip];
             }
         }
     }

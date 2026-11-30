@@ -98,11 +98,8 @@ public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationV
     private readonly ObservableCollection<object> _menuItems = [];
 
     /// <summary>Provides the NavigationViewItem member.</summary>
-    static NavigationViewItem()
-    {
-        _ = MenuItemsSourceProperty.Changed.AddClassHandler<NavigationViewItem>(
+    static NavigationViewItem() => _ = MenuItemsSourceProperty.Changed.AddClassHandler<NavigationViewItem>(
             static (x, e) => x.OnMenuItemsSourceChanged(e));
-    }
 
     /// <summary>Initializes a new instance of the <see cref="NavigationViewItem"/> class.</summary>
     public NavigationViewItem()

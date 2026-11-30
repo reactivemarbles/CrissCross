@@ -82,12 +82,9 @@ public class ColorPicker : Control
     private bool _updating;
 
     /// <summary>Provides the ColorPicker member.</summary>
-    static ColorPicker()
-    {
-        DefaultStyleKeyProperty.OverrideMetadata(
+    static ColorPicker() => DefaultStyleKeyProperty.OverrideMetadata(
             typeof(ColorPicker),
             new FrameworkPropertyMetadata(typeof(ColorPicker)));
-    }
 
     /// <summary>Gets or sets the selected color.</summary>
     public Color SelectedColor

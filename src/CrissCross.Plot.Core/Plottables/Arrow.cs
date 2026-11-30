@@ -22,7 +22,7 @@ public class Arrow : IPlottable, IHasArrow, IHasLegendText
     public IAxes Axes { get; set; } = new Axes();
 
     /// <summary>Gets the legend items associated with this arrow.</summary>
-    public IEnumerable<LegendItem> LegendItems => [new LegendItem() { ArrowStyle = ArrowStyle, LabelText = LegendText }];
+    public IEnumerable<LegendItem> LegendItems => [new LegendItem { ArrowStyle = ArrowStyle, LabelText = LegendText }];
 
     /// <summary>Gets or sets the text displayed for this arrow in the legend.</summary>
     public string LegendText { get; set; } = string.Empty;
@@ -134,8 +134,8 @@ public class Arrow : IPlottable, IHasArrow, IHasLegendText
     /// <param name="rp">The render pack containing the canvas and paint.</param>
     public virtual void Render(RenderPack rp)
     {
-        Pixel basePixel = Axes.GetPixel(Base);
-        Pixel tipPixel = Axes.GetPixel(Tip);
+        var basePixel = Axes.GetPixel(Base);
+        var tipPixel = Axes.GetPixel(Tip);
         PixelLine pixelLine = new(basePixel, tipPixel);
 
         if (ArrowOffset != 0)

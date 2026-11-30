@@ -196,7 +196,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// </returns>
     public TrackingConfiguration<T> PersistOn(params Func<T, string>[] eventNames)
     {
-        string[] names = new string[eventNames.Length];
+        var names = new string[eventNames.Length];
         for (var index = 0; index < eventNames.Length; index++)
         {
             names[index] = eventNames[index](default!);

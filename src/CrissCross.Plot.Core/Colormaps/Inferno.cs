@@ -49,7 +49,7 @@ public class Inferno : IColormap
             15_988_361, 16_054_157, 16_119_953, 16_186_005, 16_251_801, 16_383_133, 16_448_928, 16_580_260,
         ];
 
-        Color[] colors = new Color[rgbColors.Length];
+        var colors = new Color[rgbColors.Length];
         for (int index = 0; index < rgbColors.Length; index++)
         {
             colors[index] = Color.FromARGB(unchecked((uint)(0xFF << 24) | (uint)rgbColors[index]));

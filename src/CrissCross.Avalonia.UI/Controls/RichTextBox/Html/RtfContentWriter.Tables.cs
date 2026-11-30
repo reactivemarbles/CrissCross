@@ -59,12 +59,14 @@ internal sealed partial class RtfContentWriter
 
             foreach (var col in group.Children)
             {
-                if (col.LocalName == "col" && column < widths.Length)
+                if (col.LocalName != "col" || column >= widths.Length)
                 {
-                    var width = ReadWidth(col);
-                    widths[column] = width > 0 ? width : CellWidth;
-                    column++;
+                    continue;
                 }
+
+                var width = ReadWidth(col);
+                widths[column] = width > 0 ? width : CellWidth;
+                column++;
             }
         }
     }

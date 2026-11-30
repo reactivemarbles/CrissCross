@@ -56,8 +56,8 @@ public class SignalSourceDouble : SignalSourceBase, ISignalSource, IDataSource
     /// <returns>The minimum and maximum signal values in the range.</returns>
     public override SignalRangeY GetLimitsY(int firstIndex, int lastIndex)
     {
-        double min = double.PositiveInfinity;
-        double max = double.NegativeInfinity;
+        var min = double.PositiveInfinity;
+        var max = double.NegativeInfinity;
 
         for (int i = firstIndex; i <= lastIndex; i++)
         {
@@ -79,10 +79,10 @@ public class SignalSourceDouble : SignalSourceBase, ISignalSource, IDataSource
     public PixelColumn GetPixelColumn(IAxes axes, int xPixelIndex)
     {
         const double pixelOverlapFraction = 0.01;
-        float pixelXCoordinate = axes.DataRect.Left + xPixelIndex;
-        double minimumHorizontalCoordinate = axes.GetCoordinateX(pixelXCoordinate);
-        float horizontalUnitsPerPixel = (float)(axes.XAxis.Width / axes.DataRect.Width);
-        double maximumHorizontalCoordinate = minimumHorizontalCoordinate + Math.Abs(horizontalUnitsPerPixel);
+        var pixelXCoordinate = axes.DataRect.Left + xPixelIndex;
+        var minimumHorizontalCoordinate = axes.GetCoordinateX(pixelXCoordinate);
+        var horizontalUnitsPerPixel = (float)(axes.XAxis.Width / axes.DataRect.Width);
+        var maximumHorizontalCoordinate = minimumHorizontalCoordinate + Math.Abs(horizontalUnitsPerPixel);
 
         if (UsePixelOverlap)
         {
@@ -94,13 +94,13 @@ public class SignalSourceDouble : SignalSourceBase, ISignalSource, IDataSource
             return PixelColumn.WithoutData(pixelXCoordinate);
         }
 
-        int firstIndex = GetIndex(minimumHorizontalCoordinate, true);
-        int lastIndex = GetIndex(maximumHorizontalCoordinate, true);
-        float entryPixelY = axes.GetPixelY((_ys[firstIndex] * YScale) + YOffset);
-        float exitPixelY = axes.GetPixelY((_ys[lastIndex] * YScale) + YOffset);
-        SignalRangeY verticalRange = GetLimitsY(firstIndex, lastIndex);
-        float bottomPixelY = axes.GetPixelY((verticalRange.Min * YScale) + YOffset);
-        float topPixelY = axes.GetPixelY((verticalRange.Max * YScale) + YOffset);
+        var firstIndex = GetIndex(minimumHorizontalCoordinate, true);
+        var lastIndex = GetIndex(maximumHorizontalCoordinate, true);
+        var entryPixelY = axes.GetPixelY((_ys[firstIndex] * YScale) + YOffset);
+        var exitPixelY = axes.GetPixelY((_ys[lastIndex] * YScale) + YOffset);
+        var verticalRange = GetLimitsY(firstIndex, lastIndex);
+        var bottomPixelY = axes.GetPixelY((verticalRange.Min * YScale) + YOffset);
+        var topPixelY = axes.GetPixelY((verticalRange.Max * YScale) + YOffset);
 
         return new(pixelXCoordinate, entryPixelY, exitPixelY, bottomPixelY, topPixelY);
     }

@@ -25,8 +25,8 @@ public static class DataSourceUtilities
                 return IndexRange.None;
             }
 
-            int min = Math.Min(dataSource.Length - 1, dataSource.MinRenderIndex);
-            int max = Math.Min(dataSource.Length - 1, dataSource.MaxRenderIndex);
+            var min = Math.Min(dataSource.Length - 1, dataSource.MinRenderIndex);
+            var max = Math.Min(dataSource.Length - 1, dataSource.MaxRenderIndex);
             return min > max || min < 0 || max < 0 ? IndexRange.None : new IndexRange(min, max);
         }
     }
@@ -48,7 +48,7 @@ public static class DataSourceUtilities
             }
 
             comparer ??= GenericComparer<T>.Default;
-            T prev = enu.Current;
+            var prev = enu.Current;
             while (enu.MoveNext())
             {
                 if (comparer.Compare(enu.Current, prev) < 0) // current >= prev = OK, current < prev Not OK
@@ -99,13 +99,13 @@ public static class DataSourceUtilities
             }
 
             comparer ??= Comparer<T>.Default;
-            int low = index;
-            int high = index + length - 1;
+            var low = index;
+            var high = index + length - 1;
 
             while (low <= high)
             {
-                int mid = low + ((high - low) >> 1);
-                int cmp = comparer.Compare(sortedList[mid], value);
+                var mid = low + ((high - low) >> 1);
+                var cmp = comparer.Compare(sortedList[mid], value);
                 if (cmp == 0)
                 {
                     return mid;
@@ -150,7 +150,7 @@ public static class DataSourceUtilities
     [MethodImpl(NumericConversion.ImplOptions)]
     public static int GetClosestIndex(double[] sortedList, double value, IndexRange indexRange)
     {
-        int index = Array.BinarySearch(sortedList, indexRange.Min, indexRange.Length, value);
+        var index = Array.BinarySearch(sortedList, indexRange.Min, indexRange.Length, value);
         if (index < 0)
         {
             index = ~index;
@@ -165,7 +165,7 @@ public static class DataSourceUtilities
     {
         ValidateNotNull(sortedList, nameof(sortedList));
 
-        int index = sortedList.BinarySearch(indexRange.Min, indexRange.Length, value, BinarySearchComparer.Instance);
+        var index = sortedList.BinarySearch(indexRange.Min, indexRange.Length, value, BinarySearchComparer.Instance);
         if (index < 0)
         {
             index = ~index;
@@ -178,7 +178,7 @@ public static class DataSourceUtilities
     [MethodImpl(NumericConversion.ImplOptions)]
     public static int GetClosestIndex(Coordinates[] sortedList, Coordinates value, IndexRange indexRange)
     {
-        int index = Array.BinarySearch(sortedList, indexRange.Min, indexRange.Length, value, BinarySearchComparer.Instance);
+        var index = Array.BinarySearch(sortedList, indexRange.Min, indexRange.Length, value, BinarySearchComparer.Instance);
         if (index < 0)
         {
             index = ~index;
@@ -193,7 +193,7 @@ public static class DataSourceUtilities
     {
         ValidateNotNull(sortedList, nameof(sortedList));
 
-        int index = sortedList.BinarySearch(indexRange.Min, indexRange.Length, value, BinarySearchComparer.Instance);
+        var index = sortedList.BinarySearch(indexRange.Min, indexRange.Length, value, BinarySearchComparer.Instance);
         if (index < 0)
         {
             index = ~index;
@@ -215,7 +215,7 @@ public static class DataSourceUtilities
     public static int GetClosestIndex<TValue, TList>(this TList sortedList, TValue value, IndexRange indexRange, IComparer<TValue>? comparer)
         where TList : IEnumerable<TValue> // expects IList & IReadOnlyList
     {
-        int index = BinarySearch(sortedList, indexRange.Min, indexRange.Length, value, comparer);
+        var index = BinarySearch(sortedList, indexRange.Min, indexRange.Length, value, comparer);
 
         // If x is not exactly matched to any value in Xs, BinarySearch returns a negative number.
         // The bitwise complement gives the position where x would be inserted.
@@ -378,14 +378,14 @@ public static class DataSourceUtilities
         ValidateNotNull(dataSource, nameof(dataSource));
 
         double maxDistanceSquared = maxDistance * maxDistance;
-        double closestDistanceSquared = double.PositiveInfinity;
-        int closestIndex = 0;
+        var closestDistanceSquared = double.PositiveInfinity;
+        var closestIndex = 0;
 
         _ = renderInfo.TryGetPixelPerUnitX(xAxis, out double pxPerUnitX);
         _ = renderInfo.TryGetPixelPerUnitY(yAxis, out double pxPerUnitY);
 
-        int indexLength = Math.Max(0, dataSource.MinRenderIndex) + dataSource.GetRenderIndexCount();
-        bool preferCoordinates = dataSource.PreferCoordinates;
+        var indexLength = Math.Max(0, dataSource.MinRenderIndex) + dataSource.GetRenderIndexCount();
+        var preferCoordinates = dataSource.PreferCoordinates;
         double x;
         double y;
 
@@ -401,15 +401,17 @@ public static class DataSourceUtilities
                 y = dataSource.GetYScaled(i);
             }
 
-            double deltaX = (x - mouseLocation.X) * pxPerUnitX;
-            double deltaY = (y - mouseLocation.Y) * pxPerUnitY;
-            double distanceSquared = (deltaX * deltaX) + (deltaY * deltaY);
+            var deltaX = (x - mouseLocation.X) * pxPerUnitX;
+            var deltaY = (y - mouseLocation.Y) * pxPerUnitY;
+            var distanceSquared = (deltaX * deltaX) + (deltaY * deltaY);
 
-            if (distanceSquared < closestDistanceSquared)
+            if (!(distanceSquared < closestDistanceSquared))
             {
-                closestDistanceSquared = distanceSquared;
-                closestIndex = i;
+                continue;
             }
+
+            closestDistanceSquared = distanceSquared;
+            closestIndex = i;
         }
 
         if (closestDistanceSquared < maxDistanceSquared)
@@ -432,19 +434,21 @@ public static class DataSourceUtilities
 
         _ = renderInfo.TryGetPixelPerUnitX(xAxis, out double pxPerUnitX);
 
-        int indexLength = Math.Max(0, dataSource.MinRenderIndex) + dataSource.GetRenderIndexCount();
-        double closestDistance = double.PositiveInfinity;
+        var indexLength = Math.Max(0, dataSource.MinRenderIndex) + dataSource.GetRenderIndexCount();
+        var closestDistance = double.PositiveInfinity;
 
-        int closestIndex = 0;
+        var closestIndex = 0;
 
         for (int i = Math.Max(0, dataSource.MinRenderIndex); i < indexLength; i++)
         {
-            double deltaX = Math.Abs(dataSource.GetXScaled(i) - mouseLocation.X) * pxPerUnitX;
-            if (deltaX < closestDistance)
+            var deltaX = Math.Abs(dataSource.GetXScaled(i) - mouseLocation.X) * pxPerUnitX;
+            if (!(deltaX < closestDistance))
             {
-                closestDistance = deltaX;
-                closestIndex = i;
+                continue;
             }
+
+            closestDistance = deltaX;
+            closestIndex = i;
         }
 
         if (closestDistance <= maxDistance)
@@ -464,20 +468,20 @@ public static class DataSourceUtilities
     public static DataPoint GetNearestFast(IDataSource dataSource, Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance, IXAxis? xAxis = null, IYAxis? yAxis = null)
     {
         // To-DO : GetXCLosestIndex accepts the mouse coordinate, which means its fully scalled and offset. This must be accounted for in the IDataSource.GetXClosestIndex
-        int closestIndex = dataSource.GetXClosestIndex(mouseLocation);
+        var closestIndex = dataSource.GetXClosestIndex(mouseLocation);
 
         _ = renderInfo.TryGetPixelPerUnitX(xAxis, out double pxPerUnitX);
         _ = renderInfo.TryGetPixelPerUnitY(yAxis, out double pxPerUnitY);
 
-        int searchedLeft = closestIndex;
-        int searchedRight = closestIndex;
-        int nextPoint = closestIndex;
+        var searchedLeft = closestIndex;
+        var searchedRight = closestIndex;
+        var nextPoint = closestIndex;
         double maxDistanceSquared = maxDistance * maxDistance;
-        double maxDistanceToSearch = maxDistanceSquared;
+        var maxDistanceToSearch = maxDistanceSquared;
 
-        double closestDistanceSquared = double.PositiveInfinity;
+        var closestDistanceSquared = double.PositiveInfinity;
 
-        bool preferCoordinates = dataSource.PreferCoordinates;
+        var preferCoordinates = dataSource.PreferCoordinates;
         double x;
         double y;
         while (nextPoint != -1)
@@ -492,9 +496,9 @@ public static class DataSourceUtilities
                 y = dataSource.GetYScaled(nextPoint);
             }
 
-            double deltaX = (x - mouseLocation.X) * pxPerUnitX;
-            double deltaY = (y - mouseLocation.Y) * pxPerUnitY;
-            double distanceSquared = (deltaX * deltaX) + (deltaY * deltaY);
+            var deltaX = (x - mouseLocation.X) * pxPerUnitX;
+            var deltaY = (y - mouseLocation.Y) * pxPerUnitY;
+            var distanceSquared = (deltaX * deltaX) + (deltaY * deltaY);
 
             if (distanceSquared < maxDistanceToSearch)
             {
@@ -533,12 +537,12 @@ public static class DataSourceUtilities
     {
         // Nearest X will always be within 1 of the closest index of a sorted collection
         _ = renderInfo.TryGetPixelPerUnitX(xAxis, out double pxPerUnitX);
-        int closestIndex = dataSource.GetXClosestIndex(mouseLocation);
+        var closestIndex = dataSource.GetXClosestIndex(mouseLocation);
 
-        double distance1 = Math.Abs(dataSource.GetXScaled(closestIndex) - mouseLocation.X) * pxPerUnitX;
+        var distance1 = Math.Abs(dataSource.GetXScaled(closestIndex) - mouseLocation.X) * pxPerUnitX;
         if (closestIndex > 0)
         {
-            double distance2 = Math.Abs(dataSource.GetXScaled(closestIndex - 1) - mouseLocation.X) * pxPerUnitX;
+            var distance2 = Math.Abs(dataSource.GetXScaled(closestIndex - 1) - mouseLocation.X) * pxPerUnitX;
             if (distance1 <= distance2 && distance1 <= maxDistance)
             {
                 // do nothing - heads to the return statements at bottom
@@ -572,8 +576,8 @@ public static class DataSourceUtilities
     /// <returns>The next candidate index, or -1 when no candidate is within range.</returns>
     private static int GetNextPointNearestSearch(IDataSource dataSource, double locationX, int searchedLeft, int searchedRight, double maxDistanceSquared, double pixelsPerUnitX)
     {
-        int leftCandidate = searchedLeft - 1;
-        int rightCandidate = searchedRight + 1;
+        var leftCandidate = searchedLeft - 1;
+        var rightCandidate = searchedRight + 1;
 
         if (leftCandidate < 0 && rightCandidate >= dataSource.Length)
         {
@@ -582,20 +586,20 @@ public static class DataSourceUtilities
 
         if (leftCandidate < 0)
         {
-            double distance = (dataSource.GetXScaled(rightCandidate) - locationX) * pixelsPerUnitX;
+            var distance = (dataSource.GetXScaled(rightCandidate) - locationX) * pixelsPerUnitX;
             return distance * distance > maxDistanceSquared ? -1 : rightCandidate;
         }
 
         if (rightCandidate >= dataSource.Length)
         {
-            double distance = (dataSource.GetXScaled(leftCandidate) - locationX) * pixelsPerUnitX;
+            var distance = (dataSource.GetXScaled(leftCandidate) - locationX) * pixelsPerUnitX;
             return distance * distance > maxDistanceSquared ? -1 : leftCandidate;
         }
 
-        double leftCandidateDistance = (dataSource.GetXScaled(leftCandidate) - locationX) * pixelsPerUnitX;
-        double rightCandidateDistance = (dataSource.GetXScaled(rightCandidate) - locationX) * pixelsPerUnitX;
+        var leftCandidateDistance = (dataSource.GetXScaled(leftCandidate) - locationX) * pixelsPerUnitX;
+        var rightCandidateDistance = (dataSource.GetXScaled(rightCandidate) - locationX) * pixelsPerUnitX;
 
-        double minDistanceSquared = Math.Min(leftCandidateDistance * leftCandidateDistance, rightCandidateDistance * rightCandidateDistance);
+        var minDistanceSquared = Math.Min(leftCandidateDistance * leftCandidateDistance, rightCandidateDistance * rightCandidateDistance);
         if (minDistanceSquared > maxDistanceSquared)
         {
             return -1;

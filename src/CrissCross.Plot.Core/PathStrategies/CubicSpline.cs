@@ -36,12 +36,12 @@ public class CubicSpline : IPathStrategy
                 continue;
             }
 
-            Pixel first = segment[1];
-            Pixel second = segment[2];
-            Pixel nextLast = segment[^ThirdFromEndOffset];
-            Pixel last = segment[^SecondFromEndOffset];
+            var first = segment[1];
+            var second = segment[2];
+            var nextLast = segment[^ThirdFromEndOffset];
+            var last = segment[^SecondFromEndOffset];
 
-            bool closed = first == last;
+            var closed = first == last;
 
             // Fill in the empty padded points
             segment[0] = closed ? nextLast : first;
@@ -51,12 +51,12 @@ public class CubicSpline : IPathStrategy
 
             for (int i = 2; i < segment.Length - 1; ++i)
             {
-                Pixel p0 = segment[i - SecondFromEndOffset];
-                Pixel p1 = segment[i - 1];
-                Pixel p2 = segment[i];
-                Pixel p3 = segment[i + 1];
-                Pixel c1 = p1 + ((p2 - p0) / (ControlPointDivisor * (float)Tension));
-                Pixel c2 = p2 - ((p3 - p1) / (ControlPointDivisor * (float)Tension));
+                var p0 = segment[i - SecondFromEndOffset];
+                var p1 = segment[i - 1];
+                var p2 = segment[i];
+                var p3 = segment[i + 1];
+                var c1 = p1 + ((p2 - p0) / (ControlPointDivisor * (float)Tension));
+                var c2 = p2 - ((p3 - p1) / (ControlPointDivisor * (float)Tension));
 
                 path.CubicTo(c1.ToSKPoint(), c2.ToSKPoint(), p2.ToSKPoint());
             }

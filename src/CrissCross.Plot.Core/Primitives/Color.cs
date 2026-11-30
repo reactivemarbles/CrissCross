@@ -143,11 +143,10 @@ public readonly struct Color : IEquatable<Color>
         {
             var premultipliedRed = (byte)((Red * Alpha) / ByteMaximum);
             var premultipliedGreen = (byte)((Green * Alpha) / ByteMaximum);
-            var premultipliedBlue = (byte)((Blue * Alpha) / ByteMaximum);
             return ((uint)Alpha << 24)
                 | ((uint)premultipliedRed << 16)
                 | ((uint)premultipliedGreen << 8)
-                | (uint)premultipliedBlue;
+                | (uint)((byte)((Blue * Alpha) / ByteMaximum));
         }
     }
 
@@ -191,7 +190,7 @@ public readonly struct Color : IEquatable<Color>
     public static Color[] FromHex(IEnumerable<string> hex)
     {
         List<Color> result = [];
-        foreach (string hexCode in hex)
+        foreach (var hexCode in hex)
         {
             result.Add(FromHex(hexCode));
         }
@@ -416,8 +415,7 @@ public readonly struct Color : IEquatable<Color>
 
         static byte LightenByte(byte color, double amount)
         {
-            var result = color + ((ByteMaximum - color) * amount);
-            return (byte)Math.Min(Math.Max(result, 0), ByteMaximum);
+            return (byte)Math.Min(Math.Max(color + ((ByteMaximum - color) * amount), 0), ByteMaximum);
         }
 
         var r = LightenByte(R, fraction);
@@ -441,8 +439,7 @@ public readonly struct Color : IEquatable<Color>
 
         static byte DarkenByte(byte color, double amount)
         {
-            var result = color * amount;
-            return (byte)Math.Min(Math.Max(result, 0), ByteMaximum);
+            return (byte)Math.Min(Math.Max(color * amount, 0), ByteMaximum);
         }
 
         var r = DarkenByte(R, fraction);

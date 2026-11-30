@@ -127,7 +127,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     /// <returns>The result.</returns>
     internal T Invoke<T>(Func<T> query)
     {
-        T result = default!;
+        var result = default(T)!;
         Invoke((Action)(() => result = query()));
         return result;
     }

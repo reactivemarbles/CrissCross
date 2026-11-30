@@ -362,11 +362,13 @@ internal static partial class DocxDocumentConverter
         PackageRelationship? main = null;
         foreach (var relation in rels.Values)
         {
-            if (relation.Type.EndsWith("/officeDocument", StringComparison.Ordinal))
+            if (!relation.Type.EndsWith("/officeDocument", StringComparison.Ordinal))
             {
-                main = relation;
-                break;
+                continue;
             }
+
+            main = relation;
+            break;
         }
 
         if (main?.External != false)

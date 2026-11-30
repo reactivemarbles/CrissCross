@@ -32,9 +32,8 @@ public class DraggablePlottableDecorator : HittablePlottableDecorator
     /// <param name="to">The current drag coordinate.</param>
     public void DragTo(Coordinates to)
     {
-        double offsetX = _beforeDragOffset.X + to.X - _dragFrom.X;
-        double offsetY = _beforeDragOffset.Y + to.Y - _dragFrom.Y;
-        SetOffset(offsetX, offsetY);
+        var offsetX = _beforeDragOffset.X + to.X - _dragFrom.X;
+        SetOffset(offsetX, _beforeDragOffset.Y + to.Y - _dragFrom.Y);
     }
 
     /// <summary>Gets the current offset of the supported plottable.</summary>
@@ -179,8 +178,8 @@ public class DraggablePlottableDecorator : HittablePlottableDecorator
         /// <param name="offsetY">The new vertical base coordinate.</param>
         public static void SetOffset(Arrow arrow, double offsetX, double offsetY)
         {
-            double tipDeltaX = arrow.Tip.X - arrow.Base.X;
-            double tipDeltaY = arrow.Tip.Y - arrow.Base.Y;
+            var tipDeltaX = arrow.Tip.X - arrow.Base.X;
+            var tipDeltaY = arrow.Tip.Y - arrow.Base.Y;
             arrow.Base = new(offsetX, offsetY);
             arrow.Tip = new(offsetX + tipDeltaX, offsetY + tipDeltaY);
         }

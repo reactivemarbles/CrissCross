@@ -7,10 +7,7 @@ namespace CrissCross.Plot.AxisPanels;
 public abstract class XAxisBase : AxisBase, IXAxis
 {
     /// <summary>Initializes a new instance of the <see cref="XAxisBase"/> class with unrotated labels.</summary>
-    protected XAxisBase()
-    {
-        LabelRotation = 0;
-    }
+    protected XAxisBase() => LabelRotation = 0;
 
     /// <summary>Gets the coordinate span displayed by the axis.</summary>
     public double Width => Range.Span;
@@ -30,16 +27,16 @@ public abstract class XAxisBase : AxisBase, IXAxis
             return SizeWhenNoData;
         }
 
-        float tickHeight = MajorTickStyle.Length;
+        var tickHeight = MajorTickStyle.Length;
 
         float maxTickLabelHeight = 0;
-        foreach (Tick tick in TickGenerator.Ticks)
+        foreach (var tick in TickGenerator.Ticks)
         {
-            float tickLabelHeight = TickLabelStyle.Measure(tick.Label, paint).Height;
+            var tickLabelHeight = TickLabelStyle.Measure(tick.Label, paint).Height;
             maxTickLabelHeight = Math.Max(maxTickLabelHeight, tickLabelHeight);
         }
 
-        float axisLabelHeight = string.IsNullOrEmpty(LabelStyle.Text) && LabelStyle.Image is null
+        var axisLabelHeight = string.IsNullOrEmpty(LabelStyle.Text) && LabelStyle.Image is null
             ? EmptyLabelPadding.Vertical
             : LabelStyle.Measure(LabelText, paint).Height
                 + PaddingBetweenTickAndAxisLabels.Vertical
@@ -54,9 +51,8 @@ public abstract class XAxisBase : AxisBase, IXAxis
     /// <returns>The corresponding horizontal pixel position.</returns>
     public float GetPixel(double position, PixelRect dataArea)
     {
-        double pixelsPerUnit = dataArea.Width / Width;
-        double unitsFromLeftEdge = position - Min;
-        float pixelsFromEdge = (float)(unitsFromLeftEdge * pixelsPerUnit);
+        var pixelsPerUnit = dataArea.Width / Width;
+        var pixelsFromEdge = (float)((position - Min) * pixelsPerUnit);
         return dataArea.Left + pixelsFromEdge;
     }
 
@@ -66,10 +62,9 @@ public abstract class XAxisBase : AxisBase, IXAxis
     /// <returns>The corresponding coordinate position.</returns>
     public double GetCoordinate(float pixel, PixelRect dataArea)
     {
-        double pixelsPerUnit = dataArea.Width / Width;
-        float pixelsFromLeftEdge = pixel - dataArea.Left;
-        double unitsFromEdge = pixelsFromLeftEdge / pixelsPerUnit;
-        return Min + unitsFromEdge;
+        var pixelsPerUnit = dataArea.Width / Width;
+        var pixelsFromLeftEdge = pixel - dataArea.Left;
+        return Min + (pixelsFromLeftEdge / pixelsPerUnit);
     }
 
     /// <summary>Gets the rectangle occupied by the axis panel.</summary>
@@ -93,9 +88,9 @@ public abstract class XAxisBase : AxisBase, IXAxis
             return;
         }
 
-        PixelRect panelRect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
+        var panelRect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
 
-        float y = Edge == Edge.Bottom
+        var y = Edge == Edge.Bottom
             ? panelRect.Bottom - PaddingOutsideAxisLabels.Vertical
             : panelRect.Top + PaddingOutsideAxisLabels.Vertical;
 

@@ -59,7 +59,7 @@ public class Image : IDisposable
             throw new FileNotFoundException(filename);
         }
 
-        byte[] bytes = File.ReadAllBytes(filename);
+        var bytes = File.ReadAllBytes(filename);
         SKImage = SKImage.FromEncodedData(bytes);
     }
 
@@ -100,9 +100,8 @@ public class Image : IDisposable
     /// <param name="color">The initial fill color.</param>
     public Image(int width, int height, Color color)
     {
-        using SKSurface surface = SKSurface.Create(new SKImageInfo(width, height));
-        SKCanvas canvas = surface.Canvas;
-        canvas.Clear(color.ToSKColor());
+        using var surface = SKSurface.Create(new SKImageInfo(width, height));
+        surface.Canvas.Clear(color.ToSKColor());
         SKImage = surface.Snapshot();
     }
 
@@ -113,16 +112,16 @@ public class Image : IDisposable
     {
         ThrowIfNull(pixelArray, nameof(pixelArray));
 
-        int width = pixelArray.GetLength(1);
-        int height = pixelArray.GetLength(0);
-        uint[] pixelValues = new uint[width * height];
+        var width = pixelArray.GetLength(1);
+        var height = pixelArray.GetLength(0);
+        var pixelValues = new uint[width * height];
 
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
-                byte value = pixelArray[y, x];
-                byte alpha = byte.MaxValue;
+                var value = pixelArray[y, x];
+                var alpha = byte.MaxValue;
                 pixelValues[(y * width) + x] = value
                     | ((uint)value << GreenChannelShift)
                     | ((uint)value << BlueChannelShift)
@@ -143,18 +142,18 @@ public class Image : IDisposable
     {
         ThrowIfNull(pixelArray, nameof(pixelArray));
 
-        int width = pixelArray.GetLength(1);
-        int height = pixelArray.GetLength(0);
+        var width = pixelArray.GetLength(1);
+        var height = pixelArray.GetLength(0);
 
-        uint[] pixelValues = new uint[width * height];
+        var pixelValues = new uint[width * height];
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
-                byte red = pixelArray[y, x, FirstColorChannel];
-                byte green = pixelArray[y, x, SecondColorChannel];
-                byte blue = pixelArray[y, x, ThirdColorChannel];
-                byte alpha = byte.MaxValue;
+                var red = pixelArray[y, x, FirstColorChannel];
+                var green = pixelArray[y, x, SecondColorChannel];
+                var blue = pixelArray[y, x, ThirdColorChannel];
+                var alpha = byte.MaxValue;
 
                 pixelValues[(y * width) + x] = red
                     | ((uint)green << GreenChannelShift)
@@ -208,14 +207,14 @@ public class Image : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "Optional encoding defaults are part of the established public API.")]
     public byte[] GetImageBytes(ImageFormat format = ImageFormat.Png, int quality = 100)
     {
-        SKEncodedImageFormat encodedFormat = format.ToSKFormat();
+        var encodedFormat = format.ToSKFormat();
 
         if (format == ImageFormat.Bmp)
         {
             return GetBitmapBytes();
         }
 
-        using SKData encodedData = SKImage.Encode(encodedFormat, quality);
+        using var encodedData = SKImage.Encode(encodedFormat, quality);
         return encodedData.ToArray();
     }
 
@@ -226,7 +225,7 @@ public class Image : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional quality default is part of the established public API.")]
     public SavedImageInfo SaveJpeg(string path, int quality = 85)
     {
-        byte[] bytes = GetImageBytes(ImageFormat.Jpeg, quality);
+        var bytes = GetImageBytes(ImageFormat.Jpeg, quality);
         File.WriteAllBytes(path, bytes);
         return new(path, bytes.Length);
     }
@@ -236,7 +235,7 @@ public class Image : IDisposable
     /// <returns>Information about the saved file.</returns>
     public SavedImageInfo SavePng(string path)
     {
-        byte[] bytes = GetImageBytes();
+        var bytes = GetImageBytes();
         File.WriteAllBytes(path, bytes);
         return new(path, bytes.Length);
     }
@@ -246,7 +245,7 @@ public class Image : IDisposable
     /// <returns>Information about the saved file.</returns>
     public SavedImageInfo SaveBmp(string path)
     {
-        byte[] bytes = GetImageBytes(ImageFormat.Bmp);
+        var bytes = GetImageBytes(ImageFormat.Bmp);
         File.WriteAllBytes(path, bytes);
         return new(path, bytes.Length);
     }
@@ -258,7 +257,7 @@ public class Image : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional quality default is part of the established public API.")]
     public SavedImageInfo SaveWebp(string path, int quality = 85)
     {
-        byte[] bytes = GetImageBytes(ImageFormat.Webp, quality);
+        var bytes = GetImageBytes(ImageFormat.Webp, quality);
         File.WriteAllBytes(path, bytes);
         return new(path, bytes.Length);
     }
@@ -303,18 +302,18 @@ public class Image : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The multidimensional result preserves the established public pixel-array API.")]
     public byte[, ] GetArrayGrayscale()
     {
-        using SKBitmap bmp = SKBitmap.FromImage(SKImage);
+        using var bmp = SKBitmap.FromImage(SKImage);
 
         ReadOnlySpan<byte> pixelBytes = bmp.GetPixelSpan();
-        byte[, ] grayscaleBytes = new byte[bmp.Height, bmp.Width];
+        var grayscaleBytes = new byte[bmp.Height, bmp.Width];
         for (int y = 0; y < bmp.Height; y++)
         {
             for (int x = 0; x < bmp.Width; x++)
             {
-                int offset = ((y * bmp.Width) + x) * bmp.BytesPerPixel;
-                byte red = pixelBytes[offset];
-                byte green = pixelBytes[offset + GreenPixelOffset];
-                byte blue = pixelBytes[offset + BluePixelOffset];
+                var offset = ((y * bmp.Width) + x) * bmp.BytesPerPixel;
+                var red = pixelBytes[offset];
+                var green = pixelBytes[offset + GreenPixelOffset];
+                var blue = pixelBytes[offset + BluePixelOffset];
                 grayscaleBytes[y, x] = (byte)((red + green + blue) / RgbChannelDivisor);
             }
         }
@@ -327,18 +326,18 @@ public class Image : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The multidimensional result preserves the established public pixel-array API.")]
     public byte[, , ] GetArrayRGB()
     {
-        using SKBitmap bmp = SKBitmap.FromImage(SKImage);
+        using var bmp = SKBitmap.FromImage(SKImage);
 
         ReadOnlySpan<byte> pixelBytes = bmp.GetPixelSpan();
-        byte[, , ] rgbBytes = new byte[bmp.Height, bmp.Width, RgbChannelCount];
+        var rgbBytes = new byte[bmp.Height, bmp.Width, RgbChannelCount];
         for (int y = 0; y < bmp.Height; y++)
         {
             for (int x = 0; x < bmp.Width; x++)
             {
-                int offset = ((y * bmp.Width) + x) * bmp.BytesPerPixel;
-                byte red = pixelBytes[offset];
-                byte green = pixelBytes[offset + GreenPixelOffset];
-                byte blue = pixelBytes[offset + BluePixelOffset];
+                var offset = ((y * bmp.Width) + x) * bmp.BytesPerPixel;
+                var red = pixelBytes[offset];
+                var green = pixelBytes[offset + GreenPixelOffset];
+                var blue = pixelBytes[offset + BluePixelOffset];
                 rgbBytes[y, x, ThirdColorChannel] = red;
                 rgbBytes[y, x, SecondColorChannel] = green;
                 rgbBytes[y, x, FirstColorChannel] = blue;
@@ -353,7 +352,7 @@ public class Image : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The multidimensional image representation preserves the existing public pixel-array API.")]
     public Image GetAutoscaledImage()
     {
-        byte[, , ] values = GetArrayRGB();
+        var values = GetArrayRGB();
 
         byte maxValue = 0;
         for (int y = 0; y < values.GetLength(0); y++)
@@ -401,9 +400,8 @@ public class Image : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional antialiasing default is part of the established public API.")]
     public Image Scaled(double scaleX, double scaleY, bool antiAlias = true)
     {
-        int newWidth = (int)(scaleX * Width);
-        int newHeight = (int)(scaleY * Height);
-        return Resized(newWidth, newHeight, antiAlias);
+        var newWidth = (int)(scaleX * Width);
+        return Resized(newWidth, (int)(scaleY * Height), antiAlias);
     }
 
     /// <summary>Returns an image resized to the specified dimensions.</summary>
@@ -416,15 +414,15 @@ public class Image : IDisposable
     {
         PixelRect newRect = new(0, newWidth, 0, newHeight);
 
-        using Paint paint = Paint.NewDisposablePaint();
+        using var paint = Paint.NewDisposablePaint();
         paint.ResizeFilter = antiAlias ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor;
         using SKBitmap targetBitmap = new(newWidth, newHeight);
         using SKCanvas targetCanvas = new(targetBitmap);
-        using SKBitmap sourceBitmap = SKBitmap.FromImage(SKImage);
+        using var sourceBitmap = SKBitmap.FromImage(SKImage);
         Drawing.DrawImage(targetCanvas, sourceBitmap, newRect, paint);
 
-        using SKImage newImage = SKImage.FromBitmap(targetBitmap);
-        byte[] bytes = GetBitmapBytes(newImage);
+        using var newImage = SKImage.FromBitmap(targetBitmap);
+        var bytes = GetBitmapBytes(newImage);
         return new(bytes);
     }
 
@@ -466,10 +464,10 @@ public class Image : IDisposable
     /// <returns>The BMP file bytes.</returns>
     private static byte[] GetBitmapBytes(SKImage image)
     {
-        using SKBitmap bitmap = SKBitmap.FromImage(image);
+        using var bitmap = SKBitmap.FromImage(image);
         BitmapHeader header = new(image.Width, image.Height);
-        byte[] bitmapBytes = new byte[bitmap.Bytes.Length + BitmapHeader.FileHeaderSize];
-        IntPtr headerPointer = IntPtr.Zero;
+        var bitmapBytes = new byte[bitmap.Bytes.Length + BitmapHeader.FileHeaderSize];
+        var headerPointer = IntPtr.Zero;
 
         try
         {
@@ -493,11 +491,11 @@ public class Image : IDisposable
     /// <exception cref="InvalidOperationException">SkiaSharp rejects the pixel data.</exception>
     private static void InstallPixelData(SKBitmap bitmap, SKImageInfo info, uint[] pixelValues)
     {
-        GCHandle pixelHandle = GCHandle.Alloc(pixelValues, GCHandleType.Pinned);
+        var pixelHandle = GCHandle.Alloc(pixelValues, GCHandleType.Pinned);
 
         try
         {
-            IntPtr pixelPointer = pixelHandle.AddrOfPinnedObject();
+            var pixelPointer = pixelHandle.AddrOfPinnedObject();
             if (!bitmap.InstallPixels(
                 info,
                 pixelPointer,

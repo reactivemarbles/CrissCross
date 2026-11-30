@@ -40,7 +40,7 @@ public class BackgroundStyle : IDisposable
                 return;
             }
 
-            byte[] bytes = value.GetImageBytes();
+            var bytes = value.GetImageBytes();
             _bitmap = SKBitmap.Decode(bytes); // TODO: SKImage instead?
         }
     }
@@ -71,7 +71,7 @@ public class BackgroundStyle : IDisposable
             return;
         }
 
-        PixelRect imgRect = ImagePosition.GetRect(Image.Size, target);
+        var imgRect = ImagePosition.GetRect(Image.Size, target);
         Image.Render(rp.Canvas, imgRect, rp.Paint, AntiAlias);
     }
 

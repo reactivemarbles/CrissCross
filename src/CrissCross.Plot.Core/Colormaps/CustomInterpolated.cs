@@ -46,15 +46,13 @@ public class CustomInterpolated : IColormap
         {
             return _colors[^1];
         }
+        var rangeSize = 1.0 / (_colors.Length - 1);
 
-        int rangeCount = _colors.Length - 1;
-        double rangeSize = 1.0 / rangeCount;
+        var firstColorIndex = (int)(position / rangeSize);
+        var positionInRange = (position - (rangeSize * firstColorIndex)) / rangeSize;
 
-        int firstColorIndex = (int)(position / rangeSize);
-        double positionInRange = (position - (rangeSize * firstColorIndex)) / rangeSize;
-
-        Color color1 = _colors[firstColorIndex];
-        Color color2 = _colors[firstColorIndex + 1];
+        var color1 = _colors[firstColorIndex];
+        var color2 = _colors[firstColorIndex + 1];
 
         return color1.MixedWith(color2, positionInRange);
     }

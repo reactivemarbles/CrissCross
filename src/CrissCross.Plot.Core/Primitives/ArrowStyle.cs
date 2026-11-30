@@ -87,7 +87,7 @@ public class ArrowStyle : IHasLine, IHasFill
         builder.LineTo(line.Pixel2.ToSKPoint());
         builder.LineTo(line.Pixel2.WithOffset(ArrowheadLength, -ArrowheadWidth).ToSKPoint());
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         ApplyToPaint(paint);
         LineStyle.Render(canvas, path, paint);
     }

@@ -282,10 +282,7 @@ public partial class NavigationShell
         {
             _userInstigated = true;
             _navigateBack = true;
-
-            // Get the previous View
-            var count = NavigationStack.Count;
-            var vm = AppLocator.Current.GetService(NavigationStack[count - PreviousViewModelStackOffset]);
+            var vm = AppLocator.Current.GetService(NavigationStack[NavigationStack.Count - PreviousViewModelStackOffset]);
             _toViewModel = vm as IRxObject;
 
             var ea = new ViewModelNavigatingEventArgs(

@@ -17,10 +17,7 @@ public class TitlePanel : IPanel
     private const float DefaultFontSize = 16;
 
     /// <summary>Initializes a new instance of the <see cref="TitlePanel"/> class.</summary>
-    public TitlePanel()
-    {
-        Label.Rotation = 0;
-    }
+    public TitlePanel() => Label.Rotation = 0;
 
     /// <summary>Gets or sets whether the title is visible.</summary>
     public bool IsVisible { get; set; } = true;
@@ -79,7 +76,7 @@ public class TitlePanel : IPanel
             return;
         }
 
-        PixelRect panelRect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
+        var panelRect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
         if (FullFigureCenter)
         {
             panelRect = new(rp.FigureRect.Left, rp.DataRect.Right, panelRect.Bottom, panelRect.Top);

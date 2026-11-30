@@ -8,10 +8,7 @@ public class BarPlot : IPlottable, IHasLegendText, IRenderLast
 {
     /// <summary>Initializes a new instance of the <see cref="BarPlot"/> class.</summary>
     /// <param name="bars">The bars to plot.</param>
-    public BarPlot(List<Bar> bars)
-    {
-        Bars = bars;
-    }
+    public BarPlot(List<Bar> bars) => Bars = bars;
 
     /// <summary>Gets or sets the legacy legend label.</summary>
     [Obsolete("use LegendText")]
@@ -56,7 +53,7 @@ public class BarPlot : IPlottable, IHasLegendText, IRenderLast
         get => Bars.Count > 0 ? Bars[0].FillColor : default;
         set
         {
-            foreach (Bar bar in Bars)
+            foreach (var bar in Bars)
             {
                 bar.FillColor = value;
             }
@@ -69,7 +66,7 @@ public class BarPlot : IPlottable, IHasLegendText, IRenderLast
         get => Bars.Count > 0 && Bars.TrueForAll(static bar => bar.Orientation == Orientation.Horizontal);
         set
         {
-            foreach (Bar bar in Bars)
+            foreach (var bar in Bars)
             {
                 bar.Orientation = value
                     ? Orientation.Horizontal
@@ -100,7 +97,7 @@ public class BarPlot : IPlottable, IHasLegendText, IRenderLast
     {
         ExpandingAxisLimits limits = new();
 
-        foreach (Bar bar in Bars)
+        foreach (var bar in Bars)
         {
             limits.Expand(bar.AxisLimits);
         }
@@ -112,14 +109,16 @@ public class BarPlot : IPlottable, IHasLegendText, IRenderLast
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        foreach (Bar bar in Bars)
+        foreach (var bar in Bars)
         {
             bar.RenderBody(rp, Axes);
-            if (!bar.LabelOnTop)
+            if (bar.LabelOnTop)
             {
-                ValueLabelStyle.Text = bar.Label;
-                bar.RenderText(rp, Axes, ValueLabelStyle);
+                continue;
             }
+
+            ValueLabelStyle.Text = bar.Label;
+            bar.RenderText(rp, Axes, ValueLabelStyle);
         }
     }
 
@@ -127,13 +126,15 @@ public class BarPlot : IPlottable, IHasLegendText, IRenderLast
     /// <param name="rp">The render context.</param>
     public virtual void RenderLast(RenderPack rp)
     {
-        foreach (Bar bar in Bars)
+        foreach (var bar in Bars)
         {
-            if (bar.LabelOnTop)
+            if (!bar.LabelOnTop)
             {
-                ValueLabelStyle.Text = bar.Label;
-                bar.RenderText(rp, Axes, ValueLabelStyle);
+                continue;
             }
+
+            ValueLabelStyle.Text = bar.Label;
+            bar.RenderText(rp, Axes, ValueLabelStyle);
         }
     }
 }

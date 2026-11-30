@@ -49,7 +49,7 @@ public class Plasma : IColormap
             15_985_702, 15_986_214, 15_921_190, 15_921_446, 15_856_422, 15_791_397, 15_791_651, 15_726_625,
         };
 
-        Color[] colors = new Color[rgbColors.Length];
+        var colors = new Color[rgbColors.Length];
         for (int index = 0; index < rgbColors.Length; index++)
         {
             colors[index] = Color.FromARGB(unchecked((uint)(0xFF << 24) | rgbColors[index]));

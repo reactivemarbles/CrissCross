@@ -47,8 +47,8 @@ public class TriangularAxis(bool clockwise) : IPlottable
     /// <returns>The corresponding Cartesian coordinates.</returns>
     public Coordinates GetCoordinates(double bottomFraction, double leftFraction)
     {
-        double x = Bottom.GetCoordinates(bottomFraction).X;
-        double y = Left.GetCoordinates(leftFraction).Y;
+        var x = Bottom.GetCoordinates(bottomFraction).X;
+        var y = Left.GetCoordinates(leftFraction).Y;
         return new(x, y);
     }
 
@@ -87,7 +87,7 @@ public class TriangularAxis(bool clockwise) : IPlottable
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        Paint paint = rp.Paint;
+        var paint = rp.Paint;
 
         RenderBackground(rp, paint);
 
@@ -106,7 +106,7 @@ public class TriangularAxis(bool clockwise) : IPlottable
     private void RenderBackground(RenderPack rp, Paint paint)
     {
         Coordinates[] corners = [Left.Start, Right.Start, Bottom.Start];
-        Pixel[] cornerPixels = new Pixel[corners.Length];
+        var cornerPixels = new Pixel[corners.Length];
         for (int i = 0; i < corners.Length; i++)
         {
             cornerPixels[i] = Axes.GetPixel(corners[i]);
@@ -127,8 +127,8 @@ public class TriangularAxis(bool clockwise) : IPlottable
         // ticks
         foreach (var tick in edge.Ticks)
         {
-            Pixel px1 = Axes.GetPixel(tick.Point);
-            Pixel px2 = px1.WithOffset(edge.TickOffset);
+            var px1 = Axes.GetPixel(tick.Point);
+            var px2 = px1.WithOffset(edge.TickOffset);
             PixelLine tickLine = new(px1, px2);
             edge.TickMarkStyle.Render(rp.Canvas, paint, tickLine);
             edge.TickLabelStyle.Render(rp.Canvas, px2, paint, tick.Label);
@@ -148,9 +148,8 @@ public class TriangularAxis(bool clockwise) : IPlottable
     {
         for (int i = 0; i < edge1.Ticks.Count; i++)
         {
-            int matchingTickIndex = reverse ? edge1.Ticks.Count - 1 - i : i;
-            CoordinateLine tickLine = new(edge1.Ticks[i].Point, edge2.Ticks[matchingTickIndex].Point);
-            PixelLine pixelLine = Axes.GetPixelLine(tickLine);
+            CoordinateLine tickLine = new(edge1.Ticks[i].Point, edge2.Ticks[reverse ? edge1.Ticks.Count - 1 - i : i].Point);
+            var pixelLine = Axes.GetPixelLine(tickLine);
             Drawing.DrawLine(rp.Canvas, paint, pixelLine, GridLineStyle);
         }
     }

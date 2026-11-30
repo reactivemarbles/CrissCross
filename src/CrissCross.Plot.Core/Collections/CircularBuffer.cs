@@ -184,13 +184,13 @@ public sealed class CircularBuffer<T> : IList<T>, IReadOnlyList<T>
             throw new ArgumentException("Invalid offset length.");
         }
 
-        int lo = index;
-        int hi = index + count - 1;
+        var lo = index;
+        var hi = index + count - 1;
 
         while (lo <= hi)
         {
-            int i = lo + ((hi - lo) >> 1);
-            int order = comparer.Compare(_buffer[InternalIndex(i)], item);
+            var i = lo + ((hi - lo) >> 1);
+            var order = comparer.Compare(_buffer[InternalIndex(i)], item);
 
             if (order == 0)
             {

@@ -57,10 +57,7 @@ public partial class PasswordBox : TextBox
     private bool _lockUpdatingContents;
 
     /// <summary>Initializes a new instance of the <see cref="PasswordBox"/> class.</summary>
-    public PasswordBox()
-    {
-        _lockUpdatingContents = false;
-    }
+    public PasswordBox() => _lockUpdatingContents = false;
 
     /// <summary>Event fired from this text box when its inner content has been changed.</summary>
     /// <remarks>
@@ -294,9 +291,7 @@ public partial class PasswordBox : TextBox
             }
             else if (!isDeleted)
             {
-                // The input is a PasswordChar, which is to be inserted at the designated position.
-                var insertIndex = selectionIndex - 1;
-                UpdatePasswordWithInputCharacter(insertIndex, passwordChar.ToString());
+                UpdatePasswordWithInputCharacter(selectionIndex - 1, passwordChar.ToString());
             }
 
             return _newPasswordValue;

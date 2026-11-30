@@ -50,7 +50,7 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <param name="count">The number of circles.</param>
     public void SetCircles(double maximumRadius, int count)
     {
-        double[] positions = new double[count];
+        var positions = new double[count];
         for (int i = 0; i < count; i++)
         {
             positions[i] = maximumRadius * (i + 1) / count;
@@ -63,7 +63,7 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <param name="positions">The circle radii.</param>
     public void SetCircles(double[] positions)
     {
-        string[] labels = new string[positions.Length];
+        var labels = new string[positions.Length];
         SetCircles(positions, labels);
     }
 
@@ -97,15 +97,15 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <param name="degreeLabels">Whether to label spokes with their angles in degrees.</param>
     public void SetSpokes(int count, double length, bool degreeLabels)
     {
-        Angle[] angles = new Angle[count];
-        double delta = Constants.FullTurnDegrees / count;
+        var angles = new Angle[count];
+        var delta = Constants.FullTurnDegrees / count;
 
         for (int i = 0; i < count; i++)
         {
             angles[i] = Angle.FromDegrees(delta * i);
         }
 
-        string[] labels = new string[count];
+        var labels = new string[count];
         if (degreeLabels)
         {
             for (int i = 0; i < angles.Length; i++)
@@ -152,8 +152,8 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     {
         Spokes.Clear();
 
-        Angle[] angles = new Angle[labels.Length];
-        double delta = Constants.FullTurnDegrees / labels.Length;
+        var angles = new Angle[labels.Length];
+        var delta = Constants.FullTurnDegrees / labels.Length;
         for (int i = 0; i < labels.Length; i++)
         {
             angles[i] = Angle.FromDegrees(delta * i);
@@ -179,7 +179,7 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <returns>The rotated Cartesian coordinates.</returns>
     public Coordinates GetCoordinates(PolarCoordinates point)
     {
-        Angle angleWithRotation = point.Angle + Rotation;
+        var angleWithRotation = point.Angle + Rotation;
 
         if (Clockwise)
         {
@@ -213,7 +213,7 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
             throw new ArgumentException($"{nameof(radiusValues)} must have a length equal to the number of spokes");
         }
 
-        Coordinates[] coordinates = new Coordinates[Spokes.Count];
+        var coordinates = new Coordinates[Spokes.Count];
         for (int i = 0; i < Spokes.Count; i++)
         {
             coordinates[i] = GetCoordinates(radiusValues[i], Spokes[i].Angle);
@@ -227,18 +227,18 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     public AxisLimits GetAxisLimits()
     {
         double maxCircleRadius = 0;
-        foreach (PolarAxisCircle circle in Circles)
+        foreach (var circle in Circles)
         {
             maxCircleRadius = Math.Max(maxCircleRadius, circle.Radius);
         }
 
         double maxSpokeLabelRadius = 0;
-        foreach (PolarAxisSpoke spoke in Spokes)
+        foreach (var spoke in Spokes)
         {
             maxSpokeLabelRadius = Math.Max(maxSpokeLabelRadius, spoke.LabelLength);
         }
 
-        double radius = Math.Max(maxCircleRadius, maxSpokeLabelRadius);
+        var radius = Math.Max(maxCircleRadius, maxSpokeLabelRadius);
         return radius == 0
             ? AxisLimits.NoLimits
             : new AxisLimits(-radius, radius, -radius, radius);
@@ -248,7 +248,7 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <param name="plot">The plot whose axis rules are updated.</param>
     public virtual void UpdateAxisLimits(Plot plot)
     {
-        foreach (IAxisRule rule in plot.Axes.Rules)
+        foreach (var rule in plot.Axes.Rules)
         {
             if (rule is AxisRules.SquareZoomOut)
             {
@@ -313,21 +313,20 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     protected virtual void RenderBackgroundColor(RenderPack rp, Paint paint)
     {
         double maxCircleRadius = 0;
-        foreach (PolarAxisCircle circle in Circles)
+        foreach (var circle in Circles)
         {
             maxCircleRadius = Math.Max(maxCircleRadius, circle.Radius);
         }
 
         double maxSpokeRadius = 0;
-        foreach (PolarAxisSpoke spoke in Spokes)
+        foreach (var spoke in Spokes)
         {
             maxSpokeRadius = Math.Max(maxSpokeRadius, spoke.Length);
         }
 
-        double radius = Math.Max(maxCircleRadius, maxSpokeRadius);
-        double pixelsPerUnit = rp.DataRect.Width / Axes.XAxis.Width;
-        float radiusPx = (float)(pixelsPerUnit * radius);
-        Pixel originPx = Axes.GetPixel(Coordinates.Origin);
+        var radius = Math.Max(maxCircleRadius, maxSpokeRadius);
+        var radiusPx = (float)((rp.DataRect.Width / Axes.XAxis.Width) * radius);
+        var originPx = Axes.GetPixel(Coordinates.Origin);
         PixelRect rect = new(
             originPx.X - radiusPx,
             originPx.X + radiusPx,
@@ -342,26 +341,26 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     private void RenderSpokes(RenderPack rp, Paint paint)
     {
         using SKAutoCanvasRestore _ = new(rp.Canvas);
-        Pixel origin = Axes.GetPixel(Coordinates.Origin);
+        var origin = Axes.GetPixel(Coordinates.Origin);
         rp.Canvas.Translate(origin.X, origin.Y);
 
         foreach (var spoke in Spokes)
         {
-            Angle angle = spoke.Angle + Rotation;
+            var angle = spoke.Angle + Rotation;
             if (Clockwise)
             {
                 angle = angle.Inverted;
             }
 
             PolarCoordinates tipPoint = new(spoke.Length, angle);
-            Pixel tipPixel = Axes.GetPixel(tipPoint.ToCartesian()) - Axes.GetPixel(Coordinates.Origin);
+            var tipPixel = Axes.GetPixel(tipPoint.ToCartesian()) - Axes.GetPixel(Coordinates.Origin);
             Drawing.DrawLine(rp.Canvas, paint, new(0, 0), tipPixel, spoke.LineStyle);
 
             spoke.LabelStyle.Text = spoke.LabelText ?? string.Empty;
             spoke.LabelStyle.Alignment = Alignment.MiddleCenter;
 
             PolarCoordinates labelPoint = new(spoke.LabelLength, tipPoint.Angle);
-            Pixel labelPixel = Axes.GetPixel(labelPoint.ToCartesian()) - Axes.GetPixel(Coordinates.Origin);
+            var labelPixel = Axes.GetPixel(labelPoint.ToCartesian()) - Axes.GetPixel(Coordinates.Origin);
             spoke.LabelStyle.Render(rp.Canvas, labelPixel.WithOffset(0, 0), paint);
         }
     }
@@ -373,8 +372,8 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     {
         foreach (var circle in Circles)
         {
-            Coordinates c = GetCoordinates(radius: circle.Radius, angle: circle.LabelAngle);
-            Pixel px = Axes.GetPixel(c);
+            var c = GetCoordinates(radius: circle.Radius, angle: circle.LabelAngle);
+            var px = Axes.GetPixel(c);
             circle.LabelStyle.Render(rp.Canvas, px, paint, circle.LabelText);
         }
     }
@@ -384,12 +383,12 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <param name="paint">The paint used for drawing.</param>
     private void RenderCircles(RenderPack rp, Paint paint)
     {
-        double pixelsPerUnit = rp.DataRect.Width / Axes.XAxis.Width;
+        var pixelsPerUnit = rp.DataRect.Width / Axes.XAxis.Width;
 
         for (int i = 0; i < Circles.Count; i++)
         {
-            float radiusPx = (float)(pixelsPerUnit * Circles[i].Radius);
-            Pixel originPx = Axes.GetPixel(Circles[i].Origin);
+            var radiusPx = (float)(pixelsPerUnit * Circles[i].Radius);
+            var originPx = Axes.GetPixel(Circles[i].Origin);
             PixelRect rect = new(
                 originPx.X - radiusPx,
                 originPx.X + radiusPx,
@@ -412,10 +411,10 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     {
         for (int i = 0; i < Circles.Count; i++)
         {
-            Pixel[] pixels = new Pixel[Spokes.Count];
+            var pixels = new Pixel[Spokes.Count];
             for (int j = 0; j < Spokes.Count; j++)
             {
-                Coordinates coordinate = GetCoordinates(Circles[i].Radius, Spokes[j].Angle);
+                var coordinate = GetCoordinates(Circles[i].Radius, Spokes[j].Angle);
                 pixels[j] = Axes.GetPixel(coordinate);
             }
 

@@ -10,7 +10,7 @@ public class ExecutePlottableAxisManagers : IRenderAction
     public void Render(RenderPack rp)
     {
         List<IManagesAxisLimits> axisLimitManagers = [];
-        foreach (IPlottable plottable in rp.Plot.PlottableList)
+        foreach (var plottable in rp.Plot.PlottableList)
         {
             if (plottable is IManagesAxisLimits axisLimitManager && axisLimitManager.ManageAxisLimits)
             {
@@ -18,7 +18,7 @@ public class ExecutePlottableAxisManagers : IRenderAction
             }
         }
 
-        foreach (IManagesAxisLimits axisLimitManager in axisLimitManagers)
+        foreach (var axisLimitManager in axisLimitManagers)
         {
             axisLimitManager.UpdateAxisLimits(rp.Plot);
         }

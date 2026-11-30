@@ -37,7 +37,7 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
     /// <returns>The coordinate-space values corresponding to the dates.</returns>
     public IEnumerable<double> ConvertToCoordinateSpace(IEnumerable<DateTime> dates)
     {
-        foreach (DateTime date in dates)
+        foreach (var date in dates)
         {
             yield return NumericConversion.ToNumber(date);
         }
@@ -62,19 +62,19 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
             return;
         }
 
-        TimeSpan span = TimeSpan.FromDays(range.Length);
-        ITimeUnit? timeUnit = GetAppropriateTimeUnit(span);
+        var span = TimeSpan.FromDays(range.Length);
+        var timeUnit = GetAppropriateTimeUnit(span);
 
         // estimate the size of the largest tick label for this unit this unit
-        int maxExpectedTickLabelWidth = (int)Math.Max(MinimumTickLabelWidth, span.TotalDays / MaxTickCount);
+        var maxExpectedTickLabelWidth = (int)Math.Max(MinimumTickLabelWidth, span.TotalDays / MaxTickCount);
         PixelSize tickLabelBounds = new(maxExpectedTickLabelWidth, TickLabelHeight);
-        double coordinatesPerPixel = range.Length / size.Length;
+        var coordinatesPerPixel = range.Length / size.Length;
 
         while (true)
         {
             // determine the ideal spacing to use between ticks
-            double increment = coordinatesPerPixel * tickLabelBounds.Width / timeUnit.MinSize.TotalDays;
-            int? niceIncrement = LeastMemberGreaterThan(increment, timeUnit.Divisors);
+            var increment = coordinatesPerPixel * tickLabelBounds.Width / timeUnit.MinSize.TotalDays;
+            var niceIncrement = LeastMemberGreaterThan(increment, timeUnit.Divisors);
             if (niceIncrement is null)
             {
                 timeUnit = TheseTimeUnits.Find(t => t.MinSize > timeUnit.MinSize);
@@ -122,10 +122,10 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
 
         foreach (var timeUnit in TheseTimeUnits)
         {
-            long estimatedUnitTicks = timeSpan.Ticks / timeUnit.MinSize.Ticks;
+            var estimatedUnitTicks = timeSpan.Ticks / timeUnit.MinSize.Ticks;
             foreach (var increment in timeUnit.Divisors)
             {
-                long estimatedTicks = estimatedUnitTicks / increment;
+                var estimatedTicks = estimatedUnitTicks / increment;
                 if (estimatedTicks > targetTickCount / TickCountTolerance && estimatedTicks < targetTickCount * TickCountTolerance)
                 {
                     return timeUnit;
@@ -179,11 +179,11 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
     /// <returns>The ticks and the largest label size if the labels do not fit.</returns>
     private (List<Tick>? Positions, PixelSize? PixelSize) GenerateTicks(in CoordinateRange range, ITimeUnit unit, int increment, PixelSize tickLabelBounds, Paint paint, LabelStyle labelStyle)
     {
-        DateTime rangeMin = NumericConversion.ToDateTime(range.Min);
-        DateTime rangeMax = NumericConversion.ToDateTime(range.Max);
+        var rangeMin = NumericConversion.ToDateTime(range.Min);
+        var rangeMax = NumericConversion.ToDateTime(range.Max);
 
         // range.Min could be anything, but when calculating start it must be "snapped" to the best tick
-        DateTime start = GetLargerTimeUnit(unit).Snap(rangeMin);
+        var start = GetLargerTimeUnit(unit).Snap(rangeMin);
 
         start = unit.Next(start, -increment);
 
@@ -208,19 +208,19 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
                 continue;
             }
 
-            string tickLabel = LabelFormatter is null
+            var tickLabel = LabelFormatter is null
                 ? dt.ToString(unit.GetDateTimeFormatString())
                 : LabelFormatter(dt);
 
-            PixelSize tickLabelSize = labelStyle.Measure(tickLabel, paint).Size;
+            var tickLabelSize = labelStyle.Measure(tickLabel, paint).Size;
 
-            bool tickLabelIsTooLarge = !tickLabelBounds.Contains(tickLabelSize);
+            var tickLabelIsTooLarge = !tickLabelBounds.Contains(tickLabelSize);
             if (tickLabelIsTooLarge)
             {
                 return (null, tickLabelSize);
             }
 
-            double tickPosition = NumericConversion.ToNumber(dt);
+            var tickPosition = NumericConversion.ToNumber(dt);
             Tick tick = new(tickPosition, tickLabel, isMajor: true);
             ticks.Add(tick);
 

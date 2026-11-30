@@ -113,7 +113,7 @@ public sealed partial class ReactivePlotBinderTests
     [Test]
     public async Task DataLoggerAdapter_PreservesLegacyMaxPointCount()
     {
-        IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)> points = Observable.Return(
+        var points = Observable.Return(
             (
                 Name: (string?)"Logger",
                 Value: (IList<double>?)[LoggerFirstValue, LoggerSecondValue],

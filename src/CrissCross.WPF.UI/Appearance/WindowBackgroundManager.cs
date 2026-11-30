@@ -100,21 +100,23 @@ public static class WindowBackgroundManager
         _ = WindowBackdrop.RemoveTitlebarBackground(window);
         foreach (var subWindow in window.OwnedWindows)
         {
-            if (subWindow is Window windowSubWindow)
+            if (!(subWindow is Window windowSubWindow))
             {
-                _ = WindowBackdrop.ApplyBackdrop(windowSubWindow, backdrop);
-
-                if (applicationTheme is ApplicationTheme.Dark)
-                {
-                    ApplyDarkThemeToWindow(windowSubWindow);
-                }
-                else
-                {
-                    RemoveDarkThemeFromWindow(windowSubWindow);
-                }
-
-                _ = WindowBackdrop.RemoveTitlebarBackground(window);
+                continue;
             }
+
+            _ = WindowBackdrop.ApplyBackdrop(windowSubWindow, backdrop);
+
+            if (applicationTheme is ApplicationTheme.Dark)
+            {
+                ApplyDarkThemeToWindow(windowSubWindow);
+            }
+            else
+            {
+                RemoveDarkThemeFromWindow(windowSubWindow);
+            }
+
+            _ = WindowBackdrop.RemoveTitlebarBackground(window);
         }
     }
 }

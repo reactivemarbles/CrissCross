@@ -101,7 +101,7 @@ public partial class MainWindow : Window
     /// <returns>A comma-separated format list.</returns>
     private static string DescribeDataObject(IDataObject data)
     {
-        string[] formats = data.GetFormats(autoConvert: true);
+        var formats = data.GetFormats(autoConvert: true);
         return formats.Length == 0 ? "no formats" : string.Join(", ", formats);
     }
 
@@ -111,17 +111,17 @@ public partial class MainWindow : Window
     {
         try
         {
-            IDataObject? dataObject = Clipboard.GetDataObject();
+            var dataObject = Clipboard.GetDataObject();
             if (dataObject is null)
             {
                 return "empty/unavailable";
             }
 
-            bool hasText = dataObject.GetDataPresent(DataFormats.UnicodeText);
-            bool hasRtf = dataObject.GetDataPresent(DataFormats.Rtf);
-            bool hasXaml = dataObject.GetDataPresent(DataFormats.Xaml);
-            bool hasHtml = dataObject.GetDataPresent(DataFormats.Html);
-            bool hasFiles = dataObject.GetDataPresent(DataFormats.FileDrop);
+            var hasText = dataObject.GetDataPresent(DataFormats.UnicodeText);
+            var hasRtf = dataObject.GetDataPresent(DataFormats.Rtf);
+            var hasXaml = dataObject.GetDataPresent(DataFormats.Xaml);
+            var hasHtml = dataObject.GetDataPresent(DataFormats.Html);
+            var hasFiles = dataObject.GetDataPresent(DataFormats.FileDrop);
             return $"text={hasText}; rtf={hasRtf}; xaml={hasXaml}; html={hasHtml}; files={hasFiles}";
         }
         catch (ExternalException ex)
@@ -144,7 +144,7 @@ public partial class MainWindow : Window
     /// <returns>A display-safe selected text preview.</returns>
     private static string Preview(string text)
     {
-        string compact = text.Replace(Environment.NewLine, "\\n", StringComparison.Ordinal);
+        var compact = text.Replace(Environment.NewLine, "\\n", StringComparison.Ordinal);
         return compact.Length <= SelectedTextPreviewMaxLength
             ? compact
             : compact[..(SelectedTextPreviewMaxLength - PreviewEllipsis.Length)] + PreviewEllipsis;
@@ -156,7 +156,7 @@ public partial class MainWindow : Window
     /// langword="false"/>.</returns>
     private static bool IsSupportedImageFile(string file)
     {
-        string extension = Path.GetExtension(file);
+        var extension = Path.GetExtension(file);
         return File.Exists(file) && SupportedImageExtensions.Contains(extension);
     }
 
@@ -272,7 +272,7 @@ public partial class MainWindow : Window
     /// <param name="e">The keyboard focus event arguments.</param>
     private void EditorFocusChanged(object sender, KeyboardFocusChangedEventArgs e)
     {
-        string state = e.RoutedEvent == Keyboard.GotKeyboardFocusEvent ? "focus gained" : "focus lost";
+        var state = e.RoutedEvent == Keyboard.GotKeyboardFocusEvent ? "focus gained" : "focus lost";
         AddLog(state);
         UpdateState(state);
     }
@@ -325,7 +325,7 @@ public partial class MainWindow : Window
     {
         if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files)
         {
-            int insertedImages = InsertDroppedImages(files, GetDropInsertionPosition(e));
+            var insertedImages = InsertDroppedImages(files, GetDropInsertionPosition(e));
             _lastDropState =
                 insertedImages == 0
                     ? $"dropped files: {files.Length}"
@@ -352,7 +352,7 @@ public partial class MainWindow : Window
     /// <returns>The text pointer where dropped inline content should be inserted.</returns>
     private TextPointer GetDropInsertionPosition(DragEventArgs e)
     {
-        TextPointer? position = Editor.GetPositionFromPoint(e.GetPosition(Editor), snapToText: true);
+        var position = Editor.GetPositionFromPoint(e.GetPosition(Editor), snapToText: true);
         return position?.GetInsertionPosition(LogicalDirection.Forward) ?? Editor.CaretPosition;
     }
 
@@ -362,10 +362,10 @@ public partial class MainWindow : Window
     /// <returns>The number of images inserted.</returns>
     private int InsertDroppedImages(IEnumerable<string> files, TextPointer insertionPosition)
     {
-        int insertedImages = 0;
-        TextPointer currentPosition = insertionPosition;
+        var insertedImages = 0;
+        var currentPosition = insertionPosition;
 
-        foreach (string file in files)
+        foreach (var file in files)
         {
             if (!IsSupportedImageFile(file))
             {
@@ -436,12 +436,12 @@ public partial class MainWindow : Window
         }
 
         TextRange documentRange = new(Editor.Document.ContentStart, Editor.Document.ContentEnd);
-        string plainText = documentRange.Text;
+        var plainText = documentRange.Text;
         TextRange selectionRange = new(Editor.Selection.Start, Editor.Selection.End);
-        string selectedText = selectionRange.Text;
-        int caretOffset = new TextRange(Editor.Document.ContentStart, Editor.CaretPosition).Text.Length;
-        int selectionStart = new TextRange(Editor.Document.ContentStart, Editor.Selection.Start).Text.Length;
-        int selectionEnd = new TextRange(Editor.Document.ContentStart, Editor.Selection.End).Text.Length;
+        var selectedText = selectionRange.Text;
+        var caretOffset = new TextRange(Editor.Document.ContentStart, Editor.CaretPosition).Text.Length;
+        var selectionStart = new TextRange(Editor.Document.ContentStart, Editor.Selection.Start).Text.Length;
+        var selectionEnd = new TextRange(Editor.Document.ContentStart, Editor.Selection.End).Text.Length;
 
         FocusStateText.Text = $"Reason: {reason}; keyboard focus={Editor.IsKeyboardFocusWithin}";
         TextStateText.Text =
@@ -466,7 +466,7 @@ public partial class MainWindow : Window
     /// langword="false"/>.</returns>
     private bool IsSelectionPropertyActive(DependencyProperty property, object expectedValue)
     {
-        object value = Editor.Selection.GetPropertyValue(property);
+        var value = Editor.Selection.GetPropertyValue(property);
         return value != DependencyProperty.UnsetValue && value.Equals(expectedValue);
     }
 
@@ -475,7 +475,7 @@ public partial class MainWindow : Window
     /// langword="false"/>.</returns>
     private bool IsUnderlineActive()
     {
-        object value = Editor.Selection.GetPropertyValue(Inline.TextDecorationsProperty);
+        var value = Editor.Selection.GetPropertyValue(Inline.TextDecorationsProperty);
         return value is TextDecorationCollection decorations && decorations.Count > 0;
     }
 
@@ -483,7 +483,7 @@ public partial class MainWindow : Window
     /// <param name="message">The message to add.</param>
     private void AddLog(string message)
     {
-        string entry = $"{_timeProvider.GetLocalNow().ToString("HH:mm:ss", CultureInfo.InvariantCulture)} {message}";
+        var entry = $"{_timeProvider.GetLocalNow().ToString("HH:mm:ss", CultureInfo.InvariantCulture)} {message}";
         InteractionLog.Items.Insert(0, entry);
         while (InteractionLog.Items.Count > 40)
         {

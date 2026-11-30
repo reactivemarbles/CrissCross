@@ -144,11 +144,13 @@ public sealed class DocxAnnotationTests
         var hasFormattedBoldRun = false;
         foreach (var run in body.Descendants<DocumentFormat.OpenXml.Wordprocessing.Run>())
         {
-            if (run.InnerText == "formatted" && run.RunProperties?.Bold is not null)
+            if (run.InnerText != "formatted" || run.RunProperties?.Bold is null)
             {
-                hasFormattedBoldRun = true;
-                break;
+                continue;
             }
+
+            hasFormattedBoldRun = true;
+            break;
         }
 
         await Assert.That(paragraphCount).IsEqualTo(1);

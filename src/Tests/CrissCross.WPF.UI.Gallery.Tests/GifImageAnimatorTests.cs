@@ -56,10 +56,10 @@ public sealed class GifImageAnimatorTests
     /// <returns>The captured exception, or <see langword="null"/> when no exception was thrown.</returns>
     private static async Task<Exception?> CaptureCreateAsyncExceptionAsync()
     {
-        await using MemoryStream stream = CreateUnsupportedVersionGifStream();
+        await using var stream = CreateUnsupportedVersionGifStream();
         try
         {
-            using StandardImageAnimator animator = await StandardImageAnimator
+            using var animator = await StandardImageAnimator
                 .CreateAsync(stream, RepeatBehavior.Forever, null!)
                 .ConfigureAwait(false);
             return null;

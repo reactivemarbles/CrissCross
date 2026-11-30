@@ -402,7 +402,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
             current = args.Value;
             set(current);
         };
-        var row = new HorizontalStackLayout() { new Label { Text = label, VerticalOptions = LayoutOptions.Center } };
+        var row = new HorizontalStackLayout { new Label { Text = label, VerticalOptions = LayoutOptions.Center } };
         row.Add(toggle);
         _settings.Add(row);
     }

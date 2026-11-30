@@ -83,7 +83,7 @@ public class AxisManager
     /// <returns><see langword="true"/> if the sequence contains no plottables; otherwise, <see langword="false"/>.</returns>
     private static bool HasNoPlottables(IEnumerable<IPlottable> plottables)
     {
-        IEnumerator<IPlottable> enumerator = plottables.GetEnumerator();
+        var enumerator = plottables.GetEnumerator();
         try
         {
             return !enumerator.MoveNext();
@@ -100,7 +100,7 @@ public class AxisManager
     private IPlottable[] GetPlottablesInPlot(IEnumerable<IPlottable> plottables)
     {
         List<IPlottable> result = [];
-        foreach (IPlottable plottable in plottables)
+        foreach (var plottable in plottables)
         {
             if (_plot.PlottableList.Contains(plottable))
             {
@@ -119,7 +119,7 @@ public class AxisManager
     {
         get
         {
-            foreach (IXAxis axis in XAxes)
+            foreach (var axis in XAxes)
             {
                 if (axis.Edge == Edge.Top)
                 {
@@ -157,7 +157,7 @@ public class AxisManager
     public IEnumerable<IAxis> GetAxes(Edge edge)
     {
         List<IAxis> axes = [];
-        foreach (IAxis axis in GetAxes())
+        foreach (var axis in GetAxes())
         {
             if (axis.Edge == edge)
             {
@@ -187,7 +187,7 @@ public class AxisManager
     {
         get
         {
-            foreach (IXAxis axis in XAxes)
+            foreach (var axis in XAxes)
             {
                 if (axis.Edge == Edge.Bottom)
                 {
@@ -204,7 +204,7 @@ public class AxisManager
     {
         get
         {
-            foreach (IYAxis axis in YAxes)
+            foreach (var axis in YAxes)
             {
                 if (axis.Edge == Edge.Left)
                 {
@@ -221,7 +221,7 @@ public class AxisManager
     {
         get
         {
-            foreach (IYAxis axis in YAxes)
+            foreach (var axis in YAxes)
             {
                 if (axis.Edge == Edge.Right)
                 {
@@ -269,7 +269,7 @@ public class AxisManager
     /// <param name="color">The color value.</param>
     public void Color(Color color)
     {
-        foreach (IAxis iaxis in _plot.Axes.GetAxes())
+        foreach (var iaxis in _plot.Axes.GetAxes())
         {
             if (iaxis is AxisBase axis)
             {
@@ -297,7 +297,7 @@ public class AxisManager
     /// <param name="enable">The enable value.</param>
     public void Frame(bool enable)
     {
-        foreach (IAxis iaxis in _plot.Axes.GetAxes())
+        foreach (var iaxis in _plot.Axes.GetAxes())
         {
             if (iaxis is AxisBase axis)
             {
@@ -310,7 +310,7 @@ public class AxisManager
     /// <param name="width">The width value.</param>
     public void FrameWidth(float width)
     {
-        foreach (IAxis iaxis in _plot.Axes.GetAxes())
+        foreach (var iaxis in _plot.Axes.GetAxes())
         {
             if (iaxis is AxisBase axis)
             {
@@ -323,7 +323,7 @@ public class AxisManager
     /// <param name="color">The color value.</param>
     public void FrameColor(Color color)
     {
-        foreach (IAxis iaxis in _plot.Axes.GetAxes())
+        foreach (var iaxis in _plot.Axes.GetAxes())
         {
             if (iaxis is AxisBase axis)
             {
@@ -336,7 +336,7 @@ public class AxisManager
     /// <param name="edge">The edge value.</param>
     public void Remove(Edge edge)
     {
-        foreach (IAxis axis in GetAxes(edge))
+        foreach (var axis in GetAxes(edge))
         {
             if (axis is IXAxis xAxis)
             {
@@ -394,7 +394,7 @@ public class AxisManager
         _plot.Axes.DefaultGrid.XAxis = dateAxis;
 
         // update plottables to use the new axis
-        foreach (IPlottable plottable in _plot.GetPlottables())
+        foreach (var plottable in _plot.GetPlottables())
         {
             if (plottable.Axes.XAxis is not null)
             {
@@ -423,7 +423,7 @@ public class AxisManager
         _plot.Axes.DefaultGrid.XAxis = numericAxis;
 
         // update plottables to use the new axis
-        foreach (IPlottable plottable in _plot.GetPlottables())
+        foreach (var plottable in _plot.GetPlottables())
         {
             if (plottable.Axes.XAxis is not null)
             {
@@ -443,7 +443,7 @@ public class AxisManager
     public Plottables.TickModifierLabel SetupMultiplierNotation(IAxis axis)
     {
         // ignore multiple requests to setup multiplier notation on the same axis
-        foreach (Plottables.TickModifierLabel existing in _plot.GetPlottables<Plottables.TickModifierLabel>())
+        foreach (var existing in _plot.GetPlottables<Plottables.TickModifierLabel>())
         {
             if (existing.Axes.XAxis == axis || existing.Axes.YAxis == axis)
             {
@@ -716,9 +716,9 @@ public class AxisManager
             AutoScale();
         }
 
-        AxisLimits limits = GetLimits();
-        double horizontalMin = Math.Min(limits.Left, limits.Right);
-        double horizontalMax = Math.Max(limits.Left, limits.Right);
+        var limits = GetLimits();
+        var horizontalMin = Math.Min(limits.Left, limits.Right);
+        var horizontalMax = Math.Max(limits.Left, limits.Right);
         SetLimitsX(horizontalMax, horizontalMin);
     }
 
@@ -730,9 +730,9 @@ public class AxisManager
             AutoScale();
         }
 
-        AxisLimits limits = GetLimits();
-        double horizontalMin = Math.Min(limits.Left, limits.Right);
-        double horizontalMax = Math.Max(limits.Left, limits.Right);
+        var limits = GetLimits();
+        var horizontalMin = Math.Min(limits.Left, limits.Right);
+        var horizontalMax = Math.Max(limits.Left, limits.Right);
         SetLimitsX(horizontalMin, horizontalMax);
     }
 
@@ -744,9 +744,9 @@ public class AxisManager
             AutoScale();
         }
 
-        AxisLimits limits = GetLimits();
-        double verticalMin = Math.Min(limits.Bottom, limits.Top);
-        double verticalMax = Math.Max(limits.Bottom, limits.Top);
+        var limits = GetLimits();
+        var verticalMin = Math.Min(limits.Bottom, limits.Top);
+        var verticalMax = Math.Max(limits.Bottom, limits.Top);
         SetLimitsY(verticalMax, verticalMin);
     }
 
@@ -758,9 +758,9 @@ public class AxisManager
             AutoScale();
         }
 
-        AxisLimits limits = GetLimits();
-        double verticalMin = Math.Min(limits.Bottom, limits.Top);
-        double verticalMax = Math.Max(limits.Bottom, limits.Top);
+        var limits = GetLimits();
+        var verticalMin = Math.Min(limits.Bottom, limits.Top);
+        var verticalMax = Math.Max(limits.Bottom, limits.Top);
         SetLimitsY(verticalMin, verticalMax);
     }
 
@@ -793,7 +793,7 @@ public class AxisManager
     {
         ExpandingAxisLimits expandingLimits = new();
 
-        foreach (IPlottable plottable in _plot.PlottableList)
+        foreach (var plottable in _plot.PlottableList)
         {
             if (plottable.Axes.XAxis != xAxis || plottable.Axes.YAxis != yAxis)
             {
@@ -847,7 +847,7 @@ public class AxisManager
     {
         ReplaceNullAxesWithDefaults();
 
-        AxisLimits limits = AutoScaler.GetAxisLimits(_plot, xAxis, yAxis);
+        var limits = AutoScaler.GetAxisLimits(_plot, xAxis, yAxis);
 
         if (horizontal)
         {
@@ -887,8 +887,8 @@ public class AxisManager
     public void AutoScaleExpand(IXAxis xAxis, IYAxis yAxis)
     {
         ReplaceNullAxesWithDefaults();
-        AxisLimits suggestedLimits = AutoScaler.GetAxisLimits(_plot, xAxis, yAxis);
-        AxisLimits currentLimits = GetLimits();
+        var suggestedLimits = AutoScaler.GetAxisLimits(_plot, xAxis, yAxis);
+        var currentLimits = GetLimits();
 
         ExpandingAxisLimits limits = new(currentLimits);
         limits.Expand(suggestedLimits);
@@ -901,8 +901,8 @@ public class AxisManager
     public void AutoScaleExpandX(IXAxis xAxis)
     {
         ReplaceNullAxesWithDefaults();
-        AxisLimits suggestedLimits = AutoScaler.GetAxisLimits(_plot, xAxis, Left);
-        AxisLimits currentLimits = GetLimits();
+        var suggestedLimits = AutoScaler.GetAxisLimits(_plot, xAxis, Left);
+        var currentLimits = GetLimits();
 
         ExpandingAxisLimits limits = new(currentLimits);
         limits.Expand(suggestedLimits);
@@ -918,8 +918,8 @@ public class AxisManager
     public void AutoScaleExpandY(IYAxis yAxis)
     {
         ReplaceNullAxesWithDefaults();
-        AxisLimits suggestedLimits = AutoScaler.GetAxisLimits(_plot, Bottom, yAxis);
-        AxisLimits currentLimits = GetLimits();
+        var suggestedLimits = AutoScaler.GetAxisLimits(_plot, Bottom, yAxis);
+        var currentLimits = GetLimits();
 
         ExpandingAxisLimits limits = new(currentLimits);
         limits.Expand(suggestedLimits);
@@ -938,7 +938,7 @@ public class AxisManager
     public void AutoScaleX(IXAxis xAxis)
     {
         ReplaceNullAxesWithDefaults();
-        AxisLimits limits = AutoScaler.GetAxisLimits(_plot, xAxis, Left);
+        var limits = AutoScaler.GetAxisLimits(_plot, xAxis, Left);
         SetLimitsX(limits.Left, limits.Right, xAxis);
     }
 
@@ -966,7 +966,7 @@ public class AxisManager
     public void AutoScaleY(IYAxis yAxis)
     {
         ReplaceNullAxesWithDefaults();
-        AxisLimits limits = AutoScaler.GetAxisLimits(_plot, Bottom, yAxis);
+        var limits = AutoScaler.GetAxisLimits(_plot, Bottom, yAxis);
         SetLimitsY(limits.Bottom, limits.Top, yAxis);
     }
 
@@ -996,12 +996,11 @@ public class AxisManager
             return;
         }
 
-        float mouseDeltaX = mouseUp.X - mouseDown.X;
-        float mouseDeltaY = mouseUp.Y - mouseDown.Y;
+        var mouseDeltaX = mouseUp.X - mouseDown.X;
 
         // note that the plot axis limits move in the direction OPPOSITE to the mouse.
         // this line also flips the vertical orientation.
-        PixelOffset offset = new(-mouseDeltaX, mouseDeltaY);
+        PixelOffset offset = new(-mouseDeltaX, mouseUp.Y - mouseDown.Y);
 
         Pan(offset);
     }
@@ -1039,8 +1038,8 @@ public class AxisManager
             return;
         }
 
-        float pixelDeltaX = px2.X - px1.X;
-        float pixelDeltaY = -(px2.Y - px1.Y);
+        var pixelDeltaX = px2.X - px1.X;
+        var pixelDeltaY = -(px2.Y - px1.Y);
 
         XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomMouseDelta(pixelDeltaX, _plot.LastRender.DataRect.Width));
         YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomMouseDelta(pixelDeltaY, _plot.LastRender.DataRect.Height));
@@ -1271,7 +1270,7 @@ public class AxisManager
         }
 
         List<IAxisRule> rulesToRemove = [];
-        foreach (IAxisRule rule in Rules)
+        foreach (var rule in Rules)
         {
             if (rule is AxisRules.SquareZoomOut or AxisRules.SquarePreserveX or AxisRules.SquarePreserveY)
             {
@@ -1279,7 +1278,7 @@ public class AxisManager
             }
         }
 
-        foreach (IAxisRule rule in rulesToRemove)
+        foreach (var rule in rulesToRemove)
         {
             _ = Rules.Remove(rule);
         }
@@ -1307,7 +1306,7 @@ public class AxisManager
     /// <param name="enable">The enable value.</param>
     public void AntiAlias(bool enable)
     {
-        foreach (IAxis candidate in GetAxes())
+        foreach (var candidate in GetAxes())
         {
             if (candidate is not AxisBase axis)
             {
@@ -1333,7 +1332,7 @@ public class AxisManager
     /// <param name="enable">The enable value.</param>
     public void Hairline(bool enable)
     {
-        foreach (IAxis candidate in GetAxes())
+        foreach (var candidate in GetAxes())
         {
             if (candidate is not AxisBase axis)
             {
@@ -1358,14 +1357,16 @@ public class AxisManager
     /// <param name="otherPlot">The other plot.</param>
     public void Link(IAxis thisPlotAxis, IAxis otherPlotAxis, Plot otherPlot)
     {
-        bool axisBelongsToPlot = false;
-        foreach (IAxis axis in GetAxes())
+        var axisBelongsToPlot = false;
+        foreach (var axis in GetAxes())
         {
-            if (axis == thisPlotAxis)
+            if (axis != thisPlotAxis)
             {
-                axisBelongsToPlot = true;
-                break;
+                continue;
             }
+
+            axisBelongsToPlot = true;
+            break;
         }
 
         if (!axisBelongsToPlot)
@@ -1436,7 +1437,7 @@ public class AxisManager
     {
         HashSet<Plot> plotsNeedingUpdates = [];
 
-        foreach (LinkedAxisRule rule in _linkedAxisRules)
+        foreach (var rule in _linkedAxisRules)
         {
             if ((rule.TargetAxis.Min == rule.SourceAxis.Min) && (rule.TargetAxis.Max == rule.SourceAxis.Max))
             {
@@ -1449,7 +1450,7 @@ public class AxisManager
             _ = plotsNeedingUpdates.Add(rule.TargetPlot);
         }
 
-        foreach (Plot plot in plotsNeedingUpdates)
+        foreach (var plot in plotsNeedingUpdates)
         {
             if (plot.PlotControl is null)
             {

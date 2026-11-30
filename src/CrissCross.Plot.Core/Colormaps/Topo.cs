@@ -275,10 +275,7 @@ public class Topo : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Topo"/> class.</summary>
-    public Topo()
-    {
-        _colormap = new(_colors);
-    }
+    public Topo() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Topo";

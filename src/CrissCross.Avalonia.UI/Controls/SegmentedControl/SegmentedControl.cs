@@ -117,11 +117,13 @@ public class SegmentedControl : global::Avalonia.Controls.ListBox
         SegmentItem? selectedItem = null;
         foreach (var item in state.Items)
         {
-            if (string.Equals(item.Key, selectedKey, StringComparison.Ordinal))
+            if (!string.Equals(item.Key, selectedKey, StringComparison.Ordinal))
             {
-                selectedItem = item;
-                break;
+                continue;
             }
+
+            selectedItem = item;
+            break;
         }
 
         _isSynchronizingSelection = true;

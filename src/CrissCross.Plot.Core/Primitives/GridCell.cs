@@ -19,11 +19,10 @@ public class GridCell
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional span defaults are part of the existing public constructor API.")]
     public GridCell(int rowIndex, int colIndex, int rowCount, int colCount, int rowSpan = 1, int colSpan = 1)
     {
-        double unitWidth = 1.0 / colCount;
-        double unitHeight = 1.0 / rowCount;
-        double horizontalOffset = unitWidth * colIndex;
-        double verticalOffset = unitHeight * rowIndex;
-        _fractionRect = new(horizontalOffset, verticalOffset, unitWidth * colSpan, unitHeight * rowSpan);
+        var unitWidth = 1.0 / colCount;
+        var unitHeight = 1.0 / rowCount;
+        var horizontalOffset = unitWidth * colIndex;
+        _fractionRect = new(horizontalOffset, unitHeight * rowIndex, unitWidth * colSpan, unitHeight * rowSpan);
     }
 
     /// <summary>Gets the rectangle for this cell within the specified figure rectangle.</summary>

@@ -94,7 +94,7 @@ public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotContro
             return;
         }
 
-        PlotModel previous = Plot;
+        var previous = Plot;
         Plot = newPlot;
         previous.Dispose();
         Plot.PlotControl = this;

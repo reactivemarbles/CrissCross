@@ -33,7 +33,7 @@ public static class Platform
     /// <param name="url">The URL to open.</param>
     public static void LaunchWebBrowser(string url)
     {
-        ProcessStartInfo startInfo = ThisOS switch
+        var startInfo = ThisOS switch
         {
             OS.Windows => new ProcessStartInfo("cmd", $"/c start {url}") { CreateNoWindow = true },
             OS.Linux => new ProcessStartInfo("xdg-open", url),

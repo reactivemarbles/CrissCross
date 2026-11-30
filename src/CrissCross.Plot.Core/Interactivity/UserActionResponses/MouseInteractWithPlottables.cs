@@ -92,7 +92,7 @@ public class MouseInteractWithPlottables(MouseButton button) : IUserActionRespon
             return false;
         }
 
-        Coordinates coordinates = plot.GetCoordinates(mouseAction.Pixel);
+        var coordinates = plot.GetCoordinates(mouseAction.Pixel);
         handle.Parent.MoveHandle(handle, coordinates);
         plot.HandleMoved?.Invoke(this, handle);
         response = ResponseInfo.Refresh;
@@ -114,13 +114,13 @@ public class MouseInteractWithPlottables(MouseButton button) : IUserActionRespon
             return false;
         }
 
-        Plot? plot = plotControl.GetPlotAtPixel(buttonAction.Pixel);
+        var plot = plotControl.GetPlotAtPixel(buttonAction.Pixel);
         if (plot is null)
         {
             return false;
         }
 
-        InteractiveHandle? handle = plot.GetInteractiveHandle(buttonAction.Pixel.X, buttonAction.Pixel.Y);
+        var handle = plot.GetInteractiveHandle(buttonAction.Pixel.X, buttonAction.Pixel.Y);
         if (handle is null)
         {
             return false;
@@ -144,13 +144,13 @@ public class MouseInteractWithPlottables(MouseButton button) : IUserActionRespon
             return;
         }
 
-        Plot? plot = plotControl.GetPlotAtPixel(mouseAction.Pixel);
+        var plot = plotControl.GetPlotAtPixel(mouseAction.Pixel);
         if (plot is null)
         {
             return;
         }
 
-        InteractiveHandle? hoveredHandle = plot.GetInteractiveHandle(mouseAction.Pixel.X, mouseAction.Pixel.Y);
+        var hoveredHandle = plot.GetInteractiveHandle(mouseAction.Pixel.X, mouseAction.Pixel.Y);
         if (hoveredHandle == _hoveredHandle)
         {
             return;

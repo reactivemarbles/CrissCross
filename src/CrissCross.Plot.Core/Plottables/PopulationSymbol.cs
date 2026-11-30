@@ -111,10 +111,10 @@ public class PopulationSymbol(Population population) : IPlottable
     /// <returns>The coordinate rectangle of the symbol.</returns>
     private CoordinateRect GetRect()
     {
-        double left = X - (Width / Constants.HalfWidthDivisor);
-        double right = X + (Width / Constants.HalfWidthDivisor);
-        double minimum = Population.Min;
-        double maximum = Population.Max;
+        var left = X - (Width / Constants.HalfWidthDivisor);
+        var right = X + (Width / Constants.HalfWidthDivisor);
+        var minimum = Population.Min;
+        var maximum = Population.Max;
         if (Bar.IsVisible)
         {
             minimum = Math.Min(Bar.ValueBase, minimum);
@@ -128,8 +128,8 @@ public class PopulationSymbol(Population population) : IPlottable
     /// <returns>The marker coordinate rectangle.</returns>
     private CoordinateRect GetMarkerRect()
     {
-        CoordinateRect rect = GetRect();
-        double padding = (1 - MarkerWidthFraction) / Constants.HalfWidthDivisor;
+        var rect = GetRect();
+        var padding = (1 - MarkerWidthFraction) / Constants.HalfWidthDivisor;
         (double left, double right) = MarkerAlignment switch
         {
             HorizontalAlignment.Left => (rect.Left + padding, rect.HorizontalCenter - padding),
@@ -145,8 +145,8 @@ public class PopulationSymbol(Population population) : IPlottable
     /// <returns>The summary coordinate rectangle.</returns>
     private CoordinateRect GetBarRect()
     {
-        CoordinateRect rect = GetRect();
-        double padding = (1 - BarWidthFraction) / Constants.HalfWidthDivisor;
+        var rect = GetRect();
+        var padding = (1 - BarWidthFraction) / Constants.HalfWidthDivisor;
         (double left, double right) = BarAlignment switch
         {
             HorizontalAlignment.Left => (rect.Left + padding, rect.HorizontalCenter - padding),
@@ -167,17 +167,16 @@ public class PopulationSymbol(Population population) : IPlottable
             return;
         }
 
-        CoordinateRect rect = GetMarkerRect();
+        var rect = GetMarkerRect();
         if (_randomXs.Count < Population.Count)
         {
-            int valuesNeeded = Population.Count - _randomXs.Count;
-            _randomXs.AddRange(_rand.RandomSample(valuesNeeded, rect.Width, rect.Left));
+            _randomXs.AddRange(_rand.RandomSample(Population.Count - _randomXs.Count, rect.Width, rect.Left));
         }
 
         for (int i = 0; i < Population.Count; i++)
         {
             Coordinates location = new(_randomXs[i], Population.Values[i]);
-            Pixel pixel = Axes.GetPixel(location);
+            var pixel = Axes.GetPixel(location);
             Drawing.DrawMarker(rp.Canvas, rp.Paint, pixel, Marker.MarkerStyle);
         }
     }
@@ -191,7 +190,7 @@ public class PopulationSymbol(Population population) : IPlottable
             return;
         }
 
-        CoordinateRect rect = GetBarRect();
+        var rect = GetBarRect();
         Bar.Position = rect.HorizontalCenter;
         Bar.Size = rect.Width;
         Bar.Value = Population.Mean;
@@ -208,7 +207,7 @@ public class PopulationSymbol(Population population) : IPlottable
             return;
         }
 
-        CoordinateRect rect = GetBarRect();
+        var rect = GetBarRect();
         Box.Position = rect.HorizontalCenter;
         Box.Width = rect.Width;
         _ = BoxValueConfig.Invoke(Box, Population);

@@ -42,14 +42,14 @@ public class LeftAxisWithSubtitle : YAxisBase
         }
 
         float maxTickLabelWidth = 0;
-        foreach (Tick tick in TickGenerator.Ticks)
+        foreach (var tick in TickGenerator.Ticks)
         {
-            float tickLabelWidth = TickLabelStyle.Measure(tick.Label, paint).Width;
+            var tickLabelWidth = TickLabelStyle.Measure(tick.Label, paint).Width;
             maxTickLabelWidth = Math.Max(maxTickLabelWidth, tickLabelWidth);
         }
 
         // Add the sub-label to the required size of the axis, as well as the main axis label.
-        float axisLabelHeight = LabelStyle.Measure(LabelText, paint).LineHeight
+        var axisLabelHeight = LabelStyle.Measure(LabelText, paint).LineHeight
                                 + SubLabelStyle.Measure(SubLabelText, paint).LineHeight
                                 + PaddingBetweenTickAndAxisLabels.Horizontal
                                 + PaddingOutsideAxisLabels.Horizontal;
@@ -71,14 +71,14 @@ public class LeftAxisWithSubtitle : YAxisBase
         // Use the properties on this class and the sub-class to determine what to render, and how.
         // You can put whatever you want here! Check out the implementation of the base axis classes for ideas
         // and how to draw shapes, text, etc. 
-        PixelRect panelRect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
-        float x = panelRect.Left + PaddingOutsideAxisLabels.Horizontal;
+        var panelRect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
+        var x = panelRect.Left + PaddingOutsideAxisLabels.Horizontal;
         Pixel labelPoint = new(x, rp.DataRect.VerticalCenter);
 
         LabelAlignment = Alignment.UpperCenter;
         LabelStyle.Render(rp.Canvas, labelPoint, rp.Paint);
 
-        float labelHeight = LabelStyle.Measure(rp.Paint).LineHeight;
+        var labelHeight = LabelStyle.Measure(rp.Paint).LineHeight;
         Pixel subLabelPoint = new(x + labelHeight, rp.DataRect.VerticalCenter);
 
         SubLabelStyle.Alignment = Alignment.UpperCenter;

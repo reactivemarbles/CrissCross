@@ -275,10 +275,7 @@ public class Rain : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Rain"/> class.</summary>
-    public Rain()
-    {
-        _colormap = new(_colors);
-    }
+    public Rain() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Rain";

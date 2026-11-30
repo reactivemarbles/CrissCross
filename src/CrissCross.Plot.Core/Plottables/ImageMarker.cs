@@ -40,11 +40,11 @@ public class ImageMarker : IPlottable
             return;
         }
 
-        Pixel centerPixel = Axes.GetPixel(Location);
-        float leftPixel = centerPixel.X - (Image.Width * Constants.Half * Scale);
-        float rightPixel = centerPixel.X + (Image.Width * Constants.Half * Scale);
-        float bottomPixel = centerPixel.Y + (Image.Height * Constants.Half * Scale);
-        float topPixel = centerPixel.Y - (Image.Height * Constants.Half * Scale);
+        var centerPixel = Axes.GetPixel(Location);
+        var leftPixel = centerPixel.X - (Image.Width * Constants.Half * Scale);
+        var rightPixel = centerPixel.X + (Image.Width * Constants.Half * Scale);
+        var bottomPixel = centerPixel.Y + (Image.Height * Constants.Half * Scale);
+        var topPixel = centerPixel.Y - (Image.Height * Constants.Half * Scale);
         PixelRect imageRect = new(leftPixel, rightPixel, bottomPixel, topPixel);
         Image.Render(rp.Canvas, imageRect, rp.Paint, AntiAlias);
     }

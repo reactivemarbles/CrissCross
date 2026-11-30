@@ -93,15 +93,17 @@ public sealed partial class PagedDocumentPresenter
             bodyHeight += line.Height;
             top += line.Height;
             end = line.End;
-            if (line.BreakAfter)
+            if (!line.BreakAfter)
             {
-                pages.Add(new(new(pageTop, bodyHeight, start, end, bodyHeight + noteHeight > height), pageNotes.ToString(), noteHeight));
-                pageTop = top;
-                bodyHeight = 0;
-                noteHeight = 0;
-                start = end;
-                _ = pageNotes.Clear();
+                continue;
             }
+
+            pages.Add(new(new(pageTop, bodyHeight, start, end, bodyHeight + noteHeight > height), pageNotes.ToString(), noteHeight));
+            pageTop = top;
+            bodyHeight = 0;
+            noteHeight = 0;
+            start = end;
+            _ = pageNotes.Clear();
         }
 
         if (NeedsFinalNotePage(bodyHeight, pages.Count, lines))

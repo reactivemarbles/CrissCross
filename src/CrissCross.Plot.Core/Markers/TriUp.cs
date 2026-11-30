@@ -19,9 +19,9 @@ internal sealed class TriUp : IMarker
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
         // Length of each side of inscribing triangle = size
-        float radius = (float)(size / TriangleRadiusDivisor); // size / sqrt(3)
-        float horizontalOffset = (float)(radius * HorizontalOffsetFactor); // r * sqrt(3)/2
-        float verticalOffset = radius / HalfSizeDivisor;
+        var radius = (float)(size / TriangleRadiusDivisor); // size / sqrt(3)
+        var horizontalOffset = (float)(radius * HorizontalOffsetFactor); // r * sqrt(3)/2
+        var verticalOffset = radius / HalfSizeDivisor;
 
         using SKPathBuilder builder = new();
 
@@ -37,7 +37,7 @@ internal sealed class TriUp : IMarker
         builder.MoveTo(center.X, center.Y);
         builder.LineTo(center.X + horizontalOffset, center.Y - verticalOffset);
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(canvas, paint, path, markerStyle.LineStyle);
     }
 }

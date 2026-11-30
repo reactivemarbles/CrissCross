@@ -163,7 +163,7 @@ public sealed class BezelButtonThemeTests
         var host = CreateHostWindow();
         var themeDictionary = AddCrissCrossResources(host, ApplicationTheme.Light);
         var panel = CreatePanelWithAmbientTextBackground();
-        BezelControlSpec[] specs = CreateDefaultSpecs();
+        var specs = CreateDefaultSpecs();
 
         try
         {
@@ -229,7 +229,7 @@ public sealed class BezelButtonThemeTests
         var host = CreateHostWindow();
         var themeDictionary = AddCrissCrossResources(host, ApplicationTheme.Light);
         var panel = CreatePanelWithAmbientTextBackground();
-        BezelControlSpec[] specs = CreateDefaultSpecs();
+        var specs = CreateDefaultSpecs();
         SolidColorBrush explicitBackground = new(Colors.MediumPurple);
         SolidColorBrush explicitForeground = new(Colors.Gold);
 
@@ -262,7 +262,7 @@ public sealed class BezelButtonThemeTests
         var host = CreateHostWindow();
         var themeDictionary = AddCrissCrossResources(host, ApplicationTheme.Light);
         var panel = CreatePanelWithAmbientTextBackground();
-        BezelControlSpec[] specs = CreateExplicitTextBlockSpecs();
+        var specs = CreateExplicitTextBlockSpecs();
 
         try
         {

@@ -35,7 +35,7 @@ public class OhlcPlot(IOHLCSource data) : IPlottable
     {
         if (Sequential)
         {
-            CoordinateRange verticalRange = data.GetLimitsY();
+            var verticalRange = data.GetLimitsY();
             CoordinateRange horizontalRange = new(0, data.GetOHLCs().Count - 1);
             return new(horizontalRange, verticalRange);
         }
@@ -47,8 +47,8 @@ public class OhlcPlot(IOHLCSource data) : IPlottable
             return limits;
         }
 
-        double left = ohlcs[0].DateTime.ToOADate() - (ohlcs[0].TimeSpan.TotalDays / Constants.HalfWidthDivisor);
-        double right = ohlcs[ohlcs.Count - 1].DateTime.ToOADate() + (ohlcs[ohlcs.Count - 1].TimeSpan.TotalDays / Constants.HalfWidthDivisor);
+        var left = ohlcs[0].DateTime.ToOADate() - (ohlcs[0].TimeSpan.TotalDays / Constants.HalfWidthDivisor);
+        var right = ohlcs[ohlcs.Count - 1].DateTime.ToOADate() + (ohlcs[ohlcs.Count - 1].TimeSpan.TotalDays / Constants.HalfWidthDivisor);
         return new(left, right, limits.Bottom, limits.Top);
     }
 
@@ -61,20 +61,19 @@ public class OhlcPlot(IOHLCSource data) : IPlottable
         var ohlcs = data.GetOHLCs();
         for (int i = 0; i < ohlcs.Count; i++)
         {
-            OHLC ohlc = ohlcs[i];
-            bool isRising = ohlc.Close >= ohlc.Open;
-            SKPathBuilder path = isRising ? risingBuilder : fallingBuilder;
-            float top = Axes.GetPixelY(ohlc.High);
-            float bottom = Axes.GetPixelY(ohlc.Low);
+            var ohlc = ohlcs[i];
+            var path = (ohlc.Close >= ohlc.Open) ? risingBuilder : fallingBuilder;
+            var top = Axes.GetPixelY(ohlc.High);
+            var bottom = Axes.GetPixelY(ohlc.Low);
             float center;
             float left;
             float right;
 
             if (!Sequential)
             {
-                double centerNumber = NumericConversion.ToNumber(ohlc.DateTime);
+                var centerNumber = NumericConversion.ToNumber(ohlc.DateTime);
                 center = Axes.GetPixelX(centerNumber);
-                double halfWidthNumber = ohlc.TimeSpan.TotalDays / Constants.HalfWidthDivisor * SymbolWidth;
+                var halfWidthNumber = ohlc.TimeSpan.TotalDays / Constants.HalfWidthDivisor * SymbolWidth;
                 left = Axes.GetPixelX(centerNumber - halfWidthNumber);
                 right = Axes.GetPixelX(centerNumber + halfWidthNumber);
             }
@@ -85,8 +84,8 @@ public class OhlcPlot(IOHLCSource data) : IPlottable
                 right = Axes.GetPixelX(i + ((float)SymbolWidth / Constants.HalfWidthDivisor));
             }
 
-            float open = Axes.GetPixelY(ohlc.Open);
-            float close = Axes.GetPixelY(ohlc.Close);
+            var open = Axes.GetPixelY(ohlc.Open);
+            var close = Axes.GetPixelY(ohlc.Close);
             if (right < rp.DataRect.Left || left > rp.DataRect.Right)
             {
                 continue;
@@ -100,8 +99,8 @@ public class OhlcPlot(IOHLCSource data) : IPlottable
             path.LineTo(right, close);
         }
 
-        using SKPath risingPath = risingBuilder.Detach();
-        using SKPath fallingPath = fallingBuilder.Detach();
+        using var risingPath = risingBuilder.Detach();
+        using var fallingPath = fallingBuilder.Detach();
         Drawing.DrawPath(rp.Canvas, rp.Paint, risingPath, RisingStyle);
         Drawing.DrawPath(rp.Canvas, rp.Paint, fallingPath, FallingStyle);
     }

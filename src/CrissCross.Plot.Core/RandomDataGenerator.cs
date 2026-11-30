@@ -119,7 +119,7 @@ public class RandomDataGenerator
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional upper bound is part of the established public API.")]
     public double RandomNonZeroNumber(double max = UnitIntervalUpperBound)
     {
-        double randomValue = RandomNumber(max);
+        var randomValue = RandomNumber(max);
         return randomValue != 0
             ? randomValue
             : RandomNonZeroNumber();
@@ -157,9 +157,9 @@ public class RandomDataGenerator
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional distribution parameters are part of the established public API.")]
     public double RandomNormalNumber(double mean = 0, double stdDev = UnitIntervalUpperBound)
     {
-        double u1 = RandomNonZeroNumber();
-        double u2 = RandomNumber();
-        double randStdNormal = Math.Sqrt(BoxMullerFactor * Math.Log(u1)) * Math.Sin(SymmetricRangeScale * Math.PI * u2);
+        var u1 = RandomNonZeroNumber();
+        var u2 = RandomNumber();
+        var randStdNormal = Math.Sqrt(BoxMullerFactor * Math.Log(u1)) * Math.Sin(SymmetricRangeScale * Math.PI * u2);
         return mean + (stdDev * randStdNormal);
     }
 
@@ -170,7 +170,7 @@ public class RandomDataGenerator
     {
         for (int i = 0; i < values.Length; i++)
         {
-            double noise = ((SymmetricRangeScale * RandomNumber()) - UnitIntervalOffset) * magnitude;
+            var noise = ((SymmetricRangeScale * RandomNumber()) - UnitIntervalOffset) * magnitude;
             values[i] = values[i] + noise;
         }
     }
@@ -181,7 +181,7 @@ public class RandomDataGenerator
     /// <returns>A new array containing the noisy values.</returns>
     public double[] AddNoise(double[] input, double magnitude)
     {
-        double[] output = new double[input.Length];
+        var output = new double[input.Length];
         Array.Copy(input, output, input.Length);
         AddNoiseInPlace(output, magnitude);
         return output;
@@ -195,7 +195,7 @@ public class RandomDataGenerator
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional scale and offset are part of the established public API.")]
     public double[] RandomSample(int count, double mult = UnitIntervalUpperBound, double offset = 0)
     {
-        double[] values = new double[count];
+        var values = new double[count];
         for (int i = 0; i < count; i++)
         {
             values[i] = (_rand.NextDouble() * mult) + offset;
@@ -212,7 +212,7 @@ public class RandomDataGenerator
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional distribution parameters are part of the established public API.")]
     public double[] RandomNormalSample(int count, double mean = 0, double stdDev = UnitIntervalUpperBound)
     {
-        double[] values = new double[count];
+        var values = new double[count];
         for (int i = 0; i < count; i++)
         {
             values[i] = RandomNormalNumber(mean, stdDev);
@@ -226,10 +226,10 @@ public class RandomDataGenerator
     /// <returns>An array containing the generated sine wave.</returns>
     public double[] RandomSin(int count)
     {
-        double mult = Math.Pow(RandomSinFrequencyBase, RandomSinFrequencyBaseExponent + (_rand.NextDouble() * RandomSinFrequencyExponentRange));
-        double offset = mult * (_rand.NextDouble() - RandomSinCenteringOffset);
-        double oscillations = RandomSinOscillationBase + (_rand.NextDouble() * RandomSinOscillationRange);
-        double phase = _rand.NextDouble() * Math.PI * SymmetricRangeScale;
+        var mult = Math.Pow(RandomSinFrequencyBase, RandomSinFrequencyBaseExponent + (_rand.NextDouble() * RandomSinFrequencyExponentRange));
+        var offset = mult * (_rand.NextDouble() - RandomSinCenteringOffset);
+        var oscillations = RandomSinOscillationBase + (_rand.NextDouble() * RandomSinOscillationRange);
+        var phase = _rand.NextDouble() * Math.PI * SymmetricRangeScale;
         return CrissCross.Plot.Generate.Sin(count, mult, offset, oscillations, phase);
     }
 
@@ -242,11 +242,11 @@ public class RandomDataGenerator
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional scale, offset, and slope are part of the established public API.")]
     public double[] RandomWalk(int count, double mult = UnitIntervalUpperBound, double offset = 0, double slope = 0)
     {
-        double[] data = new double[count];
+        var data = new double[count];
         data[0] = offset;
         for (int i = FirstSampleIndex; i < data.Length; i++)
         {
-            double randomStep = (_rand.NextDouble() * SymmetricRangeScale) - UnitIntervalOffset;
+            var randomStep = (_rand.NextDouble() * SymmetricRangeScale) - UnitIntervalOffset;
 
             // Using linear equation y_2 = m * x + y_1 where x = 1,
             // then adding a scaled random step simplifies to:
@@ -268,18 +268,19 @@ public class RandomDataGenerator
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2016", Justification = "DateTime is the established public plotting coordinate type; changing this signature would break callers.")]
     public List<OHLC> RandomOHLCs(int count, DateTime start)
     {
-        DateTime[] dates = CrissCross.Plot.Generate.ConsecutiveWeekdays(count, start);
-        TimeSpan span = TimeSpan.FromDays(1);
+        var dates = CrissCross.Plot.Generate.ConsecutiveWeekdays(count, start);
+        var span = TimeSpan.FromDays(1);
 
         const double mult = UnitIntervalUpperBound;
 
         List<OHLC> ohlcs = new();
-        double open = RandomNumber(MinimumOhlcOpen, MaximumOhlcOpen);
+
+        var open = RandomNumber(MinimumOhlcOpen, MaximumOhlcOpen);
         for (int i = 0; i < count; i++)
         {
-            double close = open + RandomNumber(-mult, mult);
-            double high = Math.Max(open, close) + RandomNumber(0, mult);
-            double low = Math.Min(open, close) - RandomNumber(0, mult);
+            var close = open + RandomNumber(-mult, mult);
+            var high = Math.Max(open, close) + RandomNumber(0, mult);
+            var low = Math.Min(open, close) - RandomNumber(0, mult);
             OHLC ohlc = new(open, high, low, close, dates[i], span);
             ohlcs.Add(ohlc);
             open = close + RandomNumber(-mult / SymmetricRangeScale, mult / SymmetricRangeScale);
@@ -293,8 +294,8 @@ public class RandomDataGenerator
     /// <returns>A non-negative seed value.</returns>
     private static int GetCryptoRandomInt()
     {
-        using System.Security.Cryptography.RandomNumberGenerator rng = System.Security.Cryptography.RandomNumberGenerator.Create();
-        byte[] data = new byte[sizeof(int)];
+        using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+        var data = new byte[sizeof(int)];
         rng.GetBytes(data);
         return BitConverter.ToInt32(data, 0) & (int.MaxValue - 1);
     }

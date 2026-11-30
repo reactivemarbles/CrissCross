@@ -237,11 +237,13 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
         BreadcrumbBarItem? existingItem = null;
         foreach (var item in Items)
         {
-            if (item is BreadcrumbBarItem navigationItem && navigationItem.NavigationType == typeName)
+            if (!(item is BreadcrumbBarItem navigationItem) || navigationItem.NavigationType != typeName)
             {
-                existingItem = navigationItem;
-                break;
+                continue;
             }
+
+            existingItem = navigationItem;
+            break;
         }
 
         if (existingItem is not null)

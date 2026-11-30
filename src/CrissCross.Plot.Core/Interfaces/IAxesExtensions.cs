@@ -17,8 +17,8 @@ public static class IAxesExtensions
         /// <param name="span">The desired horizontal axis span.</param>
         public void SetSpanX(double span)
         {
-            double horizontalMinimum = axes.XAxis.Range.Center - (span / SpanDivisor);
-            double horizontalMaximum = axes.XAxis.Range.Center + (span / SpanDivisor);
+            var horizontalMinimum = axes.XAxis.Range.Center - (span / SpanDivisor);
+            var horizontalMaximum = axes.XAxis.Range.Center + (span / SpanDivisor);
             axes.XAxis.Range.Set(horizontalMinimum, horizontalMaximum);
         }
 
@@ -26,8 +26,8 @@ public static class IAxesExtensions
         /// <param name="span">The desired vertical axis span.</param>
         public void SetSpanY(double span)
         {
-            double verticalMinimum = axes.YAxis.Range.Center - (span / SpanDivisor);
-            double verticalMaximum = axes.YAxis.Range.Center + (span / SpanDivisor);
+            var verticalMinimum = axes.YAxis.Range.Center - (span / SpanDivisor);
+            var verticalMaximum = axes.YAxis.Range.Center + (span / SpanDivisor);
             axes.YAxis.Range.Set(verticalMinimum, verticalMaximum);
         }
 
@@ -37,12 +37,12 @@ public static class IAxesExtensions
         public PixelPath GetPixelPath(CoordinatePath path)
         {
             List<Pixel> pixels = [];
-            foreach (Coordinates point in path.Points)
+            foreach (var point in path.Points)
             {
                 pixels.Add(axes.GetPixel(point));
             }
 
-            Pixel[] pixelArray = pixels.ToArray();
+            var pixelArray = pixels.ToArray();
             return path.Close ? PixelPath.Closed(pixelArray) : PixelPath.Open(pixelArray);
         }
 
@@ -51,7 +51,7 @@ public static class IAxesExtensions
         /// <returns>The converted pixel paths.</returns>
         public PixelPath[] GetPixelPaths(CoordinatePath[] paths)
         {
-            PixelPath[] pixelPaths = new PixelPath[paths.Length];
+            var pixelPaths = new PixelPath[paths.Length];
             for (int i = 0; i < paths.Length; i++)
             {
                 pixelPaths[i] = axes.GetPixelPath(paths[i]);

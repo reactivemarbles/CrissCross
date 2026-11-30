@@ -30,7 +30,7 @@ public class Scroll : IDataStreamerView
     /// <param name="rp">The render pack to draw into.</param>
     public void Render(RenderPack rp)
     {
-        foreach (Pixel[] seg in GetSegments(rp))
+        foreach (var seg in GetSegments(rp))
         {
             Drawing.DrawLines(rp.Canvas, rp.Paint, seg, Streamer.LineStyle);
             Drawing.DrawMarkers(rp.Canvas, rp.Paint, seg, Streamer.MarkerStyle);
@@ -42,15 +42,15 @@ public class Scroll : IDataStreamerView
     /// <returns>The pixel segments to draw.</returns>
     public IReadOnlyList<Pixel[]> GetSegments(RenderPack rp)
     {
-        int capacity = Streamer.Data.Length;
-        int sampleCount = Math.Min(Streamer.Data.CountTotal, capacity);
+        var capacity = Streamer.Data.Length;
+        var sampleCount = Math.Min(Streamer.Data.CountTotal, capacity);
         if (sampleCount < MinimumSampleCount)
         {
             return [];
         }
 
-        double[] values = GetOrderedValues(capacity, sampleCount);
-        Pixel[] pixels = CreateSegment(values, capacity, sampleCount);
+        var values = GetOrderedValues(capacity, sampleCount);
+        var pixels = CreateSegment(values, capacity, sampleCount);
         return [pixels];
     }
 
@@ -60,11 +60,11 @@ public class Scroll : IDataStreamerView
     /// <returns>The values in display order.</returns>
     private double[] GetOrderedValues(int capacity, int sampleCount)
     {
-        int nextIndex = Streamer.Data.NextIndex;
-        bool wrapped = sampleCount == capacity;
-        int wrappedValueCount = wrapped ? capacity - nextIndex : 0;
-        double[] values = new double[sampleCount];
-        int destinationIndex = 0;
+        var nextIndex = Streamer.Data.NextIndex;
+        var wrapped = sampleCount == capacity;
+        var wrappedValueCount = wrapped ? capacity - nextIndex : 0;
+        var values = new double[sampleCount];
+        var destinationIndex = 0;
 
         if (wrapped && wrappedValueCount > 0)
         {
@@ -89,14 +89,13 @@ public class Scroll : IDataStreamerView
     /// <returns>The pixel segment.</returns>
     private Pixel[] CreateSegment(double[] values, int capacity, int sampleCount)
     {
-        int horizontalShift = _newOnRight ? capacity - sampleCount : 0;
-        Pixel[] pixels = new Pixel[sampleCount];
+        var horizontalShift = _newOnRight ? capacity - sampleCount : 0;
+        var pixels = new Pixel[sampleCount];
         for (int screenIndex = 0; screenIndex < sampleCount; screenIndex++)
         {
-            int valueIndex = _newOnRight ? screenIndex : sampleCount - 1 - screenIndex;
-            int plotIndex = screenIndex + horizontalShift;
-            double horizontalCoordinate = (plotIndex * Streamer.Data.SamplePeriod) + Streamer.Data.OffsetX;
-            double verticalCoordinate = values[valueIndex] + Streamer.Data.OffsetY;
+            var valueIndex = _newOnRight ? screenIndex : sampleCount - 1 - screenIndex;
+            var horizontalCoordinate = ((screenIndex + horizontalShift) * Streamer.Data.SamplePeriod) + Streamer.Data.OffsetX;
+            var verticalCoordinate = values[valueIndex] + Streamer.Data.OffsetY;
             pixels[screenIndex] = new(
                 Streamer.Axes.GetPixelX(horizontalCoordinate),
                 Streamer.Axes.GetPixelY(verticalCoordinate));

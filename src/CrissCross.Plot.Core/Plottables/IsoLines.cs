@@ -92,7 +92,7 @@ public class IsoLines : IPlottable, IHasLine
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        List<PixelLine> lines = ManualPositions.Count > 0
+        var lines = ManualPositions.Count > 0
             ? GetLinesManual(rp)
             : GetLinesAutomatic(rp);
 
@@ -116,7 +116,7 @@ public class IsoLines : IPlottable, IHasLine
     private void RenderLines(RenderPack rp, Paint paint, List<PixelLine> lines)
     {
         LineStyle.ApplyToPaint(paint);
-        foreach (PixelLine line in lines)
+        foreach (var line in lines)
         {
             LineStyle.Render(rp.Canvas, line, paint);
         }
@@ -130,9 +130,9 @@ public class IsoLines : IPlottable, IHasLine
     {
         for (int i = 0; i < lines.Count; i++)
         {
-            PixelLine line = lines[i];
-            bool topEdge = line.Pixel2.X < rp.DataRect.Right;
-            Pixel position = GetFixedLabelPosition(rp, line, topEdge);
+            var line = lines[i];
+            var topEdge = line.Pixel2.X < rp.DataRect.Right;
+            var position = GetFixedLabelPosition(rp, line, topEdge);
             SetFixedLabelAlignment(topEdge);
             RenderLabel(rp, paint, line, position, i, rotate: false);
         }
@@ -178,9 +178,8 @@ public class IsoLines : IPlottable, IHasLine
     {
         for (int i = 0; i < lines.Count; i++)
         {
-            PixelLine line = lines[i];
-            bool topEdge = line.Pixel2.X < rp.DataRect.Right;
-            if (!TryGetRotatedLabelPosition(rp, line, topEdge, out Pixel position))
+            var line = lines[i];
+            if (!TryGetRotatedLabelPosition(rp, line, line.Pixel2.X < rp.DataRect.Right, out Pixel position))
             {
                 continue;
             }
@@ -231,8 +230,8 @@ public class IsoLines : IPlottable, IHasLine
     private void RenderLabel(RenderPack rp, Paint paint, PixelLine line, Pixel position, int index, bool rotate)
     {
         // TODO: pass a CoordinateLine instead of a PixelLine
-        Coordinates firstCoordinate = Axes.GetCoordinates(line.Pixel1);
-        Coordinates secondCoordinate = Axes.GetCoordinates(line.Pixel2);
+        var firstCoordinate = Axes.GetCoordinates(line.Pixel1);
+        var secondCoordinate = Axes.GetCoordinates(line.Pixel2);
         CoordinateLine coordinateLine = new(firstCoordinate, secondCoordinate);
 
         TickLabelStyle.Text = ManualPositions.Count == 0
@@ -251,8 +250,8 @@ public class IsoLines : IPlottable, IHasLine
     /// <returns>The automatic pixel-space isolines.</returns>
     private List<PixelLine> GetLinesAutomatic(RenderPack rp)
     {
-        AxisLimits limits = rp.Plot.Axes.GetLimits();
-        bool isWider = limits.HorizontalSpan > limits.VerticalSpan;
+        var limits = rp.Plot.Axes.GetLimits();
+        var isWider = limits.HorizontalSpan > limits.VerticalSpan;
         return isWider ? GetLinesByX(rp) : GetLinesByY(rp);
     }
 
@@ -278,22 +277,22 @@ public class IsoLines : IPlottable, IHasLine
             return lines;
         }
 
-        double lastTickPosition = tickPositions[0];
-        double tickSpacing = tickPositions[0] - tickPositions[1];
+        var lastTickPosition = tickPositions[0];
+        var tickSpacing = tickPositions[0] - tickPositions[1];
         lastTickPosition += tickSpacing * AutomaticIsoLineOffset;
 
-        AxisLimits limits = rp.Plot.Axes.GetLimits();
-        double[] isoLineXs = new double[AutomaticIsoLineCount];
+        var limits = rp.Plot.Axes.GetLimits();
+        var isoLineXs = new double[AutomaticIsoLineCount];
         for (int i = 0; i < isoLineXs.Length; i++)
         {
             isoLineXs[i] = lastTickPosition - (i * tickSpacing);
         }
 
-        foreach (double x in isoLineXs)
+        foreach (var x in isoLineXs)
         {
             Coordinates firstPoint = new(x, 0);
             Coordinates secondPoint = new(x + 1, GridLineSlope);
-            CoordinateLine line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
+            var line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
             if (line.End.X < limits.Left)
             {
                 return lines;
@@ -327,22 +326,22 @@ public class IsoLines : IPlottable, IHasLine
             return lines;
         }
 
-        double lastTickPosition = tickPositions[0];
-        double tickSpacing = tickPositions[0] - tickPositions[1];
+        var lastTickPosition = tickPositions[0];
+        var tickSpacing = tickPositions[0] - tickPositions[1];
         lastTickPosition += lastTickPosition * AutomaticIsoLineOffset;
 
-        AxisLimits limits = rp.Plot.Axes.GetLimits();
-        double[] isoLineYs = new double[AutomaticIsoLineCount];
+        var limits = rp.Plot.Axes.GetLimits();
+        var isoLineYs = new double[AutomaticIsoLineCount];
         for (int i = 0; i < isoLineYs.Length; i++)
         {
             isoLineYs[i] = lastTickPosition - (i * tickSpacing);
         }
 
-        foreach (double y in isoLineYs)
+        foreach (var y in isoLineYs)
         {
             Coordinates firstPoint = new(0, y);
             Coordinates secondPoint = new(1, y + GridLineSlope);
-            CoordinateLine line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
+            var line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
             if (line.Start.X > limits.Right)
             {
                 return lines;
@@ -360,14 +359,14 @@ public class IsoLines : IPlottable, IHasLine
     private List<PixelLine> GetLinesManual(RenderPack rp)
     {
         List<PixelLine> lines = [];
-        AxisLimits limits = rp.Plot.Axes.GetLimits();
+        var limits = rp.Plot.Axes.GetLimits();
 
         for (int i = 0; i < ManualPositions.Count; i++)
         {
             (double y, _) = ManualPositions[i];
             Coordinates firstPoint = new(0, y);
             Coordinates secondPoint = new(1, y + GridLineSlope);
-            CoordinateLine line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
+            var line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
             if (line.Start.X > limits.Right)
             {
                 return lines;

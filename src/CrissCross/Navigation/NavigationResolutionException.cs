@@ -69,11 +69,13 @@ public sealed class NavigationResolutionException : InvalidOperationException
             var alreadyKnown = false;
             foreach (var existingContract in normalizedContracts)
             {
-                if (string.Equals(existingContract, normalizedContract, StringComparison.Ordinal))
+                if (!string.Equals(existingContract, normalizedContract, StringComparison.Ordinal))
                 {
-                    alreadyKnown = true;
-                    break;
+                    continue;
                 }
+
+                alreadyKnown = true;
+                break;
             }
 
             if (!alreadyKnown)

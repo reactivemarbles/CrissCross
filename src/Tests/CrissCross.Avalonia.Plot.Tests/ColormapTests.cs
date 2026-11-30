@@ -14,8 +14,8 @@ public sealed class ColormapTests
     [Test]
     public async Task GetColormaps_ReturnsEveryBuiltInColormap()
     {
-        IColormap[] colormaps = Colormap.GetColormaps();
-        string[] names = new string[colormaps.Length];
+        var colormaps = Colormap.GetColormaps();
+        var names = new string[colormaps.Length];
         for (int i = 0; i < colormaps.Length; i++)
         {
             names[i] = colormaps[i].GetType().Name;

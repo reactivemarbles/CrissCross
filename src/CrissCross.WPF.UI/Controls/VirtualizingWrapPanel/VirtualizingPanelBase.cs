@@ -197,8 +197,7 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
         else if ((pos.X + rectangle.Width) > (Offset.X + Viewport.Width))
         {
             var notVisibleX = pos.X + rectangle.Width - (Offset.X + Viewport.Width);
-            var maxScrollX = pos.X - Offset.X; // keep left of the visual visible
-            scrollAmountX = Math.Min(notVisibleX, maxScrollX);
+            scrollAmountX = Math.Min(notVisibleX, pos.X - Offset.X);
         }
 
         if (pos.Y < Offset.Y)
@@ -208,8 +207,7 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
         else if ((pos.Y + rectangle.Height) > (Offset.Y + Viewport.Height))
         {
             var notVisibleY = pos.Y + rectangle.Height - (Offset.Y + Viewport.Height);
-            var maxScrollY = pos.Y - Offset.Y; // keep top of the visual visible
-            scrollAmountY = Math.Min(notVisibleY, maxScrollY);
+            scrollAmountY = Math.Min(notVisibleY, pos.Y - Offset.Y);
         }
 
         SetHorizontalOffset(Offset.X + scrollAmountX);

@@ -87,10 +87,10 @@ public class ErrorBar(
 
         for (int i = 0; i < Xs.Count; i++)
         {
-            double minimumX = XErrorNegative is null ? Xs[i] : Xs[i] - XErrorNegative[i];
-            double maximumX = XErrorPositive is null ? Xs[i] : Xs[i] + XErrorPositive[i];
-            double minimumY = YErrorNegative is null ? Ys[i] : Ys[i] - YErrorNegative[i];
-            double maximumY = YErrorPositive is null ? Ys[i] : Ys[i] + YErrorPositive[i];
+            var minimumX = XErrorNegative is null ? Xs[i] : Xs[i] - XErrorNegative[i];
+            var maximumX = XErrorPositive is null ? Xs[i] : Xs[i] + XErrorPositive[i];
+            var minimumY = YErrorNegative is null ? Ys[i] : Ys[i] - YErrorNegative[i];
+            var maximumY = YErrorPositive is null ? Ys[i] : Ys[i] + YErrorPositive[i];
 
             limits.ExpandX(minimumX);
             limits.ExpandX(maximumX);
@@ -134,7 +134,7 @@ public class ErrorBar(
             RenderErrorBar(builder, positions, values, positiveErrors, negativeErrors, i, horizontal);
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(canvas, paint, path, LineStyle);
     }
 
@@ -155,8 +155,8 @@ public class ErrorBar(
         int index,
         bool horizontal)
     {
-        double bottom = values[index] - (negativeErrors?[index] ?? 0);
-        double top = values[index] + (positiveErrors?[index] ?? 0);
+        var bottom = values[index] - (negativeErrors?[index] ?? 0);
+        var top = values[index] + (positiveErrors?[index] ?? 0);
         if (Math.Abs(bottom - top) <= ErrorValueTolerance && Math.Abs(bottom - values[index]) <= ErrorValueTolerance)
         {
             return;
@@ -165,8 +165,8 @@ public class ErrorBar(
         Coordinates centreBottom = horizontal ? new(bottom, positions[index]) : new(positions[index], bottom);
         Coordinates centreTop = horizontal ? new(top, positions[index]) : new(positions[index], top);
         Pixel capOffset = horizontal ? new(0, CapSize) : new(CapSize, 0);
-        Pixel bottomPixel = Axes.GetPixel(centreBottom);
-        Pixel topPixel = Axes.GetPixel(centreTop);
+        var bottomPixel = Axes.GetPixel(centreBottom);
+        var topPixel = Axes.GetPixel(centreTop);
 
         path.MoveTo((bottomPixel - capOffset).ToSKPoint());
         path.LineTo((bottomPixel + capOffset).ToSKPoint());

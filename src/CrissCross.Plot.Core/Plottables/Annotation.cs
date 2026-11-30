@@ -71,8 +71,8 @@ public class Annotation : LabelStyleProperties, IPlottable, IHasLabel
             return;
         }
 
-        PixelRect rect = rp.DataRect.Fraction(FractionRect);
-        Pixel px = LabelStyle.GetRenderLocation(rect, Alignment, OffsetX, OffsetY, rp.Paint);
+        var rect = rp.DataRect.Fraction(FractionRect);
+        var px = LabelStyle.GetRenderLocation(rect, Alignment, OffsetX, OffsetY, rp.Paint);
         LabelStyle.Render(rp.Canvas, px, rp.Paint);
     }
 }

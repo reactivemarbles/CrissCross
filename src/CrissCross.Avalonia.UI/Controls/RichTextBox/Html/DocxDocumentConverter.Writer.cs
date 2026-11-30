@@ -1123,12 +1123,14 @@ internal static partial class DocxDocumentConverter
                     continue;
                 }
 
-                if (_parts.TryGetValue(ResolvePart(_path, relation.Target), out var existing) && bytes.AsSpan().SequenceEqual(existing))
+                if (!_parts.TryGetValue(ResolvePart(_path, relation.Target), out var existing) || !bytes.AsSpan().SequenceEqual(existing))
                 {
-                    target = relation.Target;
-                    identifier = relationship.Key;
-                    return true;
+                    continue;
                 }
+
+                target = relation.Target;
+                identifier = relationship.Key;
+                return true;
             }
 
             target = string.Empty;
@@ -1203,11 +1205,13 @@ internal static partial class DocxDocumentConverter
             XElement? existing = null;
             foreach (var item in _types.Elements(ContentTypes + "Override"))
             {
-                if ((string?)item.Attribute("PartName") == $"/{path}")
+                if ((string?)item.Attribute("PartName") != $"/{path}")
                 {
-                    existing = item;
-                    break;
+                    continue;
                 }
+
+                existing = item;
+                break;
             }
 
             if (existing is null)

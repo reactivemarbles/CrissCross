@@ -112,11 +112,11 @@ public class InteractiveVerticalLineSegment : IPlottable, IHasInteractiveHandles
             return;
         }
 
-        float x = Axes.GetPixelX(X);
-        float leftHandleX = x - (HandleLength / Constants.Half);
-        float rightHandleX = x + (HandleLength / Constants.Half);
-        float y1 = Axes.GetPixelY(YMin);
-        float y2 = Axes.GetPixelY(YMax);
+        var x = Axes.GetPixelX(X);
+        var leftHandleX = x - (HandleLength / Constants.Half);
+        var rightHandleX = x + (HandleLength / Constants.Half);
+        var y1 = Axes.GetPixelY(YMin);
+        var y2 = Axes.GetPixelY(YMax);
         PixelLine lineBody = new(x, y1, x, y2);
         PixelLine lineLeft = new(leftHandleX, y1, rightHandleX, y1);
         PixelLine lineRight = new(leftHandleX, y2, rightHandleX, y2);

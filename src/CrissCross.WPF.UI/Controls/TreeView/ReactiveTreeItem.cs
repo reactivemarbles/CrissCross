@@ -51,10 +51,7 @@ public abstract partial class ReactiveTreeItem : RxObject
 
     /// <summary>Initializes a new instance of the <see cref="ReactiveTreeItem"/> class.</summary>
     /// <param name="children">The children.</param>
-    protected ReactiveTreeItem(IEnumerable<ReactiveTreeItem> children)
-    {
-        _children.AddRange(children);
-    }
+    protected ReactiveTreeItem(IEnumerable<ReactiveTreeItem> children) => _children.AddRange(children);
 
     /// <summary>Gets the view model.</summary>
     /// <value>

@@ -318,11 +318,13 @@ public partial class RichTextBox
             TextPresenter? textPresenter = null;
             foreach (var visual in _editingTextBox.GetVisualDescendants())
             {
-                if (visual is TextPresenter presenter)
+                if (!(visual is TextPresenter presenter))
                 {
-                    textPresenter = presenter;
-                    break;
+                    continue;
                 }
+
+                textPresenter = presenter;
+                break;
             }
 
             if (TryHitTestTextLayout(textPresenter, point, out offset))

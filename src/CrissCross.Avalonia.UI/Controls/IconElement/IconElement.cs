@@ -21,10 +21,7 @@ public class IconElement : Control
         TextElement.ForegroundProperty.AddOwner<IconElement>();
 
     /// <summary>Provides the IconElement member.</summary>
-    static IconElement()
-    {
-        FocusableProperty.OverrideDefaultValue<IconElement>(false);
-    }
+    static IconElement() => FocusableProperty.OverrideDefaultValue<IconElement>(false);
 
     /// <summary>Gets or sets the foreground brush.</summary>
     public IBrush? Foreground

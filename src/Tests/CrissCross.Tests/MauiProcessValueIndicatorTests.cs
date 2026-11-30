@@ -153,8 +153,7 @@ public sealed class MauiProcessValueIndicatorTests
         const double smallestReading = 0.01;
         const double minimumVisibleWidth = 2;
         var indicator = new ProcessValueIndicator { State = new(LevelLabel, NormalReading, "%", 0, RangeMaximum) };
-        var layout = (VerticalStackLayout)indicator.Content;
-        var track = (Grid)layout.Children[RangeIndex];
+        var track = (Grid)((VerticalStackLayout)indicator.Content).Children[RangeIndex];
         var fill = (BoxView)track.Children[0];
 
         _ = ((IView)track).Arrange(new(0, 0, initialWidth, barHeight));

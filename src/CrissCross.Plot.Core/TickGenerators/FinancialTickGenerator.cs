@@ -49,15 +49,15 @@ public class FinancialTickGenerator(DateTime[] dates) : ITickGenerator
         }
 
         // TODO: add different functions for year, month and day, day, etc. based on range
-        int minIndexInView = (int)(Math.Max(0, range.Min));
-        int maxIndexInView = (int)(Math.Min(Dates.Length - 1, range.Max));
+        var minIndexInView = (int)(Math.Max(0, range.Min));
+        var maxIndexInView = (int)(Math.Min(Dates.Length - 1, range.Max));
         if (minIndexInView >= maxIndexInView)
         {
             Ticks = [];
             return;
         }
 
-        TimeSpan timeSpanInView = Dates[maxIndexInView] - Dates[minIndexInView];
+        var timeSpanInView = Dates[maxIndexInView] - Dates[minIndexInView];
 
         if (timeSpanInView.TotalDays < ShortRangeThresholdDays)
         {
@@ -79,17 +79,19 @@ public class FinancialTickGenerator(DateTime[] dates) : ITickGenerator
     {
         List<Tick> ticks = [];
 
-        int lastMonth = Dates[0].Month;
+        var lastMonth = Dates[0].Month;
 
         for (int i = 0; i < Dates.Length; i++)
         {
-            DateTime date = Dates[i];
-            if (date.Month != lastMonth)
+            var date = Dates[i];
+            if (date.Month == lastMonth)
             {
-                string label = date.ToString("MMM");
-                ticks.Add(Tick.Major(i, label));
-                lastMonth = date.Month;
+                continue;
             }
+
+            var label = date.ToString("MMM");
+            ticks.Add(Tick.Major(i, label));
+            lastMonth = date.Month;
         }
 
         return [.. ticks];
@@ -101,24 +103,26 @@ public class FinancialTickGenerator(DateTime[] dates) : ITickGenerator
     {
         List<Tick> ticks = [];
 
-        int lastDay = Dates[0].Day;
-        int lastMonth = Dates[0].Month;
+        var lastDay = Dates[0].Day;
+        var lastMonth = Dates[0].Month;
 
         for (int i = 0; i < Dates.Length; i++)
         {
-            DateTime date = Dates[i];
-            if (date.Day != lastDay)
+            var date = Dates[i];
+            if (date.Day == lastDay)
             {
-                string label = date.Day.ToString();
-                if (date.Month != lastMonth)
-                {
-                    lastMonth = date.Month;
-                    label = date.ToString("MMM");
-                }
-
-                ticks.Add(Tick.Major(i, label));
-                lastDay = date.Day;
+                continue;
             }
+
+            var label = date.Day.ToString();
+            if (date.Month != lastMonth)
+            {
+                lastMonth = date.Month;
+                label = date.ToString("MMM");
+            }
+
+            ticks.Add(Tick.Major(i, label));
+            lastDay = date.Day;
         }
 
         return [.. ticks];

@@ -19,9 +19,9 @@ internal sealed class OpenTriangleDown : IMarker
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
         // Length of each side of triangle = size
-        float radius = (float)(size / TriangleRadiusDivisor); // size / sqrt(3)
-        float horizontalOffset = (float)(radius * HorizontalOffsetFactor); // r * sqrt(3)/2
-        float verticalOffset = radius / HalfSizeDivisor;
+        var radius = (float)(size / TriangleRadiusDivisor); // size / sqrt(3)
+        var horizontalOffset = (float)(radius * HorizontalOffsetFactor); // r * sqrt(3)/2
+        var verticalOffset = radius / HalfSizeDivisor;
 
         // Bottom, right, and left vertices
         SKPoint[] pointsList =
@@ -33,7 +33,7 @@ internal sealed class OpenTriangleDown : IMarker
 
         using SKPathBuilder builder = new();
         builder.AddPoly(pointsList);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
 
         Drawing.DrawPath(canvas, paint, path, markerStyle.LineStyle);
     }

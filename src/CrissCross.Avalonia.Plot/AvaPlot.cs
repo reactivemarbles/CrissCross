@@ -98,7 +98,7 @@ public class AvaPlot : Controls.Control, IPlotControl
             return;
         }
 
-        PlotModel oldPlot = Plot;
+        var oldPlot = Plot;
         Plot = plot;
         oldPlot.Dispose();
         Plot.PlotControl = this;
@@ -128,8 +128,8 @@ public class AvaPlot : Controls.Control, IPlotControl
     /// <inheritdoc/>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        Pixel pixel = e.ToPixel(this);
-        PointerUpdateKind kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
+        var pixel = e.ToPixel(this);
+        var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
         UserInputProcessor.ProcessMouseDown(pixel, kind, e.KeyModifiers);
         e.Pointer.Capture(this);
     }
@@ -137,8 +137,8 @@ public class AvaPlot : Controls.Control, IPlotControl
     /// <inheritdoc/>
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        Pixel pixel = e.ToPixel(this);
-        PointerUpdateKind kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
+        var pixel = e.ToPixel(this);
+        var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
         UserInputProcessor.ProcessMouseUp(pixel, kind, e.KeyModifiers);
         e.Pointer.Capture(null);
     }
@@ -146,15 +146,15 @@ public class AvaPlot : Controls.Control, IPlotControl
     /// <inheritdoc/>
     protected override void OnPointerMoved(PointerEventArgs e)
     {
-        Pixel pixel = e.ToPixel(this);
+        var pixel = e.ToPixel(this);
         UserInputProcessor.ProcessMouseMove(pixel, e.KeyModifiers);
     }
 
     /// <inheritdoc/>
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
-        Pixel pixel = e.ToPixel(this);
-        float delta = (float)e.Delta.Y;
+        var pixel = e.ToPixel(this);
+        var delta = (float)e.Delta.Y;
         if (delta != 0)
         {
             UserInputProcessor.ProcessMouseWheel(pixel, delta, e.KeyModifiers);
@@ -209,13 +209,13 @@ public class AvaPlot : Controls.Control, IPlotControl
         /// <inheritdoc/>
         public void Render(ImmediateDrawingContext context)
         {
-            ISkiaSharpApiLeaseFeature? leaseFeature = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
+            var leaseFeature = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
             if (leaseFeature is null)
             {
                 return;
             }
 
-            using ISkiaSharpApiLease lease = leaseFeature.Lease();
+            using var lease = leaseFeature.Lease();
             PlotPixelRect plotRect = new(0, (float)Bounds.Width, (float)Bounds.Height, 0);
             using SKAutoCanvasRestore canvasRestore = new(lease.SkCanvas, false);
             _ = lease.SkCanvas.SaveLayer();

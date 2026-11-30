@@ -9,10 +9,7 @@ public class VerticalEdge : IEdge
 {
     /// <summary>Initializes a new instance of the <see cref="VerticalEdge"/> class.</summary>
     /// <param name="first">The grid vertex at the start of this edge.</param>
-    public VerticalEdge(Vertex first)
-    {
-        First = first;
-    }
+    public VerticalEdge(Vertex first) => First = first;
 
     /// <summary>Gets the first grid vertex associated with this edge.</summary>
     public Vertex First { get; }
@@ -33,7 +30,7 @@ public class VerticalEdge : IEdge
     {
         unchecked
         {
-            int hash = 17;
+            var hash = 17;
             hash = (hash * 23) + First.i.GetHashCode();
             hash = (hash * 23) + First.j.GetHashCode();
             return hash;
@@ -43,8 +40,8 @@ public class VerticalEdge : IEdge
     /// <inheritdoc/>
     public Coordinates Interpolate(Coordinates3d[, ] coordinateGrid, double z)
     {
-        Coordinates3d first = coordinateGrid[First.j, First.i];
-        Coordinates3d second = coordinateGrid[First.j + 1, First.i];
+        var first = coordinateGrid[First.j, First.i];
+        var second = coordinateGrid[First.j + 1, First.i];
         var y = first.Y + ((second.Y - first.Y) / (second.Z - first.Z) * (z - first.Z));
         return new(first.X, y);
     }

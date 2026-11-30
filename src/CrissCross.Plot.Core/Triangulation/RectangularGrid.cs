@@ -281,7 +281,7 @@ public static class RectangularGrid
     /// <returns>The edges found along the chain.</returns>
     private static IEnumerable<IEdge> FindNeighborsChain(IEdge startEdge, int startCellId, Dictionary<int, EdgeLine> edgeLineLookup, int gridWidth)
     {
-        IEdge current = startEdge;
+        var current = startEdge;
         var currentCellId = startCellId;
         while (true)
         {
@@ -377,11 +377,13 @@ public static class RectangularGrid
         var maximumIndex = 0;
         for (var i = 0; i < points.Length; i++)
         {
-            if (points[i].Y > maximumY)
+            if (!(points[i].Y > maximumY))
             {
-                maximumY = points[i].Y;
-                maximumIndex = i;
+                continue;
             }
+
+            maximumY = points[i].Y;
+            maximumIndex = i;
         }
 
         var rotatedPoints = new Coordinates[points.Length + (maximumIndex == 0 ? 1 : 0)];

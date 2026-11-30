@@ -57,13 +57,13 @@ public class SymbolEnumGeneratorTests
     [Test]
     public async Task CompleteCatalogs_WhenGenerated_EmitBothSymbolEnumsAndNamespaceVariants()
     {
-        ImmutableArray<AdditionalText> catalogs = CreateCompleteCatalogs();
+        var catalogs = CreateCompleteCatalogs();
         CSharpParseOptions standardParseOptions = new(LanguageVersion.Latest);
         CSharpParseOptions reactiveParseOptions = new(
             LanguageVersion.Latest,
             preprocessorSymbols: [ReactivePreprocessorSymbol]);
-        GeneratorRunResult standard = RunGenerator(catalogs, standardParseOptions);
-        GeneratorRunResult reactive = RunGenerator(
+        var standard = RunGenerator(catalogs, standardParseOptions);
+        var reactive = RunGenerator(
             catalogs,
             reactiveParseOptions);
 
@@ -82,13 +82,13 @@ public class SymbolEnumGeneratorTests
     public async Task InvalidCatalogs_WhenGenerated_ReportSpecificDiagnostics()
     {
         CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
-        GeneratorRunResult malformed = RunGenerator(
+        var malformed = RunGenerator(
             [new InMemoryAdditionalText(RegularCatalogPath, MalformedCatalogContent)],
             parseOptions);
-        GeneratorRunResult duplicate = RunGenerator(
+        var duplicate = RunGenerator(
             [new InMemoryAdditionalText(RegularCatalogPath, DuplicateCatalogContent)],
             parseOptions);
-        GeneratorRunResult missingText = RunGenerator(
+        var missingText = RunGenerator(
             [new InMemoryAdditionalText(RegularCatalogPath, null)],
             parseOptions);
 
@@ -105,7 +105,7 @@ public class SymbolEnumGeneratorTests
         ImmutableArray<AdditionalText> catalogs,
         CSharpParseOptions parseOptions)
     {
-        CSharpCompilation compilation = CSharpCompilation.Create(
+        var compilation = CSharpCompilation.Create(
             "GeneratorTests",
             syntaxTrees: [CSharpSyntaxTree.ParseText("internal sealed class Marker;", parseOptions)]);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
@@ -122,7 +122,7 @@ public class SymbolEnumGeneratorTests
     /// <returns><c>true</c> when the result contains the diagnostic.</returns>
     private static bool ContainsDiagnostic(in GeneratorRunResult result, string diagnosticId)
     {
-        foreach (Diagnostic diagnostic in result.Diagnostics)
+        foreach (var diagnostic in result.Diagnostics)
         {
             if (string.Equals(diagnostic.Id, diagnosticId, StringComparison.Ordinal))
             {
@@ -139,7 +139,7 @@ public class SymbolEnumGeneratorTests
     /// <returns><c>true</c> when a generated source contains the text.</returns>
     private static bool ContainsGeneratedSource(in GeneratorRunResult result, string expectedText)
     {
-        foreach (GeneratedSourceResult source in result.GeneratedSources)
+        foreach (var source in result.GeneratedSources)
         {
             if (source.SourceText.ToString().Contains(expectedText, StringComparison.Ordinal))
             {
@@ -160,7 +160,7 @@ public class SymbolEnumGeneratorTests
             memberDefinitions.Add($"Icon{index}={index}");
         }
 
-        string members = string.Join("\n", memberDefinitions);
+        var members = string.Join("\n", memberDefinitions);
         return
         [
             new InMemoryAdditionalText(RegularCatalogPath, members),

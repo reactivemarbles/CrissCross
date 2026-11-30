@@ -40,7 +40,7 @@ public class ScatterSourceGenericArray<T1, T2>(T1[] xs, T2[] ys) : IScatterSourc
     /// <returns>The horizontal coordinate range.</returns>
     public CoordinateRange GetLimitsX()
     {
-        double[] values = NumericConversion.GenericToDoubleArray(_xs.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
+        var values = NumericConversion.GenericToDoubleArray(_xs.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
         return CoordinateRange.Extrema(values);
     }
 
@@ -48,7 +48,7 @@ public class ScatterSourceGenericArray<T1, T2>(T1[] xs, T2[] ys) : IScatterSourc
     /// <returns>The vertical coordinate range.</returns>
     public CoordinateRange GetLimitsY()
     {
-        double[] values = NumericConversion.GenericToDoubleArray(_ys.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
+        var values = NumericConversion.GenericToDoubleArray(_ys.SkipView(MinRenderIndex).TakeView(this.GetRenderIndexCount()));
         return CoordinateRange.Extrema(values);
     }
 

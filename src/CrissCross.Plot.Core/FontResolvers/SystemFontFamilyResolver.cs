@@ -11,7 +11,7 @@ internal static class SystemFontFamilyResolver
     internal static string InstalledSansFont()
     {
         // Prefer the system default because it is probably the best for international users
-        string font = SKTypeface.Default.FamilyName;
+        var font = SKTypeface.Default.FamilyName;
 
         // Favor "Open Sans" over "Segoe UI" because better anti-aliasing
         var installedFonts = GetInstalledFonts();
@@ -29,7 +29,7 @@ internal static class SystemFontFamilyResolver
     {
         var installedFonts = GetInstalledFonts();
 
-        foreach (string preferredFont in (string[])["Roboto Mono", "Consolas", "DejaVu Sans Mono", "Courier"])
+        foreach (var preferredFont in (string[])["Roboto Mono", "Consolas", "DejaVu Sans Mono", "Courier"])
         {
             if (installedFonts.Contains(preferredFont))
             {
@@ -46,7 +46,7 @@ internal static class SystemFontFamilyResolver
     {
         var installedFonts = GetInstalledFonts();
 
-        foreach (string preferredFont in (string[])["Times New Roman", "DejaVu Serif", "Times"])
+        foreach (var preferredFont in (string[])["Times New Roman", "DejaVu Serif", "Times"])
         {
             if (installedFonts.Contains(preferredFont))
             {

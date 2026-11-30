@@ -18,10 +18,7 @@ public partial class MainUserControl : NavigationUserControl<MainWindowViewModel
     private Button? _navBack;
 
     /// <summary>Initializes a new instance of the <see cref="MainUserControl"/> class.</summary>
-    public MainUserControl()
-    {
-        InitializeComponent();
-    }
+    public MainUserControl() => InitializeComponent();
 
     /// <summary>Creates a navigation host and registers activation after construction.</summary>
     /// <returns>The initialized navigation host.</returns>

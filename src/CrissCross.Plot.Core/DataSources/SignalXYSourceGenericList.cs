@@ -90,10 +90,10 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
             return AxisLimits.NoLimits;
         }
 
-        double minimumX = (NumericConversion.GenericToDouble(_xs, MinimumIndex) * XScale) + XOffset;
-        double maximumX = (NumericConversion.GenericToDouble(_xs, MaximumIndex) * XScale) + XOffset;
+        var minimumX = (NumericConversion.GenericToDouble(_xs, MinimumIndex) * XScale) + XOffset;
+        var maximumX = (NumericConversion.GenericToDouble(_xs, MaximumIndex) * XScale) + XOffset;
         CoordinateRange horizontalRange = new(minimumX, maximumX);
-        CoordinateRange verticalRange = GetRangeY(MinimumIndex, MaximumIndex);
+        var verticalRange = GetRangeY(MinimumIndex, MaximumIndex);
         return new(horizontalRange, verticalRange);
     }
 
@@ -130,7 +130,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
         if (visibleRange.Length > 0)
         {
             List<Pixel> visiblePixelList = [];
-            int pixelColumnCount = (int)Math.Ceiling(rp.DataRect.Width);
+            var pixelColumnCount = (int)Math.Ceiling(rp.DataRect.Width);
             for (int pixelColumnIndex = 0; pixelColumnIndex < pixelColumnCount; pixelColumnIndex++)
             {
                 visiblePixelList.AddRange(GetColumnPixelsX(pixelColumnIndex, visibleRange, rp, axes));
@@ -139,8 +139,8 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
             visiblePoints = visiblePixelList.ToArray();
         }
 
-        Pixel[] leftOutsidePoint = PointBefore;
-        Pixel[] rightOutsidePoint = PointAfter;
+        var leftOutsidePoint = PointBefore;
+        var rightOutsidePoint = PointAfter;
         if (axes.XAxis.Range.Span < 0)
         {
             leftOutsidePoint = PointAfter;
@@ -187,7 +187,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
         if (visibleRange.Length > 0)
         {
             List<Pixel> visiblePixelList = [];
-            int pixelRowCount = (int)Math.Ceiling(rp.DataRect.Height);
+            var pixelRowCount = (int)Math.Ceiling(rp.DataRect.Height);
             for (int pixelRowIndex = 0; pixelRowIndex < pixelRowCount; pixelRowIndex++)
             {
                 visiblePixelList.AddRange(GetColumnPixelsY(pixelRowIndex, visibleRange, rp, axes));
@@ -196,8 +196,8 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
             visiblePoints = visiblePixelList.ToArray();
         }
 
-        Pixel[] bottomOutsidePoint = PointBefore;
-        Pixel[] topOutsidePoint = PointAfter;
+        var bottomOutsidePoint = PointBefore;
+        var topOutsidePoint = PointAfter;
         if (axes.YAxis.Range.Span < 0)
         {
             bottomOutsidePoint = PointAfter;
@@ -227,15 +227,15 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     /// <returns>The minimum and maximum scaled Y values in the requested range.</returns>
     public CoordinateRange GetRangeY(int index1, int index2)
     {
-        double min = NumericConversion.GenericToDouble(_ys, index1);
-        double max = NumericConversion.GenericToDouble(_ys, index1);
+        var min = NumericConversion.GenericToDouble(_ys, index1);
+        var max = NumericConversion.GenericToDouble(_ys, index1);
 
         var minIndex = Math.Min(index1, index2);
         var maxIndex = Math.Max(index1, index2);
 
         for (int i = minIndex; i <= maxIndex; i++)
         {
-            double value = NumericConversion.GenericToDouble(_ys, i);
+            var value = NumericConversion.GenericToDouble(_ys, i);
             min = Math.Min(value, min);
             max = Math.Max(value, max);
         }
@@ -270,10 +270,10 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     /// <returns>No pixels for an empty column, one pixel for a single point, or entry, extrema, and exit pixels for multiple points.</returns>
     public IEnumerable<Pixel> GetColumnPixelsX(int pixelColumnIndex, IndexRange rng, RenderPack rp, IAxes axes)
     {
-        float pixelX = pixelColumnIndex + rp.DataRect.Left;
-        double unitsPerPixelX = axes.XAxis.Width / rp.DataRect.Width;
-        double start = axes.XAxis.Min + (unitsPerPixelX * pixelColumnIndex);
-        double end = start + unitsPerPixelX;
+        var pixelX = pixelColumnIndex + rp.DataRect.Left;
+        var unitsPerPixelX = axes.XAxis.Width / rp.DataRect.Width;
+        var start = axes.XAxis.Min + (unitsPerPixelX * pixelColumnIndex);
+        var end = start + unitsPerPixelX;
 
         if (UsePixelOverlap)
         {
@@ -282,23 +282,23 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
 
         var (startIndex, _) = SearchIndex(start, rng);
         var (endIndex, _) = SearchIndex(end, rng);
-        int pointsInRange = Math.Abs(endIndex - startIndex);
+        var pointsInRange = Math.Abs(endIndex - startIndex);
 
         if (pointsInRange == 0)
         {
             yield break;
         }
 
-        int firstIndex = startIndex < endIndex ? startIndex : startIndex - 1;
-        int lastIndex = startIndex < endIndex ? endIndex - 1 : endIndex;
-        double startY = (NumericConversion.GenericToDouble(_ys, firstIndex) * YScale) + YOffset;
-        double endY = (NumericConversion.GenericToDouble(_ys, lastIndex) * YScale) + YOffset;
+        var firstIndex = startIndex < endIndex ? startIndex : startIndex - 1;
+        var lastIndex = startIndex < endIndex ? endIndex - 1 : endIndex;
+        var startY = (NumericConversion.GenericToDouble(_ys, firstIndex) * YScale) + YOffset;
+        var endY = (NumericConversion.GenericToDouble(_ys, lastIndex) * YScale) + YOffset;
 
         yield return new Pixel(pixelX, axes.GetPixelY(startY)); // enter
 
         if (pointsInRange > MinimumPointCountForExtrema)
         {
-            CoordinateRange verticalRange = GetRangeY(firstIndex, lastIndex); // YOffset is added in GetRangeY
+            var verticalRange = GetRangeY(firstIndex, lastIndex); // YOffset is added in GetRangeY
 
             if (startY > endY)
             { // signal amplitude is decreasing, so we'll return the maximum before the minimum
@@ -329,34 +329,31 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     public IEnumerable<Pixel> GetColumnPixelsY(int pixelColumnIndex, IndexRange rng, RenderPack rp, IAxes axes)
     {
         // The row index counts upwards from the bottom while pixel coordinates count from the top.
-        float pixelY = rp.DataRect.Bottom - pixelColumnIndex;
-        double unitsPerPixelY = axes.YAxis.Height / rp.DataRect.Height;
-        double start = axes.YAxis.Min + (unitsPerPixelY * pixelColumnIndex);
-        double end = start + unitsPerPixelY;
-
-        // add slight overlap to prevent floating point errors from missing points
-        double overlap = unitsPerPixelY * PixelOverlapFraction;
-        end += overlap;
+        var pixelY = rp.DataRect.Bottom - pixelColumnIndex;
+        var unitsPerPixelY = axes.YAxis.Height / rp.DataRect.Height;
+        var start = axes.YAxis.Min + (unitsPerPixelY * pixelColumnIndex);
+        var end = start + unitsPerPixelY;
+        end += unitsPerPixelY * PixelOverlapFraction;
 
         var (startIndex, _) = SearchIndex(start, rng);
         var (endIndex, _) = SearchIndex(end, rng);
-        int pointsInRange = Math.Abs(endIndex - startIndex);
+        var pointsInRange = Math.Abs(endIndex - startIndex);
 
         if (pointsInRange == 0)
         {
             yield break;
         }
 
-        int firstIndex = startIndex < endIndex ? startIndex : startIndex - 1;
-        int lastIndex = startIndex < endIndex ? endIndex - 1 : endIndex;
-        double startY = (NumericConversion.GenericToDouble(_ys, firstIndex) * YScale) + YOffset;
-        double endY = (NumericConversion.GenericToDouble(_ys, lastIndex) * YScale) + YOffset;
+        var firstIndex = startIndex < endIndex ? startIndex : startIndex - 1;
+        var lastIndex = startIndex < endIndex ? endIndex - 1 : endIndex;
+        var startY = (NumericConversion.GenericToDouble(_ys, firstIndex) * YScale) + YOffset;
+        var endY = (NumericConversion.GenericToDouble(_ys, lastIndex) * YScale) + YOffset;
 
         yield return new Pixel(axes.GetPixelX(startY), pixelY); // enter
 
         if (pointsInRange > MinimumPointCountForExtrema)
         {
-            CoordinateRange verticalRange = GetRangeY(firstIndex, lastIndex); // YOffset is added in GetRangeY
+            var verticalRange = GetRangeY(firstIndex, lastIndex); // YOffset is added in GetRangeY
 
             if (startY > endY)
             { // signal amplitude is decreasing, so we'll return the maximum before the minimum
@@ -408,10 +405,10 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
 
         if (firstPointIndex > MinimumIndex)
         {
-            double x = (NumericConversion.GenericToDouble(_xs, firstPointIndex - 1) * XScale) + XOffset;
-            double y = (NumericConversion.GenericToDouble(_ys, firstPointIndex - 1) * YScale) + YOffset;
-            float beforeX = axes.GetPixelX(x);
-            float beforeY = axes.GetPixelY(y);
+            var x = (NumericConversion.GenericToDouble(_xs, firstPointIndex - 1) * XScale) + XOffset;
+            var y = (NumericConversion.GenericToDouble(_ys, firstPointIndex - 1) * YScale) + YOffset;
+            var beforeX = axes.GetPixelX(x);
+            var beforeY = axes.GetPixelY(y);
             Pixel beforePoint = new(beforeX, beforeY);
             return ([beforePoint], firstPointIndex);
         }
@@ -433,10 +430,10 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
 
         if (firstPointIndex > MinimumIndex)
         {
-            double x = (NumericConversion.GenericToDouble(_xs, firstPointIndex - 1) * XScale) + XOffset;
-            double y = (NumericConversion.GenericToDouble(_ys, firstPointIndex - 1) * YScale) + YOffset;
-            float beforeX = axes.GetPixelX(y);
-            float beforeY = axes.GetPixelY(x);
+            var x = (NumericConversion.GenericToDouble(_xs, firstPointIndex - 1) * XScale) + XOffset;
+            var y = (NumericConversion.GenericToDouble(_ys, firstPointIndex - 1) * YScale) + YOffset;
+            var beforeX = axes.GetPixelX(y);
+            var beforeY = axes.GetPixelY(x);
             Pixel beforePoint = new(beforeX, beforeY);
             return ([beforePoint], firstPointIndex);
         }
@@ -458,10 +455,10 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
 
         if (lastPointIndex <= MaximumIndex)
         {
-            double x = (NumericConversion.GenericToDouble(_xs, lastPointIndex) * XScale) + XOffset;
-            double y = (NumericConversion.GenericToDouble(_ys, lastPointIndex) * YScale) + YOffset;
-            float afterX = axes.GetPixelX(x);
-            float afterY = axes.GetPixelY(y);
+            var x = (NumericConversion.GenericToDouble(_xs, lastPointIndex) * XScale) + XOffset;
+            var y = (NumericConversion.GenericToDouble(_ys, lastPointIndex) * YScale) + YOffset;
+            var afterX = axes.GetPixelX(x);
+            var afterY = axes.GetPixelY(y);
             Pixel afterPoint = new(afterX, afterY);
             return ([afterPoint], lastPointIndex - 1);
         }
@@ -483,10 +480,10 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
 
         if (lastPointIndex <= MaximumIndex)
         {
-            double x = (NumericConversion.GenericToDouble(_xs, lastPointIndex) * XScale) + XOffset;
-            double y = (NumericConversion.GenericToDouble(_ys, lastPointIndex) * YScale) + YOffset;
-            float afterX = axes.GetPixelX(y);
-            float afterY = axes.GetPixelY(x);
+            var x = (NumericConversion.GenericToDouble(_xs, lastPointIndex) * XScale) + XOffset;
+            var y = (NumericConversion.GenericToDouble(_ys, lastPointIndex) * YScale) + YOffset;
+            var afterX = axes.GetPixelX(y);
+            var afterY = axes.GetPixelY(x);
             Pixel afterPoint = new(afterX, afterY);
             return ([afterPoint], lastPointIndex - 1);
         }
@@ -510,7 +507,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     private (int SearchedPosition, int LimitedIndex) SearchIndex(double x, IndexRange indexRange)
     {
         NumericConversion.DoubleToGeneric((x - XOffset) / XScale, out Tx x2);
-        int index = BinarySearchHelper.BinarySearch(_xs, indexRange.Min, indexRange.Max, x2);
+        var index = BinarySearchHelper.BinarySearch(_xs, indexRange.Min, indexRange.Max, x2);
 
         // For an unmatched value, BinarySearch returns the bitwise complement of its insertion position.
         // An insertion before the range becomes zero; an insertion after it is capped at the final index.
@@ -530,15 +527,15 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
 
     Coordinates IDataSource.GetCoordinate(int index)
     {
-        double x = NumericConversion.GenericToDouble(_xs, index);
-        double y = NumericConversion.GenericToDouble(_ys, index);
+        var x = NumericConversion.GenericToDouble(_xs, index);
+        var y = NumericConversion.GenericToDouble(_ys, index);
         return new(x, y);
     }
 
     Coordinates IDataSource.GetCoordinateScaled(int index)
     {
-        double x = DataSourceUtilities.ScaleXY(_xs, index, XScale, XOffset);
-        double y = DataSourceUtilities.ScaleXY(_ys, index, YScale, YOffset);
+        var x = DataSourceUtilities.ScaleXY(_xs, index, XScale, XOffset);
+        var y = DataSourceUtilities.ScaleXY(_ys, index, YScale, YOffset);
         return new(x, y);
     }
 
@@ -574,13 +571,13 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
         /// <returns>The matching index, or the bitwise complement of the insertion index.</returns>
         internal static int BinarySearch(IReadOnlyList<Tx> list, int lo, int hi, Tx value)
         {
-            double valueAsDouble = NumericConversion.GenericToDouble(ref value);
+            var valueAsDouble = NumericConversion.GenericToDouble(ref value);
             while (lo <= hi)
             {
-                int mid = lo + ((hi - lo) / BinarySearchMidpointDivisor); // Avoid overflow from adding lo and hi directly.
+                var mid = lo + ((hi - lo) / BinarySearchMidpointDivisor); // Avoid overflow from adding lo and hi directly.
 
-                Tx genericX = list[mid];
-                double x = NumericConversion.GenericToDouble(ref genericX);
+                var genericX = list[mid];
+                var x = NumericConversion.GenericToDouble(ref genericX);
                 if (AreExactlyEqual(x, valueAsDouble))
                 {
                     return mid;

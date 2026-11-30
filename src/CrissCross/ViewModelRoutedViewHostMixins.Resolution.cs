@@ -166,12 +166,14 @@ public static partial class ViewModelRoutedViewHostMixins
 
         foreach (var existingHost in NavigationHost.Values)
         {
-            if (string.Equals(existingHost.Name, hostName, StringComparison.Ordinal))
+            if (!string.Equals(existingHost.Name, hostName, StringComparison.Ordinal))
             {
-                host = existingHost;
-                AliasNavigationHost(hostName!, host);
-                return true;
+                continue;
             }
+
+            host = existingHost;
+            AliasNavigationHost(hostName!, host);
+            return true;
         }
 
         return false;

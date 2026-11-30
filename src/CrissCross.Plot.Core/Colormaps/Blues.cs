@@ -49,7 +49,7 @@ public class Blues : IColormap
             -657_155, -591_363, -525_571, -394_242, -328_450, -197_122, -131_330, -1,
         ];
 
-        Color[] colors = new Color[rgbColors.Length];
+        var colors = new Color[rgbColors.Length];
         for (int index = 0; index < rgbColors.Length; index++)
         {
             colors[index] = Color.FromARGB((uint)rgbColors[index]);

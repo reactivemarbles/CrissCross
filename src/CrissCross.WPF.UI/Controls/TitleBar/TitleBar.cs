@@ -225,10 +225,7 @@ public class TitleBar : Control, IThemeControl
     private ContentPresenter _icon = null!;
 
     /// <summary>Initializes a new instance of the <see cref="TitleBar"/> class.</summary>
-    public TitleBar()
-    {
-        Content = [];
-    }
+    public TitleBar() => Content = [];
 
     /// <summary>Event triggered after clicking close button.</summary>
     public event EventHandler<RoutedEventArgs> CloseClicked

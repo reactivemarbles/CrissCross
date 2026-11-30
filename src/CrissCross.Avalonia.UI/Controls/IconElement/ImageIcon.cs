@@ -19,10 +19,7 @@ public class ImageIcon : IconElement
         AvaloniaProperty.Register<ImageIcon, IImage?>(nameof(Source));
 
     /// <summary>Provides the ImageIcon member.</summary>
-    static ImageIcon()
-    {
-        AffectsRender<ImageIcon>(SourceProperty);
-    }
+    static ImageIcon() => AffectsRender<ImageIcon>(SourceProperty);
 
     /// <summary>Gets or sets the source for the image.</summary>
     public IImage? Source

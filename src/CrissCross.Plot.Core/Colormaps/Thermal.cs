@@ -275,10 +275,7 @@ public class Thermal : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Thermal"/> class.</summary>
-    public Thermal()
-    {
-        _colormap = new(_colors);
-    }
+    public Thermal() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Thermal";

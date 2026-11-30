@@ -125,7 +125,7 @@ public abstract partial class Animator
             return null;
         }
 
-        Color[] converted = new Color[colors.Length];
+        var converted = new Color[colors.Length];
         for (var index = 0; index < colors.Length; index++)
         {
             var color = colors[index];
@@ -176,7 +176,7 @@ public abstract partial class Animator
          * Pass 3: rows 2, 6, 10, 14...
          * Pass 4: rows 1, 3, 5, 7...
          * */
-        int[] rows = new int[height];
+        var rows = new int[height];
         var rowIndex = 0;
         var starts = new[] { InterlaceFirstPassStart, InterlaceSecondPassStart, InterlaceThirdPassStart, InterlaceFourthPassStart };
         var steps = new[] { InterlaceCoarseStep, InterlaceCoarseStep, InterlaceMediumStep, InterlaceFineStep };
@@ -197,7 +197,7 @@ public abstract partial class Animator
     /// <returns>The result.</returns>
     private static int[] NormalRows(int height)
     {
-        int[] rows = new int[height];
+        var rows = new int[height];
         for (var index = 0; index < rows.Length; index++)
         {
             rows[index] = index;
@@ -273,9 +273,7 @@ public abstract partial class Animator
 
             disposePreviousFrame();
         }
-
-        var gce = currentFrame.GraphicControl;
-        if (gce is not { DisposalMethod: GifFrameDisposalMethod.RestorePrevious })
+        if (currentFrame.GraphicControl is not { DisposalMethod: GifFrameDisposalMethod.RestorePrevious })
         {
             return;
         }
@@ -343,8 +341,7 @@ public abstract partial class Animator
                 _metadata.Frames.Count == frameIndex + 1
                     ? _sourceStream.Length
                     : _metadata.Frames![frameIndex + 1].ImageData!.CompressedDataStartOffset - 1;
-            var size = endPosition - startPosition;
-            biggestFrameSize = Math.Max(size, biggestFrameSize);
+            biggestFrameSize = Math.Max(endPosition - startPosition, biggestFrameSize);
         }
 
         var indexCompressedBytes = new byte[biggestFrameSize];
@@ -400,9 +397,7 @@ public abstract partial class Animator
         using (_bitmap.LockInScope())
         {
             UpdatePreviousFrame(frameIndex, frame);
-
-            var bufferLength = BgraBytesPerPixel * rect.Width;
-            var lineBuffer = new byte[bufferLength];
+            var lineBuffer = new byte[(BgraBytesPerPixel * rect.Width)];
 
             var palette = _palettes[frameIndex];
             var transparencyIndex = palette.TransparencyIndex ?? -1;
@@ -472,10 +467,9 @@ public abstract partial class Animator
             for (var x = 0; x < rect.Width; x++)
             {
                 var index = indexBuffer[x + (y * desc.Width)];
-                var i = BgraBytesPerPixel * x;
                 if (index != transparencyIndex)
                 {
-                    WriteColor(lineBuffer, palette[index], i);
+                    WriteColor(lineBuffer, palette[index], BgraBytesPerPixel * x);
                 }
             }
 

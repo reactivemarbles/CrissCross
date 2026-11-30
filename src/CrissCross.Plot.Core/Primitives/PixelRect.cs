@@ -133,13 +133,13 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     {
         ArgumentChecks.ThrowIfNull(pixels, nameof(pixels));
 
-        bool hasPixel = false;
+        var hasPixel = false;
         float left = 0;
         float right = 0;
         float bottom = 0;
         float top = 0;
 
-        foreach (Pixel pixel in pixels)
+        foreach (var pixel in pixels)
         {
             if (!hasPixel)
             {
@@ -269,10 +269,10 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <returns>The contracted rectangle, limited so its edges do not cross its center.</returns>
     public PixelRect Contract(float x, float y)
     {
-        float left = Math.Min(Left + x, HorizontalCenter);
-        float right = Math.Max(Right - x, HorizontalCenter);
-        float bottom = Math.Max(Bottom - y, VerticalCenter);
-        float top = Math.Min(Top + y, VerticalCenter);
+        var left = Math.Min(Left + x, HorizontalCenter);
+        var right = Math.Max(Right - x, HorizontalCenter);
+        var bottom = Math.Max(Bottom - y, VerticalCenter);
+        var top = Math.Min(Top + y, VerticalCenter);
         return new(left, right, bottom, top);
     }
 
@@ -281,10 +281,10 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <returns>The contracted rectangle, limited so its edges do not cross its center.</returns>
     public PixelRect Contract(PixelPadding padding)
     {
-        float left = Math.Min(Left + padding.Left, HorizontalCenter);
-        float right = Math.Max(Right - padding.Right, HorizontalCenter);
-        float bottom = Math.Max(Bottom - padding.Bottom, VerticalCenter);
-        float top = Math.Min(Top + padding.Top, VerticalCenter);
+        var left = Math.Min(Left + padding.Left, HorizontalCenter);
+        var right = Math.Max(Right - padding.Right, HorizontalCenter);
+        var bottom = Math.Max(Bottom - padding.Bottom, VerticalCenter);
+        var top = Math.Min(Top + padding.Top, VerticalCenter);
         return new(left, right, bottom, top);
     }
 
@@ -293,10 +293,10 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <returns>The smallest rectangle containing both rectangles.</returns>
     public PixelRect Expand(PixelRect other)
     {
-        float left = Math.Min(Left, other.Left);
-        float right = Math.Max(Right, other.Right);
-        float bottom = Math.Max(Bottom, other.Bottom);
-        float top = Math.Min(Top, other.Top);
+        var left = Math.Min(Left, other.Left);
+        var right = Math.Max(Right, other.Right);
+        var bottom = Math.Max(Bottom, other.Bottom);
+        var top = Math.Min(Top, other.Top);
         return new(left, right, bottom, top);
     }
 
@@ -305,11 +305,10 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <returns>The expanded rectangle.</returns>
     public PixelRect Expand(PixelPadding pad)
     {
-        float left = Left - pad.Left;
-        float right = Right + pad.Right;
-        float bottom = Bottom + pad.Bottom;
-        float top = Top - pad.Top;
-        return new(left, right, bottom, top);
+        var left = Left - pad.Left;
+        var right = Right + pad.Right;
+        var bottom = Bottom + pad.Bottom;
+        return new(left, right, bottom, Top - pad.Top);
     }
 
     /// <summary>Expands the rectangle equally on every edge.</summary>
@@ -322,16 +321,16 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <returns>The intersection rectangle, or <see cref="NaN"/> if the rectangles do not overlap.</returns>
     public PixelRect Intersect(PixelRect other)
     {
-        float left = Math.Max(Left, other.Left);
-        float right = Math.Min(Right, other.Right);
+        var left = Math.Max(Left, other.Left);
+        var right = Math.Min(Right, other.Right);
 
         if (left > right)
         {
             return NaN;
         }
 
-        float bottom = Math.Min(Bottom, other.Bottom);
-        float top = Math.Max(Top, other.Top);
+        var bottom = Math.Min(Bottom, other.Bottom);
+        var top = Math.Max(Top, other.Top);
 
         return top > bottom ? NaN : new PixelRect(left, right, bottom, top);
     }
@@ -341,8 +340,8 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <returns>The expanded rectangle.</returns>
     public PixelRect ExpandX(float x)
     {
-        float left = Math.Min(Left, x);
-        float right = Math.Max(Right, x);
+        var left = Math.Min(Left, x);
+        var right = Math.Max(Right, x);
         return new(left, right, Bottom, Top);
     }
 
@@ -351,8 +350,8 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <returns>The expanded rectangle.</returns>
     public PixelRect ExpandY(float y)
     {
-        float top = Math.Min(Top, y);
-        float bottom = Math.Max(Bottom, y);
+        var top = Math.Min(Top, y);
+        var bottom = Math.Max(Bottom, y);
         return new(Left, Right, bottom, top);
     }
 
@@ -450,7 +449,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="alignment"/> is not a supported alignment.</exception>
     public PixelRect AlignedInside(PixelRect largerRect, Alignment alignment, PixelPadding padding)
     {
-        PixelRect inner = largerRect.Contract(padding);
+        var inner = largerRect.Contract(padding);
 
         return alignment switch
         {
@@ -517,10 +516,9 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <returns>The rectangle described by the fractional region.</returns>
     public PixelRect Fraction(FractionRect frac)
     {
-        float left = ((float)frac.Left * Width) + Left;
-        float right = ((float)frac.Right * Width) + Left;
-        float top = ((float)frac.Top * Height) + Top;
-        float bottom = ((float)frac.Bottom * Height) + Top;
-        return new(left, right, bottom, top);
+        var left = ((float)frac.Left * Width) + Left;
+        var right = ((float)frac.Right * Width) + Left;
+        var top = ((float)frac.Top * Height) + Top;
+        return new(left, right, ((float)frac.Bottom * Height) + Top, top);
     }
 }

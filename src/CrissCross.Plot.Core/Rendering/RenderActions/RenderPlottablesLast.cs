@@ -10,7 +10,7 @@ public class RenderPlottablesLast : IRenderAction
     public void Render(RenderPack rp)
     {
         List<IRenderLast> visibleLastPlottables = [];
-        foreach (IPlottable plottable in rp.Plot.PlottableList)
+        foreach (var plottable in rp.Plot.PlottableList)
         {
             if (plottable.IsVisible && plottable is IRenderLast renderLast)
             {
@@ -18,7 +18,7 @@ public class RenderPlottablesLast : IRenderAction
             }
         }
 
-        foreach (IRenderLast plottable in visibleLastPlottables)
+        foreach (var plottable in visibleLastPlottables)
         {
             plottable.RenderLast(rp);
         }

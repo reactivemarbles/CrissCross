@@ -11,10 +11,7 @@ namespace CrissCross.WinForms.Test;
 public partial class SecondForm : NavigationForm
 {
     /// <summary>Initializes a new instance of the <see cref="SecondForm"/> class.</summary>
-    public SecondForm()
-    {
-        InitializeComponent();
-    }
+    public SecondForm() => InitializeComponent();
 
     /// <inheritdoc />
     protected override void OnShown(EventArgs e)

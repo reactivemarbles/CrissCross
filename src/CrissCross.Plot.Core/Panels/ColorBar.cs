@@ -71,7 +71,7 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
 
         PixelRect guessedDataArea = new(0, MeasurementWidth, MeasurementHeight, 0);
         GenerateTicks(guessedDataArea, paint);
-        float guessedAxisSize = Axis.Measure(paint);
+        var guessedAxisSize = Axis.Measure(paint);
         return Width + guessedAxisSize;
     }
 
@@ -83,9 +83,9 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
     /// <returns>The complete color bar panel rectangle.</returns>
     public PixelRect GetPanelRect(PixelRect dataRect, float size, float offset, Paint paint)
     {
-        PixelRect bmpRect = GetColormapBitmapRect(dataRect, offset);
+        var bmpRect = GetColormapBitmapRect(dataRect, offset);
         GenerateTicks(dataRect, paint);
-        float axisSize = Axis.Measure(paint);
+        var axisSize = Axis.Measure(paint);
         return Edge switch
         {
             Edge.Left => bmpRect.ExpandX(bmpRect.Left - axisSize),
@@ -107,7 +107,7 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
             return;
         }
 
-        PixelRect colormapRect = GetColormapBitmapRect(rp.DataRect, offset);
+        var colormapRect = GetColormapBitmapRect(rp.DataRect, offset);
         RenderColorbarBitmap(rp, colormapRect);
         RenderColorbarAxis(rp, colormapRect, size);
     }
@@ -146,7 +146,7 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
     /// <param name="colormapRect">The bitmap destination rectangle.</param>
     private void RenderColorbarBitmap(RenderPack rp, PixelRect colormapRect)
     {
-        using Image bmp = Edge.IsVertical() ? Source.Colormap.GetImageVertical() : Source.Colormap.GetImageHorizontal();
+        using var bmp = Edge.IsVertical() ? Source.Colormap.GetImageVertical() : Source.Colormap.GetImageHorizontal();
         rp.Paint.ResizeFilter = ResizeFilter.Bicubic;
         Drawing.DrawImage(rp.Canvas, bmp, colormapRect, rp.Paint);
     }
@@ -158,13 +158,13 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
     private void RenderColorbarAxis(RenderPack rp, PixelRect colormapRect, float size)
     {
         GenerateTicks(rp.DataRect, rp.Paint);
-        float axisSize = Edge switch
+        var axisSize = Edge switch
         {
             Edge.Left or Edge.Right => size - colormapRect.Width,
             Edge.Bottom or Edge.Top => size - colormapRect.Height,
             _ => throw new ArgumentOutOfRangeException(nameof(Edge), Edge, UnknownEdgeMessage)
         };
-        float axisOffset = Edge switch
+        var axisOffset = Edge switch
         {
             Edge.Left => rp.DataRect.Left - colormapRect.Left,
             Edge.Right => colormapRect.Right - rp.DataRect.Right,
@@ -180,10 +180,10 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
     /// <param name="paint">The paint object used to measure tick labels.</param>
     private void GenerateTicks(PixelRect dataRect, Paint paint)
     {
-        Range range = Source.GetRange();
+        var range = Source.GetRange();
         Axis.Min = range.Min;
         Axis.Max = range.Max;
-        float edgeLength = Edge.IsVertical() ? dataRect.Height : dataRect.Width;
+        var edgeLength = Edge.IsVertical() ? dataRect.Height : dataRect.Width;
         Axis.RegenerateTicks(edgeLength, paint);
     }
 }

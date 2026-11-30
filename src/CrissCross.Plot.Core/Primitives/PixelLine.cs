@@ -116,8 +116,8 @@ public readonly struct PixelLine : IEquatable<PixelLine>
     /// <returns>The translated line.</returns>
     public PixelLine BackedUpBy(float distance)
     {
-        float deltaX = distance * (float)Math.Cos(SlopeRadians);
-        float deltaY = distance * (float)Math.Sin(SlopeRadians);
+        var deltaX = distance * (float)Math.Cos(SlopeRadians);
+        var deltaY = distance * (float)Math.Sin(SlopeRadians);
         return WithDelta(deltaX, deltaY);
     }
 
@@ -133,8 +133,7 @@ public readonly struct PixelLine : IEquatable<PixelLine>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional default is part of the existing public API.")]
     public float X(float y = 0)
     {
-        float deltaX = Y1 - y;
-        return X1 - (deltaX * Slope);
+        return X1 - ((Y1 - y) * Slope);
     }
 
     /// <summary>Returns the Y position on the line at the given X.</summary>

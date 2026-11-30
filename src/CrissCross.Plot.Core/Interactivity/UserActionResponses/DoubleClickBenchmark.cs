@@ -12,7 +12,7 @@ public class DoubleClickBenchmark(MouseButton button) : DoubleClickResponse(butt
     /// <param name="pixel">The clicked pixel position.</param>
     public static void ToggleBenchmarkVisibility(IPlotControl plotControl, Pixel pixel)
     {
-        Plot? plot = plotControl.GetPlotAtPixel(pixel);
+        var plot = plotControl.GetPlotAtPixel(pixel);
         if (plot is null)
         {
             return;

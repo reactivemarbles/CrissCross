@@ -40,7 +40,7 @@ public class VerticalSpan : AxisSpan
         PixelRangeY vert = new(Axes.GetPixelY(Bottom), Axes.GetPixelY(Top));
         if (vert.Span < 1)
         {
-            float middle = (vert.Top + vert.Bottom) / Constants.HalfRangeDivisor;
+            var middle = (vert.Top + vert.Bottom) / Constants.HalfRangeDivisor;
             vert = new(middle - Constants.HalfPixel, middle + Constants.HalfPixel);
         }
 
@@ -86,7 +86,7 @@ public class VerticalSpan : AxisSpan
         }
         else
         {
-            double verticalDelta = start.MouseStart.Y - mouseNow.Y;
+            var verticalDelta = start.MouseStart.Y - mouseNow.Y;
             Y1 = start.OriginalRange.Min - verticalDelta;
             Y2 = start.OriginalRange.Max - verticalDelta;
         }

@@ -29,7 +29,7 @@ public class LegendPanel(Legend legend) : PanelBase
             _ = Legend.GetImage();
         }
 
-        PixelSize size = Legend.LastRenderSize;
+        var size = Legend.LastRenderSize;
         return Edge.IsVertical()
             ? size.Width + Padding.Horizontal
             : size.Height + Padding.Vertical;
@@ -41,8 +41,8 @@ public class LegendPanel(Legend legend) : PanelBase
     /// <param name="offset">The distance from the data rectangle.</param>
     public override void Render(RenderPack rp, float size, float offset)
     {
-        PixelRect rect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
-        bool originalVisibility = Legend.IsVisible;
+        var rect = GetPanelRect(rp.DataRect, size, offset, rp.Paint);
+        var originalVisibility = Legend.IsVisible;
         Legend.IsVisible = true;
         Legend.Render(rp.Canvas, rp.Paint, rect, Alignment);
         Legend.IsVisible = originalVisibility;

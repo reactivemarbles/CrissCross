@@ -21,7 +21,7 @@ public class MultiplotSharedAxisManager : IMultiplotPreRenderAction
         _plotsWithSharedX.AddRange(plots);
 
         // reset remembered axis limits to force realignment on the next render
-        foreach (Plot plot in plots)
+        foreach (var plot in plots)
         {
             plot.RenderManager.ForgetLastRender();
         }
@@ -35,7 +35,7 @@ public class MultiplotSharedAxisManager : IMultiplotPreRenderAction
         _plotsWithSharedY.AddRange(plots);
 
         // reset remembered axis limits to force realignment on the next render
-        foreach (Plot plot in plots)
+        foreach (var plot in plots)
         {
             plot.RenderManager.ForgetLastRender();
         }
@@ -44,17 +44,17 @@ public class MultiplotSharedAxisManager : IMultiplotPreRenderAction
     /// <summary>Updates the linked plots to match the first plot with changed limits.</summary>
     public void UpdateSharedPlotAxisLimits()
     {
-        Plot? parentPlotX = GetFirstPlotWithChangedLimitsX();
+        var parentPlotX = GetFirstPlotWithChangedLimitsX();
         if (parentPlotX is not null)
         {
-            AxisLimits parentLimits = parentPlotX.Axes.GetLimits();
+            var parentLimits = parentPlotX.Axes.GetLimits();
             _plotsWithSharedX.ForEach(x => x.Axes.SetLimitsX(parentLimits));
         }
 
-        Plot? parentPlotY = GetFirstPlotWithChangedLimitsY();
+        var parentPlotY = GetFirstPlotWithChangedLimitsY();
         if (parentPlotY is not null)
         {
-            AxisLimits parentLimits = parentPlotY.Axes.GetLimits();
+            var parentLimits = parentPlotY.Axes.GetLimits();
             _plotsWithSharedY.ForEach(x => x.Axes.SetLimitsY(parentLimits));
         }
     }
@@ -86,8 +86,7 @@ public class MultiplotSharedAxisManager : IMultiplotPreRenderAction
         foreach (var plot in _plotsWithSharedY)
         {
             var oldRange = plot.Axes.GetLimits().VerticalRange;
-            var newRange = plot.LastRender.AxisLimits.VerticalRange;
-            if (oldRange != newRange)
+            if (oldRange != plot.LastRender.AxisLimits.VerticalRange)
             {
                 return plot;
             }

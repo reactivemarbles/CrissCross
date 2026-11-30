@@ -273,11 +273,13 @@ public sealed class MauiNativeControlTests
         var toolbar = (HorizontalStackLayout)((ScrollView)((Grid)chart.Content).Children[1]).Content;
         foreach (var item in toolbar.Children)
         {
-            if (item is Button button && button.Text == caption)
+            if (!(item is Button button) || button.Text != caption)
             {
-                ((IButtonController)button).SendClicked();
-                return;
+                continue;
             }
+
+            ((IButtonController)button).SendClicked();
+            return;
         }
 
         throw new InvalidOperationException("Missing toolbar button.");

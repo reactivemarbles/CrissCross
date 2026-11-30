@@ -25,15 +25,15 @@ public class FinancialDataGenerator(int? seed = null)
     public OHLC[] RandomWalk(int count)
     {
         const double scale = 1.0;
-        OHLC[] ohlcs = new OHLC[count];
+        var ohlcs = new OHLC[count];
 
-        double open = _randomData.RandomNumber(MinimumStartingPrice * scale, MaximumStartingPrice * scale);
+        var open = _randomData.RandomNumber(MinimumStartingPrice * scale, MaximumStartingPrice * scale);
 
         for (int i = 0; i < count; i++)
         {
-            double close = open + _randomData.RandomNumber(-scale, scale);
-            double high = Math.Max(open, close) + _randomData.RandomNumber(0, scale);
-            double low = Math.Min(open, close) - _randomData.RandomNumber(0, scale);
+            var close = open + _randomData.RandomNumber(-scale, scale);
+            var high = Math.Max(open, close) + _randomData.RandomNumber(0, scale);
+            var low = Math.Min(open, close) - _randomData.RandomNumber(0, scale);
             ohlcs[i] = new(open, high, low, close);
             open = close + _randomData.RandomNumber(-scale / OpeningPriceMovementDivisor, scale / OpeningPriceMovementDivisor);
         }
@@ -47,9 +47,9 @@ public class FinancialDataGenerator(int? seed = null)
     public OHLC[] OHLCsByMinute(int count)
     {
         DateTime start = new(2024, 9, 24, 9, 30, 0, DateTimeKind.Unspecified);
-        TimeSpan delta = TimeSpan.FromMinutes(1);
-        DateTime[] dates = Generate.Consecutive(count, start, delta);
-        OHLC[] ohlcs = RandomWalk(count);
+        var delta = TimeSpan.FromMinutes(1);
+        var dates = Generate.Consecutive(count, start, delta);
+        var ohlcs = RandomWalk(count);
 
         for (int i = 0; i < count; i++)
         {

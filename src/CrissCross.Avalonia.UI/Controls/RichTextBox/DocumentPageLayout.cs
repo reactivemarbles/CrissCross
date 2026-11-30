@@ -51,13 +51,15 @@ internal static class DocumentPageLayout
             height += line.Height;
             top += line.Height;
             end = line.End;
-            if (line.BreakAfter)
+            if (!line.BreakAfter)
             {
-                pages.Add(new(pageTop, height, start, end, height > contentHeight));
-                pageTop = top;
-                height = 0;
-                start = end;
+                continue;
             }
+
+            pages.Add(new(pageTop, height, start, end, height > contentHeight));
+            pageTop = top;
+            height = 0;
+            start = end;
         }
 
         if (NeedsFinalPage(lines, pages.Count, height))

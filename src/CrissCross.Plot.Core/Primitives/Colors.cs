@@ -665,7 +665,7 @@ public readonly struct Colors
     /// <returns>An empty array when <paramref name="count"/> is zero.</returns>
     public static Color[] RandomHue(int count)
     {
-        Color[] colors = new Color[count];
+        var colors = new Color[count];
 
         for (int i = 0; i < count; i++)
         {
@@ -680,11 +680,11 @@ public readonly struct Colors
     /// <returns>An empty sequence when <paramref name="count"/> is zero.</returns>
     public static IEnumerable<Color> Rainbow(int count)
     {
-        Color[] colors = new Color[count];
+        var colors = new Color[count];
 
         for (int i = 0; i < count; i++)
         {
-            float hue = (float)i / count;
+            var hue = (float)i / count;
             const float saturation = 1;
             const float luminosity = 0.5F;
             colors[i] = Color.FromHSL(hue, saturation, luminosity);

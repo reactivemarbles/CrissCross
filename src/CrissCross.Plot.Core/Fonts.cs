@@ -62,8 +62,8 @@ public static class Fonts
     /// <param name="italic">Whether the font should use italic slant.</param>
     public static void AddFontFile(string name, string path, bool bold, bool italic)
     {
-        FontWeight weight = bold ? FontWeight.Bold : FontWeight.Normal;
-        FontSlant slant = italic ? FontSlant.Italic : FontSlant.Upright;
+        var weight = bold ? FontWeight.Bold : FontWeight.Normal;
+        var slant = italic ? FontSlant.Italic : FontSlant.Upright;
         const FontSpacing width = FontSpacing.Normal;
         FileFontResolver resolver = new(name, path, weight, slant, width);
         FontResolvers.Add(resolver);
@@ -112,17 +112,19 @@ public static class Fonts
             return cachedTypeface;
         }
 
-        foreach (IFontResolver resolver in FontResolvers)
+        foreach (var resolver in FontResolvers)
         {
-            SKTypeface? resolvedTypeface = resolver.CreateTypeface(fontName, weight, slant, spacing);
-            if (resolvedTypeface is not null)
+            var resolvedTypeface = resolver.CreateTypeface(fontName, weight, slant, spacing);
+            if (resolvedTypeface is null)
             {
-                _ = TypefaceCache.TryAdd(typefaceCacheKey, resolvedTypeface);
-                return resolvedTypeface;
+                continue;
             }
+
+            _ = TypefaceCache.TryAdd(typefaceCacheKey, resolvedTypeface);
+            return resolvedTypeface;
         }
 
-        SKTypeface defaultTypeface = SystemFontResolver.CreateDefaultTypeface();
+        var defaultTypeface = SystemFontResolver.CreateDefaultTypeface();
         _ = TypefaceCache.TryAdd(typefaceCacheKey, defaultTypeface);
         return defaultTypeface;
     }
@@ -134,8 +136,8 @@ public static class Fonts
     /// <returns>The matching typeface, or the default typeface when no resolver matches.</returns>
     public static SKTypeface GetTypeface(string fontName, bool bold, bool italic)
     {
-        FontWeight weight = bold ? FontWeight.Bold : FontWeight.Normal;
-        FontSlant slant = italic ? FontSlant.Italic : FontSlant.Upright;
+        var weight = bold ? FontWeight.Bold : FontWeight.Normal;
+        var slant = italic ? FontSlant.Italic : FontSlant.Upright;
         const FontSpacing width = FontSpacing.Normal;
         return GetTypeface(fontName, weight, slant, width);
     }
@@ -148,8 +150,8 @@ public static class Fonts
     /// <returns>The matching typeface, or the default typeface when no resolver matches.</returns>
     public static SKTypeface GetTypeface(string fontName, bool bold, bool italic, FontSpacing width)
     {
-        FontWeight weight = bold ? FontWeight.Bold : FontWeight.Normal;
-        FontSlant slant = italic ? FontSlant.Italic : FontSlant.Upright;
+        var weight = bold ? FontWeight.Bold : FontWeight.Normal;
+        var slant = italic ? FontSlant.Italic : FontSlant.Upright;
         return GetTypeface(fontName, weight, slant, width);
     }
 
@@ -171,10 +173,10 @@ public static class Fonts
             return Fonts.Default;
         }
 
-        string defaultFontFamily = GetDefaultFontFamily(); // Should use the CrissCross.Plot default font instead
-        List<int> standaloneCodePoints = GetStandaloneCodePoints(text);
+        var defaultFontFamily = GetDefaultFontFamily(); // Should use the CrissCross.Plot default font instead
+        var standaloneCodePoints = GetStandaloneCodePoints(text);
 
-        List<string> candidateFontNames = GetCandidateFontsForString(standaloneCodePoints);
+        var candidateFontNames = GetCandidateFontsForString(standaloneCodePoints);
 
         if (candidateFontNames.Count == 0)
         {
@@ -188,17 +190,19 @@ public static class Fonts
             return defaultFontFamily;
         }
 
-        string bestFontName = candidateFontNames[0];
-        int fewestMissingGlyphs = CountMissingGlyphs(bestFontName, standaloneCodePoints);
+        var bestFontName = candidateFontNames[0];
+        var fewestMissingGlyphs = CountMissingGlyphs(bestFontName, standaloneCodePoints);
         for (int i = 1; i < candidateFontNames.Count; i++)
         {
-            string candidateFontName = candidateFontNames[i];
-            int missingGlyphCount = CountMissingGlyphs(candidateFontName, standaloneCodePoints);
-            if (missingGlyphCount < fewestMissingGlyphs)
+            var candidateFontName = candidateFontNames[i];
+            var missingGlyphCount = CountMissingGlyphs(candidateFontName, standaloneCodePoints);
+            if (missingGlyphCount >= fewestMissingGlyphs)
             {
-                bestFontName = candidateFontName;
-                fewestMissingGlyphs = missingGlyphCount;
+                continue;
             }
+
+            bestFontName = candidateFontName;
+            fewestMissingGlyphs = missingGlyphCount;
         }
 
         return bestFontName;
@@ -208,7 +212,7 @@ public static class Fonts
     /// <returns>The system default font family, or an empty string when unavailable.</returns>
     public static string GetDefaultFontFamily()
     {
-        using SKTypeface typeface = SKFontManager.Default.MatchCharacter(' ');
+        using var typeface = SKFontManager.Default.MatchCharacter(' ');
 
         return typeface is not null ? typeface.FamilyName : string.Empty;
     }
@@ -220,9 +224,9 @@ public static class Fonts
     {
         HashSet<string> candidateFontNames = []; // Using HashSet to avoid duplicates
 
-        foreach (int standaloneCodePoint in standaloneCodePoints)
+        foreach (var standaloneCodePoint in standaloneCodePoints)
         {
-            using SKTypeface? typeface = SKFontManager.Default.MatchCharacter(standaloneCodePoint);
+            using var typeface = SKFontManager.Default.MatchCharacter(standaloneCodePoint);
             if (typeface is not null)
             {
                 _ = candidateFontNames.Add(typeface.FamilyName);
@@ -240,13 +244,13 @@ public static class Fonts
     /// <returns>The number of missing glyphs, or <see cref="int.MaxValue"/> when the typeface is unavailable.</returns>
     public static int CountMissingGlyphs(string fontName, List<int> standaloneCodePoints)
     {
-        int missingGlyphCount = 0;
+        var missingGlyphCount = 0;
 
         using var typeface = SKTypeface.FromFamilyName(fontName);
         if (typeface is not null)
         {
             using SKFont font = new(typeface);
-            foreach (int standaloneCodePoint in standaloneCodePoints)
+            foreach (var standaloneCodePoint in standaloneCodePoints)
             {
                 if (!font.ContainsGlyph(standaloneCodePoint))
                 {
@@ -255,7 +259,7 @@ public static class Fonts
             }
 
             StringBuilder text = new();
-            foreach (int codePoint in standaloneCodePoints)
+            foreach (var codePoint in standaloneCodePoints)
             {
                 _ = text.Append(char.ConvertFromUtf32(codePoint));
             }
@@ -275,9 +279,9 @@ public static class Fonts
     /// <returns>The code points that occur as standalone text elements.</returns>
     public static List<int> GetStandaloneCodePoints(string inputText)
     {
-        List<string> textElements = ConvertStringToTextElements(inputText);
+        var textElements = ConvertStringToTextElements(inputText);
         List<List<int>> codePoints = [];
-        foreach (string textElement in textElements)
+        foreach (var textElement in textElements)
         {
             codePoints.Add(ConvertTextElementToUtf32CodePoints(textElement));
         }
@@ -297,7 +301,7 @@ public static class Fonts
         // Return as a flattened list of the remaining standalone code points.
         List<int> codePoints = [];
 
-        foreach (List<int> codePointList in codePointLists)
+        foreach (var codePointList in codePointLists)
         {
             if (codePointList.Count == 1)
             {
@@ -315,10 +319,10 @@ public static class Fonts
     {
         List<string> resultList = [];
 
-        TextElementEnumerator chars = StringInfo.GetTextElementEnumerator(textString);
+        var chars = StringInfo.GetTextElementEnumerator(textString);
         while (chars.MoveNext())
         {
-            string textElement = chars.GetTextElement();
+            var textElement = chars.GetTextElement();
 
             resultList.Add(textElement);
         }
@@ -334,12 +338,12 @@ public static class Fonts
         const int SurrogatePairCodeUnitLength = 2;
         List<int> resultList = [];
 
-        int i = 0;
+        var i = 0;
         while (i < textElement.Length)
         {
             // ArgumentOutOfRangeException is possible for malformed input strings,
             // we let that propagate up to the user
-            int codePoint = char.ConvertToUtf32(textElement, i);
+            var codePoint = char.ConvertToUtf32(textElement, i);
             resultList.Add(codePoint);
 
             // Did we consume one or two chars?

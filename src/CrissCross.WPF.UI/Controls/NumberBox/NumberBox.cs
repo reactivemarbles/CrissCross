@@ -113,10 +113,7 @@ public partial class NumberBox : TextBox
     }
 
     /// <inheritdoc />
-    public NumberBox()
-    {
-        NumberFormatter ??= GetRegionalSettingsAwareDecimalFormatter();
-    }
+    public NumberBox() => NumberFormatter ??= GetRegionalSettingsAwareDecimalFormatter();
 
     /// <summary>Occurs after the user triggers evaluation of new input by pressing the Enter key, clicking a spin
     /// button, or by changing focus.</summary>

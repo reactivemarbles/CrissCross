@@ -119,7 +119,7 @@ public sealed class PublicValueSurfaceTests
     public async Task NativeRectangles_ProjectGeometryAndValueSemantics()
     {
         RECT rectangle = new() { Left = InitialLeft, Top = InitialTop, Right = InitialRight, Bottom = InitialBottom, };
-        RECT union = RECT.Union(
+        var union = RECT.Union(
             rectangle,
             new RECT { Left = UnionLeft, Top = UnionTop, Right = UnionRight, Bottom = UnionBottom, });
         rectangle.Offset(HorizontalOffset, VerticalOffset);
@@ -146,19 +146,19 @@ public sealed class PublicValueSurfaceTests
     public async Task LongAndReactiveRectangles_ProjectEquivalentGeometry()
     {
         RECTL rectangle = new() { Left = InitialLeft, Top = InitialTop, Right = InitialRight, Bottom = InitialBottom, };
-        RECTL union = RECTL.Union(
+        var union = RECTL.Union(
             rectangle,
             new RECTL { Left = UnionLeft, Top = UnionTop, Right = UnionRight, Bottom = UnionBottom, });
         rectangle.Offset(HorizontalOffset, VerticalOffset);
 
         ReactiveRect reactive = new() { Left = InitialLeft, Top = InitialTop, Right = InitialRight, Bottom = InitialBottom, };
-        ReactiveRect reactiveUnion = ReactiveRect.Union(
+        var reactiveUnion = ReactiveRect.Union(
             reactive,
             new ReactiveRect { Left = UnionLeft, Top = UnionTop, Right = UnionRight, Bottom = UnionBottom, });
         reactive.Offset(HorizontalOffset, VerticalOffset);
 
         ReactiveRectLong reactiveLong = new() { Left = InitialLeft, Top = InitialTop, Right = InitialRight, Bottom = InitialBottom, };
-        ReactiveRectLong reactiveLongUnion = ReactiveRectLong.Union(
+        var reactiveLongUnion = ReactiveRectLong.Union(
             reactiveLong,
             new ReactiveRectLong { Left = UnionLeft, Top = UnionTop, Right = UnionRight, Bottom = UnionBottom, });
         reactiveLong.Offset(HorizontalOffset, VerticalOffset);

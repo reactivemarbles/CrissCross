@@ -12,7 +12,7 @@ internal sealed class FilledCircle : IMarker
     /// <inheritdoc/>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float radius = size / HalfSizeDivisor;
+        var radius = size / HalfSizeDivisor;
 
         Drawing.FillCircle(canvas, center, radius, markerStyle.FillStyle, paint);
         Drawing.DrawCircle(canvas, center, radius, markerStyle.OutlineStyle, paint);

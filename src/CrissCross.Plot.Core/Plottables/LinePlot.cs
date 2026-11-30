@@ -129,7 +129,7 @@ public class LinePlot : IPlottable, IHasLine, IHasMarker, IHasLegendText
     private void DrawLine(RenderPack rp, Paint paint)
     {
         CoordinateLine line = new(Start, End);
-        PixelLine pixelLine = Axes.GetPixelLine(line);
+        var pixelLine = Axes.GetPixelLine(line);
         Drawing.DrawLine(rp.Canvas, paint, pixelLine, LineStyle);
     }
 

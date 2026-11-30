@@ -16,9 +16,9 @@ public class FillY : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendText
     /// <param name="scatter2">The second scatter series forming the other edge of the filled area.</param>
     public FillY(Scatter scatter1, Scatter scatter2)
     {
-        IReadOnlyList<Coordinates> data1 = scatter1.Data.GetScatterPoints();
-        IReadOnlyList<Coordinates> data2 = scatter2.Data.GetScatterPoints();
-        Coordinates[] data = new Coordinates[data1.Count + data2.Count];
+        var data1 = scatter1.Data.GetScatterPoints();
+        var data2 = scatter2.Data.GetScatterPoints();
+        var data = new Coordinates[data1.Count + data2.Count];
 
         for (int i = 0; i < data1.Count; i++)
         {
@@ -102,8 +102,8 @@ public class FillY : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendText
     /// <param name="items">The x-coordinate and upper/lower values for each point.</param>
     public void SetDataSource(ICollection<(double X, double Top, double Bottom)> items)
     {
-        Coordinates[] all = new Coordinates[items.Count * Constants.CoordinatesPerItem];
-        int i = 0;
+        var all = new Coordinates[items.Count * Constants.CoordinatesPerItem];
+        var i = 0;
         foreach (var item in items)
         {
             Coordinates top = new(item.X, item.Top);
@@ -121,8 +121,8 @@ public class FillY : IPlottable, IHasLine, IHasFill, IHasMarker, IHasLegendText
     /// <param name="coordinateSolver">The function that extracts x, top, and bottom values.</param>
     public void SetDataSource<T>(ICollection<T> items, Func<T, (double X, double Top, double Bottom)> coordinateSolver)
     {
-        Coordinates[] all = new Coordinates[items.Count * Constants.CoordinatesPerItem];
-        int i = 0;
+        var all = new Coordinates[items.Count * Constants.CoordinatesPerItem];
+        var i = 0;
         foreach (var item in items)
         {
             var coords = coordinateSolver(item);

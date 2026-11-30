@@ -224,9 +224,9 @@ public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegend
             return;
         }
 
-        AxisLimits limits = _plot.Axes.GetLimits(Axes);
-        AxisLimits dataLimits = GetAxisLimits();
-        AxisLimits newLimits = AxisManager.GetAxisLimits(limits, dataLimits);
+        var limits = _plot.Axes.GetLimits(Axes);
+        var dataLimits = GetAxisLimits();
+        var newLimits = AxisManager.GetAxisLimits(limits, dataLimits);
         _plot.Axes.SetLimits(newLimits, Axes.XAxis, Axes.YAxis);
     }
 
@@ -248,9 +248,9 @@ public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegend
 
         if (FillY)
         {
-            float baselinePixelY = Axes.YAxis.GetPixel(FillYValue + Data.OffsetY, rp.DataRect);
+            var baselinePixelY = Axes.YAxis.GetPixel(FillYValue + Data.OffsetY, rp.DataRect);
 
-            foreach (Pixel[] seg in segs)
+            foreach (var seg in segs)
             {
                 using SKPathBuilder builder = new();
                 builder.MoveTo(seg[0].X, seg[0].Y);
@@ -262,7 +262,7 @@ public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegend
                 PixelRect rect = new(seg);
                 builder.LineTo(rect.Right, baselinePixelY);
                 builder.LineTo(rect.Left, baselinePixelY);
-                using SKPath fill = builder.Detach();
+                using var fill = builder.Detach();
 
                 // above
                 if (baselinePixelY > rect.Top)

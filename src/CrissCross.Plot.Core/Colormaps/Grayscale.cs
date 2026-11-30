@@ -18,7 +18,6 @@ public class Grayscale : IColormap
     public Color GetColor(double position)
     {
         position = NumericConversion.Clamp(position, 0, 1);
-        byte value = (byte)(MaximumChannelValue * position);
-        return Color.Gray(value);
+        return Color.Gray((byte)(MaximumChannelValue * position));
     }
 }

@@ -305,16 +305,18 @@ internal sealed class RichTextStoryAutomationPeer : ControlAutomationPeer, IValu
             segment.StartIndex += offset;
             var role = GetSegmentRole(segment);
             var name = GetSegmentName(segment);
-            if (role != AutomationControlType.Text || !string.IsNullOrWhiteSpace(name))
+            if (role == AutomationControlType.Text && string.IsNullOrWhiteSpace(name))
             {
-                var details = new StoryDetails(
-                    $"{_identity}-{role}-{segment.StartIndex}-{segment.Length}",
-                    name,
-                    role,
-                    segment,
-                    null);
-                children.Add(new RichTextStoryAutomationPeer(_editor, _region, _presenter, details));
+                continue;
             }
+
+            var details = new StoryDetails(
+                $"{_identity}-{role}-{segment.StartIndex}-{segment.Length}",
+                name,
+                role,
+                segment,
+                null);
+            children.Add(new RichTextStoryAutomationPeer(_editor, _region, _presenter, details));
         }
 
         return children;

@@ -13,10 +13,7 @@ public class FillStyle
 
     /// <summary>Initializes a new instance of the <see cref="FillStyle"/> class with a fill color.</summary>
     /// <param name="color">The fill color.</param>
-    public FillStyle(Color color)
-    {
-        Color = color;
-    }
+    public FillStyle(Color color) => Color = color;
 
     /// <summary>Gets or sets the fill color.</summary>
     public Color Color { get; set; } = Colors.Transparent;

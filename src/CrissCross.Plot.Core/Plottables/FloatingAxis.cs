@@ -83,15 +83,15 @@ public class FloatingAxis : IPlottable
     /// <param name="rp">The render context.</param>
     public void RenderVerticalAxis(RenderPack rp)
     {
-        float x = (float)((rp.DataRect.Width * Position) + rp.DataRect.Left);
+        var x = (float)((rp.DataRect.Width * Position) + rp.DataRect.Left);
         PixelLine spineLine = new(x, rp.DataRect.Top, x, rp.DataRect.Bottom);
         Drawing.DrawLine(rp.Canvas, rp.Paint, spineLine, SpineLineStyle);
 
-        float x1 = x - (TickLength * Constants.Half);
-        float x2 = x + (TickLength * Constants.Half);
+        var x1 = x - (TickLength * Constants.Half);
+        var x2 = x + (TickLength * Constants.Half);
         foreach (var tick in TickGenerator.Ticks)
         {
-            float y = Axes.YAxis.GetPixel(tick.Position, rp.DataRect);
+            var y = Axes.YAxis.GetPixel(tick.Position, rp.DataRect);
             PixelLine tickLine = new(x1, y, x2, y);
             if (tick.IsMajor)
             {
@@ -114,15 +114,15 @@ public class FloatingAxis : IPlottable
     /// <param name="rp">The render context.</param>
     public void RenderHorizontalAxis(RenderPack rp)
     {
-        float y = (float)((rp.DataRect.Height * Position) + rp.DataRect.Top);
+        var y = (float)((rp.DataRect.Height * Position) + rp.DataRect.Top);
         PixelLine spineLine = new(rp.DataRect.Left, y, rp.DataRect.Right, y);
         Drawing.DrawLine(rp.Canvas, rp.Paint, spineLine, SpineLineStyle);
 
-        float y1 = y - (TickLength * Constants.Half);
-        float y2 = y + (TickLength * Constants.Half);
+        var y1 = y - (TickLength * Constants.Half);
+        var y2 = y + (TickLength * Constants.Half);
         foreach (var tick in TickGenerator.Ticks)
         {
-            float x = Axes.XAxis.GetPixel(tick.Position, rp.DataRect);
+            var x = Axes.XAxis.GetPixel(tick.Position, rp.DataRect);
             PixelLine tickLine = new(x, y1, x, y2);
             if (tick.IsMajor)
             {

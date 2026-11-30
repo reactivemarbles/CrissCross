@@ -131,7 +131,7 @@ public sealed class ReactivePlotStudiesCoverageTests
     {
         var staticSource = CreateStaticSource(PriceSeriesName, DefaultAxisIndex, MacdValueCount);
         var studies = ReactivePlotStudies.MovingAverageConvergenceDivergence(staticSource.Source, MovingAveragePeriod, RetainedPointLimit, MovingAveragePeriod, MacdAxisIndex);
-        List<ReactivePlotUpdate> updates = ReadFirstUpdates(studies, staticSource);
+        var updates = ReadFirstUpdates(studies, staticSource);
 
         PlotSeriesKey macdKey = new("Price MACD", MacdAxisIndex);
         PlotSeriesKey signalKey = new("Price MACD Signal", MacdAxisIndex);
@@ -154,7 +154,7 @@ public sealed class ReactivePlotStudiesCoverageTests
     {
         var staticSource = CreateStaticSource(PriceSeriesName, DefaultAxisIndex, RetainedPointLimit + FirstValue);
         var bands = ReactivePlotStudies.BollingerBands(staticSource.Source, BollingerPeriod, BollingerDeviation, BollingerAxisIndex);
-        List<ReactivePlotUpdate> updates = ReadFirstUpdates(bands, staticSource);
+        var updates = ReadFirstUpdates(bands, staticSource);
 
         PlotSeriesKey middleKey = new("Price Bollinger Middle", BollingerAxisIndex);
         PlotSeriesKey upperKey = new("Price Bollinger Upper", BollingerAxisIndex);
@@ -177,7 +177,7 @@ public sealed class ReactivePlotStudiesCoverageTests
     {
         var staticSource = CreateStaticSource(MarketSeriesName, DefaultAxisIndex, IchimokuValueCount);
         var studies = ReactivePlotStudies.Ichimoku(staticSource.Source, IchimokuAxisIndex);
-        List<ReactivePlotUpdate> updates = ReadFirstUpdates(studies, staticSource);
+        var updates = ReadFirstUpdates(studies, staticSource);
 
         await Assert.That(updates).Count().IsEqualTo(ExpectedIchimokuStudyCount);
         PlotSeriesKey conversionKey = new("Market Ichimoku Conversion", IchimokuAxisIndex);

@@ -103,8 +103,8 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     /// <returns>The limits occupied by the data.</returns>
     public AxisLimits GetAxisLimits()
     {
-        CoordinateRange rangeX = Data.GetRangeX();
-        CoordinateRange rangeY = Data.GetRangeY(rangeX);
+        var rangeX = Data.GetRangeX();
+        var rangeY = Data.GetRangeY(rangeX);
 
         return Rotated
             ? new AxisLimits(rangeY, rangeX)
@@ -124,37 +124,39 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
         Justification = "The optional default preserves the established public call signature.")]
     public DataPoint GetNearest(Coordinates mouseLocation, PixelRect dataRect, float maxDistance = 15)
     {
-        double pixelsPerUnitX = dataRect.Width / Axes.XAxis.GetRange().Span;
-        double pixelsPerUnitY = dataRect.Height / Axes.YAxis.GetRange().Span;
+        var pixelsPerUnitX = dataRect.Width / Axes.XAxis.GetRange().Span;
+        var pixelsPerUnitY = dataRect.Height / Axes.YAxis.GetRange().Span;
 
         double maxDistanceSquared = maxDistance * maxDistance;
-        double closestDistanceSquared = double.PositiveInfinity;
+        var closestDistanceSquared = double.PositiveInfinity;
 
-        int closestIndex = 0;
-        double closestX = double.PositiveInfinity;
-        double closestY = double.PositiveInfinity;
+        var closestIndex = 0;
+        var closestX = double.PositiveInfinity;
+        var closestY = double.PositiveInfinity;
 
         for (int i = 0; i < Data.Coordinates.Count; i++)
         {
-            double x = Data.Coordinates[i].X + Data.XOffset;
-            double y = (Data.Coordinates[i].Y * Data.YScale) + Data.YOffset;
+            var x = Data.Coordinates[i].X + Data.XOffset;
+            var y = (Data.Coordinates[i].Y * Data.YScale) + Data.YOffset;
 
             if (Rotated)
             {
                 (x, y) = (y, x);
             }
 
-            double deltaX = (x - mouseLocation.X) * pixelsPerUnitX;
-            double deltaY = (y - mouseLocation.Y) * pixelsPerUnitY;
-            double distanceSquared = (deltaX * deltaX) + (deltaY * deltaY);
+            var deltaX = (x - mouseLocation.X) * pixelsPerUnitX;
+            var deltaY = (y - mouseLocation.Y) * pixelsPerUnitY;
+            var distanceSquared = (deltaX * deltaX) + (deltaY * deltaY);
 
-            if (distanceSquared <= closestDistanceSquared)
+            if (!(distanceSquared <= closestDistanceSquared))
             {
-                closestDistanceSquared = distanceSquared;
-                closestX = x;
-                closestY = y;
-                closestIndex = i;
+                continue;
             }
+
+            closestDistanceSquared = distanceSquared;
+            closestX = x;
+            closestY = y;
+            closestIndex = i;
         }
 
         if (closestDistanceSquared > maxDistanceSquared)
@@ -192,8 +194,8 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
             pixelsPerUnit = dataRect.Width / Axes.XAxis.GetRange().Span;
         }
 
-        int i = Data.GetIndex(mouseLocation.X); // TODO: check the index after too?
-        double distance = (Data.Coordinates[i].X + Data.XOffset - mouseLocation.X) * pixelsPerUnit;
+        var i = Data.GetIndex(mouseLocation.X); // TODO: check the index after too?
+        var distance = (Data.Coordinates[i].X + Data.XOffset - mouseLocation.X) * pixelsPerUnit;
         return distance <= maxDistance
             ? new DataPoint(Data.Coordinates[i].X, Data.Coordinates[i].Y, i)
             : DataPoint.None;
@@ -203,11 +205,11 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     /// <param name="rp">The render pack containing the canvas and paint.</param>
     public virtual void Render(RenderPack rp)
     {
-        Pixel[] markerPixels = Rotated
+        var markerPixels = Rotated
             ? Data.GetPixelsToDrawVertically(rp, Axes, ConnectStyle)
             : Data.GetPixelsToDrawHorizontally(rp, Axes, ConnectStyle);
 
-        IReadOnlyList<Pixel> linePixels = ConnectStyle switch
+        var linePixels = ConnectStyle switch
         {
             ConnectStyle.Straight => markerPixels,
             ConnectStyle.StepHorizontal => Scatter.GetStepDisplayPixels(markerPixels, true),
@@ -234,7 +236,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     /// <param name="y">The Y value to add.</param>
     public void Add(double y)
     {
-        double x = Data.Coordinates.Count == 0 ? 0 : Data.Coordinates[^1].X + Period;
+        var x = Data.Coordinates.Count == 0 ? 0 : Data.Coordinates[^1].X + Period;
         Add(x, y);
     }
 
@@ -242,7 +244,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     /// <param name="ys">The Y values to add.</param>
     public void Add(IEnumerable<double> ys)
     {
-        foreach (double y in ys)
+        foreach (var y in ys)
         {
             Add(y);
         }
@@ -291,25 +293,25 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     /// <param name="plot">The plot whose axes are updated.</param>
     public void UpdateAxisLimits(Plot plot)
     {
-        bool firstTimeRenderingData = !Data.WasRendered;
+        var firstTimeRenderingData = !Data.WasRendered;
 
         IAxis horizontalAxis = Rotated ? Axes.YAxis : Axes.XAxis;
         IAxis verticalAxis = Rotated ? Axes.XAxis : Axes.YAxis;
 
-        CoordinateRange dataRangeX = Data.GetRangeX();
-        CoordinateRange viewRangeX = firstTimeRenderingData
+        var dataRangeX = Data.GetRangeX();
+        var viewRangeX = firstTimeRenderingData
             ? dataRangeX
             : horizontalAxis.GetRange().Rectified();
 
-        CoordinateRange newRangeX = AxisManager.GetRangeX(viewRangeX, dataRangeX);
+        var newRangeX = AxisManager.GetRangeX(viewRangeX, dataRangeX);
 
         // Get the Y range only for the newly calculated X range
-        CoordinateRange dataRangeY = Data.GetRangeY(newRangeX);
-        CoordinateRange viewRangeY = firstTimeRenderingData
+        var dataRangeY = Data.GetRangeY(newRangeX);
+        var viewRangeY = firstTimeRenderingData
             ? dataRangeY
             : verticalAxis.GetRange().Rectified();
 
-        CoordinateRange newRangeY = AxisManager.GetRangeY(viewRangeY, dataRangeY);
+        var newRangeY = AxisManager.GetRangeY(viewRangeY, dataRangeY);
 
         if (Rotated)
         {

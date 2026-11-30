@@ -12,9 +12,9 @@ public class Rows : IMultiplotLayout
     /// <returns>The subplot rectangles in row order.</returns>
     public PixelRect[] GetSubplotRectangles(SubplotCollection subplots, PixelRect figureRect)
     {
-        PixelRect[] rectangles = new PixelRect[subplots.Count];
+        var rectangles = new PixelRect[subplots.Count];
 
-        double fractionPerRow = 1.0 / subplots.Count;
+        var fractionPerRow = 1.0 / subplots.Count;
         for (int i = 0; i < subplots.Count; i++)
         {
             FractionRect fr = new(0, fractionPerRow * i, 1, fractionPerRow);

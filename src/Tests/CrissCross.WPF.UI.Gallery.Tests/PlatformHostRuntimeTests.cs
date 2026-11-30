@@ -61,7 +61,7 @@ public sealed class PlatformHostRuntimeTests
     /// <returns>The observable navigation state.</returns>
     private static NavigationHostSnapshot ExerciseNavigationHosts()
     {
-        IScheduler previousMainThreadScheduler = RxSchedulers.MainThreadScheduler;
+        var previousMainThreadScheduler = RxSchedulers.MainThreadScheduler;
         RxSchedulers.MainThreadScheduler = ImmediateScheduler.Instance;
         try
         {
@@ -157,8 +157,8 @@ public sealed class PlatformHostRuntimeTests
 
             browser.GoBack();
             browser.GoForward();
-            bool reloadRequiresInitialization = ThrowsBeforeCoreInitialization(browser.Reload);
-            bool stopRequiresInitialization = ThrowsBeforeCoreInitialization(browser.Stop);
+            var reloadRequiresInitialization = ThrowsBeforeCoreInitialization(browser.Reload);
+            var stopRequiresInitialization = ThrowsBeforeCoreInitialization(browser.Stop);
 
             browser.Dispose();
             DrainDispatcher();
@@ -166,7 +166,6 @@ public sealed class PlatformHostRuntimeTests
             var parentClearedAfterDispose = !browser.IsParentWindowAssigned;
             var disposedAfterExplicitDispose = browser.IsDisposed;
             browser.Dispose();
-            var disposeIsIdempotent = browser.IsDisposed;
 
             return new(
                 browser.AllowExternalDrop,
@@ -182,7 +181,7 @@ public sealed class PlatformHostRuntimeTests
                 hostClearedAfterDispose,
                 parentClearedAfterDispose,
                 disposedAfterExplicitDispose,
-                disposeIsIdempotent);
+                browser.IsDisposed);
         }
         finally
         {

@@ -187,7 +187,7 @@ public class Bar : IHasFill, IHasLine
     /// <param name="axes">The axes used to transform coordinates.</param>
     public void RenderBody(RenderPack rp, IAxes axes)
     {
-        PixelRect rect = axes.GetPixelRect(Rect);
+        var rect = axes.GetPixelRect(Rect);
 
         Drawing.FillRectangle(rp.Canvas, rect, rp.Paint, FillStyle);
         Drawing.DrawRectangle(rp.Canvas, rect, rp.Paint, LineStyle);
@@ -197,10 +197,10 @@ public class Bar : IHasFill, IHasLine
             return;
         }
 
-        foreach (CoordinateLine line in ErrorLines)
+        foreach (var line in ErrorLines)
         {
-            Pixel pt1 = axes.GetPixel(line.Start);
-            Pixel pt2 = axes.GetPixel(line.End);
+            var pt1 = axes.GetPixel(line.Start);
+            var pt2 = axes.GetPixel(line.End);
             PixelLine pixelLine = new(pt1, pt2);
             Drawing.DrawLine(rp.Canvas, rp.Paint, pixelLine, LineStyle);
         }
@@ -212,8 +212,8 @@ public class Bar : IHasFill, IHasLine
     /// <param name="labelStyle">The style used to render the label.</param>
     public void RenderText(RenderPack rp, IAxes axes, LabelStyle labelStyle)
     {
-        PixelRect rect = axes.GetPixelRect(Rect);
-        Paint paint = rp.Paint;
+        var rect = axes.GetPixelRect(Rect);
+        var paint = rp.Paint;
 
         if (CenterLabel)
         {
@@ -222,31 +222,31 @@ public class Bar : IHasFill, IHasLine
             return;
         }
 
-        bool labelAboveBarTop = Value >= LabelInvertWhenValueBelow;
+        var labelAboveBarTop = Value >= LabelInvertWhenValueBelow;
 
         if (Orientation == Orientation.Vertical)
         {
-            float horizontalPosition = rect.HorizontalCenter;
-            float verticalPosition = labelAboveBarTop ? rect.Top : rect.Bottom;
+            var horizontalPosition = rect.HorizontalCenter;
+            var verticalPosition = labelAboveBarTop ? rect.Top : rect.Bottom;
             labelStyle.Alignment = labelAboveBarTop ? Alignment.LowerCenter : Alignment.UpperCenter;
             Pixel labelPixel = labelAboveBarTop ? new(horizontalPosition, verticalPosition - LabelOffset) : new(horizontalPosition, verticalPosition + LabelOffset);
             labelStyle.Render(rp.Canvas, labelPixel, paint);
         }
         else
         {
-            MeasuredText measured = labelStyle.Measure(labelStyle.Text, paint);
+            var measured = labelStyle.Measure(labelStyle.Text, paint);
 
             if (Value < 0)
             {
-                float horizontalPosition = rect.LeftCenter.X - (LabelOffset + (measured.Width / HalfDivisor));
-                float verticalPosition = rect.LeftCenter.Y + (measured.Height / HalfDivisor);
+                var horizontalPosition = rect.LeftCenter.X - (LabelOffset + (measured.Width / HalfDivisor));
+                var verticalPosition = rect.LeftCenter.Y + (measured.Height / HalfDivisor);
                 Pixel labelPixel = new(horizontalPosition, verticalPosition);
                 labelStyle.Render(rp.Canvas, labelPixel, paint);
             }
             else
             {
-                float horizontalPosition = rect.RightCenter.X + (LabelOffset + (measured.Width / HalfDivisor));
-                float verticalPosition = rect.RightCenter.Y + (measured.Height / HalfDivisor);
+                var horizontalPosition = rect.RightCenter.X + (LabelOffset + (measured.Width / HalfDivisor));
+                var verticalPosition = rect.RightCenter.Y + (measured.Height / HalfDivisor);
                 Pixel labelPixel = new(horizontalPosition, verticalPosition);
                 labelStyle.Render(rp.Canvas, labelPixel, paint);
             }

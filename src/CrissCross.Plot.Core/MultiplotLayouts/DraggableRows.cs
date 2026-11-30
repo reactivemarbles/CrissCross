@@ -41,14 +41,13 @@ public class DraggableRows() : IMultiplotLayout
             heightBeforeDivider += _plotHeights[i];
         }
 
-        int plotHeightAbove = index;
-        int plotHeightBelow = index + 1;
-        float combinedHeight = heightBeforeDivider + _plotHeights[plotHeightAbove] + _plotHeights[plotHeightBelow];
-        float limit1 = heightBeforeDivider + MinimumHeight;
-        float limit2 = combinedHeight - MinimumHeight;
-        yPixel = NumericConversion.Clamp(yPixel, limit1, limit2) - heightBeforeDivider;
+        var plotHeightAbove = index;
+        var plotHeightBelow = index + 1;
+        var combinedHeight = heightBeforeDivider + _plotHeights[plotHeightAbove] + _plotHeights[plotHeightBelow];
+        var limit1 = heightBeforeDivider + MinimumHeight;
+        yPixel = NumericConversion.Clamp(yPixel, limit1, combinedHeight - MinimumHeight) - heightBeforeDivider;
 
-        float doubleHeight = _plotHeights[plotHeightAbove] + _plotHeights[plotHeightBelow];
+        var doubleHeight = _plotHeights[plotHeightAbove] + _plotHeights[plotHeightBelow];
         _plotHeights[plotHeightAbove] = yPixel;
         _plotHeights[plotHeightBelow] = doubleHeight - yPixel;
     }
@@ -64,10 +63,10 @@ public class DraggableRows() : IMultiplotLayout
             return null;
         }
 
-        float[] dividerPositions = GetDividerPositions();
+        var dividerPositions = GetDividerPositions();
         for (int i = 0; i < dividerPositions.Length; i++)
         {
-            float distance = Math.Abs(dividerPositions[i] - yPixel);
+            var distance = Math.Abs(dividerPositions[i] - yPixel);
             if (distance < SnapDistance)
             {
                 return i;
@@ -88,17 +87,16 @@ public class DraggableRows() : IMultiplotLayout
             ResetLayout(figureRect, subplots.Count);
         }
 
-        PixelRect[] rectangles = new PixelRect[subplots.Count];
+        var rectangles = new PixelRect[subplots.Count];
         ResizeExpandingPlot(figureRect.Height);
-        float[] dividers = GetDividerPositions();
+        var dividers = GetDividerPositions();
         for (int i = 0; i < subplots.Count; i++)
         {
-            bool isTopPlot = i == 0;
-            bool isBottomPlot = i == subplots.Count - 1;
+            var isTopPlot = i == 0;
             rectangles[i] = new(
                 left: figureRect.Left,
                 right: figureRect.Right,
-                bottom: isBottomPlot ? figureRect.Bottom : dividers[i],
+                bottom: (i == subplots.Count - 1) ? figureRect.Bottom : dividers[i],
                 top: isTopPlot ? figureRect.Top : dividers[i - 1]);
         }
 
@@ -114,7 +112,7 @@ public class DraggableRows() : IMultiplotLayout
             return _plotHeights.ToArray();
         }
 
-        float[] positions = new float[_plotHeights.Count - 1];
+        var positions = new float[_plotHeights.Count - 1];
         positions[0] = _plotHeights[0];
         for (int i = 1; i < positions.Length; i++)
         {
@@ -130,7 +128,7 @@ public class DraggableRows() : IMultiplotLayout
     {
         _plotHeights[ExpandingPlotIndex] = 0;
         float heightOfOtherPlots = 0;
-        foreach (float height in _plotHeights)
+        foreach (var height in _plotHeights)
         {
             heightOfOtherPlots += height;
         }

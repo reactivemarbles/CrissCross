@@ -25,7 +25,7 @@ public readonly record struct ResponseInfo
     /// <returns>A string describing this response.</returns>
     public override string ToString()
     {
-        string message = "PlotResponseResult";
+        var message = "PlotResponseResult";
         if (RefreshNeeded)
         {
             message += " [REFRESH]";

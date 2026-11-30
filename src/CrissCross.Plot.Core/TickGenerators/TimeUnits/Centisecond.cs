@@ -25,7 +25,7 @@ public class Centisecond : ITimeUnit
     /// <inheritdoc/>
     public DateTime Snap(DateTime dateTime)
     {
-        int snappedMilliseconds = (dateTime.Millisecond / TimeUnitConstants.MillisecondsPerCentisecond) * TimeUnitConstants.MillisecondsPerCentisecond;
+        var snappedMilliseconds = (dateTime.Millisecond / TimeUnitConstants.MillisecondsPerCentisecond) * TimeUnitConstants.MillisecondsPerCentisecond;
         return new(dateTime.Year, dateTime.Month, dateTime.Day, dateTime.Hour, dateTime.Minute, dateTime.Second, snappedMilliseconds, DateTimeKind.Unspecified);
     }
 
@@ -33,11 +33,11 @@ public class Centisecond : ITimeUnit
     public string GetDateTimeFormatString()
     {
 #if NETFRAMEWORK
-        bool clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.IndexOf('H') >= 0;
+        var clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.IndexOf('H') >= 0;
 #else
-        bool clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.Contains('H');
+        var clockHas24Hours = CultureInfo.CurrentCulture.DateTimeFormat.LongTimePattern.Contains('H');
 #endif
-        string hourSpecifier = clockHas24Hours ? "HH" : "hh";
+        var hourSpecifier = clockHas24Hours ? "HH" : "hh";
 
         // TODO: This assumes colons as the separators; some French-language locales use 12h30 rather than 12:30.
         return $"{CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern}\n{hourSpecifier}:mm:ss.ff";

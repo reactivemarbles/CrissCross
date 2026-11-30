@@ -44,8 +44,8 @@ public class WpfPlotMenu : IPlotMenu
     public static void CopyImageToClipboard(PlotModel plot)
     {
         ThrowHelper.ThrowIfNull(plot, nameof(plot));
-        PixelSize lastRenderSize = plot.RenderManager.LastRender.FigureRect.Size;
-        byte[] bytes = plot.GetImageBytes((int)lastRenderSize.Width, (int)lastRenderSize.Height);
+        var lastRenderSize = plot.RenderManager.LastRender.FigureRect.Size;
+        var bytes = plot.GetImageBytes((int)lastRenderSize.Width, (int)lastRenderSize.Height);
         using MemoryStream stream = new(bytes);
         BitmapImage bitmap = new();
         bitmap.BeginInit();
@@ -82,7 +82,7 @@ public class WpfPlotMenu : IPlotMenu
     {
         ContextMenu menu = new();
 
-        foreach (ContextMenuItem curr in ContextMenuItems)
+        foreach (var curr in ContextMenuItems)
         {
             if (curr.IsSeparator)
             {
@@ -102,7 +102,7 @@ public class WpfPlotMenu : IPlotMenu
     /// <inheritdoc/>
     public void ShowContextMenu(Pixel pixel)
     {
-        PlotModel? plot = _control.GetPlotAtPixel(pixel);
+        var plot = _control.GetPlotAtPixel(pixel);
         if (plot is null || ContextMenuItems.Count == 0)
         {
             return;
@@ -147,7 +147,7 @@ public class WpfPlotMenu : IPlotMenu
 
         try
         {
-            PixelSize lastRenderSize = plot.RenderManager.LastRender.FigureRect.Size;
+            var lastRenderSize = plot.RenderManager.LastRender.FigureRect.Size;
             _ = plot.Save(dialog.FileName, (int)lastRenderSize.Width, (int)lastRenderSize.Height, format);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)

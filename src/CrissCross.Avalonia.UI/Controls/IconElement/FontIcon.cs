@@ -35,16 +35,13 @@ public class FontIcon : IconElement
         AvaloniaProperty.Register<FontIcon, string?>(nameof(Glyph), string.Empty);
 
     /// <summary>Provides the FontIcon member.</summary>
-    static FontIcon()
-    {
-        AffectsRender<FontIcon>(
+    static FontIcon() => AffectsRender<FontIcon>(
             ForegroundProperty,
             FontFamilyProperty,
             FontSizeProperty,
             FontStyleProperty,
             FontWeightProperty,
             GlyphProperty);
-    }
 
     /// <summary>Gets or sets the font family used to display text.</summary>
     public FontFamily FontFamily

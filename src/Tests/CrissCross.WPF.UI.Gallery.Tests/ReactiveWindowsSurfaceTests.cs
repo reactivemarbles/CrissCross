@@ -69,8 +69,8 @@ public sealed class ReactiveWindowsSurfaceTests
 
         browser.GoBack();
         browser.GoForward();
-        bool reloadRequiresInitialization = ThrowsBeforeCoreInitialization(browser.Reload);
-        bool stopRequiresInitialization = ThrowsBeforeCoreInitialization(browser.Stop);
+        var reloadRequiresInitialization = ThrowsBeforeCoreInitialization(browser.Reload);
+        var stopRequiresInitialization = ThrowsBeforeCoreInitialization(browser.Stop);
 
         return new(
             browser.AllowExternalDrop,

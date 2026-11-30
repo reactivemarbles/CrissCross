@@ -115,8 +115,8 @@ public struct Pixel : IEquatable<Pixel>
     /// <returns>The distance in pixels.</returns>
     public readonly float DistanceFrom(Pixel pixel)
     {
-        float deltaX = pixel.X - X;
-        float deltaY = pixel.Y - Y;
+        var deltaX = pixel.X - X;
+        var deltaY = pixel.Y - Y;
         return (float)Math.Sqrt((deltaX * deltaX) + (deltaY * deltaY));
     }
 

@@ -58,23 +58,21 @@ public class TickModifierLabel : IPlottable
     /// <summary>Updates the axis tick labels to use a shared power-of-ten multiplier.</summary>
     public virtual void UpdateTickLabels()
     {
-        Tick[] ticks = Axis.TickGenerator.Ticks;
+        var ticks = Axis.TickGenerator.Ticks;
         if (ticks.Length == 0)
         {
             throw new InvalidOperationException("Sequence contains no elements");
         }
 
-        double minimumPosition = ticks[0].Position;
-        double maximumPosition = minimumPosition;
+        var minimumPosition = ticks[0].Position;
+        var maximumPosition = minimumPosition;
         for (int i = 1; i < ticks.Length; i++)
         {
             minimumPosition = Math.Min(minimumPosition, ticks[i].Position);
             maximumPosition = Math.Max(maximumPosition, ticks[i].Position);
         }
-
-        double tickSpan = maximumPosition - minimumPosition;
-        _exponent = (int)Math.Log10(tickSpan);
-        double multiplier = Math.Pow(Constants.DecimalBase, _exponent);
+        _exponent = (int)Math.Log10(maximumPosition - minimumPosition);
+        var multiplier = Math.Pow(Constants.DecimalBase, _exponent);
         for (int i = 0; i < ticks.Length; i++)
         {
             if (!ticks[i].IsMajor)
@@ -82,8 +80,8 @@ public class TickModifierLabel : IPlottable
                 continue;
             }
 
-            double position = ticks[i].Position;
-            string label = $"{position / multiplier:0.00}";
+            var position = ticks[i].Position;
+            var label = $"{position / multiplier:0.00}";
             ticks[i] = Tick.Major(position, label);
         }
     }
@@ -92,8 +90,8 @@ public class TickModifierLabel : IPlottable
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        Pixel pixel = GetTextPixel.Invoke(rp.DataRect);
-        string label = LabelFormatter.Invoke(_exponent);
+        var pixel = GetTextPixel.Invoke(rp.DataRect);
+        var label = LabelFormatter.Invoke(_exponent);
         rp.CanvasState.DisableClipping();
         LabelStyle.Render(rp.Canvas, pixel, rp.Paint, label);
     }

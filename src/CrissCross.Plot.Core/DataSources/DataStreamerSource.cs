@@ -8,10 +8,7 @@ public class DataStreamerSource
 {
     /// <summary>Initializes a new instance of the <see cref="DataStreamerSource"/> class.</summary>
     /// <param name="data">The circular buffer to manage.</param>
-    public DataStreamerSource(double[] data)
-    {
-        Data = data;
-    }
+    public DataStreamerSource(double[] data) => Data = data;
 
     /// <summary>
     /// Gets the fixed-length circular buffer used to add data at the position defined by <see cref="NextIndex"/>.
@@ -83,7 +80,7 @@ public class DataStreamerSource
     /// <param name="values">The values to add.</param>
     public void AddRange(IEnumerable<double> values)
     {
-        foreach (double value in values)
+        foreach (var value in values)
         {
             Add(value);
         }
@@ -124,10 +121,10 @@ public class DataStreamerSource
             return AxisLimits.NoLimits;
         }
 
-        double minimumXCoordinate = OffsetX;
-        double maximumXCoordinate = minimumXCoordinate + (Data.Length * SamplePeriod);
+        var minimumXCoordinate = OffsetX;
+        var maximumXCoordinate = minimumXCoordinate + (Data.Length * SamplePeriod);
         CoordinateRange horizontalRange = new(minimumXCoordinate, maximumXCoordinate);
-        CoordinateRange verticalRange = tight ? CoordinateRange.Extrema(Data) : new(DataMin, DataMax);
+        var verticalRange = tight ? CoordinateRange.Extrema(Data) : new(DataMin, DataMax);
         return new(horizontalRange, verticalRange);
     }
 }

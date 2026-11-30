@@ -17,7 +17,7 @@ public class UnpairedTTest
         Population2 = pop2;
 
         // Standard error on the difference between the samples.
-        double standardErrorDifference = Math.Sqrt((pop1.StandardError * pop1.StandardError) + (pop2.StandardError * pop2.StandardError));
+        var standardErrorDifference = Math.Sqrt((pop1.StandardError * pop1.StandardError) + (pop2.StandardError * pop2.StandardError));
         T = (pop1.Mean - pop2.Mean) / standardErrorDifference;
         DF = pop1.Count + pop2.Count - SampleCountAdjustment;
         P = GetStudentP(T, DF);
@@ -48,7 +48,7 @@ public class UnpairedTTest
         const double Three = 3.0;
 
         // ACM Algorithm #209.
-        double y = Math.Abs(z) / Two;
+        var y = Math.Abs(z) / Two;
         if (z == 0.0)
         {
             return Half;
@@ -59,7 +59,7 @@ public class UnpairedTTest
             return z > 0.0 ? 1.0 : 0.0;
         }
 
-        double probability = y < 1.0 ? EvaluateSmallRange(y) : EvaluateLargeRange(y - Two);
+        var probability = y < 1.0 ? EvaluateSmallRange(y) : EvaluateLargeRange(y - Two);
         return z > 0.0 ? (probability + 1.0) / Two : (1.0 - probability) / Two;
     }
 
@@ -81,7 +81,7 @@ public class UnpairedTTest
         const double PolynomialDenominatorScale = 0.8;
         const double PolynomialDenominatorConstant = 100.0;
 
-        double n = df;
+        var n = df;
         double a;
         double b;
         double y;
@@ -120,7 +120,7 @@ public class UnpairedTTest
         const double Coefficient8 = -0.531923007300;
         const double Coefficient9 = 0.797884560593;
 
-        double squaredY = y * y;
+        var squaredY = y * y;
         return ((((((((((((((((Coefficient1 * squaredY)
             + Coefficient2) * squaredY) + Coefficient3) * squaredY)
             + Coefficient4) * squaredY) + Coefficient5) * squaredY)

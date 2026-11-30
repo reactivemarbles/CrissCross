@@ -77,7 +77,7 @@ public class Striped(StripeDirection stripeDirection) : IHatch
     {
         var bitmap = new SKBitmap(BitmapWidth, BitmapHeight);
 
-        using var paint = new SKPaint() { Color = Colors.White.ToSKColor() };
+        using var paint = new SKPaint { Color = Colors.White.ToSKColor() };
         using var canvas = new SKCanvas(bitmap);
 
         canvas.Clear(Colors.Black.ToSKColor());

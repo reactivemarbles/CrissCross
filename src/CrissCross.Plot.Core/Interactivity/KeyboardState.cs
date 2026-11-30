@@ -18,7 +18,7 @@ public class KeyboardState
     {
         get
         {
-            string[] pressedKeyNames = new string[_pressedKeyNames.Count];
+            var pressedKeyNames = new string[_pressedKeyNames.Count];
             _pressedKeyNames.CopyTo(pressedKeyNames);
             return pressedKeyNames;
         }

@@ -275,10 +275,7 @@ public class Speed : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Speed"/> class.</summary>
-    public Speed()
-    {
-        _colormap = new(_colors);
-    }
+    public Speed() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Speed";

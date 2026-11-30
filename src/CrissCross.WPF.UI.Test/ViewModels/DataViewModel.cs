@@ -60,7 +60,7 @@ public class DataViewModel : RxObject, INavigationAware
             // Generate a random byte in [min, max)
             var buffer = new byte[4];
             rng.GetBytes(buffer);
-            int value = BitConverter.ToInt32(buffer, 0) & int.MaxValue;
+            var value = BitConverter.ToInt32(buffer, 0) & int.MaxValue;
             return (byte)(min + (value % (max - min)));
         }
 

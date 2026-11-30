@@ -14,8 +14,8 @@ public sealed class ReactiveIconResourceTests
     [Test]
     public async Task ReactiveIconResources_WhenSuffixResemblesCulture_RemainInMainAssembly()
     {
-        Assembly assembly = typeof(CrissCross.Reactive.WPF.UI.Markup.ControlsDictionary).Assembly;
-        string[] manifestNames = assembly.GetManifestResourceNames();
+        var assembly = typeof(CrissCross.Reactive.WPF.UI.Markup.ControlsDictionary).Assembly;
+        var manifestNames = assembly.GetManifestResourceNames();
         string[] expectedNames =
         [
             "CrissCross.Reactive.WPF.UI.Controls.AppBarButton.Assets.AppBar.appbar.futurama.fry.xaml",
@@ -24,7 +24,7 @@ public sealed class ReactiveIconResourceTests
             "CrissCross.Reactive.WPF.UI.Controls.AppBarButton.Assets.svg.run.svg",
         ];
 
-        foreach (string expectedName in expectedNames)
+        foreach (var expectedName in expectedNames)
         {
             await Assert.That(manifestNames).Contains(expectedName);
             await using var stream = assembly.GetManifestResourceStream(expectedName);

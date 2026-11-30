@@ -9,7 +9,7 @@ public class RenderGridsAbovePlottables : IRenderAction
     /// <inheritdoc/>
     public void Render(RenderPack rp)
     {
-        foreach (IGrid grid in rp.Plot.Axes.AllGrids)
+        foreach (var grid in rp.Plot.Axes.AllGrids)
         {
             if (!grid.IsBeneathPlottables)
             {

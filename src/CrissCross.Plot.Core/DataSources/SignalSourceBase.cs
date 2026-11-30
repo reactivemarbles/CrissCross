@@ -42,7 +42,7 @@ public abstract class SignalSourceBase
     /// <returns>The corresponding sample index.</returns>
     public int GetIndex(double x, bool visibleDataOnly)
     {
-        int i = (int)((x - XOffset) / Period);
+        var i = (int)((x - XOffset) / Period);
 
         if (visibleDataOnly)
         {
@@ -63,8 +63,8 @@ public abstract class SignalSourceBase
         Justification = "The parameter names are retained for existing named-argument callers.")]
     public bool RangeContainsSignal(double xMin, double xMax)
     {
-        int minimumIndex = GetIndex(xMin, false);
-        int maximumIndex = GetIndex(xMax, false);
+        var minimumIndex = GetIndex(xMin, false);
+        var maximumIndex = GetIndex(xMax, false);
         return maximumIndex >= MinRenderIndex && minimumIndex <= MaxRenderIndex;
     }
 
@@ -91,7 +91,7 @@ public abstract class SignalSourceBase
     /// <returns>The coordinate limits accounting for offsets and scaling.</returns>
     public AxisLimits GetLimits()
     {
-        SignalRangeY rangeY = GetLimitsY(MinRenderIndex, MaxRenderIndex);
+        var rangeY = GetLimitsY(MinRenderIndex, MaxRenderIndex);
 
         return new(
             left: XOffset + (MinRenderIndex * Period),

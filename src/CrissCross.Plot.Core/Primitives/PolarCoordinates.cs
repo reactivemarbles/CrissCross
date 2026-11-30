@@ -42,8 +42,8 @@ public struct PolarCoordinates(double radius, Angle angle) : IEquatable<PolarCoo
     /// <returns>The equivalent polar coordinates.</returns>
     public static PolarCoordinates FromCartesian(Coordinates pt, Coordinates origin)
     {
-        double radius = pt.Distance(origin);
-        double radians = Math.Atan2(pt.Y - origin.Y, pt.X - origin.X);
+        var radius = pt.Distance(origin);
+        var radians = Math.Atan2(pt.Y - origin.Y, pt.X - origin.X);
         return new(radius, Angle.FromRadians(radians));
     }
 
@@ -80,8 +80,8 @@ public struct PolarCoordinates(double radius, Angle angle) : IEquatable<PolarCoo
     /// <returns>The equivalent Cartesian coordinates.</returns>
     public readonly Coordinates ToCartesian(Coordinates origin)
     {
-        double x = (Radius * Math.Cos(Angle.Radians)) + origin.X;
-        double y = (Radius * Math.Sin(Angle.Radians)) + origin.Y;
+        var x = (Radius * Math.Cos(Angle.Radians)) + origin.X;
+        var y = (Radius * Math.Sin(Angle.Radians)) + origin.Y;
         return new(x, y);
     }
 

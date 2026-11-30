@@ -191,9 +191,9 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
             for (var i = 0; i < w; i++)
             {
                 var rgbtuple = _colorSpaceConversionMethod(hue, i / (double)(w - 1), (h - 1 - j) / (double)(h - 1));
-                double r = rgbtuple.Item1;
-                double g = rgbtuple.Item2;
-                double b = rgbtuple.Item3;
+                var r = rgbtuple.Item1;
+                var g = rgbtuple.Item2;
+                var b = rgbtuple.Item3;
                 var pos = ((j * w) + i) * RgbChannelCount;
                 pixels[pos] = (byte)(r * byte.MaxValue);
                 pixels[pos + GreenChannelOffset] = (byte)(g * byte.MaxValue);
@@ -218,8 +218,7 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
     /// <param name="e">The event arguments.</param>
     private void OnMouseMove(object sender, MouseEventArgs e)
     {
-        var grid = (WpfGrid)sender;
-        if (!grid.IsMouseCaptured)
+        if (!((WpfGrid)sender).IsMouseCaptured)
         {
             return;
         }

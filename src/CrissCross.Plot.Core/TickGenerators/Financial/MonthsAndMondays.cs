@@ -21,10 +21,10 @@ public class MonthsAndMondays : IFinancialTickGenerator
     {
         List<(int Index, string Label)> ticks = [];
 
-        int lastMonth = dateTimes[0].Month;
+        var lastMonth = dateTimes[0].Month;
         for (int i = minIndexInView; i <= maxIndexInView; i++)
         {
-            DateTime dt = dateTimes[i];
+            var dt = dateTimes[i];
             if (dt.Month != lastMonth)
             {
                 ticks.Add((i, dt.ToString("MMM")));

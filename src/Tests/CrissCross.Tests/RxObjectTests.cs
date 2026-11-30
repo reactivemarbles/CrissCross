@@ -20,11 +20,8 @@ public class RxObjectTests
         // Arrange
         using var rxObject = new TestRxObject();
 
-        // Act
-        var name = rxObject.Name;
-
         // Assert
-        await Assert.That(name).IsEqualTo(typeof(TestRxObject).FullName);
+        await Assert.That(rxObject.Name).IsEqualTo(typeof(TestRxObject).FullName);
     }
 
     /// <summary>Provides the DisplayName_CanBeSetAndRetrieved member.</summary>

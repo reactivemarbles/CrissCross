@@ -82,18 +82,18 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
             return;
         }
 
-        List<RootedPixelVector> vectors = GetPixelVectors();
+        var vectors = GetPixelVectors();
         if (vectors.Count == 0)
         {
             return;
         }
 
-        Range magnitudeRange = Helpers.GetMagnitudeRange(vectors);
-        Range pixelMagnitudeRange = Helpers.ScaleVectors(vectors, magnitudeRange, MaximumArrowLength);
+        var magnitudeRange = Helpers.GetMagnitudeRange(vectors);
+        var pixelMagnitudeRange = Helpers.ScaleVectors(vectors, magnitudeRange, MaximumArrowLength);
         ArrowStyle.LineStyle.ApplyToPaint(rp.Paint);
         rp.Paint.SKPaintStyle = SKPaintStyle.StrokeAndFill;
 
-        IColormap? colormap = Colormap;
+        var colormap = Colormap;
         if (colormap is null)
         {
             Helpers.RenderVectors(rp.Paint, rp.Canvas, vectors, ArrowStyle);
@@ -108,7 +108,7 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
     private List<RootedPixelVector> GetPixelVectors()
     {
         List<RootedPixelVector> vectors = [];
-        foreach (RootedCoordinateVector vector in Source.GetRootedVectors())
+        foreach (var vector in Source.GetRootedVectors())
         {
             vectors.Add(new(Axes.GetPixel(vector.Point), vector.Vector));
         }
@@ -125,9 +125,9 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
     {
         Dictionary<Color, List<RootedPixelVector>> groupedVectors = [];
         List<KeyValuePair<Color, List<RootedPixelVector>>> orderedGroups = [];
-        foreach (RootedPixelVector vector in vectors)
+        foreach (var vector in vectors)
         {
-            Color color = colormap.GetColor(vector.Magnitude, pixelMagnitudeRange);
+            var color = colormap.GetColor(vector.Magnitude, pixelMagnitudeRange);
             if (!groupedVectors.TryGetValue(color, out List<RootedPixelVector>? group))
             {
                 group = [];
@@ -138,10 +138,10 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
             group.Add(vector);
         }
 
-        Color originalColor = ArrowStyle.LineColor;
+        var originalColor = ArrowStyle.LineColor;
         try
         {
-            foreach (KeyValuePair<Color, List<RootedPixelVector>> group in orderedGroups)
+            foreach (var group in orderedGroups)
             {
                 ArrowStyle.LineColor = group.Key;
                 Helpers.RenderVectors(rp.Paint, rp.Canvas, group.Value, ArrowStyle);
@@ -174,16 +174,16 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
         /// <returns>The range used to normalize vector magnitudes.</returns>
         internal static Range GetMagnitudeRange(List<RootedPixelVector> vectors)
         {
-            double minimumMagnitudeSquared = double.PositiveInfinity;
-            double maximumMagnitudeSquared = double.NegativeInfinity;
-            foreach (RootedPixelVector vector in vectors)
+            var minimumMagnitudeSquared = double.PositiveInfinity;
+            var maximumMagnitudeSquared = double.NegativeInfinity;
+            foreach (var vector in vectors)
             {
                 minimumMagnitudeSquared = Math.Min(minimumMagnitudeSquared, vector.MagnitudeSquared);
                 maximumMagnitudeSquared = Math.Max(maximumMagnitudeSquared, vector.MagnitudeSquared);
             }
 
-            double minimumMagnitude = Math.Sqrt(minimumMagnitudeSquared);
-            double maximumMagnitude = Math.Sqrt(maximumMagnitudeSquared);
+            var minimumMagnitude = Math.Sqrt(minimumMagnitudeSquared);
+            var maximumMagnitude = Math.Sqrt(maximumMagnitudeSquared);
             if (Math.Abs(minimumMagnitude - maximumMagnitude) <= Constants.MagnitudeTolerance)
             {
                 return maximumMagnitude <= Constants.MagnitudeTolerance
@@ -201,12 +201,12 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
         /// <returns>The range of scaled pixel magnitudes.</returns>
         internal static Range ScaleVectors(List<RootedPixelVector> vectors, Range magnitudeRange, float maximumLength)
         {
-            double minimumMagnitudeSquared = double.PositiveInfinity;
-            double maximumMagnitudeSquared = double.NegativeInfinity;
+            var minimumMagnitudeSquared = double.PositiveInfinity;
+            var maximumMagnitudeSquared = double.NegativeInfinity;
             for (int i = 0; i < vectors.Count; i++)
             {
-                RootedPixelVector vector = vectors[i];
-                double newMagnitude = magnitudeRange.Normalize(vector.Magnitude) * maximumLength;
+                var vector = vectors[i];
+                var newMagnitude = magnitudeRange.Normalize(vector.Magnitude) * maximumLength;
                 double direction = vector.Angle;
                 vector.Vector = new((float)(Math.Cos(direction) * newMagnitude), (float)(Math.Sin(direction) * newMagnitude));
                 vectors[i] = vector;
@@ -224,7 +224,7 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
         /// <param name="arrowStyle">The arrow appearance.</param>
         internal static void RenderVectors(Paint paint, SKCanvas canvas, IEnumerable<RootedPixelVector> vectors, ArrowStyle arrowStyle)
         {
-            using SKPath path = PathStrategies.Arrows.GetPath(vectors, arrowStyle);
+            using var path = PathStrategies.Arrows.GetPath(vectors, arrowStyle);
             Drawing.DrawArrow(canvas, paint, path, arrowStyle);
         }
     }

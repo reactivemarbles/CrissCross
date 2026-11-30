@@ -29,8 +29,7 @@ public sealed class LiveChartSettingsControlTests
             var button = (Button)toolbar.Children[0];
             ((IButtonController)button).SendClicked();
             var scroll = (ScrollView)((Grid)layout.Children[2]).Children[1];
-            var settings = (VerticalStackLayout)scroll.Content;
-            var toggle = FindCheckbox(settings, "Visible");
+            var toggle = FindCheckbox((VerticalStackLayout)scroll.Content, "Visible");
             var initial = toggle.IsChecked;
             toggle.IsChecked = false;
             var hidden = !chart.ViewModel.SeriesSettings[0].IsVisible;

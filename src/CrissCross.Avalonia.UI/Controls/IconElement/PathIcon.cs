@@ -19,10 +19,7 @@ public class PathIcon : IconElement
         AvaloniaProperty.Register<PathIcon, Geometry?>(nameof(Data));
 
     /// <summary>Provides the PathIcon member.</summary>
-    static PathIcon()
-    {
-        AffectsRender<PathIcon>(DataProperty);
-    }
+    static PathIcon() => AffectsRender<PathIcon>(DataProperty);
 
     /// <summary>Gets or sets a <see cref="Geometry"/> that specifies the shape to be drawn.</summary>
     public Geometry? Data

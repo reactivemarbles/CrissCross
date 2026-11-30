@@ -76,11 +76,13 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
         {
             var code = _reader.ReadBits(_codeTable.CodeLength);
 
-            if (!ProcessCode(code, buffer, offset, count, ref read))
+            if (ProcessCode(code, buffer, offset, count, ref read))
             {
-                _endOfStream = true;
-                break;
+                continue;
             }
+
+            _endOfStream = true;
+            break;
         }
 
         return read;

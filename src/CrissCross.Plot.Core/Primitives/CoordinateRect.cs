@@ -196,10 +196,10 @@ public struct CoordinateRect : IEquatable<CoordinateRect>
     /// <returns>The expanded rectangle.</returns>
     public readonly CoordinateRect Expanded(Coordinates point)
     {
-        double expandedLeft = Left;
-        double expandedRight = Right;
-        double expandedBottom = Bottom;
-        double expandedTop = Top;
+        var expandedLeft = Left;
+        var expandedRight = Right;
+        var expandedBottom = Bottom;
+        var expandedTop = Top;
 
         if (!Contains(point))
         {

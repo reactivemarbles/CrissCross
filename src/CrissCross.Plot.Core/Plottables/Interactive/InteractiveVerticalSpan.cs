@@ -94,7 +94,7 @@ public class InteractiveVerticalSpan : IPlottable, IHasInteractiveHandles
         }
         else if (handle.Index == (int)Handles.Body)
         {
-            double span = Math.Abs(Y1 - Y2);
+            var span = Math.Abs(Y1 - Y2);
             Y1 = point.Y - (span / Constants.Half);
             Y2 = point.Y + (span / Constants.Half);
         }
@@ -117,8 +117,8 @@ public class InteractiveVerticalSpan : IPlottable, IHasInteractiveHandles
             return;
         }
 
-        float minimumPixel = Axes.GetPixelY(YMin);
-        float maximumPixel = Axes.GetPixelY(YMax);
+        var minimumPixel = Axes.GetPixelY(YMin);
+        var maximumPixel = Axes.GetPixelY(YMax);
         PixelRect pixelRect = new(rp.DataRect.Left, rp.DataRect.Right, minimumPixel, maximumPixel);
         FillStyle.Render(rp, pixelRect);
         PixelLine line1 = new(rp.DataRect.Left, minimumPixel, rp.DataRect.Right, minimumPixel);

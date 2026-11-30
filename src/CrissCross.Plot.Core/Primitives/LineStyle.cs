@@ -16,10 +16,7 @@ public class LineStyle
 
     /// <summary>Initializes a new instance of the <see cref="LineStyle"/> class with a width.</summary>
     /// <param name="width">The line width in pixels.</param>
-    public LineStyle(float width)
-    {
-        Width = width;
-    }
+    public LineStyle(float width) => Width = width;
 
     /// <summary>Initializes a new instance of the <see cref="LineStyle"/> class with a width and color.</summary>
     /// <param name="width">The line width in pixels.</param>
@@ -122,7 +119,7 @@ public class LineStyle
             builder.LineTo(ends[i].X, ends[i].Y);
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(canvas, paint, path, this);
     }
 
@@ -140,7 +137,7 @@ public class LineStyle
             builder.LineTo(lines[i].X2, lines[i].Y2);
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(canvas, paint, path, this);
     }
 
@@ -248,7 +245,7 @@ public class LineStyle
             return;
         }
 
-        SKPathEffect handDrawnEffect = SKPathEffect.CreateDiscrete((float)HandDrawnSegmentLength, (float)HandDrawnJitter);
+        var handDrawnEffect = SKPathEffect.CreateDiscrete((float)HandDrawnSegmentLength, (float)HandDrawnJitter);
         if (paint.SKPathEffect is null)
         {
             paint.SKPathEffect = handDrawnEffect;

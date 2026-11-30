@@ -98,8 +98,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
             return CoordinateRange.NoLimits;
         }
 
-        int startIndex = GetIndex(newRangeX.Min);
-        int endIndex = GetIndex(newRangeX.Max);
+        var startIndex = GetIndex(newRangeX.Min);
+        var endIndex = GetIndex(newRangeX.Max);
 
         return GetRangeY(startIndex, endIndex);
     }
@@ -123,14 +123,14 @@ public class DataLoggerSource(List<Coordinates> coordinates)
 
         // get all points in view
         List<Pixel> visiblePoints = [];
-        int columnCount = (int)Math.Ceiling(rp.DataRect.Width);
+        var columnCount = (int)Math.Ceiling(rp.DataRect.Width);
         for (int pixelColumn = 0; pixelColumn < columnCount; pixelColumn++)
         {
             visiblePoints.AddRange(GetColumnPixelsX(pixelColumn, visibleRange, rp, axes));
         }
 
-        Pixel[] leftOutsidePoint = pointBefore;
-        Pixel[] rightOutsidePoint = pointAfter;
+        var leftOutsidePoint = pointBefore;
+        var rightOutsidePoint = pointAfter;
         if (axes.XAxis.Range.Span < 0)
         {
             leftOutsidePoint = pointAfter;
@@ -138,8 +138,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
         }
 
         // duplicate the last point to ensure it is always rendered
-        int lastPointIndex = axes.XAxis.IsInverted() ? dataIndexFirst : dataIndexLast;
-        Pixel lastPoint = axes.GetPixel(Coordinates[lastPointIndex]);
+        var lastPointIndex = axes.XAxis.IsInverted() ? dataIndexFirst : dataIndexLast;
+        var lastPoint = axes.GetPixel(Coordinates[lastPointIndex]);
 
         // combine with one extra point before and after
         Pixel[] points = [.. leftOutsidePoint, .. visiblePoints, .. rightOutsidePoint, lastPoint];
@@ -177,14 +177,14 @@ public class DataLoggerSource(List<Coordinates> coordinates)
 
         // get all points in view
         List<Pixel> visiblePoints = [];
-        int rowCount = (int)Math.Ceiling(rp.DataRect.Height);
+        var rowCount = (int)Math.Ceiling(rp.DataRect.Height);
         for (int pixelRow = 0; pixelRow < rowCount; pixelRow++)
         {
             visiblePoints.AddRange(GetColumnPixelsY(pixelRow, visibleRange, rp, axes));
         }
 
-        Pixel[] bottomOutsidePoint = pointBefore;
-        Pixel[] topOutsidePoint = pointAfter;
+        var bottomOutsidePoint = pointBefore;
+        var topOutsidePoint = pointAfter;
         if (axes.YAxis.Range.Span < 0)
         {
             bottomOutsidePoint = pointAfter;
@@ -192,8 +192,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
         }
 
         // duplicate the last point to ensure it is always rendered
-        int lastPointIndex = axes.YAxis.IsInverted() ? dataIndexFirst : dataIndexLast;
-        Pixel lastPoint = axes.GetPixel(new(Coordinates[lastPointIndex].Y, Coordinates[lastPointIndex].X));
+        var lastPointIndex = axes.YAxis.IsInverted() ? dataIndexFirst : dataIndexLast;
+        var lastPoint = axes.GetPixel(new(Coordinates[lastPointIndex].Y, Coordinates[lastPointIndex].X));
 
         // combine with one extra point before and after
         Pixel[] points = [.. bottomOutsidePoint, .. visiblePoints, .. topOutsidePoint, lastPoint];
@@ -227,8 +227,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
     /// <returns>The scaled and offset vertical range.</returns>
     private CoordinateRange GetRangeY(int index1, int index2)
     {
-        double min = Coordinates[index1].Y;
-        double max = Coordinates[index1].Y;
+        var min = Coordinates[index1].Y;
+        var max = Coordinates[index1].Y;
 
         var minIndex = Math.Min(index1, index2);
         var maxIndex = Math.Max(index1, index2);
@@ -266,18 +266,15 @@ public class DataLoggerSource(List<Coordinates> coordinates)
     /// <returns>The entry, extrema, and exit pixels for the column, when present.</returns>
     private IEnumerable<Pixel> GetColumnPixelsX(int pixelColumnIndex, IndexRange rng, RenderPack rp, IAxes axes)
     {
-        float pixelX = pixelColumnIndex + rp.DataRect.Left;
-        double unitsPerPixelX = axes.XAxis.Width / rp.DataRect.Width;
-        double start = axes.XAxis.Min + (unitsPerPixelX * pixelColumnIndex);
-        double end = start + unitsPerPixelX;
-
-        // add slight overlap to prevent floating point errors from missing points
-        double overlap = unitsPerPixelX * SearchOverlapFraction;
-        end += overlap;
+        var pixelX = pixelColumnIndex + rp.DataRect.Left;
+        var unitsPerPixelX = axes.XAxis.Width / rp.DataRect.Width;
+        var start = axes.XAxis.Min + (unitsPerPixelX * pixelColumnIndex);
+        var end = start + unitsPerPixelX;
+        end += unitsPerPixelX * SearchOverlapFraction;
 
         var (startPosition, startIndex) = SearchIndex(start, rng);
         var (endPosition, endIndex) = SearchIndex(end, rng);
-        int pointsInRange = Math.Abs(endPosition - startPosition);
+        var pointsInRange = Math.Abs(endPosition - startPosition);
 
         if (pointsInRange == 0)
         {
@@ -291,8 +288,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
             yield break;
         }
 
-        int lastIndex = startIndex < endIndex ? endIndex - 1 : endIndex + 1;
-        CoordinateRange verticalRange = GetRangeY(startIndex, lastIndex); // YOffset is added in GetRangeY.
+        var lastIndex = startIndex < endIndex ? endIndex - 1 : endIndex + 1;
+        var verticalRange = GetRangeY(startIndex, lastIndex); // YOffset is added in GetRangeY.
         yield return new Pixel(pixelX, axes.GetPixelY(verticalRange.Min)); // min
         yield return new Pixel(pixelX, axes.GetPixelY(verticalRange.Max)); // max
         yield return new Pixel(pixelX, axes.GetPixelY((Coordinates[lastIndex].Y * YScale) + YOffset)); // exit
@@ -312,13 +309,13 @@ public class DataLoggerSource(List<Coordinates> coordinates)
     /// <returns>The entry, extrema, and exit pixels for the row, when present.</returns>
     private IEnumerable<Pixel> GetColumnPixelsY(int rowColumnIndex, IndexRange rng, RenderPack rp, IAxes axes)
     {
-        float pixelY = rp.DataRect.Bottom - rowColumnIndex;
-        double unitsPerPixelY = axes.YAxis.Height / rp.DataRect.Height;
-        double start = axes.YAxis.Min + (unitsPerPixelY * rowColumnIndex);
-        double end = start + unitsPerPixelY;
+        var pixelY = rp.DataRect.Bottom - rowColumnIndex;
+        var unitsPerPixelY = axes.YAxis.Height / rp.DataRect.Height;
+        var start = axes.YAxis.Min + (unitsPerPixelY * rowColumnIndex);
+        var end = start + unitsPerPixelY;
         var (startPosition, startIndex) = SearchIndex(start, rng);
         var (endPosition, endIndex) = SearchIndex(end, rng);
-        int pointsInRange = Math.Abs(endPosition - startPosition);
+        var pointsInRange = Math.Abs(endPosition - startPosition);
 
         if (pointsInRange == 0)
         {
@@ -332,8 +329,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
             yield break;
         }
 
-        int lastIndex = startIndex < endIndex ? endIndex - 1 : endIndex + 1;
-        CoordinateRange verticalRange = GetRangeY(startIndex, lastIndex);
+        var lastIndex = startIndex < endIndex ? endIndex - 1 : endIndex + 1;
+        var verticalRange = GetRangeY(startIndex, lastIndex);
         yield return new Pixel(axes.GetPixelX(verticalRange.Min), pixelY); // min
         yield return new Pixel(axes.GetPixelX(verticalRange.Max), pixelY); // max
         yield return new Pixel(axes.GetPixelX(Coordinates[lastIndex].Y + XOffset), pixelY); // exit
@@ -356,8 +353,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
             return ([], 0);
         }
 
-        float beforeX = axes.GetPixelX(Coordinates[firstPointIndex - 1].X + XOffset);
-        float beforeY = axes.GetPixelY((Coordinates[firstPointIndex - 1].Y * YScale) + YOffset);
+        var beforeX = axes.GetPixelX(Coordinates[firstPointIndex - 1].X + XOffset);
+        var beforeY = axes.GetPixelY((Coordinates[firstPointIndex - 1].Y * YScale) + YOffset);
         Pixel beforePoint = new(beforeX, beforeY);
         return ([beforePoint], firstPointIndex);
     }
@@ -379,8 +376,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
             return ([], 0);
         }
 
-        float beforeY = axes.GetPixelY(Coordinates[firstPointIndex - 1].X + XOffset);
-        float beforeX = axes.GetPixelX((Coordinates[firstPointIndex - 1].Y * YScale) + YOffset);
+        var beforeY = axes.GetPixelY(Coordinates[firstPointIndex - 1].X + XOffset);
+        var beforeX = axes.GetPixelX((Coordinates[firstPointIndex - 1].Y * YScale) + YOffset);
         Pixel beforePoint = new(beforeX, beforeY);
         return ([beforePoint], firstPointIndex);
     }
@@ -402,8 +399,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
             return ([], LastIndex);
         }
 
-        float afterX = axes.GetPixelX(Coordinates[lastPointIndex].X + XOffset);
-        float afterY = axes.GetPixelY((Coordinates[lastPointIndex].Y * YScale) + YOffset);
+        var afterX = axes.GetPixelX(Coordinates[lastPointIndex].X + XOffset);
+        var afterY = axes.GetPixelY((Coordinates[lastPointIndex].Y * YScale) + YOffset);
         Pixel afterPoint = new(afterX, afterY);
         return ([afterPoint], lastPointIndex);
     }
@@ -425,8 +422,8 @@ public class DataLoggerSource(List<Coordinates> coordinates)
             return ([], LastIndex);
         }
 
-        float afterY = axes.GetPixelY(Coordinates[lastPointIndex].X + XOffset);
-        float afterX = axes.GetPixelX((Coordinates[lastPointIndex].Y * YScale) + YOffset);
+        var afterY = axes.GetPixelY(Coordinates[lastPointIndex].X + XOffset);
+        var afterX = axes.GetPixelX((Coordinates[lastPointIndex].Y * YScale) + YOffset);
         Pixel afterPoint = new(afterX, afterY);
         return ([afterPoint], lastPointIndex);
     }
@@ -446,7 +443,7 @@ public class DataLoggerSource(List<Coordinates> coordinates)
     /// <returns>The insertion position and its corresponding bounded coordinate index.</returns>
     private (int SearchedPosition, int LimitedIndex) SearchIndex(double x, IndexRange indexRange)
     {
-        int index = Coordinates.BinarySearch(indexRange.Min, indexRange.Length, new(x - XOffset, 0), BinarySearchComparer.Instance);
+        var index = Coordinates.BinarySearch(indexRange.Min, indexRange.Length, new(x - XOffset, 0), BinarySearchComparer.Instance);
 
         // A negative result encodes the insertion point; bitwise negation recovers it.
         // Insertion beyond the bounded range is clamped to its final index below.

@@ -56,7 +56,7 @@ public class InteractiveHorizontalLine : IPlottable, IHasInteractiveHandles
             return;
         }
 
-        float y = Axes.GetPixelY(Y);
+        var y = Axes.GetPixelY(Y);
         PixelLine line = new(rp.DataRect.Left, y, rp.DataRect.Right, y);
         LineStyle.Render(rp.Canvas, line, rp.Paint);
     }

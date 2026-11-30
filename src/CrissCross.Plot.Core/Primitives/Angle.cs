@@ -32,8 +32,8 @@ public struct Angle : IEquatable<Angle>
     {
         get
         {
-            double normalized = Degrees % DegreesPerCircle;
-            double degrees = normalized < 0 ? normalized + DegreesPerCircle : normalized;
+            var normalized = Degrees % DegreesPerCircle;
+            var degrees = normalized < 0 ? normalized + DegreesPerCircle : normalized;
             return FromDegrees(degrees);
         }
     }

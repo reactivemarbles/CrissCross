@@ -24,8 +24,8 @@ public class VectorFieldDataSourceCoordinatesList(IList<RootedCoordinateVector> 
     /// <returns>A snapshot of the visible rooted vectors.</returns>
     public IReadOnlyList<RootedCoordinateVector> GetRootedVectors()
     {
-        int firstIndex = Math.Max(0, MinRenderIndex);
-        int visibleCount = Math.Max(0, Math.Min(this.GetRenderIndexCount(), _rootedVectors.Count - firstIndex));
+        var firstIndex = Math.Max(0, MinRenderIndex);
+        var visibleCount = Math.Max(0, Math.Min(this.GetRenderIndexCount(), _rootedVectors.Count - firstIndex));
         List<RootedCoordinateVector> vectors = [with(capacity: visibleCount)];
         for (int i = 0; i < visibleCount; i++)
         {
@@ -40,7 +40,7 @@ public class VectorFieldDataSourceCoordinatesList(IList<RootedCoordinateVector> 
     public AxisLimits GetLimits()
     {
         ExpandingAxisLimits limits = new();
-        foreach (RootedCoordinateVector vector in GetRootedVectors())
+        foreach (var vector in GetRootedVectors())
         {
             limits.Expand(vector.Point);
         }

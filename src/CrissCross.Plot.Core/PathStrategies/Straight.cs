@@ -13,7 +13,7 @@ public class Straight : IPathStrategy
     {
         using SKPathBuilder path = new();
 
-        bool move = true;
+        var move = true;
 
         foreach (var pixel in pixels)
         {

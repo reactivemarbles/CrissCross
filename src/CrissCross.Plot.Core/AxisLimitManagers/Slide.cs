@@ -29,11 +29,11 @@ public class Slide : IAxisLimitManager
     /// <returns>The horizontal range to display.</returns>
     public CoordinateRange GetRangeX(CoordinateRange viewRangeX, CoordinateRange dataRangeX)
     {
-        double padHorizontal = Width * PaddingFractionX;
+        var padHorizontal = Width * PaddingFractionX;
 
-        bool horizontalOverflow = dataRangeX.Max > viewRangeX.Max || dataRangeX.Max < viewRangeX.Min;
-        double maximumX = horizontalOverflow ? dataRangeX.Max + padHorizontal : viewRangeX.Max;
-        double minimumX = horizontalOverflow ? maximumX - Width : viewRangeX.Min;
+        var horizontalOverflow = dataRangeX.Max > viewRangeX.Max || dataRangeX.Max < viewRangeX.Min;
+        var maximumX = horizontalOverflow ? dataRangeX.Max + padHorizontal : viewRangeX.Max;
+        var minimumX = horizontalOverflow ? maximumX - Width : viewRangeX.Min;
 
         return new(minimumX, maximumX);
     }
@@ -44,11 +44,11 @@ public class Slide : IAxisLimitManager
     /// <returns>The vertical range to display.</returns>
     public CoordinateRange GetRangeY(CoordinateRange viewRangeY, CoordinateRange dataRangeY)
     {
-        double padVertical = viewRangeY.Span * PaddingFractionY;
+        var padVertical = viewRangeY.Span * PaddingFractionY;
 
-        bool verticalOverflow = dataRangeY.Min < viewRangeY.Min || dataRangeY.Max > viewRangeY.Max;
-        double minimumY = verticalOverflow ? dataRangeY.Min - padVertical : viewRangeY.Min;
-        double maximumY = verticalOverflow ? dataRangeY.Max + padVertical : viewRangeY.Max;
+        var verticalOverflow = dataRangeY.Min < viewRangeY.Min || dataRangeY.Max > viewRangeY.Max;
+        var minimumY = verticalOverflow ? dataRangeY.Min - padVertical : viewRangeY.Min;
+        var maximumY = verticalOverflow ? dataRangeY.Max + padVertical : viewRangeY.Max;
 
         return new(minimumY, maximumY);
     }

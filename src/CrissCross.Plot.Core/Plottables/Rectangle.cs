@@ -13,7 +13,7 @@ public class Rectangle : IPlottable, IHasLine, IHasFill, IHasLegendText
     public IAxes Axes { get; set; } = new Axes();
 
     /// <summary>Gets the legend item for this rectangle.</summary>
-    public IEnumerable<LegendItem> LegendItems => [new LegendItem() { LabelText = LegendText, FillStyle = FillStyle, OutlineStyle = LineStyle, }];
+    public IEnumerable<LegendItem> LegendItems => [new LegendItem { LabelText = LegendText, FillStyle = FillStyle, OutlineStyle = LineStyle, }];
 
     /// <summary>Gets or sets the rectangle outline style.</summary>
     public LineStyle LineStyle { get; set; } = new() { Width = Constants.DefaultLineWidth };
@@ -64,10 +64,10 @@ public class Rectangle : IPlottable, IHasLine, IHasFill, IHasLegendText
     {
         get
         {
-            double left = Math.Min(X1, X2);
-            double right = Math.Max(X1, X2);
-            double bottom = Math.Min(Y1, Y2);
-            double top = Math.Max(Y1, Y2);
+            var left = Math.Min(X1, X2);
+            var right = Math.Max(X1, X2);
+            var bottom = Math.Min(Y1, Y2);
+            var top = Math.Max(Y1, Y2);
             return new(left, right, bottom, top);
         }
         set
@@ -87,7 +87,7 @@ public class Rectangle : IPlottable, IHasLine, IHasFill, IHasLegendText
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        PixelRect rect = Axes.GetPixelRect(CoordinateRect);
+        var rect = Axes.GetPixelRect(CoordinateRect);
         Drawing.FillRectangle(rp.Canvas, rect, rp.Paint, FillStyle);
         Drawing.DrawRectangle(rp.Canvas, rect, rp.Paint, LineStyle);
     }

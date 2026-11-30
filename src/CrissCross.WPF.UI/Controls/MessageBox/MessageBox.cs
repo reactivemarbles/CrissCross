@@ -124,8 +124,7 @@ public class MessageBox : System.Windows.Window
 
         Loaded += static (sender, _) =>
         {
-            var self = (MessageBox)sender;
-            self.OnLoaded();
+            ((MessageBox)sender).OnLoaded();
         };
     }
 

@@ -46,10 +46,7 @@ public class JsonFileStore : IStore
 
     /// <summary>Initializes a new instance of the <see cref="JsonFileStore"/> class.</summary>
     /// <param name="storeFolderPath">The folder inside which the json files for tracked objects will be stored.</param>
-    public JsonFileStore(string storeFolderPath)
-    {
-        FolderPath = storeFolderPath;
-    }
+    public JsonFileStore(string storeFolderPath) => FolderPath = storeFolderPath;
 
     /// <summary>Gets or sets the folder in which the store files will be located.</summary>
     public string FolderPath { get; set; }

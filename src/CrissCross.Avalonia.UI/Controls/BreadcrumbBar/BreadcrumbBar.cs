@@ -43,12 +43,9 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     private string? _hostName;
 
     /// <summary>Initializes a new instance of the <see cref="BreadcrumbBar"/> class.</summary>
-    public BreadcrumbBar()
-    {
-        _ = SetValue(
+    public BreadcrumbBar() => _ = SetValue(
             TemplateButtonCommandProperty,
             ReactiveCommand.Create<object>(static content => ArgumentNullException.ThrowIfNull(content)));
-    }
 
     /// <summary>Occurs when an item is clicked in the <see cref="BreadcrumbBar"/>.</summary>
     public event EventHandler<BreadcrumbBarItemClickedEventArgs> ItemClicked
@@ -202,11 +199,13 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         BreadcrumbBarItem? existingItem = null;
         foreach (var item in Items)
         {
-            if (item is BreadcrumbBarItem breadcrumbItem && breadcrumbItem.NavigationType == typeName)
+            if (!(item is BreadcrumbBarItem breadcrumbItem) || breadcrumbItem.NavigationType != typeName)
             {
-                existingItem = breadcrumbItem;
-                break;
+                continue;
             }
+
+            existingItem = breadcrumbItem;
+            break;
         }
 
         if (existingItem is not null)

@@ -117,9 +117,9 @@ public class SignalXY(ISignalXYSource dataSource) : IPlottable, IHasLine, IHasMa
             return;
         }
 
-        IReadOnlyList<Pixel> markerPixels = Data.GetPixelsToDraw(rp, Axes, ConnectStyle);
+        var markerPixels = Data.GetPixelsToDraw(rp, Axes, ConnectStyle);
 
-        IReadOnlyList<Pixel> linePixels = ConnectStyle switch
+        var linePixels = ConnectStyle switch
         {
             ConnectStyle.Straight => markerPixels,
             ConnectStyle.StepHorizontal => Scatter.GetStepDisplayPixels(markerPixels, true),

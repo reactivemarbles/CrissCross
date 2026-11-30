@@ -16,10 +16,7 @@ public class NumericManual : ITickGenerator
 
     /// <summary>Initializes a new instance of the <see cref="NumericManual"/> class with specified ticks.</summary>
     /// <param name="ticks">The ticks to include.</param>
-    public NumericManual(Tick[] ticks)
-    {
-        _tickList.AddRange(ticks);
-    }
+    public NumericManual(Tick[] ticks) => _tickList.AddRange(ticks);
 
     /// <summary>Initializes a new instance of the <see cref="NumericManual"/> class with positions and labels.</summary>
     /// <param name="positions">The tick positions.</param>
@@ -52,7 +49,7 @@ public class NumericManual : ITickGenerator
     public void Regenerate(CoordinateRange range, Edge edge, PixelLength size, Paint paint, LabelStyle labelStyle)
     {
         List<Tick> visibleTicks = [];
-        foreach (Tick tick in _tickList)
+        foreach (var tick in _tickList)
         {
             if (range.Contains(tick.Position))
             {

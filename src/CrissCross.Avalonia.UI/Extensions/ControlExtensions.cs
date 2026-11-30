@@ -61,13 +61,15 @@ public static class ControlExtensions
                     return child;
                 }
 
-                if (child is Control childControl)
+                if (!(child is Control childControl))
                 {
-                    var result = childControl.FindChild(controlType);
-                    if (result is not null)
-                    {
-                        return result;
-                    }
+                    continue;
+                }
+
+                var result = childControl.FindChild(controlType);
+                if (result is not null)
+                {
+                    return result;
                 }
             }
 

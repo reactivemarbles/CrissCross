@@ -24,13 +24,13 @@ public static class MD5Hasher
     public static string GetHash(string input)
     {
 #if NET8_0_OR_GREATER
-        byte[] data = MD5.HashData(Encoding.UTF8.GetBytes(input));
+        var data = MD5.HashData(Encoding.UTF8.GetBytes(input));
 #else
-        using MD5 md5Hash = MD5.Create();
-        byte[] data = md5Hash.ComputeHash(Encoding.UTF8.GetBytes(input));
+        using var md5Hash = MD5.Create();
+        var data = md5Hash.ComputeHash(Encoding.UTF8.GetBytes(input));
 #endif
         StringBuilder hash = new(data.Length * HexCharactersPerByte);
-        foreach (byte value in data)
+        foreach (var value in data)
         {
             _ = hash.Append(value.ToString("x2", CultureInfo.InvariantCulture));
         }

@@ -129,9 +129,7 @@ public class UserInputProcessor
         {
             return;
         }
-
-        var button = StandardMouseButtons.Left;
-        var response = new UserActionResponses.DoubleClickBenchmark(button);
+        var response = new UserActionResponses.DoubleClickBenchmark(StandardMouseButtons.Left);
         UserActionResponses.Add(response);
     }
 
@@ -156,9 +154,7 @@ public class UserInputProcessor
         {
             return;
         }
-
-        var button = StandardMouseButtons.Left;
-        var response = new UserActionResponses.MouseDragPan(button) { LockX = !horizontal, LockY = !vertical, };
+        var response = new UserActionResponses.MouseDragPan(StandardMouseButtons.Left) { LockX = !horizontal, LockY = !vertical, };
         UserActionResponses.Add(response);
     }
 
@@ -183,9 +179,7 @@ public class UserInputProcessor
         {
             return;
         }
-
-        var button = StandardMouseButtons.Right;
-        var response = new UserActionResponses.MouseDragZoom(button) { LockX = !horizontal, LockY = !vertical, };
+        var response = new UserActionResponses.MouseDragZoom(StandardMouseButtons.Right) { LockX = !horizontal, LockY = !vertical, };
         UserActionResponses.Add(response);
     }
 
@@ -200,7 +194,7 @@ public class UserInputProcessor
 
         UpdateKeyboardState(userAction);
 
-        bool refreshNeeded = ExecuteUserInputResponses(userAction);
+        var refreshNeeded = ExecuteUserInputResponses(userAction);
 
         if (!refreshNeeded)
         {
@@ -239,19 +233,19 @@ public class UserInputProcessor
         Justification = "Plot.Sync is the shared monitor used by rendering; replacing it with a private lock would allow input updates during a render.")]
     private bool ExecuteUserInputResponses(IUserAction userAction)
     {
-        bool refreshNeeded = false;
+        var refreshNeeded = false;
 
         // lock onto the sync object to prevent actions from being applied while a render is in progress
         lock (PlotControl.Plot.Sync)
         {
-            foreach (IUserActionResponse response in UserActionResponses)
+            foreach (var response in UserActionResponses)
             {
                 if (_primaryResponse is not null && _primaryResponse != response)
                 {
                     continue;
                 }
 
-                ResponseInfo info = response.Execute(PlotControl, userAction, KeyState);
+                var info = response.Execute(PlotControl, userAction, KeyState);
                 if (info.RefreshNeeded)
                 {
                     refreshNeeded = true;

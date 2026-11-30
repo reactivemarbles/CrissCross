@@ -41,16 +41,16 @@ public class BollingerBands
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "The parameter name is retained for existing named-argument callers.")]
     public BollingerBands(List<OHLC> ohlcs, int n, double sdCoeff = 2)
     {
-        double[] prices = new double[ohlcs.Count];
+        var prices = new double[ohlcs.Count];
         for (int i = 0; i < ohlcs.Count; i++)
         {
             prices[i] = ohlcs[i].Close;
         }
 
-        double[] simpleMovingAverage = Series.MovingAverage(prices, n, preserveLength: true);
-        double[] movingStandardDeviation = Series.SimpleMovingStandardDeviation(prices, n, preserveLength: true);
-        int skippedCount = Math.Max(0, n);
-        int resultCount = Math.Max(0, prices.Length - skippedCount);
+        var simpleMovingAverage = Series.MovingAverage(prices, n, preserveLength: true);
+        var movingStandardDeviation = Series.SimpleMovingStandardDeviation(prices, n, preserveLength: true);
+        var skippedCount = Math.Max(0, n);
+        var resultCount = Math.Max(0, prices.Length - skippedCount);
         Means = new double[resultCount];
         UpperValues = new double[resultCount];
         LowerValues = new double[resultCount];
@@ -59,7 +59,7 @@ public class BollingerBands
 
         for (int i = 0; i < resultCount; i++)
         {
-            int sourceIndex = i + skippedCount;
+            var sourceIndex = i + skippedCount;
             Means[i] = simpleMovingAverage[sourceIndex];
             LowerValues[i] = simpleMovingAverage[sourceIndex] - (sdCoeff * movingStandardDeviation[sourceIndex]);
             UpperValues[i] = simpleMovingAverage[sourceIndex] + (sdCoeff * movingStandardDeviation[sourceIndex]);

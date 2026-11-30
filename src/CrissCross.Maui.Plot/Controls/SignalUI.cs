@@ -305,11 +305,13 @@ public partial class SignalUI : RxObject, IPlottableUI
         for (var i = 1; i < coordinates.Count; i++)
         {
             var distance = Math.Abs(coordinates[i].X - targetX);
-            if (distance < minDistance)
+            if (!(distance < minDistance))
             {
-                minDistance = distance;
-                closest = coordinates[i];
+                continue;
             }
+
+            minDistance = distance;
+            closest = coordinates[i];
         }
 
         return closest;

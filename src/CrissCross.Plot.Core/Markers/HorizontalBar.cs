@@ -12,12 +12,12 @@ internal sealed class HorizontalBar : IMarker
     /// <inheritdoc/>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float radius = size / HalfSizeDivisor;
+        var radius = size / HalfSizeDivisor;
 
         using SKPathBuilder builder = new();
         builder.MoveTo(center.X + radius, center.Y);
         builder.LineTo(center.X - radius, center.Y);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
 
         Drawing.DrawPath(canvas, paint, path, markerStyle.LineStyle);
     }

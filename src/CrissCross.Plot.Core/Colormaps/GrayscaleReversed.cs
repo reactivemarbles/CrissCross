@@ -18,7 +18,7 @@ public class GrayscaleReversed : IColormap
     public Color GetColor(double position)
     {
         position = NumericConversion.Clamp(position, 0, 1);
-        byte value = (byte)(MaximumByteValue - (byte)(MaximumByteValue * position));
+        var value = (byte)(MaximumByteValue - (byte)(MaximumByteValue * position));
         return Color.Gray(value);
     }
 }

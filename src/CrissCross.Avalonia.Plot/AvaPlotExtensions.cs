@@ -75,7 +75,7 @@ internal static class AvaPlotExtensions
         /// <returns>The pointer position in plot pixels.</returns>
         internal Pixel ToPixel(Visual visual)
         {
-            Point position = e.GetPosition(visual);
+            var position = e.GetPosition(visual);
             return new((float)position.X, (float)position.Y);
         }
     }

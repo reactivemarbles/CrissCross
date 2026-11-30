@@ -26,7 +26,7 @@ public class LogDecadeMinorTickGenerator : IMinorTickGenerator
             return [];
         }
 
-        int offsetCount = TicksPerDecade - 1;
+        var offsetCount = TicksPerDecade - 1;
         if (offsetCount < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(TicksPerDecade));
@@ -43,7 +43,7 @@ public class LogDecadeMinorTickGenerator : IMinorTickGenerator
         List<double> minorTicks = [];
         for (double major = minDecadeTick; major <= maxDecadeTick; ++major)
         {
-            foreach (double offset in minorTickOffsets)
+            foreach (var offset in minorTickOffsets)
             {
                 minorTicks.Add(major + offset);
             }

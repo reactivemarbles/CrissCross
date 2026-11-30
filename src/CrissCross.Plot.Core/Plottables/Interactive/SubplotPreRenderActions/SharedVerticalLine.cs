@@ -23,7 +23,7 @@ public class SharedVerticalLine : IMultiplotPreRenderAction
     /// <summary>Synchronizes all lines to the most recently moved line.</summary>
     public void Invoke()
     {
-        int wanted = -1;
+        var wanted = -1;
         for (int i = 0; i < _lines.Count; i++)
         {
             if (Math.Abs(_positions[i] - _lines[i].X) > Constants.PositionTolerance)
@@ -37,7 +37,7 @@ public class SharedVerticalLine : IMultiplotPreRenderAction
             return;
         }
 
-        double newX = _lines[wanted].X;
+        var newX = _lines[wanted].X;
         for (int i = 0; i < _lines.Count; i++)
         {
             if (i != wanted)

@@ -137,9 +137,7 @@ internal sealed class TimingManager(RepeatBehavior repeatBehavior)
         {
             return; // Make this a no-op.
         }
-
-        var tcs = _pauseCompletionSource;
-        tcs?.TrySetResult(0);
+        _pauseCompletionSource?.TrySetResult(0);
         _pauseCompletionSource = null;
         IsPaused = false;
     }

@@ -217,15 +217,13 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         if (Orientation == Orientation.Vertical)
         {
             var childMaxWidth = ReadItemContainerStyle(MaxWidthProperty, double.PositiveInfinity);
-            var maxPossibleChildWith = finalSize.Width / ItemsPerRowCount;
-            var childWidth = Math.Min(maxPossibleChildWith, childMaxWidth);
+            var childWidth = Math.Min(finalSize.Width / ItemsPerRowCount, childMaxWidth);
 
             return new(childWidth, ChildSize.Height);
         }
 
         var childMaxHeight = ReadItemContainerStyle(MaxHeightProperty, double.PositiveInfinity);
-        var maxPossibleChildHeight = finalSize.Height / ItemsPerRowCount;
-        var childHeight = Math.Min(maxPossibleChildHeight, childMaxHeight);
+        var childHeight = Math.Min(finalSize.Height / ItemsPerRowCount, childMaxHeight);
 
         return new(ChildSize.Width, childHeight);
     }
@@ -257,9 +255,7 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         {
             throw new InvalidOperationException();
         }
-
-        var rowIndex = index / ItemsPerRowCount;
-        var offset = rowIndex * GetHeight(ChildSize);
+        var offset = (index / ItemsPerRowCount) * GetHeight(ChildSize);
 
         if (Orientation == Orientation.Horizontal)
         {
@@ -518,11 +514,13 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         {
             foreach (var candidate in style.Setters)
             {
-                if (candidate is Setter { Property: { } setterProperty } setter && setterProperty == property)
+                if (!(candidate is Setter { Property: { } setterProperty } setter) || setterProperty != property)
                 {
-                    value = setter.Value;
-                    break;
+                    continue;
                 }
+
+                value = setter.Value;
+                break;
             }
         }
 

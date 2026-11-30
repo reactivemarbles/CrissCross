@@ -267,7 +267,7 @@ public class AppBarButton : WpfButton
                     $"The embedded icon resource '{resourceName}' does not contain supported geometry.");
             }
 
-            Geometry combinedGeometry = geometry.Children[0];
+            var combinedGeometry = geometry.Children[0];
             for (var index = 1; index < geometry.Children.Count; index++)
             {
                 combinedGeometry = Geometry.Combine(

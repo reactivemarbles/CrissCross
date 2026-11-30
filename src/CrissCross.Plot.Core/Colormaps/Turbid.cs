@@ -275,10 +275,7 @@ public class Turbid : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Turbid"/> class.</summary>
-    public Turbid()
-    {
-        _colormap = new(_colors);
-    }
+    public Turbid() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Turbid";

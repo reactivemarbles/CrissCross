@@ -13,7 +13,7 @@ public class RegenerateTicks : IRenderAction
         HashSet<IXAxis> regeneratedXAxes = [];
         foreach (var plottable in rp.Plot.PlottableList)
         {
-            IXAxis horizontalAxis = plottable.Axes.XAxis;
+            var horizontalAxis = plottable.Axes.XAxis;
             if (regeneratedXAxes.Add(horizontalAxis))
             {
                 horizontalAxis.RegenerateTicks(rp.DataRect.Width, rp.Paint);
@@ -23,7 +23,7 @@ public class RegenerateTicks : IRenderAction
         HashSet<IYAxis> regeneratedYAxes = [];
         foreach (var plottable in rp.Plot.PlottableList)
         {
-            IYAxis verticalAxis = plottable.Axes.YAxis;
+            var verticalAxis = plottable.Axes.YAxis;
             if (regeneratedYAxes.Add(verticalAxis))
             {
                 verticalAxis.RegenerateTicks(rp.DataRect.Height, rp.Paint);

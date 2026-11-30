@@ -57,14 +57,14 @@ public class GridStyle
             return;
         }
 
-        int maximumGridLines = Math.Max(0, MaximumNumberOfGridLines);
+        var maximumGridLines = Math.Max(0, MaximumNumberOfGridLines);
         List<Tick> tickValues = maximumGridLines > 0 ? new(ticks) : [];
-        int maximumMajorTicks = Math.Min(MaximumMajorTicksForFill, maximumGridLines);
+        var maximumMajorTicks = Math.Min(MaximumMajorTicksForFill, maximumGridLines);
         List<float> minorTickPixels = [];
         List<float> majorTickPixels = [];
         List<Tick> majorTicks = [];
 
-        foreach (Tick tick in tickValues)
+        foreach (var tick in tickValues)
         {
             if (tick.IsMajor)
             {
@@ -84,14 +84,14 @@ public class GridStyle
             }
         }
 
-        int oddTick = 0; // 0 for even, 1 for odd.
+        var oddTick = 0; // 0 for even, 1 for odd.
         if (majorTicks.Count >= MaximumMajorTicksForFill && majorTicks[1].Position != majorTicks[0].Position)
         {
             oddTick = (int)(majorTicks[0].Position / (majorTicks[1].Position - majorTicks[0].Position)) % MaximumMajorTicksForFill;
         }
 
-        float[] minorPixels = minorTickPixels.ToArray();
-        float[] majorPixels = majorTickPixels.ToArray();
+        var minorPixels = minorTickPixels.ToArray();
+        var majorPixels = majorTickPixels.ToArray();
         RenderGridLines(rp, minorPixels, axis.Edge, MinorLineStyle);
         RenderAlternatingFill(rp, majorPixels, axis.Edge, oddTick);
         RenderGridLines(rp, majorPixels, axis.Edge, MajorLineStyle);
@@ -145,7 +145,7 @@ public class GridStyle
 
         for (int i = 0; i < positions.Length; i++)
         {
-            float px = positions[i];
+            var px = positions[i];
 
             starts[i] = edge.IsHorizontal()
                 ? new Pixel(px, rp.DataRect.Bottom)
@@ -171,17 +171,17 @@ public class GridStyle
             return;
         }
 
-        Pixel[] starts = new Pixel[positions.Length + BoundaryPositionCount];
-        Pixel[] ends = new Pixel[positions.Length + BoundaryPositionCount];
+        var starts = new Pixel[positions.Length + BoundaryPositionCount];
+        var ends = new Pixel[positions.Length + BoundaryPositionCount];
         for (int i = 0; i < starts.Length; i++)
         {
-            float position = GetFillPosition(i, positions, edge, rp.DataRect);
+            var position = GetFillPosition(i, positions, edge, rp.DataRect);
             (starts[i], ends[i]) = GetGridLinePixels(position, edge, rp.DataRect);
         }
 
         for (int i = 1; i < starts.Length; i++)
         {
-            Color fillColor = (i + oddTick) % MaximumMajorTicksForFill == 0 ? FillColor1 : FillColor2;
+            var fillColor = (i + oddTick) % MaximumMajorTicksForFill == 0 ? FillColor1 : FillColor2;
             FillStyle fillStyle = new() { Color = fillColor };
             PixelRect rect = new(starts[i - 1], ends[i]);
             Drawing.FillRectangle(rp.Canvas, rect, rp.Paint, fillStyle);

@@ -44,7 +44,7 @@ public struct Coordinates(double x, double y) : IEquatable<Coordinates>
             throw new ArgumentException($"{nameof(xs)} and {nameof(ys)} must have equal length");
         }
 
-        Coordinates[] coordinates = new Coordinates[xs.Length];
+        var coordinates = new Coordinates[xs.Length];
         for (int i = 0; i < coordinates.Length; i++)
         {
             coordinates[i] = new(xs[i], ys[i]);
@@ -82,8 +82,8 @@ public struct Coordinates(double x, double y) : IEquatable<Coordinates>
     /// <returns>The squared distance.</returns>
     public readonly double DistanceSquared(Coordinates pt)
     {
-        double deltaX = Math.Abs(X - pt.X);
-        double deltaY = Math.Abs(Y - pt.Y);
+        var deltaX = Math.Abs(X - pt.X);
+        var deltaY = Math.Abs(Y - pt.Y);
         return (deltaX * deltaX) + (deltaY * deltaY);
     }
 

@@ -301,10 +301,7 @@ public class Ice : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Ice"/> class.</summary>
-    public Ice()
-    {
-        _colormap = new(_colors);
-    }
+    public Ice() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Ice";

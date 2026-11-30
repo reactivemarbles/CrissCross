@@ -301,10 +301,7 @@ public class Balance : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Balance"/> class.</summary>
-    public Balance()
-    {
-        _colormap = new(_colors);
-    }
+    public Balance() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Balance";

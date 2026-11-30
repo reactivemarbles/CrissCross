@@ -50,11 +50,13 @@ public sealed class ApplicationVMHostService<TWindow, TViewModel>(IServiceProvid
         var hasWindow = false;
         foreach (Window window in Application.Current.Windows)
         {
-            if (window is TWindow)
+            if (window is not TWindow)
             {
-                hasWindow = true;
-                break;
+                continue;
             }
+
+            hasWindow = true;
+            break;
         }
 
         if (!hasWindow)

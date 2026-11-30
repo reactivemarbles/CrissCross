@@ -14,10 +14,7 @@ public class Multiplot : IMultiplot
 
     /// <summary>Initializes a new instance of the <see cref="Multiplot"/> class containing the specified plot.</summary>
     /// <param name="plot">The plot to add.</param>
-    public Multiplot(Plot plot)
-    {
-        this.AddPlot(plot);
-    }
+    public Multiplot(Plot plot) => this.AddPlot(plot);
 
     /// <summary>Gets the manager for axes shared between subplots.</summary>
     public MultiplotSharedAxisManager SharedAxes { get; } = new();
@@ -41,16 +38,16 @@ public class Multiplot : IMultiplot
     {
         SharedAxes.UpdateSharedPlotAxisLimits();
 
-        foreach (IMultiplotPreRenderAction preRenderAction in PreRenderActions)
+        foreach (var preRenderAction in PreRenderActions)
         {
             preRenderAction.Invoke();
         }
 
         canvas.Clear();
-        PixelRect[] subplotRectangles = Layout.GetSubplotRectangles(Subplots, figureRect);
+        var subplotRectangles = Layout.GetSubplotRectangles(Subplots, figureRect);
         for (int i = 0; i < Subplots.Count; i++)
         {
-            Plot plot = Subplots.GetPlot(i);
+            var plot = Subplots.GetPlot(i);
             plot.RenderManager.ClearCanvasBeforeEachRender = false;
             plot.Render(canvas, subplotRectangles[i]);
             LastRender.Remember(plot, subplotRectangles[i]);

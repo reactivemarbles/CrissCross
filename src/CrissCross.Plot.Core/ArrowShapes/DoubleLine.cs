@@ -19,7 +19,7 @@ public class DoubleLine : IArrowShape
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1318", Justification = "Retained parameter name for compatibility with existing named-argument callers.")]
     public void Render(RenderPack rp, PixelLine pixelLine, ArrowStyle arrowStyle)
     {
-        float length = pixelLine.Length;
+        var length = pixelLine.Length;
 
         PixelLine[] lines = [
             new PixelLine(0, 0, length, 0),

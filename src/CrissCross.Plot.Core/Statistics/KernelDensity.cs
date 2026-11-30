@@ -81,8 +81,8 @@ public static class KernelDensity
         KdeKernel kernel = KdeKernel.Epanechnikov,
         KdeBandWidthRule bandwidthRule = KdeBandWidthRule.Scotts)
     {
-        Func<double, double> kernelFunction = GetKernel(kernel);
-        double bandwidth = GetBandWidth(bandwidthRule, values);
+        var kernelFunction = GetKernel(kernel);
+        var bandwidth = GetBandWidth(bandwidthRule, values);
         return Estimate(x, values, kernelFunction, bandwidth);
     }
 
@@ -99,8 +99,8 @@ public static class KernelDensity
         KdeKernel kernel = KdeKernel.Epanechnikov,
         KdeBandWidthRule bandwidthRule = KdeBandWidthRule.Scotts)
     {
-        Func<double, double> kernelFunction = GetKernel(kernel);
-        double bandwidth = GetBandWidth(bandwidthRule, values);
+        var kernelFunction = GetKernel(kernel);
+        var bandwidth = GetBandWidth(bandwidthRule, values);
         return Estimate(xs, values, kernelFunction, bandwidth);
     }
 
@@ -116,7 +116,7 @@ public static class KernelDensity
         Func<double, double> kernel,
         double bandwidth)
     {
-        foreach (double x in xs)
+        foreach (var x in xs)
         {
             yield return Estimate(x, values, kernel, bandwidth);
         }
@@ -212,9 +212,9 @@ public static class KernelDensity
             return 0;
         }
 
-        double standardDeviation = Statistics.Descriptive.StandardDeviation(values);
+        var standardDeviation = Statistics.Descriptive.StandardDeviation(values);
         double sampleCount = values.Count;
-        double scale = Math.Pow(ScottStandardDeviationMultiplier * Math.Sqrt(Math.PI), OneThird);
+        var scale = Math.Pow(ScottStandardDeviationMultiplier * Math.Sqrt(Math.PI), OneThird);
 
         return scale * standardDeviation * Math.Pow(sampleCount, -OneThird);
     }

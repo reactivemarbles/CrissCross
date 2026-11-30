@@ -16,7 +16,7 @@ public static class IPaletteExtensions
         public Color[] GetColors(int count)
         {
             ArgumentChecks.ThrowIfNegative(count, nameof(count));
-            Color[] colors = new Color[count];
+            var colors = new Color[count];
             for (int i = 0; i < count; i++)
             {
                 colors[i] = palette.GetColor(i);
@@ -29,8 +29,8 @@ public static class IPaletteExtensions
         /// <returns>The palette containing inverted colors.</returns>
         public IPalette Inverted()
         {
-            Color[] sourceColors = palette.Colors;
-            Color[] invertedColors = new Color[sourceColors.Length];
+            var sourceColors = palette.Colors;
+            var invertedColors = new Color[sourceColors.Length];
             for (int i = 0; i < sourceColors.Length; i++)
             {
                 invertedColors[i] = sourceColors[i].Inverted();
@@ -43,8 +43,8 @@ public static class IPaletteExtensions
         /// <returns>The palette containing hue-inverted colors.</returns>
         public IPalette InvertedHue()
         {
-            Color[] sourceColors = palette.Colors;
-            Color[] invertedColors = new Color[sourceColors.Length];
+            var sourceColors = palette.Colors;
+            var invertedColors = new Color[sourceColors.Length];
             for (int i = 0; i < sourceColors.Length; i++)
             {
                 invertedColors[i] = sourceColors[i].InvertedHue();

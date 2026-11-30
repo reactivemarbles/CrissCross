@@ -301,10 +301,7 @@ public class Haline : IColormap
     private readonly CustomPalette _colormap;
 
     /// <summary>Initializes a new instance of the <see cref="Haline"/> class.</summary>
-    public Haline()
-    {
-        _colormap = new(_colors);
-    }
+    public Haline() => _colormap = new(_colors);
 
     /// <summary>Gets the colormap name.</summary>
     public string Name => "Haline";

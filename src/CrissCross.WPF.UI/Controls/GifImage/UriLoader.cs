@@ -78,7 +78,7 @@ internal static class UriLoader
             using var responseStream = await response.Content.ReadAsStreamAsync();
             using var fileStream = await CreateTempFileStreamAsync(fileName);
 #endif
-            IProgress<long> absoluteProgress = default!;
+            var absoluteProgress = default(IProgress<long>)!;
             if (progress is not null)
             {
                 absoluteProgress = new Progress<long>(bytesCopied =>

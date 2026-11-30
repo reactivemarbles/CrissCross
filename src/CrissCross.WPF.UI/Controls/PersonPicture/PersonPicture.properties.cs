@@ -175,8 +175,7 @@ public partial class PersonPicture
         DependencyObject sender,
         DependencyPropertyChangedEventArgs args)
     {
-        var owner = (PersonPicture)sender;
-        owner.PrivateOnPropertyChanged(args);
+        ((PersonPicture)sender).PrivateOnPropertyChanged(args);
     }
 
     /// <summary>Provides the OnBadgeGlyphPropertyChanged member.</summary>

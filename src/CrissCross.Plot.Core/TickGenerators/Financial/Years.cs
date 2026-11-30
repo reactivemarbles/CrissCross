@@ -15,15 +15,17 @@ public class Years : IFinancialTickGenerator
     {
         List<(int Index, string Label)> ticks = [];
 
-        int lastYear = dateTimes[0].Year;
+        var lastYear = dateTimes[0].Year;
         for (int i = minIndexInView; i <= maxIndexInView; i++)
         {
-            DateTime dt = dateTimes[i];
-            if (dt.Year != lastYear)
+            var dt = dateTimes[i];
+            if (dt.Year == lastYear)
             {
-                ticks.Add((i, dt.Year.ToString()));
-                lastYear = dt.Year;
+                continue;
             }
+
+            ticks.Add((i, dt.Year.ToString()));
+            lastYear = dt.Year;
         }
 
         return ticks;

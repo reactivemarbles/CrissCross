@@ -12,7 +12,7 @@ internal sealed class FilledDiamond : IMarker
     /// <inheritdoc/>
     public void Render(SKCanvas canvas, Paint paint, Pixel center, float size, MarkerStyle markerStyle)
     {
-        float radius = size / HalfSizeDivisor;
+        var radius = size / HalfSizeDivisor;
 
         PixelRect rect = new(center, radius);
 
@@ -26,7 +26,7 @@ internal sealed class FilledDiamond : IMarker
 
         using SKPathBuilder builder = new();
         builder.AddPoly(pointsList);
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
 
         Drawing.FillPath(canvas, paint, path, markerStyle.FillStyle, rect);
         Drawing.DrawPath(canvas, paint, path, markerStyle.OutlineStyle);

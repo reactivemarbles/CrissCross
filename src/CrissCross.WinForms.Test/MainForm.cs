@@ -11,10 +11,7 @@ namespace CrissCross.WinForms.Test;
 public partial class MainForm : NavigationForm<MainWindowViewModel>
 {
     /// <summary>Initializes a new instance of the <see cref="MainForm"/> class.</summary>
-    public MainForm()
-    {
-        InitializeComponent();
-    }
+    public MainForm() => InitializeComponent();
 
     /// <inheritdoc />
     protected override void OnShown(EventArgs e)

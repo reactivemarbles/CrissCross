@@ -51,11 +51,13 @@ public sealed class ApplicationHostService<TWindow, TPage>(IServiceProvider serv
         var hasWindow = false;
         foreach (System.Windows.Window window in Application.Current.Windows)
         {
-            if (window is TWindow)
+            if (window is not TWindow)
             {
-                hasWindow = true;
-                break;
+                continue;
             }
+
+            hasWindow = true;
+            break;
         }
 
         if (!hasWindow)

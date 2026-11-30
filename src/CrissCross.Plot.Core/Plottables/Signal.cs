@@ -151,7 +151,7 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
     /// <returns><see langword="true"/> when the selected range contains data.</returns>
     private bool HasVisibleValues()
     {
-        using IEnumerator<double> values = Data.GetYs(MinRenderIndex, MaxRenderIndex).GetEnumerator();
+        using var values = Data.GetYs(MinRenderIndex, MaxRenderIndex).GetEnumerator();
         return values.MoveNext();
     }
 
@@ -160,8 +160,8 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
     /// <returns>The visible range in data coordinates.</returns>
     private CoordinateRange GetVisibleXRange(PixelRect dataRect)
     {
-        double leftViewCoordinate = Axes.GetCoordinateX(dataRect.Left);
-        double rightViewCoordinate = Axes.GetCoordinateX(dataRect.Right);
+        var leftViewCoordinate = Axes.GetCoordinateX(dataRect.Left);
+        var rightViewCoordinate = Axes.GetCoordinateX(dataRect.Right);
         return leftViewCoordinate <= rightViewCoordinate
             ? new CoordinateRange(leftViewCoordinate, rightViewCoordinate)
             : new CoordinateRange(rightViewCoordinate, leftViewCoordinate);
@@ -175,15 +175,15 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
     /// <param name="rp">The render context.</param>
     private void RenderLowDensity(RenderPack rp)
     {
-        CoordinateRange visibleXRange = GetVisibleXRange(Axes.DataRect);
-        int firstIndex = Data.GetIndex(visibleXRange.Min, true);
-        int lastIndex = Data.GetIndex(visibleXRange.Max + Data.Period, true);
+        var visibleXRange = GetVisibleXRange(Axes.DataRect);
+        var firstIndex = Data.GetIndex(visibleXRange.Min, true);
+        var lastIndex = Data.GetIndex(visibleXRange.Max + Data.Period, true);
         List<Pixel> points = [];
 
         for (int i = firstIndex; i <= lastIndex; i++)
         {
-            float x = Axes.GetPixelX(Data.GetX(i));
-            float y = Axes.GetPixelY((Data.GetY(i) * Data.YScale) + Data.YOffset);
+            var x = Axes.GetPixelX(Data.GetX(i));
+            var y = Axes.GetPixelY((Data.GetY(i) * Data.YScale) + Data.YOffset);
             points.Add(new(x, y));
         }
 
@@ -194,21 +194,21 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
 
         using SKPathBuilder builder = new();
         builder.MoveTo(points[0].ToSKPoint());
-        foreach (Pixel point in points)
+        foreach (var point in points)
         {
             builder.LineTo(point.ToSKPoint());
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(rp.Canvas, rp.Paint, path, LineStyle);
-        double pointsPerPixel = PointsPerPixel();
+        var pointsPerPixel = PointsPerPixel();
         if (pointsPerPixel >= 1)
         {
             return;
         }
 
         rp.Paint.IsStroke = false;
-        float radius = (float)Math.Min(Math.Sqrt(Constants.DensityMarkerFactor / pointsPerPixel), MaximumMarkerSize);
+        var radius = (float)Math.Min(Math.Sqrt(Constants.DensityMarkerFactor / pointsPerPixel), MaximumMarkerSize);
         MarkerSize = radius * MaximumMarkerSize * (float)Constants.DensityMarkerFactor;
         Drawing.DrawMarkers(rp.Canvas, rp.Paint, points, MarkerStyle);
     }
@@ -217,11 +217,11 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
     /// <param name="rp">The render context.</param>
     private void RenderHighDensity(RenderPack rp)
     {
-        int pixelColumnCount = (int)Axes.DataRect.Width;
+        var pixelColumnCount = (int)Axes.DataRect.Width;
         List<PixelColumn> columns = [];
         for (int pixelColumnIndex = 0; pixelColumnIndex < pixelColumnCount; pixelColumnIndex++)
         {
-            PixelColumn column = Data.GetPixelColumn(Axes, pixelColumnIndex);
+            var column = Data.GetPixelColumn(Axes, pixelColumnIndex);
             if (column.HasData)
             {
                 columns.Add(column);
@@ -235,7 +235,7 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
 
         using SKPathBuilder builder = new();
         builder.MoveTo(columns[0].X, columns[0].Enter);
-        foreach (PixelColumn column in columns)
+        foreach (var column in columns)
         {
             builder.LineTo(column.X, column.Enter);
             builder.MoveTo(column.X, column.Bottom);
@@ -243,7 +243,7 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
             builder.MoveTo(column.X, column.Exit);
         }
 
-        using SKPath path = builder.Detach();
+        using var path = builder.Detach();
         Drawing.DrawPath(rp.Canvas, rp.Paint, path, LineStyle);
     }
 

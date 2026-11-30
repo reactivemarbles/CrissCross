@@ -29,7 +29,7 @@ public class Year : ITimeUnit
     /// <inheritdoc/>
     public DateTime Next(DateTime dateTime, int increment = 1)
     {
-        int newYear = dateTime.Year + increment;
+        var newYear = dateTime.Year + increment;
 
         if (newYear <= TimeUnitConstants.MinimumSupportedYear)
         {

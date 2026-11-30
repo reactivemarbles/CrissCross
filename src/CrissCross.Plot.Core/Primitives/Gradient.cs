@@ -54,22 +54,22 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="direction"/> is not a supported axis gradient direction.</exception>
     public static Gradient FromAxisLimits(RenderPack rp, AxisLimits limits, AxisGradientDirection direction, IAxes axes, List<AxisGradientColorPosition> colorPositions)
     {
-        double min = direction == AxisGradientDirection.Horizontal
+        var min = direction == AxisGradientDirection.Horizontal
             ? axes.XAxis.GetCoordinate(rp.DataRect.Left, rp.DataRect)
             : limits.Bottom;
 
-        double max = direction == AxisGradientDirection.Horizontal
+        var max = direction == AxisGradientDirection.Horizontal
             ? axes.XAxis.GetCoordinate(rp.DataRect.Right, rp.DataRect)
             : limits.Top;
 
-        List<(AxisGradientColorPosition ColorPosition, int OriginalIndex)> sortedColorPositions = GetSortedColorPositions(colorPositions);
-        List<double> stops = GetColorStops(sortedColorPositions, min, max);
+        var sortedColorPositions = GetSortedColorPositions(colorPositions);
+        var stops = GetColorStops(sortedColorPositions, min, max);
 
         List<Color> colors = [];
-        float[] normalizedPositions = new float[stops.Count];
+        var normalizedPositions = new float[stops.Count];
         for (int i = 0; i < stops.Count; i++)
         {
-            double position = stops[i];
+            var position = stops[i];
             colors.Add(InterpolateColor(sortedColorPositions, position));
             normalizedPositions[i] = GetNormalizedPosition(position, min, max);
         }
@@ -150,7 +150,7 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
 
         sortedColorPositions.Sort(static (left, right) =>
         {
-            int positionComparison = left.ColorPosition.Position.CompareTo(right.ColorPosition.Position);
+            var positionComparison = left.ColorPosition.Position.CompareTo(right.ColorPosition.Position);
             return positionComparison != 0 ? positionComparison : left.OriginalIndex.CompareTo(right.OriginalIndex);
         });
         return sortedColorPositions;
@@ -166,7 +166,7 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
         List<double> stops = [];
         foreach (var colorPositionEntry in colorPositions)
         {
-            double position = colorPositionEntry.ColorPosition.Position;
+            var position = colorPositionEntry.ColorPosition.Position;
             if (position >= min && position <= max)
             {
                 stops.Add(position);
@@ -198,8 +198,8 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
             return PlotColors.Black;
         }
 
-        AxisGradientColorPosition first = colorPositions[0].ColorPosition;
-        AxisGradientColorPosition last = colorPositions[^1].ColorPosition;
+        var first = colorPositions[0].ColorPosition;
+        var last = colorPositions[^1].ColorPosition;
         if (position <= first.Position)
         {
             return first.Color;
@@ -210,15 +210,15 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
             return last.Color;
         }
 
-        int upperIndex = 0;
+        var upperIndex = 0;
         while (colorPositions[upperIndex].ColorPosition.Position < position)
         {
             upperIndex++;
         }
 
-        AxisGradientColorPosition lower = colorPositions[upperIndex - 1].ColorPosition;
-        AxisGradientColorPosition upper = colorPositions[upperIndex].ColorPosition;
-        double fraction = (position - lower.Position) / (upper.Position - lower.Position);
+        var lower = colorPositions[upperIndex - 1].ColorPosition;
+        var upper = colorPositions[upperIndex].ColorPosition;
+        var fraction = (position - lower.Position) / (upper.Position - lower.Position);
         return lower.Color.InterpolateRgb(upper.Color, fraction);
     }
 

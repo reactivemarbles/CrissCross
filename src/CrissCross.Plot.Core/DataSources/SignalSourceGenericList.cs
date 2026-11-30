@@ -42,7 +42,7 @@ public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IData
         index2 = Math.Min(index2, MaxRenderIndex);
         for (int i = index1; i <= index2; i++)
         {
-            T genericValue = _ys[i];
+            var genericValue = _ys[i];
             yield return NumericConversion.GenericToDouble(ref genericValue);
         }
     }
@@ -52,7 +52,7 @@ public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IData
     /// <returns>The signal value converted to double precision.</returns>
     public double GetY(int index)
     {
-        T genericValue = _ys[index];
+        var genericValue = _ys[index];
         return NumericConversion.GenericToDouble(ref genericValue);
     }
 
@@ -62,13 +62,13 @@ public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IData
     /// <returns>The minimum and maximum signal values in the range.</returns>
     public override SignalRangeY GetLimitsY(int firstIndex, int lastIndex)
     {
-        double min = double.PositiveInfinity;
-        double max = double.NegativeInfinity;
+        var min = double.PositiveInfinity;
+        var max = double.NegativeInfinity;
 
         for (int i = firstIndex; i <= lastIndex; i++)
         {
-            T genericValue = _ys[i];
-            double value = NumericConversion.GenericToDouble(ref genericValue);
+            var genericValue = _ys[i];
+            var value = NumericConversion.GenericToDouble(ref genericValue);
             min = Math.Min(min, value);
             max = Math.Max(max, value);
         }
@@ -87,10 +87,10 @@ public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IData
     public PixelColumn GetPixelColumn(IAxes axes, int xPixelIndex)
     {
         const double pixelOverlapFraction = 0.01;
-        float pixelXCoordinate = axes.DataRect.Left + xPixelIndex;
-        double minimumHorizontalCoordinate = axes.GetCoordinateX(pixelXCoordinate);
-        float horizontalUnitsPerPixel = (float)(axes.XAxis.Width / axes.DataRect.Width);
-        double maximumHorizontalCoordinate = minimumHorizontalCoordinate + horizontalUnitsPerPixel;
+        var pixelXCoordinate = axes.DataRect.Left + xPixelIndex;
+        var minimumHorizontalCoordinate = axes.GetCoordinateX(pixelXCoordinate);
+        var horizontalUnitsPerPixel = (float)(axes.XAxis.Width / axes.DataRect.Width);
+        var maximumHorizontalCoordinate = minimumHorizontalCoordinate + horizontalUnitsPerPixel;
 
         if (UsePixelOverlap)
         {
@@ -102,23 +102,23 @@ public class SignalSourceGenericList<T> : SignalSourceBase, ISignalSource, IData
             return PixelColumn.WithoutData(pixelXCoordinate);
         }
 
-        int firstIndex = GetIndex(minimumHorizontalCoordinate, true);
-        int lastIndex = GetIndex(maximumHorizontalCoordinate, true);
-        float entryPixelY = axes.GetPixelY((NumericConversion.GenericToDouble(_ys, firstIndex) * YScale) + YOffset);
-        float exitPixelY = axes.GetPixelY((NumericConversion.GenericToDouble(_ys, lastIndex) * YScale) + YOffset);
-        double minimumVerticalValue = double.PositiveInfinity;
-        double maximumVerticalValue = double.NegativeInfinity;
+        var firstIndex = GetIndex(minimumHorizontalCoordinate, true);
+        var lastIndex = GetIndex(maximumHorizontalCoordinate, true);
+        var entryPixelY = axes.GetPixelY((NumericConversion.GenericToDouble(_ys, firstIndex) * YScale) + YOffset);
+        var exitPixelY = axes.GetPixelY((NumericConversion.GenericToDouble(_ys, lastIndex) * YScale) + YOffset);
+        var minimumVerticalValue = double.PositiveInfinity;
+        var maximumVerticalValue = double.NegativeInfinity;
         for (int i = firstIndex; i <= lastIndex; i++)
         {
-            double value = NumericConversion.GenericToDouble(_ys, i);
+            var value = NumericConversion.GenericToDouble(_ys, i);
             minimumVerticalValue = Math.Min(minimumVerticalValue, value);
             maximumVerticalValue = Math.Max(maximumVerticalValue, value);
         }
 
         minimumVerticalValue = (minimumVerticalValue * YScale) + YOffset;
         maximumVerticalValue = (maximumVerticalValue * YScale) + YOffset;
-        float bottomPixelY = axes.GetPixelY(minimumVerticalValue);
-        float topPixelY = axes.GetPixelY(maximumVerticalValue);
+        var bottomPixelY = axes.GetPixelY(minimumVerticalValue);
+        var topPixelY = axes.GetPixelY(maximumVerticalValue);
 
         return new(pixelXCoordinate, entryPixelY, exitPixelY, bottomPixelY, topPixelY);
     }

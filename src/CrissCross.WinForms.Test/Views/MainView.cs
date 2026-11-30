@@ -12,10 +12,7 @@ namespace CrissCross.WinForms.Test.Views;
 public partial class MainView : ReactiveUserControl<MainViewModel>
 {
     /// <summary>Initializes a new instance of the <see cref="MainView"/> class.</summary>
-    public MainView()
-    {
-        InitializeComponent();
-    }
+    public MainView() => InitializeComponent();
 
     /// <summary>Gets the button that navigates to the first view.</summary>
     public Button GotoFirstButton => GotoFirst;

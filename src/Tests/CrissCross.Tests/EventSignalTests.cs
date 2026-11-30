@@ -49,10 +49,7 @@ public class EventSignalTests
     {
         /// <summary>Initializes a new instance of the <see cref="TestEventArgs"/> class.</summary>
         /// <param name="value">The value.</param>
-        public TestEventArgs(string value)
-        {
-            Value = value;
-        }
+        public TestEventArgs(string value) => Value = value;
 
         /// <summary>Gets the value.</summary>
         public string Value { get; }

@@ -17,13 +17,13 @@ public sealed class FontsTests
     {
         const int missingCodePoint = 0x10FFFF;
         const int expectedMissingCount = 2;
-        string family = SKTypeface.Default.FamilyName;
-        using SKTypeface typeface = SKTypeface.FromFamilyName(family);
+        var family = SKTypeface.Default.FamilyName;
+        using var typeface = SKTypeface.FromFamilyName(family);
         using SKFont font = new(typeface);
         await Assert.That(font.ContainsGlyph('A')).IsTrue();
         await Assert.That(font.ContainsGlyph(missingCodePoint)).IsFalse();
 
-        int missingCount = Fonts.CountMissingGlyphs(family, ['A', missingCodePoint, missingCodePoint]);
+        var missingCount = Fonts.CountMissingGlyphs(family, ['A', missingCodePoint, missingCodePoint]);
 
         await Assert.That(missingCount).IsEqualTo(expectedMissingCount);
     }
@@ -34,10 +34,10 @@ public sealed class FontsTests
     public async Task NewDisposablePaint_DefaultFont_MeasuresText()
     {
         const int fontSize = 20;
-        using Paint paint = Paint.NewDisposablePaint();
+        using var paint = Paint.NewDisposablePaint();
         paint.TextSize = fontSize;
 
-        PixelRect bounds = paint.MeasureText("Plot");
+        var bounds = paint.MeasureText("Plot");
 
         await Assert.That(bounds.Width).IsGreaterThan(0);
         await Assert.That(bounds.Height).IsGreaterThan(0);

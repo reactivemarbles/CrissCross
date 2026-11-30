@@ -11,7 +11,7 @@ public static class IMultiplotExtensions
     /// <param name="edge">The edge whose axes should be collapsed.</param>
     private static void CollapseAxesAtEdge(Plot plot, Edge edge)
     {
-        foreach (IAxis axis in plot.Axes.GetAxes())
+        foreach (var axis in plot.Axes.GetAxes())
         {
             if (axis.Edge == edge)
             {
@@ -43,7 +43,7 @@ public static class IMultiplotExtensions
         public Image Render(int width, int height)
         {
             SKImageInfo imageInfo = new(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-            SKSurface surface = SKSurface.Create(imageInfo);
+            var surface = SKSurface.Create(imageInfo);
             PixelRect rect = new(0, width, height, 0);
             multiplot.Render(surface.Canvas, rect);
             return new(surface);
@@ -85,7 +85,7 @@ public static class IMultiplotExtensions
 
             while (multiplot.Subplots.Count > total)
             {
-                Plot[] plots = multiplot.GetPlots();
+                var plots = multiplot.GetPlots();
                 multiplot.RemovePlot(plots[^1]);
             }
         }
@@ -115,10 +115,10 @@ public static class IMultiplotExtensions
         /// <summary>Removes the gap between vertically stacked subplots.</summary>
         public void CollapseVertically()
         {
-            Plot[] plots = multiplot.Subplots.GetPlots();
+            var plots = multiplot.Subplots.GetPlots();
             for (int i = 0; i < plots.Length; i++)
             {
-                Plot plot = plots[i];
+                var plot = plots[i];
                 if (i > 0)
                 {
                     CollapseAxesAtEdge(plot, Edge.Top);

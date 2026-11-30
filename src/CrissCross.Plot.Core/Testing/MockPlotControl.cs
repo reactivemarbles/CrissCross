@@ -78,7 +78,7 @@ public class MockPlotControl : IPlotControl
     /// <param name="plot">The plot to load.</param>
     public void Reset(Plot plot)
     {
-        Plot oldPlot = Plot;
+        var oldPlot = Plot;
         Plot = plot;
         Plot.PlotControl = this;
         oldPlot.Dispose();

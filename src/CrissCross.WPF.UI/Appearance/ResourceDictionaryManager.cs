@@ -49,11 +49,13 @@ internal sealed class ResourceDictionaryManager(string searchNamespace)
             ResourceDictionary? mergedDictionary = null;
             foreach (var child in dictionary.MergedDictionaries)
             {
-                if (IsMatchingDictionary(child, resourceLookup))
+                if (!IsMatchingDictionary(child, resourceLookup))
                 {
-                    mergedDictionary = child;
-                    break;
+                    continue;
                 }
+
+                mergedDictionary = child;
+                break;
             }
 
             if (mergedDictionary is not null)

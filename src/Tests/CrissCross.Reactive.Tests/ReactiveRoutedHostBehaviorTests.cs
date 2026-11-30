@@ -276,7 +276,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         AppLocator.CurrentMutable.UnregisterAll<IBidirectionalNavigator>();
         AppLocator.CurrentMutable.UnregisterAll<INavigationRegistry>();
         AppLocator.CurrentMutable.RegisterConstant<INavigationRegistry>(registry);
-        IBidirectionalNavigator navigator = registry.CreateNavigator();
+        var navigator = registry.CreateNavigator();
         AppLocator.CurrentMutable.RegisterConstant(navigator);
         owner.SetMainNavigationHost(host);
 
@@ -327,7 +327,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         RegisterResolvedPair(registry, contract);
         AppLocator.CurrentMutable.UnregisterAll<IBidirectionalNavigator>();
         AppLocator.CurrentMutable.UnregisterAll<INavigationRegistry>();
-        IBidirectionalNavigator navigator = registry.CreateNavigator();
+        var navigator = registry.CreateNavigator();
         AppLocator.CurrentMutable.RegisterConstant(navigator);
         owner.SetMainNavigationHost(host);
 
@@ -372,7 +372,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         AppLocator.CurrentMutable.UnregisterAll<IBidirectionalNavigator>();
         AppLocator.CurrentMutable.UnregisterAll<INavigationRegistry>();
         AppLocator.CurrentMutable.RegisterConstant<INavigationRegistry>(registry);
-        IBidirectionalNavigator navigator = registry.CreateNavigator();
+        var navigator = registry.CreateNavigator();
         AppLocator.CurrentMutable.RegisterConstant(navigator);
         owner.SetMainNavigationHost(host);
 
@@ -680,7 +680,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         AppLocator.CurrentMutable.UnregisterAll<IBidirectionalNavigator>();
         AppLocator.CurrentMutable.UnregisterAll<INavigationRegistry>();
         AppLocator.CurrentMutable.RegisterConstant<INavigationRegistry>(registry);
-        IBidirectionalNavigator navigator = registry.CreateNavigator();
+        var navigator = registry.CreateNavigator();
         AppLocator.CurrentMutable.RegisterConstant(navigator);
         owner.SetMainNavigationHost(host);
 
@@ -711,7 +711,7 @@ public sealed class ReactiveRoutedHostBehaviorTests
         AppLocator.CurrentMutable.UnregisterAll<IBidirectionalNavigator>();
         AppLocator.CurrentMutable.UnregisterAll<INavigationRegistry>();
         AppLocator.CurrentMutable.RegisterConstant<INavigationRegistry>(registry);
-        IBidirectionalNavigator navigator = registry.CreateNavigator();
+        var navigator = registry.CreateNavigator();
         AppLocator.CurrentMutable.RegisterConstant(navigator);
         owner.SetMainNavigationHost(host);
 

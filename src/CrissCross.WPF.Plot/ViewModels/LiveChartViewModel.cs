@@ -538,9 +538,7 @@ public partial class LiveChartViewModel : RxObject
         {
             legendItemCount++;
         }
-
-        var n = legendItemCount % colors.Count;
-        return colors[n];
+        return colors[legendItemCount % colors.Count];
     }
 
     /// <summary>Creates the plot and initializes its UI collections.</summary>

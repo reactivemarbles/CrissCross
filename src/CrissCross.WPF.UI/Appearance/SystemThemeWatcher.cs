@@ -116,11 +116,13 @@ public static class SystemThemeWatcher
         ObservedWindow? observedWindow = null;
         foreach (var candidate in _observedWindows)
         {
-            if (candidate.Handle == windowHandle)
+            if (candidate.Handle != windowHandle)
             {
-                observedWindow = candidate;
-                break;
+                continue;
             }
+
+            observedWindow = candidate;
+            break;
         }
 
         if (observedWindow is null)
@@ -240,11 +242,13 @@ public static class SystemThemeWatcher
         ObservedWindow? observedWindow = null;
         foreach (var candidate in _observedWindows)
         {
-            if (candidate.Handle == windowHandle)
+            if (candidate.Handle != windowHandle)
             {
-                observedWindow = candidate;
-                break;
+                continue;
             }
+
+            observedWindow = candidate;
+            break;
         }
 
         if (observedWindow is null)

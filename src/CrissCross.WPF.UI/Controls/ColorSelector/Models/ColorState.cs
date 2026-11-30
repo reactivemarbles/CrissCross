@@ -253,9 +253,9 @@ public struct ColorState : IEquatable<ColorState>
     private void RecalculateHSLFromRGB()
     {
         var hsltuple = ColorSpaceHelper.RgbToHsl(_rgbR, _rgbG, _rgbB);
-        double h = hsltuple.Item1;
-        double s = hsltuple.Item2;
-        double l = hsltuple.Item3;
+        var h = hsltuple.Item1;
+        var s = hsltuple.Item2;
+        var l = hsltuple.Item3;
         if (!DoubleComparison.AreClose(h, -1D))
         {
             _hslH = h;
@@ -273,9 +273,9 @@ public struct ColorState : IEquatable<ColorState>
     private void RecalculateHSLFromHSV()
     {
         var hsltuple = ColorSpaceHelper.HsvToHsl(_hsvH, _hsvS, _hsvV);
-        double h = hsltuple.Item1;
-        double s = hsltuple.Item2;
-        double l = hsltuple.Item3;
+        var h = hsltuple.Item1;
+        var s = hsltuple.Item2;
+        var l = hsltuple.Item3;
         _hslH = h;
         if (!DoubleComparison.AreClose(s, -1D))
         {
@@ -289,9 +289,9 @@ public struct ColorState : IEquatable<ColorState>
     private void RecalculateHSVFromRGB()
     {
         var hsvtuple = ColorSpaceHelper.RgbToHsv(_rgbR, _rgbG, _rgbB);
-        double h = hsvtuple.Item1;
-        double s = hsvtuple.Item2;
-        double v = hsvtuple.Item3;
+        var h = hsvtuple.Item1;
+        var s = hsvtuple.Item2;
+        var v = hsvtuple.Item3;
         if (!DoubleComparison.AreClose(h, -1D))
         {
             _hsvH = h;
@@ -309,9 +309,9 @@ public struct ColorState : IEquatable<ColorState>
     private void RecalculateHSVFromHSL()
     {
         var hsvtuple = ColorSpaceHelper.HslToHsv(_hslH, _hslS, _hslL);
-        double h = hsvtuple.Item1;
-        double s = hsvtuple.Item2;
-        double v = hsvtuple.Item3;
+        var h = hsvtuple.Item1;
+        var s = hsvtuple.Item2;
+        var v = hsvtuple.Item3;
         _hsvH = h;
         if (!DoubleComparison.AreClose(s, -1D))
         {

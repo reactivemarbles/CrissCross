@@ -49,7 +49,7 @@ public class Greens : IColormap
             -394_516, -328_977, -263_183, -197_388, -197_385, -131_591, -65_796, -1,
         };
 
-        Color[] colors = new Color[rgbColors.Length];
+        var colors = new Color[rgbColors.Length];
         for (int index = 0; index < rgbColors.Length; index++)
         {
             colors[index] = Color.FromARGB(rgbColors[index]);

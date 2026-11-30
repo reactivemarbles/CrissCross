@@ -48,7 +48,7 @@ public class EveryNthUnit : IFinancialTickGenerator
 
         for (int i = StartIndex; i <= maxIndexInView; i += PlaceEveryNthUnit)
         {
-            DateTime dt = dateTimes[i];
+            var dt = dateTimes[i];
             var idx = i - PlaceEveryNthUnit;
             if (idx < 0)
             {
