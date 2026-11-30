@@ -1,0 +1,18 @@
+<Project>
+  <!-- Off-Windows, neutralize the Windows-desktop MSIX PRI generation: MakePri.exe and cswinrt.exe are native
+       Windows tools that crash under Wine. Windows builds still run the real generation. -->
+  <Import Project="$(MSBuildThisFileDirectory)build\SkipMakePriOnNonWindows.targets"
+          Condition="!$([MSBuild]::IsOSPlatform('Windows'))"/>
+
+  <!-- XamlCompiler.exe is a Windows tool too. With no WinUI XAML items it never runs, so off-Windows the
+       Windows head compiles the C# only. An app's WinUI bootstrapper needs the generated XAML code, so it is
+       left out there and the app builds as a library. -->
+  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) And '$(UseWPF)' != 'true' And $(TargetFramework.Contains('-windows'))">
+    <Page Remove="@(Page)"/>
+    <ApplicationDefinition Remove="@(ApplicationDefinition)"/>
+    <Compile Remove="Platforms\Windows\App.xaml.cs"/>
+  </ItemGroup>
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) And $(TargetFramework.Contains('-windows')) And Exists('$(MSBuildProjectDirectory)\Platforms\Windows\App.xaml')">
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+</Project>

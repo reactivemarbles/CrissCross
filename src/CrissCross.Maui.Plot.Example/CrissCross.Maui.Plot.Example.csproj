@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks>$(MauiAppTargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>CrissCross.Maui.Plot.Example</RootNamespace>
     <UseMaui>true</UseMaui>
@@ -11,7 +10,6 @@
     <IsPackable>false</IsPackable>
     <PublishReadyToRun>false</PublishReadyToRun>
     <WindowsPackageType>None</WindowsPackageType>
-    <WindowsAppSDKSelfContained Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">true</WindowsAppSDKSelfContained>
     <ApplicationTitle>CrissCross MAUI Plot</ApplicationTitle>
     <ApplicationId>org.reactivemarbles.crisscross.plot.example</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>

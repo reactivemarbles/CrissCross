@@ -40,7 +40,8 @@
                     + source.GetMetadata("Extension");
             }
 
-            var destination = Path.Combine(OutputDirectory, relativePath);
+            // Link metadata uses Windows separators, which are ordinary file name characters elsewhere.
+            var destination = Path.Combine(OutputDirectory, relativePath.Replace('\\', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(destination));
             var content = File.ReadAllText(source.ItemSpec);
 

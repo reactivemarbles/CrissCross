@@ -7,7 +7,6 @@
     <WindowsPackageType>None</WindowsPackageType>
     <EnablePreviewMsixTooling>false</EnablePreviewMsixTooling>
     <SelfContained>false</SelfContained>
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <!-- Added AnyCPU so solution configs like Debug|Any CPU / Release|Any CPU become valid -->
     <Platforms>x64;arm64;AnyCPU</Platforms>
     <!-- Keep default target when not explicitly selecting platform -->
