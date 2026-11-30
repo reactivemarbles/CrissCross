@@ -10,7 +10,7 @@
     <DotNet10Version>10.0.15</DotNet10Version>
     <DotNet11Version>11.0.0</DotNet11Version>
     <ExtensionsHostingVersion>7.0.1</ExtensionsHostingVersion>
-    <ReactiveListVersion>6.0.0</ReactiveListVersion>
+    <ReactiveListVersion>6.1.0</ReactiveListVersion>
     <RoslynAnalyzers>5.2.0</RoslynAnalyzers>
   </PropertyGroup>
 
