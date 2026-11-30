@@ -5,6 +5,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -108,7 +109,7 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     private WindowHost<NavigationWindow>? _navigationWindowHost;
 
     /// <summary>Stores the disposed value.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationWebView"/> class.</summary>
     public NavigationWebView() =>
@@ -416,7 +417,7 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
     /// only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -428,7 +429,6 @@ public class NavigationWebView : ContentControl, IDisposable, IUseNavigation, IA
             _navigationWindowHost?.Dispose();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Runs the default Background Color Property Changed operation.</summary>

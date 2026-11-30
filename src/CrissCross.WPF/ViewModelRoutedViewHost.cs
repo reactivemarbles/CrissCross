@@ -5,6 +5,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows;
 using ReactiveUI;
 using Splat;
@@ -73,7 +74,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     private IRxObject? _toViewModel;
 
     /// <summary>Stores the disposed value.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Stores the navigation result subscription.</summary>
     private IDisposable? _navigationResultSubscription;
@@ -412,7 +413,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     /// <param name="disposing">if set to <c>true</c> [disposing].</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -425,7 +426,6 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
             _currentViewModel.Dispose();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Handles a navigation result.</summary>

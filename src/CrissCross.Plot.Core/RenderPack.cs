@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Threading;
 namespace CrissCross.Plot;
 
 /// <summary>Pairs a plot with pixel and canvas information used throughout the render system.</summary>
@@ -11,7 +12,7 @@ namespace CrissCross.Plot;
 public class RenderPack(Plot plot, PixelRect figureRect, SKCanvas canvas) : IDisposable
 {
     /// <summary>Indicates whether this render pack has been disposed.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Gets the canvas used to render the plot.</summary>
     public SKCanvas Canvas { get; } = canvas;
@@ -73,7 +74,7 @@ public class RenderPack(Plot plot, PixelRect figureRect, SKCanvas canvas) : IDis
     /// <param name="disposing"><see langword="true"/> to dispose managed resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
@@ -83,6 +84,5 @@ public class RenderPack(Plot plot, PixelRect figureRect, SKCanvas canvas) : IDis
             Paint.Dispose();
         }
 
-        _disposed = true;
     }
 }

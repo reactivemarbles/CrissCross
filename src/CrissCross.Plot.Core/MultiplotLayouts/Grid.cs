@@ -21,7 +21,8 @@ public class Grid(int rows, int columns) : IMultiplotLayout
 
         for (int i = 0; i < subplots.Count; i++)
         {
-            FractionRect fr = new(fractionPerColumn * (i % columns), fractionPerRow * (i / columns), fractionPerColumn, fractionPerRow);
+            var row = Math.DivRem(i, columns, out var column);
+            FractionRect fr = new(fractionPerColumn * column, fractionPerRow * row, fractionPerColumn, fractionPerRow);
             rectangles[i] = fr.GetPixelRect(figureRect);
         }
 

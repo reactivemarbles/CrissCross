@@ -5,6 +5,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -101,7 +102,7 @@ public class WebView2Wpf : ContentControl, IWebView2
     private WindowHost<Window>? _windowHost;
 
     /// <summary>Stores the disposed value.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Stores the parent Window value.</summary>
     private Window? _parentWindow;
@@ -355,7 +356,7 @@ public class WebView2Wpf : ContentControl, IWebView2
     internal bool IsParentWindowAssigned => _parentWindow is not null;
 
     /// <summary>Gets a value indicating whether this instance has been disposed.</summary>
-    internal bool IsDisposed => _disposedValue;
+    internal bool IsDisposed => Volatile.Read(ref _disposedValue) != 0;
 
     /// <summary>Releases managed and unmanaged resources.</summary>
     public void Dispose()
@@ -467,7 +468,7 @@ public class WebView2Wpf : ContentControl, IWebView2
     /// </param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -487,7 +488,6 @@ public class WebView2Wpf : ContentControl, IWebView2
             _parentWindow = null;
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Runs the default Background Color Property Changed operation.</summary>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 using ReactiveUI;
 
 #if REACTIVE_SHIM
@@ -23,12 +24,11 @@ public partial class NavigationShell
     public void Setup()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(Name);
-        if (_isSetup)
+        if (Interlocked.Exchange(ref _isSetup, 1) != 0)
         {
             return;
         }
 
-        _isSetup = true;
         SubscribeToShellNavigationEvents();
         SubscribeToNavigationRequests();
         OnAppearing();

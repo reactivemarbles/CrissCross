@@ -18,7 +18,7 @@ public class HittablePlottableDecorator : IPlottable, IDisposable
     private SKBitmap? _bitmap;
 
     /// <summary>Indicates whether this decorator has been disposed.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="HittablePlottableDecorator"/> class.</summary>
     /// <param name="plottable">The plottable to wrap.</param>
@@ -98,7 +98,7 @@ public class HittablePlottableDecorator : IPlottable, IDisposable
             Monitor.Enter(_lock);
             try
             {
-                if (_disposed)
+                if (Volatile.Read(ref _disposed) != 0)
                 {
                     bitmapBuf.Dispose();
                     return;
@@ -133,12 +133,11 @@ public class HittablePlottableDecorator : IPlottable, IDisposable
         Monitor.Enter(_lock);
         try
         {
-            if (_disposed)
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
             {
                 return;
             }
 
-            _disposed = true;
             _bitmap?.Dispose();
             _bitmap = null;
         }

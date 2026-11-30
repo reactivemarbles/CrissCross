@@ -232,11 +232,11 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
 
     /// <summary>Returns limits with their vertical direction reversed.</summary>
     /// <returns>A copy of these limits with the bottom and top values exchanged.</returns>
-    public AxisLimits InvertedVertically() => new(Left, Right, Top, Bottom);
+    public AxisLimits InvertedVertically() => new(left: Left, right: Right, bottom: Top, top: Bottom);
 
     /// <summary>Returns limits with their horizontal direction reversed.</summary>
     /// <returns>A copy of these limits with the left and right values exchanged.</returns>
-    public AxisLimits InvertedHorizontally() => new(Right, Left, Bottom, Top);
+    public AxisLimits InvertedHorizontally() => new(left: Right, right: Left, bottom: Bottom, top: Top);
 
     /// <summary>Returns limits expanded to include the specified limits.</summary>
     /// <param name="otherLimits">The limits to include.</param>

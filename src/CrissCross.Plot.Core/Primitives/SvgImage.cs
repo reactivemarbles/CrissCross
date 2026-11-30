@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
+using System.Threading;
 
 namespace CrissCross.Plot;
 
@@ -12,7 +13,7 @@ internal class SvgImage : IDisposable
     private readonly MemoryStream _stream;
 
     /// <summary>Indicates whether this image has been disposed.</summary>
-    private bool _isDisposed;
+    private int _isDisposed;
 
     /// <summary>The canvas used to render the SVG image.</summary>
     private SKCanvas? _canvas;
@@ -58,7 +59,7 @@ internal class SvgImage : IDisposable
     /// <param name="disposing"><see langword="true"/> to dispose managed resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_isDisposed)
+        if (Interlocked.Exchange(ref _isDisposed, 1) != 0)
         {
             return;
         }
@@ -69,6 +70,5 @@ internal class SvgImage : IDisposable
             _stream.Dispose();
         }
 
-        _isDisposed = true;
     }
 }

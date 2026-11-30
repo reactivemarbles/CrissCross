@@ -11,7 +11,7 @@ namespace System.Windows;
 public static class Make
 {
     /// <summary>Stores whether the primary instance is running.</summary>
-    private static bool _mainInstanceRunning;
+    private static int _mainInstanceRunning;
 
     /// <summary>Makes the specified application Single Instance.</summary>
     /// <param name="appName">Name of the application, use a Guid in the Name to ensure unique.</param>
@@ -24,12 +24,11 @@ public static class Make
     /// <exception cref="InvalidOperationException">Another application instance is already running.</exception>
     public static void SingleInstance(string appName, bool uniquePerUser)
     {
-        if (_mainInstanceRunning)
+        if (Interlocked.Exchange(ref _mainInstanceRunning, 1) != 0)
         {
             return;
         }
 
-        _mainInstanceRunning = true;
 
         var eventName = uniquePerUser
             ? $"{appName}-{Environment.MachineName}-{Environment.UserDomainName}-{Environment.UserName}"

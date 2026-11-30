@@ -5,6 +5,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using ReactiveUI;
 using Splat;
 
@@ -91,10 +92,10 @@ public partial class NavigationShell
     private bool _userInstigated;
 
     /// <summary>Stores the disposed value.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Stores whether routed shell subscriptions have been initialized.</summary>
-    private bool _isSetup;
+    private int _isSetup;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationShell"/> class.</summary>
     public NavigationShell()
@@ -194,7 +195,7 @@ public partial class NavigationShell
     /// <value>
     ///   <c>true</c> if [requires setup]; otherwise, <c>false</c>.
     /// </value>
-    public bool RequiresSetup => !_isSetup;
+    public bool RequiresSetup => Volatile.Read(ref _isSetup) == 0;
 
     /// <summary>Gets or sets the view  AppLocator.</summary>
     /// <value>
@@ -351,7 +352,7 @@ public partial class NavigationShell
     /// <param name="disposing">if set to <c>true</c> [disposing].</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -370,7 +371,6 @@ public partial class NavigationShell
             _currentViewModel.Dispose();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Runs the name Changed operation.</summary>

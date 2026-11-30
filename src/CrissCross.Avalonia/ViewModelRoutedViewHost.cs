@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Threading;
 using Avalonia;
 using Avalonia.Layout;
 using ReactiveUI;
@@ -77,7 +78,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     private IDisposable? _navigationResultSubscription;
 
     /// <summary>Stores the disposed value.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="ViewModelRoutedViewHost"/> class.</summary>
     public ViewModelRoutedViewHost()
@@ -339,7 +340,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     /// <param name="disposing">Whether managed resources should also be released.</param>
     protected override void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -355,7 +356,6 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         _canNavigateBackSubject.Dispose();
         _currentViewModel.Dispose();
         _navigationViews.Clear();
-        _disposedValue = true;
     }
 
     /// <summary>Refreshes navigation hosts other than the active host.</summary>

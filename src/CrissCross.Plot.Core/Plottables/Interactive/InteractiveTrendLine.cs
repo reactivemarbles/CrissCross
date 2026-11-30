@@ -238,7 +238,12 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
 
             var slope = deltaY / deltaX;
             var interceptY = line.Y1 - (slope * line.X1);
-            var intersections = GetIntersections(dataRect, (slope * dataRect.Left) + interceptY, (slope * dataRect.Right) + interceptY, (dataRect.Top - interceptY) / slope, (dataRect.Bottom - interceptY) / slope);
+            var intersections = GetIntersections(
+                dataRect,
+                (slope * dataRect.Left) + interceptY,
+                (slope * dataRect.Right) + interceptY,
+                (dataRect.Top - interceptY) / slope,
+                (dataRect.Bottom - interceptY) / slope);
 
             return intersections.Count >= Constants.MinimumIntersectionCount
                 ? new PixelLine(intersections[0], intersections[1])
