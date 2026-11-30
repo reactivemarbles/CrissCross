@@ -5,8 +5,8 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <AvaloniaVersion>12.2.0</AvaloniaVersion>
     <ReactiveUIVersion>28.0.0</ReactiveUIVersion>
-    <ReactiveUIBindingVersion>12.1.0</ReactiveUIBindingVersion>
-    <ReactiveUIPrimitivesVersion>10.3.0</ReactiveUIPrimitivesVersion>
+    <ReactiveUIBindingVersion>12.2.0</ReactiveUIBindingVersion>
+    <ReactiveUIPrimitivesVersion>10.4.0</ReactiveUIPrimitivesVersion>
     <DotNet10Version>10.0.15</DotNet10Version>
     <DotNet11Version>11.0.0</DotNet11Version>
     <ExtensionsHostingVersion>7.0.1</ExtensionsHostingVersion>
@@ -73,7 +73,7 @@
 
     <!-- Source Generators (PrivateAssets) -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.1.0" />
+    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
 
     <!-- Other UI/Framework Packages -->
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
@@ -102,15 +102,15 @@
          GLWpfControl 3.3.1 and 4.3.4+ are signed and cannot satisfy SkiaSharp's unsigned assembly reference. -->
     <PackageVersion Include="OpenTK" Version="3.3.3" Condition="$(TargetFramework.StartsWith('net4'))" />
     <PackageVersion Include="OpenTK" Version="4.9.4" Condition="!$(TargetFramework.StartsWith('net4'))" />
-    <PackageVersion Include="OpenTK.GLWpfControl" Version="3.3.0" Condition="$(TargetFramework.StartsWith('net4'))" />
-    <PackageVersion Include="OpenTK.GLWpfControl" Version="4.3.3" Condition="!$(TargetFramework.StartsWith('net4'))" />
+    <PackageVersion Include="OpenTK.GLWpfControl" Version="3.3.1" Condition="$(TargetFramework.StartsWith('net4'))" />
+    <PackageVersion Include="OpenTK.GLWpfControl" Version="4.3.6" Condition="!$(TargetFramework.StartsWith('net4'))" />
     <PackageVersion Include="SkiaSharp.Views.WPF" Version="4.158.0" />
 
     <!-- Polyfill for .NET Framework -->
     <PackageVersion Include="Polyfill" Version="12.0.0" Condition="$(TargetFramework.StartsWith('net4'))" />
 
     <!-- Testing Packages -->
-    <PackageVersion Include="TUnit" Version="1.87.12" Condition="$(IsTestProject)" />
+    <PackageVersion Include="TUnit" Version="1.90.0" Condition="$(IsTestProject)" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" Condition="$(IsTestProject)" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" Condition="$(IsTestProject)" />
     <PackageVersion Include="PublicApiGenerator" Version="11.5.4" Condition="$(IsTestProject)" />
@@ -138,6 +138,6 @@
     <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="2.11.0.1" />
     <PackageVersion Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.11.0.1" />
     <PackageVersion Include="Xamarin.AndroidX.SavedState.SavedState.Ktx" Version="1.5.0.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Collection.Ktx" Version="1.6.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
   </ItemGroup>
 </Project>
