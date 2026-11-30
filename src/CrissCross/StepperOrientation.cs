@@ -12,11 +12,11 @@ namespace CrissCross;
 public enum StepperOrientation
 {
     /// <summary>Steps are arranged from left to right.</summary>
-    Horizontal,
+    Horizontal = 0,
 
     /// <summary>Steps are arranged from top to bottom.</summary>
-    Vertical,
+    Vertical = 1,
 
     /// <summary>Steps use a compact layout suitable for narrow regions.</summary>
-    Compact
+    Compact = 2,
 }

@@ -10,19 +10,19 @@ public class InteractiveRectangle : IPlottable, IHasInteractiveHandles
     private enum Handles
     {
         /// <summary>The left edge.</summary>
-        X1,
+        X1 = 0,
 
         /// <summary>The top edge.</summary>
-        Y1,
+        Y1 = 1,
 
         /// <summary>The right edge.</summary>
-        X2,
+        X2 = 2,
 
         /// <summary>The bottom edge.</summary>
-        Y2,
+        Y2 = 3,
 
         /// <summary>The rectangle body.</summary>
-        Body
+        Body = 4,
     }
 
     /// <summary>Gets or sets whether the rectangle is visible.</summary>

@@ -121,7 +121,7 @@ public sealed class MauiProcessValueIndicatorTests
             AlarmStatusColor = Colors.Red,
             BadQualityStatusColor = Colors.Gray,
             InvalidConfigurationStatusColor = Colors.Orange,
-            RangeTrackColor = Colors.Black
+            RangeTrackColor = Colors.Black,
         };
         var layout = (VerticalStackLayout)indicator.Content;
         var status = (Label)layout.Children[StatusIndex];

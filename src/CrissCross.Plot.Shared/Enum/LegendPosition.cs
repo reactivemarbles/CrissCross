@@ -23,11 +23,11 @@ namespace CrissCross.WPF.Plot;
 public enum LegendPosition
 {
     /// <summary>The top.</summary>
-    Top,
+    Top = 0,
 
     /// <summary>The right.</summary>
-    Right,
+    Right = 1,
 
     /// <summary>The left.</summary>
-    Left,
+    Left = 2,
 }

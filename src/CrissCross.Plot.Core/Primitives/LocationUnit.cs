@@ -7,11 +7,11 @@ namespace CrissCross.Plot;
 public enum LocationUnit
 {
     /// <summary>The location unit has not been specified.</summary>
-    Unspecified,
+    Unspecified = 0,
 
     /// <summary>The location is measured in coordinate units.</summary>
-    Coordinates,
+    Coordinates = 1,
 
     /// <summary>The location is measured in pixels.</summary>
-    Pixel,
+    Pixel = 2,
 }

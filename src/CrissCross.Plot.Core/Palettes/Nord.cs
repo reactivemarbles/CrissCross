@@ -10,7 +10,7 @@ public class Nord : IPalette
     /// <summary>Contains the hex values used to construct the palette.</summary>
     private static readonly string[] HexColors =
     {
-        "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0"
+        "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
     };
 
     /// <summary>Gets the palette name.</summary>

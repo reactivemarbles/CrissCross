@@ -7,11 +7,11 @@ namespace CrissCross.Plot;
 public enum RadialGaugeMode
 {
     /// <summary>Successive gauges start outward from the center but start at the same angle.</summary>
-    Stacked,
+    Stacked = 0,
 
     /// <summary>Successive gauges start outward from the center and start at sequential angles.</summary>
-    Sequential,
+    Sequential = 1,
 
     /// <summary>Gauges are all the same distance from the center but start at sequential angles.</summary>
-    SingleGauge
+    SingleGauge = 2,
 }

@@ -20,11 +20,11 @@ namespace CrissCross.WPF.Plot;
 public enum PlotXAxisKind
 {
     /// <summary>Numeric X-axis values.</summary>
-    Numeric,
+    Numeric = 0,
 
     /// <summary>OLE Automation date values.</summary>
-    OADate,
+    OADate = 1,
 
     /// <summary>.NET tick values.</summary>
-    Ticks,
+    Ticks = 2,
 }

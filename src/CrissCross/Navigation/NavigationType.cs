@@ -18,5 +18,5 @@ public enum NavigationType
     Back = 1,
 
     /// <summary>Reloading the current content.</summary>
-    Refresh = 2
+    Refresh = 2,
 }

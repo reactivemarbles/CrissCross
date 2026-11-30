@@ -10,7 +10,7 @@ public class Nero : IPalette
     /// <summary>The hexadecimal color values in the palette.</summary>
     private static readonly string[] HexColors =
     {
-        "#013A20", "#478C5C", "#94C973", "#BACC81", "#CDD193"
+        "#013A20", "#478C5C", "#94C973", "#BACC81", "#CDD193",
     };
 
     /// <summary>Gets the palette name.</summary>

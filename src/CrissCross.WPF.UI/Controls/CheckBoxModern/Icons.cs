@@ -12,89 +12,89 @@ namespace CrissCross.WPF.UI.Controls;
 public enum Icons
 {
     /// <summary>The none.</summary>
-    None,
+    None = 0,
 
     /// <summary>The tick.</summary>
-    Tick,
+    Tick = 1,
 
     /// <summary>The cross.</summary>
-    Cross,
+    Cross = 2,
 
     /// <summary>The stop sign.</summary>
-    StopSign,
+    StopSign = 3,
 
     /// <summary>The bin.</summary>
-    Bin,
+    Bin = 4,
 
     /// <summary>The hand.</summary>
-    Hand,
+    Hand = 5,
 
     /// <summary>The thumbs down.</summary>
-    ThumbsDown,
+    ThumbsDown = 6,
 
     /// <summary>The zero circle.</summary>
-    ZeroCircle,
+    ZeroCircle = 7,
 
     /// <summary>The one circle.</summary>
-    OneCircle,
+    OneCircle = 8,
 
     /// <summary>The two circle.</summary>
-    TwoCircle,
+    TwoCircle = 9,
 
     /// <summary>The three circle.</summary>
-    ThreeCircle,
+    ThreeCircle = 10,
 
     /// <summary>The four circle.</summary>
-    FourCircle,
+    FourCircle = 11,
 
     /// <summary>The five circle.</summary>
-    FiveCircle,
+    FiveCircle = 12,
 
     /// <summary>The six circle.</summary>
-    SixCircle,
+    SixCircle = 13,
 
     /// <summary>The seven circle.</summary>
-    SevenCircle,
+    SevenCircle = 14,
 
     /// <summary>The eight circle.</summary>
-    EightCircle,
+    EightCircle = 15,
 
     /// <summary>The nine circle.</summary>
-    NineCircle,
+    NineCircle = 16,
 
     /// <summary>The ten circle.</summary>
-    TenCircle,
+    TenCircle = 17,
 
     /// <summary>The zero solid.</summary>
-    ZeroSolid,
+    ZeroSolid = 18,
 
     /// <summary>The one solid.</summary>
-    OneSolid,
+    OneSolid = 19,
 
     /// <summary>The two solid.</summary>
-    TwoSolid,
+    TwoSolid = 20,
 
     /// <summary>The three solid.</summary>
-    ThreeSolid,
+    ThreeSolid = 21,
 
     /// <summary>The four solid.</summary>
-    FourSolid,
+    FourSolid = 22,
 
     /// <summary>The five solid.</summary>
-    FiveSolid,
+    FiveSolid = 23,
 
     /// <summary>The six solid.</summary>
-    SixSolid,
+    SixSolid = 24,
 
     /// <summary>The seven solid.</summary>
-    SevenSolid,
+    SevenSolid = 25,
 
     /// <summary>The eight solid.</summary>
-    EightSolid,
+    EightSolid = 26,
 
     /// <summary>The nine solid.</summary>
-    NineSolid,
+    NineSolid = 27,
 
     /// <summary>The ten solid.</summary>
-    TenSolid,
+    TenSolid = 28,
 }

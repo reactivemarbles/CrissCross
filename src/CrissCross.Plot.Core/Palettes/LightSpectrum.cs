@@ -12,7 +12,7 @@ public class LightSpectrum : IPalette
     {
         "#fce5e6", "#fff8e7", "#fffce8",
         "#eff5e4", "#e7f2e6", "#ddf0f5",
-        "#e6f2fc", "#e6eaf7", "#eee0f0"
+        "#e6f2fc", "#e6eaf7", "#eee0f0",
     };
 
     /// <summary>Gets the palette name.</summary>

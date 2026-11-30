@@ -16,13 +16,13 @@ internal enum ImplicitUseTargetFlags
     None = 0,
 
     /// <summary>The annotated symbol itself.</summary>
-    Itself = 1,
+    Itself = 1 << 0,
 
     /// <summary>Members of the annotated symbol.</summary>
-    Members = 2,
+    Members = 1 << 1,
 
     /// <summary>Symbols with the annotated symbol as an ancestor.</summary>
-    WithInheritors = 4,
+    WithInheritors = 1 << 2,
 
     /// <summary>The annotated symbol and its members.</summary>
     WithMembers = Itself | Members,

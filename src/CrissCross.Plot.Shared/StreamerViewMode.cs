@@ -20,14 +20,14 @@ namespace CrissCross.WPF.Plot;
 public enum StreamerViewMode
 {
     /// <summary>Moves existing samples left as new samples arrive at the right.</summary>
-    ScrollLeft,
+    ScrollLeft = 0,
 
     /// <summary>Moves existing samples right as new samples arrive at the left.</summary>
-    ScrollRight,
+    ScrollRight = 1,
 
     /// <summary>Overwrites samples in place while the writing position moves left.</summary>
-    WipeLeft,
+    WipeLeft = 2,
 
     /// <summary>Overwrites samples in place while the writing position moves right.</summary>
-    WipeRight,
+    WipeRight = 3,
 }

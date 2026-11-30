@@ -13,5 +13,5 @@ public enum FontSlant
     Italic = 1,
 
     /// <summary>Uses oblique text.</summary>
-    Oblique = 2
+    Oblique = 2,
 }

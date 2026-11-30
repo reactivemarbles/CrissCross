@@ -20,17 +20,17 @@ namespace CrissCross.WPF.Plot;
 public enum ReactivePlotConnectionState
 {
     /// <summary>The binder is subscribing to sources.</summary>
-    Connecting,
+    Connecting = 0,
 
     /// <summary>At least one valid update has been applied.</summary>
-    Active,
+    Active = 1,
 
     /// <summary>All sources completed normally.</summary>
-    Completed,
+    Completed = 2,
 
     /// <summary>A source or validation error faulted the connection.</summary>
-    Faulted,
+    Faulted = 3,
 
     /// <summary>The connection was explicitly disposed.</summary>
-    Disposed,
+    Disposed = 4,
 }

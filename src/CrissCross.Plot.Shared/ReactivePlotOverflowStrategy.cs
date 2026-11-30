@@ -20,14 +20,14 @@ namespace CrissCross.WPF.Plot;
 public enum ReactivePlotOverflowStrategy
 {
     /// <summary>Drop the oldest retained points first.</summary>
-    DropOldest,
+    DropOldest = 0,
 
     /// <summary>Drop the newest incoming points first.</summary>
-    DropNewest,
+    DropNewest = 1,
 
     /// <summary>Keep only the latest visible points.</summary>
-    KeepLatest,
+    KeepLatest = 2,
 
     /// <summary>Reserve space for future blocking implementations; currently behaves as drop-oldest.</summary>
-    BlockSource,
+    BlockSource = 3,
 }

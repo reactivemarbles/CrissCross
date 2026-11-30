@@ -20,11 +20,11 @@ namespace CrissCross.WPF.Plot;
 public enum PlotBaselineMode
 {
     /// <summary>Do not render a baseline fill.</summary>
-    None,
+    None = 0,
 
     /// <summary>Fill to zero.</summary>
-    Zero,
+    Zero = 1,
 
     /// <summary>Fill to <see cref="ReactivePlotSeriesStyle.Baseline"/>.</summary>
-    Custom,
+    Custom = 2,
 }

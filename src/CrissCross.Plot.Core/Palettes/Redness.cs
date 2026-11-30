@@ -10,7 +10,7 @@ public class Redness : IPalette
     /// <summary>Contains the hex values used to construct the palette.</summary>
     private static readonly string[] HexColors =
     {
-        "#FF0000", "#FF4F00", "#FFA900", "#900303", "#FF8181"
+        "#FF0000", "#FF4F00", "#FFA900", "#900303", "#FF8181",
     };
 
     /// <summary>Gets the palette name.</summary>

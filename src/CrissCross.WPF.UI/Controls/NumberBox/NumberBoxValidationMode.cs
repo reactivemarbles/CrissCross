@@ -12,8 +12,8 @@ namespace CrissCross.WPF.UI.Controls;
 public enum NumberBoxValidationMode
 {
     /// <summary>Input validation is disabled.</summary>
-    InvalidInputOverwritten,
+    InvalidInputOverwritten = 0,
 
     /// <summary>Invalid input is replaced by <see cref="NumberBox"/> PlaceholderText text.</summary>
-    Disabled,
+    Disabled = 1,
 }

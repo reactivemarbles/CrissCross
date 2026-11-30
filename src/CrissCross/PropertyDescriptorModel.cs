@@ -150,7 +150,7 @@ public sealed class PropertyDescriptorModel
                 SetValueCommand = currentSetValueCommand,
                 ResetCommand = currentResetCommand,
                 ValidationMessages = currentValidationMessages,
-                TemplateKey = currentTemplateKey
+                TemplateKey = currentTemplateKey,
             });
     }
 

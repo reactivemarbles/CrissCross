@@ -7,26 +7,26 @@ namespace CrissCross.Plot;
 public enum Cursor
 {
     /// <summary>The standard arrow pointer.</summary>
-    Arrow,
+    Arrow = 0,
 
     /// <summary>A prohibited-action cursor.</summary>
-    No,
+    No = 1,
 
     /// <summary>A wait or busy cursor.</summary>
-    Wait,
+    Wait = 2,
 
     /// <summary>A hand pointer used for clickable items.</summary>
-    Hand,
+    Hand = 3,
 
     /// <summary>A crosshair cursor.</summary>
-    Cross,
+    Cross = 4,
 
     /// <summary>A cursor indicating movement in all directions.</summary>
-    SizeAll,
+    SizeAll = 5,
 
     /// <summary>A cursor indicating vertical resizing.</summary>
-    SizeNorthSouth,
+    SizeNorthSouth = 6,
 
     /// <summary>A cursor indicating horizontal resizing.</summary>
-    SizeWestEast,
+    SizeWestEast = 7,
 }

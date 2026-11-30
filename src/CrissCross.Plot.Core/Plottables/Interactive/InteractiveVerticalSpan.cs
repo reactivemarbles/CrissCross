@@ -10,13 +10,13 @@ public class InteractiveVerticalSpan : IPlottable, IHasInteractiveHandles
     private enum Handles
     {
         /// <summary>The first edge of the span.</summary>
-        Edge1,
+        Edge1 = 0,
 
         /// <summary>The body of the span.</summary>
-        Body,
+        Body = 1,
 
         /// <summary>The second edge of the span.</summary>
-        Edge2
+        Edge2 = 2,
     }
 
     /// <summary>Gets or sets whether the span is visible.</summary>

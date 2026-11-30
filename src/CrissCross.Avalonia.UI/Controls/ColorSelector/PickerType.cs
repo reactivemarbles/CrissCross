@@ -12,8 +12,8 @@ namespace CrissCross.Avalonia.UI.Controls;
 public enum PickerType
 {
     /// <summary>HSV picker type.</summary>
-    HSV,
+    HSV = 0,
 
     /// <summary>HSL picker type.</summary>
-    HSL
+    HSL = 1,
 }

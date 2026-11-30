@@ -7,25 +7,25 @@ namespace CrissCross.Plot;
 public enum ImagePosition
 {
     /// <summary>Image placed at the upper-left of the rectangle with no scaling.</summary>
-    TopLeft,
+    TopLeft = 0,
 
     /// <summary>Image placed at the center of the rectangle with no scaling.</summary>
-    Center,
+    Center = 1,
 
     /// <summary>Fill image in X and Y to completely fill the area. The aspect ratio may change, appearing to distort the image.</summary>
-    Stretch,
+    Stretch = 2,
 
     /// <summary>
     /// Scale the image as large as possible such that it will fit
     /// entirely within the rectangle. This may result in whitespace
     /// on the edges if the image and rectangle have different aspect ratios.
     /// </summary>
-    Fill,
+    Fill = 3,
 
     /// <summary>
     /// Scale the image by zooming in so it entirely fills the
     /// rectangle. If the aspect ratios differ, some of the image may
     /// lie outside the rectangle after scaling.
     /// </summary>
-    Zoom,
+    Zoom = 4,
 }

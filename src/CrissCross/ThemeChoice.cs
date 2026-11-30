@@ -12,14 +12,14 @@ namespace CrissCross;
 public enum ThemeChoice
 {
     /// <summary>Follow the current operating-system or host application theme.</summary>
-    System,
+    System = 0,
 
     /// <summary>Use the light application theme.</summary>
-    Light,
+    Light = 1,
 
     /// <summary>Use the dark application theme.</summary>
-    Dark,
+    Dark = 2,
 
     /// <summary>Use a high-contrast theme when the current platform supports it.</summary>
-    HighContrast
+    HighContrast = 3,
 }

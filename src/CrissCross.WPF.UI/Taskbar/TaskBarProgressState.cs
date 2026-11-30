@@ -16,14 +16,14 @@ public enum TaskBarProgressState
     None = 0x0,
 
     /// <summary>A pulsing green (W10) or gray (W11) indicator is displayed in the task bar area.</summary>
-    Indeterminate = 0x1,
+    Indeterminate = 1 << 0,
 
     /// <summary>A green progress indicator is displayed in the task bar area.</summary>
-    Normal = 0x2,
+    Normal = 1 << 1,
 
     /// <summary>A red progress indicator is displayed in the task bar area.</summary>
-    Error = 0x4,
+    Error = 1 << 2,
 
     /// <summary>A yellow progress indicator is displayed in the task bar area.</summary>
-    Paused = 0x8,
+    Paused = 1 << 3,
 }

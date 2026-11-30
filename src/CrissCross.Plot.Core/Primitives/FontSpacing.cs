@@ -34,5 +34,5 @@ public enum FontSpacing
     ExtraExpanded = 8,
 
     /// <summary>The most expanded font width.</summary>
-    UltraExpanded = 9
+    UltraExpanded = 9,
 }

@@ -12,14 +12,14 @@ namespace CrissCross.WPF.UI.Controls.Decoding;
 internal enum GifBlockKind
 {
     /// <summary>Represents the Control value.</summary>
-    Control,
+    Control = 0,
 
     /// <summary>Represents the GraphicRendering value.</summary>
-    GraphicRendering,
+    GraphicRendering = 1,
 
     /// <summary>Represents the SpecialPurpose value.</summary>
-    SpecialPurpose,
+    SpecialPurpose = 2,
 
     /// <summary>Represents the Other value.</summary>
-    Other,
+    Other = 3,
 }

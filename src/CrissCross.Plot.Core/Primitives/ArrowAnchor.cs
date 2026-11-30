@@ -7,11 +7,11 @@ namespace CrissCross.Plot;
 public enum ArrowAnchor
 {
     /// <summary>Anchors the center of the arrow to the line.</summary>
-    Center,
+    Center = 0,
 
     /// <summary>Anchors the arrow tip to the line.</summary>
-    Tip,
+    Tip = 1,
 
     /// <summary>Anchors the arrow tail to the line.</summary>
-    Tail,
+    Tail = 2,
 }

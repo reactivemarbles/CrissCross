@@ -10,7 +10,7 @@ public class SnowStorm : IPalette
     /// <summary>Contains the hex values used to construct the palette.</summary>
     private static readonly string[] HexColors =
     {
-        "#D8DEE9", "#E5E9F0", "#ECEFF4"
+        "#D8DEE9", "#E5E9F0", "#ECEFF4",
     };
 
     /// <summary>Gets the palette name.</summary>

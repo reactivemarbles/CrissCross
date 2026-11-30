@@ -7,8 +7,8 @@ namespace CrissCross.Plot;
 public enum AxisGradientDirection
 {
     /// <summary>Assumes <see cref="AxisGradientColorPosition"/> positions are on the X axis.</summary>
-    Horizontal,
+    Horizontal = 0,
 
     /// <summary>Assumes <see cref="AxisGradientColorPosition"/> positions are on the Y axis.</summary>
-    Vertical,
+    Vertical = 1,
 }

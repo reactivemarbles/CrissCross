@@ -230,19 +230,13 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <param name="a">The first rectangle.</param>
     /// <param name="b">The second rectangle.</param>
     /// <returns><see langword="true"/> if their edges are equal; otherwise, <see langword="false"/>.</returns>
-    public static bool operator ==(PixelRect a, PixelRect b)
-    {
-        return a.Equals(b);
-    }
+    public static bool operator ==(PixelRect a, PixelRect b) => a.Equals(b);
 
     /// <summary>Determines whether two rectangles have different edges.</summary>
     /// <param name="a">The first rectangle.</param>
     /// <param name="b">The second rectangle.</param>
     /// <returns><see langword="true"/> if any edge differs; otherwise, <see langword="false"/>.</returns>
-    public static bool operator !=(PixelRect a, PixelRect b)
-    {
-        return !a.Equals(b);
-    }
+    public static bool operator !=(PixelRect a, PixelRect b) => !a.Equals(b);
 
     /// <summary>Returns a copy translated by the specified horizontal and vertical distances.</summary>
     /// <param name="x">The horizontal translation.</param>

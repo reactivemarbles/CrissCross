@@ -12,11 +12,11 @@ namespace CrissCross.WPF.UI.Controls;
 public enum NavigationCacheMode
 {
     /// <summary>The page is never cached and a new instance of the page is created on each visit.</summary>
-    Disabled,
+    Disabled = 0,
 
     /// <summary>Provides the Enabled member.</summary>
-    Enabled,
+    Enabled = 1,
 
     /// <summary>Provides the Required member.</summary>
-    Required,
+    Required = 2,
 }

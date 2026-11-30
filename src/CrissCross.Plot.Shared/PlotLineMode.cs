@@ -20,14 +20,14 @@ namespace CrissCross.WPF.Plot;
 public enum PlotLineMode
 {
     /// <summary>Show the line and point markers.</summary>
-    LineAndMarkers,
+    LineAndMarkers = 0,
 
     /// <summary>Show only the line.</summary>
-    LineOnly,
+    LineOnly = 1,
 
     /// <summary>Show only point markers.</summary>
-    MarkersOnly,
+    MarkersOnly = 2,
 
     /// <summary>Hide the complete series while retaining it in the chart.</summary>
-    Hidden,
+    Hidden = 3,
 }

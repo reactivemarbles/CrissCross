@@ -12,20 +12,20 @@ namespace CrissCross.WPF.UI.Animations;
 public enum Transition
 {
     /// <summary>Represents None.</summary>
-    None,
+    None = 0,
 
     /// <summary>Change opacity.</summary>
-    FadeIn,
+    FadeIn = 1,
 
     /// <summary>Change opacity and slide from bottom.</summary>
-    FadeInWithSlide,
+    FadeInWithSlide = 2,
 
     /// <summary>Slide from bottom.</summary>
-    SlideBottom,
+    SlideBottom = 3,
 
     /// <summary>Slide from the right side.</summary>
-    SlideRight,
+    SlideRight = 4,
 
     /// <summary>Slide from the left side.</summary>
-    SlideLeft,
+    SlideLeft = 5,
 }

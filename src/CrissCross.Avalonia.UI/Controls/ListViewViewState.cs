@@ -12,8 +12,8 @@ namespace CrissCross.Avalonia.UI.Controls;
 public enum ListViewViewState
 {
     /// <summary>The default.</summary>
-    Default,
+    Default = 0,
 
     /// <summary>The grid view.</summary>
-    GridView,
+    GridView = 1,
 }

@@ -12,8 +12,8 @@ namespace CrissCross.Avalonia.UI.Controls;
 public enum ClockIdentifier
 {
     /// <summary>The 12-hour clock format.</summary>
-    Clock12Hour,
+    Clock12Hour = 0,
 
     /// <summary>The 24-hour clock format.</summary>
-    Clock24Hour
+    Clock24Hour = 1,
 }

@@ -31,18 +31,12 @@ public sealed class TextPointer : IComparable<TextPointer>, IComparable
     /// <summary>Determines whether two pointers refer to the same position.</summary>
     /// <param name="left">First pointer to compare.</param>
     /// <param name="right">Second pointer to compare.</param>
-    public static bool operator ==(TextPointer? left, TextPointer? right)
-    {
-        return ReferenceEquals(left, right) || (left is not null && right is not null && left.Equals(right));
-    }
+    public static bool operator ==(TextPointer? left, TextPointer? right) => ReferenceEquals(left, right) || (left is not null && right is not null && left.Equals(right));
 
     /// <summary>Determines whether two pointers refer to different positions.</summary>
     /// <param name="left">First pointer to compare.</param>
     /// <param name="right">Second pointer to compare.</param>
-    public static bool operator !=(TextPointer? left, TextPointer? right)
-    {
-        return !ReferenceEquals(left, right) && (left is null || right is null || !left.Equals(right));
-    }
+    public static bool operator !=(TextPointer? left, TextPointer? right) => !ReferenceEquals(left, right) && (left is null || right is null || !left.Equals(right));
 
     /// <summary>Determines whether <paramref name="left"/> precedes <paramref name="right"/>.</summary>
     /// <param name="left">First pointer to compare.</param>

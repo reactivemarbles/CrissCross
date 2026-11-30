@@ -7,29 +7,29 @@ namespace CrissCross.Plot;
 public enum Alignment
 {
     /// <summary>The upper-left corner.</summary>
-    UpperLeft,
+    UpperLeft = 0,
 
     /// <summary>The upper edge's center.</summary>
-    UpperCenter,
+    UpperCenter = 1,
 
     /// <summary>The upper-right corner.</summary>
-    UpperRight,
+    UpperRight = 2,
 
     /// <summary>The left edge's center.</summary>
-    MiddleLeft,
+    MiddleLeft = 3,
 
     /// <summary>The center of the rectangle.</summary>
-    MiddleCenter,
+    MiddleCenter = 4,
 
     /// <summary>The right edge's center.</summary>
-    MiddleRight,
+    MiddleRight = 5,
 
     /// <summary>The lower-left corner.</summary>
-    LowerLeft,
+    LowerLeft = 6,
 
     /// <summary>The lower edge's center.</summary>
-    LowerCenter,
+    LowerCenter = 7,
 
     /// <summary>The lower-right corner.</summary>
-    LowerRight,
+    LowerRight = 8,
 }

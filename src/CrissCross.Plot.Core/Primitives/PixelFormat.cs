@@ -10,8 +10,8 @@ public enum PixelFormat
     Unknown = 0,
 
     /// <summary>Four-channel pixels ordered blue, green, red, alpha.</summary>
-    Bgra8888,
+    Bgra8888 = 1,
 
     /// <summary>Four-channel pixels ordered red, green, blue, alpha.</summary>
-    Rgba8888,
+    Rgba8888 = 2,
 }

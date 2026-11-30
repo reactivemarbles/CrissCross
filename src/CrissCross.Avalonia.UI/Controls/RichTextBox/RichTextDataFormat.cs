@@ -12,17 +12,17 @@ namespace CrissCross.Avalonia.UI.Controls;
 public enum RichTextDataFormat
 {
     /// <summary>Plain text content with formatting removed.</summary>
-    PlainText,
+    PlainText = 0,
 
     /// <summary>HTML fragment content.</summary>
-    Html,
+    Html = 1,
 
     /// <summary>Markdown content.</summary>
-    Markdown,
+    Markdown = 2,
 
     /// <summary>Rich Text Format content.</summary>
-    Rtf,
+    Rtf = 3,
 
     /// <summary>Office Open XML Word document package.</summary>
-    Docx
+    Docx = 4,
 }

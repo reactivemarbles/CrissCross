@@ -16,14 +16,14 @@ internal enum ImplicitUseKindFlags
     None = 0,
 
     /// <summary>The symbol is accessed.</summary>
-    Access = 1,
+    Access = 1 << 0,
 
     /// <summary>The symbol is assigned.</summary>
-    Assign = 2,
+    Assign = 1 << 1,
 
     /// <summary>The symbol is instantiated.</summary>
-    InstantiatedWithFixedConstructorSignature = 4,
+    InstantiatedWithFixedConstructorSignature = 1 << 2,
 
     /// <summary>The symbol is instantiated with any constructor signature.</summary>
-    InstantiatedNoFixedConstructorSignature = 8,
+    InstantiatedNoFixedConstructorSignature = 1 << 3,
 }

@@ -12,11 +12,11 @@ namespace CrissCross.WPF.UI.Controls;
 public enum ContentDialogButton
 {
     /// <summary>The primary button is the default.</summary>
-    Primary,
+    Primary = 0,
 
     /// <summary>The secondary button is the default.</summary>
-    Secondary,
+    Secondary = 1,
 
     /// <summary>The close button is the default.</summary>
-    Close,
+    Close = 2,
 }

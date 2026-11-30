@@ -10,7 +10,7 @@ public class Amber : IPalette
     /// <summary>Contains the hex values used to create the palette colors.</summary>
     private static readonly string[] _hexColors =
     {
-        "#FF6F00", "#FF8F00", "#FFA000", "#FFB300", "#FFC107"
+        "#FF6F00", "#FF8F00", "#FFA000", "#FFB300", "#FFC107",
     };
 
     /// <summary>Gets the name of the palette.</summary>

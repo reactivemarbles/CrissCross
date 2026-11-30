@@ -12,14 +12,14 @@ namespace CrissCross.WPF.UI.Controls;
 public enum WindowCornerPreference
 {
     /// <summary>Determined by system or application preference.</summary>
-    Default,
+    Default = 0,
 
     /// <summary>Do not round the corners.</summary>
-    DoNotRound,
+    DoNotRound = 1,
 
     /// <summary>Round the corners.</summary>
-    Round,
+    Round = 2,
 
     /// <summary>Round the corners slightly.</summary>
-    RoundSmall,
+    RoundSmall = 3,
 }

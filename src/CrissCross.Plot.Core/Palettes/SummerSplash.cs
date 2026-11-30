@@ -10,7 +10,7 @@ public class SummerSplash : IPalette
     /// <summary>Contains the hex values used to construct the palette.</summary>
     private static readonly string[] HexColors =
     {
-        "#05445E", "#189AB4", "#75E6DA", "#D4F1F4"
+        "#05445E", "#189AB4", "#75E6DA", "#D4F1F4",
     };
 
     /// <summary>Gets the palette name.</summary>

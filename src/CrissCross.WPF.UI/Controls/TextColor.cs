@@ -12,14 +12,14 @@ namespace CrissCross.WPF.UI.Controls;
 public enum TextColor
 {
     /// <summary>Rest or Hover.</summary>
-    Primary,
+    Primary = 0,
 
     /// <summary>Rest or Hover.</summary>
-    Secondary,
+    Secondary = 1,
 
     /// <summary>Pressed only (not accessible).</summary>
-    Tertiary,
+    Tertiary = 2,
 
     /// <summary>Disabled only (not accessible).</summary>
-    Disabled,
+    Disabled = 3,
 }

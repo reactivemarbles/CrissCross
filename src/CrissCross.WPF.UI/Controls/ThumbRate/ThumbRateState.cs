@@ -12,11 +12,11 @@ namespace CrissCross.WPF.UI.Controls;
 public enum ThumbRateState
 {
     /// <summary>No thumb has been clicked.</summary>
-    None,
+    None = 0,
 
     /// <summary>The thumb up has been clicked.</summary>
-    Liked,
+    Liked = 1,
 
     /// <summary>The thumb down has been clicked.</summary>
-    Disliked,
+    Disliked = 2,
 }

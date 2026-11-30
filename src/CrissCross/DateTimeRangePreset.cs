@@ -12,17 +12,17 @@ namespace CrissCross;
 public enum DateTimeRangePreset
 {
     /// <summary>The range was manually selected by the user.</summary>
-    Custom,
+    Custom = 0,
 
     /// <summary>The current day from local midnight through the reference time.</summary>
-    Today,
+    Today = 1,
 
     /// <summary>The previous calendar day.</summary>
-    Yesterday,
+    Yesterday = 2,
 
     /// <summary>The trailing seven-day range ending at the reference time.</summary>
-    LastSevenDays,
+    LastSevenDays = 3,
 
     /// <summary>The current month from the first day through the reference time.</summary>
-    ThisMonth
+    ThisMonth = 4,
 }

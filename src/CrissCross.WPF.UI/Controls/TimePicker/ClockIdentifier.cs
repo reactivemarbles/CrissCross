@@ -12,8 +12,8 @@ namespace CrissCross.WPF.UI.Controls;
 public enum ClockIdentifier
 {
     /// <summary>The clock12 hour.</summary>
-    Clock12Hour,
+    Clock12Hour = 0,
 
     /// <summary>The clock24 hour.</summary>
-    Clock24Hour,
+    Clock24Hour = 1,
 }

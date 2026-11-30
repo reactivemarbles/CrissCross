@@ -12,14 +12,14 @@ namespace CrissCross.WPF.UI.Appearance;
 public enum ApplicationTheme
 {
     /// <summary>Unknown application theme.</summary>
-    Unknown,
+    Unknown = 0,
 
     /// <summary>Dark application theme.</summary>
-    Dark,
+    Dark = 1,
 
     /// <summary>Light application theme.</summary>
-    Light,
+    Light = 2,
 
     /// <summary>High contract application theme.</summary>
-    HighContrast,
+    HighContrast = 3,
 }

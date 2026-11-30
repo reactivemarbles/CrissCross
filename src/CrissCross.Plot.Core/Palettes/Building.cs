@@ -10,7 +10,7 @@ public class Building : IPalette
     /// <summary>The hexadecimal color values in the palette.</summary>
     private static readonly string[] HexColors =
     {
-        "#FF6F00", "#FF8F00", "#FFA000", "#FFB300", "#FFC107"
+        "#FF6F00", "#FF8F00", "#FFA000", "#FFB300", "#FFC107",
     };
 
     /// <summary>Gets the palette name.</summary>

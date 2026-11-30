@@ -10,7 +10,7 @@ public class Penumbra : IPalette
     /// <summary>Contains the hex values used to construct the palette.</summary>
     private static readonly string[] HexColors =
     {
-        "#CB7459", "#A38F2D", "#46A473", "#00A0BE", "#7E87D6", "#BD72A8"
+        "#CB7459", "#A38F2D", "#46A473", "#00A0BE", "#7E87D6", "#BD72A8",
     };
 
     /// <summary>Gets the palette name.</summary>

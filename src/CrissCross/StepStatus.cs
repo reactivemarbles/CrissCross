@@ -12,20 +12,20 @@ namespace CrissCross;
 public enum StepStatus
 {
     /// <summary>The step has not started.</summary>
-    Pending,
+    Pending = 0,
 
     /// <summary>The step is the active/current step.</summary>
-    Active,
+    Active = 1,
 
     /// <summary>The step has completed successfully.</summary>
-    Completed,
+    Completed = 2,
 
     /// <summary>The optional step was skipped.</summary>
-    Skipped,
+    Skipped = 3,
 
     /// <summary>The step has a non-blocking warning.</summary>
-    Warning,
+    Warning = 4,
 
     /// <summary>The step has a blocking error.</summary>
-    Error
+    Error = 5,
 }

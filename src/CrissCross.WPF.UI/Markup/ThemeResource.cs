@@ -17,539 +17,539 @@ namespace CrissCross.WPF.UI.Markup;
 public enum ThemeResource
 {
     /// <summary>Unspecified theme resource.</summary>
-    Unknown,
+    Unknown = 0,
 
     /// <summary>The system accent color.</summary>
-    SystemAccentColor,
+    SystemAccentColor = 1,
 
     /// <summary>The system accent color primary.</summary>
-    SystemAccentColorPrimary,
+    SystemAccentColorPrimary = 2,
 
     /// <summary>The system accent color secondary.</summary>
-    SystemAccentColorSecondary,
+    SystemAccentColorSecondary = 3,
 
     /// <summary>The system accent color tertiary.</summary>
-    SystemAccentColorTertiary,
+    SystemAccentColorTertiary = 4,
 
     /// <summary>The system accent color primary brush.</summary>
-    SystemAccentColorPrimaryBrush,
+    SystemAccentColorPrimaryBrush = 5,
 
     /// <summary>The system accent color secondary brush.</summary>
-    SystemAccentColorSecondaryBrush,
+    SystemAccentColorSecondaryBrush = 6,
 
     /// <summary>The system accent color tertiary brush.</summary>
-    SystemAccentColorTertiaryBrush,
+    SystemAccentColorTertiaryBrush = 7,
 
     /// <summary>The accent text fill color primary brush.</summary>
-    AccentTextFillColorPrimaryBrush,
+    AccentTextFillColorPrimaryBrush = 8,
 
     /// <summary>The accent text fill color secondary brush.</summary>
-    AccentTextFillColorSecondaryBrush,
+    AccentTextFillColorSecondaryBrush = 9,
 
     /// <summary>The accent text fill color tertiary brush.</summary>
-    AccentTextFillColorTertiaryBrush,
+    AccentTextFillColorTertiaryBrush = 10,
 
     /// <summary>The application background color.</summary>
-    ApplicationBackgroundColor,
+    ApplicationBackgroundColor = 11,
 
     /// <summary>The application background brush.</summary>
-    ApplicationBackgroundBrush,
+    ApplicationBackgroundBrush = 12,
 
     /// <summary>The keyboard focus border color.</summary>
-    KeyboardFocusBorderColor,
+    KeyboardFocusBorderColor = 13,
 
     /// <summary>The keyboard focus border color brush.</summary>
-    KeyboardFocusBorderColorBrush,
+    KeyboardFocusBorderColorBrush = 14,
 
     /// <summary>The text fill color primary.</summary>
-    TextFillColorPrimary,
+    TextFillColorPrimary = 15,
 
     /// <summary>The text fill color secondary.</summary>
-    TextFillColorSecondary,
+    TextFillColorSecondary = 16,
 
     /// <summary>The text fill color tertiary.</summary>
-    TextFillColorTertiary,
+    TextFillColorTertiary = 17,
 
     /// <summary>The text fill color disabled.</summary>
-    TextFillColorDisabled,
+    TextFillColorDisabled = 18,
 
     /// <summary>The text placeholder color.</summary>
-    TextPlaceholderColor,
+    TextPlaceholderColor = 19,
 
     /// <summary>The text fill color inverse.</summary>
-    TextFillColorInverse,
+    TextFillColorInverse = 20,
 
     /// <summary>The accent text fill color disabled.</summary>
-    AccentTextFillColorDisabled,
+    AccentTextFillColorDisabled = 21,
 
     /// <summary>The text on accent fill color selected text.</summary>
-    TextOnAccentFillColorSelectedText,
+    TextOnAccentFillColorSelectedText = 22,
 
     /// <summary>The text on accent fill color primary.</summary>
-    TextOnAccentFillColorPrimary,
+    TextOnAccentFillColorPrimary = 23,
 
     /// <summary>The text on accent fill color secondary.</summary>
-    TextOnAccentFillColorSecondary,
+    TextOnAccentFillColorSecondary = 24,
 
     /// <summary>The text on accent fill color disabled.</summary>
-    TextOnAccentFillColorDisabled,
+    TextOnAccentFillColorDisabled = 25,
 
     /// <summary>The control fill color default.</summary>
-    ControlFillColorDefault,
+    ControlFillColorDefault = 26,
 
     /// <summary>The control fill color secondary.</summary>
-    ControlFillColorSecondary,
+    ControlFillColorSecondary = 27,
 
     /// <summary>The control fill color tertiary.</summary>
-    ControlFillColorTertiary,
+    ControlFillColorTertiary = 28,
 
     /// <summary>The control fill color disabled.</summary>
-    ControlFillColorDisabled,
+    ControlFillColorDisabled = 29,
 
     /// <summary>The control fill color transparent.</summary>
-    ControlFillColorTransparent,
+    ControlFillColorTransparent = 30,
 
     /// <summary>The control fill color input active.</summary>
-    ControlFillColorInputActive,
+    ControlFillColorInputActive = 31,
 
     /// <summary>The control strong fill color default.</summary>
-    ControlStrongFillColorDefault,
+    ControlStrongFillColorDefault = 32,
 
     /// <summary>The control strong fill color disabled.</summary>
-    ControlStrongFillColorDisabled,
+    ControlStrongFillColorDisabled = 33,
 
     /// <summary>The control solid fill color default.</summary>
-    ControlSolidFillColorDefault,
+    ControlSolidFillColorDefault = 34,
 
     /// <summary>The subtle fill color transparent.</summary>
-    SubtleFillColorTransparent,
+    SubtleFillColorTransparent = 35,
 
     /// <summary>The subtle fill color secondary.</summary>
-    SubtleFillColorSecondary,
+    SubtleFillColorSecondary = 36,
 
     /// <summary>The subtle fill color tertiary.</summary>
-    SubtleFillColorTertiary,
+    SubtleFillColorTertiary = 37,
 
     /// <summary>The subtle fill color disabled.</summary>
-    SubtleFillColorDisabled,
+    SubtleFillColorDisabled = 38,
 
     /// <summary>The control alt fill color transparent.</summary>
-    ControlAltFillColorTransparent,
+    ControlAltFillColorTransparent = 39,
 
     /// <summary>The control alt fill color secondary.</summary>
-    ControlAltFillColorSecondary,
+    ControlAltFillColorSecondary = 40,
 
     /// <summary>The control alt fill color tertiary.</summary>
-    ControlAltFillColorTertiary,
+    ControlAltFillColorTertiary = 41,
 
     /// <summary>The control alt fill color quarternary.</summary>
-    ControlAltFillColorQuarternary,
+    ControlAltFillColorQuarternary = 42,
 
     /// <summary>The control alt fill color disabled.</summary>
-    ControlAltFillColorDisabled,
+    ControlAltFillColorDisabled = 43,
 
     /// <summary>The control on image fill color default.</summary>
-    ControlOnImageFillColorDefault,
+    ControlOnImageFillColorDefault = 44,
 
     /// <summary>The control on image fill color secondary.</summary>
-    ControlOnImageFillColorSecondary,
+    ControlOnImageFillColorSecondary = 45,
 
     /// <summary>The control on image fill color tertiary.</summary>
-    ControlOnImageFillColorTertiary,
+    ControlOnImageFillColorTertiary = 46,
 
     /// <summary>The control on image fill color disabled.</summary>
-    ControlOnImageFillColorDisabled,
+    ControlOnImageFillColorDisabled = 47,
 
     /// <summary>The accent fill color disabled.</summary>
-    AccentFillColorDisabled,
+    AccentFillColorDisabled = 48,
 
     /// <summary>The control stroke color default.</summary>
-    ControlStrokeColorDefault,
+    ControlStrokeColorDefault = 49,
 
     /// <summary>The control stroke color secondary.</summary>
-    ControlStrokeColorSecondary,
+    ControlStrokeColorSecondary = 50,
 
     /// <summary>The control stroke color tertiary.</summary>
-    ControlStrokeColorTertiary,
+    ControlStrokeColorTertiary = 51,
 
     /// <summary>The control stroke color on accent default.</summary>
-    ControlStrokeColorOnAccentDefault,
+    ControlStrokeColorOnAccentDefault = 52,
 
     /// <summary>The control stroke color on accent secondary.</summary>
-    ControlStrokeColorOnAccentSecondary,
+    ControlStrokeColorOnAccentSecondary = 53,
 
     /// <summary>The control stroke color on accent tertiary.</summary>
-    ControlStrokeColorOnAccentTertiary,
+    ControlStrokeColorOnAccentTertiary = 54,
 
     /// <summary>The control stroke color on accent disabled.</summary>
-    ControlStrokeColorOnAccentDisabled,
+    ControlStrokeColorOnAccentDisabled = 55,
 
     /// <summary>The control stroke color for strong fill when on image.</summary>
-    ControlStrokeColorForStrongFillWhenOnImage,
+    ControlStrokeColorForStrongFillWhenOnImage = 56,
 
     /// <summary>The card stroke color default.</summary>
-    CardStrokeColorDefault,
+    CardStrokeColorDefault = 57,
 
     /// <summary>The card stroke color default solid.</summary>
-    CardStrokeColorDefaultSolid,
+    CardStrokeColorDefaultSolid = 58,
 
     /// <summary>The control strong stroke color default.</summary>
-    ControlStrongStrokeColorDefault,
+    ControlStrongStrokeColorDefault = 59,
 
     /// <summary>The control strong stroke color disabled.</summary>
-    ControlStrongStrokeColorDisabled,
+    ControlStrongStrokeColorDisabled = 60,
 
     /// <summary>The surface stroke color default.</summary>
-    SurfaceStrokeColorDefault,
+    SurfaceStrokeColorDefault = 61,
 
     /// <summary>The surface stroke color flyout.</summary>
-    SurfaceStrokeColorFlyout,
+    SurfaceStrokeColorFlyout = 62,
 
     /// <summary>The surface stroke color inverse.</summary>
-    SurfaceStrokeColorInverse,
+    SurfaceStrokeColorInverse = 63,
 
     /// <summary>The divider stroke color default.</summary>
-    DividerStrokeColorDefault,
+    DividerStrokeColorDefault = 64,
 
     /// <summary>The focus stroke color outer.</summary>
-    FocusStrokeColorOuter,
+    FocusStrokeColorOuter = 65,
 
     /// <summary>The focus stroke color inner.</summary>
-    FocusStrokeColorInner,
+    FocusStrokeColorInner = 66,
 
     /// <summary>The card background fill color default.</summary>
-    CardBackgroundFillColorDefault,
+    CardBackgroundFillColorDefault = 67,
 
     /// <summary>The card background fill color secondary.</summary>
-    CardBackgroundFillColorSecondary,
+    CardBackgroundFillColorSecondary = 68,
 
     /// <summary>The smoke fill color default.</summary>
-    SmokeFillColorDefault,
+    SmokeFillColorDefault = 69,
 
     /// <summary>The layer fill color default.</summary>
-    LayerFillColorDefault,
+    LayerFillColorDefault = 70,
 
     /// <summary>The layer fill color alt.</summary>
-    LayerFillColorAlt,
+    LayerFillColorAlt = 71,
 
     /// <summary>The layer on acrylic fill color default.</summary>
-    LayerOnAcrylicFillColorDefault,
+    LayerOnAcrylicFillColorDefault = 72,
 
     /// <summary>The layer on accent acrylic fill color default.</summary>
-    LayerOnAccentAcrylicFillColorDefault,
+    LayerOnAccentAcrylicFillColorDefault = 73,
 
     /// <summary>The layer on mica base alt fill color default.</summary>
-    LayerOnMicaBaseAltFillColorDefault,
+    LayerOnMicaBaseAltFillColorDefault = 74,
 
     /// <summary>The layer on mica base alt fill color secondary.</summary>
-    LayerOnMicaBaseAltFillColorSecondary,
+    LayerOnMicaBaseAltFillColorSecondary = 75,
 
     /// <summary>The layer on mica base alt fill color tertiary.</summary>
-    LayerOnMicaBaseAltFillColorTertiary,
+    LayerOnMicaBaseAltFillColorTertiary = 76,
 
     /// <summary>The layer on mica base alt fill color transparent.</summary>
-    LayerOnMicaBaseAltFillColorTransparent,
+    LayerOnMicaBaseAltFillColorTransparent = 77,
 
     /// <summary>The solid background fill color base.</summary>
-    SolidBackgroundFillColorBase,
+    SolidBackgroundFillColorBase = 78,
 
     /// <summary>The solid background fill color secondary.</summary>
-    SolidBackgroundFillColorSecondary,
+    SolidBackgroundFillColorSecondary = 79,
 
     /// <summary>The solid background fill color tertiary.</summary>
-    SolidBackgroundFillColorTertiary,
+    SolidBackgroundFillColorTertiary = 80,
 
     /// <summary>The solid background fill color quarternary.</summary>
-    SolidBackgroundFillColorQuarternary,
+    SolidBackgroundFillColorQuarternary = 81,
 
     /// <summary>The solid background fill color transparent.</summary>
-    SolidBackgroundFillColorTransparent,
+    SolidBackgroundFillColorTransparent = 82,
 
     /// <summary>The solid background fill color base alt.</summary>
-    SolidBackgroundFillColorBaseAlt,
+    SolidBackgroundFillColorBaseAlt = 83,
 
     /// <summary>The system fill color success.</summary>
-    SystemFillColorSuccess,
+    SystemFillColorSuccess = 84,
 
     /// <summary>The system fill color caution.</summary>
-    SystemFillColorCaution,
+    SystemFillColorCaution = 85,
 
     /// <summary>The system fill color critical.</summary>
-    SystemFillColorCritical,
+    SystemFillColorCritical = 86,
 
     /// <summary>The system fill color neutral.</summary>
-    SystemFillColorNeutral,
+    SystemFillColorNeutral = 87,
 
     /// <summary>The system fill color solid neutral.</summary>
-    SystemFillColorSolidNeutral,
+    SystemFillColorSolidNeutral = 88,
 
     /// <summary>The system fill color attention background.</summary>
-    SystemFillColorAttentionBackground,
+    SystemFillColorAttentionBackground = 89,
 
     /// <summary>The system fill color success background.</summary>
-    SystemFillColorSuccessBackground,
+    SystemFillColorSuccessBackground = 90,
 
     /// <summary>The system fill color caution background.</summary>
-    SystemFillColorCautionBackground,
+    SystemFillColorCautionBackground = 91,
 
     /// <summary>The system fill color critical background.</summary>
-    SystemFillColorCriticalBackground,
+    SystemFillColorCriticalBackground = 92,
 
     /// <summary>The system fill color neutral background.</summary>
-    SystemFillColorNeutralBackground,
+    SystemFillColorNeutralBackground = 93,
 
     /// <summary>The system fill color solid attention background.</summary>
-    SystemFillColorSolidAttentionBackground,
+    SystemFillColorSolidAttentionBackground = 94,
 
     /// <summary>The system fill color solid neutral background.</summary>
-    SystemFillColorSolidNeutralBackground,
+    SystemFillColorSolidNeutralBackground = 95,
 
     /// <summary>The text fill color primary brush.</summary>
-    TextFillColorPrimaryBrush,
+    TextFillColorPrimaryBrush = 96,
 
     /// <summary>The text fill color secondary brush.</summary>
-    TextFillColorSecondaryBrush,
+    TextFillColorSecondaryBrush = 97,
 
     /// <summary>The text fill color tertiary brush.</summary>
-    TextFillColorTertiaryBrush,
+    TextFillColorTertiaryBrush = 98,
 
     /// <summary>The text fill color disabled brush.</summary>
-    TextFillColorDisabledBrush,
+    TextFillColorDisabledBrush = 99,
 
     /// <summary>The text placeholder color brush.</summary>
-    TextPlaceholderColorBrush,
+    TextPlaceholderColorBrush = 100,
 
     /// <summary>The text fill color inverse brush.</summary>
-    TextFillColorInverseBrush,
+    TextFillColorInverseBrush = 101,
 
     /// <summary>The accent text fill color disabled brush.</summary>
-    AccentTextFillColorDisabledBrush,
+    AccentTextFillColorDisabledBrush = 102,
 
     /// <summary>The text on accent fill color selected text brush.</summary>
-    TextOnAccentFillColorSelectedTextBrush,
+    TextOnAccentFillColorSelectedTextBrush = 103,
 
     /// <summary>The text on accent fill color primary brush.</summary>
-    TextOnAccentFillColorPrimaryBrush,
+    TextOnAccentFillColorPrimaryBrush = 104,
 
     /// <summary>The text on accent fill color secondary brush.</summary>
-    TextOnAccentFillColorSecondaryBrush,
+    TextOnAccentFillColorSecondaryBrush = 105,
 
     /// <summary>The text on accent fill color disabled brush.</summary>
-    TextOnAccentFillColorDisabledBrush,
+    TextOnAccentFillColorDisabledBrush = 106,
 
     /// <summary>The control fill color default brush.</summary>
-    ControlFillColorDefaultBrush,
+    ControlFillColorDefaultBrush = 107,
 
     /// <summary>The control fill color secondary brush.</summary>
-    ControlFillColorSecondaryBrush,
+    ControlFillColorSecondaryBrush = 108,
 
     /// <summary>The control fill color tertiary brush.</summary>
-    ControlFillColorTertiaryBrush,
+    ControlFillColorTertiaryBrush = 109,
 
     /// <summary>The control fill color disabled brush.</summary>
-    ControlFillColorDisabledBrush,
+    ControlFillColorDisabledBrush = 110,
 
     /// <summary>The control fill color transparent brush.</summary>
-    ControlFillColorTransparentBrush,
+    ControlFillColorTransparentBrush = 111,
 
     /// <summary>The control fill color input active brush.</summary>
-    ControlFillColorInputActiveBrush,
+    ControlFillColorInputActiveBrush = 112,
 
     /// <summary>The control strong fill color default brush.</summary>
-    ControlStrongFillColorDefaultBrush,
+    ControlStrongFillColorDefaultBrush = 113,
 
     /// <summary>The control strong fill color disabled brush.</summary>
-    ControlStrongFillColorDisabledBrush,
+    ControlStrongFillColorDisabledBrush = 114,
 
     /// <summary>The control solid fill color default brush.</summary>
-    ControlSolidFillColorDefaultBrush,
+    ControlSolidFillColorDefaultBrush = 115,
 
     /// <summary>The subtle fill color transparent brush.</summary>
-    SubtleFillColorTransparentBrush,
+    SubtleFillColorTransparentBrush = 116,
 
     /// <summary>The subtle fill color secondary brush.</summary>
-    SubtleFillColorSecondaryBrush,
+    SubtleFillColorSecondaryBrush = 117,
 
     /// <summary>The subtle fill color tertiary brush.</summary>
-    SubtleFillColorTertiaryBrush,
+    SubtleFillColorTertiaryBrush = 118,
 
     /// <summary>The subtle fill color disabled brush.</summary>
-    SubtleFillColorDisabledBrush,
+    SubtleFillColorDisabledBrush = 119,
 
     /// <summary>The control alt fill color transparent brush.</summary>
-    ControlAltFillColorTransparentBrush,
+    ControlAltFillColorTransparentBrush = 120,
 
     /// <summary>The control alt fill color secondary brush.</summary>
-    ControlAltFillColorSecondaryBrush,
+    ControlAltFillColorSecondaryBrush = 121,
 
     /// <summary>The control alt fill color tertiary brush.</summary>
-    ControlAltFillColorTertiaryBrush,
+    ControlAltFillColorTertiaryBrush = 122,
 
     /// <summary>The control alt fill color quarternary brush.</summary>
-    ControlAltFillColorQuarternaryBrush,
+    ControlAltFillColorQuarternaryBrush = 123,
 
     /// <summary>The control alt fill color disabled brush.</summary>
-    ControlAltFillColorDisabledBrush,
+    ControlAltFillColorDisabledBrush = 124,
 
     /// <summary>The control on image fill color default brush.</summary>
-    ControlOnImageFillColorDefaultBrush,
+    ControlOnImageFillColorDefaultBrush = 125,
 
     /// <summary>The control on image fill color secondary brush.</summary>
-    ControlOnImageFillColorSecondaryBrush,
+    ControlOnImageFillColorSecondaryBrush = 126,
 
     /// <summary>The control on image fill color tertiary brush.</summary>
-    ControlOnImageFillColorTertiaryBrush,
+    ControlOnImageFillColorTertiaryBrush = 127,
 
     /// <summary>The control on image fill color disabled brush.</summary>
-    ControlOnImageFillColorDisabledBrush,
+    ControlOnImageFillColorDisabledBrush = 128,
 
     /// <summary>The accent fill color disabled brush.</summary>
-    AccentFillColorDisabledBrush,
+    AccentFillColorDisabledBrush = 129,
 
     /// <summary>The control stroke color default brush.</summary>
-    ControlStrokeColorDefaultBrush,
+    ControlStrokeColorDefaultBrush = 130,
 
     /// <summary>The control stroke color secondary brush.</summary>
-    ControlStrokeColorSecondaryBrush,
+    ControlStrokeColorSecondaryBrush = 131,
 
     /// <summary>The control stroke color tertiary brush.</summary>
-    ControlStrokeColorTertiaryBrush,
+    ControlStrokeColorTertiaryBrush = 132,
 
     /// <summary>The control stroke color on accent default brush.</summary>
-    ControlStrokeColorOnAccentDefaultBrush,
+    ControlStrokeColorOnAccentDefaultBrush = 133,
 
     /// <summary>The control stroke color on accent secondary brush.</summary>
-    ControlStrokeColorOnAccentSecondaryBrush,
+    ControlStrokeColorOnAccentSecondaryBrush = 134,
 
     /// <summary>The control stroke color on accent tertiary brush.</summary>
-    ControlStrokeColorOnAccentTertiaryBrush,
+    ControlStrokeColorOnAccentTertiaryBrush = 135,
 
     /// <summary>The control stroke color on accent disabled brush.</summary>
-    ControlStrokeColorOnAccentDisabledBrush,
+    ControlStrokeColorOnAccentDisabledBrush = 136,
 
     /// <summary>The control stroke color for strong fill when on image brush.</summary>
-    ControlStrokeColorForStrongFillWhenOnImageBrush,
+    ControlStrokeColorForStrongFillWhenOnImageBrush = 137,
 
     /// <summary>The card stroke color default brush.</summary>
-    CardStrokeColorDefaultBrush,
+    CardStrokeColorDefaultBrush = 138,
 
     /// <summary>The card stroke color default solid brush.</summary>
-    CardStrokeColorDefaultSolidBrush,
+    CardStrokeColorDefaultSolidBrush = 139,
 
     /// <summary>The control strong stroke color default brush.</summary>
-    ControlStrongStrokeColorDefaultBrush,
+    ControlStrongStrokeColorDefaultBrush = 140,
 
     /// <summary>The control strong stroke color disabled brush.</summary>
-    ControlStrongStrokeColorDisabledBrush,
+    ControlStrongStrokeColorDisabledBrush = 141,
 
     /// <summary>The surface stroke color default brush.</summary>
-    SurfaceStrokeColorDefaultBrush,
+    SurfaceStrokeColorDefaultBrush = 142,
 
     /// <summary>The surface stroke color flyout brush.</summary>
-    SurfaceStrokeColorFlyoutBrush,
+    SurfaceStrokeColorFlyoutBrush = 143,
 
     /// <summary>The surface stroke color inverse brush.</summary>
-    SurfaceStrokeColorInverseBrush,
+    SurfaceStrokeColorInverseBrush = 144,
 
     /// <summary>The divider stroke color default brush.</summary>
-    DividerStrokeColorDefaultBrush,
+    DividerStrokeColorDefaultBrush = 145,
 
     /// <summary>The focus stroke color outer brush.</summary>
-    FocusStrokeColorOuterBrush,
+    FocusStrokeColorOuterBrush = 146,
 
     /// <summary>The focus stroke color inner brush.</summary>
-    FocusStrokeColorInnerBrush,
+    FocusStrokeColorInnerBrush = 147,
 
     /// <summary>The card background fill color default brush.</summary>
-    CardBackgroundFillColorDefaultBrush,
+    CardBackgroundFillColorDefaultBrush = 148,
 
     /// <summary>The card background fill color secondary brush.</summary>
-    CardBackgroundFillColorSecondaryBrush,
+    CardBackgroundFillColorSecondaryBrush = 149,
 
     /// <summary>The smoke fill color default brush.</summary>
-    SmokeFillColorDefaultBrush,
+    SmokeFillColorDefaultBrush = 150,
 
     /// <summary>The layer fill color default brush.</summary>
-    LayerFillColorDefaultBrush,
+    LayerFillColorDefaultBrush = 151,
 
     /// <summary>The layer fill color alt brush.</summary>
-    LayerFillColorAltBrush,
+    LayerFillColorAltBrush = 152,
 
     /// <summary>The layer on acrylic fill color default brush.</summary>
-    LayerOnAcrylicFillColorDefaultBrush,
+    LayerOnAcrylicFillColorDefaultBrush = 153,
 
     /// <summary>The layer on accent acrylic fill color default brush.</summary>
-    LayerOnAccentAcrylicFillColorDefaultBrush,
+    LayerOnAccentAcrylicFillColorDefaultBrush = 154,
 
     /// <summary>The layer on mica base alt fill color default brush.</summary>
-    LayerOnMicaBaseAltFillColorDefaultBrush,
+    LayerOnMicaBaseAltFillColorDefaultBrush = 155,
 
     /// <summary>The layer on mica base alt fill color secondary brush.</summary>
-    LayerOnMicaBaseAltFillColorSecondaryBrush,
+    LayerOnMicaBaseAltFillColorSecondaryBrush = 156,
 
     /// <summary>The layer on mica base alt fill color tertiary brush.</summary>
-    LayerOnMicaBaseAltFillColorTertiaryBrush,
+    LayerOnMicaBaseAltFillColorTertiaryBrush = 157,
 
     /// <summary>The layer on mica base alt fill color transparent brush.</summary>
-    LayerOnMicaBaseAltFillColorTransparentBrush,
+    LayerOnMicaBaseAltFillColorTransparentBrush = 158,
 
     /// <summary>The solid background fill color base brush.</summary>
-    SolidBackgroundFillColorBaseBrush,
+    SolidBackgroundFillColorBaseBrush = 159,
 
     /// <summary>The solid background fill color secondary brush.</summary>
-    SolidBackgroundFillColorSecondaryBrush,
+    SolidBackgroundFillColorSecondaryBrush = 160,
 
     /// <summary>The solid background fill color tertiary brush.</summary>
-    SolidBackgroundFillColorTertiaryBrush,
+    SolidBackgroundFillColorTertiaryBrush = 161,
 
     /// <summary>The solid background fill color quarternary brush.</summary>
-    SolidBackgroundFillColorQuarternaryBrush,
+    SolidBackgroundFillColorQuarternaryBrush = 162,
 
     /// <summary>The solid background fill color base alt brush.</summary>
-    SolidBackgroundFillColorBaseAltBrush,
+    SolidBackgroundFillColorBaseAltBrush = 163,
 
     /// <summary>The system fill color success brush.</summary>
-    SystemFillColorSuccessBrush,
+    SystemFillColorSuccessBrush = 164,
 
     /// <summary>The system fill color caution brush.</summary>
-    SystemFillColorCautionBrush,
+    SystemFillColorCautionBrush = 165,
 
     /// <summary>The system fill color critical brush.</summary>
-    SystemFillColorCriticalBrush,
+    SystemFillColorCriticalBrush = 166,
 
     /// <summary>The system fill color neutral brush.</summary>
-    SystemFillColorNeutralBrush,
+    SystemFillColorNeutralBrush = 167,
 
     /// <summary>The system fill color solid neutral brush.</summary>
-    SystemFillColorSolidNeutralBrush,
+    SystemFillColorSolidNeutralBrush = 168,
 
     /// <summary>The system fill color attention background brush.</summary>
-    SystemFillColorAttentionBackgroundBrush,
+    SystemFillColorAttentionBackgroundBrush = 169,
 
     /// <summary>The system fill color success background brush.</summary>
-    SystemFillColorSuccessBackgroundBrush,
+    SystemFillColorSuccessBackgroundBrush = 170,
 
     /// <summary>The system fill color caution background brush.</summary>
-    SystemFillColorCautionBackgroundBrush,
+    SystemFillColorCautionBackgroundBrush = 171,
 
     /// <summary>The system fill color critical background brush.</summary>
-    SystemFillColorCriticalBackgroundBrush,
+    SystemFillColorCriticalBackgroundBrush = 172,
 
     /// <summary>The system fill color neutral background brush.</summary>
-    SystemFillColorNeutralBackgroundBrush,
+    SystemFillColorNeutralBackgroundBrush = 173,
 
     /// <summary>The system fill color solid attention background brush.</summary>
-    SystemFillColorSolidAttentionBackgroundBrush,
+    SystemFillColorSolidAttentionBackgroundBrush = 174,
 
     /// <summary>The system fill color solid neutral background brush.</summary>
-    SystemFillColorSolidNeutralBackgroundBrush,
+    SystemFillColorSolidNeutralBackgroundBrush = 175,
 
     /// <summary>Gradient <see cref="Brush"/>.</summary>
-    ControlElevationBorderBrush,
+    ControlElevationBorderBrush = 176,
 
     /// <summary>Gradient <see cref="Brush"/>.</summary>
-    CircleElevationBorderBrush,
+    CircleElevationBorderBrush = 177,
 
     /// <summary>Gradient <see cref="Brush"/>.</summary>
-    AccentControlElevationBorderBrush,
+    AccentControlElevationBorderBrush = 178,
 }

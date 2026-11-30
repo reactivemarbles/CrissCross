@@ -15,23 +15,23 @@ namespace CrissCross.WPF.UI.Controls;
 public enum FontTypography
 {
     /// <summary>The caption.</summary>
-    Caption,
+    Caption = 0,
 
     /// <summary>The body.</summary>
-    Body,
+    Body = 1,
 
     /// <summary>The body strong.</summary>
-    BodyStrong,
+    BodyStrong = 2,
 
     /// <summary>The subtitle.</summary>
-    Subtitle,
+    Subtitle = 3,
 
     /// <summary>The title.</summary>
-    Title,
+    Title = 4,
 
     /// <summary>The title large.</summary>
-    TitleLarge,
+    TitleLarge = 5,
 
     /// <summary>The display.</summary>
-    Display,
+    Display = 6,
 }

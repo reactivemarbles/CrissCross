@@ -12,11 +12,11 @@ namespace CrissCross.Avalonia.UI.Controls;
 public enum MessageBoxResult
 {
     /// <summary>No button was tapped.</summary>
-    None,
+    None = 0,
 
     /// <summary>The primary button was tapped by the user.</summary>
-    Primary,
+    Primary = 1,
 
     /// <summary>The secondary button was tapped by the user.</summary>
-    Secondary
+    Secondary = 2,
 }

@@ -12,14 +12,14 @@ namespace CrissCross.Maui.UI.Controls;
 public enum InfoBarSeverity
 {
     /// <summary>Displays a neutral or informational message.</summary>
-    Informational,
+    Informational = 0,
 
     /// <summary>Displays a success message.</summary>
-    Success,
+    Success = 1,
 
     /// <summary>Displays a warning message.</summary>
-    Warning,
+    Warning = 2,
 
     /// <summary>Displays an error message.</summary>
-    Error,
+    Error = 3,
 }

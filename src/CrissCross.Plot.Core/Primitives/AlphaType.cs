@@ -10,11 +10,11 @@ public enum AlphaType
     Unknown = 0,
 
     /// <summary>Pixels are fully opaque.</summary>
-    Opaque,
+    Opaque = 1,
 
     /// <summary>Color channels are premultiplied by alpha.</summary>
-    Premultiplied,
+    Premultiplied = 2,
 
     /// <summary>Color channels are not premultiplied by alpha.</summary>
-    Unpremultiplied,
+    Unpremultiplied = 3,
 }

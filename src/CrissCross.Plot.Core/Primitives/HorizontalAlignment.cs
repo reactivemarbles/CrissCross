@@ -7,11 +7,11 @@ namespace CrissCross.Plot;
 public enum HorizontalAlignment
 {
     /// <summary>Aligns text to the left.</summary>
-    Left,
+    Left = 0,
 
     /// <summary>Centers text horizontally.</summary>
-    Center,
+    Center = 1,
 
     /// <summary>Aligns text to the right.</summary>
-    Right,
+    Right = 2,
 }

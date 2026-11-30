@@ -7,14 +7,14 @@ namespace CrissCross.Plot;
 public enum Edge
 {
     /// <summary>The left edge.</summary>
-    Left,
+    Left = 0,
 
     /// <summary>The right edge.</summary>
-    Right,
+    Right = 1,
 
     /// <summary>The bottom edge.</summary>
-    Bottom,
+    Bottom = 2,
 
     /// <summary>The top edge.</summary>
-    Top
+    Top = 3,
 }

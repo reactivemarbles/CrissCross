@@ -12,8 +12,8 @@ namespace CrissCross.WPF.UI.Controls;
 public enum AnimationErrorKind
 {
     /// <summary>The loading.</summary>
-    Loading,
+    Loading = 0,
 
     /// <summary>The rendering.</summary>
-    Rendering,
+    Rendering = 1,
 }

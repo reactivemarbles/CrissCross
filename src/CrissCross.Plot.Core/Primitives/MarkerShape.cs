@@ -7,80 +7,80 @@ namespace CrissCross.Plot;
 public enum MarkerShape
 {
     /// <summary>Does not render a marker.</summary>
-    None,
+    None = 0,
 
     /// <summary>A filled circle.</summary>
-    FilledCircle,
+    FilledCircle = 1,
 
     /// <summary>An outlined circle.</summary>
-    OpenCircle,
+    OpenCircle = 2,
 
     /// <summary>A filled square.</summary>
-    FilledSquare,
+    FilledSquare = 3,
 
     /// <summary>An outlined square.</summary>
-    OpenSquare,
+    OpenSquare = 4,
 
     /// <summary>A filled upward-pointing triangle.</summary>
-    FilledTriangleUp,
+    FilledTriangleUp = 5,
 
     /// <summary>An outlined upward-pointing triangle.</summary>
-    OpenTriangleUp,
+    OpenTriangleUp = 6,
 
     /// <summary>A filled downward-pointing triangle.</summary>
-    FilledTriangleDown,
+    FilledTriangleDown = 7,
 
     /// <summary>An outlined downward-pointing triangle.</summary>
-    OpenTriangleDown,
+    OpenTriangleDown = 8,
 
     /// <summary>A filled diamond.</summary>
-    FilledDiamond,
+    FilledDiamond = 9,
 
     /// <summary>An outlined diamond.</summary>
-    OpenDiamond,
+    OpenDiamond = 10,
 
     /// <summary>An X-shaped marker.</summary>
-    Eks,
+    Eks = 11,
 
     /// <summary>A plus-shaped marker.</summary>
-    Cross,
+    Cross = 12,
 
     /// <summary>A vertical bar marker.</summary>
-    VerticalBar,
+    VerticalBar = 13,
 
     /// <summary>A horizontal bar marker.</summary>
-    HorizontalBar,
+    HorizontalBar = 14,
 
     /// <summary>A compact upward-pointing triangle.</summary>
-    TriUp,
+    TriUp = 15,
 
     /// <summary>A compact downward-pointing triangle.</summary>
-    TriDown,
+    TriDown = 16,
 
     /// <summary>An asterisk-shaped marker.</summary>
-    Asterisk,
+    Asterisk = 17,
 
     /// <summary>A hash-shaped marker.</summary>
-    HashTag,
+    HashTag = 18,
 
     /// <summary>An outlined circle with a center dot.</summary>
-    OpenCircleWithDot,
+    OpenCircleWithDot = 19,
 
     /// <summary>An outlined circle with a plus sign.</summary>
-    OpenCircleWithCross,
+    OpenCircleWithCross = 20,
 
     /// <summary>An outlined circle with an X.</summary>
-    OpenCircleWithEks,
+    OpenCircleWithEks = 21,
 
     /// <summary>A circle with a line extending left.</summary>
-    CircleWithLineLeft,
+    CircleWithLineLeft = 22,
 
     /// <summary>A circle with a line extending right.</summary>
-    CircleWithLineRight,
+    CircleWithLineRight = 23,
 
     /// <summary>A triangle with a line extending left.</summary>
-    TriangleWithLineLeft,
+    TriangleWithLineLeft = 24,
 
     /// <summary>A triangle with a line extending right.</summary>
-    TriangleWithLineRight
+    TriangleWithLineRight = 25,
 }

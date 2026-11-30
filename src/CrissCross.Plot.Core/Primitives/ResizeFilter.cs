@@ -7,11 +7,11 @@ namespace CrissCross.Plot;
 public enum ResizeFilter
 {
     /// <summary>Selects the nearest source pixel without interpolation.</summary>
-    NearestNeighbor,
+    NearestNeighbor = 0,
 
     /// <summary>Interpolates from the four nearest source pixels.</summary>
-    Bilinear,
+    Bilinear = 1,
 
     /// <summary>Interpolates from a neighborhood of source pixels using a cubic filter.</summary>
-    Bicubic,
+    Bicubic = 2,
 }

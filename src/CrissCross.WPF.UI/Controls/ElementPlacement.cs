@@ -12,8 +12,8 @@ namespace CrissCross.WPF.UI.Controls;
 public enum ElementPlacement
 {
     /// <summary>Puts the control element on the left.</summary>
-    Left,
+    Left = 0,
 
     /// <summary>Puts the control element on the right.</summary>
-    Right,
+    Right = 1,
 }

@@ -12,29 +12,29 @@ namespace CrissCross.WPF.UI.Controls;
 public enum ControlAppearance
 {
     /// <summary>Control color according to the current theme accent.</summary>
-    Primary,
+    Primary = 0,
 
     /// <summary>Control color according to the current theme element.</summary>
-    Secondary,
+    Secondary = 1,
 
     /// <summary>Blue color theme.</summary>
-    Info,
+    Info = 2,
 
     /// <summary>Dark color theme.</summary>
-    Dark,
+    Dark = 3,
 
     /// <summary>Light color theme.</summary>
-    Light,
+    Light = 4,
 
     /// <summary>Red color theme.</summary>
-    Danger,
+    Danger = 5,
 
     /// <summary>Green color theme.</summary>
-    Success,
+    Success = 6,
 
     /// <summary>Orange color theme.</summary>
-    Caution,
+    Caution = 7,
 
     /// <summary>Transparent color theme.</summary>
-    Transparent,
+    Transparent = 8,
 }

@@ -12,17 +12,17 @@ namespace CrissCross;
 public enum ValidationSeverity
 {
     /// <summary>Informational validation feedback that does not block submission.</summary>
-    Information,
+    Information = 0,
 
     /// <summary>Successful validation feedback.</summary>
-    Success,
+    Success = 1,
 
     /// <summary>Warning feedback that should be reviewed but does not block submission.</summary>
-    Warning,
+    Warning = 2,
 
     /// <summary>Error feedback that blocks submission.</summary>
-    Error,
+    Error = 3,
 
     /// <summary>Validation feedback for an async check that is still running.</summary>
-    Pending
+    Pending = 4,
 }

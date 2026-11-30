@@ -23,7 +23,7 @@ public class PolygonalStarAxis : SpokedStarAxis
     /// <param name="rotationDegrees">The rotation of the axis in degrees.</param>
     public override void Render(RenderPack rp, IAxes axes, double maxSpokeLength, int numSpokes, float rotationDegrees = 0)
     {
-        var ticks = new float[] { 0.25F, 0.5F, 1 };
+        var ticks = new[] { 0.25F, 0.5F, 1 };
         var origin = axes.GetPixel(Coordinates.Origin);
 
         var minX = Math.Abs(axes.GetPixelX(1) - origin.X);

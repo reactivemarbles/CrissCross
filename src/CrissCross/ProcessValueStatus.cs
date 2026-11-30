@@ -12,17 +12,17 @@ namespace CrissCross;
 public enum ProcessValueStatus
 {
     /// <summary>The measurement is valid and within its alarm limits.</summary>
-    Normal,
+    Normal = 0,
 
     /// <summary>The measurement is at or below its low alarm limit.</summary>
-    LowAlarm,
+    LowAlarm = 1,
 
     /// <summary>The measurement is at or above its high alarm limit.</summary>
-    HighAlarm,
+    HighAlarm = 2,
 
     /// <summary>The measurement is unavailable, non-finite, or reported with bad quality.</summary>
-    BadQuality,
+    BadQuality = 3,
 
     /// <summary>The display range or alarm limits are invalid.</summary>
-    InvalidConfiguration,
+    InvalidConfiguration = 4,
 }

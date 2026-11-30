@@ -7,5 +7,5 @@ namespace CrissCross.Plot.Statistics;
 public enum KdeBandWidthRule
 {
     /// <summary>Uses Scott's rule for bandwidth estimation.</summary>
-    Scotts
+    Scotts = 0,
 }

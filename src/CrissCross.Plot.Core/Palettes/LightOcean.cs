@@ -12,7 +12,7 @@ public class LightOcean : IPalette
     {
         "#dfedd9", "#dbecdc", "#dbede4",
         "#daeeec", "#daeef3", "#dae6f2",
-        "#dadef1", "#dedaee", "#e5daed"
+        "#dadef1", "#dedaee", "#e5daed",
     };
 
     /// <summary>Gets the palette name.</summary>

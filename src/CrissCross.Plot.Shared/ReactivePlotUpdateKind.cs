@@ -20,11 +20,11 @@ namespace CrissCross.WPF.Plot;
 public enum ReactivePlotUpdateKind
 {
     /// <summary>Append new samples to the existing series.</summary>
-    Append,
+    Append = 0,
 
     /// <summary>Replace the existing series contents.</summary>
-    Replace,
+    Replace = 1,
 
     /// <summary>Clear the target series without affecting other series.</summary>
-    Clear,
+    Clear = 2,
 }

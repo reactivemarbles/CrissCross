@@ -12,11 +12,11 @@ namespace CrissCross;
 public enum ChipGroupSelectionMode
 {
     /// <summary>Chips are displayed as labels only and cannot be selected.</summary>
-    None,
+    None = 0,
 
     /// <summary>At most one chip can be selected.</summary>
-    Single,
+    Single = 1,
 
     /// <summary>Multiple chips can be selected.</summary>
-    Multiple
+    Multiple = 2,
 }

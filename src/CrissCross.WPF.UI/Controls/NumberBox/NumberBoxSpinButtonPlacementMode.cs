@@ -12,12 +12,12 @@ namespace CrissCross.WPF.UI.Controls;
 public enum NumberBoxSpinButtonPlacementMode
 {
     /// <summary>The spin buttons are not displayed.</summary>
-    Hidden,
+    Hidden = 0,
 
     /// <summary>The spin buttons have two visual states, depending on focus. By default, the spin buttons are displayed
     /// in a compact, vertical orientation. When the Numberbox gets focus, the spin buttons expand.</summary>
-    Compact,
+    Compact = 1,
 
     /// <summary>The spin buttons are displayed in an expanded, horizontal orientation.</summary>
-    Inline,
+    Inline = 2,
 }

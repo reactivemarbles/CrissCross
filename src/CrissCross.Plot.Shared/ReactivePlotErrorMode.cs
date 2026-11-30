@@ -20,11 +20,11 @@ namespace CrissCross.WPF.Plot;
 public enum ReactivePlotErrorMode
 {
     /// <summary>Surface the error and stop the affected series.</summary>
-    SurfaceAndStopSeries,
+    SurfaceAndStopSeries = 0,
 
     /// <summary>Surface the error and allow retry-capable sources to continue.</summary>
-    SurfaceAndContinueWithRetry,
+    SurfaceAndContinueWithRetry = 1,
 
     /// <summary>Ignore invalid update envelopes without mutating the chart.</summary>
-    IgnoreInvalidUpdates,
+    IgnoreInvalidUpdates = 2,
 }

@@ -12,11 +12,11 @@ namespace CrissCross.Avalonia.UI.Controls;
 public enum RichTextEditMode
 {
     /// <summary>Editing surface is enabled whenever the control is enabled.</summary>
-    Edit,
+    Edit = 0,
 
     /// <summary>Display surface is used and mutation commands are disabled.</summary>
-    Display,
+    Display = 1,
 
     /// <summary>Display surface is shown until the control receives focus.</summary>
-    EditOnFocus,
+    EditOnFocus = 2,
 }

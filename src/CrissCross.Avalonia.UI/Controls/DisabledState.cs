@@ -12,11 +12,11 @@ namespace CrissCross.Avalonia.UI.Controls;
 public enum DisabledState
 {
     /// <summary>The ignore.</summary>
-    Ignore,
+    Ignore = 0,
 
     /// <summary>The un checked.</summary>
-    UnChecked,
+    UnChecked = 1,
 
     /// <summary>The checked.</summary>
-    Checked
+    Checked = 2,
 }

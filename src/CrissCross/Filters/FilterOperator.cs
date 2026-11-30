@@ -12,32 +12,32 @@ namespace CrissCross;
 public enum FilterOperator
 {
     /// <summary>The field value equals the token value.</summary>
-    Equals,
+    Equals = 0,
 
     /// <summary>The field value does not equal the token value.</summary>
-    NotEquals,
+    NotEquals = 1,
 
     /// <summary>The field value contains the token value.</summary>
-    Contains,
+    Contains = 2,
 
     /// <summary>The field value starts with the token value.</summary>
-    StartsWith,
+    StartsWith = 3,
 
     /// <summary>The field value ends with the token value.</summary>
-    EndsWith,
+    EndsWith = 4,
 
     /// <summary>The field value is greater than the token value.</summary>
-    GreaterThan,
+    GreaterThan = 5,
 
     /// <summary>The field value is greater than or equal to the token value.</summary>
-    GreaterThanOrEqual,
+    GreaterThanOrEqual = 6,
 
     /// <summary>The field value is less than the token value.</summary>
-    LessThan,
+    LessThan = 7,
 
     /// <summary>The field value is less than or equal to the token value.</summary>
-    LessThanOrEqual,
+    LessThanOrEqual = 8,
 
     /// <summary>The field value falls between the token value range.</summary>
-    Between
+    Between = 9,
 }

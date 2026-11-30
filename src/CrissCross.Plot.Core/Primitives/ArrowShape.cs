@@ -7,26 +7,26 @@ namespace CrissCross.Plot;
 public enum ArrowShape
 {
     /// <summary>A solid single-line arrow.</summary>
-    Single,
+    Single = 0,
 
     /// <summary>A single-line arrow without a filled head.</summary>
-    SingleLine,
+    SingleLine = 1,
 
     /// <summary>A solid double-ended arrow.</summary>
-    Double,
+    Double = 2,
 
     /// <summary>A double-ended arrow without filled heads.</summary>
-    DoubleLine,
+    DoubleLine = 3,
 
     /// <summary>A filled arrowhead.</summary>
-    Arrowhead,
+    Arrowhead = 4,
 
     /// <summary>An outlined arrowhead.</summary>
-    ArrowheadLine,
+    ArrowheadLine = 5,
 
     /// <summary>A pentagonal arrow.</summary>
-    Pentagon,
+    Pentagon = 6,
 
     /// <summary>A chevron-shaped arrow.</summary>
-    Chevron,
+    Chevron = 7,
 }

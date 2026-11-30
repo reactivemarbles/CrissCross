@@ -7,11 +7,11 @@ namespace CrissCross.Plot;
 public enum VerticalAlignment
 {
     /// <summary>Aligns content to the bottom.</summary>
-    Bottom,
+    Bottom = 0,
 
     /// <summary>Centers content vertically.</summary>
-    Middle,
+    Middle = 1,
 
     /// <summary>Aligns content to the top.</summary>
-    Top,
+    Top = 2,
 }

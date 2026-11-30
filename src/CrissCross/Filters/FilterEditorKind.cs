@@ -12,26 +12,26 @@ namespace CrissCross;
 public enum FilterEditorKind
 {
     /// <summary>A free text editor.</summary>
-    Text,
+    Text = 0,
 
     /// <summary>A numeric editor.</summary>
-    Number,
+    Number = 1,
 
     /// <summary>A boolean editor.</summary>
-    Boolean,
+    Boolean = 2,
 
     /// <summary>An explicit choice editor.</summary>
-    Enum,
+    Enum = 3,
 
     /// <summary>A date-only editor.</summary>
-    Date,
+    Date = 4,
 
     /// <summary>A date and time editor.</summary>
-    DateTime,
+    DateTime = 5,
 
     /// <summary>A date and time range editor.</summary>
-    DateRange,
+    DateRange = 6,
 
     /// <summary>A consumer-provided editor template.</summary>
-    Custom
+    Custom = 7,
 }

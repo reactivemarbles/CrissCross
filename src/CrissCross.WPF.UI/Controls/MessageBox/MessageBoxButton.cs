@@ -12,11 +12,11 @@ namespace CrissCross.WPF.UI.Controls;
 public enum MessageBoxButton
 {
     /// <summary>The primary button.</summary>
-    Primary,
+    Primary = 0,
 
     /// <summary>The secondary button.</summary>
-    Secondary,
+    Secondary = 1,
 
     /// <summary>The close button.</summary>
-    Close,
+    Close = 2,
 }

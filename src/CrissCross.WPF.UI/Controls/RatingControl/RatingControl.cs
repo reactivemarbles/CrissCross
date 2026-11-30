@@ -121,13 +121,13 @@ public class RatingControl : System.Windows.Controls.ContentControl
     private enum StarValue
     {
         /// <summary>Represents the Empty value.</summary>
-        Empty,
+        Empty = 0,
 
         /// <summary>Represents the HalfFilled value.</summary>
-        HalfFilled,
+        HalfFilled = 1,
 
         /// <summary>Represents the Filled value.</summary>
-        Filled,
+        Filled = 2,
     }
 
     /// <summary>Gets or sets the rating value.</summary>

@@ -12,20 +12,20 @@ namespace CrissCross;
 public enum FormFieldState
 {
     /// <summary>The field is in its default state.</summary>
-    Normal,
+    Normal = 0,
 
     /// <summary>The field currently has input focus.</summary>
-    Focused,
+    Focused = 1,
 
     /// <summary>The field value has passed validation.</summary>
-    Valid,
+    Valid = 2,
 
     /// <summary>The field has non-blocking validation warnings.</summary>
-    Warning,
+    Warning = 3,
 
     /// <summary>The field has blocking validation errors.</summary>
-    Invalid,
+    Invalid = 4,
 
     /// <summary>The field has validation work in progress.</summary>
-    Pending
+    Pending = 5,
 }

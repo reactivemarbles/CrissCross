@@ -10,13 +10,13 @@ public class InteractiveVerticalLineSegment : IPlottable, IHasInteractiveHandles
     private enum Handle
     {
         /// <summary>The first endpoint.</summary>
-        Edge1,
+        Edge1 = 0,
 
         /// <summary>The body of the segment.</summary>
-        Body,
+        Body = 1,
 
         /// <summary>The second endpoint.</summary>
-        Edge2
+        Edge2 = 2,
     }
 
     /// <summary>Gets or sets whether the line segment is visible.</summary>

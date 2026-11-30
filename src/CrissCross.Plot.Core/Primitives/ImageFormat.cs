@@ -7,17 +7,17 @@ namespace CrissCross.Plot;
 public enum ImageFormat
 {
     /// <summary>Bitmap image format.</summary>
-    Bmp,
+    Bmp = 0,
 
     /// <summary>JPEG image format.</summary>
-    Jpeg,
+    Jpeg = 1,
 
     /// <summary>PNG image format.</summary>
-    Png,
+    Png = 2,
 
     /// <summary>WebP image format.</summary>
-    Webp,
+    Webp = 3,
 
     /// <summary>Scalable Vector Graphics format.</summary>
-    Svg,
+    Svg = 4,
 }

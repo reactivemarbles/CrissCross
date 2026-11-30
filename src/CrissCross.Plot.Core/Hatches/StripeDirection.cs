@@ -7,14 +7,14 @@ namespace CrissCross.Plot.Hatches;
 public enum StripeDirection
 {
     /// <summary>Diagonal stripes rising from left to right.</summary>
-    DiagonalUp,
+    DiagonalUp = 0,
 
     /// <summary>Diagonal stripes falling from left to right.</summary>
-    DiagonalDown,
+    DiagonalDown = 1,
 
     /// <summary>Horizontal stripes.</summary>
-    Horizontal,
+    Horizontal = 2,
 
     /// <summary>Vertical stripes.</summary>
-    Vertical
+    Vertical = 3,
 }

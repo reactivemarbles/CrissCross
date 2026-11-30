@@ -12,17 +12,17 @@ namespace CrissCross;
 public enum CommandButtonState
 {
     /// <summary>The command is ready and has not recently completed.</summary>
-    Idle,
+    Idle = 0,
 
     /// <summary>The command is currently executing.</summary>
-    Executing,
+    Executing = 1,
 
     /// <summary>The command completed successfully.</summary>
-    Succeeded,
+    Succeeded = 2,
 
     /// <summary>The command failed and has an associated error.</summary>
-    Failed,
+    Failed = 3,
 
     /// <summary>The command was cancelled before normal completion.</summary>
-    Cancelled
+    Cancelled = 4,
 }

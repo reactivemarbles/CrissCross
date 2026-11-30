@@ -7,14 +7,14 @@ namespace CrissCross.Plot.Statistics;
 public enum KdeKernel
 {
     /// <summary>Uses the Epanechnikov kernel.</summary>
-    Epanechnikov,
+    Epanechnikov = 0,
 
     /// <summary>Uses the Gaussian kernel.</summary>
-    Gaussian,
+    Gaussian = 1,
 
     /// <summary>Uses the uniform kernel.</summary>
-    Uniform,
+    Uniform = 2,
 
     /// <summary>Uses the triangular kernel.</summary>
-    Triangular
+    Triangular = 3,
 }

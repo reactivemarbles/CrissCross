@@ -12,17 +12,17 @@ namespace CrissCross;
 public enum EmptyStateVariant
 {
     /// <summary>There is no data to show yet.</summary>
-    NoData,
+    NoData = 0,
 
     /// <summary>Search or filter criteria produced no matching results.</summary>
-    NoResults,
+    NoResults = 1,
 
     /// <summary>An error prevented content from loading.</summary>
-    Error,
+    Error = 2,
 
     /// <summary>Content is unavailable because the application is offline.</summary>
-    Offline,
+    Offline = 3,
 
     /// <summary>Content requires permissions the current user does not have.</summary>
-    PermissionRequired
+    PermissionRequired = 4,
 }

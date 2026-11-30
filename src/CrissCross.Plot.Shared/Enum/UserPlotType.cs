@@ -24,26 +24,26 @@ namespace CrissCross.WPF.Plot;
 public enum UserPlotType
 {
     /// <summary>The signal enum obs ticks.</summary>
-    SignalEnumObsTicks,
+    SignalEnumObsTicks = 0,
 
     /// <summary>The data logger enum obs points.</summary>
-    DataLoggerEnumObsPoints,
+    DataLoggerEnumObsPoints = 1,
 
     /// <summary>The signal xy timestamp.</summary>
-    SignalXYTimestamp,
+    SignalXYTimestamp = 2,
 
     /// <summary>The signal xy points.</summary>
-    SignalXYPoints,
+    SignalXYPoints = 3,
 
     /// <summary>The signal xy enum points.</summary>
-    SignalXYEnumPoints,
+    SignalXYEnumPoints = 4,
 
     /// <summary>The streamer enum obs points.</summary>
-    StreamerEnumObsPoints,
+    StreamerEnumObsPoints = 5,
 
     /// <summary>The scatter enum obs points.</summary>
-    ScatterEnumObsPoints,
+    ScatterEnumObsPoints = 6,
 
     /// <summary>The scatter points.</summary>
-    ScatterPoints,
+    ScatterPoints = 7,
 }

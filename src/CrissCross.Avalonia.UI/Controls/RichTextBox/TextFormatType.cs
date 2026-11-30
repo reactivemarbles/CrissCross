@@ -12,14 +12,14 @@ namespace CrissCross.Avalonia.UI.Controls;
 public enum TextFormatType
 {
     /// <summary>Bold formatting.</summary>
-    Bold,
+    Bold = 0,
 
     /// <summary>Italic formatting.</summary>
-    Italic,
+    Italic = 1,
 
     /// <summary>Underline formatting.</summary>
-    Underline,
+    Underline = 2,
 
     /// <summary>Strikethrough formatting.</summary>
-    Strikethrough
+    Strikethrough = 3,
 }

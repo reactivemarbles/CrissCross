@@ -27,7 +27,7 @@ public class HorizontalLine : AxisLine
         FontSize = Constants.LabelFontSize,
         Bold = true,
         ForeColor = Colors.White,
-        Padding = Constants.LabelPadding
+        Padding = Constants.LabelPadding,
     };
 
     /// <summary>Determines whether the line is under the specified coordinate rectangle.</summary>

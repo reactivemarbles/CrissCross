@@ -10,10 +10,10 @@ public class InteractiveLineSegment : IPlottable, IHasInteractiveHandles
     private enum Node
     {
         /// <summary>The first endpoint.</summary>
-        Point1,
+        Point1 = 0,
 
         /// <summary>The second endpoint.</summary>
-        Point2
+        Point2 = 1,
     }
 
     /// <summary>Gets or sets whether the line segment is visible.</summary>

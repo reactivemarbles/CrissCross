@@ -12,20 +12,20 @@ namespace CrissCross.WPF.UI.Controls;
 public enum TitleBarButtonType
 {
     /// <summary>Unknown button.</summary>
-    Unknown,
+    Unknown = 0,
 
     /// <summary>Maximize button.</summary>
-    Minimize,
+    Minimize = 1,
 
     /// <summary>Close button.</summary>
-    Close,
+    Close = 2,
 
     /// <summary>Maximize button.</summary>
-    Maximize,
+    Maximize = 3,
 
     /// <summary>Restore button.</summary>
-    Restore,
+    Restore = 4,
 
     /// <summary>Help button.</summary>
-    Help,
+    Help = 5,
 }

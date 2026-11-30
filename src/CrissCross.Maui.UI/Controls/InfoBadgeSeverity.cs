@@ -12,14 +12,14 @@ namespace CrissCross.Maui.UI.Controls;
 public enum InfoBadgeSeverity
 {
     /// <summary>Displays neutral information.</summary>
-    Informational,
+    Informational = 0,
 
     /// <summary>Displays a successful state.</summary>
-    Success,
+    Success = 1,
 
     /// <summary>Displays a caution state.</summary>
-    Warning,
+    Warning = 2,
 
     /// <summary>Displays an error state.</summary>
-    Error,
+    Error = 3,
 }

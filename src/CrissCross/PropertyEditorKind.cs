@@ -12,29 +12,29 @@ namespace CrissCross;
 public enum PropertyEditorKind
 {
     /// <summary>A free text editor.</summary>
-    Text,
+    Text = 0,
 
     /// <summary>A numeric editor.</summary>
-    Number,
+    Number = 1,
 
     /// <summary>A boolean editor.</summary>
-    Boolean,
+    Boolean = 2,
 
     /// <summary>An explicit choice editor.</summary>
-    Enum,
+    Enum = 3,
 
     /// <summary>A color editor.</summary>
-    Color,
+    Color = 4,
 
     /// <summary>A date-only editor.</summary>
-    Date,
+    Date = 5,
 
     /// <summary>A date and time editor.</summary>
-    DateTime,
+    DateTime = 6,
 
     /// <summary>A command/action editor.</summary>
-    Command,
+    Command = 7,
 
     /// <summary>A consumer-provided editor template.</summary>
-    Custom
+    Custom = 8,
 }

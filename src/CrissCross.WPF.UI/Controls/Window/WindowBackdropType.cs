@@ -12,17 +12,17 @@ namespace CrissCross.WPF.UI.Controls;
 public enum WindowBackdropType
 {
     /// <summary>No backdrop effect.</summary>
-    None,
+    None = 0,
 
     /// <summary>Sets <c>DWMWA_SYSTEMBACKDROP_TYPE</c> to <see langword="0"></see>.</summary>
-    Auto,
+    Auto = 1,
 
     /// <summary>Windows 11 Mica effect.</summary>
-    Mica,
+    Mica = 2,
 
     /// <summary>Windows Acrylic effect.</summary>
-    Acrylic,
+    Acrylic = 3,
 
     /// <summary>Windows 11 wallpaper blur effect.</summary>
-    Tabbed,
+    Tabbed = 4,
 }

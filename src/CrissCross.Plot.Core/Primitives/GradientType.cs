@@ -7,14 +7,14 @@ namespace CrissCross.Plot;
 public enum GradientType
 {
     /// <summary>Transitions colors along a straight line.</summary>
-    Linear,
+    Linear = 0,
 
     /// <summary>Transitions colors outward from a center point.</summary>
-    Radial,
+    Radial = 1,
 
     /// <summary>Transitions colors around a center point by angle.</summary>
-    Sweep,
+    Sweep = 2,
 
     /// <summary>Transitions colors between two circles.</summary>
-    TwoPointConical
+    TwoPointConical = 3,
 }

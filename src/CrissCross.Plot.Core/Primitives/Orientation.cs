@@ -7,8 +7,8 @@ namespace CrissCross.Plot;
 public enum Orientation
 {
     /// <summary>Horizontal orientation.</summary>
-    Horizontal,
+    Horizontal = 0,
 
     /// <summary>Vertical orientation.</summary>
-    Vertical
+    Vertical = 1,
 }

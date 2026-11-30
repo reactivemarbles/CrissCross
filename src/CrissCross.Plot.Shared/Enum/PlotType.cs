@@ -23,35 +23,35 @@ namespace CrissCross.WPF.Plot;
 public enum PlotType
 {
     /// <summary>The signal.</summary>
-    Signal,
+    Signal = 0,
 
     /// <summary>The scatter.</summary>
-    Scatter,
+    Scatter = 1,
 
     /// <summary>The data logger.</summary>
-    DataLogger,
+    DataLogger = 2,
 
     /// <summary>The streamer.</summary>
-    Streamer,
+    Streamer = 3,
 
     /// <summary>The signal xy.</summary>
-    SignalXY,
+    SignalXY = 4,
 
     /// <summary>A conventional connected XY line.</summary>
-    Line,
+    Line = 5,
 
     /// <summary>A horizontal-step XY line.</summary>
-    StepLine,
+    StepLine = 6,
 
     /// <summary>An XY line filled to a configured baseline.</summary>
-    Area,
+    Area = 7,
 
     /// <summary>A vertical bar chart.</summary>
-    Bar,
+    Bar = 8,
 
     /// <summary>A lollipop or stem chart.</summary>
-    Stem,
+    Stem = 9,
 
     /// <summary>An unconnected point chart.</summary>
-    Points,
+    Points = 10,
 }

@@ -12,14 +12,14 @@ namespace CrissCross.WPF.UI.Controls;
 public enum SpacingMode
 {
     /// <summary>Spacing is disabled and all items will be arranged as closely as possible.</summary>
-    None,
+    None = 0,
 
     /// <summary>Provides the Uniform member.</summary>
-    Uniform,
+    Uniform = 1,
 
     /// <summary>Provides the BetweenItemsOnly member.</summary>
-    BetweenItemsOnly,
+    BetweenItemsOnly = 2,
 
     /// <summary>The remaining space is evenly distributed between start and end of each row.</summary>
-    StartAndEndOnly,
+    StartAndEndOnly = 3,
 }

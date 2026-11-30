@@ -12,8 +12,8 @@ namespace CrissCross.WPF.UI.Controls;
 public enum ScrollDirection
 {
     /// <summary>Vertical scroll direction.</summary>
-    Vertical,
+    Vertical = 0,
 
     /// <summary>Horizontal scroll direction.</summary>
-    Horizontal,
+    Horizontal = 1,
 }

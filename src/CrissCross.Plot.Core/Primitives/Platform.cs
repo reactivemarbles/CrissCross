@@ -17,16 +17,16 @@ public static class Platform
     private enum OS
     {
         /// <summary>Microsoft Windows operating system.</summary>
-        Windows,
+        Windows = 0,
 
         /// <summary>Linux operating system.</summary>
-        Linux,
+        Linux = 1,
 
         /// <summary>Apple macOS operating system.</summary>
-        MacOS,
+        MacOS = 2,
 
         /// <summary>An operating system not explicitly supported by this helper.</summary>
-        Other,
+        Other = 3,
     }
 
     /// <summary>Launches a web browser to a URL using a command appropriate for the operating system.</summary>

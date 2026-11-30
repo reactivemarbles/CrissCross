@@ -12,8 +12,8 @@ namespace CrissCross;
 public enum NavigationSourceKind
 {
     /// <summary>The request is keyed by a view model type or instance.</summary>
-    ViewModel,
+    ViewModel = 0,
 
     /// <summary>The request is keyed by a view type or instance.</summary>
-    View,
+    View = 1,
 }
