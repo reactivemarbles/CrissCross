@@ -5,6 +5,7 @@
 namespace CrissCross.MAUI.Test.WinUI;
 
 /// <summary>Provides application-specific behavior to supplement the default Application class.</summary>
+[System.Diagnostics.DebuggerDisplay("Windows application: {RequestedTheme}")]
 public partial class App : MauiWinUIApplication
 {
     /// <summary>
