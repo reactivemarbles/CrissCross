@@ -32,7 +32,6 @@ on:
 permissions:
   contents: write
   id-token: write
-  packages: read
 
 env:
   buildConfiguration: Release
@@ -245,78 +244,36 @@ jobs:
       name: release
     permissions:
       contents: read
+    # Composite actions cannot declare secret inputs, so certum-sign reads these from env.
+    env:
+      CERTUM_USER_ID: ${{ secrets.CERTUM_USER_ID }}
+      CERTUM_OTP_URI: ${{ secrets.CERTUM_OTP_URI }}
+      CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
     steps:
-      - name: Checkout signing setup
-        uses: actions/checkout@v7
+      - name: Setup .NET Environment
+        uses: reactiveui/actions-common/.github/actions/dotnet-environment@main
+        with:
+          stamp-version: 'false'
 
       - name: Download unsigned packages
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unsigned-nuget
           path: signed
 
-      - name: Setup .NET for package verification
-        uses: actions/setup-dotnet@v6
+      - name: Sign packages with Certum SimplySign (SafeSign)
+        uses: reactiveui/actions-common/.github/actions/certum-sign@main
         with:
-          dotnet-version: '10.0.x'
-
-      - name: Setup ssign package signing
-        id: signing-tools
-        uses: ./.github/actions/setup-ssign
-
-      - name: Sign and verify NuGet packages with ssign
-        timeout-minutes: 15
-        shell: bash
-        env:
-          CERTUM_EMAIL: ${{ secrets.CERTUM_USER_ID }}
-          CERTUM_OTP: ${{ secrets.CERTUM_OTP_URI }}
-          CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
-          SSIGN_MODULE: ${{ steps.signing-tools.outputs.module-path }}
-          JSIGN_JAR: ${{ steps.signing-tools.outputs.jsign-jar }}
-        run: |
-          set -euo pipefail
-          : "${CERTUM_EMAIL:?map the CERTUM_USER_ID secret into the release environment}"
-          : "${CERTUM_OTP:?map the CERTUM_OTP_URI secret into the release environment}"
-          : "${CERTUM_CERT_FINGERPRINT:?map the CERTUM_CERT_FINGERPRINT secret into the release environment}"
-
-          # ssign shares the authenticated session between package invocations.
-          # Keep its bearer-token cache private and remove it before leaving.
-          export XDG_RUNTIME_DIR
-          XDG_RUNTIME_DIR="$(mktemp -d "$RUNNER_TEMP/ssign-session.XXXXXX")"
-          trap 'rm -rf -- "$XDG_RUNTIME_DIR"' EXIT
-          umask 077
-          CONF="$XDG_RUNTIME_DIR/sunpkcs11.conf"
-          {
-            echo 'name = ssign'
-            echo "library = $SSIGN_MODULE"
-            echo 'slotListIndex = 0'
-          } > "$CONF"
-
-          expected_fingerprint="$(printf '%s' "$CERTUM_CERT_FINGERPRINT" | tr -d '[:space:]:')"
-          if [[ ! "$expected_fingerprint" =~ ^[[:xdigit:]]{64}$ ]]; then
-            echo '::error::CERTUM_CERT_FINGERPRINT must be the signer certificate SHA256 fingerprint.'
-            exit 1
-          fi
-          shopt -s nullglob
-          pkgs=( signed/*.nupkg )
-          [ "${#pkgs[@]}" -gt 0 ] || { echo '::error::no packages matched: signed/*.nupkg'; exit 1; }
-          for pkg in "${pkgs[@]}"; do
-            echo "::group::sign $pkg"
-            java -jar "$JSIGN_JAR" --storetype PKCS11 --keystore "$CONF" --storepass '' \
-              --alg SHA-256 --tsmode RFC3161 --tsaurl http://time.certum.pl --replace "$pkg"
-            dotnet nuget verify "$pkg" --all --certificate-fingerprint "$expected_fingerprint" --verbosity detailed
-            echo '::endgroup::'
-          done
+          packages-glob: 'signed/*.nupkg'
 
       - name: Upload signed packages
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed-nuget
           path: |
             signed/*.nupkg
-            !signed/*.symbols.nupkg
+            signed/*.snupkg
           if-no-files-found: error
-
   publish-nuget:
     needs: [release, sign]
     runs-on: ubuntu-latest
