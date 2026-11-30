@@ -87,7 +87,7 @@ internal static partial class DocxDocumentConverter
         /// <param name="kind">The note kind.</param>
         /// <param name="element">The note definition.</param>
         /// <returns>The numeric identifier.</returns>
-        /// <exception cref="InvalidDataException">Thrown when <c>!int.TryParse(numeric, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value &lt;= 0 || !_noteIdentifiers.Add($"{kind}:{numeric}")</c>.</exception>
+        /// <exception cref="InvalidDataException">The data is not valid.</exception>
         private string AssignNoteIdentifier(string kind, IElement element)
         {
             var numeric = element.GetAttribute("data-docx-note-id");

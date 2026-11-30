@@ -127,6 +127,5 @@ public abstract partial class ReactiveTreeItem : RxObject
         {
             child._parent = this;
         }
-
     }
 }

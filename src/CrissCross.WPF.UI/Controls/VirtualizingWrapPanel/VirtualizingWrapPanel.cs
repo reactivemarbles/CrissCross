@@ -256,7 +256,7 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
             throw new InvalidOperationException();
         }
 
-        var offset = (index / ItemsPerRowCount) * GetHeight(ChildSize);
+        var offset = Math.DivRem(index, ItemsPerRowCount, out _) * GetHeight(ChildSize);
 
         if (Orientation == Orientation.Horizontal)
         {

@@ -237,23 +237,28 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
     /// </returns>
     protected override DependencyObject GetContainerForItemOverride() => new BreadcrumbBarItem();
 
+    /// <summary>Finds the item that navigates to a type.</summary>
+    /// <param name="typeName">The navigation type.</param>
+    /// <returns>The item, or null when no item navigates to the type.</returns>
+    private BreadcrumbBarItem? FindItem(Type typeName)
+    {
+        foreach (var item in Items)
+        {
+            if (item is BreadcrumbBarItem navigationItem && navigationItem.NavigationType == typeName)
+            {
+                return navigationItem;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Provides the UpdateItems member.</summary>
     /// <param name="typeName">The typeName value.</param>
     /// <param name="content">The content value.</param>
     private void UpdateItems(Type typeName, string? content = null)
     {
-        BreadcrumbBarItem? existingItem = null;
-        foreach (var item in Items)
-        {
-            if (item is not BreadcrumbBarItem navigationItem || navigationItem.NavigationType != typeName)
-            {
-                continue;
-            }
-
-            existingItem = navigationItem;
-            break;
-        }
-
+        var existingItem = FindItem(typeName);
         if (existingItem is not null)
         {
             var index = Items.IndexOf(existingItem);

@@ -104,19 +104,22 @@ internal static class VisualStateGroupExtensions
         }
     }
 
-    /// <summary>Gets the currently running storyboards for the visual state group.</summary>
     /// <param name="group">The group value.</param>
-    /// <returns>The result.</returns>
-    internal static Collection<Storyboard> GetCurrentStoryboards(VisualStateGroup group)
+    extension(VisualStateGroup group)
     {
-        var currentStoryboards = (Collection<Storyboard>)group.GetValue(CurrentStoryboardsProperty);
-        if (currentStoryboards is null)
+        /// <summary>Gets the currently running storyboards for the visual state group.</summary>
+        /// <returns>The result.</returns>
+        internal Collection<Storyboard> GetCurrentStoryboards()
         {
-            currentStoryboards = [];
-            group.SetValue(CurrentStoryboardsProperty, currentStoryboards);
-        }
+            var currentStoryboards = (Collection<Storyboard>)group.GetValue(CurrentStoryboardsProperty);
+            if (currentStoryboards is null)
+            {
+                currentStoryboards = [];
+                group.SetValue(CurrentStoryboardsProperty, currentStoryboards);
+            }
 
-        return currentStoryboards;
+            return currentStoryboards;
+        }
     }
 
     /// <summary>Provides the CreateSetCurrentStateDelegate member.</summary>

@@ -117,8 +117,11 @@ public static class ColorExtensions
         public string ToHexWithoutAlpha() => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 
-    /// <summary>Converts a hex string to a Color.</summary>
     /// <param name="hex">The hex string.</param>
-    /// <returns>The color, or null if parsing fails.</returns>
-    public static Color? FromHex(string hex) => Color.TryParse(hex, out var color) ? color : null;
+    extension(string hex)
+    {
+        /// <summary>Converts a hex string to a Color.</summary>
+        /// <returns>The color, or null if parsing fails.</returns>
+        public Color? FromHex() => Color.TryParse(hex, out var color) ? color : null;
+    }
 }

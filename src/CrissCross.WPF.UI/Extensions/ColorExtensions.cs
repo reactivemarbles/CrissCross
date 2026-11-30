@@ -338,70 +338,76 @@ public static class ColorExtensions
         }
     }
 
-    /// <summary>Converts the color values stored as HSL to RGB.</summary>
     /// <param name="hue">The hue.</param>
-    /// <param name="saturation">The saturation.</param>
-    /// <param name="lightness">The lightness.</param>
-    /// <returns>
-    /// RGB value.
-    /// </returns>
-    public static (int R, int G, int B) FromHslToRgb(float hue, float saturation, float lightness)
+    extension(float hue)
     {
-        if (AlmostEquals(saturation, 0, ColorComparisonTolerance))
+        /// <summary>Converts the color values stored as HSL to RGB.</summary>
+        /// <param name="saturation">The saturation.</param>
+        /// <param name="lightness">The lightness.</param>
+        /// <returns>
+        /// RGB value.
+        /// </returns>
+        public (int R, int G, int B) FromHslToRgb(float saturation, float lightness)
         {
-            var color = (int)(lightness * ByteMax);
+            if (AlmostEquals(saturation, 0, ColorComparisonTolerance))
+            {
+                var color = (int)(lightness * ByteMax);
 
-            return (color, color, color);
+                return (color, color, color);
+            }
+
+            lightness /= MaximumPercentage;
+            saturation /= MaximumPercentage;
+
+            var hueAngle = hue / FullHueAngle;
+
+            return (
+                CalcHslChannel(hueAngle + OneThirdHue, saturation, lightness),
+                CalcHslChannel(hueAngle, saturation, lightness),
+                CalcHslChannel(hueAngle - OneThirdHue, saturation, lightness));
         }
-
-        lightness /= MaximumPercentage;
-        saturation /= MaximumPercentage;
-
-        var hueAngle = hue / FullHueAngle;
-
-        return (
-            CalcHslChannel(hueAngle + OneThirdHue, saturation, lightness),
-            CalcHslChannel(hueAngle, saturation, lightness),
-            CalcHslChannel(hueAngle - OneThirdHue, saturation, lightness));
     }
 
-    /// <summary>Converts the color values stored as HSV (HSB) to RGB.</summary>
     /// <param name="hue">The hue.</param>
-    /// <param name="saturation">The saturation.</param>
-    /// <param name="brightness">The brightness.</param>
-    /// <returns>
-    /// A RGB Value.
-    /// </returns>
-    public static (int R, int G, int B) FromHsvToRgb(float hue, float saturation, float brightness)
+    extension(float hue)
     {
-        if (AlmostEquals(saturation, 0, ColorComparisonTolerance))
+        /// <summary>Converts the color values stored as HSV (HSB) to RGB.</summary>
+        /// <param name="saturation">The saturation.</param>
+        /// <param name="brightness">The brightness.</param>
+        /// <returns>
+        /// A RGB Value.
+        /// </returns>
+        public (int R, int G, int B) FromHsvToRgb(float saturation, float brightness)
         {
-            var channel = ToHsvChannel(brightness / MaximumPercentage);
+            if (AlmostEquals(saturation, 0, ColorComparisonTolerance))
+            {
+                var channel = ToHsvChannel(brightness / MaximumPercentage);
 
-            return (channel, channel, channel);
+                return (channel, channel, channel);
+            }
+
+            hue /= FullHueAngle;
+            brightness /= MaximumPercentage;
+            saturation /= MaximumPercentage;
+
+            var hueAngle = (hue - (float)Math.Floor(hue)) * HueSectorCount;
+            var f = hueAngle - (float)Math.Floor(hueAngle);
+
+            var p = brightness * (1.0F - saturation);
+            var q = brightness * (1.0F - (saturation * f));
+            var t = brightness * (1.0F - (saturation * (1.0F - f)));
+
+            return (int)hueAngle switch
+            {
+                0 => ToHsvRgb(brightness, t, p),
+                1 => ToHsvRgb(q, brightness, p),
+                BlueHueSector => ToHsvRgb(p, brightness, t),
+                MagentaHueSector => ToHsvRgb(p, q, brightness),
+                RedHueSector => ToHsvRgb(t, p, brightness),
+                YellowHueSector => ToHsvRgb(brightness, p, q),
+                _ => (0, 0, 0),
+            };
         }
-
-        hue /= FullHueAngle;
-        brightness /= MaximumPercentage;
-        saturation /= MaximumPercentage;
-
-        var hueAngle = (hue - (float)Math.Floor(hue)) * HueSectorCount;
-        var f = hueAngle - (float)Math.Floor(hueAngle);
-
-        var p = brightness * (1.0F - saturation);
-        var q = brightness * (1.0F - (saturation * f));
-        var t = brightness * (1.0F - (saturation * (1.0F - f)));
-
-        return (int)hueAngle switch
-        {
-            0 => ToHsvRgb(brightness, t, p),
-            1 => ToHsvRgb(q, brightness, p),
-            BlueHueSector => ToHsvRgb(p, brightness, t),
-            MagentaHueSector => ToHsvRgb(p, q, brightness),
-            RedHueSector => ToHsvRgb(t, p, brightness),
-            YellowHueSector => ToHsvRgb(brightness, p, q),
-            _ => (0, 0, 0),
-        };
     }
 
     /// <summary>Converts normalized HSV channels to RGB bytes.</summary>

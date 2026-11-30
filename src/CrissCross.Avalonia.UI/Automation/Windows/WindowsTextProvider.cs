@@ -85,7 +85,7 @@ internal sealed class WindowsTextProvider : IWindowsTextProvider
     /// <summary>Maps a semantic document descendant to its rendered range.</summary>
     /// <param name="child">The semantic descendant.</param>
     /// <returns>The descendant text range.</returns>
-    /// <exception cref="ArgumentException">Thrown when <c>child is not WindowsAutomationNode node || node.Context != _node.Context || node.Peer is not RichTextSemanticAutomationPeer peer || !ReferenceEquals(peer.Editor, Editor)</c>.</exception>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     private WindowsTextRangeProvider RangeFromChildCore(IWindowsRawElementProviderSimple child)
     {
         if (child is not WindowsAutomationNode node || node.Context != _node.Context

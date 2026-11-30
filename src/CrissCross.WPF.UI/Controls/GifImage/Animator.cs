@@ -372,7 +372,6 @@ public abstract partial class Animator : DependencyObject, IDisposable
                 Debug.WriteLine(exception);
             }
         }
-
     }
 
     /// <summary>Gets the specified repeat behavior.</summary>

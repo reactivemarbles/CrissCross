@@ -5,6 +5,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using CrissCross.Plot;
 using CrissCross.Plot.Plottables;
 using Microsoft.Maui.Controls;
@@ -86,7 +87,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     private bool _coordinateMarkers;
 
     /// <summary>Stores disposal state.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Coalesces queued settings rebuilds during source replacement.</summary>
     private bool _settingsRebuildPending;
@@ -193,12 +194,11 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
 
-        _disposed = true;
         Loaded -= ChartLoaded;
         Unloaded -= ChartUnloaded;
         ViewModel.MauiPlot1vm!.Touch -= PlotTouch;
@@ -257,7 +257,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <summary>Rebuilds the current editor snapshot.</summary>
     private void RebuildSettings()
     {
-        if (_disposed || _detached || !_settingsScroll.IsVisible)
+        if (Volatile.Read(ref _disposed) != 0 || _detached || !_settingsScroll.IsVisible)
         {
             return;
         }
@@ -522,7 +522,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <summary>Reconnects current sources.</summary>
     private void RefreshReactivePlotSources()
     {
-        if (_disposed || _detached || ReactivePlotSources is null)
+        if (Volatile.Read(ref _disposed) != 0 || _detached || ReactivePlotSources is null)
         {
             return;
         }
@@ -719,7 +719,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <param name="args">The collection event.</param>
     private void SeriesChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
-        if (!_settingsScroll.IsVisible || _detached || _disposed || _settingsRebuildPending)
+        if (!_settingsScroll.IsVisible || _detached || Volatile.Read(ref _disposed) != 0 || _settingsRebuildPending)
         {
             return;
         }

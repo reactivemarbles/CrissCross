@@ -402,7 +402,7 @@ internal sealed class RtfContentParser(string source)
     /// <summary>Decodes an escaped literal, hexadecimal byte, or control symbol.</summary>
     /// <param name = "c">The c input.</param>
     /// <returns>The conversion result.</returns>
-    /// <exception cref="FormatException">Thrown when <c>_offset + HexByteLength &gt; source.Length || !byte.TryParse(source.AsSpan(_offset, HexByteLength), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value)</c>.</exception>
+    /// <exception cref="FormatException">The data is not in the expected format.</exception>
     private Token ReadSymbol(char c)
     {
         if (c != '\'')

@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading;
 #if !REACTIVE_SHIM
 using ReactiveUI;
 #endif
@@ -69,7 +70,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     private PlotXAxisKind? _signalXAxisKind;
 
     /// <summary>Stores whether the adapter has been disposed.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Stores whether source defaults have been applied.</summary>
     private bool _settingsInitialized;
@@ -178,12 +179,11 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Removes the series while rendering is excluded.</summary>
     private void DisposeCore()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
 
-        _disposed = true;
         _settings.PropertyChanged -= SettingsChanged;
         _chart.PropertyChanged -= ChartSettingsChanged;
         _ = _chart.SeriesSettings.Remove(_settings);
@@ -278,7 +278,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Throws when the adapter has been disposed.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void EnsureNotDisposed() =>
-        ThrowHelper.ThrowIfDisposed(_disposed, this);
+        ThrowHelper.ThrowIfDisposed(Volatile.Read(ref _disposed) != 0, this);
 
     /// <summary>Applies clear semantics for clear and replace updates.</summary>
     /// <param name="update">The update value.</param>
@@ -461,7 +461,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     {
         lock (_plotSync)
         {
-            if (!_settingsInitialized || _disposed)
+            if (!_settingsInitialized || Volatile.Read(ref _disposed) != 0)
             {
                 return;
             }
@@ -499,7 +499,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Redraws retained snapshot data without awaiting another source emission.</summary>
     private void ReapplyRetainedData()
     {
-        if (_retainedX.Count == 0 || _disposed)
+        if (_retainedX.Count == 0 || Volatile.Read(ref _disposed) != 0)
         {
             return;
         }

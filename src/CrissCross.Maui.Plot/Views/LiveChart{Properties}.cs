@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
+using System.Threading;
 using Microsoft.Maui.Controls;
 #if REACTIVE_SHIM
 using CP.Reactive.Collections;
@@ -236,7 +237,7 @@ public partial class LiveChart
     public void AssignLiveChartData(object source, UserPlotType type)
     {
         var assignment = ResolveLiveChartDataAssignment(source, type);
-        if (assignment is null || _detached || _disposed)
+        if (assignment is null || _detached || Volatile.Read(ref _disposed) != 0)
         {
             return;
         }

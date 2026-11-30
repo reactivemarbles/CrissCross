@@ -4,6 +4,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
 using PlotMultiplot = CrissCross.Plot.Multiplot;
@@ -31,7 +32,7 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     private bool _gestureRecognizersAdded;
 
     /// <summary>Indicates whether the control has been disposed.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="MauiPlot"/> class.</summary>
     public MauiPlot()
@@ -101,7 +102,7 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     public void Reset(PlotModel plot)
     {
         ArgumentNullException.ThrowIfNull(plot);
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
 
         if (ReferenceEquals(Plot, plot))
         {
@@ -149,7 +150,7 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     /// <param name="disposing"><see langword="true"/> to release managed and unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
@@ -159,7 +160,6 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
             Plot.Dispose();
         }
 
-        _disposed = true;
     }
 
     /// <inheritdoc/>

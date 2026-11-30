@@ -392,7 +392,7 @@ internal static partial class DocxDocumentConverter
         /// <summary>Decodes an embedded image without downloading external resources.</summary>
         /// <param name="image">The image element.</param>
         /// <returns>The content type, extension, and bytes.</returns>
-        /// <exception cref="NotSupportedException">Thrown when <c>!source.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase) || comma &lt; 0 || !source[..comma].EndsWith(";base64", StringComparison.OrdinalIgnoreCase)</c>.</exception>
+        /// <exception cref="NotSupportedException">The value is not supported.</exception>
         /// <exception cref="InvalidDataException">Thrown when <c>bytes.LongLength &gt; MaximumPackageBytes</c>.</exception>
         private static (string Mime, string Extension, byte[] Bytes) ImagePayload(IElement image)
         {

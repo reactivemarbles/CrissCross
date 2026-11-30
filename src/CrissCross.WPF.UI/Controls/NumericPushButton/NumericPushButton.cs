@@ -326,16 +326,17 @@ public partial class NumericPushButton : System.Windows.Controls.Button, INumber
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _errrorTimer?.Stop();
-            _isEnabledFalseTimer?.Stop();
-            _valueD.Dispose();
-            _valueF.Dispose();
-            _keypad?.Dispose();
-            _keypadDisposable.Dispose();
+            return;
         }
 
+        _errrorTimer?.Stop();
+        _isEnabledFalseTimer?.Stop();
+        _valueD.Dispose();
+        _valueF.Dispose();
+        _keypad?.Dispose();
+        _keypadDisposable.Dispose();
     }
 
     /// <summary>Maximum Changed Dependency.</summary>

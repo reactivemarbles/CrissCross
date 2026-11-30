@@ -417,12 +417,13 @@ public class NavigationViewItem
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _subscriptions?.Dispose();
-            _subscriptions = null;
+            return;
         }
 
+        _subscriptions?.Dispose();
+        _subscriptions = null;
     }
 
     /// <summary>Called when the control is initialized.</summary>

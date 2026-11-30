@@ -30,7 +30,7 @@ public static class Program
         await DemonstrateInterfaceAndRuntimeKeyNavigation(navigator).ConfigureAwait(false);
         await DemonstrateSuppliedInstances(navigator).ConfigureAwait(false);
         await DemonstrateCancellation(navigator).ConfigureAwait(false);
-        DemonstrateJournalNavigation();
+        await DemonstrateJournalNavigation().ConfigureAwait(false);
     }
 
     /// <summary>Creates the registrations used by the sample navigation flows.</summary>
@@ -160,7 +160,8 @@ public static class Program
     }
 
     /// <summary>Demonstrates new, back, forward, and reset journal state transitions.</summary>
-    private static void DemonstrateJournalNavigation()
+    /// <returns>A task that represents the asynchronous output.</returns>
+    private static async Task DemonstrateJournalNavigation()
     {
         var journal = new List<string> { "home" };
         var currentIndex = 0;
@@ -170,6 +171,8 @@ public static class Program
         _ = NavigationJournal.TryMoveForward(journal, currentIndex, out currentIndex, out var next);
         NavigationJournal.Clear(journal, ref currentIndex);
 
-        Console.Out.WriteLine($"Journal: back '{previous}', forward '{next}', then clear (index {currentIndex}).");
+        await Console.Out
+            .WriteLineAsync($"Journal: back '{previous}', forward '{next}', then clear (index {currentIndex}).")
+            .ConfigureAwait(false);
     }
 }

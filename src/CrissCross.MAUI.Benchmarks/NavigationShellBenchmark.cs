@@ -98,7 +98,6 @@ public partial class NavigationShellBenchmark : IDisposable
         {
             DisposeState();
         }
-
     }
 
     /// <summary>Creates a fresh shell and a fresh navigation view model.</summary>

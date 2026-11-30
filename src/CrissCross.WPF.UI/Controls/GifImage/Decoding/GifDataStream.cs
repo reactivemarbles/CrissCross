@@ -55,22 +55,28 @@ internal sealed class GifDataStream
 
         await ReadFramesAsync(stream).ConfigureAwait(false);
 
-        GifApplicationExtension? netscapeExtension = null;
-        if (Extensions is not null)
-        {
-            foreach (var extension in Extensions)
-            {
-                if (extension is not GifApplicationExtension candidate || !GifHelpers.IsNetscapeExtension(candidate))
-                {
-                    continue;
-                }
+        var netscapeExtension = FindNetscapeExtension();
+        RepeatCount = netscapeExtension is not null ? GifHelpers.GetRepeatCount(netscapeExtension) : (ushort)1;
+    }
 
-                netscapeExtension = candidate;
-                break;
+    /// <summary>Finds the Netscape application extension that carries the repeat count.</summary>
+    /// <returns>The extension, or null when the stream has none.</returns>
+    private GifApplicationExtension? FindNetscapeExtension()
+    {
+        if (Extensions is null)
+        {
+            return null;
+        }
+
+        foreach (var extension in Extensions)
+        {
+            if (extension is GifApplicationExtension candidate && GifHelpers.IsNetscapeExtension(candidate))
+            {
+                return candidate;
             }
         }
 
-        RepeatCount = netscapeExtension is not null ? GifHelpers.GetRepeatCount(netscapeExtension) : (ushort)1;
+        return null;
     }
 
     /// <summary>Provides the ReadFramesAsync member.</summary>

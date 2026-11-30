@@ -420,7 +420,7 @@ public sealed partial class PagedDocumentPresenter : Panel
         && value.Left >= 0 && value.Top >= 0 && value.Right >= 0 && value.Bottom >= 0;
 
     /// <summary>Recreates measured page viewports after a document layout change.</summary>
-    /// <exception cref="InvalidOperationException">Thrown when <c>PagePadding.Left + PagePadding.Right &gt;= PageSize.Width || PagePadding.Top + PagePadding.Bottom &gt;= PageSize.Height</c>.</exception>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     private void RebuildPages()
     {
         if (PagePadding.Left + PagePadding.Right >= PageSize.Width || PagePadding.Top + PagePadding.Bottom >= PageSize.Height)

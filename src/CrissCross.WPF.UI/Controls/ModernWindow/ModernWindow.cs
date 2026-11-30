@@ -572,13 +572,14 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _busyStatusTextSubject?.Dispose();
-            _busyVisibilitySubject?.Dispose();
-            _cleanUp.Dispose();
+            return;
         }
 
+        _busyStatusTextSubject?.Dispose();
+        _busyVisibilitySubject?.Dispose();
+        _cleanUp.Dispose();
     }
 
     /// <summary>Hides the application bar.</summary>

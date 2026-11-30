@@ -40,12 +40,13 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _viewModelNavigationSubscriptions?.Dispose();
-            _viewModelNavigationSubscriptions = null;
+            return;
         }
 
+        _viewModelNavigationSubscriptions?.Dispose();
+        _viewModelNavigationSubscriptions = null;
     }
 
     /// <summary>Provides the EnumerateWithChildren member.</summary>

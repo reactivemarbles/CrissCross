@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 #if REACTIVE_SHIM
 using ExceptionReplaySignal = ReactiveUI.Primitives.Reactive.Signals.ReplaySignal<System.Exception>;
 #else
@@ -39,7 +40,7 @@ internal sealed class ReactivePlotConnection : IReactivePlotConnection
     private IReadOnlyCollection<IReactivePlotAdapter> _adapters = [];
 
     /// <summary>Stores whether the connection has been disposed.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Gets the state changes for the connection.</summary>
     /// <returns>The result.</returns>
@@ -83,7 +84,7 @@ internal sealed class ReactivePlotConnection : IReactivePlotConnection
     /// <param name="state">The state value.</param>
     internal void SetState(ReactivePlotConnectionState state)
     {
-        if (_disposed && state != ReactivePlotConnectionState.Disposed)
+        if (Volatile.Read(ref _disposed) != 0 && state != ReactivePlotConnectionState.Disposed)
         {
             return;
         }
@@ -110,12 +111,11 @@ internal sealed class ReactivePlotConnection : IReactivePlotConnection
     /// <summary>Disposes the connection and all adapters it owns.</summary>
     internal void Dispose()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
 
-        _disposed = true;
         _subscriptions?.Dispose();
         foreach (var adapter in _adapters)
         {

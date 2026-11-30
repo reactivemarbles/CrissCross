@@ -98,7 +98,6 @@ public class ViewModelRoutedViewHostBenchmark : IDisposable
         {
             DisposeState();
         }
-
     }
 
     /// <summary>Creates a fresh host and a fresh navigation view model.</summary>

@@ -72,13 +72,14 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _unloadedDisposable.Dispose();
-            _descriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
-            _descriptor = null;
+            return;
         }
 
+        _unloadedDisposable.Dispose();
+        _descriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
+        _descriptor = null;
     }
 
     /// <summary>Provides the OnViewStateChanged member.</summary>

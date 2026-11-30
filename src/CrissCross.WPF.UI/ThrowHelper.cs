@@ -16,11 +16,11 @@ internal static class ThrowHelper
     /// <summary>Throws when a required value is null.</summary>
     /// <param name="value">The value to validate.</param>
     /// <param name="paramName">The parameter name.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
 #if NET6_0_OR_GREATER
     internal static void ThrowIfNull(object? value, string paramName) =>
         ArgumentNullException.ThrowIfNull(value, paramName);
 #else
-    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     internal static void ThrowIfNull(object? value, string paramName)
     {
         if (value is not null)
@@ -35,6 +35,7 @@ internal static class ThrowHelper
     /// <summary>Throws when a required string is null, empty, or whitespace.</summary>
     /// <param name="value">The value to validate.</param>
     /// <param name="paramName">The parameter name.</param>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
 #if NET8_0_OR_GREATER
     internal static void ThrowIfNullOrWhiteSpace(string? value, string paramName) =>
         ArgumentException.ThrowIfNullOrWhiteSpace(value, paramName);
@@ -53,12 +54,11 @@ internal static class ThrowHelper
     /// <summary>Throws when a required integer value is negative.</summary>
     /// <param name="value">The value to validate.</param>
     /// <param name="paramName">The parameter name.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
 #if NET6_0_OR_GREATER
     internal static void ThrowIfNegative(int value, string paramName) =>
         ArgumentOutOfRangeException.ThrowIfNegative(value, paramName);
 #else
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     internal static void ThrowIfNegative(int value, string paramName)
     {
         if (value >= 0)

@@ -171,18 +171,19 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            var frame = NavigationFrame;
-            NavigationFrame = null;
-            if (ReferenceEquals(Content, frame))
-            {
-                Content = null;
-            }
-
-            frame?.Dispose();
+            return;
         }
 
+        var frame = NavigationFrame;
+        NavigationFrame = null;
+        if (ReferenceEquals(Content, frame))
+        {
+            Content = null;
+        }
+
+        frame?.Dispose();
     }
 
     /// <summary>Ensures the composed navigation frame exists and owns the visible content.</summary>

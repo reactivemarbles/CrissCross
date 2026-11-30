@@ -277,7 +277,6 @@ public partial class NumberBox : TextBox
             return;
         }
 
-
         var newValue = Value;
 
         if (newValue > Maximum)

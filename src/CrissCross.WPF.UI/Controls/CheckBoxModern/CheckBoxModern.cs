@@ -472,12 +472,13 @@ public partial class CheckBoxModern : Control, ICommandSource, IDisposable
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _isChecked.Dispose();
-            _disposables.Dispose();
+            return;
         }
 
+        _isChecked.Dispose();
+        _disposables.Dispose();
     }
 
     /// <summary>Checks the property changed.</summary>

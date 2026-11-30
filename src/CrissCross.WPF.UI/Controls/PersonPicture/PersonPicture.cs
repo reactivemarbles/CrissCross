@@ -134,12 +134,13 @@ public partial class PersonPicture : Control, IDisposable
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            Unloaded -= OnUnloaded;
-            SizeChanged -= OnSizeChanged;
+            return;
         }
 
+        Unloaded -= OnUnloaded;
+        SizeChanged -= OnSizeChanged;
     }
 
     /// <summary>Static helper after fields / ctor per SA12 series preference for fields, ctors, methods.</summary>

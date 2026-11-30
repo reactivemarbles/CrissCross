@@ -139,13 +139,14 @@ public partial class NumberPad : IDisposable
             return;
         }
 
-        if (disposing)
+        if (!disposing)
         {
-            _limitsTimer?.Stop();
-            _disposables?.Dispose();
-            Close();
+            return;
         }
 
+        _limitsTimer?.Stop();
+        _disposables?.Dispose();
+        Close();
     }
 
     /// <summary>Digit Pressed on key pad.</summary>
