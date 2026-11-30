@@ -231,7 +231,7 @@ public partial class PlottableAdder
     /// <param name="horizontal">true to orient the plot horizontally; otherwise, false.</param>
     /// <returns>The created BarPlot.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
-    public BarPlot Ranges(List<(string name, CoordinateRange range)> ranges, Color? color = null, bool horizontal = false)
+    public BarPlot Ranges(List<(string Name, CoordinateRange Range)> ranges, Color? color = null, bool horizontal = false)
     {
         var barColor = color ?? GetNextColor();
 
@@ -239,7 +239,7 @@ public partial class PlottableAdder
         var bars = new Bar[ranges.Count];
         for (int i = 0; i < ranges.Count; i++)
         {
-            bars[i] = new() { ValueBase = ranges[i].range.Min, Value = ranges[i].range.Max, Position = i, FillColor = barColor, };
+            bars[i] = new() { ValueBase = ranges[i].Range.Min, Value = ranges[i].Range.Max, Position = i, FillColor = barColor, };
         }
 
         var bp = Bars(bars);
@@ -251,7 +251,7 @@ public partial class PlottableAdder
         for (int i = 0; i < ranges.Count; i++)
         {
             positions[i] = bars[i].Position;
-            labels[i] = ranges[i].name;
+            labels[i] = ranges[i].Name;
         }
 
         if (horizontal)
@@ -740,12 +740,12 @@ public partial class PlottableAdder
     /// <param name="horizontal">true to orient the plot horizontally; otherwise, false.</param>
     /// <returns>The created BarPlot[].</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
-    public BarPlot[] StackedRanges(List<(string name, double[] edgeValues)> ranges, IPalette? palette = null, bool horizontal = false)
+    public BarPlot[] StackedRanges(List<(string Name, double[] EdgeValues)> ranges, IPalette? palette = null, bool horizontal = false)
     {
         var bps = new BarPlot[ranges.Count];
         for (int i = 0; i < ranges.Count; i++)
         {
-            var edgeValues = ranges[i].edgeValues;
+            var edgeValues = ranges[i].EdgeValues;
             var bars = new Bar[edgeValues.Length - 1];
             for (int j = 0; j < bars.Length; j++)
             {
@@ -759,7 +759,7 @@ public partial class PlottableAdder
         var labels = new string[ranges.Count];
         for (int i = 0; i < ranges.Count; i++)
         {
-            labels[i] = ranges[i].name;
+            labels[i] = ranges[i].Name;
         }
 
         var positions = Generate.Consecutive(labels.Length);

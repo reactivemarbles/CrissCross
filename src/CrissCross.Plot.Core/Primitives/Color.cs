@@ -145,13 +145,13 @@ public readonly struct Color : IEquatable<Color>
                 | (uint)((byte)((Blue * Alpha) / ByteMaximum));
 
     /// <summary>Gets luminance as a fraction from 0 to 1.</summary>
-    public float Luminance => ToHSL().l;
+    public float Luminance => ToHSL().L;
 
     /// <summary>Gets hue as a fraction from 0 to 1.</summary>
-    public float Hue => ToHSL().h;
+    public float Hue => ToHSL().H;
 
     /// <summary>Gets saturation as a fraction from 0 to 1.</summary>
-    public float Saturation => ToHSL().s;
+    public float Saturation => ToHSL().S;
 
     /// <summary>Creates a grayscale color.</summary>
     /// <param name="value">The gray component value.</param>
@@ -490,7 +490,7 @@ public readonly struct Color : IEquatable<Color>
 
     /// <summary>Converts hue, saturation, and luminance to this color representation.</summary>
     /// <returns>The hue, saturation, and luminance fractions.</returns>
-    public (float h, float s, float l) ToHSL()
+    public (float H, float S, float L) ToHSL()
     {
         // adapted from http://en.wikipedia.org/wiki/HSL_color_space
         var r = Red / (float)ByteMaximum;

@@ -424,7 +424,7 @@ public class SignalXYSourceGenericArray<TX, TY> : ISignalXYSource, IDataSource, 
     /// <summary>Gets the data point immediately before the visible horizontal range, if one exists.</summary>
     /// <param name="axes">The axes used to locate the visible range.</param>
     /// <returns>The off-screen point and its following data index, or an empty array and minimum index.</returns>
-    private (Pixel[] pointBefore, int firstIndex) GetFirstPointX(IAxes axes)
+    private (Pixel[] PointBefore, int FirstIndex) GetFirstPointX(IAxes axes)
     {
         if (Xs.Length == 1)
         {
@@ -449,7 +449,7 @@ public class SignalXYSourceGenericArray<TX, TY> : ISignalXYSource, IDataSource, 
     /// <summary>Gets the data point immediately before the visible vertical range, if one exists.</summary>
     /// <param name="axes">The axes used to locate the visible range.</param>
     /// <returns>The off-screen point and its following data index, or an empty array and minimum index.</returns>
-    private (Pixel[] pointBefore, int firstIndex) GetFirstPointY(IAxes axes)
+    private (Pixel[] PointBefore, int FirstIndex) GetFirstPointY(IAxes axes)
     {
         if (Xs.Length == 1)
         {
@@ -474,7 +474,7 @@ public class SignalXYSourceGenericArray<TX, TY> : ISignalXYSource, IDataSource, 
     /// <summary>Gets the data point immediately after the visible horizontal range, if one exists.</summary>
     /// <param name="axes">The axes used to locate the visible range.</param>
     /// <returns>The off-screen point and its preceding data index, or an empty array and maximum index.</returns>
-    private (Pixel[] pointAfter, int lastIndex) GetLastPointX(IAxes axes)
+    private (Pixel[] PointAfter, int LastIndex) GetLastPointX(IAxes axes)
     {
         if (Xs.Length == 1)
         {
@@ -499,7 +499,7 @@ public class SignalXYSourceGenericArray<TX, TY> : ISignalXYSource, IDataSource, 
     /// <summary>Gets the data point immediately after the visible vertical range, if one exists.</summary>
     /// <param name="axes">The axes used to locate the visible range.</param>
     /// <returns>The off-screen point and its preceding data index, or an empty array and maximum index.</returns>
-    private (Pixel[] pointAfter, int lastIndex) GetLastPointY(IAxes axes)
+    private (Pixel[] PointAfter, int LastIndex) GetLastPointY(IAxes axes)
     {
         if (Xs.Length == 1)
         {

@@ -118,7 +118,7 @@ public sealed partial class ReactivePlotBinderTests
                 Name: (string?)"Logger",
                 Value: (IList<double>?)[LoggerFirstValue, LoggerSecondValue],
                 Axis: DefaultAxisIndex,
-                nMaxPoints: LegacyMaxPointCount));
+                NMaxPoints: LegacyMaxPointCount));
         var source = ReactivePlotSource.FromDataLoggerPoints(points);
 
         var update = await source.Updates.FirstAsync();

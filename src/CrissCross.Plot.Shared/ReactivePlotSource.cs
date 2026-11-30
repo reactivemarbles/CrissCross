@@ -138,7 +138,7 @@ public sealed partial record ReactivePlotSource(
     /// <param name="updates">The legacy data logger stream.</param>
     /// <returns>A reactive data logger source.</returns>
     public static IReactivePlotSource FromDataLoggerPoints(
-        IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)> updates)
+        IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)> updates)
     {
         ThrowHelper.ThrowIfNull(updates, nameof(updates));
 
@@ -146,7 +146,7 @@ public sealed partial record ReactivePlotSource(
         var projected = updates.Select(update =>
         {
             var x = CreateOrdinalX(update.Value?.Count ?? 0);
-            var maxPoints = update.nMaxPoints > 0 ? update.nMaxPoints : (int?)null;
+            var maxPoints = update.NMaxPoints > 0 ? update.NMaxPoints : (int?)null;
             var currentSequence = sequence;
             sequence++;
             return CreateUpdate(

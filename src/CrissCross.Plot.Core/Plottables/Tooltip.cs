@@ -118,7 +118,7 @@ public class Tooltip : LabelStyleProperties, IPlottable, IHasLine, IHasFill
     /// <param name="bodyCenter">The center of the tooltip body.</param>
     /// <param name="length">The width of the tail base.</param>
     /// <returns>The two tail base points.</returns>
-    private static (SKPoint firstBasePoint, SKPoint secondBasePoint) GetTailBasePoints(SKPoint tailTip, SKPoint bodyCenter, float length)
+    private static (SKPoint FirstBasePoint, SKPoint SecondBasePoint) GetTailBasePoints(SKPoint tailTip, SKPoint bodyCenter, float length)
     {
         var direction = bodyCenter - tailTip;
         var unitX = -direction.Y / direction.Length;

@@ -142,7 +142,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <param name="color">The color value.</param>
     public DataLoggerUI(
         WpfPlot plot,
-        IObservable<(string? Name, IList<double>? X, int Axis, int nPoints)> observable,
+        IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
         string color)
         : this(plot, observable, color, true)
     {
@@ -155,7 +155,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <param name="autoscale">The autoscale value.</param>
     public DataLoggerUI(
         WpfPlot plot,
-        IObservable<(string? Name, IList<double>? X, int Axis, int nPoints)> observable,
+        IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
         string color,
         bool autoscale)
         : this(plot, observable, color, autoscale, false)
@@ -170,7 +170,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <param name="manualscale">The manualscale value.</param>
     public DataLoggerUI(
         WpfPlot plot,
-        IObservable<(string? Name, IList<double>? X, int Axis, int nPoints)> observable,
+        IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
         string color,
         bool autoscale,
         bool manualscale)
@@ -187,7 +187,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <param name="points">The points value.</param>
     public DataLoggerUI(
         WpfPlot plot,
-        IObservable<(string? Name, IList<double>? X, int Axis, int nPoints)> observable,
+        IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
         string color,
         bool autoscale,
         bool manualscale,
@@ -231,11 +231,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
 
     /// <summary>Provides the UpdateDataLogger member.</summary>
     /// <param name="observable">The observable value.</param>
-    public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int nPoints)> observable) =>
+    public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int NPoints)> observable) =>
         observable
             .ObserveOn(RxSchedulers.TaskpoolScheduler)
-            .Where(static d => !string.IsNullOrEmpty(d.Name) && d.Value?.Count > 0 && d.nPoints > 0)
-            .Select(static data => (data.Value!, Math.Min(data.nPoints, MaximumLoggedPointCount)))
+            .Where(static d => !string.IsNullOrEmpty(d.Name) && d.Value?.Count > 0 && d.NPoints > 0)
+            .Select(static data => (data.Value!, Math.Min(data.NPoints, MaximumLoggedPointCount)))
             .Retry(int.MaxValue)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeSynchronized(Plot.Plot, d =>

@@ -4,7 +4,7 @@
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Represents one contour line crossing a grid cell.</summary>
-[System.Diagnostics.DebuggerDisplay("EdgeLine: {first}")]
+[System.Diagnostics.DebuggerDisplay("EdgeLine: {First}")]
 public class EdgeLine
 {
     /// <summary>Initializes a new instance of the <see cref="EdgeLine"/> class.</summary>
@@ -13,16 +13,16 @@ public class EdgeLine
     /// <param name="cellId">The grid cell identifier.</param>
     public EdgeLine(IEdge first, IEdge second, int cellId)
     {
-        this.first = first;
-        this.second = second;
+        this.First = first;
+        this.Second = second;
         CellID = cellId;
     }
 
     /// <summary>Gets the first edge crossing.</summary>
-    public IEdge first { get; }
+    public IEdge First { get; }
 
     /// <summary>Gets the second edge crossing.</summary>
-    public IEdge second { get; }
+    public IEdge Second { get; }
 
     /// <summary>Gets or sets the grid cell identifier.</summary>
     public int CellID { get; set; }

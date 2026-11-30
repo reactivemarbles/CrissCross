@@ -83,7 +83,7 @@ public sealed class TextSelection
     /// <summary>Gets the range represented by the selection.</summary>
     /// <returns>A tuple describing the range.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public (int start, int length) GetRange() => _document.GetRange(Start, End);
+    public (int Start, int Length) GetRange() => _document.GetRange(Start, End);
 
     /// <summary>Updates the selection using absolute offsets.</summary>
     /// <param name="startOffset">Start offset.</param>

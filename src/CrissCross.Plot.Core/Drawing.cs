@@ -1061,7 +1061,7 @@ public static class Drawing
     /// <param name="sweepAngle">The sweep angle.</param>
     /// <param name="rect">The ellipse rectangle.</param>
     /// <returns>The corrected start and sweep angles.</returns>
-    private static (Angle startAngle, Angle sweepAngle) CorrectEllipseAngle(Angle startAngle, Angle sweepAngle, PixelRect rect)
+    private static (Angle StartAngle, Angle SweepAngle) CorrectEllipseAngle(Angle startAngle, Angle sweepAngle, PixelRect rect)
     {
         Angle Correct(Angle angle)
         {

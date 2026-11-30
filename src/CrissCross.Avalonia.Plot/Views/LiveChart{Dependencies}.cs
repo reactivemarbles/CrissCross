@@ -64,8 +64,8 @@ public partial class LiveChart
         AvaloniaProperty.Register<LiveChart, IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>>?>(nameof(SignalObservablesWithTimeStamp));
 
     /// <summary>Identifies the DataLoggerObservablesWithPoints styled property.</summary>
-    public static readonly StyledProperty<IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>>?> DataLoggerObservablesWithPointsProperty =
-        AvaloniaProperty.Register<LiveChart, IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>>?>(nameof(DataLoggerObservablesWithPoints));
+    public static readonly StyledProperty<IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>>?> DataLoggerObservablesWithPointsProperty =
+        AvaloniaProperty.Register<LiveChart, IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>>?>(nameof(DataLoggerObservablesWithPoints));
 
     /// <summary>Identifies the DataWithTimeStamp styled property.</summary>
     public static readonly StyledProperty<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> DataWithTimeStampProperty =
@@ -92,8 +92,8 @@ public partial class LiveChart
         AvaloniaProperty.Register<LiveChart, (string? Name, IList<double>? X, IList<double> Y, int Axis)>(nameof(ScatterWithPoints));
 
     /// <summary>Identifies the YAxisName styled property.</summary>
-    public static readonly StyledProperty<(IList<string> yNames, IList<string> hexColors)> YAxisNameProperty =
-        AvaloniaProperty.Register<LiveChart, (IList<string> yNames, IList<string> hexColors)>(nameof(YAxisName));
+    public static readonly StyledProperty<(IList<string> YNames, IList<string> HexColors)> YAxisNameProperty =
+        AvaloniaProperty.Register<LiveChart, (IList<string> YNames, IList<string> HexColors)>(nameof(YAxisName));
 
     /// <summary>Identifies the ControlMenu styled property.</summary>
     public static readonly StyledProperty<QuaternaryList<ChartObjects>> ControlMenuProperty =

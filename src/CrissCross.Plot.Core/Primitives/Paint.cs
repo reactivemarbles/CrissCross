@@ -120,7 +120,7 @@ public sealed class Paint : IDisposable
 
     /// <summary>Gets the line height and metrics for this font.</summary>
     /// <returns>The line height and font metrics.</returns>
-    public (float lineHeight, SKFontMetrics metrics) GetFontMetrics()
+    public (float LineHeight, SKFontMetrics Metrics) GetFontMetrics()
     {
         var lineHeight = SKFont.GetFontMetrics(out SKFontMetrics metrics);
         return (lineHeight, metrics);

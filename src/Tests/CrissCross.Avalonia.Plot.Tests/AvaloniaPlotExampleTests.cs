@@ -118,15 +118,15 @@ public sealed class AvaloniaPlotExampleTests
             var imagePath = Path.Combine(outputDirectory, "avalonia-plot-example.png");
             bitmap.Save(imagePath, new PngBitmapEncoderOptions());
             var imageLength = new FileInfo(imagePath).Length;
-            var result = (historicCount, studyCount, theme: vm.IsLightTheme, restoredCount: chartModel.SeriesSettings.Count, imageLength,
+            var result = (historicCount, studyCount, Theme: vm.IsLightTheme, RestoredCount: chartModel.SeriesSettings.Count, imageLength,
                 LiveCount: chartModel.PlotLinesCollectionUI.Count, Title: chart.ChartTitleTextBlock.Text, RightPanelVisible: chart.RightPropertiesPanel.IsVisible);
             window.Close();
             return result;
         });
         await Assert.That(observed.historicCount).IsEqualTo(1);
         await Assert.That(observed.studyCount).IsGreaterThan(MinimumStudyCount);
-        await Assert.That(observed.theme).IsTrue();
-        await Assert.That(observed.restoredCount).IsGreaterThan(LiveSourceCount);
+        await Assert.That(observed.Theme).IsTrue();
+        await Assert.That(observed.RestoredCount).IsGreaterThan(LiveSourceCount);
         await Assert.That(observed.imageLength).IsGreaterThan(PreviewWidth);
         await Assert.That(observed.LiveCount).IsEqualTo(LiveSourceCount);
         await Assert.That(observed.Title).IsEqualTo("All chart types");

@@ -391,7 +391,7 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// <summary>Finds the closest point before the visible X range.</summary>
     /// <param name="axes">The axes defining the visible range.</param>
     /// <returns>The point before the range, if any, and the first visible index.</returns>
-    private (Pixel[] pointBefore, int firstIndex) GetFirstPointX(IAxes axes)
+    private (Pixel[] PointBefore, int FirstIndex) GetFirstPointX(IAxes axes)
     {
         if (_xs.Length == 1)
         {
@@ -414,7 +414,7 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// <summary>Finds the closest point before the visible Y range.</summary>
     /// <param name="axes">The axes defining the visible range.</param>
     /// <returns>The point before the range, if any, and the first visible index.</returns>
-    private (Pixel[] pointBefore, int firstIndex) GetFirstPointY(IAxes axes)
+    private (Pixel[] PointBefore, int FirstIndex) GetFirstPointY(IAxes axes)
     {
         if (_xs.Length == 1)
         {
@@ -437,7 +437,7 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// <summary>Finds the closest point after the visible X range.</summary>
     /// <param name="axes">The axes defining the visible range.</param>
     /// <returns>The point after the range, if any, and the last visible index.</returns>
-    private (Pixel[] pointAfter, int lastIndex) GetLastPointX(IAxes axes)
+    private (Pixel[] PointAfter, int LastIndex) GetLastPointX(IAxes axes)
     {
         if (_xs.Length == 1)
         {
@@ -460,7 +460,7 @@ public class SignalXYSourceDoubleArray : ISignalXYSource, IDataSource, IGetNeare
     /// <summary>Finds the closest point after the visible Y range.</summary>
     /// <param name="axes">The axes defining the visible range.</param>
     /// <returns>The point after the range, if any, and the last visible index.</returns>
-    private (Pixel[] pointAfter, int lastIndex) GetLastPointY(IAxes axes)
+    private (Pixel[] PointAfter, int LastIndex) GetLastPointY(IAxes axes)
     {
         if (_xs.Length == 1)
         {

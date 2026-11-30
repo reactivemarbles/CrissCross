@@ -243,9 +243,9 @@ public static class RectangularGrid
             var startLine = startEntry.Value;
             _ = edgeLines.Remove(startEntry.Key);
 
-            var rightSearch = FindNeighborsChain(startLine.second, startLine.CellID, edgeLines, gridWidth);
-            var leftSearch = FindNeighborsChain(startLine.first, startLine.CellID, edgeLines, gridWidth);
-            yield return JoinContourPath(leftSearch, startLine.first, startLine.second, rightSearch);
+            var rightSearch = FindNeighborsChain(startLine.Second, startLine.CellID, edgeLines, gridWidth);
+            var leftSearch = FindNeighborsChain(startLine.First, startLine.CellID, edgeLines, gridWidth);
+            yield return JoinContourPath(leftSearch, startLine.First, startLine.Second, rightSearch);
         }
     }
 
@@ -309,31 +309,31 @@ public static class RectangularGrid
     {
         if (candidate is not EdgeLinePair pair)
         {
-            return candidate.first.Equals(current) ? candidate.second : candidate.first;
+            return candidate.First.Equals(current) ? candidate.Second : candidate.First;
         }
 
-        if (pair.first.Equals(current))
+        if (pair.First.Equals(current))
         {
-            edgeLineLookup.Add(key, new(pair.first1, pair.second1, pair.CellID));
-            return pair.second;
+            edgeLineLookup.Add(key, new(pair.First1, pair.Second1, pair.CellID));
+            return pair.Second;
         }
 
-        if (pair.second.Equals(current))
+        if (pair.Second.Equals(current))
         {
-            edgeLineLookup.Add(key, new(pair.first1, pair.second1, pair.CellID));
-            return pair.first;
+            edgeLineLookup.Add(key, new(pair.First1, pair.Second1, pair.CellID));
+            return pair.First;
         }
 
-        if (pair.first1.Equals(current))
+        if (pair.First1.Equals(current))
         {
-            edgeLineLookup.Add(key, new(pair.first, pair.second, pair.CellID));
-            return pair.second1;
+            edgeLineLookup.Add(key, new(pair.First, pair.Second, pair.CellID));
+            return pair.Second1;
         }
 
-        if (pair.second1.Equals(current))
+        if (pair.Second1.Equals(current))
         {
-            edgeLineLookup.Add(key, new(pair.first, pair.second, pair.CellID));
-            return pair.first1;
+            edgeLineLookup.Add(key, new(pair.First, pair.Second, pair.CellID));
+            return pair.First1;
         }
 
         return current;

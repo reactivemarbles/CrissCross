@@ -4,7 +4,7 @@
 namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Represents a saddle cell containing two contour lines.</summary>
-[System.Diagnostics.DebuggerDisplay("EdgeLinePair: {first1}")]
+[System.Diagnostics.DebuggerDisplay("EdgeLinePair: {First1}")]
 public class EdgeLinePair : EdgeLine
 {
     /// <summary>Initializes a new instance of the <see cref="EdgeLinePair"/> class.</summary>
@@ -16,13 +16,13 @@ public class EdgeLinePair : EdgeLine
     public EdgeLinePair(IEdge first, IEdge second, IEdge first1, IEdge second1, int cellId)
         : base(first, second, cellId)
     {
-        this.first1 = first1;
-        this.second1 = second1;
+        this.First1 = first1;
+        this.Second1 = second1;
     }
 
     /// <summary>Gets the first edge crossing of the second contour line.</summary>
-    public IEdge first1 { get; }
+    public IEdge First1 { get; }
 
     /// <summary>Gets the second edge crossing of the second contour line.</summary>
-    public IEdge second1 { get; }
+    public IEdge Second1 { get; }
 }

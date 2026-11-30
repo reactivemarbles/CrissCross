@@ -499,7 +499,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
         foreach (var source in Observables)
         {
             sources.Add(ReactivePlotSource.FromDataLoggerPoints(
-                source.Select(static value => (Name: (string?)value.Name, Value: (IList<double>?)new double[] { value.Value }, Axis: 0, nMaxPoints: 600))));
+                source.Select(static value => (Name: (string?)value.Name, Value: (IList<double>?)new double[] { value.Value }, Axis: 0, NMaxPoints: 600))));
         }
 
         ReactivePlotSources = sources;
@@ -508,7 +508,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <summary>Applies axis metadata.</summary>
     private void YAxisSetup()
     {
-        if (YAxisName.yNames is not { Count: > 0 } || YAxisName.hexColors is not { Count: > 0 })
+        if (YAxisName.YNames is not { Count: > 0 } || YAxisName.HexColors is not { Count: > 0 })
         {
             return;
         }

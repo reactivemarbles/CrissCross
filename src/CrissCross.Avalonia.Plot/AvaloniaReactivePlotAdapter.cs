@@ -44,7 +44,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     private readonly Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)>? _scatterSubject;
 
     /// <summary>Stores the data logger subject value.</summary>
-    private readonly Signal<(string? Name, IList<double>? Value, int Axis, int nPoints)>? _dataLoggerSubject;
+    private readonly Signal<(string? Name, IList<double>? Value, int Axis, int NPoints)>? _dataLoggerSubject;
 
     /// <summary>Stores the streamer subject value.</summary>
     private readonly Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)>? _streamerSubject;
@@ -225,7 +225,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     /// <returns>The initialized adapter state.</returns>
     private PlotAdapterInitialization CreateDataLoggerInitialization()
     {
-        Signal<(string? Name, IList<double>? Value, int Axis, int nPoints)> dataLoggerSubject = new();
+        Signal<(string? Name, IList<double>? Value, int Axis, int NPoints)> dataLoggerSubject = new();
         return new(null, null, dataLoggerSubject, null, new DataLoggerUI(_chart.AvaPlot1vm!, dataLoggerSubject, _color));
     }
 
@@ -843,7 +843,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     private sealed record PlotAdapterInitialization(
         Signal<(string? Name, IList<double>? Value, IList<double> X, int Axis)>? SignalSubject,
         Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)>? ScatterSubject,
-        Signal<(string? Name, IList<double>? Value, int Axis, int nPoints)>? DataLoggerSubject,
+        Signal<(string? Name, IList<double>? Value, int Axis, int NPoints)>? DataLoggerSubject,
         Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)>? StreamerSubject,
         IPlottableUI? Ui);
 }

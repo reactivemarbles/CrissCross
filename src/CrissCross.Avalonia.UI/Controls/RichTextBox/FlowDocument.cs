@@ -176,7 +176,7 @@ public sealed class FlowDocument
     /// <param name="start">The start pointer.</param>
     /// <param name="end">The end pointer.</param>
     /// <returns>The zero-based start index and length.</returns>
-    public (int start, int length) GetRange(TextPointer start, TextPointer end)
+    public (int Start, int Length) GetRange(TextPointer start, TextPointer end)
     {
         ValidatePointer(start);
         ValidatePointer(end);

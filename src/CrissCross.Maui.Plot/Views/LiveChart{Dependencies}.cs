@@ -118,9 +118,9 @@ public partial class LiveChart
     public static readonly BindableProperty DataLoggerObservablesWithPointsProperty =
         BindableProperty.Create(
             nameof(DataLoggerObservablesWithPoints),
-            typeof(IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>>),
+            typeof(IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>>),
             typeof(LiveChart),
-            default(IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>>),
+            default(IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>>),
             propertyChanged: static (source, oldValue, newValue) => ((LiveChart)source).InputChanged(nameof(DataLoggerObservablesWithPoints)));
 
     /// <summary>Identifies DataWithTimeStamp.</summary>
@@ -181,9 +181,9 @@ public partial class LiveChart
     public static readonly BindableProperty YAxisNameProperty =
         BindableProperty.Create(
             nameof(YAxisName),
-            typeof((IList<string> yNames, IList<string> hexColors)),
+            typeof((IList<string> YNames, IList<string> HexColors)),
             typeof(LiveChart),
-            default((IList<string> yNames, IList<string> hexColors)),
+            default((IList<string> YNames, IList<string> HexColors)),
             propertyChanged: static (source, oldValue, newValue) => ((LiveChart)source).InputChanged(nameof(YAxisName)));
 
     /// <summary>Identifies ControlMenu.</summary>

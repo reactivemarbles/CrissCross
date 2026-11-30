@@ -241,7 +241,7 @@ public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
     /// <summary>Gets the indexes of the cell beneath the specified coordinate.</summary>
     /// <param name="coordinates">The coordinate to locate in the heatmap.</param>
     /// <returns>The column and row indexes of the corresponding cell.</returns>
-    public (int x, int y) GetIndexes(Coordinates coordinates)
+    public (int X, int Y) GetIndexes(Coordinates coordinates)
     {
         var rect = GetAlignedExtent();
         var columnIndex = (int)((coordinates.X - rect.Left) / CellWidth);

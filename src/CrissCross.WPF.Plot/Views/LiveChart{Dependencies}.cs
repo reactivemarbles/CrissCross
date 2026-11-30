@@ -148,7 +148,7 @@ public partial class LiveChart
     /// dynamic or real-time data to the chart through data binding.</remarks>
     public static readonly DependencyProperty DataLoggerObservablesWithPointsProperty = DependencyProperty.Register(
         nameof(DataLoggerObservablesWithPoints),
-        typeof(IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>>),
+        typeof(IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>>),
         typeof(LiveChart));
 
     /// <summary>
@@ -236,10 +236,10 @@ public partial class LiveChart
     /// applications.</remarks>
     public static readonly DependencyProperty YAxisNameProperty = DependencyProperty.Register(
         nameof(YAxisName),
-        typeof((IList<string> yNames, IList<string> hexColors)),
+        typeof((IList<string> YNames, IList<string> HexColors)),
         typeof(LiveChart),
         new(
-            default((IList<string> yNames, IList<string> hexColors)),
+            default((IList<string> YNames, IList<string> HexColors)),
             new(static (d, _) => YAxisNameCallback(d))));
 
     /// <summary>

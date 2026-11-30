@@ -134,11 +134,11 @@ public partial class LiveChart
     /// of data values, the axis index, and the maximum number of points to keep. This property is typically used to
     /// bind multiple data sources for real-time logging or visualization scenarios.</remarks>
     public IEnumerable<
-        IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>
+        IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>
     > DataLoggerObservablesWithPoints
     {
         get =>
-            (IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>>)
+            (IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>>)
                 GetValue(DataLoggerObservablesWithPointsProperty);
         set
         {
@@ -236,9 +236,9 @@ public partial class LiveChart
     /// <remarks>The Y-axis names are provided as a list of strings, and each name can be associated with a
     /// color specified in hexadecimal format. The order of names and colors in the lists should correspond. If the
     /// number of colors is less than the number of names, default colors may be used for remaining axes.</remarks>
-    public (IList<string> yNames, IList<string> hexColors) YAxisName
+    public (IList<string> YNames, IList<string> HexColors) YAxisName
     {
-        get => ((IList<string> yNames, IList<string> hexColors))GetValue(YAxisNameProperty);
+        get => ((IList<string> YNames, IList<string> HexColors))GetValue(YAxisNameProperty);
         set => SetValue(YAxisNameProperty, value);
     }
 
@@ -312,7 +312,7 @@ public partial class LiveChart
     /// <param name="Data">The Data value.</param>
     [System.Diagnostics.DebuggerDisplay("DataLoggerEnumObsPoints: {ToString(),nq}")]
     public sealed record DataLoggerEnumObsPoints(
-        IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>> Data);
+        IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>> Data);
 
     /// <summary>Represents a signal with X and Y values, associated timestamps, and axis information.</summary>
     /// <param name="Data">The Data value.</param>

@@ -340,7 +340,7 @@ public class DataLoggerSource(List<Coordinates> coordinates)
     /// <summary>Gets a point immediately before the visible X range, if one exists.</summary>
     /// <param name="axes">The axes defining the visible range and pixel transformation.</param>
     /// <returns>The optional preceding pixel and the first visible coordinate index.</returns>
-    private (Pixel[] pointsBefore, int firstIndex) GetFirstPointX(IAxes axes)
+    private (Pixel[] PointsBefore, int FirstIndex) GetFirstPointX(IAxes axes)
     {
         if (Coordinates.Count == 1)
         {
@@ -363,7 +363,7 @@ public class DataLoggerSource(List<Coordinates> coordinates)
     /// <summary>Gets a point immediately before the visible Y range, if one exists.</summary>
     /// <param name="axes">The axes defining the visible range and pixel transformation.</param>
     /// <returns>The optional preceding pixel and the first visible coordinate index.</returns>
-    private (Pixel[] pointsBefore, int firstIndex) GetFirstPointY(IAxes axes)
+    private (Pixel[] PointsBefore, int FirstIndex) GetFirstPointY(IAxes axes)
     {
         if (Coordinates.Count == 1)
         {
@@ -386,7 +386,7 @@ public class DataLoggerSource(List<Coordinates> coordinates)
     /// <summary>Gets a point immediately after the visible X range, if one exists.</summary>
     /// <param name="axes">The axes defining the visible range and pixel transformation.</param>
     /// <returns>The optional following pixel and the last visible coordinate index.</returns>
-    private (Pixel[] pointsAfter, int lastIndex) GetLastPointX(IAxes axes)
+    private (Pixel[] PointsAfter, int LastIndex) GetLastPointX(IAxes axes)
     {
         if (Coordinates.Count == 1)
         {
@@ -409,7 +409,7 @@ public class DataLoggerSource(List<Coordinates> coordinates)
     /// <summary>Gets a point immediately after the visible Y range, if one exists.</summary>
     /// <param name="axes">The axes defining the visible range and pixel transformation.</param>
     /// <returns>The optional following pixel and the last visible coordinate index.</returns>
-    private (Pixel[] pointsAfter, int lastIndex) GetLastPointY(IAxes axes)
+    private (Pixel[] PointsAfter, int LastIndex) GetLastPointY(IAxes axes)
     {
         if (Coordinates.Count == 1)
         {

@@ -169,7 +169,7 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
     /// <param name="xs">The X values.</param>
     /// <param name="ys">The corresponding Y values.</param>
     /// <returns>The slope, offset, and coefficient of determination.</returns>
-    private static (double slope, double offset, double coefficientOfDetermination) GetCoefficients(double[] xs, double[] ys)
+    private static (double Slope, double Offset, double CoefficientOfDetermination) GetCoefficients(double[] xs, double[] ys)
     {
         double sumX = 0;
         double sumY = 0;

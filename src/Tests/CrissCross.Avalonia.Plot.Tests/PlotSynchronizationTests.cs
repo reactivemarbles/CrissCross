@@ -39,12 +39,12 @@ public sealed class PlotSynchronizationTests
     public async Task Bind_InitializationAndCursorReplacement_OwnRenderLock(PlotType type)
     {
         var result = await PlotTestApp.Run(() => ObserveLifecycle(type));
-        await Assert.That(result.allLocked).IsTrue();
-        await Assert.That(result.initializationNotifications).IsGreaterThan(0);
-        await Assert.That(result.axesInitialized).IsTrue();
+        await Assert.That(result.AllLocked).IsTrue();
+        await Assert.That(result.InitializationNotifications).IsGreaterThan(0);
+        await Assert.That(result.AxesInitialized).IsTrue();
         await Assert.That(result.RemainingSeries).IsEqualTo(0);
         var expectedCursors = type is PlotType.Signal or PlotType.Streamer or PlotType.SignalXY ? 1 : 0;
-        await Assert.That(result.cursorCount).IsEqualTo(expectedCursors);
+        await Assert.That(result.CursorCount).IsEqualTo(expectedCursors);
     }
 
     /// <summary>Verifies new overlays and deferred data replacement cannot corrupt concurrent rendering.</summary>
@@ -94,7 +94,7 @@ public sealed class PlotSynchronizationTests
     /// <summary>Observes lock ownership through a complete series lifecycle.</summary>
     /// <param name="type">The series type.</param>
     /// <returns>The observed synchronization and rendering state.</returns>
-    private static (bool allLocked, int initializationNotifications, bool axesInitialized, int cursorCount, int RemainingSeries) ObserveLifecycle(PlotType type)
+    private static (bool AllLocked, int InitializationNotifications, bool AxesInitialized, int CursorCount, int RemainingSeries) ObserveLifecycle(PlotType type)
     {
         using var vm = new LiveChartViewModel(new Grid());
         var plot = vm.AvaPlot1vm!.Plot;

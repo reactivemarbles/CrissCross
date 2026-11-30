@@ -280,7 +280,7 @@ public class RadialGaugePlot : IPlottable
     /// <param name="mode">The gauge arrangement mode.</param>
     /// <returns>Starting angles, sweep angles, and the background start angle.</returns>
     /// <exception cref="InvalidOperationException">Thrown when <c>values.Length == 0</c>.</exception>
-    private static (double[] startAngles, double[] sweepAngles, double backStartAngle) GetGaugeAngles(
+    private static (double[] StartAngles, double[] SweepAngles, double BackStartAngle) GetGaugeAngles(
         double[] values,
         double angleStart,
         double angleRange,
@@ -325,7 +325,7 @@ public class RadialGaugePlot : IPlottable
     /// <param name="values">The gauge levels.</param>
     /// <param name="mode">The gauge arrangement mode.</param>
     /// <returns>The minimum scale value and total scale range.</returns>
-    private static (double scaleMinimum, double scaleRange) GetGaugeScale(double[] values, RadialGaugeMode mode)
+    private static (double ScaleMinimum, double ScaleRange) GetGaugeScale(double[] values, RadialGaugeMode mode)
     {
         var minimumValue = values[0];
         var maximumAbsoluteValue = Math.Abs(values[0]);

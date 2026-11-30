@@ -110,19 +110,19 @@ public sealed class PortableColorPickerSettingsTests
 
         var expectedWpfColor = Color.FromArgb(EditedAlpha, ExpectedRed, ExpectedGreen, ExpectedBlue);
         var expectedPlotColor = CrissCross.Plot.Color.FromColor(System.Drawing.Color.FromArgb(EditedAlpha, ExpectedRed, ExpectedGreen, ExpectedBlue));
-        await Assert.That(observed.selected).IsEqualTo(expectedWpfColor);
-        await Assert.That(observed.standardSelected).IsEqualTo(expectedWpfColor);
-        await Assert.That(observed.updatedSetting).IsEqualTo(expectedPlotColor.ToHex());
-        await Assert.That(observed.updatedPlotColor).IsEqualTo(expectedPlotColor);
-        await Assert.That(observed.reopened).IsEqualTo(expectedWpfColor);
+        await Assert.That(observed.Selected).IsEqualTo(expectedWpfColor);
+        await Assert.That(observed.StandardSelected).IsEqualTo(expectedWpfColor);
+        await Assert.That(observed.UpdatedSetting).IsEqualTo(expectedPlotColor.ToHex());
+        await Assert.That(observed.UpdatedPlotColor).IsEqualTo(expectedPlotColor);
+        await Assert.That(observed.Reopened).IsEqualTo(expectedWpfColor);
         await Assert.That(observed.FollowingData).IsEqualTo(expectedPlotColor);
-        await Assert.That(observed.squareStateBindingPreserved).IsTrue();
-        await Assert.That(observed.hueBindingPreserved).IsTrue();
-        await Assert.That(observed.saturationBindingPreserved).IsTrue();
-        await Assert.That(observed.valueBindingPreserved).IsTrue();
-        await Assert.That(observed.alphaBindingPreserved).IsTrue();
-        await Assert.That(observed.nestedStateBindingPreserved).IsTrue();
-        await Assert.That(observed.selectedColorBindingPreserved).IsTrue();
+        await Assert.That(observed.SquareStateBindingPreserved).IsTrue();
+        await Assert.That(observed.HueBindingPreserved).IsTrue();
+        await Assert.That(observed.SaturationBindingPreserved).IsTrue();
+        await Assert.That(observed.ValueBindingPreserved).IsTrue();
+        await Assert.That(observed.AlphaBindingPreserved).IsTrue();
+        await Assert.That(observed.NestedStateBindingPreserved).IsTrue();
+        await Assert.That(observed.SelectedColorBindingPreserved).IsTrue();
     }
 
     /// <summary>Verifies the legacy series color picker updates its setting and preserves both bindings.</summary>
@@ -201,19 +201,19 @@ public sealed class PortableColorPickerSettingsTests
     /// <param name="chart">The chart.</param>
     /// <returns>The selected colors, setting values, and binding states.</returns>
     private static (
-        Color selected,
-        Color standardSelected,
-        string updatedSetting,
-        CrissCross.Plot.Color updatedPlotColor,
-        Color reopened,
+        Color Selected,
+        Color StandardSelected,
+        string UpdatedSetting,
+        CrissCross.Plot.Color UpdatedPlotColor,
+        Color Reopened,
         CrissCross.Plot.Color FollowingData,
-        bool squareStateBindingPreserved,
-        bool hueBindingPreserved,
-        bool saturationBindingPreserved,
-        bool valueBindingPreserved,
-        bool alphaBindingPreserved,
-        bool nestedStateBindingPreserved,
-        bool selectedColorBindingPreserved) ExerciseReactiveColorSelection(LiveChart chart)
+        bool SquareStateBindingPreserved,
+        bool HueBindingPreserved,
+        bool SaturationBindingPreserved,
+        bool ValueBindingPreserved,
+        bool AlphaBindingPreserved,
+        bool NestedStateBindingPreserved,
+        bool SelectedColorBindingPreserved) ExerciseReactiveColorSelection(LiveChart chart)
     {
         using var updates = CreateReactiveSeries(chart);
         var settings = chart.ViewModel!.SeriesSettings[0];
@@ -226,19 +226,19 @@ public sealed class PortableColorPickerSettingsTests
         DrainDispatcher();
 
         return (
-            edit.selected,
-            edit.standardSelected,
+            edit.Selected,
+            edit.StandardSelected,
             settings.Color,
             updatedPlotColor,
             reopened,
             FollowingData: GetScatter(chart).LineColor,
-            edit.squareStateBindingPreserved,
-            edit.hueBindingPreserved,
-            edit.saturationBindingPreserved,
-            edit.valueBindingPreserved,
-            edit.alphaBindingPreserved,
-            edit.nestedStateBindingPreserved,
-            edit.selectedColorBindingPreserved);
+            edit.SquareStateBindingPreserved,
+            edit.HueBindingPreserved,
+            edit.SaturationBindingPreserved,
+            edit.ValueBindingPreserved,
+            edit.AlphaBindingPreserved,
+            edit.NestedStateBindingPreserved,
+            edit.SelectedColorBindingPreserved);
     }
 
     /// <summary>Opens the reactive settings editor for the test series.</summary>
@@ -258,15 +258,15 @@ public sealed class PortableColorPickerSettingsTests
     /// <returns>The color values and binding states after selection.</returns>
     /// <exception cref="InvalidOperationException">Thrown when <c>FindDescendant&lt;SquarePicker&gt;(standardPicker)</c> is <see langword="null"/>.</exception>
     private static (
-        Color selected,
-        Color standardSelected,
-        bool squareStateBindingPreserved,
-        bool hueBindingPreserved,
-        bool saturationBindingPreserved,
-        bool valueBindingPreserved,
-        bool alphaBindingPreserved,
-        bool nestedStateBindingPreserved,
-        bool selectedColorBindingPreserved) ChangeReactiveColorWithSliders(PortableColorPicker colorPicker)
+        Color Selected,
+        Color StandardSelected,
+        bool SquareStateBindingPreserved,
+        bool HueBindingPreserved,
+        bool SaturationBindingPreserved,
+        bool ValueBindingPreserved,
+        bool AlphaBindingPreserved,
+        bool NestedStateBindingPreserved,
+        bool SelectedColorBindingPreserved) ChangeReactiveColorWithSliders(PortableColorPicker colorPicker)
     {
         var standardPicker = OpenStandardPicker(colorPicker);
         var squarePicker = FindDescendant<SquarePicker>(standardPicker) ?? throw new InvalidOperationException("Expected the standard picker's square color editor.");

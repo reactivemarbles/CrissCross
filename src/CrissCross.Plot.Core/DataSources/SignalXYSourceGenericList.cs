@@ -401,7 +401,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     /// <summary>Finds the first data point and any point immediately before the visible X range.</summary>
     /// <param name="axes">The axes defining the visible range.</param>
     /// <returns>The optional preceding pixel and the first visible data index.</returns>
-    private (Pixel[] pointBefore, int firstIndex) GetFirstPointX(IAxes axes)
+    private (Pixel[] PointBefore, int FirstIndex) GetFirstPointX(IAxes axes)
     {
         if (_xs.Count == 1)
         {
@@ -426,7 +426,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     /// <summary>Finds the first data point and any point immediately before the visible Y range.</summary>
     /// <param name="axes">The axes defining the visible range.</param>
     /// <returns>The optional preceding pixel and the first visible data index.</returns>
-    private (Pixel[] pointBefore, int firstIndex) GetFirstPointY(IAxes axes)
+    private (Pixel[] PointBefore, int FirstIndex) GetFirstPointY(IAxes axes)
     {
         if (_xs.Count == 1)
         {
@@ -451,7 +451,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     /// <summary>Finds the last data point and any point immediately after the visible X range.</summary>
     /// <param name="axes">The axes defining the visible range.</param>
     /// <returns>The optional following pixel and the last visible data index.</returns>
-    private (Pixel[] pointAfter, int lastIndex) GetLastPointX(IAxes axes)
+    private (Pixel[] PointAfter, int LastIndex) GetLastPointX(IAxes axes)
     {
         if (_xs.Count == 1)
         {
@@ -476,7 +476,7 @@ public class SignalXYSourceGenericList<Tx, Ty> : ISignalXYSource, IDataSource, I
     /// <summary>Finds the last data point and any point immediately after the visible Y range.</summary>
     /// <param name="axes">The axes defining the visible range.</param>
     /// <returns>The optional following pixel and the last visible data index.</returns>
-    private (Pixel[] pointAfter, int lastIndex) GetLastPointY(IAxes axes)
+    private (Pixel[] PointAfter, int LastIndex) GetLastPointY(IAxes axes)
     {
         if (_xs.Count == 1)
         {

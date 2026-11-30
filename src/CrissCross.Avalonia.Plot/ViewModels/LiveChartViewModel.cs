@@ -154,7 +154,7 @@ public partial class LiveChartViewModel : RxObject
     /// of crosshair elements in real time. This property is read-only; to modify the collection, use the methods
     /// provided by the underlying ReactiveList.</remarks>
 #if NET6_0_OR_GREATER
-    public QuaternaryList<(Marker marker, Text text)> LabelCollection { get; private set; } = [];
+    public QuaternaryList<(Marker Marker, Text Text)> LabelCollection { get; private set; } = [];
 #else
     public ReactiveList<(Marker marker, Text text)> LabelCollection { get; private set; } = [];
 #endif
@@ -421,7 +421,7 @@ public partial class LiveChartViewModel : RxObject
 
     /// <summary>Replaces the plot Y-axes using the supplied names and colors.</summary>
     /// <param name="data">The data value.</param>
-    public void YAxesSetup((IList<string> yNames, IList<string> hexColors) data)
+    public void YAxesSetup((IList<string> YNames, IList<string> HexColors) data)
     {
         var baseColor = Color.FromHex(CurrentTheme.Axis);
 
@@ -436,11 +436,11 @@ public partial class LiveChartViewModel : RxObject
 
         YAxisList.Clear();
 
-        var axisCount = Math.Min(data.yNames.Count, data.hexColors.Count);
+        var axisCount = Math.Min(data.YNames.Count, data.HexColors.Count);
         for (var index = 0; index < axisCount; index++)
         {
-            var name = data.yNames[index];
-            var color = data.hexColors[index];
+            var name = data.YNames[index];
+            var color = data.HexColors[index];
             var rightAxis = AvaPlot1vm!.Plot.Axes.AddRightAxis();
             rightAxis.FrameLineStyle.Color = baseColor;
             rightAxis.TickLabelStyle.ForeColor = baseColor;

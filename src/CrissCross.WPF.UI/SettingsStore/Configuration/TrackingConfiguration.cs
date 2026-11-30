@@ -406,14 +406,14 @@ public class TrackingConfiguration : ITrackingConfiguration
                     var right = Expression.Parameter(typeof(object));
                     var propType = (m as PropertyInfo)?.PropertyType;
                     return (
-                        name: m.Name,
-                        type: propType,
-                        getter: Expression
+                        Name: m.Name,
+                        Type: propType,
+                        Getter: Expression
                             .Lambda(
                                 Expression.Convert((newExp.Arguments[i] as MemberExpression)!, typeof(object)),
                                 projection.Parameters[0])
                             .Compile() as Func<T, object>,
-                        setter: Expression
+                        Setter: Expression
                             .Lambda(
                                 Expression.Block(
                                     Expression.Assign(newExp.Arguments[i], Expression.Convert(right, propType!)),
@@ -425,9 +425,9 @@ public class TrackingConfiguration : ITrackingConfiguration
 
             foreach (var a in accessors!)
             {
-                TrackedProperties[a.name] = new(
-                    x => a.getter!((T)x),
-                    (x, v) => a.setter!((T)x, Convert(v, a.name, a.type)));
+                TrackedProperties[a.Name] = new(
+                    x => a.Getter!((T)x),
+                    (x, v) => a.Setter!((T)x, Convert(v, a.Name, a.Type)));
             }
         }
         else

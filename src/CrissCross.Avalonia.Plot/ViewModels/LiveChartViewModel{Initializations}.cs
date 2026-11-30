@@ -136,7 +136,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Initializes plot lines with data points for the data logger using the provided observables.</summary>
     /// <param name="observables">The observables value.</param>
     public void InitializeDataLoggerPlotLinesWithPoints(
-        IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)>> observables) =>
+        IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>> observables) =>
         InitializeGenericPlotLines(
             data: observables,
             getYAxis: static input => input.Select(static x => x.Axis),

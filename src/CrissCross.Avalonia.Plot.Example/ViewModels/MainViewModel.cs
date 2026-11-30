@@ -79,7 +79,7 @@ public partial class MainViewModel : RxObject
     private readonly Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)> _scatterPoints = new();
 
     /// <summary>Provides data logger demo points.</summary>
-    private readonly Signal<(string? Name, IList<double>? Value, int Axis, int nMaxPoints)> _dataLoggerPoints = new();
+    private readonly Signal<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)> _dataLoggerPoints = new();
 
     /// <summary>Provides streamer demo points.</summary>
     private readonly Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)> _streamerPoints = new();
@@ -214,7 +214,7 @@ public partial class MainViewModel : RxObject
     /// <value>
     /// The y axis names.
     /// </value>
-    public (IList<string> yNames, IList<string> hexColors) YAxisNames { get; private set; }
+    public (IList<string> YNames, IList<string> HexColors) YAxisNames { get; private set; }
 
     /// <summary>Releases managed demo subjects.</summary>
     /// <param name="disposing">true to release managed resources.</param>

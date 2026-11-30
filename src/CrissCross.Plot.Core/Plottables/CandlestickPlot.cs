@@ -118,7 +118,7 @@ public class CandlestickPlot(IOHLCSource data) : IPlottable
     /// <summary>Gets the OHLC value nearest to the specified x-coordinate.</summary>
     /// <param name="x">The x-coordinate to inspect.</param>
     /// <returns>The matching index and OHLC value, or <see langword="null"/> when the index is outside the data.</returns>
-    public (int index, OHLC ohlc)? GetOhlcNearX(double x)
+    public (int Index, OHLC Ohlc)? GetOhlcNearX(double x)
     {
         var ohlcIndex = (int)Math.Round(x);
         return (ohlcIndex >= 0 && ohlcIndex < Data.Count)

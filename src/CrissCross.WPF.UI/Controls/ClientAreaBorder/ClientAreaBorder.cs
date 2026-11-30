@@ -214,7 +214,7 @@ public class ClientAreaBorder : System.Windows.Controls.Border, IThemeControl
 
     /// <summary>Provides the GetDpi member.</summary>
     /// <returns>The result.</returns>
-    private (double factorX, double factorY) GetDpi()
+    private (double FactorX, double FactorY) GetDpi()
     {
         if (PresentationSource.FromVisual(this) is { } source)
         {

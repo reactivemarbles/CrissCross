@@ -230,7 +230,7 @@ public partial class PlottableAdder
     /// <param name="size2">The font size for the second line.</param>
     /// <returns>The annotations added to the plot.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
-    public (Annotation line1, Annotation line2) BackgroundText(string line1, string line2, Color? color = null, double size1 = 48, double size2 = 24)
+    public (Annotation Line1, Annotation Line2) BackgroundText(string line1, string line2, Color? color = null, double size1 = 48, double size2 = 24)
     {
         var an1 = BackgroundText(line1, color, size1);
         an1.Alignment = Alignment.LowerCenter;

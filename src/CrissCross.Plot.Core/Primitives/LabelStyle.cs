@@ -328,7 +328,7 @@ public class LabelStyle
     /// <param name="strings">The strings to measure.</param>
     /// <param name="paint">The paint used to measure the strings.</param>
     /// <returns>The first string with the greatest height and its measurement, or an empty string and zero.</returns>
-    public (string text, float height) MeasureHighestString(string[] strings, Paint paint)
+    public (string Text, float Height) MeasureHighestString(string[] strings, Paint paint)
     {
         float maxHeight = 0;
         var maxText = string.Empty;
@@ -352,7 +352,7 @@ public class LabelStyle
     /// <param name="strings">The strings to measure.</param>
     /// <param name="paint">The paint used to measure the strings.</param>
     /// <returns>The first string with the greatest width and its measurement, or an empty string and zero.</returns>
-    public (string text, PixelLength width) MeasureWidestString(string[] strings, Paint paint)
+    public (string Text, PixelLength Width) MeasureWidestString(string[] strings, Paint paint)
     {
         float maxWidth = 0;
         var maxText = string.Empty;

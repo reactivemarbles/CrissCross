@@ -97,7 +97,7 @@ public class SegmentedTree<T>
     /// <param name="index">The index of the value to replace.</param>
     /// <param name="newValue">The replacement value.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is outside the source array.</exception>
-    public void updateElement(int index, T newValue)
+    public void UpdateElement(int index, T newValue)
     {
         if ((uint)index >= (uint)_sourceArray.Length)
         {
@@ -134,7 +134,7 @@ public class SegmentedTree<T>
     /// <param name="fromData">The index in <paramref name="newData"/> from which to copy.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
     [SuppressMessage("StyleSharp", "SST2309", Justification = "The optional parameter default is part of the existing public API and is retained for source compatibility.")]
-    public void updateRange(int from, int to, T[] newData, int fromData = 0)
+    public void UpdateRange(int from, int to, T[] newData, int fromData = 0)
     {
         newData = newData ?? throw new ArgumentNullException(nameof(newData));
 
@@ -170,15 +170,15 @@ public class SegmentedTree<T>
     /// <param name="newData">The values to copy into the source array.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void updateData(int from, T[] newData) =>
-        updateRange(from, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
+    public void UpdateData(int from, T[] newData) =>
+        UpdateRange(from, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
 
     /// <summary>Replaces all source values with <paramref name="newData"/>.</summary>
     /// <param name="newData">The replacement source values.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void updateData(T[] newData) =>
-        updateRange(0, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
+    public void UpdateData(T[] newData) =>
+        UpdateRange(0, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
 
     /// <summary>Rebuilds the segment tree asynchronously on a worker thread.</summary>
     public void UpdateTreesInBackground() => _ = Task.Run(UpdateTrees);
