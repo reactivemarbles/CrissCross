@@ -28,40 +28,59 @@
     <!-- Include PDB in the built .nupkg -->
     <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
     <IncludePackageReferencesDuringMarkupCompilation>true</IncludePackageReferencesDuringMarkupCompilation>
-    <CrissCrossCoreTargetFrameworks>net10.0;net11.0</CrissCrossCoreTargetFrameworks>
-    <CrissCrossAvaloniaTargetFrameworks>net10.0;net11.0</CrissCrossAvaloniaTargetFrameworks>
-    <CrissCrossWebviewTargetFrameworks>net47;net471;net472;net48;net481;net10.0-windows;net11.0-windows</CrissCrossWebviewTargetFrameworks>
-    <CrissCrossWinTargetFrameworks>$(CrissCrossWebviewTargetFrameworks);net10.0-windows10.0.19041.0;net11.0-windows10.0.19041.0</CrissCrossWinTargetFrameworks>
-    <!-- SkiaSharp's modern WPF assets require Windows 10 version 19041. -->
-    <CrissCrossWpfPlotTargetFrameworks>net47;net471;net472;net48;net481;net10.0-windows10.0.19041.0;net11.0-windows10.0.19041.0</CrissCrossWpfPlotTargetFrameworks>
-    <CrissCrossCoreTargetFrameworks>$(CrissCrossCoreTargetFrameworks);$(CrissCrossWinTargetFrameworks)</CrissCrossCoreTargetFrameworks>
-    <!-- Windows heads compile on every OS. -->
+    <!-- Enable building Windows-specific targets on non-Windows platforms -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
-  <!-- MAUI target frameworks. Apple heads build on macOS and Windows; every other head builds everywhere. -->
   <PropertyGroup>
-    <MauiLibraryTargetFrameworks>net10.0;net10.0-android;net11.0;net11.0-android;net10.0-windows10.0.19041.0;net11.0-windows10.0.19041.0</MauiLibraryTargetFrameworks>
+    <!-- Granular Target Framework definitions for cross-platform builds -->
+    <CrissCrossModernTargets>net10.0;net11.0</CrissCrossModernTargets>
+    <CrissCrossFrameworkTargets>net47;net471;net472;net48;net481</CrissCrossFrameworkTargets>
+    <CrissCrossDesktopTargets>net10.0-windows;net11.0-windows</CrissCrossDesktopTargets>
+    <CrissCrossWindowsTargets>net10.0-windows10.0.19041.0;net11.0-windows10.0.19041.0</CrissCrossWindowsTargets>
+    <CrissCrossAndroidTargets>net10.0-android;net11.0-android</CrissCrossAndroidTargets>
+    <CrissCrossAppleMobileTargets>net10.0-ios;net10.0-maccatalyst;net11.0-ios;net11.0-maccatalyst</CrissCrossAppleMobileTargets>
+    <CrissCrossAppleTargets>$(CrissCrossAppleMobileTargets);net10.0-tvos;net10.0-macos;net11.0-tvos;net11.0-macos</CrissCrossAppleTargets>
+
+    <!-- Library and application target families -->
+    <CrissCrossAvaloniaTargetFrameworks>$(CrissCrossModernTargets)</CrissCrossAvaloniaTargetFrameworks>
+    <CrissCrossWebviewTargetFrameworks>$(CrissCrossFrameworkTargets);$(CrissCrossDesktopTargets)</CrissCrossWebviewTargetFrameworks>
+    <CrissCrossWinTargetFrameworks>$(CrissCrossWebviewTargetFrameworks);$(CrissCrossWindowsTargets)</CrissCrossWinTargetFrameworks>
+    <!-- SkiaSharp's modern WPF assets require Windows 10 version 19041. -->
+    <CrissCrossWpfPlotTargetFrameworks>$(CrissCrossFrameworkTargets);$(CrissCrossWindowsTargets)</CrissCrossWpfPlotTargetFrameworks>
+    <CrissCrossCoreTargetFrameworks>$(CrissCrossModernTargets);$(CrissCrossWinTargetFrameworks)</CrissCrossCoreTargetFrameworks>
+    <MauiLibraryTargetFrameworks>$(CrissCrossModernTargets);$(CrissCrossAndroidTargets);$(CrissCrossWindowsTargets)</MauiLibraryTargetFrameworks>
     <MauiPlotTargetFrameworks>$(MauiLibraryTargetFrameworks)</MauiPlotTargetFrameworks>
-    <MauiAppTargetFrameworks>net10.0-android;net10.0-windows10.0.19041.0</MauiAppTargetFrameworks>
-  </PropertyGroup>
-  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Linux'))">
-    <MauiLibraryTargetFrameworks>$(MauiLibraryTargetFrameworks);net10.0-ios;net10.0-tvos;net10.0-macos;net10.0-maccatalyst;net11.0-ios;net11.0-tvos;net11.0-macos;net11.0-maccatalyst</MauiLibraryTargetFrameworks>
-    <MauiPlotTargetFrameworks>$(MauiPlotTargetFrameworks);net10.0-ios;net10.0-maccatalyst;net11.0-ios;net11.0-maccatalyst</MauiPlotTargetFrameworks>
+    <MauiAppTargetFrameworks>$(CrissCrossAndroidTargets);$(CrissCrossWindowsTargets)</MauiAppTargetFrameworks>
   </PropertyGroup>
 
-  <!-- The Windows example apps run self-contained on Windows. Elsewhere nothing is self-contained, because
-       embedding that manifest runs mt.exe, a Windows tool. -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) And ('$(MSBuildProjectName)' == 'CrissCross.Maui.Plot.Example' Or '$(MSBuildProjectName)' == 'CrissCross.Maui.UI.Gallery')">
-    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
-  </PropertyGroup>
-  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) Or '$(MSBuildProjectName)' == 'CrissCross.MAUI.Benchmarks'">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-  </PropertyGroup>
-  <!-- MSIX packaging calls the Windows kernel, so apps build unpackaged off-Windows. -->
-  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsPackageType>None</WindowsPackageType>
-  </PropertyGroup>
+  <!-- Apple targets build on macOS and Windows only. Off-Windows nothing is self-contained or MSIX packaged,
+       because embedding that manifest runs mt.exe and packaging calls the Windows kernel. -->
+  <Choose>
+    <When Condition="$([MSBuild]::IsOsPlatform('Windows'))">
+      <PropertyGroup>
+        <MauiLibraryTargetFrameworks>$(MauiLibraryTargetFrameworks);$(CrissCrossAppleTargets)</MauiLibraryTargetFrameworks>
+        <MauiPlotTargetFrameworks>$(MauiPlotTargetFrameworks);$(CrissCrossAppleMobileTargets)</MauiPlotTargetFrameworks>
+        <WindowsAppSDKSelfContained Condition="'$(MSBuildProjectName)' == 'CrissCross.Maui.Plot.Example' or '$(MSBuildProjectName)' == 'CrissCross.Maui.UI.Gallery'">true</WindowsAppSDKSelfContained>
+        <WindowsAppSDKSelfContained Condition="'$(MSBuildProjectName)' == 'CrissCross.MAUI.Benchmarks'">false</WindowsAppSDKSelfContained>
+      </PropertyGroup>
+    </When>
+    <When Condition="$([MSBuild]::IsOsPlatform('OSX'))">
+      <PropertyGroup>
+        <MauiLibraryTargetFrameworks>$(MauiLibraryTargetFrameworks);$(CrissCrossAppleTargets)</MauiLibraryTargetFrameworks>
+        <MauiPlotTargetFrameworks>$(MauiPlotTargetFrameworks);$(CrissCrossAppleMobileTargets)</MauiPlotTargetFrameworks>
+        <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+        <WindowsPackageType>None</WindowsPackageType>
+      </PropertyGroup>
+    </When>
+    <Otherwise>
+      <PropertyGroup>
+        <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+        <WindowsPackageType>None</WindowsPackageType>
+      </PropertyGroup>
+    </Otherwise>
+  </Choose>
+
 
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>

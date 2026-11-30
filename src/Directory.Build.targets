@@ -7,12 +7,33 @@
   <!-- XamlCompiler.exe is a Windows tool too. With no WinUI XAML items it never runs, so off-Windows the
        Windows head compiles the C# only. An app's WinUI bootstrapper needs the generated XAML code, so it is
        left out there and the app builds as a library. -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) And '$(UseWPF)' != 'true' And $(TargetFramework.Contains('-windows'))">
-    <Page Remove="@(Page)"/>
-    <ApplicationDefinition Remove="@(ApplicationDefinition)"/>
-    <Compile Remove="Platforms\Windows\App.xaml.cs"/>
-  </ItemGroup>
-  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) And $(TargetFramework.Contains('-windows')) And Exists('$(MSBuildProjectDirectory)\Platforms\Windows\App.xaml')">
-    <OutputType>Library</OutputType>
-  </PropertyGroup>
+  <!-- The Android minimum is API 24 on .NET 11 and for the plot packages, and API 23 otherwise. -->
+  <Choose>
+    <When Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and ($([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0')) or $(MSBuildProjectName.Contains('Plot')))">
+      <PropertyGroup>
+        <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+      </PropertyGroup>
+    </When>
+    <When Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+      <PropertyGroup>
+        <SupportedOSPlatformVersion>23.0</SupportedOSPlatformVersion>
+      </PropertyGroup>
+    </When>
+    <!-- The native relink that SkiaSharp needs ships with the Mono browser runtime. -->
+    <When Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'browser'">
+      <PropertyGroup>
+        <UseMonoRuntime>true</UseMonoRuntime>
+      </PropertyGroup>
+    </When>
+    <When Condition="!$([MSBuild]::IsOSPlatform('Windows')) and '$(UseWPF)' != 'true' and $(TargetFramework.Contains('-windows'))">
+      <ItemGroup>
+        <Page Remove="@(Page)"/>
+        <ApplicationDefinition Remove="@(ApplicationDefinition)"/>
+        <Compile Remove="Platforms\Windows\App.xaml.cs"/>
+      </ItemGroup>
+      <PropertyGroup>
+        <OutputType Condition="Exists('$(MSBuildProjectDirectory)\Platforms\Windows\App.xaml')">Library</OutputType>
+      </PropertyGroup>
+    </When>
+  </Choose>
 </Project>

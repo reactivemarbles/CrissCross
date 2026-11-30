@@ -44,18 +44,18 @@ This is the canonical documentation source for every library project and package
 
 | Library family | Target frameworks |
 | --- | --- |
-| `CrissCross`, `CrissCross.Reactive` | `net8.0`, `net9.0`, `net10.0`, `net11.0`; Windows builds additionally target `net472`, `net48`, `net481`, and `net8.0` through `net11.0` with `-windows10.0.19041.0`. |
-| `CrissCross.Avalonia`, `CrissCross.Avalonia.Reactive` | `net8.0`, `net9.0`, `net10.0`, `net11.0`. |
-| `CrissCross.Avalonia.UI`, `CrissCross.Avalonia.UI.Reactive` | `net8.0`, `net9.0`, `net10.0`, `net11.0`. |
+| `CrissCross`, `CrissCross.Reactive` | `net10.0`, `net11.0`, `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
+| `CrissCross.Avalonia`, `CrissCross.Avalonia.Reactive` | `net10.0`, `net11.0`. |
+| `CrissCross.Avalonia.UI`, `CrissCross.Avalonia.UI.Reactive` | `net10.0`, `net11.0`. |
 | `CrissCross.Avalonia.Plot`, `CrissCross.Avalonia.Plot.Reactive` | `net10.0`, `net11.0`. |
 | `CrissCross.MAUI`, `CrissCross.MAUI.Reactive` | .NET 10 and 11: neutral, Android, iOS, Mac Catalyst, macOS, tvOS, and Windows (`-windows10.0.19041.0`). |
 | `CrissCross.Maui.Plot`, `CrissCross.Maui.Plot.Reactive` | .NET 10 and 11: neutral, Android, iOS, Mac Catalyst, and Windows (`-windows10.0.19041.0`). |
 | `CrissCross.Maui.UI`, `CrissCross.Maui.UI.Reactive` | The same .NET 10 and 11 MAUI target family as `CrissCross.MAUI`. |
-| `CrissCross.WinForms`, `CrissCross.WinForms.Reactive` | `net472`, `net48`, `net481`, and `net8.0` through `net11.0` with `-windows10.0.19041.0`. |
-| `CrissCross.WPF`, `CrissCross.WPF.Reactive` | `net472`, `net48`, `net481`, and `net8.0` through `net11.0` with `-windows10.0.19041.0`. |
+| `CrissCross.WinForms`, `CrissCross.WinForms.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
+| `CrissCross.WPF`, `CrissCross.WPF.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
 | `CrissCross.WPF.Plot`, `CrissCross.WPF.Plot.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. Modern .NET targets require Windows 10 version 19041 or newer. |
-| `CrissCross.WPF.UI`, `CrissCross.WPF.UI.Reactive` | `net472`, `net48`, `net481`, and `net8.0` through `net11.0` with `-windows10.0.19041.0`. |
-| `CrissCross.WPF.WebView2`, `CrissCross.WPF.WebView2.Reactive` | `net472`, `net48`, `net481`, `net8.0-windows`, `net9.0-windows`, `net10.0-windows`, and `net11.0-windows`. |
+| `CrissCross.WPF.UI`, `CrissCross.WPF.UI.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
+| `CrissCross.WPF.WebView2`, `CrissCross.WPF.WebView2.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, and `net11.0-windows`. |
 
 `CrissCross.Plot.Core` enables trimming and Native AOT analyzers on `net10.0` and `net11.0`. `Palette.GetPalettes()` and `Colormap.GetColormaps()` use explicit built-in registries, so these APIs do not require reflection for built-in types. Add new built-in palettes and colormaps to their respective registries.
 

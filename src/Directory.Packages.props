@@ -1,23 +1,56 @@
-<?xml version="1.0" encoding="utf-8"?>
 <Project>
-  <PropertyGroup>
+  <PropertyGroup Label="Central Package Management">
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <AvaloniaVersion>12.2.0</AvaloniaVersion>
-    <ReactiveUIVersion>28.0.0</ReactiveUIVersion>
-    <ReactiveUIBindingVersion>12.2.0</ReactiveUIBindingVersion>
-    <ReactiveUIPrimitivesVersion>10.4.0</ReactiveUIPrimitivesVersion>
-    <DotNet10Version>10.0.15</DotNet10Version>
-    <DotNet11Version>11.0.0</DotNet11Version>
-    <ExtensionsHostingVersion>7.0.1</ExtensionsHostingVersion>
-    <ReactiveListVersion>6.1.0</ReactiveListVersion>
-    <RoslynAnalyzers>5.2.0</RoslynAnalyzers>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- Schema validation for native Word document tests only. -->
-    <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
-    <!-- Avalonia Packages -->
+  <PropertyGroup Label="Shared Version Variables">
+    <AvaloniaVersion>12.2.0</AvaloniaVersion>
+    <ReactiveUIVersion>28.0.0</ReactiveUIVersion>
+    <BindingVersion>12.2.0</BindingVersion>
+    <PrimitivesVersion>10.4.0</PrimitivesVersion>
+    <ExtensionsHostingVersion>7.0.1</ExtensionsHostingVersion>
+    <ReactiveListVersion>6.1.0</ReactiveListVersion>
+    <SkiaSharpVersion>4.158.0</SkiaSharpVersion>
+    <!-- StyleSharp.Analyzers, PerformanceSharp.Analyzers and SecuritySharp.Analyzers ship from the
+         same release pipeline and always share a version. -->
+    <RoslynCommonAnalyzersVersion>5.2.0</RoslynCommonAnalyzersVersion>
+    <XamarinAndroidXComposeVersion>1.12.1</XamarinAndroidXComposeVersion>
+    <XamarinAndroidXLifecycleVersion>2.11.0.1</XamarinAndroidXLifecycleVersion>
+  </PropertyGroup>
+
+  <!-- SkiaSharp's WPF views use OpenTK 3 on .NET Framework and OpenTK 4 on modern .NET.
+       GLWpfControl 3.3.1 and 4.3.4+ are signed and cannot satisfy SkiaSharp's unsigned assembly reference. -->
+  <Choose>
+    <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+      <PropertyGroup Label="Framework-Aligned Versions">
+        <MauiVersion>11.0.10</MauiVersion>
+        <MicrosoftExtensionsVersion>11.0.0</MicrosoftExtensionsVersion>
+        <SystemDrawingCommonVersion>11.0.0</SystemDrawingCommonVersion>
+        <OpenTKVersion>4.9.4</OpenTKVersion>
+        <OpenTKGLWpfControlVersion>4.3.3</OpenTKGLWpfControlVersion>
+      </PropertyGroup>
+    </When>
+    <When Condition="$(TargetFramework.StartsWith('net4'))">
+      <PropertyGroup Label="Framework-Aligned Versions">
+        <MicrosoftExtensionsVersion>10.0.15</MicrosoftExtensionsVersion>
+        <SystemDrawingCommonVersion>10.0.15</SystemDrawingCommonVersion>
+        <OpenTKVersion>3.3.3</OpenTKVersion>
+        <OpenTKGLWpfControlVersion>3.3.0</OpenTKGLWpfControlVersion>
+      </PropertyGroup>
+    </When>
+    <Otherwise>
+      <PropertyGroup Label="Framework-Aligned Versions">
+        <MauiVersion>10.0.130</MauiVersion>
+        <MicrosoftExtensionsVersion>10.0.15</MicrosoftExtensionsVersion>
+        <SystemDrawingCommonVersion>10.0.15</SystemDrawingCommonVersion>
+        <OpenTKVersion>4.9.4</OpenTKVersion>
+        <OpenTKGLWpfControlVersion>4.3.3</OpenTKGLWpfControlVersion>
+      </PropertyGroup>
+    </Otherwise>
+  </Choose>
+
+  <ItemGroup Label="Avalonia">
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Android" Version="$(AvaloniaVersion)" />
@@ -28,8 +61,9 @@
     <PackageVersion Include="Avalonia.iOS" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
 
-    <!-- ReactiveUI Packages -->
+  <ItemGroup Label="ReactiveUI">
     <PackageVersion Include="ReactiveUI" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.Core" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.Reactive" Version="$(ReactiveUIVersion)" />
@@ -41,41 +75,54 @@
     <PackageVersion Include="ReactiveUI.WinForms.Reactive" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.WPF" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.WPF.Reactive" Version="$(ReactiveUIVersion)" />
-    <PackageVersion Include="ReactiveUI.Binding" Version="$(ReactiveUIBindingVersion)" />
-    <PackageVersion Include="ReactiveUI.Binding.Reactive" Version="$(ReactiveUIBindingVersion)" />
-    <PackageVersion Include="ReactiveUI.Binding.Wpf" Version="$(ReactiveUIBindingVersion)" />
-    <PackageVersion Include="ReactiveUI.Binding.Wpf.Reactive" Version="$(ReactiveUIBindingVersion)" />
-    <PackageVersion Include="ReactiveUI.Disposables" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives.Core" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives.Reactive" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives.Async.Reactive" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives.Wpf" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives.WinForms" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives.Maui" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives.Maui.Reactive" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="$(ReactiveUIPrimitivesVersion)" />
+  </ItemGroup>
 
-    <!-- Microsoft Packages -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(DotNet11Version)" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(DotNet11Version)" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(DotNet11Version)" />
-    <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.10" Condition="$(TargetFramework.StartsWith('net11'))" />
-    <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.130" Condition="$(TargetFramework.StartsWith('net10'))" />
-    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
-    <PackageVersion Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
-    <PackageVersion Include="System.Drawing.Common" Version="$(DotNet11Version)" Condition="$(TargetFramework.StartsWith('net11'))" />
-    <PackageVersion Include="System.Drawing.Common" Version="$(DotNet10Version)" Condition="!$(TargetFramework.StartsWith('net11'))" />
-    <PackageVersion Include="Microsoft.Bcl.Memory" Version="$(DotNet10Version)" />
+  <ItemGroup Label="ReactiveUI Binding">
+    <PackageVersion Include="ReactiveUI.Binding" Version="$(BindingVersion)" />
+    <PackageVersion Include="ReactiveUI.Binding.Reactive" Version="$(BindingVersion)" />
+    <PackageVersion Include="ReactiveUI.Binding.Wpf" Version="$(BindingVersion)" />
+    <PackageVersion Include="ReactiveUI.Binding.Wpf.Reactive" Version="$(BindingVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="ReactiveUI Primitives">
+    <PackageVersion Include="ReactiveUI.Disposables" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives.Core" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives.Reactive" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives.Async.Reactive" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives.Wpf" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives.WinForms" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives.Maui" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives.Maui.Reactive" Version="$(PrimitivesVersion)" />
+    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="$(PrimitivesVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="ReactiveUI Source Generators">
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Microsoft Extensions / Runtime">
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Bcl.Memory" Version="10.0.15" />
     <PackageVersion Include="System.Buffers" Version="4.6.1" />
     <PackageVersion Include="System.Memory" Version="4.6.3" />
     <PackageVersion Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
+  </ItemGroup>
 
-    <!-- Source Generators (PrivateAssets) -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
+  <ItemGroup Label="Platform - Windows / WPF">
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageVersion Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
+    <PackageVersion Include="System.Drawing.Common" Version="$(SystemDrawingCommonVersion)" />
+  </ItemGroup>
 
-    <!-- Other UI/Framework Packages -->
+  <ItemGroup Label="Platform - MAUI">
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="UI Libraries">
     <PackageVersion Include="AngleSharp" Version="1.11.0" />
     <PackageVersion Include="CP.Extensions.Hosting.ReactiveUI.Wpf" Version="$(ExtensionsHostingVersion)" />
     <PackageVersion Include="CP.Extensions.Hosting.ReactiveUI.Avalonia" Version="$(ExtensionsHostingVersion)" />
@@ -88,55 +135,60 @@
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="ReactiveList" Version="$(ReactiveListVersion)" />
     <PackageVersion Include="ReactiveList.Reactive" Version="$(ReactiveListVersion)" />
+  </ItemGroup>
 
-    <!-- Plot Packages -->
-    <PackageVersion Include="SkiaSharp" Version="4.158.0" />
-    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.158.0" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.158.0" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.0" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.158.0" />
-    <PackageVersion Include="SkiaSharp.Views.Maui.Controls" Version="4.158.0" />
+  <ItemGroup Label="Plot">
+    <PackageVersion Include="SkiaSharp" Version="$(SkiaSharpVersion)" />
+    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="$(SkiaSharpVersion)" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="$(SkiaSharpVersion)" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="$(SkiaSharpVersion)" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.WebAssembly" Version="$(SkiaSharpVersion)" />
+    <PackageVersion Include="SkiaSharp.Views.Maui.Controls" Version="$(SkiaSharpVersion)" />
+    <PackageVersion Include="SkiaSharp.Views.WPF" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0" />
     <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0" />
-    <!-- SkiaSharp's WPF views use OpenTK 3 on .NET Framework and OpenTK 4 on modern .NET.
-         GLWpfControl 3.3.1 and 4.3.4+ are signed and cannot satisfy SkiaSharp's unsigned assembly reference. -->
-    <PackageVersion Include="OpenTK" Version="3.3.3" Condition="$(TargetFramework.StartsWith('net4'))" />
-    <PackageVersion Include="OpenTK" Version="4.9.4" Condition="!$(TargetFramework.StartsWith('net4'))" />
-    <PackageVersion Include="OpenTK.GLWpfControl" Version="3.3.0" Condition="$(TargetFramework.StartsWith('net4'))" />
-    <PackageVersion Include="OpenTK.GLWpfControl" Version="4.3.3" Condition="!$(TargetFramework.StartsWith('net4'))" />
-    <PackageVersion Include="SkiaSharp.Views.WPF" Version="4.158.0" />
+    <PackageVersion Include="OpenTK" Version="$(OpenTKVersion)" />
+    <PackageVersion Include="OpenTK.GLWpfControl" Version="$(OpenTKGLWpfControlVersion)" />
+  </ItemGroup>
 
-    <!-- Polyfill for .NET Framework -->
-    <PackageVersion Include="Polyfill" Version="12.0.0" Condition="$(TargetFramework.StartsWith('net4'))" />
+  <ItemGroup Label="Polyfills">
+    <PackageVersion Include="Polyfill" Version="12.0.0" />
+  </ItemGroup>
 
-    <!-- Testing Packages -->
-    <PackageVersion Include="TUnit" Version="1.90.0" Condition="$(IsTestProject)" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" Condition="$(IsTestProject)" />
-    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" Condition="$(IsTestProject)" />
-    <PackageVersion Include="PublicApiGenerator" Version="11.5.4" Condition="$(IsTestProject)" />
-    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" Condition="!$(IsTestProject)" />
-
-    <PackageVersion Include="MinVer" Version="8.0.0" />
-    <PackageVersion Include="StyleSharp.Analyzers" Version="$(RoslynAnalyzers)" />
-    <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynAnalyzers)" />
-    <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynAnalyzers)" />
-    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
-
-    <!-- Benchmarking -->
+  <ItemGroup Label="Testing">
+    <PackageVersion Include="TUnit" Version="1.90.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="PublicApiGenerator" Version="11.5.4" />
+    <!-- Schema validation for native Word document tests only. -->
+    <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+  </ItemGroup>
 
-    <!-- Android Specific -->
-    <PackageVersion Include="Xamarin.AndroidX.Compose.Runtime.Annotation" Version="1.12.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Android" Version="1.12.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm" Version="1.12.1" />
+  <ItemGroup Label="Analyzers">
+    <PackageVersion Include="StyleSharp.Analyzers" Version="$(RoslynCommonAnalyzersVersion)" />
+    <PackageVersion Include="PerformanceSharp.Analyzers" Version="$(RoslynCommonAnalyzersVersion)" />
+    <PackageVersion Include="SecuritySharp.Analyzers" Version="$(RoslynCommonAnalyzersVersion)" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
+  </ItemGroup>
+
+  <ItemGroup Label="Build / SourceLink / Versioning">
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Platform - Android">
+    <PackageVersion Include="Xamarin.AndroidX.Compose.Runtime.Annotation" Version="$(XamarinAndroidXComposeVersion)" />
+    <PackageVersion Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Android" Version="$(XamarinAndroidXComposeVersion)" />
+    <PackageVersion Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm" Version="$(XamarinAndroidXComposeVersion)" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0.3" />
-    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.0.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState" Version="2.11.0.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="2.11.0.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.LiveData.Core" Version="2.11.0.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx" Version="2.11.0.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="2.11.0.1" />
-    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.11.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Process" Version="$(XamarinAndroidXLifecycleVersion)" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState" Version="$(XamarinAndroidXLifecycleVersion)" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="$(XamarinAndroidXLifecycleVersion)" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.LiveData.Core" Version="$(XamarinAndroidXLifecycleVersion)" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx" Version="$(XamarinAndroidXLifecycleVersion)" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="$(XamarinAndroidXLifecycleVersion)" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="$(XamarinAndroidXLifecycleVersion)" />
     <PackageVersion Include="Xamarin.AndroidX.SavedState.SavedState.Ktx" Version="1.5.0.1" />
     <PackageVersion Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
   </ItemGroup>

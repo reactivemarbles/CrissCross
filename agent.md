@@ -191,7 +191,7 @@ See `docs/RxSchedulers.md`.
 
 ## AOT Guidance (Critical)
 
-This repository targets net8.0+ and supports AOT/trimming scenarios.
+This repository targets net10.0, net11.0 and .NET Framework 4.7 to 4.8.1, and supports AOT/trimming scenarios.
 
 ### Primary Rule: Avoid Reflection Paths
 
