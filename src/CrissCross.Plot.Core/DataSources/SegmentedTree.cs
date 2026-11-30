@@ -7,8 +7,11 @@ using System.Threading.Tasks;
 
 namespace CrissCross.Plot.DataSources;
 
-/// <summary>Stores paired min/max values in a segment tree for range queries.</summary>
-/// <typeparam name="T">The comparable value type stored in the tree.</typeparam>
+/// <summary>
+/// Finds the lowest and highest values in a range of an array quickly, using a segment tree.
+/// A segment tree is a set of stored minimum and maximum values for ever larger blocks of the array.
+/// </summary>
+/// <typeparam name="T">The type of the values. It must be a value type that can be compared and converted to a <see cref="double"/>.</typeparam>
 [System.Diagnostics.DebuggerDisplay("SegmentedTree: {SourceArray}")]
 public class SegmentedTree<T>
     where T : struct, IComparable
@@ -38,7 +41,10 @@ public class SegmentedTree<T>
     private static readonly Func<T, T, bool> _greaterThanExp = static (left, right) =>
         Comparer<T>.Default.Compare(left, right) > 0;
 
-    /// <summary>Indicates whether the segment tree has been built for the current source array.</summary>
+    /// <summary>
+    /// Whether the segment tree is built and range queries may use it. It is <see langword="false"/> before the first build and while a rebuild runs.
+    /// When it is <see langword="false"/>, range queries read the source array directly.
+    /// </summary>
     [SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
     [SuppressMessage("StyleSharp", "SST1202", Justification = "Static helper fields must precede instance members under SST1204, and this existing public field must remain public.")]
     public bool TreesReady;
@@ -55,8 +61,8 @@ public class SegmentedTree<T>
     /// <summary>Number of leaves in the padded segment-tree representation.</summary>
     private int _n;
 
-    /// <summary>Initializes a new instance of the <see cref="SegmentedTree{T}"/> class.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value type cannot be converted to a double.</exception>
+    /// <summary>Initializes a new instance of the <see cref="SegmentedTree{T}"/> class. The source array starts empty, so set it before you query the tree.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><typeparamref name="T"/> cannot be converted to a <see cref="double"/>.</exception>
     public SegmentedTree()
     {
         try
@@ -70,8 +76,12 @@ public class SegmentedTree<T>
         }
     }
 
-    /// <summary>Gets or sets the source values and rebuilds the segment tree.</summary>
+    /// <summary>
+    /// Gets or sets the array of values that the tree covers. Setting it rebuilds the tree on the calling thread.
+    /// The array is not copied, so the update methods change it.
+    /// </summary>
     /// <exception cref="ArgumentNullException">The assigned array is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The assigned array is empty or has more than 1,073,741,824 values.</exception>
     [SuppressMessage("StyleSharp", "SST2305", Justification = "The settable property is part of the existing public API and remains the supported way to replace the source array.")]
     public T[] SourceArray
     {
@@ -83,19 +93,20 @@ public class SegmentedTree<T>
         }
     }
 
-    /// <summary>Sets the source values and rebuilds the segment tree on a worker thread.</summary>
-    /// <param name="data">The values to store.</param>
+    /// <summary>Replaces the source array and rebuilds the segment tree on a thread pool thread.</summary>
+    /// <param name="data">The new source array. It is not copied.</param>
     /// <returns>A task that completes when the tree has been rebuilt.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="data"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="data"/> is empty or too large. The returned task reports this error.</exception>
     public async Task SetSourceAsync(T[] data)
     {
         _sourceArray = data ?? throw new ArgumentNullException(nameof(data));
         await Task.Run(UpdateTrees);
     }
 
-    /// <summary>Replaces one source value and updates its segment-tree ancestors.</summary>
-    /// <param name="index">The index of the value to replace.</param>
-    /// <param name="newValue">The replacement value.</param>
+    /// <summary>Replaces one value in the source array and updates the stored minimum and maximum values that cover it. Build the tree before you call this method.</summary>
+    /// <param name="index">The zero-based index of the value to replace.</param>
+    /// <param name="newValue">The new value.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is outside the source array.</exception>
     public void UpdateElement(int index, T newValue)
     {
@@ -127,12 +138,13 @@ public class SegmentedTree<T>
         UpdateAncestors(nodeIndex / TreeBranchingFactor, updateMinimum: false);
     }
 
-    /// <summary>Updates the source range and recalculates affected segment-tree nodes.</summary>
-    /// <param name="from">The first source index to replace, inclusive.</param>
-    /// <param name="to">The first source index not to replace.</param>
-    /// <param name="newData">The array containing replacement values.</param>
-    /// <param name="fromData">The index in <paramref name="newData"/> from which to copy.</param>
+    /// <summary>Copies new values into part of the source array and updates the affected parts of the tree. Build the tree before you call this method.</summary>
+    /// <param name="from">The first source index to replace. This index is included.</param>
+    /// <param name="to">The index where replacement stops. This index is not replaced.</param>
+    /// <param name="newData">The array that holds the new values.</param>
+    /// <param name="fromData">The index in <paramref name="newData"/> of the first value to copy. The default is 0.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
+    /// <exception cref="IndexOutOfRangeException">The requested range does not fit in the source array, <paramref name="newData"/> or the tree.</exception>
     [SuppressMessage("StyleSharp", "SST2309", Justification = "The optional parameter default is part of the existing public API and is retained for source compatibility.")]
     public void UpdateRange(int from, int to, T[] newData, int fromData = 0)
     {
@@ -165,26 +177,34 @@ public class SegmentedTree<T>
         UpdateRangeAncestors(firstAncestor, lastAncestor);
     }
 
-    /// <summary>Updates source values starting at <paramref name="from"/>.</summary>
+    /// <summary>
+    /// Replaces source values from index <paramref name="from"/> up to, but not including, the index equal to the length of <paramref name="newData"/>.
+    /// Values are read from the start of <paramref name="newData"/>.
+    /// </summary>
     /// <param name="from">The first source index to replace.</param>
-    /// <param name="newData">The values to copy into the source array.</param>
+    /// <param name="newData">The new values. Its length also sets where replacement stops.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
+    /// <exception cref="IndexOutOfRangeException">The range does not fit in the source array or the tree.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateData(int from, T[] newData) =>
         UpdateRange(from, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
 
-    /// <summary>Replaces all source values with <paramref name="newData"/>.</summary>
-    /// <param name="newData">The replacement source values.</param>
+    /// <summary>
+    /// Copies <paramref name="newData"/> over the source array, starting at index 0, and updates the tree.
+    /// A shorter array replaces only the first values. To change the array length, set <see cref="SourceArray"/>.
+    /// </summary>
+    /// <param name="newData">The new values.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
+    /// <exception cref="IndexOutOfRangeException">The new values do not fit in the source array or the tree.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateData(T[] newData) =>
         UpdateRange(0, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
 
-    /// <summary>Rebuilds the segment tree asynchronously on a worker thread.</summary>
+    /// <summary>Starts a rebuild of the segment tree on a thread pool thread and returns without waiting. Errors from the rebuild are not reported to the caller.</summary>
     public void UpdateTreesInBackground() => _ = Task.Run(UpdateTrees);
 
-    /// <summary>Builds the segment tree for the current source array.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The source is empty or exceeds the supported tree capacity.</exception>
+    /// <summary>Builds the segment tree for the current source array on the calling thread.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The source array is empty or has more than 1,073,741,824 values.</exception>
     public void UpdateTrees()
     {
         TreesReady = false;
@@ -244,11 +264,16 @@ public class SegmentedTree<T>
         TreesReady = true;
     }
 
-    /// <summary>Returns the minimum and maximum values in the requested source range.</summary>
+    /// <summary>
+    /// Finds the lowest and highest values in a range of the source array.
+    /// When <see cref="TreesReady"/> is <see langword="true"/>, the value at index <paramref name="r"/> is included.
+    /// Otherwise the array is read directly and that value is left out, unless <paramref name="r"/> equals <paramref name="l"/>.
+    /// </summary>
     /// <param name="l">The first source index in the range.</param>
-    /// <param name="r">The ending source index used by the existing range-query convention.</param>
-    /// <param name="lowestValue">Receives the minimum value converted to a double.</param>
-    /// <param name="highestValue">Receives the maximum value converted to a double.</param>
+    /// <param name="r">The last source index of the range. See the summary for whether this index is included.</param>
+    /// <param name="lowestValue">Receives the lowest value, converted to a double.</param>
+    /// <param name="highestValue">Receives the highest value, converted to a double.</param>
+    /// <exception cref="IndexOutOfRangeException">An index that is read is outside the source array.</exception>
     public void MinMaxRangeQuery(int l, int r, out double lowestValue, out double highestValue)
     {
         if (!TreesReady)
@@ -260,9 +285,9 @@ public class SegmentedTree<T>
         MinMaxTreeRangeQuery(l, r, out lowestValue, out highestValue);
     }
 
-    /// <summary>Calculates a range minimum and maximum directly from the source array.</summary>
-    /// <param name="l">The first source index in the range.</param>
-    /// <param name="r">The ending source index used by the existing range-query convention.</param>
+    /// <summary>Finds the lowest and highest values by reading the source array directly.</summary>
+    /// <param name="l">The first source index in the range. Its value is always included.</param>
+    /// <param name="r">The index where reading stops. This index is not read.</param>
     /// <param name="lowestValue">Receives the minimum value converted to a double.</param>
     /// <param name="highestValue">Receives the maximum value converted to a double.</param>
     private void MinMaxSourceRangeQuery(int l, int r, out double lowestValue, out double highestValue)
@@ -287,9 +312,9 @@ public class SegmentedTree<T>
         highestValue = NumericConversion.GenericToDouble(ref highestValueT);
     }
 
-    /// <summary>Calculates a range minimum and maximum using the segment tree.</summary>
+    /// <summary>Finds the lowest and highest values using the segment tree.</summary>
     /// <param name="l">The first source index in the range.</param>
-    /// <param name="r">The ending source index used by the existing range-query convention.</param>
+    /// <param name="r">The last source index in the range. This index is included.</param>
     /// <param name="lowestValue">Receives the minimum value converted to a double.</param>
     /// <param name="highestValue">Receives the maximum value converted to a double.</param>
     private void MinMaxTreeRangeQuery(int l, int r, out double lowestValue, out double highestValue)
@@ -341,7 +366,7 @@ public class SegmentedTree<T>
         highestValue = NumericConversion.GenericToDouble(ref highestValueT);
     }
 
-    /// <summary>Recalculates the ancestors of a node until reaching an unchanged aggregate.</summary>
+    /// <summary>Recalculates a node and the nodes above it. It stops at the first node whose value does not change.</summary>
     /// <param name="nodeIndex">The first node index to recalculate.</param>
     /// <param name="updateMinimum"><see langword="true"/> to update minimum nodes; otherwise update maximum nodes.</param>
     private void UpdateAncestors(int nodeIndex, bool updateMinimum)

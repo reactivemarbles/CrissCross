@@ -12,19 +12,22 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Represents a slider for selecting hue values from 0-360.</summary>
+/// <summary>A slider for selecting a hue from 0 to 360 degrees. A hue is a position on the colour wheel.</summary>
 [System.Diagnostics.DebuggerDisplay("HueSlider: {SelectedHue}")]
 public class HueSlider : RangeBase
 {
-    /// <summary>Property for <see cref="SelectedHue"/>.</summary>
+    /// <summary>Identifies the <see cref="SelectedHue"/> styled property.</summary>
     public static readonly StyledProperty<double> SelectedHueProperty =
         AvaloniaProperty.Register<HueSlider, double>(nameof(SelectedHue), 0.0);
 
-    /// <summary>Property for <see cref="SelectedColor"/>.</summary>
+    /// <summary>Identifies the <see cref="SelectedColor"/> styled property.</summary>
     public static readonly StyledProperty<Color> SelectedColorProperty =
         AvaloniaProperty.Register<HueSlider, Color>(nameof(SelectedColor), Colors.Red);
 
-    /// <summary>Provides the HueSlider member.</summary>
+    /// <summary>
+    /// Initializes static members of the <see cref="HueSlider"/> class.
+    /// It sets the default range to 0 to 360 and keeps the value, hue and colour in step.
+    /// </summary>
     static HueSlider()
     {
         const double hueDegrees = 360.0;
@@ -35,25 +38,31 @@ public class HueSlider : RangeBase
         _ = SelectedHueProperty.Changed.AddClassHandler<HueSlider>(static (x, e) => x.OnSelectedHueChanged(e));
     }
 
-    /// <summary>Gets or sets the selected hue (0-360).</summary>
+    /// <summary>
+    /// Gets or sets the selected hue, in degrees from 0 to 360. The default is 0.
+    /// It stays in step with the slider value, so the slider limits also apply to it.
+    /// </summary>
     public double SelectedHue
     {
         get => GetValue(SelectedHueProperty);
         set => SetValue(SelectedHueProperty, value);
     }
 
-    /// <summary>Gets or sets the selected color based on hue.</summary>
+    /// <summary>
+    /// Gets or sets the colour for the selected hue, at full saturation and half lightness. The default is red.
+    /// The control updates it when the hue changes. Setting it does not change the hue.
+    /// </summary>
     public Color SelectedColor
     {
         get => GetValue(SelectedColorProperty);
         set => SetValue(SelectedColorProperty, value);
     }
 
-    /// <summary>Provides the HslToRgb member.</summary>
-    /// <param name="h">The h value.</param>
-    /// <param name="s">The s value.</param>
-    /// <param name="l">The l value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a hue, saturation and lightness (HSL) colour to a red, green and blue (RGB) colour.</summary>
+    /// <param name="h">The hue, in degrees from 0 to 360.</param>
+    /// <param name="s">The saturation, from 0 to 1.</param>
+    /// <param name="l">The lightness, from 0 to 1.</param>
+    /// <returns>The matching opaque colour.</returns>
     private static Color HslToRgb(double h, double s, double l)
     {
         const double halfScale = 0.5;
@@ -83,11 +92,11 @@ public class HueSlider : RangeBase
         return Color.FromRgb((byte)(r * byteChannelScale), (byte)(g * byteChannelScale), (byte)(b * byteChannelScale));
     }
 
-    /// <summary>Provides the HueToRgb member.</summary>
-    /// <param name="p">The p value.</param>
-    /// <param name="q">The q value.</param>
-    /// <param name="t">The t value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Calculates one RGB colour channel during the HSL conversion.</summary>
+    /// <param name="p">The lower channel level, from 0 to 1.</param>
+    /// <param name="q">The upper channel level, from 0 to 1.</param>
+    /// <param name="t">The hue for this channel, in degrees. A value just outside 0 to 360 is wrapped once.</param>
+    /// <returns>The channel strength, from 0 to 1.</returns>
     private static double HueToRgb(double p, double q, double t)
     {
         const double hueDegrees = 360.0;
@@ -118,22 +127,22 @@ public class HueSlider : RangeBase
         return t < blueHueUpperBound ? p + ((q - p) * (blueHueUpperBound - t) / hueDegreesPerSector) : p;
     }
 
-    /// <summary>Provides the OnValueChanged member.</summary>
+    /// <summary>Copies the new slider value to <see cref="SelectedHue"/> and updates the colour.</summary>
     private void OnValueChanged()
     {
         SelectedHue = Value;
         UpdateSelectedColor();
     }
 
-    /// <summary>Provides the OnSelectedHueChanged member.</summary>
-    /// <param name="e">The e value.</param>
+    /// <summary>Copies the new hue to the slider value and updates the colour.</summary>
+    /// <param name="e">The details of the hue change.</param>
     private void OnSelectedHueChanged(AvaloniaPropertyChangedEventArgs e)
     {
         Value = (double)e.NewValue!;
         UpdateSelectedColor();
     }
 
-    /// <summary>Provides the UpdateSelectedColor member.</summary>
+    /// <summary>Sets <see cref="SelectedColor"/> from the selected hue.</summary>
     private void UpdateSelectedColor()
     {
         const double halfScale = 0.5;

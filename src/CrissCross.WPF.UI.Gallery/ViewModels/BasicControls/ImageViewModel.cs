@@ -4,6 +4,9 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>ImageViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the gallery page that shows image controls.
+/// The page includes the standard WPF image, the CrissCross image and an animated GIF image. This type adds no members of its own.
+/// </summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class ImageViewModel : RxObject;

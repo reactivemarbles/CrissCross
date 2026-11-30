@@ -16,45 +16,46 @@ namespace CrissCross.Maui.Plot;
 #endif
 
 /// <summary>
-/// Provides a user interface component for plotting and interacting with XY signal data on an MAUI desktop platform. Supports
-/// visualization, autoscaling, manual scaling, and real-time mouse coordinate tracking within a MAUI plot.
+/// Provides a user interface component for plotting and interacting with XY signal data on a MAUI desktop platform. It shows
+/// one set of data in a MAUI plot and tracks mouse coordinates in real time.
 /// </summary>
-/// <remarks>This class is intended for use in MAUI applications and supports cross-platform desktops. It enables dynamic plotting
-/// of XY data, including features such as autoscale, manual scale, and interactive crosshair updates based on mouse
+/// <remarks>This class is intended for use in MAUI applications and supports cross-platform desktops. It plots
+/// XY data, stores autoscale and manual scale flags, and updates the crosshair based on mouse
 /// movement. The plotted data and appearance can be customized via constructor parameters and exposed properties.
 /// Thread safety is not guaranteed; all interactions should occur on the UI thread.</remarks>
 [System.Diagnostics.DebuggerDisplay("SignalXY_UI: {Plot}")]
 public partial class SignalXY_UI : RxObject, IPlottableUI
 {
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance settings of the signal, such as name, color and cursor elements.</summary>
     [Reactive]
     private ChartObjects? _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. This class stores the flag but does not scale the plot itself.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. This class stores the flag but does not scale the plot itself.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>A mode number for the caller to use. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to plot. This class does not read it.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to show a fixed number of points. This class does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
     /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class to display an XY signal on the
-    /// specified MauiPlot using the. provided data and appearance settings.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// specified MauiPlot. Automatic scaling is enabled.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="data">The name, Y values (<c>Value</c>), ascending X values (<c>DateTime</c>) and axis number. The axis number is not used.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are null.</exception>
     public SignalXY_UI(
         MauiPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -63,11 +64,12 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class with a chosen automatic scaling flag.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="data">The name, Y values (<c>Value</c>), ascending X values (<c>DateTime</c>) and axis number. The axis number is not used.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are null.</exception>
     public SignalXY_UI(
         MauiPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -77,11 +79,13 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class that follows pointer coordinates.
+    /// Automatic scaling is enabled.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="data">The name, Y values (<c>Value</c>), ascending X values (<c>DateTime</c>) and axis number. The axis number is not used.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates for the cursor elements, or null for no cursor updates.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are null.</exception>
     public SignalXY_UI(
         MauiPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -91,12 +95,13 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class with chosen scaling flags.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="data">The name, Y values (<c>Value</c>), ascending X values (<c>DateTime</c>) and axis number. The axis number is not used.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are null.</exception>
     public SignalXY_UI(
         MauiPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -107,13 +112,15 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
+    /// It plots the data once, adds hidden cursor elements and moves them to the point nearest in X to the pointer.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="data">The name, Y values (<c>Value</c>), ascending X values (<c>DateTime</c>) and axis number. The axis number is not used.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates for the cursor elements, or null for no cursor updates.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are null.</exception>
     public SignalXY_UI(
         MauiPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -190,8 +197,8 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
         PlotLine.Color = Color.FromHex(color);
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases the pointer coordinate subscription, the chart settings and the other resources.</summary>
+    /// <param name="disposing"><c>true</c> to release managed resources; otherwise, <c>false</c>.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

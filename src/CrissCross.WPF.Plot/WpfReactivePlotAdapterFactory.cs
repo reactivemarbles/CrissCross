@@ -27,10 +27,11 @@ internal sealed class WpfReactivePlotAdapterFactory(LiveChartViewModel chart) : 
     /// <summary>Stores the next color index.</summary>
     private int _colorIndex;
 
-    /// <summary>Handles the Create operation.</summary>
-    /// <param name="key">The key value.</param>
-    /// <param name="plotType">The plotType value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates an adapter for one series and gives it the next color in the palette.</summary>
+    /// <param name="key">The identity of the series.</param>
+    /// <param name="plotType">The kind of plot to draw.</param>
+    /// <returns>The new adapter. The caller disposes it to remove the series.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     public IReactivePlotAdapter Create(PlotSeriesKey key, PlotType plotType)
     {
         var color = Colors[_colorIndex];

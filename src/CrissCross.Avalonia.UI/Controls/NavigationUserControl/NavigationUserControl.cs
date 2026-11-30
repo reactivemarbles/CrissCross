@@ -21,7 +21,10 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Hosts a routed Avalonia view-model navigation frame inside a UI user control.</summary>
+/// <summary>
+/// A user control that holds a navigation frame. The frame is the area that shows the view for the current view model.
+/// Content you give the control is moved into the frame.
+/// </summary>
 /// <seealso cref="UserControl" />
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IUseNavigation" />
@@ -33,26 +36,29 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
     public static readonly StyledProperty<object?> ViewModelProperty =
         AvaloniaProperty.Register<NavigationUserControl, object?>(nameof(ViewModel));
 
-    /// <summary>The navigate back is enabled property.</summary>
+    /// <summary>Identifies the <see cref="NavigateBackIsEnabled"/> styled property.</summary>
     public static readonly StyledProperty<bool?> NavigateBackIsEnabledProperty = AvaloniaProperty.Register<
         NavigationUserControl,
         bool?
     >(nameof(NavigateBackIsEnabled), defaultValue: true);
 
-    /// <summary>The navigation frame property.</summary>
+    /// <summary>Identifies the <see cref="NavigationFrame"/> styled property.</summary>
     public static readonly StyledProperty<CoreViewModelRoutedViewHost?> NavigationFrameProperty =
         AvaloniaProperty.Register<NavigationUserControl, CoreViewModelRoutedViewHost?>(nameof(NavigationFrame));
 
-    /// <summary>Stores the navigation Host Name value.</summary>
+    /// <summary>The name of the navigation host, or null if no name has been set or chosen.</summary>
     private string? _navigationHostName;
 
-    /// <summary>Stores a value indicating whether this control is restoring its own content host.</summary>
+    /// <summary>True while the control is changing its own content, so that the change is not handled again.</summary>
     private bool _isUpdatingContent;
 
-    /// <summary>Stores a value indicating whether this control has already disposed its navigation host.</summary>
+    /// <summary>Set to 1 once the control has been disposed; otherwise, 0.</summary>
     private int _disposedValue;
 
-    /// <summary>Initializes static members of the <see cref="NavigationUserControl"/> class.</summary>
+    /// <summary>
+    /// Initializes static members of the <see cref="NavigationUserControl"/> class.
+    /// It configures and registers each new navigation frame.
+    /// </summary>
     static NavigationUserControl() =>
         _ = NavigationFrameProperty.Changed.Subscribe(
             static (e) =>
@@ -67,10 +73,14 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
                 navigationControl.ConfigureNavigationHost(host, nameof(NavigationUserControl));
             });
 
-    /// <summary>Gets an observable indicating whether the host can navigate back.</summary>
+    /// <summary>Gets an observable that reports whether the frame can navigate back. It is null if there is no navigation frame.</summary>
     public IObservable<bool?>? CanNavigateBack => NavigationFrame?.CanNavigateBackObservable;
 
-    /// <summary>Gets or sets the stable routed navigation host name.</summary>
+    /// <summary>
+    /// Gets or sets the name used to find this navigation host. If no host name is stored, the control name is returned.
+    /// Setting null or blank text clears the stored name.
+    /// If a frame exists, the control then uses its name, or a generated name if it has none.
+    /// </summary>
     public string? HostName
     {
         get => _navigationHostName ?? Name;
@@ -86,7 +96,7 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
         }
     }
 
-    /// <summary>Gets or sets a value indicating whether back navigation is enabled.</summary>
+    /// <summary>Gets or sets a value indicating whether back navigation is enabled. The default is true. The value is passed to the navigation frame.</summary>
     public bool? NavigateBackIsEnabled
     {
         get => GetValue(NavigateBackIsEnabledProperty);
@@ -100,7 +110,10 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
         set => SetValue(ViewModelProperty, value);
     }
 
-    /// <summary>Gets the composed routed navigation frame.</summary>
+    /// <summary>
+    /// Gets the navigation frame that the control creates when it is initialized or attached to the visual tree.
+    /// It is null before then and after disposal.
+    /// </summary>
     public CoreViewModelRoutedViewHost? NavigationFrame
     {
         get => GetValue(NavigationFrameProperty);
@@ -124,7 +137,7 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Called when the control finishes initialization.</summary>
+    /// <summary>Runs when the control finishes initialization, and makes sure the navigation frame exists.</summary>
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -162,8 +175,8 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
         HandleContentChanged(change.NewValue);
     }
 
-    /// <summary>Releases managed resources.</summary>
-    /// <param name="disposing">Whether managed resources should be disposed.</param>
+    /// <summary>Removes and disposes the navigation frame. Only the first call has any effect.</summary>
+    /// <param name="disposing">True to dispose managed resources; false to only mark the control as disposed.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposedValue, 1) != 0)

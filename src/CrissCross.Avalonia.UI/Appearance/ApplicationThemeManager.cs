@@ -13,30 +13,33 @@ namespace CrissCross.Reactive.Avalonia.UI.Appearance;
 namespace CrissCross.Avalonia.UI.Appearance;
 #endif
 
-/// <summary>Allows to manage the application theme.</summary>
+/// <summary>Reads and changes the application's theme and accent color.</summary>
 public static class ApplicationThemeManager
 {
-    /// <summary>Provides the _cachedApplicationTheme member.</summary>
+    /// <summary>The last theme that was applied or read, or Unknown before either happens.</summary>
     private static ApplicationTheme _cachedApplicationTheme;
 
-    /// <summary>Provides the _accentColor member.</summary>
+    /// <summary>The current accent color. The default is cornflower blue.</summary>
     private static Color _accentColor = Colors.CornflowerBlue;
 
-    /// <summary>Event triggered when the application's theme is changed.</summary>
+    /// <summary>Occurs when a theme is applied or the accent color is set. It carries the current theme and accent color.</summary>
     public static event EventHandler<ThemeChangedEventArgs>? Changed;
 
-    /// <summary>Gets the Avalonia high contrast theme variant.</summary>
+    /// <summary>Gets the Avalonia theme variant for high contrast. A theme variant is Avalonia's name for a theme. This one falls back to the dark variant.</summary>
     public static ThemeVariant HighContrastThemeVariant { get; } = new("HighContrast", ThemeVariant.Dark);
 
-    /// <summary>Gets the IsHighContrast value.</summary>
-    /// <returns><see langword="true"/> if application uses high contrast theme.</returns>
+    /// <summary>Gets a value indicating whether the application uses the high contrast theme.</summary>
+    /// <returns><see langword="true"/> if the last applied or read theme is high contrast; otherwise, <see langword="false"/>.</returns>
     public static bool IsHighContrast => _cachedApplicationTheme == ApplicationTheme.HighContrast;
 
     /// <summary>Gets the current accent color.</summary>
     public static Color AccentColor => _accentColor;
 
     /// <summary>Gets the current application theme.</summary>
-    /// <returns>The current <see cref="ApplicationTheme"/>.</returns>
+    /// <returns>
+    /// The stored <see cref="ApplicationTheme"/>. If none is stored, this method reads it from Avalonia and stores it.
+    /// It returns the light theme when no Avalonia application is running.
+    /// </returns>
     public static ApplicationTheme GetAppTheme()
     {
         if (_cachedApplicationTheme == ApplicationTheme.Unknown)
@@ -47,14 +50,14 @@ public static class ApplicationThemeManager
         return _cachedApplicationTheme;
     }
 
-    /// <summary>Changes the current application theme.</summary>
-    /// <param name="applicationTheme">Theme to set.</param>
+    /// <summary>Changes the application theme, keeps the current accent color and raises <see cref="Changed"/>.</summary>
+    /// <param name="applicationTheme">The theme to set. <see cref="ApplicationTheme.Unknown"/> does nothing.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Apply(ApplicationTheme applicationTheme) => Apply(applicationTheme, null);
 
-    /// <summary>Changes the current application theme.</summary>
-    /// <param name="applicationTheme">Theme to set.</param>
-    /// <param name="accentColor">Accent color, or <see langword="null"/> to retain the default.</param>
+    /// <summary>Changes the application theme and, optionally, the accent color, then raises <see cref="Changed"/>.</summary>
+    /// <param name="applicationTheme">The theme to set. <see cref="ApplicationTheme.Unknown"/> does nothing, and the accent color also stays the same.</param>
+    /// <param name="accentColor">The new accent color, or <see langword="null"/> to keep the current one.</param>
     public static void Apply(ApplicationTheme applicationTheme, Color? accentColor)
     {
         if (applicationTheme == ApplicationTheme.Unknown)
@@ -84,7 +87,7 @@ public static class ApplicationThemeManager
         Changed?.Invoke(null, new ThemeChangedEventArgs(_cachedApplicationTheme, _accentColor));
     }
 
-    /// <summary>Applies the system theme to the application.</summary>
+    /// <summary>Applies the theme that matches the system theme to the application: dark, high contrast or, in all other cases, light.</summary>
     public static void ApplySystemTheme()
     {
         var systemTheme = SystemThemeManager.GetSystemTheme();
@@ -120,15 +123,15 @@ public static class ApplicationThemeManager
         };
     }
 
-    /// <summary>Checks if the application is currently using a dark theme.</summary>
-    /// <returns><see langword="true"/> if using dark theme.</returns>
+    /// <summary>Checks whether the application uses the dark theme.</summary>
+    /// <returns><see langword="true"/> if the last applied or read theme is dark; otherwise, <see langword="false"/>.</returns>
     public static bool IsDark() => _cachedApplicationTheme == ApplicationTheme.Dark;
 
-    /// <summary>Checks if the application is currently using a light theme.</summary>
-    /// <returns><see langword="true"/> if using light theme.</returns>
+    /// <summary>Checks whether the application uses the light theme.</summary>
+    /// <returns><see langword="true"/> if the last applied or read theme is light; otherwise, <see langword="false"/>.</returns>
     public static bool IsLight() => _cachedApplicationTheme == ApplicationTheme.Light;
 
-    /// <summary>Sets the accent color.</summary>
+    /// <summary>Sets the accent color and raises <see cref="Changed"/>. The theme stays the same.</summary>
     /// <param name="color">The accent color to set.</param>
     public static void SetAccentColor(Color color)
     {
@@ -136,7 +139,7 @@ public static class ApplicationThemeManager
         Changed?.Invoke(null, new ThemeChangedEventArgs(_cachedApplicationTheme, _accentColor));
     }
 
-    /// <summary>Provides the FetchApplicationTheme member.</summary>
+    /// <summary>Reads the theme that Avalonia is using and stores it. It stores the light theme when no application is running.</summary>
     private static void FetchApplicationTheme()
     {
         if (Application.Current is null)

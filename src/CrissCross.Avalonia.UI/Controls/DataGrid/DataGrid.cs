@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the DataGrid member.</summary>
+/// <summary>An items control for data grids that holds shared styles for checkbox columns.</summary>
 /// <remarks>
 /// This control requires the Avalonia.Controls.DataGrid NuGet package to be installed.
 /// Install it separately: dotnet add package Avalonia.Controls.DataGrid.
@@ -19,26 +19,26 @@ namespace CrissCross.Avalonia.UI.Controls;
 [System.Diagnostics.DebuggerDisplay("DataGrid: {CheckBoxColumnElementStyle}")]
 public class DataGrid : ItemsControl
 {
-    /// <summary>Property for <see cref="CheckBoxColumnElementStyle"/>.</summary>
+    /// <summary>Identifies the <see cref="CheckBoxColumnElementStyle"/> styled property.</summary>
     public static readonly StyledProperty<Style?> CheckBoxColumnElementStyleProperty = AvaloniaProperty.Register<
         DataGrid,
         Style?
     >(nameof(CheckBoxColumnElementStyle));
 
-    /// <summary>Property for <see cref="CheckBoxColumnEditingElementStyle"/>.</summary>
+    /// <summary>Identifies the <see cref="CheckBoxColumnEditingElementStyle"/> styled property.</summary>
     public static readonly StyledProperty<Style?> CheckBoxColumnEditingElementStyleProperty = AvaloniaProperty.Register<
         DataGrid,
         Style?
     >(nameof(CheckBoxColumnEditingElementStyle));
 
-    /// <summary>Gets or sets a style to apply to all checkbox columns in the DataGrid.</summary>
+    /// <summary>Gets or sets a style to apply to all checkbox columns in the DataGrid. The default is null.</summary>
     public Style? CheckBoxColumnElementStyle
     {
         get => GetValue(CheckBoxColumnElementStyleProperty);
         set => SetValue(CheckBoxColumnElementStyleProperty, value);
     }
 
-    /// <summary>Gets or sets a style to apply to all checkbox columns in editing mode in the DataGrid.</summary>
+    /// <summary>Gets or sets a style to apply to all checkbox columns in editing mode in the DataGrid. The default is null.</summary>
     public Style? CheckBoxColumnEditingElementStyle
     {
         get => GetValue(CheckBoxColumnEditingElementStyleProperty);

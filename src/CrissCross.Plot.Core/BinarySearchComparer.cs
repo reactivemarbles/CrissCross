@@ -5,10 +5,12 @@ using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot;
 
-/// <summary><see cref="IComparer{T}"/> for various types provided by CrissCross.Plot.</summary>
+/// <summary>
+/// Compares numbers, coordinates and rooted vectors so that sorted data can be searched. Points and vectors are ordered by their horizontal (X) value only.
+/// </summary>
 public sealed class BinarySearchComparer : IComparer<Coordinates>, IComparer<double>, IComparer<RootedCoordinateVector>, IComparer<RootedPixelVector>, IComparer
 {
-    /// <summary>Thread-Safe singleton</summary>
+    /// <summary>The single shared comparer. It is safe to use from several threads.</summary>
     public static readonly BinarySearchComparer Instance = new();
 
     /// <summary>Initializes a new instance of the <see cref="BinarySearchComparer"/> class.</summary>
@@ -16,7 +18,10 @@ public sealed class BinarySearchComparer : IComparer<Coordinates>, IComparer<dou
 
     /// <summary>Gets the default comparer for the specified type.</summary>
     /// <typeparam name="T">The type compared by the returned comparer.</typeparam>
-    /// <returns>The default comparer for <typeparamref name="T"/>.</returns>
+    /// <returns>
+    /// The standard .NET comparer for primitive types, <see cref="Instance"/> for the types it supports, or the standard comparer for types that implement <see cref="IComparable{T}"/>.
+    /// </returns>
+    /// <exception cref="TypeInitializationException"><typeparamref name="T"/> is not a supported type.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
@@ -24,39 +29,39 @@ public sealed class BinarySearchComparer : IComparer<Coordinates>, IComparer<dou
         Justification = "A comparer factory has no value parameter from which the type argument could be inferred.")]
     public static IComparer<T> GetComparer<T>() => GenericComparer<T>.Default;
 
-    /// <summary>Compares coordinate vectors by their horizontal values.</summary>
-    /// <param name="x">The first coordinate vector.</param>
-    /// <param name="y">The second coordinate vector.</param>
-    /// <returns>A value indicating the relative horizontal order.</returns>
+    /// <summary>Compares two coordinates by their horizontal (X) values.</summary>
+    /// <param name="x">The first coordinate.</param>
+    /// <param name="y">The second coordinate.</param>
+    /// <returns>A negative number if <paramref name="x"/> comes first, zero if the X values are equal, or a positive number if <paramref name="y"/> comes first.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Compare(Coordinates x, Coordinates y) => x.X.CompareTo(y.X);
 
     /// <summary>Compares two numeric values.</summary>
     /// <param name="x">The first value.</param>
     /// <param name="y">The second value.</param>
-    /// <returns>A value indicating the relative numeric order.</returns>
+    /// <returns>A negative number if <paramref name="x"/> is smaller, zero if the values are equal, or a positive number if <paramref name="x"/> is larger.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Compare(double x, double y) => x.CompareTo(y);
 
-    /// <summary>Compares rooted pixel vectors by their horizontal coordinates.</summary>
+    /// <summary>Compares two rooted pixel vectors by the horizontal (X) value of their root points.</summary>
     /// <param name="x">The first vector.</param>
     /// <param name="y">The second vector.</param>
-    /// <returns>A value indicating the relative horizontal order.</returns>
+    /// <returns>A negative number if <paramref name="x"/> comes first, zero if the X values are equal, or a positive number if <paramref name="y"/> comes first.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Compare(RootedPixelVector x, RootedPixelVector y) => x.Point.X.CompareTo(y.Point.X);
 
-    /// <summary>Compares rooted coordinate vectors by their horizontal coordinates.</summary>
+    /// <summary>Compares two rooted coordinate vectors by the horizontal (X) value of their root points.</summary>
     /// <param name="x">The first vector.</param>
     /// <param name="y">The second vector.</param>
-    /// <returns>A value indicating the relative horizontal order.</returns>
+    /// <returns>A negative number if <paramref name="x"/> comes first, zero if the X values are equal, or a positive number if <paramref name="y"/> comes first.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int Compare(RootedCoordinateVector x, RootedCoordinateVector y) => x.Point.X.CompareTo(y.Point.X);
 
-    /// <summary>Compares objects that contain supported coordinate values.</summary>
-    /// <param name="x">The first object.</param>
-    /// <param name="y">The second object.</param>
-    /// <returns>A value indicating the relative order.</returns>
-    /// <exception cref="ArgumentException">An argument is not valid.</exception>
+    /// <summary>Compares two objects. Apart from the same object or null values, both must be <see cref="Coordinates"/>, which are ordered by X value.</summary>
+    /// <param name="x">The first object. <see langword="null"/> sorts before any other object.</param>
+    /// <param name="y">The second object. <see langword="null"/> sorts before any other object.</param>
+    /// <returns>A negative number if <paramref name="x"/> comes first, zero if the two are equal in order, or a positive number if <paramref name="y"/> comes first.</returns>
+    /// <exception cref="ArgumentException">The objects are different, neither is <see langword="null"/>, and they are not both <see cref="Coordinates"/>.</exception>
     public int Compare(object? x, object? y)
     {
         if (x == y)

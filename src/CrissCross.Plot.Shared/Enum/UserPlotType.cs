@@ -16,34 +16,34 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>Provides the UserPlotType member.</summary>
+/// <summary>Lists the plot styles and data formats that a user can choose for a chart series.</summary>
 /// <remarks>Use this enumeration to indicate the format or style of data visualization required, such as
 /// signal-based plots, scatter plots, or data logger outputs. The specific plot type determines how data points are
 /// interpreted and displayed. This enumeration is typically used when configuring or requesting plots in user-facing
 /// APIs.</remarks>
 public enum UserPlotType
 {
-    /// <summary>The signal enum obs ticks.</summary>
+    /// <summary>A signal plot fed by observable streams, with X values given as date and time ticks.</summary>
     SignalEnumObsTicks = 0,
 
-    /// <summary>The data logger enum obs points.</summary>
+    /// <summary>A data logger plot, which adds new points as they arrive, fed by observable streams of points.</summary>
     DataLoggerEnumObsPoints = 1,
 
-    /// <summary>The signal xy timestamp.</summary>
+    /// <summary>A signal plot of paired X and Y values, where the X values are timestamps.</summary>
     SignalXYTimestamp = 2,
 
-    /// <summary>The signal xy points.</summary>
+    /// <summary>A signal plot of paired X and Y points.</summary>
     SignalXYPoints = 3,
 
-    /// <summary>The signal xy enum points.</summary>
+    /// <summary>A signal plot of paired X and Y points, supplied as a collection of series.</summary>
     SignalXYEnumPoints = 4,
 
-    /// <summary>The streamer enum obs points.</summary>
+    /// <summary>A streamer plot, which shows a moving window of recent data, fed by observable streams of points.</summary>
     StreamerEnumObsPoints = 5,
 
-    /// <summary>The scatter enum obs points.</summary>
+    /// <summary>A scatter plot fed by observable streams of points.</summary>
     ScatterEnumObsPoints = 6,
 
-    /// <summary>The scatter points.</summary>
+    /// <summary>A scatter plot of individual X and Y points.</summary>
     ScatterPoints = 7,
 }

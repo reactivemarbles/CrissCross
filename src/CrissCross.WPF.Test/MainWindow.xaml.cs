@@ -8,7 +8,7 @@ using ReactiveUI;
 
 namespace CrissCross.WPF.Test;
 
-/// <summary>Interaction logic for MainWindow.xaml.</summary>
+/// <summary>The main test window, which shows the browser view and has a back button.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class MainWindow
 {
@@ -22,7 +22,7 @@ public partial class MainWindow
         Loaded += OnLoaded;
     }
 
-    /// <summary>Registers activation when the fully constructed view is loaded.</summary>
+    /// <summary>Sets up the back button and opens the browser view when the window first loads.</summary>
     /// <param name="sender">The event source.</param>
     /// <param name="e">The event data.</param>
     private void OnLoaded(object sender, RoutedEventArgs e)

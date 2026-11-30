@@ -10,7 +10,8 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>PersonPicture member.</summary>
+/// <summary>A templated control that represents a person or a group, with a name, initials and an optional badge.</summary>
+/// <remarks>The control template decides how these values appear.</remarks>
 [System.Diagnostics.DebuggerDisplay("PersonPicture: {DisplayName}")]
 public class PersonPicture : global::Avalonia.Controls.Primitives.TemplatedControl
 {
@@ -45,42 +46,42 @@ public class PersonPicture : global::Avalonia.Controls.Primitives.TemplatedContr
         nameof(BadgeText),
         string.Empty);
 
-    /// <summary>Gets or sets the display name.</summary>
+    /// <summary>Gets or sets the name of the person or group. The default is an empty string.</summary>
     public string DisplayName
     {
         get => GetValue(DisplayNameProperty);
         set => SetValue(DisplayNameProperty, value);
     }
 
-    /// <summary>Gets or sets the initials.</summary>
+    /// <summary>Gets or sets the initials of the person. The default is an empty string. The control does not derive them from <see cref="DisplayName"/>.</summary>
     public string Initials
     {
         get => GetValue(InitialsProperty);
         set => SetValue(InitialsProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether this is a group.</summary>
+    /// <summary>Gets or sets a value indicating whether the picture represents a group. The default is <see langword="false"/>.</summary>
     public bool IsGroup
     {
         get => GetValue(IsGroupProperty);
         set => SetValue(IsGroupProperty, value);
     }
 
-    /// <summary>Gets or sets the badge number.</summary>
+    /// <summary>Gets or sets the number for the badge. The default is 0.</summary>
     public int BadgeNumber
     {
         get => GetValue(BadgeNumberProperty);
         set => SetValue(BadgeNumberProperty, value);
     }
 
-    /// <summary>Gets or sets the badge glyph.</summary>
+    /// <summary>Gets or sets the glyph (icon character) for the badge. The default is an empty string.</summary>
     public string BadgeGlyph
     {
         get => GetValue(BadgeGlyphProperty);
         set => SetValue(BadgeGlyphProperty, value);
     }
 
-    /// <summary>Gets or sets the badge text.</summary>
+    /// <summary>Gets or sets the text for the badge. The default is an empty string.</summary>
     public string BadgeText
     {
         get => GetValue(BadgeTextProperty);

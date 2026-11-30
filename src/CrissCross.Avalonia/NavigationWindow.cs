@@ -17,6 +17,11 @@ namespace CrissCross.Avalonia;
 #endif
 
 /// <summary>Hosts Avalonia navigation content in a window.</summary>
+/// <remarks>
+/// The window creates a <see cref="ViewModelRoutedViewHost"/>, called the navigation frame, when it finishes initialization.
+/// The frame appears in the template content presenter named <c>PART_ContentPresenter</c> if that presenter has no content.
+/// The window disposes the frame when the window closes.
+/// </remarks>
 /// <seealso cref="TemplatedControl" />
 /// <seealso cref="ISetNavigation" />
 /// <seealso cref="IUseNavigation" />
@@ -28,19 +33,19 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     public static readonly StyledProperty<object?> ViewModelProperty =
         AvaloniaProperty.Register<NavigationWindow, object?>(nameof(ViewModel));
 
-    /// <summary>The navigate back is enabled property.</summary>
+    /// <summary>Identifies the <see cref="NavigateBackIsEnabled"/> styled property. The default is <see langword="true"/>.</summary>
     public static readonly StyledProperty<bool?> NavigateBackIsEnabledProperty = AvaloniaProperty.Register<
         NavigationWindow,
         bool?
     >(nameof(NavigateBackIsEnabled), defaultValue: true);
 
-    /// <summary>The navigation frame property.</summary>
+    /// <summary>Identifies the <see cref="NavigationFrame"/> styled property.</summary>
     public static readonly StyledProperty<ViewModelRoutedViewHost?> NavigationFrameProperty = AvaloniaProperty.Register<
         NavigationWindow,
         ViewModelRoutedViewHost?
     >(nameof(NavigationFrame));
 
-    /// <summary>Stores the navigation Host Name value.</summary>
+    /// <summary>The chosen or resolved navigation host name, or <see langword="null"/> when there is none yet.</summary>
     private string? _navigationHostName;
 
     /// <summary>Initializes static members of the <see cref="NavigationWindow"/> class.</summary>
@@ -57,13 +62,17 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
                 navigationWindow.ConfigureNavigationHost(host, nameof(NavigationWindow));
             });
 
-    /// <summary>Gets the can navigate back.</summary>
+    /// <summary>Gets a stream that reports whether the navigation frame can go back.</summary>
     /// <value>
-    /// The can navigate back.
+    /// The stream from the navigation frame, or <see langword="null"/> before the frame is created.
     /// </value>
     public IObservable<bool?>? CanNavigateBack => NavigationFrame?.CanNavigateBackObservable;
 
-    /// <summary>Gets or sets the stable routed navigation host name.</summary>
+    /// <summary>Gets or sets the stable routed navigation host name. A host name identifies the navigation frame for navigation.</summary>
+    /// <remarks>
+    /// The getter returns the window name when no host name is stored. Setting a blank value clears the stored name.
+    /// If the frame exists, the setter configures and registers it again under the resolved name.
+    /// </remarks>
     public string? HostName
     {
         get => _navigationHostName ?? Name;
@@ -79,9 +88,10 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         }
     }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
+    /// <summary>Gets or sets a value indicating whether back navigation is enabled.</summary>
+    /// <remarks>The navigation frame copies this value when it is created. Later changes here are not passed to the frame by this window.</remarks>
     /// <value>
-    ///   <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
+    ///   <c>true</c> if back navigation is enabled; otherwise, <c>false</c> or <see langword="null"/>. The default is <c>true</c>.
     /// </value>
     public bool? NavigateBackIsEnabled
     {
@@ -96,9 +106,9 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         set => SetValue(ViewModelProperty, value);
     }
 
-    /// <summary>Gets the navigation frame.</summary>
+    /// <summary>Gets the navigation frame, which is the host that shows the routed views.</summary>
     /// <value>
-    /// The navigation frame.
+    /// The navigation frame, or <see langword="null"/> before the window finishes initialization.
     /// </value>
     public ViewModelRoutedViewHost? NavigationFrame
     {
@@ -112,7 +122,7 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     /// <inheritdoc/>
     string? IUseNavigation.Name => HostName;
 
-    /// <summary>Called when the control finishes initialization.</summary>
+    /// <summary>Creates the navigation frame when the window finishes initialization, and registers it as the main navigation host.</summary>
     protected override void OnInitialized()
     {
         base.OnInitialized();
@@ -151,9 +161,9 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         ConfigureNavigationHost(host, nameof(NavigationWindow));
     }
 
-    /// <summary>Registers the content presenter.</summary>
-    /// <param name="presenter">The presenter.</param>
-    /// <returns>A bool.</returns>
+    /// <summary>Puts the navigation frame into the empty <c>PART_ContentPresenter</c> presenter, then registers the presenter.</summary>
+    /// <param name="presenter">The content presenter to register.</param>
+    /// <returns><c>false</c> if <paramref name="presenter"/> is <see langword="null"/>; otherwise, the result of the base registration.</returns>
     protected override bool RegisterContentPresenter(ContentPresenter presenter)
     {
         if (presenter is null)
@@ -176,7 +186,7 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         base.OnClosed(e);
     }
 
-    /// <summary>Runs the configure Navigation Host operation.</summary>
+    /// <summary>Gives the host its name and registers it as the main navigation host of this window.</summary>
     /// <param name="host">The navigation host.</param>
     /// <param name="fallbackPrefix">The fallback host-name prefix.</param>
     private void ConfigureNavigationHost(ViewModelRoutedViewHost host, string fallbackPrefix)
@@ -193,7 +203,7 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         this.SetMainNavigationHost(host);
     }
 
-    /// <summary>Runs the resolve Navigation Host Name operation.</summary>
+    /// <summary>Returns the stored host name, else the window name, else a generated name that is unique to this instance.</summary>
     /// <param name="fallbackPrefix">The fallback host-name prefix.</param>
     /// <returns>The resolved host name.</returns>
     private string ResolveNavigationHostName(string fallbackPrefix)

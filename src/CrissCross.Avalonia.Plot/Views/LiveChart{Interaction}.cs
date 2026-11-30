@@ -22,8 +22,8 @@ namespace CrissCross.Avalonia.Plot;
 /// <summary>Provides the interactive Avalonia live chart.</summary>
 public partial class LiveChart
 {
-    /// <summary>Handles the ConfigureReactivePlotXAxis operation.</summary>
-    /// <param name="sources">The sources value.</param>
+    /// <summary>Chooses the X axis for reactive sources. A date and time axis is used only when all declared axis kinds are one date and time kind.</summary>
+    /// <param name="sources">The sources whose declared X axis kinds are checked. Otherwise a numeric axis is used.</param>
     private void ConfigureReactivePlotXAxis(IEnumerable<IReactivePlotSource> sources)
     {
         HashSet<PlotXAxisKind> axisKinds = [];
@@ -46,9 +46,9 @@ public partial class LiveChart
         ViewModel!.CreateAxisWithPoints();
     }
 
-    /// <summary>Handles the MainChartGrid_MouseDown operation.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Adds a coordinate marker on Ctrl and left click. Any other press starts dragging the axis line under the pointer.</summary>
+    /// <param name="sender">The element that raised the event.</param>
+    /// <param name="e">The pointer data.</param>
     private void MainChartGrid_MouseDown(object? sender, PointerEventArgs e)
     {
         if (
@@ -117,9 +117,9 @@ public partial class LiveChart
         ViewModel!.AvaPlot1vm!.UserInputProcessor.Disable();
     }
 
-    /// <summary>Handles the MainChartGrid_MouseUp operation.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Ends an axis line drag, enables user input again if the plot is unlocked, and refreshes the plot.</summary>
+    /// <param name="sender">The element that raised the event.</param>
+    /// <param name="e">The pointer data.</param>
     private void MainChartGrid_MouseUp(object? sender, PointerEventArgs e)
     {
         _plottableBeingDragged = null;
@@ -131,9 +131,9 @@ public partial class LiveChart
         ViewModel!.AvaPlot1vm!.Refresh();
     }
 
-    /// <summary>Handles the MainChartGrid_MouseMove operation.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Updates the coordinate tooltip. It moves a dragged axis line, or else updates the mouse cursor.</summary>
+    /// <param name="sender">The element that raised the event.</param>
+    /// <param name="e">The pointer data.</param>
     private void MainChartGrid_MouseMove(object? sender, PointerEventArgs e)
     {
         var (adjustedX, adjustedY) = GetAdjustedMousePosition(e);

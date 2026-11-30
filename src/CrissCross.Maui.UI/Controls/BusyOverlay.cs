@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Presents regional busy state over arbitrary content without replacing the content layout.</summary>
+/// <summary>Shows a busy layer over part of a page while work runs. The content underneath keeps its layout.</summary>
 [System.Diagnostics.DebuggerDisplay("BusyOverlay: {Operation}")]
 public class BusyOverlay : ContentView
 {
@@ -28,55 +28,55 @@ public class BusyOverlay : ContentView
         typeof(BusyOverlay),
         propertyChanged: static (bindable, _, _) => ((BusyOverlay)bindable).RefreshAccessibility());
 
-    /// <summary>Provides default spacing inside the busy card.</summary>
+    /// <summary>The space between items inside the busy card.</summary>
     private const double CardSpacing = 8;
 
-    /// <summary>Provides the default busy card maximum width.</summary>
+    /// <summary>The largest width of the busy card.</summary>
     private const double CardMaximumWidth = 420;
 
-    /// <summary>Provides the default busy card padding.</summary>
+    /// <summary>The space inside the edges of the busy card.</summary>
     private const double CardPadding = 20;
 
-    /// <summary>Provides the default busy card corner radius.</summary>
+    /// <summary>The corner radius of the busy card.</summary>
     private const double CardCornerRadius = 12;
 
-    /// <summary>Provides the default overlay padding.</summary>
+    /// <summary>The space between the overlay edges and the busy card.</summary>
     private const double OverlayPadding = 16;
 
-    /// <summary>Provides the default activity indicator size.</summary>
+    /// <summary>The width and height of the activity indicator.</summary>
     private const double ActivitySize = 44;
 
-    /// <summary>Provides the default operation title font size.</summary>
+    /// <summary>The font size of the operation title.</summary>
     private const double TitleFontSize = 16;
 
-    /// <summary>Provides the default cancel button minimum width.</summary>
+    /// <summary>The smallest width of the cancel button.</summary>
     private const double CancelButtonMinimumWidth = 96;
 
-    /// <summary>Provides fallback accessibility text when no operation is active.</summary>
+    /// <summary>The accessibility text used when the control is not busy.</summary>
     private const string IdleDescription = "Idle";
 
-    /// <summary>Provides fallback operation title text.</summary>
+    /// <summary>The title used when the operation has no title.</summary>
     private const string FallbackTitle = "Working";
 
-    /// <summary>Provides the semantic resource key for accent elements.</summary>
+    /// <summary>The resource key for the accent color.</summary>
     private const string AccentColorResourceKey = "CrissCrossAccentColor";
 
-    /// <summary>Provides the semantic resource key for accent text.</summary>
+    /// <summary>The resource key for the color of text on accent surfaces.</summary>
     private const string AccentTextColorResourceKey = "CrissCrossAccentTextColor";
 
-    /// <summary>Provides the semantic resource key for muted text.</summary>
+    /// <summary>The resource key for the muted text color.</summary>
     private const string MutedTextColorResourceKey = "CrissCrossMutedTextColor";
 
-    /// <summary>Provides the semantic resource key for the busy overlay scrim.</summary>
+    /// <summary>The resource key for the color of the layer that dims the covered content.</summary>
     private const string OverlayColorResourceKey = "CrissCrossOverlayColor";
 
-    /// <summary>Provides the semantic resource key for card surfaces.</summary>
+    /// <summary>The resource key for the card background color.</summary>
     private const string SurfaceColorResourceKey = "CrissCrossSurfaceColor";
 
-    /// <summary>Provides the semantic resource key for primary text.</summary>
+    /// <summary>The resource key for the main text color.</summary>
     private const string TextColorResourceKey = "CrissCrossTextColor";
 
-    /// <summary>Tracks the activity indicator in the applied default template.</summary>
+    /// <summary>The activity indicator of the default template, or <see langword="null"/> before the template is created.</summary>
     private ActivityIndicator? _activity;
 
     /// <summary>Initializes a new instance of the <see cref="BusyOverlay"/> class.</summary>
@@ -86,23 +86,24 @@ public class BusyOverlay : ContentView
         RefreshAccessibility();
     }
 
-    /// <summary>Gets or sets the busy operation displayed by the overlay.</summary>
+    /// <summary>Gets or sets the busy operation that the overlay shows, or <see langword="null"/> for none.</summary>
+    /// <remarks>Setting this property also sets <see cref="IsBusy"/> to match whether the new operation is active. A null operation clears it.</remarks>
     public BusyOperation? Operation
     {
         get => (BusyOperation?)GetValue(OperationProperty);
         set => SetValue(OperationProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the overlay is visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the busy layer is visible. The layer blocks input to the content underneath.</summary>
     public bool IsBusy
     {
         get => (bool)GetValue(IsBusyProperty);
         set => SetValue(IsBusyProperty, value);
     }
 
-    /// <summary>Runs the operation changed operation.</summary>
-    /// <param name="bindable">The bindable object.</param>
-    /// <param name="newValue">The new value.</param>
+    /// <summary>Updates the busy state and accessibility text when the operation changes.</summary>
+    /// <param name="bindable">The control whose operation changed. Other object types are ignored.</param>
+    /// <param name="newValue">The new operation, which may be null.</param>
     private static void OnOperationChanged(BindableObject bindable, object newValue)
     {
         if (bindable is not BusyOverlay overlay)
@@ -114,8 +115,8 @@ public class BusyOverlay : ContentView
         overlay.RefreshAccessibility();
     }
 
-    /// <summary>Creates the default template that preserves user content beneath a busy-only blocking layer.</summary>
-    /// <returns>The default template root.</returns>
+    /// <summary>Creates the default template, which shows the content with a blocking layer on top while busy.</summary>
+    /// <returns>The root layout of the template.</returns>
     private Grid CreateDefaultTemplate()
     {
         var operation = Operation;
@@ -136,8 +137,8 @@ public class BusyOverlay : ContentView
         return root;
     }
 
-    /// <summary>Creates the indeterminate activity indicator.</summary>
-    /// <param name="isDeterminate">A value indicating whether the operation has determinate progress.</param>
+    /// <summary>Creates the spinning activity indicator, used when the amount of progress is unknown.</summary>
+    /// <param name="isDeterminate"><see langword="true"/> when the operation reports how much is done; otherwise, <see langword="false"/>.</param>
     /// <returns>The activity indicator.</returns>
     private ActivityIndicator CreateActivityIndicator(bool isDeterminate)
     {
@@ -157,9 +158,9 @@ public class BusyOverlay : ContentView
         return activity;
     }
 
-    /// <summary>Creates the determinate progress indicator.</summary>
-    /// <param name="operation">The current operation snapshot.</param>
-    /// <param name="isDeterminate">A value indicating whether the operation has determinate progress.</param>
+    /// <summary>Creates the progress bar, used when the operation reports how much is done.</summary>
+    /// <param name="operation">The current operation, or <see langword="null"/>.</param>
+    /// <param name="isDeterminate"><see langword="true"/> to show the progress bar at first; otherwise, <see langword="false"/>.</param>
     /// <returns>The progress bar.</returns>
     private ProgressBar CreateProgressBar(BusyOperation? operation, bool isDeterminate)
     {
@@ -221,8 +222,8 @@ public class BusyOverlay : ContentView
     }
 
     /// <summary>Creates the optional operation cancel button.</summary>
-    /// <param name="operation">The current operation snapshot.</param>
-    /// <param name="isCancellable">A value indicating whether cancellation is available.</param>
+    /// <param name="operation">The current operation, or <see langword="null"/>.</param>
+    /// <param name="isCancellable"><see langword="true"/> to show the button at first; otherwise, <see langword="false"/>.</param>
     /// <returns>The cancel button.</returns>
     private Button CreateCancelButton(BusyOperation? operation, bool isCancellable)
     {
@@ -242,7 +243,7 @@ public class BusyOverlay : ContentView
         return button;
     }
 
-    /// <summary>Creates the centered card that presents busy details.</summary>
+    /// <summary>Creates the centered card that shows the busy details.</summary>
     /// <param name="activity">The activity indicator.</param>
     /// <param name="progress">The progress bar.</param>
     /// <param name="title">The title label.</param>
@@ -291,7 +292,7 @@ public class BusyOverlay : ContentView
         return overlay;
     }
 
-    /// <summary>Updates semantic description from the current busy state.</summary>
+    /// <summary>Updates the activity indicator and the accessibility description to match the busy state.</summary>
     private void RefreshAccessibility()
     {
         if (_activity is not null)
@@ -312,7 +313,7 @@ public class BusyOverlay : ContentView
         SemanticProperties.SetDescription(this, description);
     }
 
-    /// <summary>Converts non-empty text to visible state.</summary>
+    /// <summary>Converts text to a visibility value that is <see langword="true"/> when the text is not blank.</summary>
     private sealed class HasTextConverter : IValueConverter
     {
         /// <summary>Gets the shared converter instance.</summary>
@@ -327,7 +328,7 @@ public class BusyOverlay : ContentView
             throw new NotSupportedException();
     }
 
-    /// <summary>Converts boolean values to their inverse.</summary>
+    /// <summary>Converts <see langword="true"/> to <see langword="false"/> and any other value to <see langword="true"/>.</summary>
     private sealed class InvertedBooleanConverter : IValueConverter
     {
         /// <summary>Gets the shared converter instance.</summary>

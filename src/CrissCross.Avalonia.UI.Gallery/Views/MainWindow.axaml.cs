@@ -12,11 +12,11 @@ using ReactiveUI;
 
 namespace CrissCross.Avalonia.UI.Gallery.Views;
 
-/// <summary>Main window for the gallery application.</summary>
+/// <summary>The main window of the gallery application, with a navigation menu on the left and the selected page beside it.</summary>
 [System.Diagnostics.DebuggerDisplay("MainWindow: {ToString(),nq}")]
 public partial class MainWindow : NavigationWindow<MainViewModel>
 {
-    /// <summary>Provides the NavHostName member.</summary>
+    /// <summary>The base name of the navigation host, which is the area that shows the pages.</summary>
     private const string NavHostName = "mainNavHost";
 
     /// <summary>Width of the navigation pane.</summary>
@@ -43,7 +43,8 @@ public partial class MainWindow : NavigationWindow<MainViewModel>
     /// <summary>Title bar vertical padding.</summary>
     private const double TitleVerticalPadding = 12;
 
-    /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.
+    /// It gives the window a unique navigation host name and creates its view model.</summary>
     public MainWindow()
     {
         // Set the window name for navigation registration BEFORE InitializeComponent
@@ -75,9 +76,9 @@ public partial class MainWindow : NavigationWindow<MainViewModel>
             .Subscribe(OnSetupCompleted);
     }
 
-    /// <summary>Registers the content presenter for the navigation layout.</summary>
-    /// <param name="presenter">The presenter.</param>
-    /// <returns>A bool indicating whether registration was successful.</returns>
+    /// <summary>Registers the content presenter. If the main presenter is empty, it first builds the title bar, navigation menu and page area.</summary>
+    /// <param name="presenter">The content presenter to register. A null value is rejected.</param>
+    /// <returns><see langword="false"/> if <paramref name="presenter"/> is null; otherwise, the result of the base registration.</returns>
     protected override bool RegisterContentPresenter(ContentPresenter presenter)
     {
         if (presenter is null)
@@ -195,10 +196,10 @@ public partial class MainWindow : NavigationWindow<MainViewModel>
         return new() { Header = header, IsExpanded = true, Margin = new(0, includeTopMargin ? MediumSpacing : 0, 0, MediumSpacing), Content = stack };
     }
 
-    /// <summary>Provides the AddNavigationButton member.</summary>
-    /// <param name="stack">The stack value.</param>
-    /// <param name="content">The content value.</param>
-    /// <param name="commandBinding">The commandBinding value.</param>
+    /// <summary>Adds a full-width navigation button whose command is bound by name.</summary>
+    /// <param name="stack">The panel that receives the button.</param>
+    /// <param name="content">The button text.</param>
+    /// <param name="commandBinding">The binding path of the command that the button runs.</param>
     private static void AddNavigationButton(UI.Controls.StackPanel stack, string content, string commandBinding)
     {
         var button = new UI.Controls.Button { Content = content };

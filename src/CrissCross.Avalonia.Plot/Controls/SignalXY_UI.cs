@@ -24,35 +24,36 @@ namespace CrissCross.Avalonia.Plot;
 [System.Diagnostics.DebuggerDisplay("SignalXY_UI: {Plot}")]
 public partial class SignalXY_UI : RxObject, IPlottableUI
 {
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state of the series, such as its name and color.</summary>
     [Reactive]
     private ChartObjects? _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The numeric display mode of the element.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show when the point count is fixed.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether only a fixed number of points is shown.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class to display an XY signal on the
-    /// specified AvaPlot using the. provided data and appearance settings.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
+    /// It displays a fixed XY signal with automatic scaling enabled and does not follow the pointer.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series, such as <c>#FF0000</c>.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are <see langword="null"/>.</exception>
     public SignalXY_UI(
         AvaPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -61,11 +62,13 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
+    /// Manual scaling is off and the series does not follow the pointer.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are <see langword="null"/>.</exception>
     public SignalXY_UI(
         AvaPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -75,11 +78,13 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
+    /// It enables automatic scaling and moves the crosshair to the data point nearest the pointer.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="coordinatesObs">The stream of pointer coordinates, or <see langword="null"/> to not follow the pointer.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are <see langword="null"/>.</exception>
     public SignalXY_UI(
         AvaPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -89,12 +94,14 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
+    /// The series does not follow the pointer.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are <see langword="null"/>.</exception>
     public SignalXY_UI(
         AvaPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -105,13 +112,15 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
+    /// It plots the given values once and can show the data point nearest the pointer.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, Y values (<c>Value</c>), X values (<c>DateTime</c>) and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
+    /// <param name="coordinatesObs">The stream of pointer coordinates, or <see langword="null"/> to not follow the pointer.</param>
+    /// <exception cref="ArgumentNullException">The Y values or X values in <paramref name="data"/> are <see langword="null"/>.</exception>
     public SignalXY_UI(
         AvaPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -189,7 +198,7 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     }
 
     /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing"><see langword="true"/> to also dispose the pointer subscription; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

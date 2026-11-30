@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Displays validation and metadata for a reactive form field.</summary>
+/// <summary>Wraps a form input with a header, required marker, helper text, validation state and validation messages.</summary>
 [System.Diagnostics.DebuggerDisplay("ReactiveFormField: {FieldState}")]
 public class ReactiveFormField : ContentView
 {
@@ -46,93 +46,93 @@ public class ReactiveFormField : ContentView
     /// <summary>Bindable property for <see cref="IsRequired"/>.</summary>
     public static readonly BindableProperty IsRequiredProperty = CreateProperty(nameof(IsRequired), false);
 
-    /// <summary>Spacing between input metadata rows.</summary>
+    /// <summary>The space between rows of the field.</summary>
     private const double RowSpacing = 6;
 
-    /// <summary>Visual state rail width.</summary>
+    /// <summary>The width of the colored state bar beside the input.</summary>
     private const double StateRailWidth = 3;
 
-    /// <summary>The semantic color used for secondary field metadata.</summary>
+    /// <summary>The resource key for the color of secondary field text.</summary>
     private const string MutedTextResource = "CrissCrossMutedTextColor";
 
-    /// <summary>The semantic color used for active input and pending validation.</summary>
+    /// <summary>The resource key for the color of a focused input and of validation in progress.</summary>
     private const string AccentResource = "CrissCrossAccentColor";
 
-    /// <summary>Hosts the field header.</summary>
+    /// <summary>The view that holds the field header.</summary>
     private ContentView? _header;
 
-    /// <summary>Displays required-field metadata.</summary>
+    /// <summary>The label that marks the field as required.</summary>
     private Label? _required;
 
-    /// <summary>Displays input guidance.</summary>
+    /// <summary>The label that shows the helper text.</summary>
     private Label? _helper;
 
-    /// <summary>Displays validation state in text as well as color.</summary>
+    /// <summary>The label that states the validation state in words, so that it does not rely on color.</summary>
     private Label? _status;
 
-    /// <summary>Displays the state accent beside the input.</summary>
+    /// <summary>The colored state bar beside the input.</summary>
     private BoxView? _rail;
 
-    /// <summary>Hosts validation messages.</summary>
+    /// <summary>The layout that holds the validation messages.</summary>
     private VerticalStackLayout? _messages;
 
     /// <summary>Initializes a new instance of the <see cref="ReactiveFormField"/> class.</summary>
     public ReactiveFormField() => ControlTemplate = new(CreateTemplate);
 
-    /// <summary>Gets or sets the shared CrissCross state projected by this control.</summary>
+    /// <summary>Gets or sets the validation state of the field. It stays equal to <see cref="State"/>, and <see langword="null"/> becomes normal.</summary>
     public FormFieldState? FieldState
     {
         get => (FormFieldState?)GetValue(FieldStateProperty);
         set => SetValue(FieldStateProperty, value ?? FormFieldState.Normal);
     }
 
-    /// <summary>Gets or sets the current field validation state.</summary>
+    /// <summary>Gets or sets the validation state, which sets the status text and color. The default is <see cref="FormFieldState.Normal"/>.</summary>
     public FormFieldState State
     {
         get => (FormFieldState)GetValue(StateProperty);
         set => SetValue(StateProperty, value);
     }
 
-    /// <summary>Gets or sets the field header content.</summary>
+    /// <summary>Gets or sets the field header. A view is shown as it is, other objects are shown as bold text, and <see langword="null"/> hides the header.</summary>
     public object? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
-    /// <summary>Gets or sets guidance displayed below the input.</summary>
+    /// <summary>Gets or sets the help text shown below the input. It is hidden when null or blank.</summary>
     public string? HelperText
     {
         get => (string?)GetValue(HelperTextProperty);
         set => SetValue(HelperTextProperty, value);
     }
 
-    /// <summary>Gets or sets the stable validation field key.</summary>
+    /// <summary>Gets or sets the key that identifies the field for validation. It is also part of the accessibility description.</summary>
     public string? FieldKey
     {
         get => (string?)GetValue(FieldKeyProperty);
         set => SetValue(FieldKeyProperty, value);
     }
 
-    /// <summary>Gets or sets the validation messages displayed for this field.</summary>
+    /// <summary>Gets or sets the validation messages shown for this field, colored by severity. Assign a new collection to show changes.</summary>
     public IEnumerable<ValidationMessage>? Messages
     {
         get => (IEnumerable<ValidationMessage>?)GetValue(MessagesProperty);
         set => SetValue(MessagesProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether input is required.</summary>
+    /// <summary>Gets or sets a value indicating whether input is required. When <see langword="true"/>, the field shows "Required".</summary>
     public bool IsRequired
     {
         get => (bool)GetValue(IsRequiredProperty);
         set => SetValue(IsRequiredProperty, value);
     }
 
-    /// <summary>Creates a property that refreshes the composed template.</summary>
+    /// <summary>Creates a bindable property that updates the field when its value changes.</summary>
     /// <typeparam name="T">The property value type.</typeparam>
     /// <param name="name">The property name.</param>
     /// <param name="defaultValue">The initial value.</param>
-    /// <returns>The bindable property.</returns>
+    /// <returns>The new bindable property.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static BindableProperty CreateProperty<T>(string name, T defaultValue) => BindableProperty.Create(
         name,
@@ -141,8 +141,8 @@ public class ReactiveFormField : ContentView
         defaultValue,
         propertyChanged: static (view, _, _) => ((ReactiveFormField)view).Refresh());
 
-    /// <summary>Creates the input slot and its surrounding metadata.</summary>
-    /// <returns>The composed template root.</returns>
+    /// <summary>Creates the template with a place for the input and the labels around it.</summary>
+    /// <returns>The root layout of the template.</returns>
     private VerticalStackLayout CreateTemplate()
     {
         _header = new();
@@ -161,15 +161,15 @@ public class ReactiveFormField : ContentView
         return layout;
     }
 
-    /// <summary>Keeps both state properties synchronized.</summary>
-    /// <param name="state">The current state.</param>
+    /// <summary>Copies a new state to <see cref="FieldState"/> and updates the field.</summary>
+    /// <param name="state">The new state.</param>
     private void UpdateState(FormFieldState state)
     {
         SetValue(FieldStateProperty, state);
         Refresh();
     }
 
-    /// <summary>Refreshes metadata and accessible validation feedback.</summary>
+    /// <summary>Updates the labels, state, messages and accessibility description. It does nothing before the template exists.</summary>
     private void Refresh()
     {
         if (_header is null || _required is null || _helper is null || _status is null || _rail is null || _messages is null)
@@ -187,9 +187,9 @@ public class ReactiveFormField : ContentView
         SemanticProperties.SetDescription(this, $"{FieldKey} {Header} {(IsRequired ? "Required" : string.Empty)} {_status.Text} {HelperText}".Trim());
     }
 
-    /// <summary>Updates the visible validation state.</summary>
+    /// <summary>Sets the status text and the colors that match the validation state.</summary>
     /// <param name="status">The status label.</param>
-    /// <param name="rail">The input state rail.</param>
+    /// <param name="rail">The state bar beside the input.</param>
     private void RefreshStatus(Label status, BoxView rail)
     {
         var (text, stateResource) = State switch
@@ -207,8 +207,8 @@ public class ReactiveFormField : ContentView
         rail.SetDynamicResource(BoxView.ColorProperty, stateResource);
     }
 
-    /// <summary>Updates validation messages from the current snapshot.</summary>
-    /// <param name="messages">The message panel.</param>
+    /// <summary>Rebuilds the validation message labels from <see cref="Messages"/>.</summary>
+    /// <param name="messages">The layout that holds the message labels.</param>
     private void RefreshMessages(VerticalStackLayout messages)
     {
         messages.Children.Clear();

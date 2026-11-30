@@ -10,7 +10,10 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.Maui.Plot.Example.ViewModels;
 
-/// <summary>MainViewModel member.</summary>
+/// <summary>
+/// The view model of the plot example app. It supplies chart sources for several example scenarios, switches the plot theme
+/// and produces live demo data every 250 milliseconds once the live chart is available.
+/// </summary>
 /// <seealso cref="RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainViewModel: {ReactivePlotSources}")]
 public partial class MainViewModel : RxObject
@@ -30,7 +33,7 @@ public partial class MainViewModel : RxObject
     /// <summary>Provides the maximum value emitted by the random logger demo.</summary>
     private const double RandomLoggerMaximumValue = 100.0;
 
-    /// <summary>Provides the interval between demo stream updates.</summary>
+    /// <summary>The time between demo stream updates, in milliseconds.</summary>
     private const int DemoStreamIntervalMilliseconds = 250;
 
     /// <summary>Provides the X-axis scale used by the demo data.</summary>
@@ -117,35 +120,36 @@ public partial class MainViewModel : RxObject
     /// <summary>Tracks whether the reactive demo streams have started.</summary>
     private bool _demoStreamsStarted;
 
-    /// <summary>Provides the live chart view model.</summary>
+    /// <summary>The live chart view model, or null until one is assigned. The demo streams start when it is first assigned.</summary>
     [Reactive]
     private LiveChartViewModel? _liveChartViewModel;
 
-    /// <summary>Stores the currently selected example sources.</summary>
+    /// <summary>The chart sources of the selected example scenario.</summary>
     [Reactive]
     private IReadOnlyList<IReactivePlotSource> _activeSources = (IReactivePlotSource[])[];
 
-    /// <summary>Stores the active example title.</summary>
+    /// <summary>The title of the selected example scenario.</summary>
     [Reactive]
     private string _activeScenario = "All chart types";
 
-    /// <summary>Stores the theme command caption.</summary>
+    /// <summary>The caption of the button that switches the theme.</summary>
     [Reactive]
     private string _themeButtonText = "Use light theme";
 
-    /// <summary>Stores whether the plot is using its light theme.</summary>
+    /// <summary>Whether the plot uses its light theme. The default is <c>false</c>, which means the dark theme.</summary>
     [Reactive]
     private bool _isLightTheme;
 
-    /// <summary>Stores whether the example keeps a fixed rolling point window.</summary>
+    /// <summary>Whether the example keeps a fixed number of points on the plot.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Stores the maximum number of points displayed by the example.</summary>
+    /// <summary>The maximum number of points that the example displays. The default is 600, and the value may be null.</summary>
     [Reactive]
     private decimal? _numberPointsPlotted = DemoMaxPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class.
+    /// It builds the example sources and commands, and shows the "All chart types" scenario.</summary>
     public MainViewModel()
     {
         YAxisNames = (
@@ -185,7 +189,7 @@ public partial class MainViewModel : RxObject
             .Subscribe(_ => StartReactiveDemoStreams()).DisposeWith(Disposables);
     }
 
-    /// <summary>Gets all live reactive plot sources used by the example chart.</summary>
+    /// <summary>Gets an observable of the plot sources that the chart shows. It sends a new list when the scenario changes.</summary>
     public IObservable<IReadOnlyList<IReactivePlotSource>> ReactivePlotSources { get; }
 
     /// <summary>Gets the command that displays every supported chart type.</summary>
@@ -203,21 +207,21 @@ public partial class MainViewModel : RxObject
     /// <summary>Gets the command that switches the plot between its dark and light themes.</summary>
     public ReactiveCommand<Unit, Unit> ToggleThemeCommand { get; }
 
-    /// <summary>Gets the legacy live chart subject retained for backwards-compatible examples.</summary>
+    /// <summary>Gets the signal of live demo points, wrapped in a collection, for examples that bind to the signals directly.</summary>
     public IEnumerable<Signal<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> LiveChartSubject
     {
         get;
         private set;
     }
 
-    /// <summary>Gets the y axis names.</summary>
+    /// <summary>Gets the names and colours of the Y axes.</summary>
     /// <value>
-    /// The y axis names.
+    /// Two lists in matching order: the axis names, and the axis colours as hexadecimal colour codes.
     /// </value>
     public (IList<string> YNames, IList<string> HexColors) YAxisNames { get; private set; }
 
-    /// <summary>Releases managed demo subjects.</summary>
-    /// <param name="disposing">true to release managed resources.</param>
+    /// <summary>Stops the demo stream and releases the demo point signals.</summary>
+    /// <param name="disposing"><c>true</c> to release managed resources; otherwise, <c>false</c>.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -234,7 +238,7 @@ public partial class MainViewModel : RxObject
     }
 
     /// <summary>Gets the next random value for the demo logger.</summary>
-    /// <returns>The next random value.</returns>
+    /// <returns>A random value from 0 to 100.</returns>
     private static double NextRandomValue()
     {
         var bytes = new byte[RandomUInt64ByteCount];
@@ -247,7 +251,7 @@ public partial class MainViewModel : RxObject
         return BitConverter.ToUInt64(bytes, RandomUInt64StartIndex) / (double)ulong.MaxValue * RandomLoggerMaximumValue;
     }
 
-    /// <summary>Adds a value to a rolling demo point buffer.</summary>
+    /// <summary>Adds a value to a rolling demo point buffer and removes the oldest value once the buffer holds more than 600.</summary>
     /// <param name="values">The rolling values.</param>
     /// <param name="value">The value to append.</param>
     private static void AddDemoPoint(List<double> values, double value)

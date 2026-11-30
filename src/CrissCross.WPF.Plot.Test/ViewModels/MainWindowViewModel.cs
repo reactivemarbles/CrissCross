@@ -11,7 +11,7 @@ using Splat;
 
 namespace CrissCross.WPF.Plot.Test.ViewModels;
 
-/// <summary>MainWindowViewModel member.</summary>
+/// <summary>The view model for the main window. It sets up the navigation menu, window tracking and view registrations.</summary>
 /// <seealso cref="RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainWindowViewModel: {NavigationModels}")]
 public partial class MainWindowViewModel : RxObject
@@ -42,13 +42,13 @@ public partial class MainWindowViewModel : RxObject
         AppLocator.CurrentMutable.SetupComplete();
     }
 
-    /// <summary>Gets the navigation models.</summary>
+    /// <summary>Gets the entries shown in the navigation menu.</summary>
     /// <value>
-    /// The navigation models.
+    /// The menu expander entry, followed by the entry for the main view, which starts selected.
     /// </value>
     public List<NavigationModel> NavigationModels { get; }
 
-    /// <summary>Configures persisted main window tracking.</summary>
+    /// <summary>Saves the main window size, position and state when it closes. Settings are kept separately for each virtual screen size.</summary>
     private void SetupTracker()
     {
         var windowId = $"[Width={SystemParameters.VirtualScreenWidth},Height={SystemParameters.VirtualScreenHeight}]";

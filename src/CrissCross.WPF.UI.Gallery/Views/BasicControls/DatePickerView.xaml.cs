@@ -7,11 +7,11 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 
 namespace CrissCross.WPF.UI.Gallery.Views;
 
-/// <summary>Interaction logic for DatePickerView.xaml.</summary>
+/// <summary>Represents the gallery page that shows the WPF <c>DatePicker</c> and the CrissCross calendar date, time, and date and time pickers.</summary>
 [System.Diagnostics.DebuggerDisplay("DatePickerView: {BindingRoot}")]
 public partial class DatePickerView : IViewFor<DatePickerViewModel>
 {
-    /// <summary>The view model dependency property.</summary>
+    /// <summary>Identifies the <see cref="ViewModel"/> dependency property. Its default value is <see langword="null"/>.</summary>
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
         typeof(DatePickerViewModel),
@@ -21,7 +21,7 @@ public partial class DatePickerView : IViewFor<DatePickerViewModel>
     /// <summary>Initializes a new instance of the <see cref="DatePickerView"/> class.</summary>
     public DatePickerView() => InitializeComponent();
 
-    /// <summary>Gets the binding root view model.</summary>
+    /// <summary>Gets the same object as <see cref="ViewModel"/>, which the debugger display shows. It can be <see langword="null"/>.</summary>
     public DatePickerViewModel? BindingRoot => ViewModel;
 
     /// <inheritdoc/>

@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Displays a named colour swatch using native MAUI composition.</summary>
+/// <summary>Shows a colour swatch with a title and subtitle. A swatch is a small block filled with one colour.</summary>
 [System.Diagnostics.DebuggerDisplay("CardColor: {Title}")]
 public class CardColor : ContentView
 {
@@ -23,16 +23,16 @@ public class CardColor : ContentView
     /// <summary>Bindable property for <see cref="Color"/>.</summary>
     public static readonly BindableProperty ColorProperty = CreateProperty(nameof(Color), Colors.Transparent);
 
-    /// <summary>Spacing between visual card elements.</summary>
+    /// <summary>The space between the swatch and the text labels.</summary>
     private const double ContentSpacing = 4;
 
-    /// <summary>Displays the colour swatch.</summary>
+    /// <summary>The border that shows the colour swatch.</summary>
     private readonly Border _swatch = new Border { HeightRequest = 48, StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 6 } };
 
-    /// <summary>Displays the title.</summary>
+    /// <summary>The bold label that shows the title.</summary>
     private readonly Label _title = new() { FontAttributes = FontAttributes.Bold };
 
-    /// <summary>Displays the subtitle.</summary>
+    /// <summary>The label that shows the subtitle.</summary>
     private readonly Label _subtitle = new();
 
     /// <summary>Initializes a new instance of the <see cref="CardColor"/> class.</summary>
@@ -42,32 +42,32 @@ public class CardColor : ContentView
         Refresh();
     }
 
-    /// <summary>Gets or sets the main text displayed under the swatch.</summary>
+    /// <summary>Gets or sets the main text shown under the swatch. The default is empty text.</summary>
     public string? Title
     {
         get => (string?)GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
     }
 
-    /// <summary>Gets or sets the supporting text displayed under the title.</summary>
+    /// <summary>Gets or sets the extra text shown under the title. The label is hidden when the text is null or blank.</summary>
     public string? Subtitle
     {
         get => (string?)GetValue(SubtitleProperty);
         set => SetValue(SubtitleProperty, value);
     }
 
-    /// <summary>Gets or sets the displayed swatch colour.</summary>
+    /// <summary>Gets or sets the colour of the swatch. The default is transparent.</summary>
     public Color Color
     {
         get => (Color)GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>Creates a bindable property that refreshes the native composition.</summary>
+    /// <summary>Creates a bindable property that updates the card when its value changes.</summary>
     /// <typeparam name="T">The property value type.</typeparam>
     /// <param name="name">The public property name.</param>
-    /// <param name="defaultValue">The default value.</param>
-    /// <returns>The bindable property definition.</returns>
+    /// <param name="defaultValue">The value used when none is set.</param>
+    /// <returns>The new bindable property.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static BindableProperty CreateProperty<T>(string name, T defaultValue) => BindableProperty.Create(
         name,
@@ -76,7 +76,7 @@ public class CardColor : ContentView
         defaultValue,
         propertyChanged: static (view, _, _) => ((CardColor)view).Refresh());
 
-    /// <summary>Updates the visible and accessible snapshot.</summary>
+    /// <summary>Updates the swatch, labels and accessibility description from the property values.</summary>
     private void Refresh()
     {
         _swatch.Background = new SolidColorBrush(Color);

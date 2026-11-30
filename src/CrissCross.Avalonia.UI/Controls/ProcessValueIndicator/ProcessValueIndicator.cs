@@ -74,49 +74,52 @@ public class ProcessValueIndicator : TemplatedControl
             nameof(Status),
             static x => x.Status);
 
-    /// <summary>The fallback process-value snapshot.</summary>
+    /// <summary>The snapshot used when <see cref="State"/> is <see langword="null"/>. It has no value and a range of 0 to 100.</summary>
     private static readonly ProcessValueState EmptyState = new("Process value", null, string.Empty, 0D, 100D);
 
-    /// <summary>Provides the <see cref="ProcessValueIndicator"/> member.</summary>
+    /// <summary>Initializes static members of the <see cref="ProcessValueIndicator"/> class.</summary>
     static ProcessValueIndicator() =>
         _ = StateProperty.Changed.AddClassHandler<ProcessValueIndicator>(static (x, _) => x.UpdateProjectedState());
 
-    /// <summary>Gets or sets the immutable process-value snapshot displayed by the indicator.</summary>
+    /// <summary>
+    /// Gets or sets the process-value snapshot shown by the indicator. A snapshot is a set of values that cannot change.
+    /// If <see langword="null"/>, the indicator shows an empty snapshot labelled "Process value".
+    /// </summary>
     public ProcessValueState? State
     {
         get => GetValue(StateProperty);
         set => SetValue(StateProperty, value);
     }
 
-    /// <summary>Gets the projected measurement label.</summary>
+    /// <summary>Gets the measurement label from the snapshot.</summary>
     public string Label
     {
         get;
         private set => SetAndRaise(LabelProperty, ref field, value);
     } = EmptyState.Label;
 
-    /// <summary>Gets the projected value and unit display text.</summary>
+    /// <summary>Gets the text that shows the value and its unit.</summary>
     public string DisplayText
     {
         get;
         private set => SetAndRaise(DisplayTextProperty, ref field, value);
     } = EmptyState.DisplayText;
 
-    /// <summary>Gets the projected status text.</summary>
+    /// <summary>Gets the text that describes the status of the snapshot.</summary>
     public string StatusText
     {
         get;
         private set => SetAndRaise(StatusTextProperty, ref field, value);
     } = EmptyState.StatusText;
 
-    /// <summary>Gets the projected range-bar percentage from zero to one hundred.</summary>
+    /// <summary>Gets the position of the value on the range bar, as a percentage from 0 to 100.</summary>
     public double Percentage
     {
         get;
         private set => SetAndRaise(PercentageProperty, ref field, value);
     } = EmptyState.Percentage;
 
-    /// <summary>Gets the projected normalized value from zero to one.</summary>
+    /// <summary>Gets the position of the value within its range, from 0 to 1.</summary>
     public double NormalizedValue
     {
         get;
@@ -137,7 +140,7 @@ public class ProcessValueIndicator : TemplatedControl
         private set => SetAndRaise(IsAlarmProperty, ref field, value);
     } = EmptyState.IsAlarm;
 
-    /// <summary>Gets the projected process-value status.</summary>
+    /// <summary>Gets the status of the process value from the snapshot.</summary>
     public ProcessValueStatus Status
     {
         get;
@@ -151,7 +154,7 @@ public class ProcessValueIndicator : TemplatedControl
         UpdateProjectedState();
     }
 
-    /// <summary>Refreshes the public projection from the current immutable state snapshot.</summary>
+    /// <summary>Copies the values of the current snapshot to the read-only properties of the control.</summary>
     private void UpdateProjectedState()
     {
         var state = State ?? EmptyState;

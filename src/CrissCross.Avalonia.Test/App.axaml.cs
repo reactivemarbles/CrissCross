@@ -9,14 +9,14 @@ using CrissCross.Avalonia.Test.Views;
 
 namespace CrissCross.Avalonia.Test;
 
-/// <summary>App member.</summary>
+/// <summary>The Avalonia test application. It creates the first window or view for the platform it runs on.</summary>
 /// <seealso cref="Application" />
 public class App : Application
 {
-    /// <summary>Initializes the application by loading XAML etc.</summary>
+    /// <summary>Sets up the application by loading its XAML.</summary>
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
-    /// <summary>Called when [framework initialization completed].</summary>
+    /// <summary>Creates the main window on desktop, or the main view on activity and single-view platforms, after Avalonia finishes starting.</summary>
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

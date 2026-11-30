@@ -9,41 +9,52 @@ using ReactiveUI;
 
 namespace CrissCross.WPF.UI.CC_Nav.Test;
 
-/// <summary>MainViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the main page of the navigation test application.
+/// It provides commands that open the first page or the main page, and writes a debug message for each navigation event.
+/// </summary>
 /// <seealso cref="RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainViewModel: {GotoFirst}")]
 public class MainViewModel : RxObject
 {
-    /// <summary>Provides the clock for navigation diagnostics.</summary>
+    /// <summary>Supplies the local time for the navigation debug messages.</summary>
     private readonly TimeProvider _timeProvider;
 
-    /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class. It uses the system clock for the navigation debug messages.</summary>
     public MainViewModel()
         : this(TimeProvider.System)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class.</summary>
-    /// <param name="timeProvider">The clock for navigation diagnostics.</param>
+    /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class. It uses the supplied clock for the navigation debug messages.</summary>
+    /// <param name="timeProvider">The clock that supplies the local time for each message. It must not be <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="timeProvider"/> is <see langword="null"/>.</exception>
     public MainViewModel(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
         _timeProvider = timeProvider;
     }
 
-    /// <summary>Gets the goto first.</summary>
+    /// <summary>Gets the command that opens the first page.</summary>
     /// <value>
-    /// The goto first.
+    /// The command that navigates to <see cref="FirstViewModel"/> with the breadcrumb label "First View".
+    /// It is <see langword="null"/> until the setup started by <see cref="InitializeCommands"/> has run.
+    /// The command does nothing if the main window has no navigation control.
     /// </value>
     public ICommand? GotoFirst { get; private set; }
 
-    /// <summary>Gets the goto main.</summary>
+    /// <summary>Gets the command that opens the main page.</summary>
     /// <value>
-    /// The goto main.
+    /// The command that navigates to <see cref="MainViewModel"/> and uses the display name as the breadcrumb label.
+    /// It is <see langword="null"/> until the setup started by <see cref="InitializeCommands"/> has run.
+    /// The command does nothing if the main window has no navigation control.
     /// </value>
     public ICommand? GotoMain { get; private set; }
 
-    /// <summary>Registers commands after construction and dependency registration.</summary>
+    /// <summary>
+    /// Schedules the setup of this view model to run when dependency registration is complete.
+    /// The setup sets the display name to "Main View" and creates the navigation commands.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InitializeCommands() =>
         this.BuildComplete(() =>
@@ -56,8 +67,12 @@ public class MainViewModel : RxObject
                 MainWindow.Navigation?.NavigateTo(new NavigationKeyRequest<MainViewModel>(), DisplayName));
         });
 
-    /// <summary>WhenNavigatedTo member.</summary>
+    /// <summary>
+    /// Runs after navigation arrives at this view model.
+    /// It writes a debug message with the local time, the destination, the source and the host name.
+    /// </summary>
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
     public override void WhenNavigatedTo(IViewModelNavigationEventArgs e, CompositeDisposable disposables)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -66,8 +81,12 @@ public class MainViewModel : RxObject
         base.WhenNavigatedTo(e, disposables);
     }
 
-    /// <summary>WhenNavigatedFrom member.</summary>
+    /// <summary>
+    /// Runs after navigation leaves this view model.
+    /// It writes a debug message with the local time, the source, the destination and the host name.
+    /// </summary>
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
     public override void WhenNavigatedFrom(IViewModelNavigationEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -76,8 +95,12 @@ public class MainViewModel : RxObject
         base.WhenNavigatedFrom(e);
     }
 
-    /// <summary>WhenNavigating member.</summary>
+    /// <summary>
+    /// Runs while a navigation that involves this view model is in progress.
+    /// It writes a debug message with the local time, the source, the destination and the host name.
+    /// </summary>
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
     public override void WhenNavigating(IViewModelNavigatingEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);

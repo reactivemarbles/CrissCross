@@ -18,39 +18,37 @@ namespace CrissCross.Reactive.Maui.Plot;
 namespace CrissCross.Maui.Plot;
 #endif
 
-/// <summary>Manages chart-object properties in the right properties panel.</summary>
-/// <remarks>This class provides properties and commands for interacting with chart object settings, such as line
-/// color, line width, item name, and visibility. It is intended for use in MAUI desktop environments.
-/// The view model exposes collections of available line colors and visibility options, and provides a command to save
-/// changes to the selected chart object. Thread safety and reactive property change notifications are handled via the
-/// base class and reactive extensions.</remarks>
+/// <summary>The view model for the right properties panel, where the user edits the settings of a chart object.</summary>
+/// <remarks>Use it in MAUI desktop applications to change the line color, line width, item name and visibility. It lists
+/// the available line colors and visibility options, and has a command that applies the changes to the selected chart
+/// object. The base class and reactive extensions handle property change notifications and thread safety.</remarks>
 [System.Diagnostics.DebuggerDisplay("RightPropertiesViewModel: {SaveConfiguration}")]
 public partial class RightPropertiesViewModel : RxObject
 {
-    /// <summary>Stores the selected setting value.</summary>
+    /// <summary>Gets or sets the chart object settings being edited, or <see langword="null"/> when nothing is selected.</summary>
     [Reactive]
     private ChartObjects? _selectedSetting;
 
-    /// <summary>Stores the line width value.</summary>
+    /// <summary>Gets or sets the line width to apply to the selected chart object.</summary>
     [Reactive]
     private double _lineWidth;
 
-    /// <summary>Stores the line color value.</summary>
+    /// <summary>Gets or sets the line color name to apply. A null or empty value leaves the color unchanged.</summary>
     [Reactive]
     private string? _lineColor;
 
-    /// <summary>Stores the item name value.</summary>
+    /// <summary>Gets or sets the item name to apply. A null or empty value leaves the name unchanged.</summary>
     [Reactive]
     private string? _itemName;
 
-    /// <summary>Stores the item visibility value.</summary>
+    /// <summary>Gets or sets the visibility option to apply. A null or empty value leaves the visibility unchanged.</summary>
     [Reactive]
     private string? _itemVisibility;
 
     /// <summary>Initializes a new instance of the <see cref="RightPropertiesViewModel"/> class.</summary>
-    /// <remarks>The constructor populates the LineColors and Visibilities collections with predefined values
-    /// and configures the SaveConfiguration command to apply changes to the selected setting. This ensures that the
-    /// view model is ready for use immediately after instantiation.</remarks>
+    /// <remarks>The constructor fills <see cref="LineColors"/> and <see cref="Visibilities"/> with fixed values. It also
+    /// creates the <see cref="SaveConfiguration"/> command, which applies changes to the selected setting. The view model
+    /// is ready to use as soon as it is created.</remarks>
     public RightPropertiesViewModel()
     {
         LineColors =
@@ -84,35 +82,32 @@ public partial class RightPropertiesViewModel : RxObject
         });
     }
 
-    /// <summary>Gets the command that saves the current configuration settings.</summary>
-    /// <remarks>This command can be executed to persist any changes made to the configuration. The command
-    /// completes when the save operation finishes. Typically used in UI scenarios to trigger saving from a button or
-    /// menu item.</remarks>
+    /// <summary>Gets the command that applies the edited values to the selected chart object.</summary>
+    /// <remarks>Bind the command to a button or menu item. It always applies the line width. It applies the item name,
+    /// color and visibility only when they are not empty. It does nothing when nothing is selected. It does not write the
+    /// settings to storage.</remarks>
     public ReactiveCommand<Unit, Unit> SaveConfiguration { get; }
 
-    /// <summary>Gets or sets the collection of colors used for lines in the chart or visualization.</summary>
-    /// <remarks>The list contains up to four color values, which are applied in order to the lines rendered.
-    /// If fewer than four colors are specified, default colors may be used for remaining lines. Modifying this property
-    /// allows customization of line appearance.</remarks>
+    /// <summary>Gets the names of the colors that the user can choose for a line.</summary>
+    /// <remarks>The list starts with blue, red, orange, yellow, green, brown, violet, pink and gray. Change the collection
+    /// to offer other colors.</remarks>
 #if NET6_0_OR_GREATER
     public QuaternaryList<string> LineColors { get; }
 #else
     public ReactiveList<string> LineColors { get; }
 #endif
 
-    /// <summary>Gets or sets the colors used to render chart lines.</summary>
-    /// <remarks>The order of colors in the collection determines which color is applied to each line.
-    /// Modifying this collection updates the appearance of the corresponding lines. The property is observable; changes
-    /// to the collection will automatically propagate to any listeners.</remarks>
+    /// <summary>Gets the visibility options that the user can choose for a chart object.</summary>
+    /// <remarks>The list starts with "Visible" and "Invisible". The collection reports changes to its listeners.</remarks>
 #if NET6_0_OR_GREATER
     public QuaternaryList<string> Visibilities { get; }
 #else
     public ReactiveList<string> Visibilities { get; }
 #endif
 
-    /// <summary>Applies a text value when it has content.</summary>
-    /// <param name="value">The text value.</param>
-    /// <param name="apply">The update action.</param>
+    /// <summary>Runs an update only when the text value is not null or empty.</summary>
+    /// <param name="value">The text value to check and pass to the update.</param>
+    /// <param name="apply">The action that stores the value.</param>
     private static void ApplyIfSpecified(string? value, Action<string> apply)
     {
         if (value is not { Length: > 0 })

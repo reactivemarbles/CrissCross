@@ -14,149 +14,157 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the CircularGauge member.</summary>
+/// <summary>A round dial gauge that shows a value with a pointer on a scale.</summary>
+/// <remarks>
+/// The control draws the scale ticks and labels on the template canvas named "PART_ScaleCanvas".
+/// The scale is centred on the point (100, 100) of that canvas.
+/// Angles are in degrees. Zero points to the right, and angles increase clockwise.
+/// </remarks>
 [System.Diagnostics.DebuggerDisplay("CircularGauge: {Value}")]
 public class CircularGauge : TemplatedControl
 {
-    /// <summary>Property for <see cref="Value"/>.</summary>
+    /// <summary>Identifies the <see cref="Value"/> styled property.</summary>
     public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<CircularGauge, double>(
         nameof(Value),
         0.0);
 
-    /// <summary>Property for <see cref="MinValue"/>.</summary>
+    /// <summary>Identifies the <see cref="MinValue"/> styled property.</summary>
     public static readonly StyledProperty<double> MinValueProperty = AvaloniaProperty.Register<CircularGauge, double>(
         nameof(MinValue),
         0.0);
 
-    /// <summary>Property for <see cref="MaxValue"/>.</summary>
+    /// <summary>Identifies the <see cref="MaxValue"/> styled property.</summary>
     public static readonly StyledProperty<double> MaxValueProperty = AvaloniaProperty.Register<CircularGauge, double>(
         nameof(MaxValue),
         100.0);
 
-    /// <summary>Property for <see cref="Radius"/>.</summary>
+    /// <summary>Identifies the <see cref="Radius"/> styled property.</summary>
     public static readonly StyledProperty<double> RadiusProperty = AvaloniaProperty.Register<CircularGauge, double>(
         nameof(Radius),
         100.0);
 
-    /// <summary>Property for <see cref="ScaleStartAngle"/>.</summary>
+    /// <summary>Identifies the <see cref="ScaleStartAngle"/> styled property.</summary>
     public static readonly StyledProperty<double> ScaleStartAngleProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(ScaleStartAngle), 120.0);
 
-    /// <summary>Property for <see cref="ScaleSweepAngle"/>.</summary>
+    /// <summary>Identifies the <see cref="ScaleSweepAngle"/> styled property.</summary>
     public static readonly StyledProperty<double> ScaleSweepAngleProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(ScaleSweepAngle), 300.0);
 
-    /// <summary>Property for <see cref="MajorDivisionsCount"/>.</summary>
+    /// <summary>Identifies the <see cref="MajorDivisionsCount"/> styled property.</summary>
     public static readonly StyledProperty<int> MajorDivisionsCountProperty = AvaloniaProperty.Register<
         CircularGauge,
         int
     >(nameof(MajorDivisionsCount), 10);
 
-    /// <summary>Property for <see cref="MinorDivisionsCount"/>.</summary>
+    /// <summary>Identifies the <see cref="MinorDivisionsCount"/> styled property.</summary>
     public static readonly StyledProperty<int> MinorDivisionsCountProperty = AvaloniaProperty.Register<
         CircularGauge,
         int
     >(nameof(MinorDivisionsCount), 5);
 
-    /// <summary>Property for <see cref="PointerLength"/>.</summary>
+    /// <summary>Identifies the <see cref="PointerLength"/> styled property.</summary>
     public static readonly StyledProperty<double> PointerLengthProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(PointerLength), 70.0);
 
-    /// <summary>Property for <see cref="PointerCapRadius"/>.</summary>
+    /// <summary>Identifies the <see cref="PointerCapRadius"/> styled property.</summary>
     public static readonly StyledProperty<double> PointerCapRadiusProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(PointerCapRadius), 16.0);
 
-    /// <summary>Property for <see cref="PointerColor"/>.</summary>
+    /// <summary>Identifies the <see cref="PointerColor"/> styled property.</summary>
     public static readonly StyledProperty<IBrush> PointerColorProperty = AvaloniaProperty.Register<
         CircularGauge,
         IBrush
     >(nameof(PointerColor), Brushes.Red);
 
-    /// <summary>Property for <see cref="ScaleColor"/>.</summary>
+    /// <summary>Identifies the <see cref="ScaleColor"/> styled property.</summary>
     public static readonly StyledProperty<IBrush> ScaleColorProperty = AvaloniaProperty.Register<CircularGauge, IBrush>(
         nameof(ScaleColor),
         Brushes.White);
 
-    /// <summary>Property for <see cref="OptimalRangeColor"/>.</summary>
+    /// <summary>Identifies the <see cref="OptimalRangeColor"/> styled property.</summary>
     public static readonly StyledProperty<IBrush> OptimalRangeColorProperty = AvaloniaProperty.Register<
         CircularGauge,
         IBrush
     >(nameof(OptimalRangeColor), Brushes.Transparent);
 
-    /// <summary>Property for <see cref="BelowOptimalRangeColor"/>.</summary>
+    /// <summary>Identifies the <see cref="BelowOptimalRangeColor"/> styled property.</summary>
     public static readonly StyledProperty<IBrush> BelowOptimalRangeColorProperty = AvaloniaProperty.Register<
         CircularGauge,
         IBrush
     >(nameof(BelowOptimalRangeColor), Brushes.Transparent);
 
-    /// <summary>Property for <see cref="AboveOptimalRangeColor"/>.</summary>
+    /// <summary>Identifies the <see cref="AboveOptimalRangeColor"/> styled property.</summary>
     public static readonly StyledProperty<IBrush> AboveOptimalRangeColorProperty = AvaloniaProperty.Register<
         CircularGauge,
         IBrush
     >(nameof(AboveOptimalRangeColor), Brushes.Transparent);
 
-    /// <summary>Property for <see cref="OptimalRangeStartValue"/>.</summary>
+    /// <summary>Identifies the <see cref="OptimalRangeStartValue"/> styled property.</summary>
     public static readonly StyledProperty<double> OptimalRangeStartValueProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(OptimalRangeStartValue), 20.0);
 
-    /// <summary>Property for <see cref="OptimalRangeEndValue"/>.</summary>
+    /// <summary>Identifies the <see cref="OptimalRangeEndValue"/> styled property.</summary>
     public static readonly StyledProperty<double> OptimalRangeEndValueProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(OptimalRangeEndValue), 80.0);
 
-    /// <summary>Property for <see cref="DialText"/>.</summary>
+    /// <summary>Identifies the <see cref="DialText"/> styled property.</summary>
     public static readonly StyledProperty<string> DialTextProperty = AvaloniaProperty.Register<CircularGauge, string>(
         nameof(DialText),
         "Gauge");
 
-    /// <summary>Property for <see cref="Unit"/>.</summary>
+    /// <summary>Identifies the <see cref="Unit"/> styled property.</summary>
     public static readonly StyledProperty<string> UnitProperty = AvaloniaProperty.Register<CircularGauge, string>(
         nameof(Unit),
         string.Empty);
 
-    /// <summary>Property for <see cref="ShowValue"/>.</summary>
+    /// <summary>Identifies the <see cref="ShowValue"/> styled property.</summary>
     public static readonly StyledProperty<bool> ShowValueProperty = AvaloniaProperty.Register<CircularGauge, bool>(
         nameof(ShowValue),
         true);
 
-    /// <summary>Property for <see cref="Decimals"/>.</summary>
+    /// <summary>Identifies the <see cref="Decimals"/> styled property.</summary>
     public static readonly StyledProperty<int> DecimalsProperty = AvaloniaProperty.Register<CircularGauge, int>(
         nameof(Decimals),
         0);
 
-    /// <summary>Property for <see cref="PointerAngle"/>.</summary>
+    /// <summary>Identifies the <see cref="PointerAngle"/> styled property.</summary>
     public static readonly StyledProperty<double> PointerAngleProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(PointerAngle), 120.0);
 
-    /// <summary>Property for <see cref="ScaleRadius"/>.</summary>
+    /// <summary>Identifies the <see cref="ScaleRadius"/> styled property.</summary>
     public static readonly StyledProperty<double> ScaleRadiusProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(ScaleRadius), 75.0);
 
-    /// <summary>Property for <see cref="ScaleLabelRadius"/>.</summary>
+    /// <summary>Identifies the <see cref="ScaleLabelRadius"/> styled property.</summary>
     public static readonly StyledProperty<double> ScaleLabelRadiusProperty = AvaloniaProperty.Register<
         CircularGauge,
         double
     >(nameof(ScaleLabelRadius), 60.0);
 
-    /// <summary>Provides the _scaleCanvas member.</summary>
+    /// <summary>The template canvas that holds the scale. It is null until the template provides it.</summary>
     private Canvas? _scaleCanvas;
 
-    /// <summary>Provides the CircularGauge member.</summary>
+    /// <summary>
+    /// Initializes static members of the <see cref="CircularGauge"/> class.
+    /// It registers handlers that update the pointer and redraw the scale when properties change.
+    /// </summary>
     static CircularGauge()
     {
         _ = ValueProperty.Changed.AddClassHandler<CircularGauge>(static (x, _) => x.UpdatePointerAngle());
@@ -171,168 +179,184 @@ public class CircularGauge : TemplatedControl
         _ = ScaleColorProperty.Changed.AddClassHandler<CircularGauge>(static (x, _) => x.RedrawScale());
     }
 
-    /// <summary>Gets or sets the current value displayed by the gauge.</summary>
+    /// <summary>
+    /// Gets or sets the current value shown by the gauge. The default is 0.
+    /// The pointer stays between <see cref="MinValue"/> and <see cref="MaxValue"/>, even if this value is outside them.
+    /// The minimum must not be greater than the maximum, or the pointer update fails with an <see cref="ArgumentException"/>.
+    /// </summary>
     public double Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
-    /// <summary>Gets or sets the minimum value of the gauge scale.</summary>
+    /// <summary>Gets or sets the lowest value on the gauge scale. The default is 0. Changing it redraws the scale.</summary>
     public double MinValue
     {
         get => GetValue(MinValueProperty);
         set => SetValue(MinValueProperty, value);
     }
 
-    /// <summary>Gets or sets the maximum value of the gauge scale.</summary>
+    /// <summary>Gets or sets the highest value on the gauge scale. The default is 100. Changing it redraws the scale.</summary>
     public double MaxValue
     {
         get => GetValue(MaxValueProperty);
         set => SetValue(MaxValueProperty, value);
     }
 
-    /// <summary>Gets or sets the radius of the gauge.</summary>
+    /// <summary>Gets or sets the radius of the gauge. The default is 100. The scale drawing code uses <see cref="ScaleRadius"/>, not this value.</summary>
     public double Radius
     {
         get => GetValue(RadiusProperty);
         set => SetValue(RadiusProperty, value);
     }
 
-    /// <summary>Gets or sets the GetValue value.</summary>
+    /// <summary>Gets or sets the angle where the scale starts, in degrees clockwise from the right. The default is 120.</summary>
     public double ScaleStartAngle
     {
         get => GetValue(ScaleStartAngleProperty);
         set => SetValue(ScaleStartAngleProperty, value);
     }
 
-    /// <summary>Gets or sets the sweep angle of the scale in degrees.</summary>
+    /// <summary>Gets or sets the sweep angle, which is how far the scale extends from its start angle, in degrees. The default is 300.</summary>
     public double ScaleSweepAngle
     {
         get => GetValue(ScaleSweepAngleProperty);
         set => SetValue(ScaleSweepAngleProperty, value);
     }
 
-    /// <summary>Gets or sets the number of major divisions on the scale.</summary>
+    /// <summary>
+    /// Gets or sets the number of major divisions on the scale. Use 1 or more. The default is 10.
+    /// The scale has one more major tick than this number, and each major tick has a label.
+    /// </summary>
     public int MajorDivisionsCount
     {
         get => GetValue(MajorDivisionsCountProperty);
         set => SetValue(MajorDivisionsCountProperty, value);
     }
 
-    /// <summary>Gets or sets the number of minor divisions between major divisions.</summary>
+    /// <summary>
+    /// Gets or sets the number of minor divisions inside each major division. The default is 5.
+    /// The control draws one fewer minor tick than this number between two major ticks.
+    /// </summary>
     public int MinorDivisionsCount
     {
         get => GetValue(MinorDivisionsCountProperty);
         set => SetValue(MinorDivisionsCountProperty, value);
     }
 
-    /// <summary>Gets or sets the length of the pointer.</summary>
+    /// <summary>Gets or sets the length of the pointer, in device-independent pixels. The default is 70.</summary>
     public double PointerLength
     {
         get => GetValue(PointerLengthProperty);
         set => SetValue(PointerLengthProperty, value);
     }
 
-    /// <summary>Gets or sets the radius of the pointer cap.</summary>
+    /// <summary>Gets or sets the radius of the pointer cap, which is the circle at the pivot of the pointer. The default is 16.</summary>
     public double PointerCapRadius
     {
         get => GetValue(PointerCapRadiusProperty);
         set => SetValue(PointerCapRadiusProperty, value);
     }
 
-    /// <summary>Gets or sets the pointer color.</summary>
+    /// <summary>Gets or sets the brush for the pointer. The default is red.</summary>
     public IBrush PointerColor
     {
         get => GetValue(PointerColorProperty);
         set => SetValue(PointerColorProperty, value);
     }
 
-    /// <summary>Gets or sets the scale color.</summary>
+    /// <summary>Gets or sets the brush for the scale ticks and labels. The default is white. Changing it redraws the scale.</summary>
     public IBrush ScaleColor
     {
         get => GetValue(ScaleColorProperty);
         set => SetValue(ScaleColorProperty, value);
     }
 
-    /// <summary>Gets or sets the optimal range color.</summary>
+    /// <summary>Gets or sets the brush for the optimal range, which is the band of preferred values. The default is transparent.</summary>
     public IBrush OptimalRangeColor
     {
         get => GetValue(OptimalRangeColorProperty);
         set => SetValue(OptimalRangeColorProperty, value);
     }
 
-    /// <summary>Gets or sets the below optimal range color.</summary>
+    /// <summary>Gets or sets the brush for the part of the scale below the optimal range. The default is transparent.</summary>
     public IBrush BelowOptimalRangeColor
     {
         get => GetValue(BelowOptimalRangeColorProperty);
         set => SetValue(BelowOptimalRangeColorProperty, value);
     }
 
-    /// <summary>Gets or sets the above optimal range color.</summary>
+    /// <summary>Gets or sets the brush for the part of the scale above the optimal range. The default is transparent.</summary>
     public IBrush AboveOptimalRangeColor
     {
         get => GetValue(AboveOptimalRangeColorProperty);
         set => SetValue(AboveOptimalRangeColorProperty, value);
     }
 
-    /// <summary>Gets or sets the optimal range start value.</summary>
+    /// <summary>Gets or sets the scale value where the optimal range starts. The default is 20.</summary>
     public double OptimalRangeStartValue
     {
         get => GetValue(OptimalRangeStartValueProperty);
         set => SetValue(OptimalRangeStartValueProperty, value);
     }
 
-    /// <summary>Gets or sets the optimal range end value.</summary>
+    /// <summary>Gets or sets the scale value where the optimal range ends. The default is 80.</summary>
     public double OptimalRangeEndValue
     {
         get => GetValue(OptimalRangeEndValueProperty);
         set => SetValue(OptimalRangeEndValueProperty, value);
     }
 
-    /// <summary>Gets or sets the dial text.</summary>
+    /// <summary>Gets or sets the text shown on the dial. The default is "Gauge".</summary>
     public string DialText
     {
         get => GetValue(DialTextProperty);
         set => SetValue(DialTextProperty, value);
     }
 
-    /// <summary>Gets or sets the unit text.</summary>
+    /// <summary>Gets or sets the text that names the unit of the value. The default is an empty string.</summary>
     public string Unit
     {
         get => GetValue(UnitProperty);
         set => SetValue(UnitProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether to show the value.</summary>
+    /// <summary>Gets or sets a value indicating whether the gauge shows the value. The default is true.</summary>
     public bool ShowValue
     {
         get => GetValue(ShowValueProperty);
         set => SetValue(ShowValueProperty, value);
     }
 
-    /// <summary>Gets or sets the number of decimal places.</summary>
+    /// <summary>
+    /// Gets or sets the number of decimal places in the scale labels. The default is 0.
+    /// Changing it alone does not redraw the scale.
+    /// </summary>
     public int Decimals
     {
         get => GetValue(DecimalsProperty);
         set => SetValue(DecimalsProperty, value);
     }
 
-    /// <summary>Gets or sets the pointer angle.</summary>
+    /// <summary>
+    /// Gets or sets the angle of the pointer, in degrees clockwise from the right. The default is 120.
+    /// The control calculates it from <see cref="Value"/> and overwrites any value you set when it next updates.
+    /// </summary>
     public double PointerAngle
     {
         get => GetValue(PointerAngleProperty);
         set => SetValue(PointerAngleProperty, value);
     }
 
-    /// <summary>Gets or sets the scale radius.</summary>
+    /// <summary>Gets or sets the distance from the centre to the outer end of the scale ticks. The default is 75.</summary>
     public double ScaleRadius
     {
         get => GetValue(ScaleRadiusProperty);
         set => SetValue(ScaleRadiusProperty, value);
     }
 
-    /// <summary>Gets or sets the scale label radius.</summary>
+    /// <summary>Gets or sets the distance from the centre at which the scale labels are placed. The default is 60.</summary>
     public double ScaleLabelRadius
     {
         get => GetValue(ScaleLabelRadiusProperty);
@@ -352,7 +376,7 @@ public class CircularGauge : TemplatedControl
         UpdatePointerAngle();
     }
 
-    /// <summary>Provides the UpdatePointerAngle member.</summary>
+    /// <summary>Calculates <see cref="PointerAngle"/> from the value. It does nothing if the scale range is zero.</summary>
     private void UpdatePointerAngle()
     {
         var clampedValue = Math.Clamp(Value, MinValue, MaxValue);
@@ -365,14 +389,14 @@ public class CircularGauge : TemplatedControl
         PointerAngle = ScaleStartAngle + (((clampedValue - MinValue) / range) * ScaleSweepAngle);
     }
 
-    /// <summary>Provides the RedrawScale member.</summary>
+    /// <summary>Draws the scale again and then updates the pointer.</summary>
     private void RedrawScale()
     {
         DrawScale();
         UpdatePointerAngle();
     }
 
-    /// <summary>Provides the DrawScale member.</summary>
+    /// <summary>Clears the scale canvas and draws the ticks and labels. It does nothing if there is no canvas.</summary>
     private void DrawScale()
     {
         const double canvasCenterX = 100.0;

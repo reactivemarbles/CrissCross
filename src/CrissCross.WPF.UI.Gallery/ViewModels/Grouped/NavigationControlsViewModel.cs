@@ -4,6 +4,6 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>NavigationControlsViewModel member.</summary>
+/// <summary>Represents the view model for the gallery page that shows navigation controls, such as breadcrumb bars, tab views and navigation views.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class NavigationControlsViewModel : RxObject;

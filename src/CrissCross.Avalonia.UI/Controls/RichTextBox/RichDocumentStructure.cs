@@ -13,7 +13,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Reads section geometry and page chrome without adding body text positions.</summary>
+/// <summary>Reads the page size, margins, headers and footers of document sections. None of these add positions to the body text.</summary>
 internal static class RichDocumentStructure
 {
     /// <summary>The section identifier attribute.</summary>
@@ -22,10 +22,10 @@ internal static class RichDocumentStructure
     /// <summary>The number of margin values.</summary>
     private const int MarginValueCount = 4;
 
-    /// <summary>Validates a page's printable area.</summary>
-    /// <param name="size">The page size.</param>
-    /// <param name="padding">The margins.</param>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>!double.IsFinite(size.Width) || !double.IsFinite(size.Height) || size.Width &lt;= 0 || size.Height &lt;= 0</c>.</exception>
+    /// <summary>Checks that a page size and its margins leave a printable area.</summary>
+    /// <param name="size">The page size. Width and height must be finite and above 0.</param>
+    /// <param name="padding">The margins. Each must be finite and 0 or more, and opposite margins must total less than the page width or height.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The page size or the margins break the rules for <paramref name="size"/> or <paramref name="padding"/>.</exception>
     internal static void ValidateGeometry(Size size, in Thickness padding)
     {
         if (!double.IsFinite(size.Width) || !double.IsFinite(size.Height) || size.Width <= 0 || size.Height <= 0)
@@ -41,11 +41,14 @@ internal static class RichDocumentStructure
         throw new ArgumentOutOfRangeException(nameof(padding));
     }
 
-    /// <summary>Reads contiguous section ranges and defaults for unsectioned paragraphs.</summary>
+    /// <summary>Splits a document into sections that cover its body text. Content outside a section element gets the default page settings.</summary>
+    /// <remarks>Only <c>section</c> elements with a <c>data-section-id</c> attribute that are not inside another such element start a section.</remarks>
     /// <param name="html">The document HTML.</param>
-    /// <param name="size">The default sheet size.</param>
+    /// <param name="size">The default page size.</param>
     /// <param name="padding">The default margins.</param>
-    /// <returns>The section ranges.</returns>
+    /// <returns>The sections in document order. There is always at least one.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The default or a section page size or margin leaves no valid printable area.</exception>
+    /// <exception cref="FormatException">A section page size or margin attribute cannot be read.</exception>
     internal static List<Section> ReadSections(string html, Size size, in Thickness padding)
     {
         ValidateGeometry(size, padding);
@@ -94,23 +97,23 @@ internal static class RichDocumentStructure
     /// <returns>Whether the margin is finite and nonnegative.</returns>
     private static bool IsNonnegative(double value) => double.IsFinite(value) && value >= 0;
 
-    /// <summary>Creates a section and resolves its repeated regions.</summary>
+    /// <summary>Creates a section and reads its header and footer, which repeat on its pages.</summary>
     /// <param name="document">The parsed source.</param>
-    /// <param name="id">The section identifier.</param>
-    /// <param name="start">The body start.</param>
-    /// <param name="end">The body end.</param>
-    /// <param name="size">The sheet size.</param>
+    /// <param name="id">The section identifier. It is empty for content outside a section element.</param>
+    /// <param name="start">The first body text position.</param>
+    /// <param name="end">The body text position just after the section.</param>
+    /// <param name="size">The page size.</param>
     /// <param name="padding">The margins.</param>
     /// <returns>The section.</returns>
     private static Section CreateSection(IDocument document, string id, int start, int end, Size size, in Thickness padding) =>
         new(start, end, size, padding, RichPageRegion.Read(document, id, "header"), RichPageRegion.Read(document, id, "footer"));
 
-    /// <summary>Reads an invariant finite positive geometry value.</summary>
-    /// <param name="element">The section.</param>
+    /// <summary>Reads a page size value from a section attribute, using invariant culture number format.</summary>
+    /// <param name="element">The section element.</param>
     /// <param name="attribute">The attribute name.</param>
-    /// <param name="fallback">The default value.</param>
-    /// <returns>The geometry value.</returns>
-    /// <exception cref="FormatException">The operation cannot complete.</exception>
+    /// <param name="fallback">The value to use when the attribute is missing.</param>
+    /// <returns>The attribute value or <paramref name="fallback"/>.</returns>
+    /// <exception cref="FormatException">The attribute is not a finite number above 0.</exception>
     private static double ReadNumber(IElement element, string attribute, double fallback)
     {
         var value = element.GetAttribute(attribute);
@@ -124,11 +127,11 @@ internal static class RichDocumentStructure
             : throw new FormatException($"Invalid section geometry: {attribute}.");
     }
 
-    /// <summary>Reads four invariant comma separated margins.</summary>
-    /// <param name="value">The margin attribute.</param>
-    /// <param name="fallback">The default margins.</param>
+    /// <summary>Reads comma separated left, top, right and bottom margins, using invariant culture number format.</summary>
+    /// <param name="value">The margin attribute text, or <see langword="null"/> when the attribute is missing.</param>
+    /// <param name="fallback">The margins to use when <paramref name="value"/> is <see langword="null"/>.</param>
     /// <returns>The margins.</returns>
-    /// <exception cref="FormatException">Thrown when <c>values.Length != MarginValueCount</c>.</exception>
+    /// <exception cref="FormatException">The text does not hold exactly four values, or a value is not a number.</exception>
     private static Thickness ReadPadding(string? value, in Thickness fallback)
     {
         if (value is null)
@@ -149,12 +152,12 @@ internal static class RichDocumentStructure
             double.Parse(values[3], CultureInfo.InvariantCulture));
     }
 
-    /// <summary>A printable section and its body coordinates.</summary>
-    /// <param name="Start">The first body offset.</param>
-    /// <param name="End">The exclusive last body offset.</param>
-    /// <param name="Size">The paper size.</param>
-    /// <param name="Padding">The printable margins.</param>
-    /// <param name="Header">The repeated header HTML.</param>
-    /// <param name="Footer">The repeated footer HTML.</param>
+    /// <summary>A printable section and the body text range that it covers.</summary>
+    /// <param name="Start">The first body text position.</param>
+    /// <param name="End">The body text position just after the section.</param>
+    /// <param name="Size">The page size.</param>
+    /// <param name="Padding">The page margins.</param>
+    /// <param name="Header">The header that repeats on the pages of the section.</param>
+    /// <param name="Footer">The footer that repeats on the pages of the section.</param>
     internal sealed record Section(int Start, int End, Size Size, Thickness Padding, RichPageRegion Header, RichPageRegion Footer);
 }

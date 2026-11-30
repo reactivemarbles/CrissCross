@@ -20,9 +20,9 @@ namespace CrissCross.Maui.Plot;
 /// real-time updates and scaling options. Nice for continuous live data.
 /// </summary>
 /// <remarks>This class is intended for use on cross-platform desktops and integrates with reactive observables to
-/// display streaming data. It supports automatic and manual scaling of the plot, and can be configured to display a
-/// fixed number of data points. The UI is designed to work with CrissCross.Plot's MauiPlot and DataLogger for efficient data
-/// visualization. Thread safety is managed internally for observable subscriptions and UI updates. Dispose of instances
+/// display streaming data. It stores automatic and manual scaling flags, and can keep a limited number of data points
+/// that each data item sets. The UI is designed to work with CrissCross.Plot's MauiPlot and DataLogger for efficient data
+/// visualization. Incoming data is applied to the plot on the main thread. Dispose of instances
 /// to release resources when no longer needed.</remarks>
 [System.Diagnostics.DebuggerDisplay("DataLoggerUI: {Plot}")]
 public partial class DataLoggerUI : RxObject, IPlottableUI
@@ -30,38 +30,38 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <summary>The maximum number of points retained by the data logger.</summary>
     private const int MaximumLoggedPointCount = 100_000_000;
 
-    /// <summary>Stores the value buffer value.</summary>
+    /// <summary>Reusable buffer that holds incoming values before they are added to the data logger.</summary>
     private double[]? _valueBuffer;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance settings of the series, such as name, color, line width and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. This class stores the flag but does not scale the plot itself.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. This class stores the flag but does not scale the plot itself.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>A mode number for the caller to use. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to plot. This class does not read it, because each data item sets its own limit.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to show a fixed number of points. This class does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class, configuring a data logger
-    /// visualization for a MauiPlot. using data from an observable sequence.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class with automatic scaling enabled.
+    /// It reads only the series name from the observable and does not plot the values.</summary>
+    /// <param name="plot">The plot that receives the data logger.</param>
+    /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
     public DataLoggerUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -70,11 +70,12 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It reads only the series name from the observable and does not plot the values.</summary>
+    /// <param name="plot">The plot that receives the data logger.</param>
+    /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
     public DataLoggerUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -84,12 +85,13 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It reads only the series name from the observable and does not plot the values.</summary>
+    /// <param name="plot">The plot that receives the data logger.</param>
+    /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
     public DataLoggerUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -100,13 +102,14 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="points">The points value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It reads only the series name from the observable and does not plot the values.</summary>
+    /// <param name="plot">The plot that receives the data logger.</param>
+    /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
+    /// <param name="points">A points flag. This class does not use it.</param>
     public DataLoggerUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -133,11 +136,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class, configuring the plot and data
-    /// logger to visualize. observable data streams with customizable appearance and scaling options.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class with automatic scaling enabled.
+    /// It plots the values from the observable as they arrive.</summary>
+    /// <param name="plot">The plot that receives the data logger.</param>
+    /// <param name="observable">The data source. <c>X</c> holds the values to append and <c>NPoints</c> the number of points to keep.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
     public DataLoggerUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -146,11 +149,12 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It plots the values from the observable as they arrive.</summary>
+    /// <param name="plot">The plot that receives the data logger.</param>
+    /// <param name="observable">The data source. <c>X</c> holds the values to append and <c>NPoints</c> the number of points to keep.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
     public DataLoggerUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -160,12 +164,13 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It plots the values from the observable as they arrive.</summary>
+    /// <param name="plot">The plot that receives the data logger.</param>
+    /// <param name="observable">The data source. <c>X</c> holds the values to append and <c>NPoints</c> the number of points to keep.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
     public DataLoggerUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -176,13 +181,14 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="points">The points value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It plots the values from the observable as they arrive.</summary>
+    /// <param name="plot">The plot that receives the data logger.</param>
+    /// <param name="observable">The data source. <c>X</c> holds the values to append and <c>NPoints</c> the number of points to keep.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
+    /// <param name="points">A points flag. This class does not use it.</param>
     public DataLoggerUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -216,8 +222,8 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <summary>Gets or sets the data logger used for recording plot line information.</summary>
     public DataLogger? PlotLine { get; set; }
 
-    /// <summary>Provides the CreateDataLogger member.</summary>
-    /// <param name="color">The color value.</param>
+    /// <summary>Adds a new data logger to the plot, with a sliding view and a line width of 1, and stores it in <c>PlotLine</c>.</summary>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
     public void CreateDataLogger(string color)
     {
         PlotLine = Plot.Plot.Add.DataLogger();
@@ -227,8 +233,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
         PlotLine.Color = CrissCross.Plot.Color.FromHex(color);
     }
 
-    /// <summary>Provides the UpdateDataLogger member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Subscribes to data and appends each batch of values to the data logger, removing the oldest points above the limit.
+    /// Values are still added while the chart settings are paused, but the plot is not refreshed.</summary>
+    /// <param name="observable">
+    /// The data source. Items need a name, at least one value and an <c>NPoints</c> above 0. The limit is capped at 100,000,000 points.
+    /// </param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int NPoints)> observable) =>
         observable
@@ -282,8 +291,8 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
             })
             .DisposeWith(Disposables);
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases the chart settings, the value buffer and the subscriptions.</summary>
+    /// <param name="disposing"><c>true</c> to release managed resources; otherwise, <c>false</c>.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

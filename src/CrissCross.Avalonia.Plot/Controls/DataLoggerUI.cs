@@ -30,38 +30,38 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <summary>The maximum number of points retained by the data logger.</summary>
     private const int MaximumLoggedPointCount = 100_000_000;
 
-    /// <summary>Stores the value buffer value.</summary>
+    /// <summary>A reusable buffer that holds incoming values before they are added to the logger.</summary>
     private double[]? _valueBuffer;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state of the series, such as its name, color and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The numeric display mode of the element.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show when the point count is fixed.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether only a fixed number of points is shown.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class, configuring a data logger
-    /// visualization for a AvaPlot. using data from an observable sequence.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It takes the series name from the first stream value. This overload does not add the stream values to the plot.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream that supplies the series name, X values, Y values and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series, such as <c>#FF0000</c>.</param>
     public DataLoggerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -70,11 +70,12 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It takes the series name from the first stream value. This overload does not add the stream values to the plot.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream that supplies the series name, X values, Y values and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
     public DataLoggerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -84,12 +85,13 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It takes the series name from the first stream value. This overload does not add the stream values to the plot.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream that supplies the series name, X values, Y values and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
     public DataLoggerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -100,13 +102,14 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="points">The points value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It takes the series name from the first stream value. This overload does not add the stream values to the plot.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream that supplies the series name, X values, Y values and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
+    /// <param name="points">A flag for showing points. This constructor does not use it.</param>
     public DataLoggerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -133,11 +136,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class, configuring the plot and data
-    /// logger to visualize. observable data streams with customizable appearance and scaling options.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It adds each batch of stream values to a data logger plot.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, values (in <c>X</c>), Y axis index and the maximum number of points to keep.</param>
+    /// <param name="color">The hexadecimal color code of the series, such as <c>#FF0000</c>.</param>
     public DataLoggerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -146,11 +149,12 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It adds each batch of stream values to a data logger plot.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, values (in <c>X</c>), Y axis index and the maximum number of points to keep.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
     public DataLoggerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -160,12 +164,13 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It adds each batch of stream values to a data logger plot.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, values (in <c>X</c>), Y axis index and the maximum number of points to keep.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
     public DataLoggerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -176,13 +181,14 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="points">The points value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It adds each batch of stream values to a data logger plot and takes the series name from the first value.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, values (in <c>X</c>), Y axis index and the maximum number of points to keep.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
+    /// <param name="points">A flag for showing points. This constructor does not use it.</param>
     public DataLoggerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -216,8 +222,8 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <summary>Gets or sets the data logger used for recording plot line information.</summary>
     public DataLogger? PlotLine { get; set; }
 
-    /// <summary>Provides the CreateDataLogger member.</summary>
-    /// <param name="color">The color value.</param>
+    /// <summary>Adds a new sliding-view data logger to the plot and stores it in <see cref="PlotLine"/>. Any earlier logger stays on the plot.</summary>
+    /// <param name="color">The hexadecimal color code of the line.</param>
     public void CreateDataLogger(string color)
     {
         PlotLine = Plot.Plot.Add.DataLogger();
@@ -227,8 +233,14 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
         PlotLine.Color = Color.FromHex(color);
     }
 
-    /// <summary>Provides the UpdateDataLogger member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>
+    /// Subscribes to a stream and appends each batch of values to the data logger. The oldest points are removed above the batch limit.
+    /// The chart refreshes unless the series is paused. A logger must exist before values arrive.
+    /// </summary>
+    /// <param name="observable">
+    /// The stream of series name, values, Y axis index and the maximum number of points to keep, capped at 100,000,000.
+    /// Batches with an empty name, no values or a limit of 0 or less are ignored.
+    /// </param>
     public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int NPoints)> observable) =>
         observable
             .ObserveOn(RxSchedulers.TaskpoolScheduler)
@@ -282,7 +294,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
             .DisposeWith(Disposables);
 
     /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing"><see langword="true"/> to also dispose the chart settings and release the buffer; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

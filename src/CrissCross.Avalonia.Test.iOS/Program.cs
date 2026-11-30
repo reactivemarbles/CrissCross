@@ -6,11 +6,11 @@ using UIKit;
 
 namespace CrissCross.Avalonia.Test.IOS;
 
-/// <summary>Program member.</summary>
+/// <summary>Starts the iOS version of the Avalonia test application.</summary>
 public static class Program
 {
-    /// <summary>Defines the entry point of the application.</summary>
-    /// <param name="args">The arguments.</param>
+    /// <summary>The entry point of the application. It starts iOS with <c>AppDelegate</c> as the application delegate.</summary>
+    /// <param name="args">The command-line arguments, which are passed to iOS.</param>
     public static void Main(string[] args)
     {
         // if you want to use a different Application Delegate class from "AppDelegate"

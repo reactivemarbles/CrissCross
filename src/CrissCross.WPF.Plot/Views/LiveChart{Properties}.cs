@@ -17,15 +17,14 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>AICSLiveChart member.</summary>
+/// <summary>The data and display properties of the live chart control.</summary>
 /// <seealso cref="UserControl" />
 /// <seealso cref="System.Windows.Markup.IComponentConnector" />
 public partial class LiveChart
 {
-    /// <summary>Gets or sets named observable Y-axis values.</summary>
-    /// <remarks>Each observable in the collection emits tuples containing a name and a corresponding value,
-    /// which can be used for dynamic data binding or real-time updates in charting scenarios. The property is typically
-    /// used to supply multiple data series for visualization components.</remarks>
+    /// <summary>Gets or sets the observable streams of named Y values.</summary>
+    /// <remarks>Each <see cref="IObservable{T}"/> in the collection sends pairs of a name and a value. The streams can feed data binding or live
+    /// chart updates. The property can hold several data series.</remarks>
     [Description("Gets or sets the Observables")]
     [Category("AICS Y Axis")]
     public IEnumerable<IObservable<(string Name, double Value)>> Observables
@@ -34,7 +33,10 @@ public partial class LiveChart
         set => SetValue(ObservablesProperty, value);
     }
 
-    /// <summary>Gets or sets normalized observable-first plot sources bound to this chart.</summary>
+    /// <summary>Gets or sets the reactive data sources that this chart shows.</summary>
+    /// <remarks>A new value closes the current connection, clears the chart and connects the new sources. The chart also turns on data following and
+    /// automatic scaling, and turns off pointer values. A <see langword="null"/> value only closes the connection. The chart also closes it when the
+    /// control unloads.</remarks>
     public IEnumerable<IReactivePlotSource>? ReactivePlotSources
     {
         get => (IEnumerable<IReactivePlotSource>?)GetValue(ReactivePlotSourcesProperty);
@@ -42,6 +44,7 @@ public partial class LiveChart
     }
 
     /// <summary>Gets or sets the width of the right column as a <see cref="GridLength"/> value.</summary>
+    /// <value>The width of the right column. The default is a length of 0.</value>
     public GridLength RightWidth
     {
         get => (GridLength)GetValue(RightWidthProperty);
@@ -55,23 +58,28 @@ public partial class LiveChart
         set => SetValue(LegendWidthProperty, value);
     }
 
-    /// <summary>Gets or sets the number of samples used in calculations or data processing.</summary>
+    /// <summary>Gets or sets the number of samples for each streaming series.</summary>
+    /// <value>The sample count. The default is 2024. The value must not be negative when the chart creates streaming series.</value>
+    /// <remarks>The chart reads this value when it creates series from <see cref="SignalObservablesWithPoints"/> or from streaming data passed to
+    /// <see cref="AssignLiveChartData"/>. A later change does not rebuild those series.</remarks>
     public int NSamples
     {
         get => (int)GetValue(NSamplesProperty);
         set => SetValue(NSamplesProperty, value);
     }
 
-    /// <summary>Gets or sets the frequency value used by the control.</summary>
-    /// <remarks>The meaning and valid range of the frequency value depend on the specific control
-    /// implementation. Setting this property updates the control's behavior to reflect the new frequency.</remarks>
+    /// <summary>Gets or sets the sampling frequency for streaming series.</summary>
+    /// <value>The sampling frequency. The default is 32,000.</value>
+    /// <remarks>The chart reads this value when it creates series from <see cref="SignalObservablesWithPoints"/> or from streaming data passed to
+    /// <see cref="AssignLiveChartData"/>. A later change does not rebuild those series.</remarks>
     public int Frequency
     {
         get => (int)GetValue(FrequencyProperty);
         set => SetValue(FrequencyProperty, value);
     }
 
-    /// <summary>Gets or sets the text content displayed in the title area of the control.</summary>
+    /// <summary>Gets or sets the text shown in the title area of the chart.</summary>
+    /// <value>The title text. The default is a single space, which hides the title.</value>
     public string TitleContent
     {
         get => (string)GetValue(TitleProperty);
@@ -79,21 +87,18 @@ public partial class LiveChart
     }
 
     /// <summary>Gets or sets the position of the legend within the chart.</summary>
-    /// <remarks>Changing this property updates the location where the legend is displayed. The available
-    /// positions are defined by the <see cref="LegendPosition"/> enumeration.</remarks>
+    /// <remarks>A change moves the legend. The <see cref="LegendPosition"/> enumeration lists the positions. The legend shows at the top or on the
+    /// right. Other values hide both.</remarks>
     public LegendPosition LegendPosition
     {
         get => (LegendPosition)GetValue(LegendPositionProperty);
         set => SetValue(LegendPositionProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the collection of observable sequences that provide scatter plot data points with associated
-    /// timestamps and axis information.
-    /// </summary>
-    /// <remarks>Each observable in the collection emits tuples containing an optional series name, optional X
-    /// values, required Y values, and an axis identifier. The property is intended for scenarios where scatter plot
-    /// data is streamed or updated over time, such as in real-time charting applications.</remarks>
+    /// <summary>Gets or sets the observable streams of scatter plot points.</summary>
+    /// <remarks>Each stream sends an optional series name, optional X values, required Y values and a Y-axis index. Use the property when scatter
+    /// data arrives over time. The setter creates the scatter series, turns on data following and automatic scaling, and turns off pointer
+    /// values. A XAML binding or direct SetValue call does not run these steps.</remarks>
     public IEnumerable<
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)>
     > ScatterObservablesWithTimeStamp
@@ -108,10 +113,10 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>Gets or sets signal data with timestamps and axis information.</summary>
-    /// <remarks>Each observable in the collection emits tuples containing a signal name, its value, a list of
-    /// timestamp values, and an axis identifier. The property is intended for scenarios where multiple time-stamped
-    /// signal streams are monitored or visualized concurrently.</remarks>
+    /// <summary>Gets or sets the observable streams of time-stamped signal data.</summary>
+    /// <remarks>Each stream sends an optional signal name, optional Y values, a list of time stamps and a Y-axis index. Use the property to watch
+    /// several time-stamped signals at once. The setter creates the signal series, turns on data following and automatic scaling, and turns off
+    /// pointer values. A XAML binding or direct SetValue call does not run these steps.</remarks>
     public IEnumerable<
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>
     > SignalObservablesWithTimeStamp
@@ -126,13 +131,10 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>
-    /// Gets or sets the collection of observable data streams for logging, each providing a sequence of named data
-    /// points with associated axis information and a maximum number of points to retain.
-    /// </summary>
-    /// <remarks>Each observable in the collection emits tuples containing the name of the data series, a list
-    /// of data values, the axis index, and the maximum number of points to keep. This property is typically used to
-    /// bind multiple data sources for real-time logging or visualization scenarios.</remarks>
+    /// <summary>Gets or sets the observable streams for data logger series.</summary>
+    /// <remarks>A data logger is a series that adds new values to the ones it holds. Each stream sends an optional series name, optional data
+    /// values, a Y-axis index and the maximum number of points to keep. The setter creates the series, turns on data following and automatic
+    /// scaling, and turns off pointer values. A XAML binding or direct SetValue call does not run these steps.</remarks>
     public IEnumerable<
         IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>
     > DataLoggerObservablesWithPoints
@@ -147,11 +149,11 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>Gets or sets the signal data along with associated time stamps and axis information.</summary>
-    /// <remarks>The tuple contains the signal name, its values, corresponding time stamps, and the axis
-    /// index. The <see langword="Value"/> and <see langword="DateTime"/> lists may be null or empty depending on the
-    /// data source. Changing this property updates the underlying signal data and may trigger related events or UI
-    /// updates.</remarks>
+    /// <summary>Gets or sets one signal with its time stamps and Y axis.</summary>
+    /// <remarks>The value holds the signal name, its Y values, the matching time stamps and the Y-axis index. The name and the <c>Value</c> list
+    /// may be <see langword="null"/>. The <c>Value</c> and <c>DateTime</c> lists may be empty, depending on the data source. The setter draws the
+    /// signal, turns on data following and automatic scaling, and turns off pointer values. A XAML binding or direct SetValue call does not run
+    /// these steps.</remarks>
     public (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) DataWithTimeStamp
     {
         get =>
@@ -163,10 +165,10 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>Gets or sets the signal data, including its name, Y and X coordinate points, and axis index.</summary>
-    /// <remarks>The tuple contains the signal's name, a list of Y values, a list of X values, and the axis
-    /// index to which the signal is assigned. The Y list may be null to indicate missing or unavailable data. Changing
-    /// this property updates the associated signal data with the provided points.</remarks>
+    /// <summary>Gets or sets the name, points and Y axis of one signal.</summary>
+    /// <remarks>The value holds the signal name, a list of Y values, a list of X values and the index of the Y axis for the signal. A
+    /// <see langword="null"/> Y list means that the data is missing. The setter draws the points, turns on data following and automatic scaling,
+    /// and turns off pointer values. A XAML binding or direct SetValue call does not run these steps.</remarks>
     public (string? Name, IList<double>? Y, IList<double> X, int Axis) SignalWithPoints
     {
         get => ((string? Name, IList<double>? Y, IList<double> X, int Axis))GetValue(SignalWithPointsProperty);
@@ -177,14 +179,10 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>
-    /// Gets or sets the collection of signal data points, where each item contains a signal name, Y-values, X-values,
-    /// and an axis index.
-    /// </summary>
-    /// <remarks>Each tuple in the collection represents a distinct signal. The signal name may be null if
-    /// unnamed. The Y and X lists must be of equal length for each signal. The axis index specifies which axis the
-    /// signal is associated with. Setting this property updates the underlying signal data and may trigger related
-    /// changes in the consuming component.</remarks>
+    /// <summary>Gets or sets the points for several signals.</summary>
+    /// <remarks>Each item is one signal with a name, Y values, X values and a Y-axis index. The name is <see langword="null"/> for a signal with no
+    /// name. The Y and X lists of each signal must have the same length. The setter draws the signals, turns on data following and automatic
+    /// scaling, and turns off pointer values. A XAML binding or direct SetValue call does not run these steps.</remarks>
     public IEnumerable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> SignalsWithPoints
     {
         get =>
@@ -197,10 +195,11 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>Gets or sets observable signal points.</summary>
-    /// <remarks>Each observable in the collection emits tuples containing a signal name, Y-values, X-values,
-    /// and an axis index. The property is typically used to bind multiple dynamic data sources to a visualization or
-    /// processing component. Changing the collection will update the associated signal data observers.</remarks>
+    /// <summary>Gets or sets the observable streams of signal points for streaming series.</summary>
+    /// <remarks>Each stream sends a signal name, Y values, X values and a Y-axis index. Use the property to show several live sources. The setter
+    /// creates the streaming series with <see cref="Frequency"/> and <see cref="NSamples"/>. It also turns on data following and automatic scaling,
+    /// and turns off pointer values. A XAML binding or direct SetValue call does not run these steps.</remarks>
+    /// <exception cref="OverflowException">The setter runs while <see cref="NSamples"/> is negative.</exception>
     public IEnumerable<
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>
     > SignalObservablesWithPoints
@@ -215,13 +214,10 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>
-    /// Gets or sets the scatter plot data, including the series name, X and Y coordinate lists, and the axis index to
-    /// which the data is assigned.
-    /// </summary>
-    /// <remarks>Setting this property updates the scatter plot with the provided points and may trigger a
-    /// change in the displayed data. The X and Y lists must have the same number of elements. The axis index should
-    /// correspond to a valid axis in the plot configuration.</remarks>
+    /// <summary>Gets or sets the data points and Y axis for one scatter plot.</summary>
+    /// <remarks>The value holds the series name, a list of X coordinates, a list of Y coordinates and a Y-axis index. The X and Y lists must have
+    /// the same number of items. The axis index must match a Y axis on the chart. The setter draws the points, turns on data following and
+    /// automatic scaling, and turns off pointer values. A XAML binding or direct SetValue call does not run these steps.</remarks>
     public (string? Name, IList<double> X, IList<double> Y, int Axis) ScatterWithPoints
     {
         get => ((string? Name, IList<double> X, IList<double> Y, int Axis))GetValue(ScatterWithPointsProperty);
@@ -232,10 +228,10 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>Gets or sets the collection of Y-axis names and their associated colors for the chart.</summary>
-    /// <remarks>The Y-axis names are provided as a list of strings, and each name can be associated with a
-    /// color specified in hexadecimal format. The order of names and colors in the lists should correspond. If the
-    /// number of colors is less than the number of names, default colors may be used for remaining axes.</remarks>
+    /// <summary>Gets or sets the Y-axis names of the chart and their colors.</summary>
+    /// <remarks>Give the names as a list of strings and the colors as a list of hexadecimal color strings. Keep both lists in the same order. The
+    /// chart creates one axis on the right for each pair. It ignores extra names or colors when the list lengths differ. The axes do not change if
+    /// either list is <see langword="null"/> or empty. A new value also reconnects any <see cref="ReactivePlotSources"/>.</remarks>
     public (IList<string> YNames, IList<string> HexColors) YAxisName
     {
         get => ((IList<string> YNames, IList<string> HexColors))GetValue(YAxisNameProperty);
@@ -243,14 +239,16 @@ public partial class LiveChart
     }
 
 #if NET8_0_OR_GREATER
-    /// <summary>Gets the collection of chart objects displayed in the control menu.</summary>
+    /// <summary>Gets the collection of chart objects shown in the control menu.</summary>
+    /// <value>The menu objects, or <see langword="null"/> if the control has not assigned a collection.</value>
     public QuaternaryList<ChartObjects> ControlMenu
     {
         get => (QuaternaryList<ChartObjects>)GetValue(ControlMenuProperty);
         private set => SetValue(ControlMenuProperty, value);
     }
 #else
-    /// <summary>Gets the collection of chart objects displayed in the control menu.</summary>
+    /// <summary>Gets the collection of chart objects shown in the control menu.</summary>
+    /// <value>The menu objects, or <see langword="null"/> if the control has not assigned a collection.</value>
     public ReactiveList<ChartObjects> ControlMenu
     {
         get => (ReactiveList<ChartObjects>)GetValue(ControlMenuProperty);
@@ -258,35 +256,39 @@ public partial class LiveChart
     }
 #endif
 
-    /// <summary>Gets or sets the number of data points that have been plotted on the chart.</summary>
+    /// <summary>Gets or sets the number of recent data points that the chart shows.</summary>
+    /// <value>The point count. The default is 600. The limit applies when <see cref="UseFixedNumberOfPoints"/> is <see langword="true"/>.</value>
     public int NumberPointsPlotted
     {
         get => (int)GetValue(NumberPointsPlottedProperty);
         set => SetValue(NumberPointsPlottedProperty, value);
     }
 
-    /// <summary>Gets or sets whether rendering uses a fixed point count.</summary>
-    /// <remarks>When set to <see langword="true"/>, the system uses a predetermined number of points, which
-    /// may affect performance and accuracy depending on the scenario. When set to <see langword="false"/>, the number
-    /// of points may be determined dynamically based on other factors.</remarks>
+    /// <summary>Gets or sets a value indicating whether the chart draws a fixed number of points. The default is <see langword="false"/>.</summary>
+    /// <remarks>When <see langword="true"/>, the chart shows the number of recent points in <see cref="NumberPointsPlotted"/>. This may affect
+    /// performance and the detail on screen. When <see langword="false"/>, the point count can vary with the data and the series settings.</remarks>
     public bool UseFixedNumberOfPoints
     {
         get => (bool)GetValue(UseFixedNumberOfPointsProperty);
         set => SetValue(UseFixedNumberOfPointsProperty, value);
     }
 
-    /// <summary>Assigns live data to its selected plot type.</summary>
-    /// <param name="source">The source value.</param>
-    /// <param name="type">The target plot type.</param>
+    /// <summary>Shows the supplied data on the chart as the selected plot type.</summary>
+    /// <param name="source">The data record that matches <paramref name="type"/>, for example <see cref="ScatterPoints"/> for
+    /// <see cref="UserPlotType.ScatterPoints"/>.</param>
+    /// <param name="type">The plot type to create.</param>
+    /// <remarks>The call does nothing if <paramref name="source"/> is <see langword="null"/> or does not match <paramref name="type"/>. A matching
+    /// call turns on data following and automatic scaling, and turns off pointer values. It does not change the chart's data properties.</remarks>
+    /// <exception cref="OverflowException">Streaming data is assigned while <see cref="NSamples"/> is negative.</exception>
     public void AssignLiveChartData(object source, UserPlotType type)
     {
         var assignment = ResolveLiveChartDataAssignment(source, type);
         assignment?.Invoke();
     }
 
-    /// <summary>Resolves a live data assignment action for the selected plot type.</summary>
-    /// <param name="source">The source value.</param>
-    /// <param name="type">The target plot type.</param>
+    /// <summary>Finds the action that shows the data as the selected plot type.</summary>
+    /// <param name="source">The data record to show.</param>
+    /// <param name="type">The plot type to create.</param>
     /// <returns>The assignment action, or <see langword="null"/> when the source does not match the plot type.</returns>
     private Action? ResolveLiveChartDataAssignment(object source, UserPlotType type) =>
         (type, source) switch
@@ -302,48 +304,48 @@ public partial class LiveChart
             _ => null,
         };
 
-    /// <summary>Provides named observable XY signal series with axis assignments.</summary>
-    /// <param name="Data">The Data value.</param>
+    /// <summary>Holds observable streams of named XY signal data, each with a Y axis.</summary>
+    /// <param name="Data">The streams. Each sends an optional name, optional Y values, X values and a Y-axis index.</param>
     [System.Diagnostics.DebuggerDisplay("SignalEnumObsTicks: {ToString(),nq}")]
     public sealed record SignalEnumObsTicks(
         IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>> Data);
 
-    /// <summary>Provides named observable data streams with axes and retention limits.</summary>
-    /// <param name="Data">The Data value.</param>
+    /// <summary>Holds observable streams for data logger series, each with a Y axis and a point limit.</summary>
+    /// <param name="Data">The streams. Each sends an optional name, optional values, a Y-axis index and the maximum number of points to keep.</param>
     [System.Diagnostics.DebuggerDisplay("DataLoggerEnumObsPoints: {ToString(),nq}")]
     public sealed record DataLoggerEnumObsPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>> Data);
 
-    /// <summary>Represents a signal with X and Y values, associated timestamps, and axis information.</summary>
-    /// <param name="Data">The Data value.</param>
+    /// <summary>Holds one signal with Y values, time stamps for the X axis and a Y axis.</summary>
+    /// <param name="Data">The optional signal name, optional Y values, time stamps and Y-axis index.</param>
     [System.Diagnostics.DebuggerDisplay("SignalXYTimestamp: {ToString(),nq}")]
     public sealed record SignalXYTimestamp((string? Name, IList<double>? Value, IList<double> DateTime, int Axis) Data);
 
-    /// <summary>Provides XY signal points with optional names and axis assignments.</summary>
-    /// <param name="Data">The Data value.</param>
+    /// <summary>Holds the XY points of one signal, with an optional name and a Y axis.</summary>
+    /// <param name="Data">The optional signal name, optional Y values, X values and Y-axis index.</param>
     [System.Diagnostics.DebuggerDisplay("SignalXYPoints: {ToString(),nq}")]
     public sealed record SignalXYPoints((string? Name, IList<double>? Y, IList<double> X, int Axis) Data);
 
-    /// <summary>Provides named XY data-point series with axis assignments.</summary>
-    /// <param name="Data">The Data value.</param>
+    /// <summary>Holds the XY points of several named signals, each with a Y axis.</summary>
+    /// <param name="Data">The signals. Each has an optional name, optional Y values, X values and a Y-axis index.</param>
     [System.Diagnostics.DebuggerDisplay("SignalXYEnumPoints: {ToString(),nq}")]
     public sealed record SignalXYEnumPoints(
         IEnumerable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> Data);
 
-    /// <summary>Provides named observable point-data streams.</summary>
-    /// <param name="Data">The Data value.</param>
+    /// <summary>Holds observable streams of named point data for streaming series.</summary>
+    /// <param name="Data">The streams. Each sends an optional name, optional Y values, X values and a Y-axis index.</param>
     [System.Diagnostics.DebuggerDisplay("StreamerEnumObsPoints: {ToString(),nq}")]
     public sealed record StreamerEnumObsPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>> Data);
 
-    /// <summary>Provides named observable scatter points with axis assignments.</summary>
-    /// <param name="Data">The Data value.</param>
+    /// <summary>Holds observable streams of named scatter points, each with a Y axis.</summary>
+    /// <param name="Data">The streams. Each sends an optional name, optional X values, Y values and a Y-axis index.</param>
     [System.Diagnostics.DebuggerDisplay("ScatterEnumObsPoints: {ToString(),nq}")]
     public sealed record ScatterEnumObsPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)>> Data);
 
-    /// <summary>Provides named scatter points with coordinates and axes.</summary>
-    /// <param name="Data">The Data value.</param>
+    /// <summary>Holds the points of one named scatter series, with its coordinates and Y axis.</summary>
+    /// <param name="Data">The optional series name, X values, Y values and Y-axis index.</param>
     [System.Diagnostics.DebuggerDisplay("ScatterPoints: {ToString(),nq}")]
     public sealed record ScatterPoints((string? Name, IList<double> X, IList<double> Y, int Axis) Data);
 }

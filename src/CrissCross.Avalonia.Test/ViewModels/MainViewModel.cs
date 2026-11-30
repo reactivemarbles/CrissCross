@@ -10,25 +10,26 @@ using ReactiveUI;
 
 namespace CrissCross.Avalonia.Test;
 
-/// <summary>MainViewModel member.</summary>
+/// <summary>The view model of the main test page. It offers commands that move pages between two navigation hosts.</summary>
 /// <seealso cref="RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainViewModel: {GotoFirst}")]
 public class MainViewModel : RxObject
 {
-    /// <summary>Gets the goto first.</summary>
+    /// <summary>Gets the command that shows the main page in the "secondWindow" host and the first page in the "mainWindow" host.</summary>
     /// <value>
-    /// The goto first.
+    /// The navigation command, or <see langword="null"/> until the commands are set up.
     /// </value>
     public ICommand? GotoFirst { get; private set; }
 
-    /// <summary>Gets the goto main.</summary>
+    /// <summary>Gets the command that shows the main page in the "mainWindow" host and the first page in the "secondWindow" host.</summary>
     /// <value>
-    /// The goto main.
+    /// The navigation command, or <see langword="null"/> until the commands are set up.
     /// </value>
     public ICommand? GotoMain { get; private set; }
 
-    /// <summary>WhenNavigatedTo member.</summary>
+    /// <summary>Writes the navigation details to the debug output after navigation arrives at this view model.</summary>
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="e"/> is null.</exception>
     public override void WhenNavigatedTo(IViewModelNavigationEventArgs e, CompositeDisposable disposables)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -37,8 +38,9 @@ public class MainViewModel : RxObject
         base.WhenNavigatedTo(e, disposables);
     }
 
-    /// <summary>WhenNavigatedFrom member.</summary>
+    /// <summary>Writes the navigation details to the debug output after navigation leaves this view model.</summary>
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="e"/> is null.</exception>
     public override void WhenNavigatedFrom(IViewModelNavigationEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -47,8 +49,9 @@ public class MainViewModel : RxObject
         base.WhenNavigatedFrom(e);
     }
 
-    /// <summary>WhenNavigating member.</summary>
+    /// <summary>Writes the navigation details to the debug output while a navigation is about to happen.</summary>
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="e"/> is null.</exception>
     public override void WhenNavigating(IViewModelNavigatingEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -57,7 +60,7 @@ public class MainViewModel : RxObject
         base.WhenNavigating(e);
     }
 
-    /// <summary>Initializes commands after the view model has been constructed.</summary>
+    /// <summary>Creates the navigation commands. Call this after the view model is constructed.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void InitializeCommands() =>
         this.BuildComplete(() =>

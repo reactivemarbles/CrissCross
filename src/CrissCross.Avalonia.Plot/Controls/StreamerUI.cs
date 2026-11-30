@@ -26,50 +26,53 @@ namespace CrissCross.Avalonia.Plot;
 [System.Diagnostics.DebuggerDisplay("StreamerUI: {Plot}")]
 public partial class StreamerUI : RxObject, IPlottableUI
 {
-    /// <summary>Stores the sample count value.</summary>
+    /// <summary>The sample count that divides <c>_fs</c> to give the streamer period.</summary>
     private readonly uint _sampleCount = 1;
 
-    /// <summary>Stores the fs value.</summary>
+    /// <summary>The sampling frequency value, divided by the sample count to give the streamer period.</summary>
     private readonly int _fs = 1;
 
-    /// <summary>Stores the number points plotted saved value.</summary>
+    /// <summary>The initial point capacity of the streamer line.</summary>
     private readonly int _numberPointsPlottedSaved;
 
     /// <summary>Stores the reusable buffer for incoming samples.</summary>
     private double[] _valueBuffer;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state of the series, such as its name, color and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings = new();
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The numeric display mode of the element.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show when the point count is fixed.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether only a fixed number of points is shown.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.
+    /// It uses the default streamer options.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, Y values, X values and Y axis index.</param>
     /// <param name="fs">The sampling frequency, in Hz, used for interpreting the data stream.</param>
     /// <param name="sampleCount">The number of samples to buffer for the streaming plot. Must be greater than
     /// 0.</param>
     /// <param name="plottedPointCount">The initial number of data points to display on the plot.</param>
-    /// <param name="color">The color used for the plot line and chart appearance.</param>
+    /// <param name="color">The color used for the plot line and chart appearance, as a hexadecimal color code.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0.</exception>
+    /// <exception cref="OverflowException"><paramref name="plottedPointCount"/> is negative.</exception>
     public StreamerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable,
@@ -81,14 +84,17 @@ public partial class StreamerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="fs">The sampling frequency.</param>
-    /// <param name="sampleCount">The sample count.</param>
-    /// <param name="plottedPointCount">The plotted point count.</param>
-    /// <param name="color">The plot color.</param>
+    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.
+    /// It sets automatic scaling and keeps the other streamer options at their defaults.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, Y values, X values and Y axis index.</param>
+    /// <param name="fs">The sampling frequency. The streamer period is this value divided by <paramref name="sampleCount"/>.</param>
+    /// <param name="sampleCount">The sample count. It must be greater than 0.</param>
+    /// <param name="plottedPointCount">The number of points the streamer line holds.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
     /// <param name="autoscale">A value indicating whether automatic scaling is enabled.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0.</exception>
+    /// <exception cref="OverflowException"><paramref name="plottedPointCount"/> is negative.</exception>
     public StreamerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable,
@@ -108,14 +114,18 @@ public partial class StreamerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="fs">The sampling frequency.</param>
-    /// <param name="sampleCount">The sample count.</param>
-    /// <param name="plottedPointCount">The plotted point count.</param>
-    /// <param name="color">The plot color.</param>
+    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.
+    /// It adds a data streamer line to the plot, feeds it from the stream and takes the series name from the first value.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, Y values, X values and Y axis index.</param>
+    /// <param name="fs">The sampling frequency. The streamer period is this value divided by <paramref name="sampleCount"/>.</param>
+    /// <param name="sampleCount">The sample count. It must be greater than 0.</param>
+    /// <param name="plottedPointCount">The number of points the streamer line holds.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
     /// <param name="options">The streamer configuration.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0.</exception>
+    /// <exception cref="OverflowException"><paramref name="plottedPointCount"/> is negative.</exception>
     public StreamerUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable,
@@ -181,8 +191,11 @@ public partial class StreamerUI : RxObject, IPlottableUI
         PlotLine.Color = Color.FromHex(color);
     }
 
-    /// <summary>Provides the UpdateStreamerFixedPoints member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>
+    /// Subscribes to a stream and adds the newest Y values of each batch to the streamer, up to its capacity. The chart then refreshes.
+    /// Batches are ignored while the series is paused. A streamer line must exist before values arrive.
+    /// </summary>
+    /// <param name="observable">The stream of series name, Y values, X values and Y axis index. Batches need a name and equal, non-empty lists.</param>
     public void UpdateStreamerFixedPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> observable) =>
         observable
@@ -227,7 +240,7 @@ public partial class StreamerUI : RxObject, IPlottableUI
             .DisposeWith(Disposables);
 
     /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing"><see langword="true"/> to also dispose the chart settings; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

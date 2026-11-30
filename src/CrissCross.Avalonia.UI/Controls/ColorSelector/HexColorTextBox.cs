@@ -12,36 +12,36 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>A text box for entering hex color values.</summary>
+/// <summary>A text box for entering color values, such as hex codes, that stays in step with its <see cref="Color"/> property.</summary>
 [System.Diagnostics.DebuggerDisplay("HexColorTextBox: {Color}")]
 public class HexColorTextBox : TextBox
 {
-    /// <summary>Property for <see cref="Color"/>.</summary>
+    /// <summary>Identifies the <see cref="Color"/> styled property. The default value is red.</summary>
     public static readonly StyledProperty<Color> ColorProperty =
         AvaloniaProperty.Register<HexColorTextBox, Color>(nameof(Color), Colors.Red);
 
-    /// <summary>Provides the _updating member.</summary>
+    /// <summary>Set to 1 while the text or color is being copied, so that the copy does not trigger itself. Otherwise 0.</summary>
     private int _updating;
 
-    /// <summary>Provides the HexColorTextBox member.</summary>
+    /// <summary>Initializes static members of the <see cref="HexColorTextBox"/> class. It links changes between the color and the text.</summary>
     static HexColorTextBox()
     {
         _ = ColorProperty.Changed.AddClassHandler<HexColorTextBox>(static (x, e) => x.OnColorChanged(e));
         _ = TextProperty.Changed.AddClassHandler<HexColorTextBox>(static (x, e) => x.OnTextChanged(e));
     }
 
-    /// <summary>Initializes a new instance of the <see cref="HexColorTextBox"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="HexColorTextBox"/> class. The text starts as <c>#FF0000</c>, which is red.</summary>
     public HexColorTextBox() => Text = "#FF0000";
 
-    /// <summary>Gets or sets the color.</summary>
+    /// <summary>Gets or sets the color. Setting it replaces the text with the color's string form. Valid color text sets it; other text leaves it unchanged.</summary>
     public Color Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>Provides the OnColorChanged member.</summary>
-    /// <param name="e">The e value.</param>
+    /// <summary>Writes a new color into the text box.</summary>
+    /// <param name="e">The change data, whose new value is the new color.</param>
     private void OnColorChanged(AvaloniaPropertyChangedEventArgs e)
     {
         if (Interlocked.Exchange(ref _updating, 1) != 0)
@@ -60,8 +60,8 @@ public class HexColorTextBox : TextBox
         }
     }
 
-    /// <summary>Provides the OnTextChanged member.</summary>
-    /// <param name="e">The e value.</param>
+    /// <summary>Sets the color from new text when the text can be read as a color.</summary>
+    /// <param name="e">The change data, whose new value is the new text. Empty or unreadable text is ignored.</param>
     private void OnTextChanged(AvaloniaPropertyChangedEventArgs e)
     {
         if (Interlocked.Exchange(ref _updating, 1) != 0)

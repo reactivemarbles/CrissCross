@@ -37,18 +37,22 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>Binds reactive plot sources with validation, batching, lifecycle, and UI dispatch.</summary>
+/// <summary>
+/// Connects reactive data sources to a chart. A source is a stream of series updates.
+/// The binder checks each update, can combine updates into batches, limits the points kept, and applies changes on the UI scheduler.
+/// </summary>
 [System.Diagnostics.DebuggerDisplay("ReactivePlotBinder: {_adapterFactory}")]
 public sealed class ReactivePlotBinder : IReactivePlotBinder
 {
-    /// <summary>Stores the adapter factory value.</summary>
+    /// <summary>The factory given to the constructor, which creates series adapters, or <see langword="null"/> if none was given.</summary>
     private readonly IReactivePlotAdapterFactory? _adapterFactory;
 
-    /// <summary>Initializes a new instance of the <see cref="ReactivePlotBinder"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ReactivePlotBinder"/> class. Use the <c>Bind</c> methods that take a chart.</summary>
     public ReactivePlotBinder() { }
 
-    /// <summary>Initializes a new instance of the <see cref="ReactivePlotBinder"/> class.</summary>
-    /// <param name="adapterFactory">The adapter factory used by pure binder tests and custom hosts.</param>
+    /// <summary>Initializes a new instance of the <see cref="ReactivePlotBinder"/> class. It uses your own adapter factory, for custom hosts or tests.</summary>
+    /// <param name="adapterFactory">Creates the adapter that draws each series. An adapter applies updates to one series.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="adapterFactory"/> is <see langword="null"/>.</exception>
     public ReactivePlotBinder(IReactivePlotAdapterFactory adapterFactory)
     {
         ThrowHelper.ThrowIfNull(adapterFactory, nameof(adapterFactory));
@@ -71,17 +75,20 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         return BindCore(sources, new PlatformReactivePlotAdapterFactory(chart), options);
     }
 
-    /// <summary>Binds the supplied sources using the adapter factory supplied to the constructor.</summary>
+    /// <summary>Binds the sources with default options, using the adapter factory given to the constructor.</summary>
     /// <param name="sources">The sources to bind.</param>
-    /// <returns>An owned connection.</returns>
+    /// <returns>The connection. Dispose it to stop the updates and dispose the series adapters.</returns>
+    /// <exception cref="InvalidOperationException">The binder was created without an adapter factory.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="sources"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReactivePlotConnection Bind(IEnumerable<IReactivePlotSource> sources) => Bind(sources, null);
 
-    /// <summary>Binds the supplied sources using the adapter factory supplied to the constructor.</summary>
+    /// <summary>Binds the sources with the given options, using the adapter factory given to the constructor.</summary>
     /// <param name="sources">The sources to bind.</param>
-    /// <param name="options">Optional binding options.</param>
-    /// <returns>An owned connection.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when <c>_adapterFactory is null</c>.</exception>
+    /// <param name="options">The binding options, or <see langword="null"/> to use the defaults.</param>
+    /// <returns>The connection. Dispose it to stop the updates and dispose the series adapters.</returns>
+    /// <exception cref="InvalidOperationException">The binder was created without an adapter factory.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="sources"/> is <see langword="null"/>.</exception>
     public IReactivePlotConnection Bind(IEnumerable<IReactivePlotSource> sources, ReactivePlotBindingOptions? options)
     {
         if (_adapterFactory is null)
@@ -92,11 +99,12 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         return BindCore(sources, _adapterFactory, options);
     }
 
-    /// <summary>Handles the BindCore operation.</summary>
-    /// <param name="sources">The sources value.</param>
-    /// <param name="adapterFactory">The adapterFactory value.</param>
-    /// <param name="options">The options value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates a connection and subscribes to every source. With no sources, the connection is marked completed straight away.</summary>
+    /// <param name="sources">The sources to bind.</param>
+    /// <param name="adapterFactory">Creates the series adapters.</param>
+    /// <param name="options">The binding options, or <see langword="null"/> to use the defaults.</param>
+    /// <returns>The new connection.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="sources"/> or <paramref name="adapterFactory"/> is <see langword="null"/>.</exception>
     private static ReactivePlotConnection BindCore(
         IEnumerable<IReactivePlotSource> sources,
         IReactivePlotAdapterFactory adapterFactory,
@@ -156,9 +164,10 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         return connection;
     }
 
-    /// <summary>Validates the required binding collaborators.</summary>
+    /// <summary>Checks that the sources and the adapter factory are not null.</summary>
     /// <param name="sources">The sources to bind.</param>
     /// <param name="adapterFactory">The adapter factory.</param>
+    /// <exception cref="ArgumentNullException">A parameter is <see langword="null"/>.</exception>
     private static void ValidateBindingArguments(
         IEnumerable<IReactivePlotSource> sources,
         IReactivePlotAdapterFactory adapterFactory)
@@ -167,18 +176,19 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         ValidateBindingArgument(adapterFactory, nameof(adapterFactory));
     }
 
-    /// <summary>Validates one required binding collaborator.</summary>
-    /// <typeparam name="T">The collaborator type.</typeparam>
-    /// <param name="value">The collaborator value.</param>
-    /// <param name="parameterName">The public parameter name.</param>
+    /// <summary>Checks that one required object is not null.</summary>
+    /// <typeparam name="T">The type of the object.</typeparam>
+    /// <param name="value">The object to check.</param>
+    /// <param name="parameterName">The parameter name to report in the exception.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ValidateBindingArgument<T>(T value, string parameterName)
         where T : class => ThrowHelper.ThrowIfNull(value, parameterName);
 
-    /// <summary>Handles the ApplyBatching operation.</summary>
-    /// <param name="updates">The updates value.</param>
-    /// <param name="options">The options value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Groups updates by time window, or by count when no window is set, and combines the appends in each batch.</summary>
+    /// <param name="updates">The stream of updates from one source.</param>
+    /// <param name="options">The options that set the batch window and batch size.</param>
+    /// <returns>The batched stream, or the original stream when batching is off.</returns>
     private static IObservable<ReactivePlotUpdate> ApplyBatching(
         IObservable<ReactivePlotUpdate> updates,
         ReactivePlotBindingOptions options)
@@ -196,9 +206,9 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
             : updates;
     }
 
-    /// <summary>Handles the AggregateBatch operation.</summary>
-    /// <param name="batch">The batch value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Merges neighbouring append updates in a batch where they are compatible. The order of updates is kept.</summary>
+    /// <param name="batch">The updates in arrival order.</param>
+    /// <returns>The updates after merging.</returns>
     private static IEnumerable<ReactivePlotUpdate> AggregateBatch(IList<ReactivePlotUpdate> batch)
     {
         if (batch.Count == 1)
@@ -239,10 +249,10 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         yield return pendingAppend;
     }
 
-    /// <summary>Attempts to aggregate an append update into a pending append update.</summary>
-    /// <param name="pendingAppend">The pending append update.</param>
+    /// <summary>Tries to merge an update into the append update that is waiting to be sent.</summary>
+    /// <param name="pendingAppend">The waiting append update, or <see langword="null"/>. It is replaced with the merged update on success.</param>
     /// <param name="update">The next update.</param>
-    /// <returns><see langword="true"/> when aggregation was applied; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> when the updates were merged; otherwise, <see langword="false"/>.</returns>
     private static bool TryAggregateAppend(ref ReactivePlotUpdate? pendingAppend, ReactivePlotUpdate update)
     {
         if (pendingAppend is null || !CanAggregateAppend(pendingAppend, update))
@@ -260,10 +270,10 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         return true;
     }
 
-    /// <summary>Appends two value lists into one contiguous array.</summary>
-    /// <param name="first">The first value list.</param>
-    /// <param name="second">The second value list.</param>
-    /// <returns>The combined values.</returns>
+    /// <summary>Joins two lists of values into one new array.</summary>
+    /// <param name="first">The values to put first.</param>
+    /// <param name="second">The values to put after them.</param>
+    /// <returns>A new array with all the values.</returns>
     private static double[] Append(IReadOnlyList<double> first, IReadOnlyList<double> second)
     {
         var combined = new double[first.Count + second.Count];
@@ -280,10 +290,10 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         return combined;
     }
 
-    /// <summary>Handles the CanAggregateAppend operation.</summary>
-    /// <param name="pending">The pending value.</param>
-    /// <param name="next">The next value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Checks whether two updates can be merged into one append.</summary>
+    /// <param name="pending">The earlier update.</param>
+    /// <param name="next">The later update.</param>
+    /// <returns><see langword="true"/> when both are valid appends with the same series key, plot type, X axis kind and style.</returns>
     private static bool CanAggregateAppend(ReactivePlotUpdate pending, ReactivePlotUpdate next) =>
         pending.Kind == ReactivePlotUpdateKind.Append
         && next.Kind == ReactivePlotUpdateKind.Append
@@ -294,9 +304,9 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         && IsAppendPayloadValid(pending)
         && IsAppendPayloadValid(next);
 
-    /// <summary>Handles the IsAppendPayloadValid operation.</summary>
-    /// <param name="update">The update value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Checks that an update has matching, non-empty X and Y values.</summary>
+    /// <param name="update">The update to check.</param>
+    /// <returns><see langword="true"/> when both collections exist, are not empty and have the same count.</returns>
     private static bool IsAppendPayloadValid(ReactivePlotUpdate update) =>
         update.X is not null
         && update.Y is not null
@@ -304,14 +314,17 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         && update.Y.Count > 0
         && update.X.Count == update.Y.Count;
 
-    /// <summary>Handles the ApplyUpdate operation.</summary>
-    /// <param name="update">The update value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="adapterFactory">The adapterFactory value.</param>
-    /// <param name="adapters">The adapters value.</param>
-    /// <param name="retained">The retained value.</param>
-    /// <param name="stoppedSeries">The stoppedSeries value.</param>
-    /// <param name="connection">The connection value.</param>
+    /// <summary>
+    /// Checks an update, applies the point limit and sends it to the adapter for its series, creating the adapter if needed.
+    /// Updates for stopped series are ignored. The first applied update makes a connecting binding active.
+    /// </summary>
+    /// <param name="update">The update to apply.</param>
+    /// <param name="options">The binding options.</param>
+    /// <param name="adapterFactory">Creates adapters for new series.</param>
+    /// <param name="adapters">The existing adapters by series key.</param>
+    /// <param name="retained">The stored points for each series that has a point limit.</param>
+    /// <param name="stoppedSeries">The series that no longer accept updates.</param>
+    /// <param name="connection">The connection that receives state changes and errors.</param>
     private static void ApplyUpdate(
         ReactivePlotUpdate update,
         ReactivePlotBindingOptions options,
@@ -360,12 +373,12 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         connection.SetState(ReactivePlotConnectionState.Active);
     }
 
-    /// <summary>Handles the Validate operation.</summary>
-    /// <param name="update">The update value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="stoppedSeries">The stoppedSeries value.</param>
-    /// <param name="connection">The connection value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Checks the Y axis index and the X and Y values of an update, and reports any problem as the error mode requires.</summary>
+    /// <param name="update">The update to check.</param>
+    /// <param name="options">The binding options.</param>
+    /// <param name="stoppedSeries">The series that no longer accept updates.</param>
+    /// <param name="connection">The connection that receives errors.</param>
+    /// <returns><see langword="true"/> when the update can be applied; otherwise, <see langword="false"/>.</returns>
     private static bool Validate(
         ReactivePlotUpdate update,
         ReactivePlotBindingOptions options,
@@ -383,11 +396,11 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
                 "Reactive plot update X and Y collections must be non-null."),
         });
 
-    /// <summary>Checks whether a plot update targets a valid Y axis.</summary>
-    /// <param name="update">The update value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="stoppedSeries">The stoppedSeries value.</param>
-    /// <param name="connection">The connection value.</param>
+    /// <summary>Checks that the Y axis index is zero or more and below the maximum axis count. Reports an error if it is not.</summary>
+    /// <param name="update">The update to check.</param>
+    /// <param name="options">The binding options.</param>
+    /// <param name="stoppedSeries">The series that no longer accept updates.</param>
+    /// <param name="connection">The connection that receives errors.</param>
     /// <returns><see langword="true"/> when the update targets a valid axis.</returns>
     private static bool HasValidAxis(
         ReactivePlotUpdate update,
@@ -403,11 +416,11 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
             connection,
             $"Invalid Y-axis index: {update.Key.Axis}");
 
-    /// <summary>Validates non-null plot update values.</summary>
-    /// <param name="update">The update value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="stoppedSeries">The stoppedSeries value.</param>
-    /// <param name="connection">The connection value.</param>
+    /// <summary>Checks that the values are not empty and have matching counts. Clear updates always pass.</summary>
+    /// <param name="update">The update to check.</param>
+    /// <param name="options">The binding options.</param>
+    /// <param name="stoppedSeries">The series that no longer accept updates.</param>
+    /// <param name="connection">The connection that receives errors.</param>
     /// <param name="x">The X values.</param>
     /// <param name="y">The Y values.</param>
     /// <returns><see langword="true"/> when the update values are valid.</returns>
@@ -428,11 +441,11 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
             connection,
             "Reactive plot update X and Y collections must have matching counts.")));
 
-    /// <summary>Checks whether a plot update has non-empty X and Y collections.</summary>
-    /// <param name="update">The update value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="stoppedSeries">The stoppedSeries value.</param>
-    /// <param name="connection">The connection value.</param>
+    /// <summary>Checks that an update has non-empty X and Y collections. Reports an error if it does not.</summary>
+    /// <param name="update">The update to check.</param>
+    /// <param name="options">The binding options.</param>
+    /// <param name="stoppedSeries">The series that no longer accept updates.</param>
+    /// <param name="connection">The connection that receives errors.</param>
     /// <param name="x">The X values.</param>
     /// <param name="y">The Y values.</param>
     /// <returns><see langword="true"/> when the update carries at least one X and Y value.</returns>
@@ -452,13 +465,16 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
             connection,
             "Reactive plot update must contain at least one X and Y value.");
 
-    /// <summary>Handles the SurfaceValidationError operation.</summary>
-    /// <param name="update">The update value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="stoppedSeries">The stoppedSeries value.</param>
-    /// <param name="connection">The connection value.</param>
-    /// <param name="message">The message value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>
+    /// Handles an invalid update. Unless invalid updates are ignored, it adds an error to the connection.
+    /// In the stop series error mode, it also stops the series and sets the connection to faulted.
+    /// </summary>
+    /// <param name="update">The invalid update.</param>
+    /// <param name="options">The binding options.</param>
+    /// <param name="stoppedSeries">The series that no longer accept updates.</param>
+    /// <param name="connection">The connection that receives the error.</param>
+    /// <param name="message">The description of the problem.</param>
+    /// <returns>Always <see langword="false"/>, so that callers can reject the update.</returns>
     private static bool SurfaceValidationError(
         ReactivePlotUpdate update,
         ReactivePlotBindingOptions options,
@@ -484,12 +500,15 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         return false;
     }
 
-    /// <summary>Handles the HandleSourceError operation.</summary>
-    /// <param name="source">The source value.</param>
-    /// <param name="error">The error value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="stoppedSeries">The stoppedSeries value.</param>
-    /// <param name="connection">The connection value.</param>
+    /// <summary>
+    /// Adds a source stream error to the connection, whatever the error mode.
+    /// In the stop series error mode, it also stops the series and sets the connection to faulted.
+    /// </summary>
+    /// <param name="source">The source that failed.</param>
+    /// <param name="error">The error from the source.</param>
+    /// <param name="options">The binding options.</param>
+    /// <param name="stoppedSeries">The series that no longer accept updates.</param>
+    /// <param name="connection">The connection that receives the error.</param>
     private static void HandleSourceError(
         IReactivePlotSource source,
         Exception error,
@@ -507,11 +526,14 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         connection.SetState(ReactivePlotConnectionState.Faulted);
     }
 
-    /// <summary>Handles the ApplyRetention operation.</summary>
-    /// <param name="update">The update value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="retained">The retained value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>
+    /// Applies the visible point limit of a series. The limit on the update wins over the limit in the options.
+    /// Data logger appends pass the limit on to the adapter. Other updates return all the stored points. A clear update empties the stored points.
+    /// </summary>
+    /// <param name="update">The incoming update.</param>
+    /// <param name="options">The binding options.</param>
+    /// <param name="retained">The stored points for each series.</param>
+    /// <returns>The update to send to the adapter. It is unchanged when there is no positive limit.</returns>
     private static ReactivePlotUpdate ApplyRetention(
         ReactivePlotUpdate update,
         ReactivePlotBindingOptions options,
@@ -556,7 +578,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         return update with { X = series.X.ToArray(), Y = series.Y.ToArray(), MaxPoints = visiblePoints };
     }
 
-    /// <summary>Provides the <see cref="RetainedSeries"/> type.</summary>
+    /// <summary>Stores the points kept for one series that has a visible point limit.</summary>
     private sealed class RetainedSeries
     {
         /// <summary>Gets the retained X values.</summary>
@@ -565,11 +587,14 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         /// <summary>Gets the retained Y values.</summary>
         public List<double> Y { get; } = [];
 
-        /// <summary>Handles the Append operation.</summary>
-        /// <param name="x">The x value.</param>
-        /// <param name="y">The y value.</param>
-        /// <param name="maxVisiblePoints">The maxVisiblePoints value.</param>
-        /// <param name="overflowStrategy">The overflowStrategy value.</param>
+        /// <summary>
+        /// Adds points and then trims to the limit. The drop newest strategy discards the latest points, or the whole addition when already full.
+        /// Other strategies discard the oldest points.
+        /// </summary>
+        /// <param name="x">The X values to add.</param>
+        /// <param name="y">The Y values to add.</param>
+        /// <param name="maxVisiblePoints">The largest number of points to keep.</param>
+        /// <param name="overflowStrategy">Decides which points to discard when the limit is exceeded.</param>
         public void Append(
             IReadOnlyList<double> x,
             IReadOnlyList<double> y,
@@ -602,7 +627,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
             }
         }
 
-        /// <summary>Handles the Clear operation.</summary>
+        /// <summary>Removes all stored points.</summary>
         public void Clear()
         {
             X.Clear();

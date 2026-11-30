@@ -14,24 +14,24 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the Helpers members for <see cref="RichTextBox"/>.</summary>
+/// <summary>Contains the helper types of <see cref="RichTextBox"/>.</summary>
 public partial class RichTextBox
 {
-    /// <summary>Provides the RichTextHistoryEntry member.</summary>
-    /// <param name="Html">The Html value.</param>
-    /// <param name="SelectionStart">The SelectionStart value.</param>
-    /// <param name="SelectionEnd">The SelectionEnd value.</param>
-    /// <param name="CaretIndex">The CaretIndex value.</param>
+    /// <summary>A saved editor state for undo and redo.</summary>
+    /// <param name="Html">The document HTML.</param>
+    /// <param name="SelectionStart">The selection start position.</param>
+    /// <param name="SelectionEnd">The selection end position.</param>
+    /// <param name="CaretIndex">The caret position.</param>
     private readonly record struct RichTextHistoryEntry(
         string Html,
         int SelectionStart,
         int SelectionEnd,
         int CaretIndex);
 
-    /// <summary>Provides the RichTextHelpers member.</summary>
+    /// <summary>Checks clipboard, drag and drop, file and image content for the editor.</summary>
     private static class RichTextHelpers
     {
-        /// <summary>Provides the supported text file extensions.</summary>
+        /// <summary>The file extensions that are accepted as text files.</summary>
         private static readonly string[] SupportedTextFileExtensions =
         [
             ".txt",
@@ -86,9 +86,9 @@ public partial class RichTextBox
             || HasObjectFormatting(segment)
             || segment.ParagraphAlignment.HasValue;
 
-        /// <summary>Provides the GetStorageItemPath member.</summary>
+        /// <summary>Gets the path of a storage item.</summary>
         /// <param name="file">The storage item.</param>
-        /// <returns>The local storage item path when available.</returns>
+        /// <returns>The local path when there is one. Otherwise the path part of the item URI.</returns>
         public static string? GetStorageItemPath(IStorageItem file)
         {
             var localPath = file.TryGetLocalPath();
@@ -100,9 +100,12 @@ public partial class RichTextBox
             return file.Path.IsAbsoluteUri ? file.Path.AbsolutePath : file.Path.ToString();
         }
 
-        /// <summary>Provides the TryCreateImageSourceAsync member.</summary>
-        /// <param name="file">The file value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Creates an image source for a storage file after checking its extension and content.</summary>
+        /// <param name="file">The image file.</param>
+        /// <returns>
+        /// A file URI for a valid local image, a data URI for a valid image with no local path, or the web address of an HTTP or HTTPS file that cannot be checked.
+        /// Otherwise <see langword="null"/>.
+        /// </returns>
         public static async Task<string?> TryCreateImageSourceAsync(IStorageFile file)
         {
             var path = GetStorageItemPath(file);
@@ -123,16 +126,16 @@ public partial class RichTextBox
             return file.Path.Scheme is "http" or "https" ? file.Path.AbsoluteUri : null;
         }
 
-        /// <summary>Provides the LooksLikeHtml member.</summary>
-        /// <param name="text">The text value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Makes a simple guess whether text is HTML.</summary>
+        /// <param name="text">The text to test.</param>
+        /// <returns><see langword="true"/> when the text contains both angle bracket characters.</returns>
         public static bool LooksLikeHtml(string text) =>
             text.Contains('<', StringComparison.Ordinal)
             && text.Contains('>', StringComparison.Ordinal);
 
-        /// <summary>Provides the NormalizeClipboardText member.</summary>
-        /// <param name="textPayload">The textPayload value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Removes any clipboard wrapper from text.</summary>
+        /// <param name="textPayload">The clipboard or dropped text. May be <see langword="null"/>.</param>
+        /// <returns>The extracted fragment, or the original text when the fragment is blank. Blank input gives an empty string.</returns>
         public static string NormalizeClipboardText(string? textPayload)
         {
             if (string.IsNullOrWhiteSpace(textPayload))
@@ -144,9 +147,9 @@ public partial class RichTextBox
             return string.IsNullOrWhiteSpace(fragment) ? textPayload : fragment;
         }
 
-        /// <summary>Provides the IsSupportedImageSource member.</summary>
-        /// <param name="source">The source value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Determines whether the editor accepts an image source.</summary>
+        /// <param name="source">A data URI, URI or file path. May be <see langword="null"/>.</param>
+        /// <returns><see langword="true"/> for an image data URI that has data, or a URI or path with a supported image extension.</returns>
         public static bool IsSupportedImageSource(string? source)
         {
             if (string.IsNullOrWhiteSpace(source))
@@ -169,9 +172,9 @@ public partial class RichTextBox
             return IsSupportedImagePath(value);
         }
 
-        /// <summary>Provides the IsSupportedImagePath member.</summary>
-        /// <param name="path">The path value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Determines whether a path has a supported image extension, ignoring case.</summary>
+        /// <param name="path">The path to test. May be <see langword="null"/>.</param>
+        /// <returns><see langword="true"/> for .png, .jpg, .jpeg, .gif, .bmp or .webp.</returns>
         public static bool IsSupportedImagePath(string? path)
         {
             if (string.IsNullOrWhiteSpace(path))
@@ -188,9 +191,9 @@ public partial class RichTextBox
                 || extension.Equals(".webp", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Provides the IsSupportedTextFilePath member.</summary>
-        /// <param name="path">The path value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Determines whether a path has a supported text file extension, ignoring case.</summary>
+        /// <param name="path">The path to test. May be <see langword="null"/>.</param>
+        /// <returns><see langword="true"/> for .txt, .md, .markdown, .csv, .log, .json, .xml, .html, .htm or .rtf.</returns>
         public static bool IsSupportedTextFilePath(string? path)
         {
             if (string.IsNullOrWhiteSpace(path))
@@ -210,9 +213,9 @@ public partial class RichTextBox
             return false;
         }
 
-        /// <summary>Provides the CreateImageHtml member.</summary>
-        /// <param name="imageSource">The imageSource value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Creates an HTML image element.</summary>
+        /// <param name="imageSource">The image source. Double quote characters in it are encoded.</param>
+        /// <returns>The image element.</returns>
         public static string CreateImageHtml(string imageSource) =>
             $"<img src=\"{imageSource.Replace("\"", "%22", StringComparison.Ordinal)}\" />";
 
@@ -235,9 +238,9 @@ public partial class RichTextBox
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static bool HasObjectFormatting(TextSegment segment) => segment.IsImage;
 
-        /// <summary>Provides the GetImageMimeType member.</summary>
-        /// <param name="path">The path value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Gets the media type of an image from its file extension.</summary>
+        /// <param name="path">The image path.</param>
+        /// <returns>The media type, or <c>image/png</c> for any unknown extension.</returns>
         private static string GetImageMimeType(string? path)
         {
             var extension = Path.GetExtension(path) ?? string.Empty;
@@ -263,10 +266,10 @@ public partial class RichTextBox
                 : "image/png";
         }
 
-        /// <summary>Provides the TryCreateImageDataUriAsync member.</summary>
-        /// <param name="file">The file value.</param>
-        /// <param name="path">The path value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reads an image file into a Base64 data URI.</summary>
+        /// <param name="file">The image file.</param>
+        /// <param name="path">The image path, which gives the expected image type.</param>
+        /// <returns>The data URI, or <see langword="null"/> when the file cannot be read or its content does not match its extension.</returns>
         private static async Task<string?> TryCreateImageDataUriAsync(
             IStorageFile file,
             string? path)
@@ -310,7 +313,7 @@ public partial class RichTextBox
         /// <summary>Checks that file content starts with the signature expected for its image extension.</summary>
         /// <param name="bytes">The image file bytes.</param>
         /// <param name="path">The image file path.</param>
-        /// <returns>The result.</returns>
+        /// <returns><see langword="true"/> when the signature matches; <see langword="false"/> when it does not or the extension is unknown.</returns>
         private static bool HasExpectedImageSignature(ReadOnlySpan<byte> bytes, string? path)
         {
             var extension = Path.GetExtension(path) ?? string.Empty;
@@ -327,7 +330,7 @@ public partial class RichTextBox
 
         /// <summary>Checks for the RIFF and WebP markers in a WebP image header.</summary>
         /// <param name="bytes">The image file bytes.</param>
-        /// <returns>The result.</returns>
+        /// <returns><see langword="true"/> when the bytes are long enough and both markers are present.</returns>
         private static bool HasWebPImageSignature(ReadOnlySpan<byte> bytes) =>
             bytes.Length >= WebPHeaderLength
             && bytes[..RiffSignatureLength].SequenceEqual("RIFF"u8)

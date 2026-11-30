@@ -8,11 +8,11 @@ using Splat;
 
 namespace CrissCross.WPF.Test;
 
-/// <summary>MainWindowViewModel member.</summary>
+/// <summary>The main window view model, which sets up the test views and view models.</summary>
 /// <seealso cref="RxObject" />
 public class MainWindowViewModel : RxObject
 {
-    /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class. It registers the views and view models and shows the second window.</summary>
     public MainWindowViewModel()
     {
         var mainViewModel = new MainViewModel();

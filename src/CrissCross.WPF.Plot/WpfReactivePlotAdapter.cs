@@ -22,7 +22,7 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>Applies normalized reactive plot updates to WPF plot UI elements.</summary>
+/// <summary>Draws the reactive plot updates for one series on the Windows Presentation Foundation (WPF) plot.</summary>
 internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
 {
     /// <summary>Stores the owning live chart view model.</summary>
@@ -37,16 +37,16 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Stores editable settings retained across source updates.</summary>
     private readonly ReactivePlotSeriesSettings _settings;
 
-    /// <summary>Stores the signal subject value.</summary>
+    /// <summary>Sends data to a signal series.</summary>
     private readonly Signal<(string? Name, IList<double>? Value, IList<double> X, int Axis)>? _signalSubject;
 
-    /// <summary>Stores the scatter subject value.</summary>
+    /// <summary>Sends data to a scatter series.</summary>
     private readonly Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)>? _scatterSubject;
 
-    /// <summary>Stores the data logger subject value.</summary>
+    /// <summary>Sends data to a data logger series.</summary>
     private readonly Signal<(string? Name, IList<double>? Value, int Axis, int NPoints)>? _dataLoggerSubject;
 
-    /// <summary>Stores the streamer subject value.</summary>
+    /// <summary>Sends data to a streaming series.</summary>
     private readonly Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)>? _streamerSubject;
 
     /// <summary>Stores retained X values for append operations.</summary>
@@ -83,10 +83,12 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     private PlotXAxisKind _lastXAxisKind;
 
     /// <summary>Initializes a new instance of the <see cref="WpfReactivePlotAdapter"/> class.</summary>
-    /// <param name="chart">The chart value.</param>
-    /// <param name="key">The key value.</param>
-    /// <param name="plotType">The plotType value.</param>
-    /// <param name="color">The color value.</param>
+    /// <param name="chart">The chart view model that owns the series. Its plot must exist.</param>
+    /// <param name="key">The identity of the series.</param>
+    /// <param name="plotType">The kind of plot to draw.</param>
+    /// <param name="color">The default series color, as a color name or a hexadecimal string.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="chart"/> or <paramref name="color"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     internal WpfReactivePlotAdapter(LiveChartViewModel chart, PlotSeriesKey key, PlotType plotType, string color)
     {
         ThrowHelper.ThrowIfNull(chart, nameof(chart));
@@ -114,14 +116,16 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Gets the key value.</summary>
+    /// <summary>Gets the identity of the series that this adapter draws.</summary>
     public PlotSeriesKey Key { get; }
 
-    /// <summary>Gets the plot type value.</summary>
+    /// <summary>Gets the kind of plot that this adapter draws.</summary>
     public PlotType PlotType { get; }
 
-    /// <summary>Handles the Apply operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Applies one update to the series while holding the plot lock. A paused series ignores all updates except a clear.</summary>
+    /// <param name="update">The data change and style to apply.</param>
+    /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
+    /// <exception cref="InvalidOperationException">A snapshot chart is drawn before the WPF plot exists.</exception>
     public void Apply(ReactivePlotUpdate update)
     {
         lock (_plotSync)
@@ -130,7 +134,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Handles the Dispose operation.</summary>
+    /// <summary>Removes the series and its settings from the chart and releases its resources. Later calls do nothing.</summary>
     public void Dispose()
     {
         lock (_plotSync)
@@ -140,7 +144,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a complete update while rendering is excluded.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The data change and style to apply.</param>
+    /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
     private void ApplyCore(ReactivePlotUpdate update)
     {
         EnsureNotDisposed();
@@ -202,6 +207,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Creates plot-type specific adapter state.</summary>
     /// <param name="plotType">The plot type.</param>
     /// <returns>The initialized adapter state.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     private PlotAdapterInitialization CreateInitialization(PlotType plotType) =>
         plotType switch
         {
@@ -271,11 +277,12 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Throws when the adapter has been disposed.</summary>
+    /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
     private void EnsureNotDisposed() =>
         ThrowHelper.ThrowIfDisposed(_disposed, this);
 
-    /// <summary>Applies clear semantics for clear and replace updates.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Clears the series for clear and replace updates.</summary>
+    /// <param name="update">The update to inspect.</param>
     /// <returns><see langword="true"/> when the update was a terminal clear.</returns>
     private bool TryApplyClear(ReactivePlotUpdate update) =>
         update.Kind switch
@@ -286,7 +293,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         };
 
     /// <summary>Applies a non-clear plot update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The data to draw.</param>
     private void ApplyPlotUpdate(ReactivePlotUpdate update)
     {
         var apply = ResolvePlotUpdateApplier();
@@ -294,7 +301,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Resolves the update applier for the current plot type.</summary>
-    /// <returns>The update applier.</returns>
+    /// <returns>The method that draws updates for this plot type.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The plot type is not supported.</exception>
     private Action<ReactivePlotUpdate> ResolvePlotUpdateApplier() =>
         PlotType switch
         {
@@ -311,13 +319,13 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         };
 
     /// <summary>Applies a signal XY update after preparing snapshot values.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The signal XY data to draw.</param>
     private void ApplySignalXySnapshot(ReactivePlotUpdate update) =>
         ApplySignalXy(PrepareSnapshotUpdate(update));
 
     /// <summary>Renders a retained snapshot using one of the extended CrissCross.Plot chart types.</summary>
     /// <param name="update">The source update.</param>
-    /// <exception cref="InvalidOperationException">Thrown when <c>_chart.WpfPlot1vm?.Plot</c> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The WPF plot does not exist, or the plot type is not a snapshot chart type.</exception>
     private void ApplySnapshot(ReactivePlotUpdate update)
     {
         var snapshot = PrepareSnapshotUpdate(update);
@@ -569,6 +577,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies the fixed-buffer stream view and sample interval.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The streaming view mode is not a supported value.</exception>
     private void ApplyStreamerSettings()
     {
         if (_ui is not StreamerUI { PlotLine: { } streamer })
@@ -595,7 +604,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a signal update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The signal data to send.</param>
     private void ApplySignal(ReactivePlotUpdate update)
     {
         EnsureSignalUi(update.XAxisKind);
@@ -603,7 +612,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a scatter update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The scatter data to send.</param>
     private void ApplyScatter(ReactivePlotUpdate update)
     {
         var scatterUpdate = PrepareSnapshotUpdate(update);
@@ -612,17 +621,17 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a data logger update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The data logger values to send.</param>
     private void ApplyDataLogger(ReactivePlotUpdate update) =>
         _dataLoggerSubject?.OnNext(
             (update.Key.Name, CopyToList(update.Y), update.Key.Axis, Math.Min(update.MaxPoints ?? int.MaxValue, GetPointLimit())));
 
     /// <summary>Applies a streamer update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The streaming data to send.</param>
     private void ApplyStreamer(ReactivePlotUpdate update) =>
         _streamerSubject?.OnNext((update.Key.Name, CopyToList(update.Y), CopyToList(update.X), update.Key.Axis));
 
-    /// <summary>Handles the AddUi operation.</summary>
+    /// <summary>Adds the current series element to the chart and assigns its Y axis. Does nothing if there is no element.</summary>
     private void AddUi()
     {
         if (_ui is null)
@@ -636,8 +645,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         AssignAxis(Key.Axis);
     }
 
-    /// <summary>Handles the EnsureSignalUi operation.</summary>
-    /// <param name="axisKind">The X-axis kind value.</param>
+    /// <summary>Creates the signal series element, or replaces it when the X-axis kind changes.</summary>
+    /// <param name="axisKind">The meaning of the incoming X values.</param>
     private void EnsureSignalUi(PlotXAxisKind axisKind)
     {
         if (_ui is SignalUI && _signalXAxisKind == axisKind)
@@ -670,9 +679,9 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         AddUi();
     }
 
-    /// <summary>Handles the PrepareSnapshotUpdate operation.</summary>
-    /// <param name="update">The update value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Adds append and replace data to the retained history and trims it to the point limits.</summary>
+    /// <param name="update">The incoming update.</param>
+    /// <returns>For an append or replace, a copy of the update with the newest visible points; otherwise, the update unchanged.</returns>
     private ReactivePlotUpdate PrepareSnapshotUpdate(ReactivePlotUpdate update)
     {
         if (update.Kind == ReactivePlotUpdateKind.Replace || _incomingSnapshot)
@@ -703,8 +712,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         };
     }
 
-    /// <summary>Handles the ApplySignalXy operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Creates the signal XY series on the first update, or replaces the data of the existing series.</summary>
+    /// <param name="update">The signal XY data to draw.</param>
     private void ApplySignalXy(ReactivePlotUpdate update)
     {
         if (_ui is not SignalXY_UI signalXy)
@@ -721,8 +730,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         signalXy.PlotLine!.Data = new SignalXYSourceDoubleArray(CopyToArray(update.X), CopyToArray(update.Y));
     }
 
-    /// <summary>Handles the ApplyClear operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Removes the retained history and the drawn data, then redraws the plot.</summary>
+    /// <param name="update">The update that caused the clear. Its series key selects the Y axis.</param>
     private void ApplyClear(ReactivePlotUpdate update)
     {
         _retainedX.Clear();
@@ -736,7 +745,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a clear operation and returns the requested result.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update that caused the clear.</param>
     /// <param name="result">The result to return.</param>
     /// <returns>The supplied result.</returns>
     private bool ApplyClear(ReactivePlotUpdate update, bool result)
@@ -777,8 +786,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         streamer.PlotLine.Data = new(new double[Math.Max(1, _chart.NumberPointsPlotted)]);
     }
 
-    /// <summary>Handles the AssignAxis operation.</summary>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Attaches the series and its markers to a Y axis and shows that axis on first use.</summary>
+    /// <param name="axis">The zero-based Y-axis index. An index outside the axis list is ignored.</param>
     private void AssignAxis(int axis)
     {
         if (axis < 0 || axis >= _chart.YAxisList.Count)

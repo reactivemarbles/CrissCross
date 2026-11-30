@@ -12,11 +12,11 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the ContextMenu members for <see cref="RichTextBox"/>.</summary>
+/// <summary>Contains the context menu and selection synchronization members of <see cref="RichTextBox"/>.</summary>
 public partial class RichTextBox
 {
-    /// <summary>Provides the CreateContextMenu member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Creates the editor context menu and assigns it to the control.</summary>
+    /// <returns>The new context menu.</returns>
     private ContextMenu CreateContextMenu()
     {
         _contextMenu = new();
@@ -69,7 +69,7 @@ public partial class RichTextBox
                 new RichTextCommand(_ => RemoveHyperlink(), _ => !IsReadOnlyInternal && IsFormattingEnabled && SelectedHyperlink is not null)),
         ];
 
-    /// <summary>Provides the UpdateContextMenuState member.</summary>
+    /// <summary>Enables or disables the context menu items to match the selection and edit state.</summary>
     private void UpdateContextMenuState()
     {
         if (_contextMenu?.ItemsSource is not object[] items)
@@ -118,7 +118,7 @@ public partial class RichTextBox
             };
     }
 
-    /// <summary>Provides the SyncTextFromDocument member.</summary>
+    /// <summary>Copies the document content to the control and the editing text box, then refreshes the selection and display.</summary>
     private void SyncTextFromDocument()
     {
         Volatile.Write(ref _isUpdating, 1);
@@ -131,7 +131,7 @@ public partial class RichTextBox
         UpdateFormattedPresenter();
     }
 
-    /// <summary>Provides the ClampSelectionToDocument member.</summary>
+    /// <summary>Limits the selection and caret positions to the document length without raising the selection event.</summary>
     private void ClampSelectionToDocument()
     {
         var max = Document.Length;
@@ -141,7 +141,7 @@ public partial class RichTextBox
         SynchronizeSelectionFromIndexes(raiseEvent: false);
     }
 
-    /// <summary>Provides the ApplySelectionToTextBox member.</summary>
+    /// <summary>Copies the selection and caret to the editing text box. Nothing happens when page layout is enabled.</summary>
     private void ApplySelectionToTextBox()
     {
         if (_editingTextBox is null || IsPageLayoutEnabled)
@@ -156,8 +156,8 @@ public partial class RichTextBox
         _editingTextBox.CaretIndex = Math.Clamp(CaretIndex, 0, _editingTextBox.Text?.Length ?? 0);
     }
 
-    /// <summary>Provides the SynchronizeSelectionFromIndexes member.</summary>
-    /// <param name="raiseEvent">The raiseEvent value.</param>
+    /// <summary>Updates the selection object from the start and end positions.</summary>
+    /// <param name="raiseEvent"><see langword="true"/> to raise the selection changed event.</param>
     private void SynchronizeSelectionFromIndexes(bool raiseEvent)
     {
         Selection.Select(SelectionStart, SelectionEnd);

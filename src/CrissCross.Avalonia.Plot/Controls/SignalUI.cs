@@ -31,48 +31,49 @@ public partial class SignalUI : RxObject, IPlottableUI
     /// <summary>The initial number of signal points shown in the viewport.</summary>
     private const int InitialViewPointCount = 100;
 
-    /// <summary>Stores the time set value.</summary>
+    /// <summary>The X values already added to the plot, used to skip repeats.</summary>
     private readonly HashSet<double> _timeSet = [];
 
-    /// <summary>Stores the unique data buffer value.</summary>
+    /// <summary>A working buffer for the Y values of the new points in a batch.</summary>
     private readonly List<double> _uniqueDataBuffer = [];
 
-    /// <summary>Stores the unique time buffer value.</summary>
+    /// <summary>A working buffer for the X values of the new points in a batch.</summary>
     private readonly List<double> _uniqueTimeBuffer = [];
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state of the series, such as its name, color and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The numeric display mode of the element.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show when the point count is fixed.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether only a fixed number of points is shown.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Stores the ticks value.</summary>
+    /// <summary>Whether incoming X values are date and time ticks. A tick is 100 nanoseconds.</summary>
     [Reactive]
     private bool _ticks;
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI" /> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates obs.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.
+    /// It uses the default signal options.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, Y values (in <c>X</c>), X values (in <c>Y</c>) and Y axis index.</param>
+    /// <param name="coordinatesObs">The pointer coordinates used to move the crosshair and marker to the nearest point.</param>
+    /// <param name="color">The hexadecimal color code of the series, such as <c>#FF0000</c>.</param>
     public SignalUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -82,11 +83,12 @@ public partial class SignalUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates observable.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.
+    /// It sets automatic scaling and keeps the other signal options at their defaults.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, Y values (in <c>X</c>), X values (in <c>Y</c>) and Y axis index.</param>
+    /// <param name="coordinatesObs">The pointer coordinates used to move the crosshair and marker to the nearest point.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
     /// <param name="autoscale">A value indicating whether automatic scaling is enabled.</param>
     public SignalUI(
         AvaPlot plot,
@@ -98,11 +100,12 @@ public partial class SignalUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates observable.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.
+    /// It sets both scaling flags and keeps the other signal options at their defaults.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, Y values (in <c>X</c>), X values (in <c>Y</c>) and Y axis index.</param>
+    /// <param name="coordinatesObs">The pointer coordinates used to move the crosshair and marker to the nearest point.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
     /// <param name="autoscale">A value indicating whether automatic scaling is enabled.</param>
     /// <param name="manualscale">A value indicating whether manual scaling is enabled.</param>
     public SignalUI(
@@ -116,11 +119,12 @@ public partial class SignalUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates observable.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.
+    /// It sets the scaling flags and can follow a stream that switches fixed-point display on and off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, Y values (in <c>X</c>), X values (in <c>Y</c>) and Y axis index.</param>
+    /// <param name="coordinatesObs">The pointer coordinates used to move the crosshair and marker to the nearest point.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
     /// <param name="autoscale">A value indicating whether automatic scaling is enabled.</param>
     /// <param name="manualscale">A value indicating whether manual scaling is enabled.</param>
     /// <param name="fixedPoints">The optional stream controlling fixed-point display mode.</param>
@@ -136,12 +140,14 @@ public partial class SignalUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates observable.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.
+    /// It adds a data logger line to the plot, appends each stream batch and takes the series name from the first value.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, Y values (in <c>X</c>), X values (in <c>Y</c>) and Y axis index.</param>
+    /// <param name="coordinatesObs">The pointer coordinates used to move the crosshair and marker to the nearest point.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
     /// <param name="options">The signal configuration.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     public SignalUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -211,7 +217,7 @@ public partial class SignalUI : RxObject, IPlottableUI
     /// resources. The property may be null if no subscription is active.</remarks>
     public IDisposable? MouseCoordinatesObs { get; set; }
 
-    /// <summary>Provides the ClearData member.</summary>
+    /// <summary>Removes all plotted points and forgets the X values seen so far. The chart is not refreshed.</summary>
     public void ClearData()
     {
         PlotLine!.Data.Coordinates.Clear();
@@ -220,8 +226,8 @@ public partial class SignalUI : RxObject, IPlottableUI
         _uniqueTimeBuffer.Clear();
     }
 
-    /// <summary>Provides the CreateDataLogger member.</summary>
-    /// <param name="color">The color value.</param>
+    /// <summary>Adds a new data logger line to the plot and stores it in <see cref="PlotLine"/>. The view slides and starts 100 units wide.</summary>
+    /// <param name="color">The hexadecimal color code of the line.</param>
     public void CreateDataLogger(string color)
     {
         PlotLine = Plot.Plot.Add.DataLogger();
@@ -232,8 +238,14 @@ public partial class SignalUI : RxObject, IPlottableUI
         PlotLine.ViewSlide(InitialViewPointCount);
     }
 
-    /// <summary>Provides the UpdateSignal member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>
+    /// Subscribes to a stream and appends its points in X order. Points with an X value seen before are skipped.
+    /// Batches are ignored while the series is paused. When the point count is fixed, the oldest points are removed.
+    /// </summary>
+    /// <param name="observable">
+    /// The stream of series name, Y values, X values and Y axis index. Batches need a name and equal, non-empty lists.
+    /// When ticks are enabled, the X values are date and time ticks.
+    /// </param>
     public void UpdateSignal(
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable) =>
         observable
@@ -252,7 +264,7 @@ public partial class SignalUI : RxObject, IPlottableUI
             .DisposeWith(Disposables);
 
     /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing"><see langword="true"/> to also dispose the chart settings and pointer subscription; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)
@@ -288,7 +300,7 @@ public partial class SignalUI : RxObject, IPlottableUI
         IObservable<bool>? fixedPoints) =>
         new() { AutoScale = autoScale, ManualScale = manualScale, FixedPoints = fixedPoints };
 
-    /// <summary>Provides the FindClosestCoordinate member.</summary>
+    /// <summary>Finds the coordinate whose X value is closest to a target.</summary>
     /// <param name="coordinates">The collection of coordinates to search. Must contain at least one element.</param>
     /// <param name="targetX">The target X value to compare against each coordinate's X value.</param>
     /// <returns>The coordinate whose X value is nearest to the specified target X value.</returns>

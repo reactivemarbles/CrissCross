@@ -41,10 +41,10 @@ public partial class FormattedTextPresenter : TextBlock
         double
     >(nameof(DefaultFontSize), 14);
 
-    /// <summary>Provides the DefaultImageMaxWidth member.</summary>
+    /// <summary>The largest default image width, also used as the content width when no finite width is available.</summary>
     private const double DefaultImageMaxWidth = 640;
 
-    /// <summary>Provides the DefaultImageMaxHeight member.</summary>
+    /// <summary>The largest default image height.</summary>
     private const double DefaultImageMaxHeight = 480;
 
     /// <summary>Pixel tolerance used when comparing line geometry.</summary>
@@ -74,10 +74,16 @@ public partial class FormattedTextPresenter : TextBlock
     /// <summary>Raised when a hyperlink is activated.</summary>
     public event EventHandler<RichTextHyperlinkEventArgs>? HyperlinkActivated;
 
-    /// <summary>Gets or sets whether HTTP/HTTPS image sources may be resolved by RemoteImageLoader.</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether <see cref="RemoteImageLoader"/> may load HTTP and HTTPS image sources.
+    /// The default is <see langword="false"/>.
+    /// </summary>
     public bool IsRemoteImageLoadingEnabled { get; set; }
 
-    /// <summary>Gets or sets the opt-in remote image loader used for HTTP/HTTPS image sources.</summary>
+    /// <summary>
+    /// Gets or sets your loader for HTTP and HTTPS image sources. It is used only when <see cref="IsRemoteImageLoadingEnabled"/> is <see langword="true"/>.
+    /// An image is treated as unavailable if the loader returns <see langword="null"/> or throws.
+    /// </summary>
     public Func<Uri, IImage?>? RemoteImageLoader { get; set; }
 
     /// <summary>Gets or sets the document to display.</summary>
@@ -87,14 +93,14 @@ public partial class FormattedTextPresenter : TextBlock
         set => SetValue(DocumentProperty, value);
     }
 
-    /// <summary>Gets or sets the default foreground brush.</summary>
+    /// <summary>Gets or sets the brush for text that has no color of its own. If <see langword="null"/>, the control foreground is used.</summary>
     public IBrush? DefaultForeground
     {
         get => GetValue(DefaultForegroundProperty);
         set => SetValue(DefaultForegroundProperty, value);
     }
 
-    /// <summary>Gets or sets the default font size.</summary>
+    /// <summary>Gets or sets the font size for text that has no size of its own, in device-independent pixels. The default is 14.</summary>
     public double DefaultFontSize
     {
         get => GetValue(DefaultFontSizeProperty);
@@ -415,9 +421,9 @@ public partial class FormattedTextPresenter : TextBlock
         return new Border { Width = width, Height = height, BorderBrush = Brushes.Gray, BorderThickness = new(1) };
     }
 
-    /// <summary>Provides the TryLoadDataUri member.</summary>
+    /// <summary>Loads an image from a Base64 data URI (an address that contains the image data).</summary>
     /// <param name="source">The image source.</param>
-    /// <param name="bitmap">The loaded bitmap.</param>
+    /// <param name="bitmap">The loaded bitmap, or <see langword="null"/> if loading fails.</param>
     /// <returns><see langword="true"/> when the data URI was loaded.</returns>
     private static bool TryLoadDataUri(string source, out IImage? bitmap)
     {
@@ -465,7 +471,7 @@ public partial class FormattedTextPresenter : TextBlock
         }
     }
 
-    /// <summary>Provides the CreateBitmapFromStream member.</summary>
+    /// <summary>Copies a stream into memory and decodes it as a bitmap.</summary>
     /// <param name="stream">The source stream.</param>
     /// <returns>The decoded bitmap.</returns>
     private static Bitmap CreateBitmapFromStream(Stream stream)
@@ -851,10 +857,10 @@ public partial class FormattedTextPresenter : TextBlock
         Inlines!.Add(run);
     }
 
-    /// <summary>Provides the TryLoadImage member.</summary>
-    /// <param name="source">The source value.</param>
-    /// <param name="bitmap">The bitmap value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Loads an image and catches the expected loading errors.</summary>
+    /// <param name="source">The image source.</param>
+    /// <param name="bitmap">The loaded image, or <see langword="null"/> if loading fails.</param>
+    /// <returns><see langword="true"/> if the image loads; otherwise, <see langword="false"/>.</returns>
     private bool TryLoadImage(string source, out IImage? bitmap)
     {
         try
@@ -918,10 +924,10 @@ public partial class FormattedTextPresenter : TextBlock
         return CreateBitmapFromStream(assetStream);
     }
 
-    /// <summary>Provides the TryLoadRemoteImage member.</summary>
-    /// <param name="uri">The uri value.</param>
-    /// <param name="bitmap">The bitmap value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Loads a remote image with <see cref="RemoteImageLoader"/>, if remote loading is enabled.</summary>
+    /// <param name="uri">The HTTP or HTTPS address of the image.</param>
+    /// <param name="bitmap">The loaded image, or <see langword="null"/> if loading is disabled or fails.</param>
+    /// <returns><see langword="true"/> if the image loads; otherwise, <see langword="false"/>.</returns>
     private bool TryLoadRemoteImage(Uri uri, out IImage? bitmap)
     {
         bitmap = null;

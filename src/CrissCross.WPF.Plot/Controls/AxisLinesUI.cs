@@ -17,13 +17,12 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>
-/// Provides UI functionality for displaying and managing axis lines on a WPF plot, supporting both horizontal and
-/// vertical orientations with customizable appearance and reactive updates.
+/// Shows and manages an axis line on a WPF plot. An axis line is a horizontal or vertical straight line that crosses the plot.
+/// You can set its appearance, and a data stream can move it while the program runs.
 /// </summary>
-/// <remarks>AxisLinesUI enables dynamic creation and updating of axis lines on a WpfPlot, allowing integration
-/// with observable data sources for real-time position changes. The class supports customization of line style, color,
-/// label text, and axis selection. It is intended for use on Windows platforms and manages resources appropriately
-/// through disposal. Thread safety is considered when updating UI elements via observables.</remarks>
+/// <remarks>You can set the line pattern, color, label text and Y-axis index.
+/// This class runs only on Windows. Dispose of the object to stop its data stream subscription.
+/// Updates from a data stream are applied on the main user interface thread.</remarks>
 [System.Diagnostics.DebuggerDisplay("AxisLinesUI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class AxisLinesUI : RxObject
@@ -43,32 +42,31 @@ public partial class AxisLinesUI : RxObject
     /// <summary>The default axis-line label.</summary>
     private const string DefaultText = "---";
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state settings of the line, such as color, width, name and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings = new();
 
-    /// <summary>Stores the line orientation value.</summary>
+    /// <summary>The line direction, either "Horizontal" or "Vertical".</summary>
     [Reactive]
     private string _lineOrientation;
 
-    /// <summary>Stores the axis value.</summary>
+    /// <summary>The zero-based index of the Y axis that the line uses.</summary>
     [Reactive]
     private int _axis;
 
-    /// <summary>Stores the label text value.</summary>
+    /// <summary>The text of the line label. It is applied when the line is created.</summary>
     [Reactive]
     private string _labelText;
 
-    /// <summary>Stores the line pattern1 value.</summary>
+    /// <summary>The dash pattern of the line. It is applied when a horizontal line is created.</summary>
     [Reactive]
     private LinePattern _linePattern1;
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class, configuring axis lines on the
-    /// specified plot with. customizable orientation, appearance, and label text. Subscribes to an observable to update
-    /// the axis line's position and name dynamically.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a horizontal line at position 0 on Y axis 0, in blue, with the label "---". The data stream then moves the line.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of the line.</param>
     public AxisLinesUI(
         WpfPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -77,11 +75,12 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a moving line on Y axis 0, in blue, with the label "---".</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
+    /// <param name="orientation">The line direction, "Horizontal" or "Vertical", with matching letter case. Any other value creates no line.</param>
     public AxisLinesUI(
         WpfPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -91,12 +90,13 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a moving line in blue, with the label "---".</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
+    /// <param name="orientation">The line direction, "Horizontal" or "Vertical", with matching letter case. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis that the line uses.</param>
     public AxisLinesUI(
         WpfPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -107,13 +107,14 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a moving line with the label "---".</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
+    /// <param name="orientation">The line direction, "Horizontal" or "Vertical", with matching letter case. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis that the line uses.</param>
+    /// <param name="color">The name of the line color, such as "Blue". An unknown name gives a transparent color.</param>
     public AxisLinesUI(
         WpfPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -125,14 +126,15 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="text">The text value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a line at position 0 and lets the data stream move it.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line updates. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
+    /// <param name="orientation">The line direction, "Horizontal" or "Vertical", with matching letter case. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis that the line uses.</param>
+    /// <param name="color">The name of the line color, such as "Blue". An unknown name gives a transparent color.</param>
+    /// <param name="text">The text of the line label.</param>
     public AxisLinesUI(
         WpfPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -161,57 +163,61 @@ public partial class AxisLinesUI : RxObject
         }
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class, adding a horizontal or vertical axis
-    /// line to the specified. plot at the given position with customizable appearance and label.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed horizontal line on Y axis 0, in blue, with the label "---".</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The Y value, in plot coordinates, where the line is drawn.</param>
+    /// <param name="linePattern">The dash pattern of the line.</param>
     public AxisLinesUI(WpfPlot plot, double position, in LinePattern linePattern)
         : this(plot, position, in linePattern, DefaultOrientation)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed line on Y axis 0, in blue, with the label "---".</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The position in plot coordinates: a Y value for a horizontal line, or an X value for a vertical line.</param>
+    /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
+    /// <param name="type">The line direction, "Horizontal" or "Vertical", with matching letter case. Any other value creates no line.</param>
     public AxisLinesUI(WpfPlot plot, double position, in LinePattern linePattern, string type)
         : this(plot, position, in linePattern, type, 0)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed line in blue, with the label "---".</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The position in plot coordinates: a Y value for a horizontal line, or an X value for a vertical line.</param>
+    /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
+    /// <param name="type">The line direction, "Horizontal" or "Vertical", with matching letter case. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis that the line uses.</param>
     public AxisLinesUI(WpfPlot plot, double position, in LinePattern linePattern, string type, int axis)
         : this(plot, position, in linePattern, type, axis, DefaultColor)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed line with the label "---".</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The position in plot coordinates: a Y value for a horizontal line, or an X value for a vertical line.</param>
+    /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
+    /// <param name="type">The line direction, "Horizontal" or "Vertical", with matching letter case. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis that the line uses.</param>
+    /// <param name="color">The name of the line color, such as "Blue". An unknown name gives a transparent color.</param>
     public AxisLinesUI(WpfPlot plot, double position, in LinePattern linePattern, string type, int axis, string color)
         : this(plot, position, in linePattern, type, axis, color, DefaultText)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="text">The text value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed line at the given position.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The position in plot coordinates: a Y value for a horizontal line, or an X value for a vertical line.</param>
+    /// <param name="linePattern">The dash pattern of the line. Only a horizontal line uses it.</param>
+    /// <param name="type">The line direction, "Horizontal" or "Vertical", with matching letter case. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis that the line uses.</param>
+    /// <param name="color">The name of the line color, such as "Blue". An unknown name gives a transparent color.</param>
+    /// <param name="text">The text of the line label.</param>
     public AxisLinesUI(
         WpfPlot plot,
         double position,
@@ -238,23 +244,21 @@ public partial class AxisLinesUI : RxObject
         }
     }
 
-    /// <summary>Gets or sets the WPF plot control used to display graphical data within the application.</summary>
-    /// <remarks>Assigning a new value to this property replaces the current plot control instance. This
-    /// property is typically used to embed interactive plots in WPF user interfaces.</remarks>
+    /// <summary>Gets or sets the WPF plot control that shows the line.</summary>
+    /// <remarks>Setting a new value replaces the stored plot control. It does not move an existing line to the new control.</remarks>
     public WpfPlot Plot { get; set; }
 
-    /// <summary>Gets or sets the visual properties of the axis line, such as color, thickness, and style.</summary>
-    /// <remarks>Set this property to customize the appearance of the axis line in the chart. If the value is
-    /// <see langword="null"/>, the axis line will not be displayed.</remarks>
+    /// <summary>Gets or sets the line object on the plot, which holds its position, color, width and style.</summary>
+    /// <remarks>Change this object to change the appearance of the line. The value is <see langword="null"/> if no line has been created,
+    /// for example when the orientation is not recognised.</remarks>
     public AxisLine? AxisLine { get; set; }
 
-    /// <summary>Adds a vertical line to the plot at the specified position.</summary>
-    /// <remarks>The line's appearance, including color and width, is determined by the current chart
-    /// settings. The line will display the label text specified by the LabelText property.</remarks>
+    /// <summary>Adds a vertical line to the plot at X position 0, and stores it in <see cref="AxisLine"/>.</summary>
+    /// <remarks>The current chart settings give the color and width. The line shows the text in the LabelText property.</remarks>
     public void CreateVerticalLine() => CreateVerticalLine(0.0);
 
-    /// <summary>Adds a vertical line to the plot at the specified position.</summary>
-    /// <param name="position">The x-coordinate at which to place the vertical line.</param>
+    /// <summary>Adds a vertical line to the plot at the given position, and stores it in <see cref="AxisLine"/>.</summary>
+    /// <param name="position">The X value, in plot coordinates, where the line is drawn.</param>
     public void CreateVerticalLine(double position)
     {
         var color = CrissCross.Plot.Color.FromColor(System.Drawing.Color.FromName(ChartSettings.Color!));
@@ -262,14 +266,13 @@ public partial class AxisLinesUI : RxObject
         AxisLine.LabelText = LabelText;
     }
 
-    /// <summary>Adds a horizontal line to the plot at the specified vertical position.</summary>
-    /// <remarks>The line's appearance, including color, width, label text, and alignment, is determined by
-    /// the current chart settings. Use this method to highlight a specific value or threshold on the plot.</remarks>
+    /// <summary>Adds a horizontal line to the plot at Y position 0, and stores it in <see cref="AxisLine"/>.</summary>
+    /// <remarks>The current chart settings give the color and width. The label uses the LabelText property and is centred.
+    /// The LinePattern1 property gives the dash pattern. Use this method to mark a value or limit on the plot.</remarks>
     public void CreateHorizontalLine() => CreateHorizontalLine(0.0);
 
-    /// <summary>Adds a horizontal line to the plot at the specified vertical position.</summary>
-    /// <param name="position">The vertical position, in plot coordinates, where the horizontal line will be
-    /// drawn.</param>
+    /// <summary>Adds a horizontal line to the plot at the given position, and stores it in <see cref="AxisLine"/>.</summary>
+    /// <param name="position">The Y value, in plot coordinates, where the line is drawn.</param>
     public void CreateHorizontalLine(double position)
     {
         var color = CrissCross.Plot.Color.FromColor(System.Drawing.Color.FromName(ChartSettings.Color!));
@@ -279,8 +282,10 @@ public partial class AxisLinesUI : RxObject
         AxisLine.LinePattern = LinePattern1;
     }
 
-    /// <summary>Provides the UpdateAxisLineSubscription member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Subscribes to a data stream that moves the line and renames it.</summary>
+    /// <remarks>The plot is refreshed after each move unless the chart settings are paused. Each call adds another subscription.
+    /// Disposing this object ends the subscriptions. A line must exist before the stream sends a valid item.</remarks>
+    /// <param name="observable">The stream of names and positions. Items with an empty name or a null position are ignored.</param>
     public void UpdateAxisLineSubscription(IObservable<(string? Name, double? Position)> observable) =>
         observable
             .SubscribeOn(RxSchedulers.TaskpoolScheduler) // Procesa en un hilo de fondo
@@ -306,8 +311,8 @@ public partial class AxisLinesUI : RxObject
             })
             .DisposeWith(Disposables);
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases unmanaged resources and, optionally, managed resources such as the chart settings.</summary>
+    /// <param name="disposing"><c>true</c> to release managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

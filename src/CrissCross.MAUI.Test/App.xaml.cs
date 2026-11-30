@@ -8,13 +8,14 @@ using Splat;
 
 namespace CrissCross.MAUI.Test;
 
-/// <summary>App member.</summary>
+/// <summary>The .NET Multi-platform App UI (MAUI) test application for CrissCross.</summary>
 /// <seealso cref="Application" />
 public partial class App : Application
 {
     /// <summary>Initializes a new instance of the <see cref="App"/> class.</summary>
     /// <remarks>
-    /// To be added.
+    /// The constructor loads the application resources, builds ReactiveUI with the MAUI dispatcher as the main thread scheduler,
+    /// and registers the test view models and their views.
     /// </remarks>
     public App()
     {

@@ -15,7 +15,7 @@ using ReactiveUI.Binding;
 
 namespace CrissCross.Avalonia.UI.Gallery.ViewModels;
 
-/// <summary>Reactive manual-QA view model for the gallery feature playground.</summary>
+/// <summary>The view model of the gallery feature playground, a page where people test reactive features by hand.</summary>
 [System.Diagnostics.DebuggerDisplay("FeaturePlaygroundPageViewModel: {RunImportCommand}")]
 public sealed class FeaturePlaygroundPageViewModel : RxObject
 {
@@ -71,38 +71,39 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
     /// <summary>Cancels the current import operation from the busy overlay.</summary>
     private Action? _cancelImport;
 
-    /// <summary>Provides the _searchText member.</summary>
+    /// <summary>The text in the search box.</summary>
     private string? _searchText = "pump alarm";
 
-    /// <summary>Provides the _searchState member.</summary>
+    /// <summary>The current search text, filters and result count.</summary>
     private SearchQueryState _searchState;
 
-    /// <summary>Provides the _paginationState member.</summary>
+    /// <summary>The current page, page size and item count of the pager.</summary>
     private PaginationState _paginationState;
 
-    /// <summary>Provides the _currentRange member.</summary>
+    /// <summary>The selected date and time range.</summary>
     private DateTimeRange _currentRange;
 
-    /// <summary>Provides the _segmentState member.</summary>
+    /// <summary>The segments and the selected segment of the segmented control.</summary>
     private SegmentedSelectionState _segmentState;
 
-    /// <summary>Provides the _stepperState member.</summary>
+    /// <summary>The steps and the current step of the workflow.</summary>
     private StepperState _stepperState;
 
-    /// <summary>Provides the _selectedTheme member.</summary>
+    /// <summary>The theme that the user chose.</summary>
     private ThemeChoice _selectedTheme;
 
-    /// <summary>Provides the _themeState member.</summary>
+    /// <summary>The chosen theme together with the system theme.</summary>
     private ThemePreferenceState _themeState;
 
-    /// <summary>Initializes a new instance of the <see cref="FeaturePlaygroundPageViewModel"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="FeaturePlaygroundPageViewModel"/> class. It uses the system clock.</summary>
     public FeaturePlaygroundPageViewModel()
         : this(TimeProvider.System)
     {
     }
 
     /// <summary>Initializes a new instance of the <see cref="FeaturePlaygroundPageViewModel"/> class.</summary>
-    /// <param name="timeProvider">The clock used for deterministic gallery diagnostics.</param>
+    /// <param name="timeProvider">The clock for the date range and activation messages. Pass a controlled clock to get repeatable results.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="timeProvider"/> is null.</exception>
     public FeaturePlaygroundPageViewModel(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
@@ -128,16 +129,16 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         ThemeChangedCommand = ReactiveCommand.Create<ThemeChoice>(ApplyTheme);
     }
 
-    /// <summary>Gets the async command used by the command button and busy overlay demos.</summary>
+    /// <summary>Gets the asynchronous command that runs a sample import for the command button and busy overlay demos.</summary>
     public ReactiveCommand<Unit, Unit> RunImportCommand { get; }
 
     /// <summary>Gets the command that cancels the current import operation.</summary>
     public ReactiveCommand<Unit, Unit> CancelImportCommand { get; }
 
-    /// <summary>Gets the search submit command.</summary>
+    /// <summary>Gets the command that runs a sample search for the submitted text.</summary>
     public ReactiveCommand<string, Unit> SearchCommand { get; }
 
-    /// <summary>Gets the search clear command.</summary>
+    /// <summary>Gets the command that empties the search text.</summary>
     public ReactiveCommand<Unit, Unit> ClearSearchCommand { get; }
 
     /// <summary>Gets the command that removes one active filter.</summary>
@@ -146,22 +147,22 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
     /// <summary>Gets the command that clears removable filters while preserving the search text.</summary>
     public ReactiveCommand<Unit, Unit> ClearFiltersCommand { get; }
 
-    /// <summary>Gets the page request command used by DataPager.</summary>
+    /// <summary>Gets the command that the DataPager control runs to show a requested page.</summary>
     public ReactiveCommand<PageRequest, Unit> PageRequestCommand { get; }
 
-    /// <summary>Gets the date range command.</summary>
+    /// <summary>Gets the command that sets the date and time range.</summary>
     public ReactiveCommand<DateTimeRange, Unit> RangeChangedCommand { get; }
 
-    /// <summary>Gets the segmented selection command.</summary>
+    /// <summary>Gets the command that selects a segment by its key.</summary>
     public ReactiveCommand<string, Unit> SegmentChangedCommand { get; }
 
-    /// <summary>Gets the workflow step command.</summary>
+    /// <summary>Gets the command that moves the workflow to the step with the given key.</summary>
     public ReactiveCommand<string, Unit> StepRequestedCommand { get; }
 
-    /// <summary>Gets the theme changed command.</summary>
+    /// <summary>Gets the command that sets the chosen theme.</summary>
     public ReactiveCommand<ThemeChoice, Unit> ThemeChangedCommand { get; }
 
-    /// <summary>Gets or sets the search text.</summary>
+    /// <summary>Gets or sets the search text. A different value also updates <see cref="SearchState"/>.</summary>
     public string? SearchText
     {
         get => _searchText;
@@ -177,14 +178,14 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         }
     }
 
-    /// <summary>Gets the aggregate search state.</summary>
+    /// <summary>Gets the combined search state: text, filters, result count and whether a search is running.</summary>
     public SearchQueryState SearchState
     {
         get => _searchState;
         private set => this.RaiseAndSetIfChanged(ref _searchState, value);
     }
 
-    /// <summary>Gets the active busy operation, when any.</summary>
+    /// <summary>Gets the running operation shown by the busy overlay, or <see langword="null"/> when nothing is running.</summary>
     public BusyOperation? CurrentOperation
     {
         get => field;
@@ -201,7 +202,7 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Gets normalized command progress.</summary>
+    /// <summary>Gets the import progress from 0 to 1, or <see langword="null"/> before the first run and after a cancelled run.</summary>
     public double? CommandProgress
     {
         get => field;
@@ -236,7 +237,7 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         private set => this.RaiseAndSetIfChanged(ref _stepperState, value);
     }
 
-    /// <summary>Gets or sets the selected theme.</summary>
+    /// <summary>Gets or sets the selected theme. A different value also updates <see cref="ThemeState"/>.</summary>
     public ThemeChoice SelectedTheme
     {
         get => _selectedTheme;
@@ -259,12 +260,12 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         private set => this.RaiseAndSetIfChanged(ref _themeState, value);
     }
 
-    /// <summary>Gets deterministic platform notes for manual QA.</summary>
+    /// <summary>Gets fixed notes about the platform for people who test the page by hand.</summary>
     public string PlatformNotes { get; } =
         "Avalonia demonstrates desktop cross-platform rendering, NavigationWindow hosting, and shared Fluent-style "
         + "resources.";
 
-    /// <summary>Gets activation/disposal trace text.</summary>
+    /// <summary>Gets the latest message that shows when the page became active and that it is still active.</summary>
     public string ActivationLog
     {
         get => field;
@@ -296,20 +297,20 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         base.Dispose(disposing);
     }
 
-    /// <summary>Provides the CreateRange member.</summary>
-    /// <param name="now">The now value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates the default range, which covers the four hours that end at the given time.</summary>
+    /// <param name="now">The end of the range.</param>
+    /// <returns>A custom range labelled "Last four hours".</returns>
     private static DateTimeRange CreateRange(DateTimeOffset now) =>
         new(now.AddHours(-DefaultRangeHours), now, DateTimeRangePreset.Custom, "Last four hours");
 
-    /// <summary>Provides the CreateSegments member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Creates the segments of the segmented control.</summary>
+    /// <returns>The Table, Cards and Timeline segments.</returns>
     private static IReadOnlyList<SegmentItem> CreateSegments() =>
         [new SegmentItem("table", "Table"), new SegmentItem("cards", "Cards"), new SegmentItem("timeline", "Timeline")];
 
-    /// <summary>Provides the CreateSteps member.</summary>
-    /// <param name="currentKey">The currentKey value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates the workflow steps and sets each status from the current step.</summary>
+    /// <param name="currentKey">The key of the current step: "connect", "query", "review" or "publish". Any other value is treated as "review".</param>
+    /// <returns>The Connect, Query, Review and Publish steps.</returns>
     private static IReadOnlyList<StepDescriptor> CreateSteps(string currentKey)
     {
         var currentIndex = currentKey switch
@@ -355,14 +356,14 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         return stepIndex < currentIndex ? StepStatus.Completed : StepStatus.Pending;
     }
 
-    /// <summary>Provides the CreateThemeState member.</summary>
-    /// <param name="selectedChoice">The selectedChoice value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates the theme state from the user's choice and the current system theme. It marks high contrast as supported.</summary>
+    /// <param name="selectedChoice">The theme that the user chose.</param>
+    /// <returns>The new theme state.</returns>
     private static ThemePreferenceState CreateThemeState(ThemeChoice selectedChoice) =>
         new(selectedChoice, GetSystemThemeChoice(), supportsHighContrast: true);
 
-    /// <summary>Provides the GetSystemThemeChoice member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Gets the system theme as a theme choice.</summary>
+    /// <returns>Dark or high contrast when the system uses that theme; otherwise, light.</returns>
     private static ThemeChoice GetSystemThemeChoice() =>
         new ThemeService().GetSystemTheme() switch
         {
@@ -371,10 +372,10 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
             _ => ThemeChoice.Light,
         };
 
-    /// <summary>Provides the CreateSearchState member.</summary>
-    /// <param name="text">The text value.</param>
-    /// <param name="isSearching">The isSearching value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates a search state with the active filters and a sample result count.</summary>
+    /// <param name="text">The search text. It may be null or blank.</param>
+    /// <param name="isSearching">Whether a search is running.</param>
+    /// <returns>The state. The result count is 42 for blank text and 7 for other text.</returns>
     private SearchQueryState CreateSearchState(string? text, bool isSearching) =>
         new(
             text,
@@ -395,9 +396,9 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         return _isOperationRunning.Value;
     }
 
-    /// <summary>Provides the RunImportAsync member.</summary>
-    /// <param name="cancellationToken">The cancellationToken value.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Runs a sample import that waits briefly, and updates the command state, progress, pager and search state.</summary>
+    /// <param name="cancellationToken">A token that cancels the import. The cancel command can also cancel it.</param>
+    /// <returns>A task that completes when the import succeeds or is cancelled.</returns>
     private async Task RunImportAsync(CancellationToken cancellationToken)
     {
         using var importCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -434,10 +435,11 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void CancelImport() => _cancelImport?.Invoke();
 
-    /// <summary>Provides the SearchAsync member.</summary>
-    /// <param name="submittedText">The submittedText value.</param>
-    /// <param name="cancellationToken">The cancellationToken value.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Runs a sample search: it shows the searching state, waits briefly and then shows the result.</summary>
+    /// <param name="submittedText">The text to search for.</param>
+    /// <param name="cancellationToken">A token that cancels the wait.</param>
+    /// <returns>A task that completes when the search state is updated.</returns>
+    /// <exception cref="OperationCanceledException">The search is cancelled.</exception>
     private async Task SearchAsync(string submittedText, CancellationToken cancellationToken)
     {
         SearchText = submittedText;
@@ -446,15 +448,16 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         SearchState = CreateSearchState(SearchText, false);
     }
 
-    /// <summary>Provides the ClearSearch member.</summary>
+    /// <summary>Empties the search text and updates the search state.</summary>
     private void ClearSearch()
     {
         SearchText = string.Empty;
         SearchState = CreateSearchState(SearchText, false);
     }
 
-    /// <summary>Removes the requested token and republishes the immutable query state.</summary>
-    /// <param name="token">The requested filter token.</param>
+    /// <summary>Removes the removable filters that have the same key as the token, then updates the search state.</summary>
+    /// <param name="token">The filter to remove.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="token"/> is null.</exception>
     private void RemoveFilter(FilterToken token)
     {
         ArgumentNullException.ThrowIfNull(token);
@@ -469,17 +472,18 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
         SearchState = CreateSearchState(SearchText, false);
     }
 
-    /// <summary>Provides the ApplyPageRequest member.</summary>
-    /// <param name="request">The request value.</param>
+    /// <summary>Updates the pager to the requested page.</summary>
+    /// <param name="request">The page number and page size to show.</param>
     private void ApplyPageRequest(PageRequest request) =>
         PaginationState = new(request.PageIndex, request.PageSize, SampleTotalItemCount);
 
-    /// <summary>Provides the ApplyRange member.</summary>
-    /// <param name="range">The range value.</param>
+    /// <summary>Sets the current date and time range.</summary>
+    /// <param name="range">The new range. Null selects the last four hours.</param>
     private void ApplyRange(DateTimeRange range) => CurrentRange = range ?? CreateRange(_timeProvider.GetUtcNow());
 
     /// <summary>Updates the activation log for a scheduled heartbeat.</summary>
-    /// <param name="value">The heartbeat sequence value.</param>
+    /// <param name="value">The count of the timer signal, which must not be negative.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is negative.</exception>
     private void OnActivationHeartbeat(long value)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(value);
@@ -491,15 +495,15 @@ public sealed class FeaturePlaygroundPageViewModel : RxObject
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private string GetCurrentTimeText() => _timeProvider.GetLocalNow().ToString("T", CultureInfo.CurrentCulture);
 
-    /// <summary>Provides the ApplySegment member.</summary>
-    /// <param name="key">The key value.</param>
+    /// <summary>Selects a segment.</summary>
+    /// <param name="key">The key of the segment to select.</param>
     private void ApplySegment(string key) => SegmentState = new(CreateSegments(), key);
 
-    /// <summary>Provides the ApplyStep member.</summary>
-    /// <param name="key">The key value.</param>
+    /// <summary>Moves the workflow to a step and updates the step statuses.</summary>
+    /// <param name="key">The key of the step to make current.</param>
     private void ApplyStep(string key) => StepperState = new(CreateSteps(key), key, StepperOrientation.Horizontal);
 
-    /// <summary>Provides the ApplyTheme member.</summary>
-    /// <param name="choice">The choice value.</param>
+    /// <summary>Sets the selected theme.</summary>
+    /// <param name="choice">The theme to select.</param>
     private void ApplyTheme(ThemeChoice choice) => SelectedTheme = choice;
 }

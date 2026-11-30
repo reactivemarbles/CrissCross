@@ -20,7 +20,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the HtmlContentParser member.</summary>
+/// <summary>Converts HTML into the formatted text segments that the rich text box displays.</summary>
 internal static class HtmlContentParser
 {
     /// <summary>HTML width attribute name.</summary>
@@ -29,18 +29,18 @@ internal static class HtmlContentParser
     /// <summary>Maximum supported cell span.</summary>
     private const int MaximumCellSpan = 1000;
 
-    /// <summary>Provides the StyleDeclarationTokenCount member.</summary>
+    /// <summary>The number of parts in a style declaration: the property name and its value.</summary>
     private const int StyleDeclarationTokenCount = 2;
 
     /// <summary>Name of the HTML style attribute.</summary>
     private const string StyleAttributeName = "style";
 
-    /// <summary>Provides the parser used for synchronous document parsing.</summary>
+    /// <summary>The parser used for synchronous document parsing.</summary>
     private static readonly HtmlParser Parser = new();
 
-    /// <summary>Provides the Parse member.</summary>
-    /// <param name="html">The html value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Parses HTML into text, image, break and table segments with their formatting.</summary>
+    /// <param name="html">The HTML to parse. May be <see langword="null"/>.</param>
+    /// <returns>The segments in document order. The list is empty when <paramref name="html"/> is <see langword="null"/>, empty or white space.</returns>
     internal static IReadOnlyList<TextSegment> Parse(string? html)
     {
         if (string.IsNullOrWhiteSpace(html))
@@ -65,9 +65,9 @@ internal static class HtmlContentParser
         return writer.Build();
     }
 
-    /// <summary>Provides the ToPlainText member.</summary>
-    /// <param name="html">The html value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Gets the text content of HTML without its tags. Leading and trailing white space is removed.</summary>
+    /// <param name="html">The HTML to read. May be <see langword="null"/>.</param>
+    /// <returns>The text of the document body, or an empty string when there is none.</returns>
     internal static string ToPlainText(string? html)
     {
         if (string.IsNullOrWhiteSpace(html))
@@ -79,10 +79,10 @@ internal static class HtmlContentParser
         return (document.Body ?? document.DocumentElement)?.TextContent?.Trim() ?? string.Empty;
     }
 
-    /// <summary>Provides the ProcessNode member.</summary>
-    /// <param name="node">The node value.</param>
-    /// <param name="context">The context value.</param>
-    /// <param name="writer">The writer value.</param>
+    /// <summary>Writes the segments for one document node and its children. Comments are skipped.</summary>
+    /// <param name="node">The node to write.</param>
+    /// <param name="context">The inherited formatting.</param>
+    /// <param name="writer">The segment destination.</param>
     private static void ProcessNode(INode node, in FormattingContext context, SegmentWriter writer)
     {
         if (node is IComment)
@@ -411,9 +411,9 @@ internal static class HtmlContentParser
         return false;
     }
 
-    /// <summary>Provides the ParseAlignment member.</summary>
-    /// <param name="element">The element value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the horizontal alignment of an element from its align attribute, then from its text alignment style.</summary>
+    /// <param name="element">The element to read.</param>
+    /// <returns>The alignment, or left when neither gives a recognized value.</returns>
     private static AvaloniaHorizontalAlignment ParseAlignment(IElement element)
     {
         var alignAttribute = element.GetAttribute("align");
@@ -437,10 +437,10 @@ internal static class HtmlContentParser
         return AvaloniaHorizontalAlignment.Left;
     }
 
-    /// <summary>Provides the ParseLengthAttribute member.</summary>
-    /// <param name="element">The element value.</param>
-    /// <param name="attributeName">The attributeName value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads a length from an attribute or the style property of the same name. The style property takes priority.</summary>
+    /// <param name="element">The element to read.</param>
+    /// <param name="attributeName">The attribute and style property name, such as <c>width</c>.</param>
+    /// <returns>The length, or <see langword="null"/> when it is missing, a percentage or cannot be read.</returns>
     private static double? ParseLengthAttribute(IElement element, string attributeName)
     {
         var attributeValue = element.GetAttribute(attributeName);
@@ -457,18 +457,18 @@ internal static class HtmlContentParser
             : CssDocumentValues.ParseLength(attributeValue, null);
     }
 
-    /// <summary>Provides the IsParagraphElement member.</summary>
-    /// <param name="element">The element value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Determines whether an element ends with a paragraph break.</summary>
+    /// <param name="element">The element to test.</param>
+    /// <returns><see langword="true"/> for a paragraph, division, list item or heading element.</returns>
     private static bool IsParagraphElement(IElement element)
     {
         var tag = element.TagName?.ToUpperInvariant();
         return tag is "P" or "DIV" or "LI" or "H1" or "H2" or "H3" or "H4" or "H5" or "H6";
     }
 
-    /// <summary>Provides the ParseStyles member.</summary>
-    /// <param name="declaration">The declaration value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Splits a style attribute into property names and values.</summary>
+    /// <param name="declaration">The style attribute text. May be <see langword="null"/>.</param>
+    /// <returns>The pairs in source order. Parts without a colon are skipped.</returns>
     private static IEnumerable<(string Name, string Value)> ParseStyles(string? declaration)
     {
         if (string.IsNullOrWhiteSpace(declaration))
@@ -487,19 +487,19 @@ internal static class HtmlContentParser
         }
     }
 
-    /// <summary>Gets the value.</summary>
-    /// <param name="Bold">The Bold value.</param>
-    /// <param name="Italic">The Italic value.</param>
-    /// <param name="Underline">The Underline value.</param>
-    /// <param name="Strikethrough">The Strikethrough value.</param>
-    /// <param name="Foreground">The foreground brush.</param>
-    /// <param name="Background">The background brush.</param>
-    /// <param name="FontSize">The font size.</param>
-    /// <param name="FontFamily">The font family.</param>
-    /// <param name="ImageAlignment">The image alignment.</param>
-    /// <param name="ParagraphAlignment">The paragraph alignment.</param>
-    /// <param name="HyperlinkNavigationUri">The hyperlink navigation address.</param>
-    /// <param name="HyperlinkTarget">The hyperlink target.</param>
+    /// <summary>The formatting that child content inherits from its parent elements.</summary>
+    /// <param name="Bold">Whether text is bold.</param>
+    /// <param name="Italic">Whether text is italic.</param>
+    /// <param name="Underline">Whether text is underlined.</param>
+    /// <param name="Strikethrough">Whether text is struck through.</param>
+    /// <param name="Foreground">The text brush, or <see langword="null"/> when none is set.</param>
+    /// <param name="Background">The background brush, or <see langword="null"/> when none is set.</param>
+    /// <param name="FontSize">The font size, or <see langword="null"/> when none is set.</param>
+    /// <param name="FontFamily">The font family, or <see langword="null"/> when none is set.</param>
+    /// <param name="ImageAlignment">The horizontal alignment of images.</param>
+    /// <param name="ParagraphAlignment">The paragraph alignment, or <see langword="null"/> when none is set.</param>
+    /// <param name="HyperlinkNavigationUri">The hyperlink address, or <see langword="null"/> when there is none.</param>
+    /// <param name="HyperlinkTarget">The hyperlink target attribute, or <see langword="null"/> when there is none.</param>
     private readonly record struct FormattingContext(
         bool Bold,
         bool Italic,
@@ -545,9 +545,9 @@ internal static class HtmlContentParser
         internal static FormattingContext Default =>
             new(false, false, false, false, null, null, null, null, AvaloniaHorizontalAlignment.Left, null, null, null);
 
-        /// <summary>Provides the WithElement member.</summary>
-        /// <param name="element">The element value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Adds the formatting of an element: first its tag, then any heading format, then its style attribute.</summary>
+        /// <param name="element">The element to apply.</param>
+        /// <returns>The new formatting. This value does not change.</returns>
         internal FormattingContext WithElement(IElement element)
         {
             var tagName = element.TagName?.ToUpperInvariant();
@@ -562,9 +562,9 @@ internal static class HtmlContentParser
             return result;
         }
 
-        /// <summary>Provides the WithImageAlignment member.</summary>
-        /// <param name="alignment">The alignment value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Copies this formatting with a different image alignment.</summary>
+        /// <param name="alignment">The horizontal alignment of images.</param>
+        /// <returns>The new formatting.</returns>
         internal FormattingContext WithImageAlignment(AvaloniaHorizontalAlignment alignment) =>
             this with
             {
@@ -656,9 +656,9 @@ internal static class HtmlContentParser
                 _ => context,
             };
 
-        /// <summary>Provides the ParseParagraphAlignment member.</summary>
-        /// <param name="element">The element value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reads the paragraph alignment of an element from its align attribute, then from its text alignment style.</summary>
+        /// <param name="element">The element to read.</param>
+        /// <returns>The alignment, or <see langword="null"/> when neither gives a recognized value.</returns>
         private static TextAlignment? ParseParagraphAlignment(IElement element)
         {
             var alignAttr = element.GetAttribute("align");
@@ -682,16 +682,16 @@ internal static class HtmlContentParser
             return null;
         }
 
-        /// <summary>Provides the ParseFontSize member.</summary>
-        /// <param name="value">The value.</param>
-        /// <param name="current">The current value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reads a CSS font size.</summary>
+        /// <param name="value">The CSS font size text.</param>
+        /// <param name="current">The inherited font size. Relative sizes use it, or 14 when it is <see langword="null"/>.</param>
+        /// <returns>The new font size, or <paramref name="current"/> when the text cannot be read.</returns>
         private static double? ParseFontSize(string value, double? current) =>
             CssDocumentValues.ParseLength(value, current ?? DefaultFontSize) ?? current;
 
-        /// <summary>Provides the GetHeadingSize member.</summary>
-        /// <param name="tag">The tag value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Gets the font size for a heading tag.</summary>
+        /// <param name="tag">The upper-case tag name.</param>
+        /// <returns>The size from 32 for <c>H1</c> down to 16 for <c>H6</c>, or <see langword="null"/> for any other tag.</returns>
         private static double? GetHeadingSize(string tag) =>
             tag switch
             {
@@ -704,10 +704,10 @@ internal static class HtmlContentParser
                 _ => null,
             };
 
-        /// <summary>Provides the TryParseColor member.</summary>
-        /// <param name="input">The input value.</param>
-        /// <param name="brush">The brush value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Tries to create a solid brush from a CSS color.</summary>
+        /// <param name="input">The CSS color text. May be <see langword="null"/>.</param>
+        /// <param name="brush">The new brush, or <see langword="null"/> when the method returns <see langword="false"/>.</param>
+        /// <returns><see langword="true"/> when the color was read; otherwise, <see langword="false"/>.</returns>
         private static bool TryParseColor(string? input, out IBrush? brush)
         {
             brush = null;
@@ -746,18 +746,18 @@ internal static class HtmlContentParser
         internal int ColumnCount { get; set; }
     }
 
-    /// <summary>Provides the SegmentWriter member.</summary>
+    /// <summary>Builds the list of segments and tracks the position of each one in the document.</summary>
     private sealed class SegmentWriter
     {
-        /// <summary>Provides the _segments member.</summary>
+        /// <summary>The segments written so far, in document order.</summary>
         private readonly List<TextSegment> _segments = new();
 
-        /// <summary>Provides the _offset member.</summary>
+        /// <summary>The document position at which the next segment starts.</summary>
         private int _offset;
 
-        /// <summary>Provides the AppendText member.</summary>
-        /// <param name="text">The text value.</param>
-        /// <param name="context">The context value.</param>
+        /// <summary>Appends formatted text. A <see langword="null"/> or empty value adds nothing.</summary>
+        /// <param name="text">The text to append.</param>
+        /// <param name="context">The formatting of the text.</param>
         internal void AppendText(string? text, in FormattingContext context)
         {
             if (string.IsNullOrEmpty(text))
@@ -784,7 +784,7 @@ internal static class HtmlContentParser
             _offset += text.Length;
         }
 
-        /// <summary>Provides the AppendLineBreak member.</summary>
+        /// <summary>Appends a line break.</summary>
         internal void AppendLineBreak()
         {
             _segments.Add(TextSegment.CreateLineBreak(_offset));
@@ -807,19 +807,19 @@ internal static class HtmlContentParser
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void AppendListMarker(string marker) => _segments.Add(new(string.Empty, _offset) { ListMarker = marker });
 
-        /// <summary>Provides the AppendParagraphBreak member.</summary>
-        /// <param name="alignment">The alignment value.</param>
+        /// <summary>Appends the end of a paragraph.</summary>
+        /// <param name="alignment">The alignment of the paragraph, or <see langword="null"/> when none is set.</param>
         internal void AppendParagraphBreak(TextAlignment? alignment)
         {
             _segments.Add(TextSegment.CreateParagraphBreak(_offset, alignment));
             _offset += Environment.NewLine.Length;
         }
 
-        /// <summary>Provides the AppendImage member.</summary>
-        /// <param name="source">The source value.</param>
-        /// <param name="alignment">The alignment value.</param>
-        /// <param name="width">The width value.</param>
-        /// <param name="height">The height value.</param>
+        /// <summary>Appends an image that occupies one document position. An empty source adds nothing.</summary>
+        /// <param name="source">The image source from the HTML.</param>
+        /// <param name="alignment">The horizontal alignment of the image.</param>
+        /// <param name="width">The requested width, or <see langword="null"/> when none is set.</param>
+        /// <param name="height">The requested height, or <see langword="null"/> when none is set.</param>
         /// <param name="alternativeText">The accessible image description.</param>
         internal void AppendImage(string source, AvaloniaHorizontalAlignment alignment, double? width, double? height, string? alternativeText)
         {
@@ -834,8 +834,8 @@ internal static class HtmlContentParser
             _offset++;
         }
 
-        /// <summary>Provides the Build member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Gets the segments written so far.</summary>
+        /// <returns>The list that this writer holds, not a copy.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal List<TextSegment> Build() => _segments;
 

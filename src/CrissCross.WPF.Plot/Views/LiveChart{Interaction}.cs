@@ -16,20 +16,20 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>Interaction logic for WPF Chart AICS.</summary>
+/// <summary>The mouse and axis handling of the live chart control.</summary>
 public partial class LiveChart
 {
     /// <summary>The exclusive lower bound accepted by OLE Automation date conversion.</summary>
     private const double MinimumOADate = -657_435;
 
-    /// <summary>Reports whether an X coordinate can be represented as a date.</summary>
-    /// <param name="coordinate">The OLE Automation date coordinate.</param>
-    /// <returns>Whether the coordinate is within the supported date range.</returns>
+    /// <summary>Checks whether an X coordinate can be shown as a date.</summary>
+    /// <param name="coordinate">The X coordinate as an OLE Automation date, which is a day count stored as a number.</param>
+    /// <returns><see langword="true"/> if the coordinate is in the supported date range; otherwise, <see langword="false"/>.</returns>
     private static bool IsSupportedOADate(double coordinate) =>
         coordinate > MinimumOADate && coordinate <= DateTime.MaxValue.ToOADate();
 
-    /// <summary>Handles the ConfigureReactivePlotXAxis operation.</summary>
-    /// <param name="sources">The sources value.</param>
+    /// <summary>Chooses a date and time X axis or a numeric X axis for the reactive sources.</summary>
+    /// <param name="sources">The sources to inspect. The date and time axis is used only if all declared axis kinds are the same date kind.</param>
     private void ConfigureReactivePlotXAxis(IEnumerable<IReactivePlotSource> sources)
     {
         HashSet<PlotXAxisKind> axisKinds = [];
@@ -52,9 +52,9 @@ public partial class LiveChart
         ViewModel!.CreateAxisWithPoints();
     }
 
-    /// <summary>Handles the MainChartGrid_MouseDown operation.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Adds a coordinate marker on Ctrl plus left button; otherwise, starts to drag an axis line under the pointer.</summary>
+    /// <param name="sender">The chart grid.</param>
+    /// <param name="e">The mouse state and position.</param>
     private void MainChartGrid_MouseDown(object sender, MouseEventArgs e)
     {
         if (
@@ -68,7 +68,7 @@ public partial class LiveChart
         BeginAxisLineDrag(e);
     }
 
-    /// <summary>Enables autoscale after locking if needed.</summary>
+    /// <summary>Turns on automatic scaling after the plot locks, if it is off.</summary>
     private void EnsureAutoScaleAfterLock()
     {
         if (_autoScaled)
@@ -128,9 +128,9 @@ public partial class LiveChart
         ViewModel!.WpfPlot1vm!.UserInputProcessor.Disable();
     }
 
-    /// <summary>Handles the MainChartGrid_MouseUp operation.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Ends an axis line drag, restores mouse input if the plot is unlocked and redraws the plot.</summary>
+    /// <param name="sender">The chart grid.</param>
+    /// <param name="e">The mouse state and position.</param>
     private void MainChartGrid_MouseUp(object sender, MouseEventArgs e)
     {
         _plottableBeingDragged = null;
@@ -142,9 +142,9 @@ public partial class LiveChart
         ViewModel!.WpfPlot1vm!.Refresh();
     }
 
-    /// <summary>Handles the MainChartGrid_MouseMove operation.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Updates the coordinate tooltip, then moves a dragged axis line or updates the mouse cursor.</summary>
+    /// <param name="sender">The chart grid.</param>
+    /// <param name="e">The mouse state and position.</param>
     private void MainChartGrid_MouseMove(object sender, MouseEventArgs e)
     {
         var (adjustedX, adjustedY) = GetAdjustedMousePosition(e);

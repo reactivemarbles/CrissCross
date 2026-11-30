@@ -12,17 +12,26 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.WPF.UI.Gallery;
 
-/// <summary>Interaction logic for MainWindow.xaml.</summary>
+/// <summary>
+/// Represents the main window of the CrissCross UI Gallery.
+/// It shows a searchable page list on the left and a breadcrumb bar at the top.
+/// </summary>
 public partial class MainWindow : IAmBuilt
 {
-    /// <summary>The tracker property.</summary>
+    /// <summary>
+    /// Identifies the <c>Tracker</c> dependency property, which holds the service that saves and restores window settings.
+    /// The default is <see langword="null"/>. The window sets the value when it is activated.
+    /// </summary>
     public static readonly DependencyProperty TrackerProperty = DependencyProperty.Register(
         nameof(Tracker),
         typeof(Tracker),
         typeof(MainWindow),
         new(null));
 
-    /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainWindow"/> class.
+    /// It sets <see cref="Navigation"/>, creates the view model, uses it as the data context and sets up activation.
+    /// </summary>
     public MainWindow()
     {
         InitializeComponent();
@@ -34,8 +43,8 @@ public partial class MainWindow : IAmBuilt
         ConfigureActivation();
     }
 
-    /// <summary>Gets the nav breadcrumb.</summary>
-    /// <value>The nav breadcrumb.</value>
+    /// <summary>Gets the breadcrumb bar that the gallery uses to move between pages.</summary>
+    /// <value>The breadcrumb bar of the most recently created main window, or <see langword="null"/> if no main window has been created.</value>
     public static BreadcrumbBar? Navigation { get; private set; }
 
     /// <inheritdoc/>
@@ -52,7 +61,11 @@ public partial class MainWindow : IAmBuilt
         base.OnClosed(e);
     }
 
-    /// <summary>Registers activation bindings before the window enters the visual tree.</summary>
+    /// <summary>
+    /// Sets up the work that runs when the window is activated.
+    /// That work starts tracking the window settings, if a tracker is registered, and binds the title and page list to the view model.
+    /// It then sets up the breadcrumb navigation and opens the main page.
+    /// </summary>
     private void ConfigureActivation() =>
         _ = this.WhenActivated(d =>
         {

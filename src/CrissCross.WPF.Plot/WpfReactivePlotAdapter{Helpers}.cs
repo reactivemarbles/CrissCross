@@ -12,7 +12,7 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>Applies normalized reactive plot updates to WPF plot UI elements.</summary>
+/// <summary>Helper methods that copy data, create series and set colors and legend text for the adapter.</summary>
 internal sealed partial class WpfReactivePlotAdapter
 {
     /// <summary>Copies the newest values inside the display window.</summary>
@@ -140,6 +140,7 @@ internal sealed partial class WpfReactivePlotAdapter
     /// <param name="plottable">The plottable to update.</param>
     /// <param name="name">The series name.</param>
     /// <param name="showInLegend">Whether the label is visible in the legend.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The plottable is not a scatter, bar or stem plot.</exception>
     private static void SetLegendText(IPlottable plottable, string name, bool showInLegend)
     {
         var legendText = showInLegend ? name : string.Empty;
@@ -168,8 +169,9 @@ internal sealed partial class WpfReactivePlotAdapter
     }
 
     /// <summary>Resolves a named or hexadecimal series color.</summary>
-    /// <param name="colorName">The color value.</param>
-    /// <returns>The CrissCross.Plot color.</returns>
+    /// <param name="colorName">A color name, or a hexadecimal color that starts with #.</param>
+    /// <returns>The CrissCross.Plot color. An unknown color name gives white.</returns>
+    /// <exception cref="FormatException">The hexadecimal color is not valid.</exception>
     private static Color ResolveColor(string colorName)
     {
         if (colorName.StartsWith('#'))

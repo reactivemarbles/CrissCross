@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>InfoBarSeverity member.</summary>
+/// <summary>The severity of an InfoBar, which tells the user what kind of message the bar shows.</summary>
 public enum InfoBarSeverity
 {
     /// <summary>Indicates the InfoBar is displaying general information that requires the user's attention.</summary>
@@ -20,9 +20,9 @@ public enum InfoBarSeverity
     /// </summary>
     Success = 1,
 
-    /// <summary>Provides the Warning member.</summary>
+    /// <summary>The InfoBar warns about a condition that may cause a problem.</summary>
     Warning = 2,
 
-    /// <summary>Provides the Error member.</summary>
+    /// <summary>The InfoBar reports an error or a serious problem.</summary>
     Error = 3,
 }

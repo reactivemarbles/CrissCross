@@ -31,41 +31,41 @@ namespace CrissCross.Maui.Plot;
 [System.Diagnostics.DebuggerDisplay("ScatterUI: {Plot}")]
 public partial class ScatterUI : RxObject, IPlottableUI
 {
-    /// <summary>Stores the horizontal buffer value.</summary>
+    /// <summary>Reusable buffer for the X values.</summary>
     private double[]? _horizontalBuffer;
 
-    /// <summary>Stores the vertical buffer value.</summary>
+    /// <summary>Reusable buffer for the Y values.</summary>
     private double[]? _verticalBuffer;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance settings of the series, such as name, color, line width and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. If this or <c>ManualScale</c> is true, new data resets the axis limits.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. If this or <c>AutoScale</c> is true, new data resets the axis limits.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>A mode number for the caller to use. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to plot. This class does not read it.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to show a fixed number of points. This class does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class, configuring a scatter plot
-    /// visualization and subscribing to. observable data updates.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class with automatic scaling enabled.
+    /// It redraws the scatter plot when the observable sends data.</summary>
+    /// <param name="plot">The plot that receives the scatter plot.</param>
+    /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
+    /// <param name="color">The initial color as a hexadecimal code, such as "#FF0000".</param>
     public ScatterUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -74,11 +74,12 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// It redraws the scatter plot when the observable sends data.</summary>
+    /// <param name="plot">The plot that receives the scatter plot.</param>
+    /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
+    /// <param name="color">The initial color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
     public ScatterUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -88,12 +89,13 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// It redraws the scatter plot when the observable sends data.</summary>
+    /// <param name="plot">The plot that receives the scatter plot.</param>
+    /// <param name="observable">The data source. The name of its first item names the series if that name is not empty.</param>
+    /// <param name="color">The initial color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
     public ScatterUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -121,10 +123,11 @@ public partial class ScatterUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class with automatic scaling enabled. It plots one fixed set of data.</summary>
+    /// <param name="plot">The plot that receives the scatter plot.</param>
+    /// <param name="data">The series name, X values, Y values and axis number. This class does not use the axis number.</param>
+    /// <param name="color">The initial color as a hexadecimal code, such as "#FF0000".</param>
+    /// <exception cref="ArgumentNullException">The X values or Y values are null.</exception>
     public ScatterUI(
         MauiPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -133,11 +136,12 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. It plots one fixed set of data.</summary>
+    /// <param name="plot">The plot that receives the scatter plot.</param>
+    /// <param name="data">The series name, X values, Y values and axis number. This class does not use the axis number.</param>
+    /// <param name="color">The initial color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <exception cref="ArgumentNullException">The X values or Y values are null.</exception>
     public ScatterUI(
         MauiPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -147,12 +151,13 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. It plots one fixed set of data.</summary>
+    /// <param name="plot">The plot that receives the scatter plot.</param>
+    /// <param name="data">The series name, X values, Y values and axis number. This class does not use the axis number.</param>
+    /// <param name="color">The initial color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
+    /// <exception cref="ArgumentNullException">The X values or Y values are null.</exception>
     public ScatterUI(
         MauiPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -208,8 +213,13 @@ public partial class ScatterUI : RxObject, IPlottableUI
     }
 
     /// <summary>Replaces the current scatter plot data with the specified X and Y coordinate values.</summary>
-    /// <param name="x">The x value.</param>
-    /// <param name="y">The y value.</param>
+    /// <param name="x">The X values.</param>
+    /// <param name="y">The Y values. It needs at least as many items as <paramref name="x"/>; extra items are ignored.</param>
+    /// <remarks>The new plot shows markers without a connecting line and keeps the axes of the plot it replaces.
+    /// The method does not refresh the plot control.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="x"/> or <paramref name="y"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="y"/> is a list with fewer items than <paramref name="x"/>.</exception>
+    /// <exception cref="IndexOutOfRangeException"><paramref name="y"/> is an array with fewer items than <paramref name="x"/>.</exception>
     public void InsertData(IList<double> x, IList<double> y)
     {
         ThrowHelper.ThrowIfNull(x, nameof(x));
@@ -256,8 +266,9 @@ public partial class ScatterUI : RxObject, IPlottableUI
         PlotLine!.Axes = Axes;
     }
 
-    /// <summary>Provides the UpdateScatter member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Subscribes to data and replaces the scatter plot with each new set of points on the main thread.
+    /// With either scaling flag on, the axis limits become the data range plus a margin of 1. A paused plot is not refreshed.</summary>
+    /// <param name="observable">The data source. Items need a name and non-empty X and Y lists of equal length; others are ignored.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateScatter(IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable) =>
         observable
@@ -297,8 +308,8 @@ public partial class ScatterUI : RxObject, IPlottableUI
             })
             .DisposeWith(Disposables);
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases the chart settings, the data buffers and the subscriptions.</summary>
+    /// <param name="disposing"><c>true</c> to release managed resources; otherwise, <c>false</c>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

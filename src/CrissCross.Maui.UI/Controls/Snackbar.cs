@@ -16,7 +16,10 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Presents a transient, closable feedback message through native MAUI composition.</summary>
+/// <summary>
+/// Shows a short feedback message with an optional title and a "Dismiss" button, built from standard MAUI views.
+/// The snackbar starts hidden. It does not hide itself after a delay.
+/// </summary>
 [System.Diagnostics.DebuggerDisplay("Snackbar: {IsShown}")]
 public class Snackbar : ContentView
 {
@@ -47,7 +50,7 @@ public class Snackbar : ContentView
     /// <summary>Hosts the close action.</summary>
     private readonly Button _close = new() { Text = "Dismiss" };
 
-    /// <summary>Initializes a new instance of the <see cref="Snackbar"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Snackbar"/> class. <see cref="CloseCommand"/> starts as a command that hides the snackbar.</summary>
     public Snackbar()
     {
         var text = new VerticalStackLayout { Spacing = TextSpacing, Children = { _title, _message } };
@@ -57,35 +60,41 @@ public class Snackbar : ContentView
         Refresh();
     }
 
-    /// <summary>Gets or sets a value indicating whether the notification is visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the snackbar is visible. The default is <see langword="false"/>.</summary>
     public bool IsShown
     {
         get => (bool)GetValue(IsShownProperty);
         set => SetValue(IsShownProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the close button is visible.</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether the close button may be shown. The default is <see langword="true"/>.
+    /// The button is also hidden when <see cref="CloseCommand"/> is <see langword="null"/>.
+    /// </summary>
     public bool IsCloseButtonEnabled
     {
         get => (bool)GetValue(IsCloseButtonEnabledProperty);
         set => SetValue(IsCloseButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets the optional notification title.</summary>
+    /// <summary>Gets or sets the optional title, shown in bold. The title is hidden when it is <see langword="null"/>, empty or only white space.</summary>
     public string? Title
     {
         get => (string?)GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
     }
 
-    /// <summary>Gets or sets the notification message.</summary>
+    /// <summary>Gets or sets the message text. The default is empty. Screen readers receive the title and message together.</summary>
     public string? Message
     {
         get => (string?)GetValue(MessageProperty);
         set => SetValue(MessageProperty, value);
     }
 
-    /// <summary>Gets or sets the reactive command that dismisses the notification.</summary>
+    /// <summary>
+    /// Gets or sets the command that the close button runs. By default it is a reactive command that hides the snackbar.
+    /// A replacement command must set <see cref="IsShown"/> to <see langword="false"/> itself if the snackbar should close.
+    /// </summary>
     public ICommand? CloseCommand
     {
         get => (ICommand?)GetValue(CloseCommandProperty);
@@ -95,7 +104,7 @@ public class Snackbar : ContentView
     /// <summary>Makes the snackbar visible.</summary>
     public void Show() => IsShown = true;
 
-    /// <summary>Creates a bindable property that refreshes the native composition.</summary>
+    /// <summary>Creates a bindable property that updates the snackbar's views when its value changes.</summary>
     /// <typeparam name="T">The property value type.</typeparam>
     /// <param name="name">The public property name.</param>
     /// <param name="defaultValue">The default value.</param>
@@ -108,7 +117,7 @@ public class Snackbar : ContentView
         defaultValue,
         propertyChanged: static (view, _, _) => ((Snackbar)view).Refresh());
 
-    /// <summary>Updates the visible and accessible snapshot.</summary>
+    /// <summary>Copies the property values to the child views and updates the screen reader description.</summary>
     private void Refresh()
     {
         IsVisible = IsShown;
@@ -120,6 +129,6 @@ public class Snackbar : ContentView
         SemanticProperties.SetDescription(this, $"{Title}: {Message}");
     }
 
-    /// <summary>Completes the default reactive close action.</summary>
+    /// <summary>Hides the snackbar. The default close command calls this method.</summary>
     private void Hide() => IsShown = false;
 }

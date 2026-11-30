@@ -12,11 +12,11 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.Avalonia.Plot.Example.Views;
 
-/// <summary>Interaction logic for MainView.axaml.</summary>
+/// <summary>The main view of the plot example. It binds the chart, the scenario buttons and the point limit settings to a <see cref="MainViewModel"/>.</summary>
 [System.Diagnostics.DebuggerDisplay("MainView: {BindingRoot}")]
 public partial class MainView : UserControl, IDisposable, IViewFor<MainViewModel>
 {
-    /// <summary>Identifies the view model dependency property.</summary>
+    /// <summary>Identifies the <see cref="ViewModel"/> styled property.</summary>
     public static readonly StyledProperty<MainViewModel?> ViewModelProperty =
         AvaloniaProperty.Register<MainView, MainViewModel?>(nameof(ViewModel));
 
@@ -31,10 +31,10 @@ public partial class MainView : UserControl, IDisposable, IViewFor<MainViewModel
         Unloaded += OnUnloaded;
     }
 
-    /// <summary>Gets the binding root view model.</summary>
+    /// <summary>Gets the view model at the root of the view's bindings. It is the same object as <see cref="ViewModel"/> and may be <see langword="null"/>.</summary>
     public MainViewModel? BindingRoot => ViewModel;
 
-    /// <summary>Gets or sets the view model.</summary>
+    /// <summary>Gets or sets the view model that this view displays. The value is <see langword="null"/> when none is assigned.</summary>
     public MainViewModel? ViewModel
     {
         get => GetValue(ViewModelProperty);
@@ -56,7 +56,7 @@ public partial class MainView : UserControl, IDisposable, IViewFor<MainViewModel
     }
 
     /// <summary>Releases resources owned by the view.</summary>
-    /// <param name="disposing">Whether managed resources should be released.</param>
+    /// <param name="disposing"><see langword="true"/> to detach the event handlers and dispose the bindings; <see langword="false"/> to do nothing.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (!disposing)

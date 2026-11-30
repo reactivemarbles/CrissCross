@@ -58,11 +58,11 @@ internal static partial class DocxDocumentConverter
                 new XAttribute("Extension", "xml"),
                 new XAttribute("ContentType", "application/xml")));
 
-    /// <summary>Reads an original properties element or creates an empty one.</summary>
-    /// <param name="element">The source HTML.</param>
-    /// <param name="name">The required Word element name.</param>
-    /// <returns>The properties element.</returns>
-    /// <exception cref="InvalidDataException">Thrown when <c>result.Name != Word + name</c>.</exception>
+    /// <summary>Reads the original properties element saved on an HTML element, or creates an empty one.</summary>
+    /// <param name="element">The source HTML element. Its <c>data-docx-properties</c> attribute holds the encoded original properties, if any.</param>
+    /// <param name="name">The local name that the Word properties element must have.</param>
+    /// <returns>The decoded original properties element, or a new empty element when the attribute is missing.</returns>
+    /// <exception cref="InvalidDataException">The saved properties element does not have the Word name given by <paramref name="name"/>.</exception>
     private static XElement Properties(IElement element, string name)
     {
         var result = element.GetAttribute("data-docx-properties") is { } encoded
@@ -76,9 +76,9 @@ internal static partial class DocxDocumentConverter
         return result;
     }
 
-    /// <summary>Reads inline CSS declarations.</summary>
+    /// <summary>Reads the CSS (Cascading Style Sheets) declarations in the style attribute of an element.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <returns>The CSS declarations.</returns>
+    /// <returns>The values keyed by property name, ignoring case. The dictionary is empty when there are none. A later duplicate replaces an earlier one.</returns>
     private static Dictionary<string, string> Styles(IElement element)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -96,10 +96,10 @@ internal static partial class DocxDocumentConverter
         return result;
     }
 
-    /// <summary>Sets a numbering paragraph property.</summary>
-    /// <param name="properties">The paragraph properties.</param>
-    /// <param name="number">The numbering identifier.</param>
-    /// <param name="level">The level.</param>
+    /// <summary>Sets the list numbering of a paragraph, replacing any existing numbering property.</summary>
+    /// <param name="properties">The paragraph properties element to change.</param>
+    /// <param name="number">The identifier of the Word numbering definition.</param>
+    /// <param name="level">The list level within the numbering definition.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void SetNumber(XElement properties, string number, string level) =>
         Replace(properties, new(
@@ -107,19 +107,19 @@ internal static partial class DocxDocumentConverter
             new XElement(Word + "ilvl", new XAttribute(Word + "val", level)),
             new XElement(Word + "numId", new XAttribute(Word + "val", number))));
 
-    /// <summary>Sets a Word value property.</summary>
-    /// <param name="properties">The properties.</param>
-    /// <param name="name">The property name.</param>
-    /// <param name="value">The value.</param>
+    /// <summary>Sets a Word property that stores its setting in a <c>val</c> attribute, replacing any existing one.</summary>
+    /// <param name="properties">The properties element to change.</param>
+    /// <param name="name">The local name of the Word property.</param>
+    /// <param name="value">The text to store in the <c>val</c> attribute.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Set(XElement properties, string name, string value) =>
         Replace(properties, new(
             Word + name,
             new XAttribute(Word + "val", value)));
 
-    /// <summary>Replaces a property while preserving its original position.</summary>
-    /// <param name="properties">The properties element.</param>
-    /// <param name="property">The replacement property.</param>
+    /// <summary>Replaces a property in its original position, or adds it at the end when it does not exist.</summary>
+    /// <param name="properties">The properties element to change.</param>
+    /// <param name="property">The new property element. Its name selects the property to replace.</param>
     private static void Replace(XElement properties, XElement property)
     {
         var existing = properties.Element(property.Name);
@@ -132,9 +132,9 @@ internal static partial class DocxDocumentConverter
         existing.ReplaceWith(property);
     }
 
-    /// <summary>Applies semantic tags and CSS declarations to run properties.</summary>
-    /// <param name="element">The HTML element.</param>
-    /// <param name="properties">The run properties.</param>
+    /// <summary>Applies the formatting of an HTML tag and its CSS declarations to run properties.</summary>
+    /// <param name="element">The HTML element. CSS declarations override the formatting implied by its tag.</param>
+    /// <param name="properties">The properties element of the Word run to change. A run is text that shares one format.</param>
     private static void ApplyRunStyles(IElement element, XElement properties)
     {
         var styles = Styles(element);
@@ -144,7 +144,7 @@ internal static partial class DocxDocumentConverter
         ApplyVerticalAlignment(styles, properties);
     }
 
-    /// <summary>Applies formatting implied by semantic HTML tags.</summary>
+    /// <summary>Applies the bold, italic, underline, strikethrough, superscript or subscript format implied by an HTML tag.</summary>
     /// <param name="element">The HTML element.</param>
     /// <param name="properties">The run properties.</param>
     private static void ApplySemanticRunStyles(IElement element, XElement properties)
@@ -167,7 +167,7 @@ internal static partial class DocxDocumentConverter
         Set(properties, formatting.Property, formatting.Value);
     }
 
-    /// <summary>Applies font family, weight, style, decoration, and size.</summary>
+    /// <summary>Applies font family, weight, style, decoration, and size. A numeric weight of 600 or more is bold.</summary>
     /// <param name="styles">The CSS declarations.</param>
     /// <param name="properties">The run properties.</param>
     private static void ApplyTypographyStyles(Dictionary<string, string> styles, XElement properties)
@@ -190,7 +190,7 @@ internal static partial class DocxDocumentConverter
         ApplyFontSize(styles, properties);
     }
 
-    /// <summary>Applies text decoration declarations.</summary>
+    /// <summary>Turns underline and strikethrough on or off from the text decoration declarations, if present.</summary>
     /// <param name="styles">The CSS declarations.</param>
     /// <param name="properties">The run properties.</param>
     private static void ApplyTextDecoration(Dictionary<string, string> styles, XElement properties)
@@ -205,7 +205,7 @@ internal static partial class DocxDocumentConverter
         Set(properties, "strike", decoration.Contains("line-through", StringComparison.Ordinal) ? "1" : "0");
     }
 
-    /// <summary>Applies a CSS font family.</summary>
+    /// <summary>Applies the first font in the CSS font family list, if present.</summary>
     /// <param name="styles">The CSS declarations.</param>
     /// <param name="properties">The run properties.</param>
     private static void ApplyFontFamily(Dictionary<string, string> styles, XElement properties)
@@ -222,10 +222,10 @@ internal static partial class DocxDocumentConverter
             new XAttribute(Word + "hAnsi", font)));
     }
 
-    /// <summary>Applies a CSS font size converted to Word half-points.</summary>
+    /// <summary>Applies a CSS font size converted to Word half-points. A value in <c>px</c> is pixels; a value in <c>pt</c> or with no unit is points.</summary>
     /// <param name="styles">The CSS declarations.</param>
     /// <param name="properties">The run properties.</param>
-    /// <exception cref="NotSupportedException">The value is not supported.</exception>
+    /// <exception cref="NotSupportedException">The font size is not a finite number above 0 and at most 10,000, in pixels or points.</exception>
     private static void ApplyFontSize(Dictionary<string, string> styles, XElement properties)
     {
         if (!styles.TryGetValue("font-size", out var size))
@@ -246,7 +246,7 @@ internal static partial class DocxDocumentConverter
         Set(properties, "sz", halfPoints.ToString(CultureInfo.InvariantCulture));
     }
 
-    /// <summary>Applies foreground and background colors.</summary>
+    /// <summary>Applies text color and background color. A color that cannot be read is ignored.</summary>
     /// <param name="styles">The CSS declarations.</param>
     /// <param name="properties">The run properties.</param>
     private static void ApplyColorStyles(Dictionary<string, string> styles, XElement properties)
@@ -276,7 +276,7 @@ internal static partial class DocxDocumentConverter
             new XAttribute(Word + "fill", $"{fill.R:X2}{fill.G:X2}{fill.B:X2}")));
     }
 
-    /// <summary>Applies CSS vertical alignment.</summary>
+    /// <summary>Applies CSS vertical alignment, if present. Values other than <c>super</c> and <c>sub</c> become baseline alignment.</summary>
     /// <param name="styles">The CSS declarations.</param>
     /// <param name="properties">The run properties.</param>
     private static void ApplyVerticalAlignment(Dictionary<string, string> styles, XElement properties)
@@ -296,10 +296,10 @@ internal static partial class DocxDocumentConverter
     }
 
     /// <summary>Returns the next numeric identifier for a Word element type.</summary>
-    /// <param name="root">The collection root.</param>
-    /// <param name="tag">The Word element name.</param>
-    /// <param name="attribute">The identifier attribute name.</param>
-    /// <returns>The next available identifier.</returns>
+    /// <param name="root">The element whose direct children are searched.</param>
+    /// <param name="tag">The local name of the Word child elements to search.</param>
+    /// <param name="attribute">The name of the attribute that holds the identifier.</param>
+    /// <returns>One more than the largest identifier found, or 1 when no positive identifier exists.</returns>
     private static string NextNumericId(XElement root, string tag, string attribute)
     {
         var maximum = 0;
@@ -315,10 +315,10 @@ internal static partial class DocxDocumentConverter
         return (maximum + 1).ToString(CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Converts a pixel page dimension to twips.</summary>
-    /// <param name="value">The pixel value.</param>
-    /// <returns>The corresponding twip value.</returns>
-    /// <exception cref="InvalidDataException">The data is not valid.</exception>
+    /// <summary>Converts a page dimension from CSS pixels to twips. A twip is one twentieth of a point.</summary>
+    /// <param name="value">The size in CSS pixels, written as a number with no unit.</param>
+    /// <returns>The size in twips, rounded to a whole number.</returns>
+    /// <exception cref="InvalidDataException">The text is not a finite number from 0 to 100,000.</exception>
     private static long PixelsTwips(string value)
     {
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var pixels)

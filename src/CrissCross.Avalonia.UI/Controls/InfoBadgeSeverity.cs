@@ -8,21 +8,21 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>InfoBadgeSeverity member.</summary>
+/// <summary>The severity of an InfoBadge, which tells the user what kind of notice the badge shows.</summary>
 public enum InfoBadgeSeverity
 {
-    /// <summary>Indicates the InfoBadge is displaying general information that requires the user's attention.</summary>
+    /// <summary>The badge shows general information that needs the user's attention.</summary>
     Attention = 0,
 
-    /// <summary>Indicates the InfoBadge is displaying general information that requires the user's attention.</summary>
+    /// <summary>The badge shows information for the user to note.</summary>
     Informational = 1,
 
-    /// <summary>Indicates the InfoBadge is displaying general information that requires the user's attention.</summary>
+    /// <summary>The badge shows that something succeeded.</summary>
     Success = 2,
 
-    /// <summary>Indicates the InfoBadge is displaying general information that requires the user's attention.</summary>
+    /// <summary>The badge warns the user to take care.</summary>
     Caution = 3,
 
-    /// <summary>Indicates the InfoBadge is displaying general information that requires the user's attention.</summary>
+    /// <summary>The badge shows a serious problem that needs action.</summary>
     Critical = 4,
 }

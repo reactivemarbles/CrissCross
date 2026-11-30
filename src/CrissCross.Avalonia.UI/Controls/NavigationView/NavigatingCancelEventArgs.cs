@@ -10,26 +10,26 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>NavigatingCancelEventArgs member.</summary>
+/// <summary>Provides data for the routed event raised before a navigation, and lets a handler cancel it.</summary>
 /// <seealso cref="RoutedEventArgs" />
 [System.Diagnostics.DebuggerDisplay("NavigatingCancelEventArgs: {Page}")]
 public class NavigatingCancelEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="NavigatingCancelEventArgs"/> class.</summary>
-    /// <param name="routedEvent">The routed event.</param>
-    /// <param name="source">The source.</param>
+    /// <param name="routedEvent">The routed event that carries this data.</param>
+    /// <param name="source">The object that raises the event. The value may be <see langword="null"/>.</param>
     public NavigatingCancelEventArgs(RoutedEvent routedEvent, object? source)
         : base(routedEvent, source) { }
 
     /// <summary>Gets the page being navigated to.</summary>
     /// <value>
-    /// The page.
+    /// The page instance that is the target of the navigation.
     /// </value>
     public required object Page { get; init; }
 
-    /// <summary>Gets or sets whether this NavigatingCancelEventArgs should cancel navigation.</summary>
+    /// <summary>Gets or sets a value indicating whether to cancel the navigation.</summary>
     /// <value>
-    ///   <c>true</c> if cancel; otherwise, <c>false</c>.
+    ///   <c>true</c> to stop the navigation; otherwise, <c>false</c>. The default is <c>false</c>.
     /// </value>
     public bool Cancel { get; set; }
 }

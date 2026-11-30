@@ -46,28 +46,28 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
     /// <summary>The coordinate marker text offset.</summary>
     private const float CoordinateMarkerTextOffset = 7;
 
-    /// <summary>Stores the dd value.</summary>
+    /// <summary>Holds subscriptions created by the constructor.</summary>
     private readonly CompositeDisposable _dd = [];
 
-    /// <summary>Stores the reactive plot connection value.</summary>
+    /// <summary>The active connection between the reactive plot sources and the chart, or <see langword="null"/> when none exists.</summary>
     private IReactivePlotConnection? _reactivePlotConnection;
 
-    /// <summary>Stores the crosshair disposable value.</summary>
+    /// <summary>The subscription that applies crosshair visibility to the plot lines.</summary>
     private IDisposable? _crosshairDisposable;
 
-    /// <summary>Stores the need lock value.</summary>
+    /// <summary>Whether the next lock toggle locks the plot.</summary>
     private bool _needLock;
 
-    /// <summary>Stores the need auto scale value.</summary>
+    /// <summary>Whether the next scaling toggle turns on automatic scaling.</summary>
     private bool _needAutoScale = true;
 
-    /// <summary>Stores the auto scaled value.</summary>
+    /// <summary>Whether automatic scaling of all axes is active.</summary>
     private bool _autoScaled;
 
-    /// <summary>Stores the locked value.</summary>
+    /// <summary>Whether the plot is locked, which means user input is disabled.</summary>
     private bool _locked = true;
 
-    /// <summary>Stores the plottable being dragged value.</summary>
+    /// <summary>The axis line the user is dragging, or <see langword="null"/> when no drag is active.</summary>
     private AxisLine? _plottableBeingDragged;
 
     /// <summary>Initializes a new instance of the <see cref="LiveChart"/> class.</summary>
@@ -96,9 +96,9 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         _ = this.WhenActivated(ElementBinding1);
     }
 
-    /// <summary>Gets or sets a value indicating whether gets or sets the update.</summary>
+    /// <summary>Gets or sets a value indicating whether the chart is in its first setup.</summary>
     /// <value>
-    /// The update.
+    /// The default is <see langword="true"/>. The constructor sets it to <see langword="false"/>.
     /// </value>
     public bool First { get; set; } = true;
 
@@ -133,8 +133,8 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>Handles the ElementBinding1 operation.</summary>
-    /// <param name="d">The d value.</param>
+    /// <summary>Creates the view bindings when the view is activated. Deactivation also disconnects the reactive plot sources.</summary>
+    /// <param name="d">The collection that owns resources for the current activation.</param>
     private void ElementBinding1(ActivationDisposable d)
     {
         _ = new ActionDisposable(DisposeReactivePlotConnection).DisposeWith(d);
@@ -231,9 +231,9 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
             .DisposeWith(disposables);
     }
 
-    /// <summary>Handles the IndexText_MouseUp operation.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Opens the right properties panel for a clicked series label. A second click on the selected series closes the panel.</summary>
+    /// <param name="sender">The element that raised the event.</param>
+    /// <param name="e">The pointer release data. Releases outside a series label are ignored.</param>
     private void IndexText_MouseUp(object? sender, PointerReleasedEventArgs e)
     {
         if (e.Source is not TextBlock { DataContext: IPlottableUI item })
@@ -255,7 +255,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         ViewModel!.RightPropertyVisibility = true;
     }
 
-    /// <summary>Handles the ExecuteMarkerOnOff operation.</summary>
+    /// <summary>Turns the crosshair pointer values on if they are off, and off if they are on.</summary>
     private void ExecuteMarkerOnOff() => SetPointerValues(!ViewModel!.CrossHairEnabled);
 
     /// <summary>Sets pointer markers for all supported series.</summary>
@@ -287,7 +287,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         }
     }
 
-    /// <summary>Handles the ExecuteLockUnlock operation.</summary>
+    /// <summary>Locks or unlocks the plot as requested, records what the next toggle must do and refreshes the plot.</summary>
     private void ExecuteLockUnlock()
     {
         if (_needLock)
@@ -304,7 +304,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         ViewModel!.AvaPlot1vm?.Refresh();
     }
 
-    /// <summary>Handles the ExecuteManAutoScale operation.</summary>
+    /// <summary>Applies automatic or manual scaling as requested, then locks the plot if it is unlocked.</summary>
     private void ExecuteManAutoScale()
     {
         if (_needAutoScale)
@@ -326,7 +326,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         ViewModel!.AvaPlot1vm?.Refresh();
     }
 
-    /// <summary>Lockeds the plot setup.</summary>
+    /// <summary>Locks the plot by turning on continuous automatic scaling and disabling user input. A locked plot is left unchanged.</summary>
     private void LockedPlotSetup()
     {
         if (_locked)
@@ -339,7 +339,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         _locked = true;
     }
 
-    /// <summary>Unockeds the plot setup.</summary>
+    /// <summary>Unlocks the plot by turning off continuous automatic scaling and enabling user input. An unlocked plot is left unchanged.</summary>
     private void UnockedPlotSetup()
     {
         if (!_locked)
@@ -352,7 +352,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         _locked = false;
     }
 
-    /// <summary>Manuals the scaled setup.</summary>
+    /// <summary>Changes from automatic to manual scaling. Y axes are set to the range -50 to 50, and only the X axis keeps scaling.</summary>
     private void ManualScaledSetup()
     {
         if (!_autoScaled)
@@ -371,7 +371,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         _autoScaled = false;
     }
 
-    /// <summary>Automatics the scaled setup.</summary>
+    /// <summary>Turns on continuous automatic scaling of all axes, if it is not active.</summary>
     private void AutoScaledSetup()
     {
         if (_autoScaled)
@@ -384,7 +384,7 @@ public partial class LiveChart : ReactiveUserControl<LiveChartViewModel>
         _autoScaled = true;
     }
 
-    /// <summary>Handles the YAxisSetup operation.</summary>
+    /// <summary>Rebuilds the Y axes from the configured names and colors. Nothing happens if there is no view model or either list is missing or empty.</summary>
     private void YAxisSetup()
     {
         var (yNames, hexColors) = YAxisName;

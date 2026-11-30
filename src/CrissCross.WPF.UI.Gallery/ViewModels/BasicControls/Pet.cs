@@ -6,17 +6,17 @@ using CrissCross.WPF.UI.Controls;
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>Pet member.</summary>
+/// <summary>Represents a pet in the gallery tree view examples. A pet has a display name.</summary>
 /// <seealso cref="ReactiveTreeItem" />
 public class Pet : ReactiveTreeItem
 {
-    /// <summary>Initializes a new instance of the <see cref="Pet"/> class.</summary>
-    /// <param name="name">The name.</param>
+    /// <summary>Initializes a new instance of the <see cref="Pet"/> class. The pet starts with no child items and no icon.</summary>
+    /// <param name="name">The display name of the pet. It may be <see langword="null"/>.</param>
     public Pet(string? name) => DisplayName = name;
 
-    /// <summary>Gets the view model.</summary>
+    /// <summary>Gets the view model for this tree item.</summary>
     /// <value>
-    /// The view model.
+    /// This <see cref="Pet"/> instance.
     /// </value>
     public override object ViewModel => this;
 }

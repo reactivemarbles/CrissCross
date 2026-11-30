@@ -7,21 +7,24 @@ using CrissCross.WPF.UI.Controls;
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>Person member.</summary>
+/// <summary>
+/// Represents a person in the gallery tree view examples.
+/// A person has a display name, an image icon and optional child tree items.
+/// </summary>
 /// <seealso cref="ReactiveTreeItem" />
 public class Person : ReactiveTreeItem
 {
-    /// <summary>The height and width of the person icon.</summary>
+    /// <summary>The height and width of the person icon, in WPF device-independent units (1/96 inch).</summary>
     private const int IconSize = 20;
 
-    /// <summary>Initializes a new instance of the <see cref="Person"/> class.</summary>
-    /// <param name="name">The name.</param>
+    /// <summary>Initializes a new instance of the <see cref="Person"/> class. The person has no child items.</summary>
+    /// <param name="name">The display name of the person. It may be <see langword="null"/>.</param>
     public Person(string? name)
         : this(name, []) { }
 
-    /// <summary>Initializes a new instance of the <see cref="Person"/> class.</summary>
-    /// <param name="name">The name.</param>
-    /// <param name="children">The children.</param>
+    /// <summary>Initializes a new instance of the <see cref="Person"/> class. The person starts with the supplied child items.</summary>
+    /// <param name="name">The display name of the person. It may be <see langword="null"/>.</param>
+    /// <param name="children">The tree items to add under this person. Pass an empty sequence for no child items.</param>
     public Person(string? name, IEnumerable<ReactiveTreeItem> children)
         : base(children)
     {
@@ -37,9 +40,9 @@ public class Person : ReactiveTreeItem
         };
     }
 
-    /// <summary>Gets the view model.</summary>
+    /// <summary>Gets the view model for this tree item.</summary>
     /// <value>
-    /// The view model.
+    /// This <see cref="Person"/> instance.
     /// </value>
     public override object ViewModel => this;
 }

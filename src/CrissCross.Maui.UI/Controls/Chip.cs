@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Represents a selectable or removable chip projected from <see cref="ChipModel"/>.</summary>
+/// <summary>A selectable or removable chip button that takes its values from a <see cref="ChipModel"/>. A chip is a small, compact label.</summary>
 [System.Diagnostics.DebuggerDisplay("Chip: {Model}")]
 public class Chip : Button
 {
@@ -31,7 +31,8 @@ public class Chip : Button
         typeof(ICommand),
         typeof(Chip));
 
-    /// <summary>Gets or sets the chip model projected by this control.</summary>
+    /// <summary>Gets or sets the model that supplies the chip text, enabled state, selected state and remove command.</summary>
+    /// <remarks>The values are copied when the model is set. Setting <see langword="null"/> leaves the earlier values in place.</remarks>
     public ChipModel? Model
     {
         get => (ChipModel?)GetValue(ModelProperty);
@@ -45,16 +46,16 @@ public class Chip : Button
         set => SetValue(IsSelectedProperty, value);
     }
 
-    /// <summary>Gets or sets a command invoked when removing the chip.</summary>
+    /// <summary>Gets or sets the command that removes the chip, or <see langword="null"/> for none. The chip does not run the command itself.</summary>
     public ICommand? RemoveCommand
     {
         get => (ICommand?)GetValue(RemoveCommandProperty);
         set => SetValue(RemoveCommandProperty, value);
     }
 
-    /// <summary>Runs the model changed operation.</summary>
-    /// <param name="bindable">The bindable object.</param>
-    /// <param name="newValue">The new value.</param>
+    /// <summary>Copies the values of a new model to the chip.</summary>
+    /// <param name="bindable">The chip whose model changed. Other object types are ignored.</param>
+    /// <param name="newValue">The new model. A value that is not a chip model is ignored.</param>
     private static void OnModelChanged(BindableObject bindable, object newValue)
     {
         if (bindable is not Chip chip || newValue is not ChipModel model)

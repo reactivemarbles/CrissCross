@@ -14,62 +14,62 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Represents a control that allows a user to pick a date from a calendar display.</summary>
+/// <summary>A button that opens a calendar in a popup so the user can pick a date.</summary>
 [System.Diagnostics.DebuggerDisplay("CalendarDatePicker: {IsTodayHighlighted}")]
 public class CalendarDatePicker : global::Avalonia.Controls.Button
 {
-    /// <summary>Property for <see cref="IsCalendarOpen"/>.</summary>
+    /// <summary>Identifies the <see cref="IsCalendarOpen"/> styled property. The default value is <see langword="false"/>.</summary>
     public static readonly StyledProperty<bool> IsCalendarOpenProperty = AvaloniaProperty.Register<
         CalendarDatePicker,
         bool
     >(nameof(IsCalendarOpen), false);
 
-    /// <summary>Property for <see cref="IsTodayHighlighted"/>.</summary>
+    /// <summary>Identifies the <see cref="IsTodayHighlighted"/> styled property. The default value is <see langword="true"/>.</summary>
     public static readonly StyledProperty<bool> IsTodayHighlightedProperty = AvaloniaProperty.Register<
         CalendarDatePicker,
         bool
     >(nameof(IsTodayHighlighted), true);
 
-    /// <summary>Property for <see cref="Date"/>.</summary>
+    /// <summary>Identifies the <see cref="Date"/> styled property. The default value is <see langword="null"/>.</summary>
     public static readonly StyledProperty<DateTimeOffset?> DateProperty = AvaloniaProperty.Register<
         CalendarDatePicker,
         DateTimeOffset?
     >(nameof(Date));
 
-    /// <summary>Property for <see cref="FirstDayOfWeek"/>.</summary>
+    /// <summary>Identifies the <see cref="FirstDayOfWeek"/> styled property. The default value is Sunday.</summary>
     public static readonly StyledProperty<DayOfWeek> FirstDayOfWeekProperty = AvaloniaProperty.Register<
         CalendarDatePicker,
         DayOfWeek
     >(nameof(FirstDayOfWeek), DayOfWeek.Sunday);
 
-    /// <summary>Provides the _popup member.</summary>
+    /// <summary>The popup that holds the calendar, or <see langword="null"/> before it is created.</summary>
     private Popup? _popup;
 
-    /// <summary>Provides the _calendar member.</summary>
+    /// <summary>The calendar shown in the popup, or <see langword="null"/> before it is created.</summary>
     private global::Avalonia.Controls.Calendar? _calendar;
 
-    /// <summary>Gets or sets a value indicating whether the current date is highlighted.</summary>
+    /// <summary>Gets or sets a value indicating whether the calendar highlights today's date. The default is <see langword="true"/>.</summary>
     public bool IsTodayHighlighted
     {
         get => GetValue(IsTodayHighlightedProperty);
         set => SetValue(IsTodayHighlightedProperty, value);
     }
 
-    /// <summary>Gets or sets whether the calendar view of the CalendarDatePicker is currently shown.</summary>
+    /// <summary>Gets or sets a value indicating whether the calendar popup is shown. Clicking the button switches it.</summary>
     public bool IsCalendarOpen
     {
         get => GetValue(IsCalendarOpenProperty);
         set => SetValue(IsCalendarOpenProperty, value);
     }
 
-    /// <summary>Gets or sets the day that is considered the beginning of the week.</summary>
+    /// <summary>Gets or sets the day that the calendar shows as the start of the week. The default is Sunday.</summary>
     public DayOfWeek FirstDayOfWeek
     {
         get => GetValue(FirstDayOfWeekProperty);
         set => SetValue(FirstDayOfWeekProperty, value);
     }
 
-    /// <summary>Gets or sets the date currently set in the calendar picker.</summary>
+    /// <summary>Gets or sets the chosen date, or <see langword="null"/> when none is chosen. A calendar choice uses the local time zone offset.</summary>
     public DateTimeOffset? Date
     {
         get => GetValue(DateProperty);
@@ -95,8 +95,8 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         InitializePopup();
     }
 
-    /// <summary>Called when [selected dates changed].</summary>
-    /// <param name="sender">The sender.</param>
+    /// <summary>Copies the date chosen in the calendar to <see cref="Date"/>, using the local time zone offset, and then closes the calendar.</summary>
+    /// <param name="sender">The calendar that raised the event.</param>
     /// <param name="e">The <see cref="SelectionChangedEventArgs"/> instance containing the event data.</param>
     protected virtual void OnSelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
     {
@@ -116,7 +116,7 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         SetCurrentValue(IsCalendarOpenProperty, false);
     }
 
-    /// <summary>Provides the InitializePopup member.</summary>
+    /// <summary>Creates the calendar and popup once, keeps their settings in step with this control, and adds the popup to the visual tree.</summary>
     private void InitializePopup()
     {
         if (_popup is not null)
@@ -161,8 +161,8 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         }
     }
 
-    /// <summary>Synchronizes the calendar date from the picker.</summary>
-    /// <param name="value">The selected date.</param>
+    /// <summary>Copies a new date from this control to the calendar.</summary>
+    /// <param name="value">The new date, or <see langword="null"/> to clear the selection.</param>
     private void SyncCalendarDate(DateTimeOffset? value)
     {
         if (_calendar?.SelectedDate == value?.DateTime)
@@ -173,8 +173,8 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         _calendar!.SelectedDate = value?.DateTime;
     }
 
-    /// <summary>Synchronizes the calendar highlight setting from the picker.</summary>
-    /// <param name="value">The highlight setting.</param>
+    /// <summary>Copies the today highlight setting from this control to the calendar.</summary>
+    /// <param name="value"><see langword="true"/> to highlight today's date.</param>
     private void SyncCalendarTodayHighlight(bool value)
     {
         if (_calendar?.IsTodayHighlighted == value)
@@ -185,8 +185,8 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         _calendar!.IsTodayHighlighted = value;
     }
 
-    /// <summary>Synchronizes the picker highlight setting from the calendar.</summary>
-    /// <param name="value">The highlight setting.</param>
+    /// <summary>Copies the today highlight setting from the calendar to this control.</summary>
+    /// <param name="value"><see langword="true"/> when the calendar highlights today's date.</param>
     private void SyncPickerTodayHighlight(bool value)
     {
         if (IsTodayHighlighted == value)
@@ -197,8 +197,8 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         SetCurrentValue(IsTodayHighlightedProperty, value);
     }
 
-    /// <summary>Synchronizes the calendar first day of week from the picker.</summary>
-    /// <param name="value">The first day of week.</param>
+    /// <summary>Copies the first day of the week from this control to the calendar.</summary>
+    /// <param name="value">The new first day of the week.</param>
     private void SyncCalendarFirstDayOfWeek(DayOfWeek value)
     {
         if (_calendar?.FirstDayOfWeek == value)
@@ -209,8 +209,8 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         _calendar!.FirstDayOfWeek = value;
     }
 
-    /// <summary>Synchronizes the picker first day of week from the calendar.</summary>
-    /// <param name="value">The first day of week.</param>
+    /// <summary>Copies the first day of the week from the calendar to this control.</summary>
+    /// <param name="value">The first day of the week set on the calendar.</param>
     private void SyncPickerFirstDayOfWeek(DayOfWeek value)
     {
         if (FirstDayOfWeek == value)
@@ -221,8 +221,8 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         SetCurrentValue(FirstDayOfWeekProperty, value);
     }
 
-    /// <summary>Synchronizes the popup open state from the picker.</summary>
-    /// <param name="value">The open state.</param>
+    /// <summary>Opens or closes the popup to match this control.</summary>
+    /// <param name="value"><see langword="true"/> to open the popup.</param>
     private void SyncPopupOpenState(bool value)
     {
         if (_popup?.IsOpen == value)
@@ -233,8 +233,8 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         _popup!.IsOpen = value;
     }
 
-    /// <summary>Synchronizes the picker open state from the popup.</summary>
-    /// <param name="value">The open state.</param>
+    /// <summary>Updates <see cref="IsCalendarOpen"/> when the popup opens or closes, for example after a click outside it.</summary>
+    /// <param name="value"><see langword="true"/> when the popup is open.</param>
     private void SyncPickerOpenState(bool value)
     {
         if (IsCalendarOpen == value)

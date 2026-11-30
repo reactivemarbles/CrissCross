@@ -10,7 +10,9 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.Avalonia.Plot.Example.ViewModels;
 
-/// <summary>MainViewModel member.</summary>
+/// <summary>
+/// Drives the plot example window. It builds the sample data sources, lets the user switch between chart scenarios and themes, and feeds the live demo streams.
+/// </summary>
 /// <seealso cref="RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainViewModel: {ReactivePlotSources}")]
 public partial class MainViewModel : RxObject
@@ -72,19 +74,19 @@ public partial class MainViewModel : RxObject
     /// <summary>Provides the signal XY axis index.</summary>
     private const int SignalXyAxisIndex = 4;
 
-    /// <summary>Provides signal demo points.</summary>
+    /// <summary>Publishes signal demo points as a series name, Y values, X values and axis index.</summary>
     private readonly Signal<(string? Name, IList<double>? Value, IList<double> X, int Axis)> _signalPoints = new();
 
-    /// <summary>Provides scatter demo points.</summary>
+    /// <summary>Publishes scatter demo points as a series name, X values, Y values and axis index.</summary>
     private readonly Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)> _scatterPoints = new();
 
-    /// <summary>Provides data logger demo points.</summary>
+    /// <summary>Publishes data logger demo points as a series name, values, axis index and the maximum number of points to keep.</summary>
     private readonly Signal<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)> _dataLoggerPoints = new();
 
-    /// <summary>Provides streamer demo points.</summary>
+    /// <summary>Publishes streamer demo points as a series name, Y values, X values and axis index.</summary>
     private readonly Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)> _streamerPoints = new();
 
-    /// <summary>Provides signal XY demo points.</summary>
+    /// <summary>Publishes signal XY demo points as a series name, Y values, X values and axis index. A signal XY plot places each point at its own X value.</summary>
     private readonly Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)> _signalXyPoints = new();
 
     /// <summary>Stores scatter X history for the rolling demo window.</summary>
@@ -99,7 +101,7 @@ public partial class MainViewModel : RxObject
     /// <summary>Stores signal XY Y history for the rolling demo window.</summary>
     private readonly List<double> _signalXyYHistory = [];
 
-    /// <summary>Provides the active demo stream subscription.</summary>
+    /// <summary>Holds the subscription to the timer that drives the demo streams.</summary>
     private readonly SerialDisposable _demoStream = new();
 
     /// <summary>Stores all live example sources.</summary>
@@ -117,7 +119,7 @@ public partial class MainViewModel : RxObject
     /// <summary>Tracks whether the reactive demo streams have started.</summary>
     private bool _demoStreamsStarted;
 
-    /// <summary>Provides the live chart view model.</summary>
+    /// <summary>The view model of the live chart on screen. It is <see langword="null"/> until the view supplies it, and setting it starts the demo streams.</summary>
     [Reactive]
     private LiveChartViewModel? _liveChartViewModel;
 
@@ -203,21 +205,21 @@ public partial class MainViewModel : RxObject
     /// <summary>Gets the command that switches the plot between its dark and light themes.</summary>
     public ReactiveCommand<Unit, Unit> ToggleThemeCommand { get; }
 
-    /// <summary>Gets the legacy live chart subject retained for backwards-compatible examples.</summary>
+    /// <summary>Gets the signal point streams in the legacy tuple form, retained for backwards-compatible examples. It contains the signal demo stream.</summary>
     public IEnumerable<Signal<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> LiveChartSubject
     {
         get;
         private set;
     }
 
-    /// <summary>Gets the y axis names.</summary>
+    /// <summary>Gets the names and colors of the chart's Y axes.</summary>
     /// <value>
-    /// The y axis names.
+    /// Two lists with matching positions: the Y axis names and their colors as hexadecimal color codes. The example defines six axes.
     /// </value>
     public (IList<string> YNames, IList<string> HexColors) YAxisNames { get; private set; }
 
-    /// <summary>Releases managed demo subjects.</summary>
-    /// <param name="disposing">true to release managed resources.</param>
+    /// <summary>Stops the demo timer and disposes the demo point streams, then disposes the base object.</summary>
+    /// <param name="disposing"><see langword="true"/> to release managed resources; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -234,7 +236,7 @@ public partial class MainViewModel : RxObject
     }
 
     /// <summary>Gets the next random value for the demo logger.</summary>
-    /// <returns>The next random value.</returns>
+    /// <returns>A random value from 0 to 100.</returns>
     private static double NextRandomValue()
     {
         var bytes = new byte[RandomUInt64ByteCount];
@@ -247,7 +249,7 @@ public partial class MainViewModel : RxObject
         return BitConverter.ToUInt64(bytes, RandomUInt64StartIndex) / (double)ulong.MaxValue * RandomLoggerMaximumValue;
     }
 
-    /// <summary>Adds a value to a rolling demo point buffer.</summary>
+    /// <summary>Adds a value to a rolling demo point buffer. When the buffer holds more than 600 values, the oldest value is removed.</summary>
     /// <param name="values">The rolling values.</param>
     /// <param name="value">The value to append.</param>
     private static void AddDemoPoint(List<double> values, double value)
@@ -478,7 +480,7 @@ public partial class MainViewModel : RxObject
         return offsetValues;
     }
 
-    /// <summary>Starts the reactive demo data streams.</summary>
+    /// <summary>Starts the demo data streams, which publish new points every 250 milliseconds. Later calls do nothing.</summary>
     private void StartReactiveDemoStreams()
     {
         if (_demoStreamsStarted)

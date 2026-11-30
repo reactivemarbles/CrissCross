@@ -4,6 +4,9 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>NumericPushButtonViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the gallery page that shows numeric push button controls.
+/// A numeric push button is a button that holds a number value. This type adds no members of its own.
+/// </summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class NumericPushButtonViewModel : RxObject;

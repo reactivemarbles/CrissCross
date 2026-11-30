@@ -7,9 +7,9 @@ using ReactiveUI.Builder;
 
 namespace CrissCross.WPF.UI.CC_Nav.Test;
 
-/// <summary>Interaction logic for App.xaml.</summary>
+/// <summary>The test application for breadcrumb navigation in CrissCross.</summary>
 public partial class App : Application
 {
-    /// <summary>Initializes a new instance of the <see cref="App"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="App"/> class. It sets up ReactiveUI for Windows Presentation Foundation (WPF).</summary>
     public App() => RxAppBuilder.CreateReactiveUIBuilder().WithWpf().BuildApp();
 }

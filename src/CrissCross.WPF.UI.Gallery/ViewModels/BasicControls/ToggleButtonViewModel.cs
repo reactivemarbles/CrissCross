@@ -4,6 +4,6 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>ToggleButtonViewModel member.</summary>
+/// <summary>Represents the view model for the gallery page that shows toggle buttons and the CrissCross <c>ToggleSwitch</c>.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class ToggleButtonViewModel : RxObject;

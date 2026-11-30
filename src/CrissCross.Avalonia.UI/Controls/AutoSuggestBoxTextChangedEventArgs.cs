@@ -10,24 +10,23 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides data for the TextChanged event of an AutoSuggestBox control.</summary>
-/// <remarks>Use this class to obtain information about the text change event, including the current text and the
-/// reason for the change. This event data is typically used in event handlers to determine how to update suggestions or
-/// respond to user input in the AutoSuggestBox.</remarks>
+/// <summary>Holds the data for a routed event that reports a text change in an auto-suggestion box.</summary>
+/// <remarks>Use this class to get the current text and the reason for the change. Event handlers can use this data to decide
+/// how to update suggestions or respond to user input in the auto-suggestion box.</remarks>
 [System.Diagnostics.DebuggerDisplay("AutoSuggestBoxTextChangedEventArgs: {Text}")]
 public sealed class AutoSuggestBoxTextChangedEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="AutoSuggestBoxTextChangedEventArgs"/> class.</summary>
-    /// <param name="routedEvent">The routed event.</param>
-    /// <param name="sender">The sender.</param>
+    /// <param name="routedEvent">The routed event that this data belongs to. A routed event can travel through the control tree.</param>
+    /// <param name="sender">The object that is the source of the event.</param>
     public AutoSuggestBoxTextChangedEventArgs(RoutedEvent routedEvent, object sender)
         : base(routedEvent, sender)
     {
     }
 
-    /// <summary>Gets the text.</summary>
+    /// <summary>Gets the current text of the auto-suggestion box. The default is an empty string.</summary>
     public string Text { get; init; } = string.Empty;
 
-    /// <summary>Gets the reason.</summary>
+    /// <summary>Gets the reason the text changed, such as user input, code, or a chosen suggestion. The default is user input.</summary>
     public AutoSuggestionBoxTextChangeReason Reason { get; init; }
 }

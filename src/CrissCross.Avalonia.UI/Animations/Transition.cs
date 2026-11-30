@@ -8,24 +8,24 @@ namespace CrissCross.Reactive.Avalonia.UI.Animations;
 namespace CrissCross.Avalonia.UI.Animations;
 #endif
 
-/// <summary>Available types of transitions.</summary>
+/// <summary>The kinds of animation, called transitions, that can bring an element into view.</summary>
 public enum Transition
 {
-    /// <summary>None member.</summary>
+    /// <summary>No transition. The element appears without animation.</summary>
     None = 0,
 
-    /// <summary>Change opacity.</summary>
+    /// <summary>Fades the element in by changing its opacity.</summary>
     FadeIn = 1,
 
-    /// <summary>Change opacity and slide from bottom.</summary>
+    /// <summary>Fades the element in while sliding it from the bottom.</summary>
     FadeInWithSlide = 2,
 
-    /// <summary>Slide from bottom.</summary>
+    /// <summary>Slides the element in from the bottom.</summary>
     SlideBottom = 3,
 
-    /// <summary>Slide from the right side.</summary>
+    /// <summary>Slides the element in from the right side.</summary>
     SlideRight = 4,
 
-    /// <summary>Slide from the left side.</summary>
+    /// <summary>Slides the element in from the left side.</summary>
     SlideLeft = 5,
 }

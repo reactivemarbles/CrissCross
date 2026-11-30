@@ -12,7 +12,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the History members for <see cref="RichTextBox"/>.</summary>
+/// <summary>Contains the undo history, clipboard command and formatting helper members of <see cref="RichTextBox"/>.</summary>
 public partial class RichTextBox
 {
     /// <summary>Creates the selected HTML fragment.</summary>
@@ -29,13 +29,13 @@ public partial class RichTextBox
         return HtmlSelectionFragment.Create(Document.Text, start, end - start);
     }
 
-    /// <summary>Provides the CaptureHistory member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Saves the current document, selection and caret.</summary>
+    /// <returns>The saved state.</returns>
     private RichTextHistoryEntry CaptureHistory() =>
         new(Document.Text, SelectionStart, SelectionEnd, CaretIndex);
 
-    /// <summary>Provides the CommitHistory member.</summary>
-    /// <param name="before">The before value.</param>
+    /// <summary>Adds an undo step and clears the redo history when the document has changed. Command states are refreshed.</summary>
+    /// <param name="before">The state saved before the change.</param>
     private void CommitHistory(RichTextHistoryEntry before)
     {
         if (string.Equals(before.Html, Document.Text, StringComparison.Ordinal))
@@ -49,8 +49,8 @@ public partial class RichTextBox
         NotifyCommandStateChanged();
     }
 
-    /// <summary>Provides the RestoreHistory member.</summary>
-    /// <param name="entry">The entry value.</param>
+    /// <summary>Restores a saved state and raises the selection changed and text changed events.</summary>
+    /// <param name="entry">The state to restore.</param>
     private void RestoreHistory(RichTextHistoryEntry entry)
     {
         Volatile.Write(ref _isUpdating, 1);
@@ -72,7 +72,7 @@ public partial class RichTextBox
         NotifyCommandStateChanged();
     }
 
-    /// <summary>Provides the UndoCore member.</summary>
+    /// <summary>Undoes the last change, if there is one.</summary>
     private void UndoCore()
     {
         if (!CanUndo)
@@ -86,7 +86,7 @@ public partial class RichTextBox
         RestoreHistory(previous);
     }
 
-    /// <summary>Provides the RedoCore member.</summary>
+    /// <summary>Redoes the last undone change, if there is one.</summary>
     private void RedoCore()
     {
         if (!CanRedo)
@@ -100,7 +100,7 @@ public partial class RichTextBox
         RestoreHistory(next);
     }
 
-    /// <summary>Provides the CopyCore member.</summary>
+    /// <summary>Copies the selection when copying is allowed. A platform clipboard write is started but not awaited.</summary>
     private void CopyCore()
     {
         if (!CanCopy)
@@ -172,7 +172,7 @@ public partial class RichTextBox
         await RichTextSystemClipboard.WriteAsync(GetSystemClipboard(), selectedText, selectedHtml).ConfigureAwait(true);
     }
 
-    /// <summary>Provides the CutCore member.</summary>
+    /// <summary>Copies the selection and then removes it, when cutting is allowed.</summary>
     private void CutCore()
     {
         if (!CanCut)
@@ -184,7 +184,7 @@ public partial class RichTextBox
         ReplaceSelectionWithHtml(string.Empty);
     }
 
-    /// <summary>Provides the PasteCore member.</summary>
+    /// <summary>Pastes from a clipboard adapter or the platform clipboard when the control can be edited. A platform paste is not awaited.</summary>
     private void PasteCore()
     {
         if (IsReadOnlyInternal)
@@ -279,10 +279,10 @@ public partial class RichTextBox
         && clipboard.ContainsImage
         && TryInsertImage(clipboard.ImageSource, requireDragDrop: false);
 
-    /// <summary>Provides the TryInsertImage member.</summary>
-    /// <param name="imageSource">The imageSource value.</param>
-    /// <param name="requireDragDrop">The requireDragDrop value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Tries to replace the selection with an image.</summary>
+    /// <param name="imageSource">The image data URI, URI or path.</param>
+    /// <param name="requireDragDrop"><see langword="true"/> to apply the drag and drop settings; <see langword="false"/> to apply the image paste setting.</param>
+    /// <returns><see langword="true"/> when insertion is allowed and the source is supported.</returns>
     private bool TryInsertImage(string? imageSource, bool requireDragDrop)
     {
         if (!CanInsertImage(requireDragDrop))
@@ -306,7 +306,7 @@ public partial class RichTextBox
         !IsReadOnlyInternal
         && (requireDragDrop ? IsDragDropEnabled && IsImageDropEnabled : IsImagePasteEnabled);
 
-    /// <summary>Provides the NotifyCommandStateChanged member.</summary>
+    /// <summary>Tells the editor commands to check again whether they can run.</summary>
     private void NotifyCommandStateChanged()
     {
         foreach (
@@ -336,8 +336,8 @@ public partial class RichTextBox
         }
     }
 
-    /// <summary>Provides the HasAnyFormatting member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Determines whether the document has any formatting or images.</summary>
+    /// <returns><see langword="true"/> when at least one segment is formatted or is an image.</returns>
     private bool HasAnyFormatting()
     {
         foreach (var segment in Document.Segments)
@@ -351,8 +351,9 @@ public partial class RichTextBox
         return false;
     }
 
-    /// <summary>Provides the ApplyFormattingToSelection member.</summary>
-    /// <param name="formatType">The formatType value.</param>
+    /// <summary>Toggles a format on the selection, or on text typed next when there is no selection.</summary>
+    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
+    /// <param name="formatType">The format to toggle.</param>
     private void ApplyFormattingToSelection(TextFormatType formatType)
     {
         if (!IsFormattingEnabled || IsReadOnlyInternal)
@@ -378,8 +379,11 @@ public partial class RichTextBox
         RaiseEvent(new FormattingEventArgs(FormattingAppliedEvent, this, formatType, SelectedText));
     }
 
-    /// <summary>Provides the ApplySpanStyleToSelection member.</summary>
-    /// <param name="style">The style value.</param>
+    /// <summary>Applies a CSS style to the selection, or to text typed next when there is no selection.</summary>
+    /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
+    /// <param name="style">The CSS declarations to apply.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="style"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="style"/> is empty or white space.</exception>
     private void ApplySpanStyleToSelection(string style)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(style);

@@ -7,11 +7,11 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 
 namespace CrissCross.WPF.UI.Gallery.Views;
 
-/// <summary>Interaction logic for ColorPickersView.xaml.</summary>
+/// <summary>Represents the gallery page that shows the color picker controls and the <c>HexColorTextBox</c> control.</summary>
 [System.Diagnostics.DebuggerDisplay("ColorPickersView: {BindingRoot}")]
 public partial class ColorPickersView : IViewFor<ColorPickersViewModel>
 {
-    /// <summary>The view model dependency property.</summary>
+    /// <summary>Identifies the <see cref="ViewModel"/> dependency property. Its default value is <see langword="null"/>.</summary>
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
         typeof(ColorPickersViewModel),
@@ -21,7 +21,7 @@ public partial class ColorPickersView : IViewFor<ColorPickersViewModel>
     /// <summary>Initializes a new instance of the <see cref="ColorPickersView"/> class.</summary>
     public ColorPickersView() => InitializeComponent();
 
-    /// <summary>Gets the binding root view model.</summary>
+    /// <summary>Gets the same object as <see cref="ViewModel"/>, which the debugger display shows. It can be <see langword="null"/>.</summary>
     public ColorPickersViewModel? BindingRoot => ViewModel;
 
     /// <inheritdoc/>

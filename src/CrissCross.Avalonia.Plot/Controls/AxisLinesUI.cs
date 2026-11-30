@@ -16,7 +16,7 @@ namespace CrissCross.Avalonia.Plot;
 #endif
 
 /// <summary>
-/// Provides UI functionality for displaying and managing axis lines on a Avalonia plot, supporting both horizontal and
+/// Provides UI functionality for displaying and managing axis lines on an Avalonia plot, supporting both horizontal and
 /// vertical orientations with customizable appearance and reactive updates.
 /// </summary>
 /// <remarks>AxisLinesUI enables dynamic creation and updating of axis lines on a AvaPlot, allowing integration
@@ -41,32 +41,31 @@ public partial class AxisLinesUI : RxObject
     /// <summary>The default axis-line label.</summary>
     private const string DefaultText = "---";
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state of the line, such as its color, width, name and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings = new();
 
-    /// <summary>Stores the line orientation value.</summary>
+    /// <summary>The line orientation. The supported values are <c>Horizontal</c> and <c>Vertical</c>.</summary>
     [Reactive]
     private string _lineOrientation;
 
-    /// <summary>Stores the axis value.</summary>
+    /// <summary>The zero-based index of the Y axis that the line belongs to.</summary>
     [Reactive]
     private int _axis;
 
-    /// <summary>Stores the label text value.</summary>
+    /// <summary>The text shown on the line label.</summary>
     [Reactive]
     private string _labelText;
 
-    /// <summary>Stores the line pattern1 value.</summary>
+    /// <summary>The dash pattern of the line. Only horizontal lines use it.</summary>
     [Reactive]
     private LinePattern _linePattern1;
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class, configuring axis lines on the
-    /// specified plot with. customizable orientation, appearance, and label text. Subscribes to an observable to update
-    /// the axis line's position and name dynamically.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a horizontal line at 0 and moves it when <paramref name="observable"/> sends a new value. The line uses axis 0, the color Blue and the label <c>---</c>.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line names and positions. Values with an empty name or a <see langword="null"/> position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of the line.</param>
     public AxisLinesUI(
         AvaPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -75,11 +74,12 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a live line on axis 0 with the color Blue and the label <c>---</c>.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line names and positions. Values with an empty name or a <see langword="null"/> position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of a horizontal line.</param>
+    /// <param name="orientation"><c>Horizontal</c> or <c>Vertical</c>. Any other value creates no line.</param>
     public AxisLinesUI(
         AvaPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -89,12 +89,13 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a live line with the color Blue and the label <c>---</c>.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line names and positions. Values with an empty name or a <see langword="null"/> position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of a horizontal line.</param>
+    /// <param name="orientation"><c>Horizontal</c> or <c>Vertical</c>. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis for the line.</param>
     public AxisLinesUI(
         AvaPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -105,13 +106,14 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a live line with the label <c>---</c>.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line names and positions. Values with an empty name or a <see langword="null"/> position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of a horizontal line.</param>
+    /// <param name="orientation"><c>Horizontal</c> or <c>Vertical</c>. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis for the line.</param>
+    /// <param name="color">The name of a system color for the line, such as <c>Red</c>.</param>
     public AxisLinesUI(
         AvaPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -123,14 +125,15 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="text">The text value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a line at 0, then moves and renames it when <paramref name="observable"/> sends a value. The chart refreshes unless the line is paused.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="observable">The stream of line names and positions. Values with an empty name or a <see langword="null"/> position are ignored.</param>
+    /// <param name="linePattern">The dash pattern of a horizontal line.</param>
+    /// <param name="orientation"><c>Horizontal</c> or <c>Vertical</c>. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis for the line.</param>
+    /// <param name="color">The name of a system color for the line, such as <c>Red</c>.</param>
+    /// <param name="text">The text shown on the line label.</param>
     public AxisLinesUI(
         AvaPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -159,57 +162,61 @@ public partial class AxisLinesUI : RxObject
         }
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class, adding a horizontal or vertical axis
-    /// line to the specified. plot at the given position with customizable appearance and label.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed horizontal line on axis 0 with the color Blue and the label <c>---</c>.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The Y coordinate of the line, in plot units.</param>
+    /// <param name="linePattern">The dash pattern of the line.</param>
     public AxisLinesUI(AvaPlot plot, double position, in LinePattern linePattern)
         : this(plot, position, in linePattern, DefaultOrientation)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed line on axis 0 with the color Blue and the label <c>---</c>.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The Y coordinate of a horizontal line or the X coordinate of a vertical line, in plot units.</param>
+    /// <param name="linePattern">The dash pattern of a horizontal line.</param>
+    /// <param name="type">The orientation, <c>Horizontal</c> or <c>Vertical</c>. Any other value creates no line.</param>
     public AxisLinesUI(AvaPlot plot, double position, in LinePattern linePattern, string type)
         : this(plot, position, in linePattern, type, 0)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed line with the color Blue and the label <c>---</c>.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The Y coordinate of a horizontal line or the X coordinate of a vertical line, in plot units.</param>
+    /// <param name="linePattern">The dash pattern of a horizontal line.</param>
+    /// <param name="type">The orientation, <c>Horizontal</c> or <c>Vertical</c>. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis for the line.</param>
     public AxisLinesUI(AvaPlot plot, double position, in LinePattern linePattern, string type, int axis)
         : this(plot, position, in linePattern, type, axis, DefaultColor)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a fixed line with the label <c>---</c>.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The Y coordinate of a horizontal line or the X coordinate of a vertical line, in plot units.</param>
+    /// <param name="linePattern">The dash pattern of a horizontal line.</param>
+    /// <param name="type">The orientation, <c>Horizontal</c> or <c>Vertical</c>. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis for the line.</param>
+    /// <param name="color">The name of a system color for the line, such as <c>Red</c>.</param>
     public AxisLinesUI(AvaPlot plot, double position, in LinePattern linePattern, string type, int axis, string color)
         : this(plot, position, in linePattern, type, axis, color, DefaultText)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="text">The text value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a line at a fixed position.</summary>
+    /// <param name="plot">The plot control that shows the line.</param>
+    /// <param name="position">The Y coordinate of a horizontal line or the X coordinate of a vertical line, in plot units.</param>
+    /// <param name="linePattern">The dash pattern of a horizontal line.</param>
+    /// <param name="type">The orientation, <c>Horizontal</c> or <c>Vertical</c>. Any other value creates no line.</param>
+    /// <param name="axis">The zero-based index of the Y axis for the line.</param>
+    /// <param name="color">The name of a system color for the line, such as <c>Red</c>.</param>
+    /// <param name="text">The text shown on the line label.</param>
     public AxisLinesUI(
         AvaPlot plot,
         double position,
@@ -246,7 +253,7 @@ public partial class AxisLinesUI : RxObject
     /// <see langword="null"/>, the axis line will not be displayed.</remarks>
     public AxisLine? AxisLine { get; set; }
 
-    /// <summary>Adds a vertical line to the plot at the specified position.</summary>
+    /// <summary>Adds a vertical line to the plot at the x-coordinate 0.</summary>
     /// <remarks>The line's appearance, including color and width, is determined by the current chart
     /// settings. The line will display the label text specified by the LabelText property.</remarks>
     public void CreateVerticalLine() => CreateVerticalLine(0.0);
@@ -260,7 +267,7 @@ public partial class AxisLinesUI : RxObject
         AxisLine.LabelText = LabelText;
     }
 
-    /// <summary>Adds a horizontal line to the plot at the specified vertical position.</summary>
+    /// <summary>Adds a horizontal line to the plot at the vertical position 0.</summary>
     /// <remarks>The line's appearance, including color, width, label text, and alignment, is determined by
     /// the current chart settings. Use this method to highlight a specific value or threshold on the plot.</remarks>
     public void CreateHorizontalLine() => CreateHorizontalLine(0.0);
@@ -277,8 +284,11 @@ public partial class AxisLinesUI : RxObject
         AxisLine.LinePattern = LinePattern1;
     }
 
-    /// <summary>Provides the UpdateAxisLineSubscription member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>
+    /// Subscribes to a stream that moves and renames the current axis line. Updates are applied on the main thread, and the chart refreshes unless the line is paused.
+    /// A line must exist before a value arrives. Earlier subscriptions stay active until this object is disposed.
+    /// </summary>
+    /// <param name="observable">The stream of line names and positions. Values with an empty name or a <see langword="null"/> position are ignored.</param>
     public void UpdateAxisLineSubscription(IObservable<(string? Name, double? Position)> observable) =>
         observable
             .SubscribeOn(RxSchedulers.TaskpoolScheduler) // Procesa en un hilo de fondo
@@ -305,7 +315,7 @@ public partial class AxisLinesUI : RxObject
             .DisposeWith(Disposables);
 
     /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing"><see langword="true"/> to also dispose the chart settings; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

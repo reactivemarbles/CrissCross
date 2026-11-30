@@ -10,22 +10,31 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.WPF.UI.CC_Nav.Test.Views;
 
-/// <summary>Interaction logic for MainView.xaml.</summary>
+/// <summary>
+/// Represents a page with a web address box above a web view.
+/// The web view loads the entered address after typing pauses.
+/// </summary>
 public partial class BrowserView : IUseHostedNavigation
 {
-    /// <summary>The delay before navigating to the entered URL.</summary>
+    /// <summary>The time, in seconds, that the web address must stay unchanged before the web view loads it.</summary>
     private const double WebUrlThrottleSeconds = 0.8;
 
-    /// <summary>Initializes a new instance of the <see cref="BrowserView"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="BrowserView"/> class. It sets up activation when the view first loads.</summary>
     public BrowserView()
     {
         InitializeComponent();
         Loaded += OnLoaded;
     }
 
-    /// <summary>Registers activation when the fully constructed view is loaded.</summary>
-    /// <param name="sender">The event source.</param>
-    /// <param name="e">The event data.</param>
+    /// <summary>
+    /// Sets up activation the first time the view loads, then stops listening for the load event.
+    /// On activation, the view gets its view model from the service locator if it has none.
+    /// It binds the address box to the web address and loads each new, non-blank address in the web view.
+    /// It also asks the navigation host named after the web view to show the main page.
+    /// </summary>
+    /// <param name="sender">The object that raised the load event. This method does not use it.</param>
+    /// <param name="e">The data for the load event. This method does not use it.</param>
+    /// <exception cref="InvalidOperationException">The view has no view model at activation, and none is registered.</exception>
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         Loaded -= OnLoaded;

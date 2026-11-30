@@ -8,7 +8,10 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Represents a segmented selection surface backed by <see cref="SegmentedSelectionState"/>.</summary>
+/// <summary>
+/// Shows a horizontal row of buttons, one for each segment in a <see cref="SegmentedSelectionState"/>.
+/// Tapping a button selects that segment.
+/// </summary>
 [System.Diagnostics.DebuggerDisplay("SegmentedControl: {State}")]
 public class SegmentedControl : HorizontalStackLayout
 {
@@ -32,21 +35,24 @@ public class SegmentedControl : HorizontalStackLayout
         typeof(ICommand),
         typeof(SegmentedControl));
 
-    /// <summary>Gets or sets the segmented selection state.</summary>
+    /// <summary>
+    /// Gets or sets the segments to show and the initial selection. Setting a new value rebuilds the buttons and copies its selected key to <see cref="SelectedKey"/>.
+    /// A <see langword="null"/> value removes all buttons and clears the selection. The default is <see langword="null"/>.
+    /// </summary>
     public SegmentedSelectionState? State
     {
         get => (SegmentedSelectionState?)GetValue(StateProperty);
         set => SetValue(StateProperty, value);
     }
 
-    /// <summary>Gets or sets the selected segment key.</summary>
+    /// <summary>Gets or sets the key of the selected segment, or <see langword="null"/> when no segment is selected. The property binds two-way by default.</summary>
     public string? SelectedKey
     {
         get => (string?)GetValue(SelectedKeyProperty);
         set => SetValue(SelectedKeyProperty, value);
     }
 
-    /// <summary>Gets or sets a command invoked when a segment is selected.</summary>
+    /// <summary>Gets or sets the command that runs when a segment is selected. The segment key is the command parameter. The command runs only when it can execute.</summary>
     public ICommand? SelectionCommand
     {
         get => (ICommand?)GetValue(SelectionCommandProperty);
@@ -54,8 +60,11 @@ public class SegmentedControl : HorizontalStackLayout
     }
 
     /// <summary>Selects a segment by key and invokes <see cref="SelectionCommand"/> when permitted.</summary>
-    /// <param name="key">The segment key.</param>
-    /// <returns><c>true</c> when the segment was selected; otherwise, <c>false</c>.</returns>
+    /// <param name="key">The key of the segment to select.</param>
+    /// <returns>
+    /// <c>true</c> when the segment was selected, even if the command could not run.
+    /// <c>false</c> when <see cref="State"/> is <see langword="null"/>, has no segment with the key, or the segment is disabled.
+    /// </returns>
     public bool SelectSegment(string key)
     {
         var segment = State?.GetItem(key);
@@ -74,9 +83,9 @@ public class SegmentedControl : HorizontalStackLayout
         return true;
     }
 
-    /// <summary>Runs the state changed operation.</summary>
-    /// <param name="bindable">The bindable object.</param>
-    /// <param name="newValue">The new value.</param>
+    /// <summary>Rebuilds a segmented control after its <see cref="State"/> property changes.</summary>
+    /// <param name="bindable">The object whose property changed. Objects other than a <see cref="SegmentedControl"/> are ignored.</param>
+    /// <param name="newValue">The new property value.</param>
     private static void OnStateChanged(BindableObject bindable, object newValue)
     {
         if (bindable is not SegmentedControl control)
@@ -87,8 +96,8 @@ public class SegmentedControl : HorizontalStackLayout
         control.ApplyState(newValue as SegmentedSelectionState);
     }
 
-    /// <summary>Applies the supplied segmented selection state to the visual children.</summary>
-    /// <param name="state">The segmented selection state.</param>
+    /// <summary>Replaces the buttons with one for each segment in the state and copies the selected key.</summary>
+    /// <param name="state">The state to show, or <see langword="null"/> to show no buttons.</param>
     private void ApplyState(SegmentedSelectionState? state)
     {
         Children.Clear();

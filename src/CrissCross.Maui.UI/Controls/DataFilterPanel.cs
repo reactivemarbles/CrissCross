@@ -11,7 +11,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Displays a descriptor-driven filter editing surface.</summary>
+/// <summary>Shows editors for a set of data filters. A descriptor describes one field that the user can filter.</summary>
 [System.Diagnostics.DebuggerDisplay("DataFilterPanel: {FilterPanelState}")]
 public class DataFilterPanel : ContentView
 {
@@ -45,58 +45,58 @@ public class DataFilterPanel : ContentView
     /// <summary>Bindable property for <see cref="SubmittedQueryState"/>.</summary>
     public static readonly BindableProperty SubmittedQueryStateProperty = BindableProperty.Create(nameof(SubmittedQueryState), typeof(SearchQueryState), typeof(DataFilterPanel));
 
-    /// <summary>Semantic text color resource key.</summary>
+    /// <summary>The resource key for the text color.</summary>
     private const string TextColorResourceKey = "CrissCrossTextColor";
 
-    /// <summary>Semantic accent color resource key.</summary>
+    /// <summary>The resource key for the accent color.</summary>
     private const string AccentColorResourceKey = "CrissCrossAccentColor";
 
-    /// <summary>Semantic accent text color resource key.</summary>
+    /// <summary>The resource key for the color of text on accent surfaces.</summary>
     private const string AccentTextColorResourceKey = "CrissCrossAccentTextColor";
 
-    /// <summary>Horizontal action padding.</summary>
+    /// <summary>The left and right padding of an action button.</summary>
     private const double ActionPaddingHorizontal = 10D;
 
-    /// <summary>Vertical action padding.</summary>
+    /// <summary>The top and bottom padding of an action button.</summary>
     private const double ActionPaddingVertical = 6D;
 
-    /// <summary>Minimum action width.</summary>
+    /// <summary>The smallest width of an action button.</summary>
     private const double ActionMinimumWidth = 112D;
 
-    /// <summary>Root layout spacing.</summary>
+    /// <summary>The space between the main parts of the panel.</summary>
     private const double RootSpacing = 12D;
 
-    /// <summary>Root vertical padding.</summary>
+    /// <summary>The top and bottom padding of the panel.</summary>
     private const double RootPaddingVertical = 4D;
 
-    /// <summary>Action button spacing.</summary>
+    /// <summary>The space between action buttons.</summary>
     private const double ActionSpacing = 8D;
 
-    /// <summary>Descriptor host spacing.</summary>
+    /// <summary>The space between filter rows.</summary>
     private const double DescriptorHostSpacing = 10D;
 
-    /// <summary>Descriptor row spacing.</summary>
+    /// <summary>The space between items in a filter row.</summary>
     private const double DescriptorRowSpacing = 4D;
 
-    /// <summary>Descriptor row vertical padding.</summary>
+    /// <summary>The top and bottom padding of a filter row.</summary>
     private const double DescriptorRowPaddingVertical = 4D;
 
-    /// <summary>Stores pending editor values by descriptor key.</summary>
+    /// <summary>The editor values waiting to be applied, by descriptor key.</summary>
     private readonly Dictionary<string, object?> _editedValues = [];
 
-    /// <summary>Stores selected operators by descriptor key.</summary>
+    /// <summary>The selected filter operators, by descriptor key. An operator is the comparison that a filter uses.</summary>
     private readonly Dictionary<string, FilterOperator> _selectedOperators = [];
 
-    /// <summary>Displays the current filter summary.</summary>
+    /// <summary>The label that shows the filter summary.</summary>
     private readonly Label _summaryLabel = CreateLabel("No filters", FontAttributes.Bold);
 
-    /// <summary>Hosts descriptor editors.</summary>
+    /// <summary>The layout that holds the filter rows.</summary>
     private readonly VerticalStackLayout _descriptorHost = new() { Spacing = DescriptorHostSpacing };
 
-    /// <summary>Applies pending filters.</summary>
+    /// <summary>The button that applies the filters.</summary>
     private readonly Button _applyButton = CreateActionButton("Apply filters");
 
-    /// <summary>Clears active filters.</summary>
+    /// <summary>The button that clears the filters.</summary>
     private readonly Button _clearButton = CreateActionButton("Clear filters");
 
     /// <summary>Initializes a new instance of the <see cref="DataFilterPanel"/> class.</summary>
@@ -110,58 +110,59 @@ public class DataFilterPanel : ContentView
         ApplyState(null);
     }
 
-    /// <summary>Gets or sets the shared CrissCross state projected by this control.</summary>
+    /// <summary>Gets or sets the filter state that the panel shows, or <see langword="null"/> for none.</summary>
+    /// <remarks>Setting a new state replaces pending edits with the expression values or default values of the state.</remarks>
     public DataFilterPanelState? FilterPanelState
     {
         get => (DataFilterPanelState?)GetValue(FilterPanelStateProperty);
         set => SetValue(FilterPanelStateProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked by the control surface.</summary>
+    /// <summary>Gets or sets the command that applies filters. It receives a <see cref="SearchQueryState"/> built from the editors.</summary>
     public ICommand? ApplyFiltersCommand
     {
         get => (ICommand?)GetValue(ApplyFiltersCommandProperty);
         set => SetValue(ApplyFiltersCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when filters are cleared.</summary>
+    /// <summary>Gets or sets the command run when filters are cleared. It receives the filter panel state.</summary>
     public ICommand? ClearFiltersCommand
     {
         get => (ICommand?)GetValue(ClearFiltersCommandProperty);
         set => SetValue(ClearFiltersCommandProperty, value);
     }
 
-    /// <summary>Gets or sets query text included in the applied query snapshot.</summary>
+    /// <summary>Gets or sets the search text to include in each query state that the panel builds.</summary>
     public string? SearchText
     {
         get => (string?)GetValue(SearchTextProperty);
         set => SetValue(SearchTextProperty, value);
     }
 
-    /// <summary>Gets or sets result count included in the applied query snapshot.</summary>
+    /// <summary>Gets or sets the number of results to include in each query state, or <see langword="null"/> when unknown.</summary>
     public int? ResultCount
     {
         get => (int?)GetValue(ResultCountProperty);
         set => SetValue(ResultCountProperty, value);
     }
 
-    /// <summary>Gets or sets the most recent query state emitted by <see cref="ApplyFilters"/>.</summary>
+    /// <summary>Gets or sets the latest query state produced by applying or clearing the filters.</summary>
     public SearchQueryState? SubmittedQueryState
     {
         get => (SearchQueryState?)GetValue(SubmittedQueryStateProperty);
         set => SetValue(SubmittedQueryStateProperty, value);
     }
 
-    /// <summary>Gets the command that applies current filters.</summary>
+    /// <summary>Gets the command that runs <see cref="ApplyFilters"/>.</summary>
     public ICommand ApplyCommand { get; }
 
-    /// <summary>Gets the command that clears current filters.</summary>
+    /// <summary>Gets the command that runs <see cref="ClearFilters"/>.</summary>
     public ICommand ClearCommand { get; }
 
-    /// <summary>Sets a pending filter value for a descriptor.</summary>
-    /// <param name="descriptorKey">The descriptor key.</param>
-    /// <param name="value">The edited value.</param>
-    /// <returns><c>true</c> when the descriptor exists.</returns>
+    /// <summary>Stores a value for a filter, ready to be applied.</summary>
+    /// <param name="descriptorKey">The key of the filter descriptor.</param>
+    /// <param name="value">The new value, which may be null.</param>
+    /// <returns><c>true</c> when the descriptor exists; otherwise, <c>false</c>.</returns>
     public bool SetFilterValue(string descriptorKey, object? value)
     {
         var descriptor = FilterPanelState?.GetDescriptor(descriptorKey);
@@ -175,8 +176,8 @@ public class DataFilterPanel : ContentView
         return true;
     }
 
-    /// <summary>Applies current descriptor editor values and emits a query-state payload.</summary>
-    /// <returns><c>true</c> when the external command was executed.</returns>
+    /// <summary>Builds a query state from the editor values, stores it in <see cref="SubmittedQueryState"/> and runs <see cref="ApplyFiltersCommand"/>.</summary>
+    /// <returns><c>true</c> when the command ran; <c>false</c> when there is no command or it cannot run.</returns>
     public bool ApplyFilters()
     {
         var queryState = CreateQueryState();
@@ -190,8 +191,8 @@ public class DataFilterPanel : ContentView
         return true;
     }
 
-    /// <summary>Clears current filter editor values and invokes the clear command with the existing state.</summary>
-    /// <returns><c>true</c> when the clear command was executed.</returns>
+    /// <summary>Discards pending edits, stores a query state without filters, rebuilds the editors and runs <see cref="ClearFiltersCommand"/> with the filter state.</summary>
+    /// <returns><c>true</c> when the command ran; <c>false</c> when there is no command or it cannot run.</returns>
     public bool ClearFilters()
     {
         var state = FilterPanelState;
@@ -207,16 +208,16 @@ public class DataFilterPanel : ContentView
         return true;
     }
 
-    /// <summary>Creates a query-state snapshot from current editor values.</summary>
-    /// <returns>The query-state snapshot.</returns>
+    /// <summary>Builds a query state from the editor values, <see cref="SearchText"/> and <see cref="ResultCount"/>.</summary>
+    /// <returns>The new query state.</returns>
     public SearchQueryState CreateQueryState()
     {
         var state = CreateEditedState();
         return state.ToSearchQueryState(SearchText, ResultCount);
     }
 
-    /// <summary>Creates the current edited filter state.</summary>
-    /// <returns>The edited filter state.</returns>
+    /// <summary>Builds a filter state with one expression for each descriptor, using the editor values and selected operators.</summary>
+    /// <returns>The edited filter state, or an empty state when <see cref="FilterPanelState"/> is <see langword="null"/>.</returns>
     public DataFilterPanelState CreateEditedState()
     {
         var state = FilterPanelState;
@@ -236,7 +237,7 @@ public class DataFilterPanel : ContentView
         return new(state.Descriptors, expressions, _editedValues.Count > 0, state.IsApplying);
     }
 
-    /// <summary>Creates a label using semantic theme color resources.</summary>
+    /// <summary>Creates a label that uses the theme text color.</summary>
     /// <param name="text">The label text.</param>
     /// <param name="fontAttributes">The font attributes.</param>
     /// <returns>The configured label.</returns>
@@ -247,7 +248,7 @@ public class DataFilterPanel : ContentView
         return label;
     }
 
-    /// <summary>Creates an action button using semantic theme color resources.</summary>
+    /// <summary>Creates an action button that uses the theme accent colors.</summary>
     /// <param name="text">The button text.</param>
     /// <returns>The configured button.</returns>
     private static Button CreateActionButton(string text)
@@ -258,9 +259,9 @@ public class DataFilterPanel : ContentView
         return button;
     }
 
-    /// <summary>Runs when the filter state changes.</summary>
-    /// <param name="bindable">The bindable object.</param>
-    /// <param name="newValue">The new value.</param>
+    /// <summary>Reloads the editors when the filter state changes.</summary>
+    /// <param name="bindable">The panel whose state changed. Other object types are ignored.</param>
+    /// <param name="newValue">The new state, which may be null.</param>
     private static void OnFilterPanelStateChanged(BindableObject bindable, object? newValue)
     {
         if (bindable is not DataFilterPanel panel)
@@ -272,8 +273,8 @@ public class DataFilterPanel : ContentView
         panel.ApplyState(newValue as DataFilterPanelState);
     }
 
-    /// <summary>Runs when command availability changes.</summary>
-    /// <param name="bindable">The bindable object.</param>
+    /// <summary>Updates the buttons when a command property changes.</summary>
+    /// <param name="bindable">The panel whose command changed. Other object types are ignored.</param>
     private static void OnCommandChanged(BindableObject bindable)
     {
         if (bindable is not DataFilterPanel panel)
@@ -284,10 +285,10 @@ public class DataFilterPanel : ContentView
         panel.RaiseCommandAvailability();
     }
 
-    /// <summary>Gets an expression value for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
-    /// <param name="state">The state.</param>
-    /// <returns>The expression value.</returns>
+    /// <summary>Finds the value of the first filter expression for a descriptor.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
+    /// <param name="state">The filter state to search, or <see langword="null"/>.</param>
+    /// <returns>The expression value, or <see langword="null"/> when no expression matches.</returns>
     private static object? GetExpressionValue(FilterDescriptor descriptor, DataFilterPanelState? state)
     {
         foreach (var expression in state?.Expressions ?? [])
@@ -301,10 +302,10 @@ public class DataFilterPanel : ContentView
         return null;
     }
 
-    /// <summary>Gets an expression operator for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
-    /// <param name="state">The state.</param>
-    /// <returns>The expression operator.</returns>
+    /// <summary>Finds the operator of the first expression for a descriptor that uses a supported operator.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
+    /// <param name="state">The filter state to search, or <see langword="null"/>.</param>
+    /// <returns>The matching operator, or the default operator of the descriptor when none matches.</returns>
     private static FilterOperator GetExpressionOperator(FilterDescriptor descriptor, DataFilterPanelState? state)
     {
         foreach (var expression in state?.Expressions ?? [])
@@ -318,10 +319,10 @@ public class DataFilterPanel : ContentView
         return descriptor.DefaultOperator;
     }
 
-    /// <summary>Finds the index of a choice value.</summary>
-    /// <param name="descriptor">The descriptor.</param>
-    /// <param name="value">The value.</param>
-    /// <returns>The choice index, or -1.</returns>
+    /// <summary>Finds the position of a value in the choices of a descriptor.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
+    /// <param name="value">The value to find.</param>
+    /// <returns>The zero-based position, or -1 when the value is not a choice.</returns>
     private static int FindChoiceIndex(FilterDescriptor descriptor, object? value)
     {
         for (var index = 0; index < (descriptor.Choices?.Count ?? 0); index++)
@@ -335,10 +336,10 @@ public class DataFilterPanel : ContentView
         return -1;
     }
 
-    /// <summary>Finds the index of an operator.</summary>
-    /// <param name="descriptor">The descriptor.</param>
-    /// <param name="operator">The operator.</param>
-    /// <returns>The operator index, or -1.</returns>
+    /// <summary>Finds the position of an operator in the supported operators of a descriptor.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
+    /// <param name="operator">The operator to find.</param>
+    /// <returns>The zero-based position, or -1 when the operator is not supported.</returns>
     private static int FindOperatorIndex(FilterDescriptor descriptor, FilterOperator @operator)
     {
         for (var index = 0; index < descriptor.SupportedOperators.Count; index++)
@@ -352,8 +353,8 @@ public class DataFilterPanel : ContentView
         return -1;
     }
 
-    /// <summary>Creates the root layout.</summary>
-    /// <returns>The root layout.</returns>
+    /// <summary>Creates the panel layout with the summary, filter rows and buttons.</summary>
+    /// <returns>The panel layout.</returns>
     private VerticalStackLayout CreateLayout()
     {
         var root = new VerticalStackLayout { Spacing = RootSpacing, Padding = new(0D, RootPaddingVertical) };
@@ -366,8 +367,8 @@ public class DataFilterPanel : ContentView
         return root;
     }
 
-    /// <summary>Seeds editor values from the supplied state.</summary>
-    /// <param name="state">The state.</param>
+    /// <summary>Resets the pending values and operators to the expressions or defaults of a state.</summary>
+    /// <param name="state">The filter state, or <see langword="null"/> to remove all pending values.</param>
     private void SeedEditors(DataFilterPanelState? state)
     {
         _editedValues.Clear();
@@ -384,8 +385,8 @@ public class DataFilterPanel : ContentView
         }
     }
 
-    /// <summary>Applies current state to native child presenters.</summary>
-    /// <param name="state">The state.</param>
+    /// <summary>Rebuilds the filter rows, summary, buttons and accessibility description for a state.</summary>
+    /// <param name="state">The filter state, or <see langword="null"/>.</param>
     private void ApplyState(DataFilterPanelState? state)
     {
         _descriptorHost.Children.Clear();
@@ -399,8 +400,8 @@ public class DataFilterPanel : ContentView
         SemanticProperties.SetDescription(this, _summaryLabel.Text);
     }
 
-    /// <summary>Creates an editor row for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
+    /// <summary>Creates a row with the field name, operator picker and value editor for a descriptor.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
     /// <returns>The editor row.</returns>
     private VerticalStackLayout CreateDescriptorEditor(FilterDescriptor descriptor)
     {
@@ -412,8 +413,8 @@ public class DataFilterPanel : ContentView
         return row;
     }
 
-    /// <summary>Creates an operator picker for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
+    /// <summary>Creates a list for choosing the operator of a filter.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
     /// <returns>The operator picker.</returns>
     private Picker CreateOperatorPicker(FilterDescriptor descriptor)
     {
@@ -429,8 +430,8 @@ public class DataFilterPanel : ContentView
         return picker;
     }
 
-    /// <summary>Creates a value editor for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
+    /// <summary>Creates the value editor that matches the editor kind of a descriptor.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
     /// <returns>The value editor.</returns>
     private View CreateValueEditor(FilterDescriptor descriptor) =>
         descriptor.EditorKind switch
@@ -442,8 +443,8 @@ public class DataFilterPanel : ContentView
             _ => CreateTextEditor(descriptor, Keyboard.Text),
         };
 
-    /// <summary>Creates a text editor for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
+    /// <summary>Creates a text box that stores its text as the filter value.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
     /// <param name="keyboard">The keyboard type.</param>
     /// <returns>The editor.</returns>
     private Entry CreateTextEditor(FilterDescriptor descriptor, Keyboard keyboard)
@@ -454,8 +455,8 @@ public class DataFilterPanel : ContentView
         return entry;
     }
 
-    /// <summary>Creates a boolean editor for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
+    /// <summary>Creates an on and off switch for a true or false filter value.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
     /// <returns>The editor.</returns>
     private Switch CreateBooleanEditor(FilterDescriptor descriptor)
     {
@@ -464,8 +465,8 @@ public class DataFilterPanel : ContentView
         return toggle;
     }
 
-    /// <summary>Creates a choice editor for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
+    /// <summary>Creates a list for choosing one of the values of a descriptor.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
     /// <returns>The editor.</returns>
     private Picker CreateChoiceEditor(FilterDescriptor descriptor)
     {
@@ -481,8 +482,8 @@ public class DataFilterPanel : ContentView
         return picker;
     }
 
-    /// <summary>Creates a date editor for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
+    /// <summary>Creates a date picker, which shows today when the filter has no date value.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
     /// <returns>The editor.</returns>
     private DatePicker CreateDateEditor(FilterDescriptor descriptor)
     {
@@ -493,9 +494,9 @@ public class DataFilterPanel : ContentView
         return picker;
     }
 
-    /// <summary>Applies a selected operator value.</summary>
-    /// <param name="descriptor">The descriptor.</param>
-    /// <param name="picker">The picker.</param>
+    /// <summary>Stores the operator chosen in the list. An invalid selection is ignored.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
+    /// <param name="picker">The operator list.</param>
     private void ApplySelectedOperator(FilterDescriptor descriptor, Picker picker)
     {
         if (picker.SelectedIndex < 0 || picker.SelectedIndex >= descriptor.SupportedOperators.Count)
@@ -506,9 +507,9 @@ public class DataFilterPanel : ContentView
         _selectedOperators[descriptor.Key] = descriptor.SupportedOperators[picker.SelectedIndex];
     }
 
-    /// <summary>Applies a selected choice value.</summary>
-    /// <param name="descriptor">The descriptor.</param>
-    /// <param name="picker">The picker.</param>
+    /// <summary>Stores the value chosen in the list. An invalid selection is ignored.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
+    /// <param name="picker">The value list.</param>
     private void ApplySelectedChoice(FilterDescriptor descriptor, Picker picker)
     {
         if (picker.SelectedIndex < 0 || picker.SelectedIndex >= (descriptor.Choices?.Count ?? 0))
@@ -519,26 +520,26 @@ public class DataFilterPanel : ContentView
         _ = SetFilterValue(descriptor.Key, descriptor.Choices![picker.SelectedIndex]);
     }
 
-    /// <summary>Gets the current editor value for a descriptor.</summary>
-    /// <param name="descriptor">The descriptor.</param>
-    /// <param name="state">The state.</param>
-    /// <returns>The value.</returns>
+    /// <summary>Gets the pending value of a filter, or else the expression value or default value.</summary>
+    /// <param name="descriptor">The filter descriptor.</param>
+    /// <param name="state">The filter state, or <see langword="null"/>.</param>
+    /// <returns>The value for the editor, which may be null.</returns>
     private object? GetEditorValue(FilterDescriptor descriptor, DataFilterPanelState? state) =>
         _editedValues.TryGetValue(descriptor.Key, out var value)
             ? value
             : GetExpressionValue(descriptor, state) ?? descriptor.DefaultValue;
 
-    /// <summary>Determines whether filters can be applied.</summary>
-    /// <returns><c>true</c> when filters can be applied.</returns>
+    /// <summary>Checks whether filters can be applied.</summary>
+    /// <returns><c>true</c> when no apply is in progress and there are pending values or the state allows applying; otherwise, <c>false</c>.</returns>
     private bool CanApplyFilters() =>
         FilterPanelState?.IsApplying != true
         && (_editedValues.Count > 0 || FilterPanelState?.CanApply == true);
 
-    /// <summary>Determines whether filters can be cleared.</summary>
-    /// <returns><c>true</c> when filters can be cleared.</returns>
+    /// <summary>Checks whether filters can be cleared.</summary>
+    /// <returns><c>true</c> when the filter state allows clearing; otherwise, <c>false</c>.</returns>
     private bool CanClearFilters() => FilterPanelState?.CanClear == true;
 
-    /// <summary>Refreshes native button command bindings and payloads.</summary>
+    /// <summary>Updates the commands, command parameters and enabled state of the buttons.</summary>
     private void RefreshCommandTargets()
     {
         var queryState = CreateQueryState();
@@ -552,7 +553,7 @@ public class DataFilterPanel : ContentView
         _clearButton.IsEnabled = CanClearFilters() && ClearFiltersCommand?.CanExecute(state) == true;
     }
 
-    /// <summary>Updates button and command availability.</summary>
+    /// <summary>Updates the buttons and tells command listeners that availability may have changed.</summary>
     private void RaiseCommandAvailability()
     {
         RefreshCommandTargets();
@@ -560,9 +561,9 @@ public class DataFilterPanel : ContentView
         (ClearCommand as PanelCommand)?.RaiseCanExecuteChanged();
     }
 
-    /// <summary>Command wrapper for panel actions.</summary>
-    /// <param name="execute">The action to execute.</param>
-    /// <param name="canExecute">The command guard.</param>
+    /// <summary>A command that runs a panel action.</summary>
+    /// <param name="execute">The action to run.</param>
+    /// <param name="canExecute">The check that says whether the action may run.</param>
     private sealed class PanelCommand(Func<bool> execute, Func<bool> canExecute) : ICommand
     {
         /// <inheritdoc />
@@ -575,7 +576,7 @@ public class DataFilterPanel : ContentView
         /// <inheritdoc />
         public void Execute(object? parameter) => _ = execute();
 
-        /// <summary>Raises command availability changes.</summary>
+        /// <summary>Raises <see cref="CanExecuteChanged"/>.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }

@@ -4,6 +4,6 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>ColorControlsViewModel member.</summary>
+/// <summary>Represents the view model for the gallery page that groups the color selection controls.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class ColorControlsViewModel : RxObject;

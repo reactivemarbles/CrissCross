@@ -8,18 +8,19 @@ using ReactiveUI;
 
 namespace CrissCross.WPF.UI.Gallery.Views;
 
-/// <summary>Interaction logic for ButtonsView.xaml.</summary>
+/// <summary>Represents the gallery page that shows WPF and CrissCross buttons, including drop-down, toggle, bezel and gel buttons.</summary>
 [System.Diagnostics.DebuggerDisplay("ButtonsView: {BindingRoot}")]
 public partial class ButtonsView : IViewFor<ButtonsViewModel>
 {
-    /// <summary>The view model dependency property.</summary>
+    /// <summary>Identifies the <see cref="ViewModel"/> dependency property. Its default value is <see langword="null"/>.</summary>
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
         typeof(ButtonsViewModel),
         typeof(ButtonsView),
         new(null));
 
-    /// <summary>Initializes a new instance of the <see cref="ButtonsView"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ButtonsView"/> class.
+    /// While the view is active, each click on the bezel button changes whether the bezel toggle button is checked.</summary>
     public ButtonsView()
     {
         InitializeComponent();
@@ -36,7 +37,7 @@ public partial class ButtonsView : IViewFor<ButtonsViewModel>
         });
     }
 
-    /// <summary>Gets the binding root view model.</summary>
+    /// <summary>Gets the same object as <see cref="ViewModel"/>, which the debugger display shows. It can be <see langword="null"/>.</summary>
     public ButtonsViewModel? BindingRoot => ViewModel;
 
     /// <inheritdoc/>

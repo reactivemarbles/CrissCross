@@ -20,13 +20,12 @@ namespace CrissCross.Maui.Plot;
 #endif
 
 /// <summary>
-/// Provides UI functionality for displaying and managing axis lines on a MAUI plot, supporting both horizontal and
-/// vertical orientations with customizable appearance and reactive updates.
+/// Displays and manages a horizontal or vertical axis line on a <see cref="MauiPlot"/>. The line can stay at a fixed position
+/// or follow position updates from an observable.
 /// </summary>
-/// <remarks>AxisLinesUI enables dynamic creation and updating of axis lines on a MauiPlot, allowing integration
-/// with observable data sources for real-time position changes. The class supports customization of line style, color,
-/// label text, and axis selection. It is intended for use on cross-platform desktops and manages resources appropriately
-/// through disposal. Thread safety is considered when updating UI elements via observables.</remarks>
+/// <remarks>You can set the line pattern, color, label text and axis number. The class is intended for use on cross-platform
+/// desktops. Position updates from an observable are applied on the main thread. Dispose of the instance to release its
+/// resources.</remarks>
 [System.Diagnostics.DebuggerDisplay("AxisLinesUI: {Plot}")]
 public partial class AxisLinesUI : RxObject
 {
@@ -45,32 +44,31 @@ public partial class AxisLinesUI : RxObject
     /// <summary>The default axis-line label.</summary>
     private const string DefaultText = "---";
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance settings of the axis line, such as color, line width, name and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings = new();
 
-    /// <summary>Stores the line orientation value.</summary>
+    /// <summary>The orientation of the line, either "Horizontal" or "Vertical".</summary>
     [Reactive]
     private string _lineOrientation;
 
-    /// <summary>Stores the axis value.</summary>
+    /// <summary>The axis number given to the constructor. This class stores it but does not use it to draw the line.</summary>
     [Reactive]
     private int _axis;
 
-    /// <summary>Stores the label text value.</summary>
+    /// <summary>The text of the label on the axis line.</summary>
     [Reactive]
     private string _labelText;
 
-    /// <summary>Stores the line pattern1 value.</summary>
+    /// <summary>The pattern of the line, such as solid or dashed. Only horizontal lines apply it.</summary>
     [Reactive]
     private LinePattern _linePattern1;
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class, configuring axis lines on the
-    /// specified plot with. customizable orientation, appearance, and label text. Subscribes to an observable to update
-    /// the axis line's position and name dynamically.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a horizontal blue line with the label "---" at position 0, and moves the line when the observable sends data.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="observable">The source of names and positions. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The pattern of the line.</param>
     public AxisLinesUI(
         MauiPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -79,11 +77,12 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a blue line with the label "---" and moves it when the observable sends data.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="observable">The source of names and positions. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
+    /// <param name="orientation">"Horizontal" or "Vertical", with that exact case. Any other value creates no line.</param>
     public AxisLinesUI(
         MauiPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -93,12 +92,13 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a blue line with the label "---" and moves it when the observable sends data.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="observable">The source of names and positions. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
+    /// <param name="orientation">"Horizontal" or "Vertical", with that exact case. Any other value creates no line.</param>
+    /// <param name="axis">The axis number to store in <c>Axis</c>.</param>
     public AxisLinesUI(
         MauiPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -109,13 +109,14 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The line pattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a line with the label "---" and moves it when the observable sends data.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="observable">The source of names and positions. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
+    /// <param name="orientation">"Horizontal" or "Vertical", with that exact case. Any other value creates no line.</param>
+    /// <param name="axis">The axis number to store in <c>Axis</c>.</param>
+    /// <param name="color">The name of a system color for the line, such as "Red".</param>
     public AxisLinesUI(
         MauiPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -127,14 +128,15 @@ public partial class AxisLinesUI : RxObject
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="orientation">The orientation value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="text">The text value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a line at position 0 and moves it when the observable sends data.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="observable">The source of names and positions. Items with an empty name or a null position are ignored.</param>
+    /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
+    /// <param name="orientation">"Horizontal" or "Vertical", with that exact case. Any other value creates no line.</param>
+    /// <param name="axis">The axis number to store in <c>Axis</c>.</param>
+    /// <param name="color">The name of a system color for the line, such as "Red".</param>
+    /// <param name="text">The label text of the line.</param>
     public AxisLinesUI(
         MauiPlot plot,
         IObservable<(string? Name, double? Position)> observable,
@@ -163,57 +165,61 @@ public partial class AxisLinesUI : RxObject
         }
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class, adding a horizontal or vertical axis
-    /// line to the specified. plot at the given position with customizable appearance and label.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a horizontal blue line with the label "---" at a fixed position.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="position">The Y coordinate of the line, in plot units.</param>
+    /// <param name="linePattern">The pattern of the line.</param>
     public AxisLinesUI(MauiPlot plot, double position, in LinePattern linePattern)
         : this(plot, position, in linePattern, DefaultOrientation)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a blue line with the label "---" at a fixed position.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="position">The coordinate of the line: Y for a horizontal line, X for a vertical line.</param>
+    /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
+    /// <param name="type">The orientation, "Horizontal" or "Vertical", with that exact case. Any other value creates no line.</param>
     public AxisLinesUI(MauiPlot plot, double position, in LinePattern linePattern, string type)
         : this(plot, position, in linePattern, type, 0)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a blue line with the label "---" at a fixed position.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="position">The coordinate of the line: Y for a horizontal line, X for a vertical line.</param>
+    /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
+    /// <param name="type">The orientation, "Horizontal" or "Vertical", with that exact case. Any other value creates no line.</param>
+    /// <param name="axis">The axis number to store in <c>Axis</c>.</param>
     public AxisLinesUI(MauiPlot plot, double position, in LinePattern linePattern, string type, int axis)
         : this(plot, position, in linePattern, type, axis, DefaultColor)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a line with the label "---" at a fixed position.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="position">The coordinate of the line: Y for a horizontal line, X for a vertical line.</param>
+    /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
+    /// <param name="type">The orientation, "Horizontal" or "Vertical", with that exact case. Any other value creates no line.</param>
+    /// <param name="axis">The axis number to store in <c>Axis</c>.</param>
+    /// <param name="color">The name of a system color for the line, such as "Red".</param>
     public AxisLinesUI(MauiPlot plot, double position, in LinePattern linePattern, string type, int axis, string color)
         : this(plot, position, in linePattern, type, axis, color, DefaultText)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="position">The position value.</param>
-    /// <param name="linePattern">The linePattern value.</param>
-    /// <param name="type">The type value.</param>
-    /// <param name="axis">The axis value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="text">The text value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AxisLinesUI"/> class.
+    /// It adds a line at a fixed position.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="position">The coordinate of the line: Y for a horizontal line, X for a vertical line.</param>
+    /// <param name="linePattern">The pattern of the line. Only horizontal lines apply it.</param>
+    /// <param name="type">The orientation, "Horizontal" or "Vertical", with that exact case. Any other value creates no line.</param>
+    /// <param name="axis">The axis number to store in <c>Axis</c>.</param>
+    /// <param name="color">The name of a system color for the line, such as "Red".</param>
+    /// <param name="text">The label text of the line.</param>
     public AxisLinesUI(
         MauiPlot plot,
         double position,
@@ -246,11 +252,11 @@ public partial class AxisLinesUI : RxObject
     public MauiPlot Plot { get; set; }
 
     /// <summary>Gets or sets the visual properties of the axis line, such as color, thickness, and style.</summary>
-    /// <remarks>Set this property to customize the appearance of the axis line in the chart. If the value is
-    /// <see langword="null"/>, the axis line will not be displayed.</remarks>
+    /// <remarks>Set properties on this object to customize the appearance of the axis line in the chart. The value is
+    /// <see langword="null"/> when no line has been created. Setting the property to null does not remove a line from the plot.</remarks>
     public AxisLine? AxisLine { get; set; }
 
-    /// <summary>Adds a vertical line to the plot at the specified position.</summary>
+    /// <summary>Adds a vertical line to the plot at x-coordinate 0.</summary>
     /// <remarks>The line's appearance, including color and width, is determined by the current chart
     /// settings. The line will display the label text specified by the LabelText property.</remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -265,9 +271,9 @@ public partial class AxisLinesUI : RxObject
         AxisLine.LabelText = LabelText;
     }
 
-    /// <summary>Adds a horizontal line to the plot at the specified vertical position.</summary>
-    /// <remarks>The line's appearance, including color, width, label text, and alignment, is determined by
-    /// the current chart settings. Use this method to highlight a specific value or threshold on the plot.</remarks>
+    /// <summary>Adds a horizontal line to the plot at y-coordinate 0.</summary>
+    /// <remarks>The chart settings set the color and width. <c>LabelText</c> sets the label, which is centred, and
+    /// <c>LinePattern1</c> sets the pattern. Use this method to highlight a specific value or threshold on the plot.</remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CreateHorizontalLine() => CreateHorizontalLine(0.0);
 
@@ -283,8 +289,9 @@ public partial class AxisLinesUI : RxObject
         AxisLine.LinePattern = LinePattern1;
     }
 
-    /// <summary>Provides the UpdateAxisLineSubscription member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Subscribes to position updates and applies each one to the axis line on the main thread.
+    /// The plot is refreshed unless the chart settings are paused. A line must exist before data arrives.</summary>
+    /// <param name="observable">The source of names and positions. Items with an empty name or a null position are ignored.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateAxisLineSubscription(IObservable<(string? Name, double? Position)> observable) =>
         observable
@@ -311,8 +318,8 @@ public partial class AxisLinesUI : RxObject
             })
             .DisposeWith(Disposables);
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases the resources of the axis line, including its chart settings.</summary>
+    /// <param name="disposing"><c>true</c> to release managed resources; otherwise, <c>false</c>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

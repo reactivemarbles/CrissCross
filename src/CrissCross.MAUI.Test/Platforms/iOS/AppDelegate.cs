@@ -9,12 +9,12 @@ using Foundation;
 
 namespace CrissCross.MAUI.Test
 {
-    /// <summary>AppDelegate member.</summary>
+    /// <summary>The iOS application delegate that starts the .NET Multi-platform App UI (MAUI) test app.</summary>
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate
     {
-        /// <summary>Creates the maui application.</summary>
-        /// <returns>A MauiApp.</returns>
+        /// <summary>Creates and configures the MAUI app.</summary>
+        /// <returns>The configured app that <c>MauiProgram</c> builds.</returns>
         protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
     }
 }

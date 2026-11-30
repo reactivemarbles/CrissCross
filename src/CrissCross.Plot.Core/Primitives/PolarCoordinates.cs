@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot;
 
-/// <summary>Represents a point in polar coordinate space.</summary>
+/// <summary>Represents a point by polar coordinates, which are a distance from an origin and an angle around it.</summary>
 /// <param name="radius">The distance from the origin.</param>
 /// <param name="angle">The direction from the origin.</param>
 [System.Diagnostics.DebuggerDisplay("PolarCoordinates: {Radius}")]
@@ -17,7 +17,7 @@ public struct PolarCoordinates(double radius, Angle angle) : IEquatable<PolarCoo
     /// <summary>Gets or sets the direction from the origin.</summary>
     public Angle Angle { get; set; } = angle;
 
-    /// <summary>Gets the equivalent Cartesian coordinates.</summary>
+    /// <summary>Gets the equivalent Cartesian (X and Y) coordinates. This property is obsolete and causes a compile error. Use <see cref="ToCartesian()"/>.</summary>
     [Obsolete("use ToCartesian()", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "This obsolete public member is retained for API compatibility; callers are directed to ToCartesian().")]
     public readonly Coordinates CartesianCoordinates => ToCartesian();

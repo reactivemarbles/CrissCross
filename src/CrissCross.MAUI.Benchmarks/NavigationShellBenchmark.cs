@@ -12,21 +12,21 @@ using Splat;
 
 namespace CrissCross.MAUI.Benchmarks;
 
-/// <summary>NavigationShellBenchmark member.</summary>
+/// <summary>Benchmarks the time and memory used by <c>NavigationShell</c> navigation and history operations.</summary>
 [System.Diagnostics.DebuggerDisplay("NavigationShellBenchmark: {_host}")]
 [MemoryDiagnoser]
 public partial class NavigationShellBenchmark : IDisposable
 {
-    /// <summary>Provides the _host member.</summary>
+    /// <summary>The shell under test, or <see langword="null"/> when no state exists.</summary>
     private NavigationShell? _host;
 
-    /// <summary>Provides the _dummyViewModel member.</summary>
+    /// <summary>The view model used for navigation, or <see langword="null"/> when no state exists.</summary>
     private IRxObject? _dummyViewModel;
 
-    /// <summary>Provides the _disposedValue member.</summary>
+    /// <summary>Set to 1 after disposal, so that cleanup through disposal runs only once.</summary>
     private int _disposedValue;
 
-    /// <summary>Setups this instance.</summary>
+    /// <summary>Creates a new shell and view model before the benchmark runs.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [GlobalSetup]
     public void Setup() => ResetState();
@@ -51,32 +51,32 @@ public partial class NavigationShellBenchmark : IDisposable
     [GlobalCleanup]
     public void Cleanup() => DisposeState();
 
-    /// <summary>Navigates this instance.</summary>
+    /// <summary>Measures navigation by view model type key.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void Navigate() => _host?.Navigate(new NavigationKeyRequest<DummyRxObject>());
 
-    /// <summary>Navigates the with instance.</summary>
+    /// <summary>Measures navigation with an existing view model instance.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void NavigateWithInstance() => _host?.Navigate(_dummyViewModel!);
 
-    /// <summary>Navigates the and reset.</summary>
+    /// <summary>Measures navigation by view model type key that also resets the history.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void NavigateAndReset() => _host?.NavigateAndReset(new NavigationKeyRequest<DummyRxObject>());
 
-    /// <summary>Navigates the back.</summary>
+    /// <summary>Measures navigation back.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void NavigateBack() => _host?.NavigateBack();
 
-    /// <summary>Clears the history.</summary>
+    /// <summary>Measures clearing the navigation history.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Benchmark]
     public void ClearHistory() => _host?.ClearHistory();
 
-    /// <summary>Provides the Dispose member.</summary>
+    /// <summary>Releases the shell and view model held by the benchmark.</summary>
     public void Dispose()
     {
         // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
@@ -124,18 +124,18 @@ public partial class NavigationShellBenchmark : IDisposable
         _dummyViewModel = null;
     }
 
-    /// <summary>Dummy implementation of IRxObject for benchmarking.</summary>
+    /// <summary>Dummy implementation of IRxObject for benchmarking. It raises no notifications.</summary>
     [System.Diagnostics.DebuggerDisplay("DummyRxObject: {DisplayName}")]
     public sealed partial class DummyRxObject : IRxObject
     {
-        /// <summary>Provides the PropertyChanged member.</summary>
+        /// <summary>Occurs when a property changes. This dummy ignores handlers and never raises the event.</summary>
         public event PropertyChangedEventHandler? PropertyChanged
         {
             add { }
             remove { }
         }
 
-        /// <summary>Gets or sets the value.</summary>
+        /// <summary>Occurs before a property changes. This dummy ignores handlers and never raises the event.</summary>
         public event PropertyChangingEventHandler? PropertyChanging
         {
             add { }
@@ -151,44 +151,44 @@ public partial class NavigationShellBenchmark : IDisposable
         /// <summary>Gets a value indicating whether this object has been disposed.</summary>
         public bool IsDisposed { get; private set; }
 
-        /// <summary>Gets the value.</summary>
+        /// <summary>Gets an empty stream of thrown exceptions.</summary>
         public IObservable<Exception> ThrownExceptions => Observable.Empty<Exception>();
 
-        /// <summary>Gets the value.</summary>
+        /// <summary>Gets an empty stream of changing notifications.</summary>
         public IObservable<IReactivePropertyChangedEventArgs<IReactiveObject>> Changing =>
             Observable.Empty<IReactivePropertyChangedEventArgs<IReactiveObject>>();
 
-        /// <summary>Gets changed notifications.</summary>
+        /// <summary>Gets an empty stream of changed notifications.</summary>
         public IObservable<IReactivePropertyChangedEventArgs<IReactiveObject>> Changed =>
             Observable.Empty<IReactivePropertyChangedEventArgs<IReactiveObject>>();
 
-        /// <summary>Provides the Dispose member.</summary>
+        /// <summary>Marks this object as disposed.</summary>
         public void Dispose() => IsDisposed = true;
 
-        /// <summary>Provides the SuppressChangeNotifications member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Returns a handle that does nothing, because this dummy sends no notifications.</summary>
+        /// <returns>An empty disposable.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable SuppressChangeNotifications() => EmptyDisposable.Instance;
 
-        /// <summary>Provides the RaisePropertyChanging member.</summary>
-        /// <param name="args">The args value.</param>
+        /// <summary>Ignores a request to raise the property changing event.</summary>
+        /// <param name="args">The event data, which is not used.</param>
         public void RaisePropertyChanging(PropertyChangingEventArgs args) { }
 
-        /// <summary>Provides the RaisePropertyChanged member.</summary>
-        /// <param name="args">The args value.</param>
+        /// <summary>Ignores a request to raise the property changed event.</summary>
+        /// <param name="args">The event data, which is not used.</param>
         public void RaisePropertyChanged(PropertyChangedEventArgs args) { }
 
-        /// <summary>Provides the WhenNavigatedFrom member.</summary>
-        /// <param name="e">The args value.</param>
+        /// <summary>Does nothing when navigation leaves this view model.</summary>
+        /// <param name="e">The navigation data, which is not used.</param>
         public void WhenNavigatedFrom(IViewModelNavigationEventArgs e) { }
 
-        /// <summary>Provides the WhenNavigatedTo member.</summary>
-        /// <param name="e">The args value.</param>
-        /// <param name="disposables">The disposables value.</param>
+        /// <summary>Does nothing when navigation arrives at this view model.</summary>
+        /// <param name="e">The navigation data, which is not used.</param>
+        /// <param name="disposables">The collection for resources tied to this visit, which is not used.</param>
         public void WhenNavigatedTo(IViewModelNavigationEventArgs e, CompositeDisposable disposables) { }
 
-        /// <summary>Provides the WhenNavigating member.</summary>
-        /// <param name="e">The args value.</param>
+        /// <summary>Does nothing before navigation, so the request is never cancelled here.</summary>
+        /// <param name="e">The navigation data, which is not used.</param>
         public void WhenNavigating(IViewModelNavigatingEventArgs e) { }
     }
 }

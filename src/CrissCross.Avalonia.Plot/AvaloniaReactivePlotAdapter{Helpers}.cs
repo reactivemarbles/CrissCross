@@ -140,6 +140,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter
     /// <param name="plottable">The plottable to update.</param>
     /// <param name="name">The series name.</param>
     /// <param name="showInLegend">Whether the label is visible in the legend.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The plottable is not a scatter, bar or lollipop plot, so legend text cannot be set.</exception>
     private static void SetLegendText(IPlottable plottable, string name, bool showInLegend)
     {
         var legendText = showInLegend ? name : string.Empty;
@@ -168,7 +169,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter
     }
 
     /// <summary>Resolves a named or hexadecimal series color.</summary>
-    /// <param name="colorName">The color value.</param>
+    /// <param name="colorName">A color name, or a hexadecimal color code that starts with <c>#</c>. An unknown name gives white.</param>
     /// <returns>The CrissCross.Plot color.</returns>
     private static Color ResolveColor(string colorName)
     {

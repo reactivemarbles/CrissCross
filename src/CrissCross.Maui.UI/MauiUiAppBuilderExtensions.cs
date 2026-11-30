@@ -19,12 +19,13 @@ namespace CrissCross.Maui.UI;
 /// <summary>Provides registration helpers for CrissCross MAUI UI resources.</summary>
 public static class MauiUiAppBuilderExtensions
 {
-    /// <summary>Provides extension members for MAUI application builders.</summary>
-    /// <param name="builder">The builder value.</param>
+    /// <summary>Adds CrissCross MAUI UI setup methods to a MAUI app builder.</summary>
+    /// <param name="builder">The MAUI app builder to configure.</param>
     extension(MauiAppBuilder builder)
     {
-        /// <summary>Provides the UseCrissCrossMauiUi member.</summary>
-        /// <returns>The supplied builder for fluent composition.</returns>
+        /// <summary>Registers the fonts that CrissCross MAUI UI uses: <c>OpenSans-Regular.ttf</c> with the alias <c>OpenSansRegular</c>.</summary>
+        /// <returns>The same builder, so that you can chain more calls.</returns>
+        /// <exception cref="ArgumentNullException">The builder is <see langword="null"/>.</exception>
         public MauiAppBuilder UseCrissCrossMauiUi()
         {
             ArgumentNullException.ThrowIfNull(builder);
@@ -32,12 +33,16 @@ public static class MauiUiAppBuilderExtensions
         }
     }
 
-    /// <summary>Provides extension members for MAUI resource dictionaries.</summary>
-    /// <param name="resources">The resources value.</param>
+    /// <summary>Adds methods that load CrissCross MAUI UI styles and theme colors into a resource dictionary.</summary>
+    /// <param name="resources">The resource dictionary to update.</param>
     extension(ResourceDictionary resources)
     {
-        /// <summary>Provides the UseCrissCrossMauiUiResources member.</summary>
-        /// <returns>The supplied resource dictionary.</returns>
+        /// <summary>
+        /// Adds the base CrissCross resources and a theme that follows the application's requested theme (light or dark).
+        /// The theme changes when the requested theme changes. If there is no current application, the light theme is used and no changes are followed.
+        /// </summary>
+        /// <returns>The same resource dictionary.</returns>
+        /// <exception cref="ArgumentNullException">The resource dictionary is <see langword="null"/>.</exception>
         public ResourceDictionary UseCrissCrossMauiUiResources()
         {
             ArgumentNullException.ThrowIfNull(resources);
@@ -46,9 +51,14 @@ public static class MauiUiAppBuilderExtensions
             return resources;
         }
 
-        /// <summary>Provides the UseCrissCrossMauiUiResources member for a concrete theme snapshot.</summary>
-        /// <param name="themeState">The shared theme preference snapshot.</param>
-        /// <returns>The supplied resource dictionary.</returns>
+        /// <summary>
+        /// Adds the base CrissCross resources and the theme described by a saved theme preference.
+        /// For the system choice, the effective choice is applied first, then the theme follows later changes to the application's requested theme.
+        /// Any other choice applies the effective choice and stops following changes.
+        /// </summary>
+        /// <param name="themeState">The theme preference. If <see langword="null"/>, the theme follows the application's requested theme.</param>
+        /// <returns>The same resource dictionary.</returns>
+        /// <exception cref="ArgumentNullException">The resource dictionary is <see langword="null"/>.</exception>
         public ResourceDictionary UseCrissCrossMauiUiResources(ThemePreferenceState? themeState)
         {
             if (themeState is null)
@@ -67,9 +77,13 @@ public static class MauiUiAppBuilderExtensions
             return resources.UseCrissCrossMauiUiResources(themeState.EffectiveChoice);
         }
 
-        /// <summary>Provides the UseCrissCrossMauiUiResources member for a concrete theme choice.</summary>
-        /// <param name="themeChoice">The requested theme choice.</param>
-        /// <returns>The supplied resource dictionary.</returns>
+        /// <summary>
+        /// Adds the base CrissCross resources and the chosen theme, replacing any CrissCross theme added before.
+        /// A fixed choice stops the dictionary following the application's requested theme. The system choice follows it.
+        /// </summary>
+        /// <param name="themeChoice">The theme to apply: system, light, dark or high contrast. Unrecognised values use the light theme.</param>
+        /// <returns>The same resource dictionary.</returns>
+        /// <exception cref="ArgumentNullException">The resource dictionary is <see langword="null"/>.</exception>
         public ResourceDictionary UseCrissCrossMauiUiResources(ThemeChoice themeChoice)
         {
             ArgumentNullException.ThrowIfNull(resources);
@@ -86,11 +100,11 @@ public static class MauiUiAppBuilderExtensions
         }
     }
 
-    /// <summary>Stores weak resource theme subscriptions without rooting resource dictionaries.</summary>
+    /// <summary>Links each resource dictionary to its theme change subscription, without keeping the dictionary in memory.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ResourceDictionary, MauiUiThemeSubscription> ThemeSubscriptions = new();
 
-    /// <summary>Adds the base MAUI UI resource dictionary when it is not already present.</summary>
-    /// <param name="resources">The target resources.</param>
+    /// <summary>Adds the base CrissCross MAUI UI resource dictionary if it is not already merged.</summary>
+    /// <param name="resources">The resource dictionary to update.</param>
     private static void EnsureBaseResources(ResourceDictionary resources)
     {
         foreach (var dictionary in resources.MergedDictionaries)
@@ -104,10 +118,10 @@ public static class MauiUiAppBuilderExtensions
         resources.MergedDictionaries.Add(new CrissCrossMauiUi());
     }
 
-    /// <summary>Applies system-following resources and subscribes weakly to requested theme changes when an application exists.</summary>
-    /// <param name="resources">The target resources.</param>
-    /// <param name="fallbackChoice">The fallback concrete choice used when no application is available.</param>
-    /// <param name="useApplicationTheme">A value indicating whether to use the current application requested theme immediately.</param>
+    /// <summary>Applies a theme and, if there is a current application, follows its requested theme changes through a weak subscription.</summary>
+    /// <param name="resources">The resource dictionary to update.</param>
+    /// <param name="fallbackChoice">The theme to apply when there is no current application, or when <paramref name="useApplicationTheme"/> is <see langword="false"/>.</param>
+    /// <param name="useApplicationTheme"><see langword="true"/> to apply the current application's requested theme straight away.</param>
     private static void UseSystemThemeResources(ResourceDictionary resources, ThemeChoice fallbackChoice, bool useApplicationTheme)
     {
         RemoveSystemThemeSubscription(resources);
@@ -122,9 +136,9 @@ public static class MauiUiAppBuilderExtensions
         ApplyThemeResources(resources, fallbackChoice);
     }
 
-    /// <summary>Applies the active semantic-token dictionary for the requested concrete theme.</summary>
-    /// <param name="resources">The target resources.</param>
-    /// <param name="themeChoice">The concrete theme choice.</param>
+    /// <summary>Replaces any CrissCross theme dictionary with the one for the chosen theme.</summary>
+    /// <param name="resources">The resource dictionary to update.</param>
+    /// <param name="themeChoice">The theme to apply. Values other than dark and high contrast apply the light theme.</param>
     private static void ApplyThemeResources(ResourceDictionary resources, ThemeChoice themeChoice)
     {
         RemoveThemeOverrideResources(resources);
@@ -137,8 +151,8 @@ public static class MauiUiAppBuilderExtensions
         resources.MergedDictionaries.Add(themeResources);
     }
 
-    /// <summary>Removes the system theme subscription for a resource dictionary.</summary>
-    /// <param name="resources">The target resources.</param>
+    /// <summary>Stops a resource dictionary following theme changes. Does nothing if it has no subscription.</summary>
+    /// <param name="resources">The resource dictionary to unsubscribe.</param>
     private static void RemoveSystemThemeSubscription(ResourceDictionary resources)
     {
         if (!ThemeSubscriptions.TryGetValue(resources, out var subscription))
@@ -150,8 +164,8 @@ public static class MauiUiAppBuilderExtensions
         _ = ThemeSubscriptions.Remove(resources);
     }
 
-    /// <summary>Removes explicit theme override dictionaries before the next choice is applied.</summary>
-    /// <param name="resources">The target resources.</param>
+    /// <summary>Removes all CrissCross theme dictionaries so that a new theme can be added.</summary>
+    /// <param name="resources">The resource dictionary to update.</param>
     private static void RemoveThemeOverrideResources(ResourceDictionary resources)
     {
         var dictionaries = new List<ResourceDictionary>();
@@ -169,29 +183,29 @@ public static class MauiUiAppBuilderExtensions
         }
     }
 
-    /// <summary>Resolves a MAUI app theme to the shared concrete theme choice.</summary>
+    /// <summary>Converts a MAUI app theme to a CrissCross theme choice.</summary>
     /// <param name="theme">The MAUI app theme.</param>
-    /// <returns>The shared concrete theme choice.</returns>
+    /// <returns>The dark choice for the dark app theme; otherwise, the light choice.</returns>
     private static ThemeChoice ResolveThemeChoice(AppTheme theme) => theme == AppTheme.Dark ? ThemeChoice.Dark : ThemeChoice.Light;
 
-    /// <summary>Gets whether the dictionary is a theme override dictionary controlled by CrissCross.</summary>
-    /// <param name="dictionary">The candidate resource dictionary.</param>
-    /// <returns><c>true</c> when the dictionary is a CrissCross theme override dictionary.</returns>
+    /// <summary>Checks whether a dictionary is a CrissCross light, dark or high contrast theme.</summary>
+    /// <param name="dictionary">The resource dictionary to check.</param>
+    /// <returns><c>true</c> when the dictionary is a CrissCross theme dictionary; otherwise, <c>false</c>.</returns>
     private static bool IsThemeOverrideDictionary(ResourceDictionary dictionary) =>
         dictionary is CrissCrossMauiLightTheme or CrissCrossMauiDarkTheme or CrissCrossMauiHighContrastTheme;
 
-    /// <summary>Tracks a system-theme registration without keeping the target resource dictionary alive.</summary>
+    /// <summary>Updates one resource dictionary when the application's requested theme changes, without keeping the dictionary in memory.</summary>
     private sealed class MauiUiThemeSubscription : IDisposable
     {
-        /// <summary>Stores the subscribed resource dictionary without rooting it.</summary>
+        /// <summary>A weak reference to the resource dictionary, so that it can still be garbage collected.</summary>
         private readonly WeakReference<ResourceDictionary> _resources;
 
-        /// <summary>Stores the subscribed application without creating a cycle back to the event source.</summary>
+        /// <summary>A weak reference to the application, so that the subscription does not keep the event source in memory.</summary>
         private readonly WeakReference<Application> _application;
 
-        /// <summary>Initializes a new instance of the <see cref="MauiUiThemeSubscription"/> class.</summary>
-        /// <param name="resources">The subscribed resources.</param>
-        /// <param name="application">The application that raises requested-theme changes.</param>
+        /// <summary>Initializes a new instance of the <see cref="MauiUiThemeSubscription"/> class. It subscribes to theme changes straight away.</summary>
+        /// <param name="resources">The resource dictionary to update when the theme changes.</param>
+        /// <param name="application">The application that raises requested theme changes.</param>
         public MauiUiThemeSubscription(ResourceDictionary resources, Application application)
         {
             _resources = new(resources);
@@ -199,7 +213,7 @@ public static class MauiUiAppBuilderExtensions
             application.RequestedThemeChanged += HandleRequestedThemeChanged;
         }
 
-        /// <summary>Unsubscribes from the requested-theme event.</summary>
+        /// <summary>Unsubscribes from the requested theme change event, if the application still exists.</summary>
         public void Dispose()
         {
             if (!_application.TryGetTarget(out var application))
@@ -210,9 +224,9 @@ public static class MauiUiAppBuilderExtensions
             application.RequestedThemeChanged -= HandleRequestedThemeChanged;
         }
 
-        /// <summary>Updates the active theme dictionary when the operating system requested theme changes.</summary>
-        /// <param name="sender">The event source.</param>
-        /// <param name="args">The requested-theme change arguments.</param>
+        /// <summary>Applies the light or dark theme when the requested theme changes. Unsubscribes if the resource dictionary has been garbage collected.</summary>
+        /// <param name="sender">The application that raised the event.</param>
+        /// <param name="args">The event data. This method does not use it.</param>
         private void HandleRequestedThemeChanged(object? sender, AppThemeChangedEventArgs args)
         {
             _ = args;

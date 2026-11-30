@@ -12,51 +12,51 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Control that draws a symmetrical arc with rounded edges.</summary>
+/// <summary>A shape that draws a symmetrical arc with rounded ends. Angles are in degrees, and zero degrees is at the top.</summary>
 [System.Diagnostics.DebuggerDisplay("Arc: {StartAngle}")]
 public class Arc : Shape
 {
-    /// <summary>Identifies the <see cref="StartAngle"/> dependency property.</summary>
+    /// <summary>Identifies the <see cref="StartAngle"/> dependency property. The default value is 0.</summary>
     public static readonly StyledProperty<double> StartAngleProperty =
         AvaloniaProperty.Register<Arc, double>(nameof(StartAngle), 0.0);
 
-    /// <summary>Identifies the <see cref="EndAngle"/> dependency property.</summary>
+    /// <summary>Identifies the <see cref="EndAngle"/> dependency property. The default value is 0.</summary>
     public static readonly StyledProperty<double> EndAngleProperty =
         AvaloniaProperty.Register<Arc, double>(nameof(EndAngle), 0.0);
 
-    /// <summary>Identifies the <see cref="SweepDirection"/> dependency property.</summary>
+    /// <summary>Identifies the <see cref="SweepDirection"/> dependency property. The default value is clockwise.</summary>
     public static readonly StyledProperty<SweepDirection> SweepDirectionProperty =
         AvaloniaProperty.Register<Arc, SweepDirection>(nameof(SweepDirection), SweepDirection.Clockwise);
 
-    /// <summary>Provides the Arc member.</summary>
+    /// <summary>Initializes static members of the <see cref="Arc"/> class. Angle and direction changes redraw the arc, and line ends are round by default.</summary>
     static Arc()
     {
         AffectsGeometry<Arc>(StartAngleProperty, EndAngleProperty, SweepDirectionProperty);
         StrokeLineCapProperty.OverrideDefaultValue<Arc>(PenLineCap.Round);
     }
 
-    /// <summary>Gets or sets the initial angle from which the arc will be drawn.</summary>
+    /// <summary>Gets or sets the angle where the arc starts, in degrees. Angles are measured from the top in the sweep direction.</summary>
     public double StartAngle
     {
         get => GetValue(StartAngleProperty);
         set => SetValue(StartAngleProperty, value);
     }
 
-    /// <summary>Gets or sets the final angle from which the arc will be drawn.</summary>
+    /// <summary>Gets or sets the angle where the arc ends, in degrees. The arc is drawn from the smaller of the two angles to the larger.</summary>
     public double EndAngle
     {
         get => GetValue(EndAngleProperty);
         set => SetValue(EndAngleProperty, value);
     }
 
-    /// <summary>Gets or sets the direction to where the arc will be drawn.</summary>
+    /// <summary>Gets or sets the direction in which the arc is drawn, clockwise or counterclockwise. The default is clockwise.</summary>
     public SweepDirection SweepDirection
     {
         get => GetValue(SweepDirectionProperty);
         set => SetValue(SweepDirectionProperty, value);
     }
 
-    /// <summary>Gets a value indicating whether one of the two larger arc sweeps is chosen.</summary>
+    /// <summary>Gets a value indicating whether the arc covers more than 180 degrees. The value updates when the arc shape is rebuilt.</summary>
     public bool IsLargeArc { get; private set; }
 
     /// <inheritdoc />
@@ -90,9 +90,9 @@ public class Arc : Shape
         return geometryStream;
     }
 
-    /// <summary>Draws a point on the coordinates of the given angle.</summary>
-    /// <param name="angle">The angle at which to create the point.</param>
-    /// <returns>A Point.</returns>
+    /// <summary>Calculates the point on the arc's ellipse at an angle.</summary>
+    /// <param name="angle">The angle in degrees, measured from the top in the sweep direction.</param>
+    /// <returns>The point, before the shape is shifted by half the stroke thickness.</returns>
     private Point PointAtAngle(double angle)
     {
         const double degreesInHalfCircle = 180.0;

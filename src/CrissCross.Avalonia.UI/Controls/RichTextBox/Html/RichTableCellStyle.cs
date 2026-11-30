@@ -25,21 +25,21 @@ internal sealed class RichTableCellStyle
     /// <summary>The index of the CSS left side.</summary>
     private const int LeftIndex = 3;
 
-    /// <summary>Gets the optional cell border thickness.</summary>
+    /// <summary>Gets the cell border thickness, or <see langword="null"/> when the cell style does not set it.</summary>
     internal Thickness? BorderThickness { get; private set; }
 
-    /// <summary>Gets the optional cell border color.</summary>
+    /// <summary>Gets the cell border color, or <see langword="null"/> when the cell style does not set it.</summary>
     internal IBrush? BorderBrush { get; private set; }
 
-    /// <summary>Gets the optional content padding.</summary>
+    /// <summary>Gets the space around the cell content, or <see langword="null"/> when the cell style does not set a usable value.</summary>
     internal Thickness? Padding { get; private set; }
 
-    /// <summary>Gets the vertical content alignment.</summary>
+    /// <summary>Gets the vertical content alignment. The default is top.</summary>
     internal VerticalAlignment Alignment { get; private set; } = VerticalAlignment.Top;
 
-    /// <summary>Reads cell styles in declaration order.</summary>
+    /// <summary>Reads the style attribute of a cell. A later declaration overrides an earlier one.</summary>
     /// <param name="cell">The source table cell.</param>
-    /// <returns>The supported visual properties.</returns>
+    /// <returns>The border, padding and alignment settings that are supported.</returns>
     internal static RichTableCellStyle Read(IElement cell)
     {
         var result = new RichTableCellStyle();
@@ -56,8 +56,8 @@ internal sealed class RichTableCellStyle
     }
 
     /// <summary>Reads a one-to-four-value CSS box declaration.</summary>
-    /// <param name="value">The CSS lengths.</param>
-    /// <returns>The supported nonnegative lengths.</returns>
+    /// <param name="value">One to four CSS lengths separated by spaces, in the order top, right, bottom, left.</param>
+    /// <returns>The thickness of each side, or <see langword="null"/> when there are no values or more than four. A length that cannot be read is 0.</returns>
     private static Thickness? ReadBox(string value)
     {
         var values = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -74,13 +74,13 @@ internal sealed class RichTableCellStyle
     }
 
     /// <summary>Reads a CSS length including zero.</summary>
-    /// <param name="value">The length.</param>
-    /// <returns>The supported nonnegative length.</returns>
+    /// <param name="value">The CSS length.</param>
+    /// <returns>The length, or 0 when it cannot be read.</returns>
     private static double ReadLength(string value) => CssDocumentValues.ParseLength(value, null) ?? 0;
 
     /// <summary>Reads a vertical content alignment value.</summary>
     /// <param name="value">The CSS alignment.</param>
-    /// <returns>The supported cell alignment.</returns>
+    /// <returns>Center for <c>middle</c>, bottom for <c>bottom</c>, and top for any other value.</returns>
     private static VerticalAlignment ReadAlignment(string value) => value.ToLowerInvariant() switch
     {
         "middle" => VerticalAlignment.Center,

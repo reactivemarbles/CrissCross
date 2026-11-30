@@ -16,7 +16,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the Clipboard members for <see cref="RichTextBox"/>.</summary>
+/// <summary>Contains the clipboard, drag and drop, save, load and template members of <see cref="RichTextBox"/>.</summary>
 public partial class RichTextBox
 {
     /// <summary>Copies the selection to the clipboard.</summary>
@@ -24,6 +24,10 @@ public partial class RichTextBox
     public void Copy() => CopyCommand.Execute(null);
 
     /// <summary>Copies the selection to the configured or platform clipboard.</summary>
+    /// <remarks>
+    /// Nothing happens when <c>CanCopy</c> is <see langword="false"/>.
+    /// A clipboard adapter that you set takes priority. The control also uses an adapter when the platform clipboard is not available.
+    /// </remarks>
     /// <returns>A task that completes when the clipboard write has finished.</returns>
     public async Task CopyToClipboardAsync()
     {
@@ -46,7 +50,8 @@ public partial class RichTextBox
     public void Cut() => CutCommand.Execute(null);
 
     /// <summary>Cuts the selection to the configured or platform clipboard.</summary>
-    /// <returns>A task that completes when the clipboard write has finished.</returns>
+    /// <remarks>The selection is removed after the copy finishes. Nothing happens when <c>CanCut</c> is <see langword="false"/>.</remarks>
+    /// <returns>A task that completes when the clipboard write has finished and the selection has been removed.</returns>
     public async Task CutToClipboardAsync()
     {
         if (!CanCut)
@@ -63,6 +68,10 @@ public partial class RichTextBox
     public void Paste() => PasteCommand.Execute(null);
 
     /// <summary>Pastes from the configured or platform clipboard.</summary>
+    /// <remarks>
+    /// Nothing happens when the control cannot be edited.
+    /// A clipboard adapter that you set takes priority. The control also uses an adapter when the platform clipboard is not available.
+    /// </remarks>
     /// <returns>A task that completes when clipboard content has been read and inserted.</returns>
     public async Task PasteFromClipboardAsync()
     {
@@ -89,16 +98,16 @@ public partial class RichTextBox
         return _contextMenu;
     }
 
-    /// <summary>Refreshes command enablement for the context menu items.</summary>
+    /// <summary>Enables or disables the context menu items to match the current state. The menu is created if it does not exist.</summary>
     public void RefreshContextMenuState()
     {
         _contextMenu ??= CreateContextMenu();
         UpdateContextMenuState();
     }
 
-    /// <summary>Inserts a dropped text payload when drag/drop and edit state allow it.</summary>
-    /// <param name="text">The dropped text or HTML payload.</param>
-    /// <returns><see langword="true"/> when content was inserted.</returns>
+    /// <summary>Replaces the selection with dropped text when drag and drop is enabled and the control can be edited.</summary>
+    /// <param name="text">The dropped plain text, HTML or Rich Text Format (RTF) content. <see langword="null"/> or white space inserts nothing.</param>
+    /// <returns><see langword="true"/> when the content was accepted; otherwise, <see langword="false"/>.</returns>
     public bool TryDropText(string? text)
     {
         if (!IsDragDropEnabled || IsReadOnlyInternal)
@@ -128,9 +137,9 @@ public partial class RichTextBox
         return true;
     }
 
-    /// <summary>Inserts a dropped image source when drag/drop, image policy, and edit state allow it.</summary>
-    /// <param name="imageSource">The image file URI/path or data URI.</param>
-    /// <returns><see langword="true"/> when an image was inserted.</returns>
+    /// <summary>Inserts a dropped image when drag and drop and image drop are enabled and the control can be edited.</summary>
+    /// <param name="imageSource">A data URI for an image, or a URI or path that ends in .png, .jpg, .jpeg, .gif, .bmp or .webp.</param>
+    /// <returns><see langword="true"/> when an image was accepted; otherwise, <see langword="false"/>.</returns>
     public bool TryDropImage(string? imageSource) =>
         imageSource is not null && TryInsertImage(imageSource, requireDragDrop: true);
 
@@ -142,14 +151,16 @@ public partial class RichTextBox
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Redo() => RedoCommand.Execute(null);
 
-    /// <summary>Saves content to a stream.</summary>
-    /// <param name="stream">The stream to save to.</param>
+    /// <summary>Saves the HTML content to a stream as UTF-8.</summary>
+    /// <param name="stream">The stream to save to. It stays open.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Save(Stream stream) => Save(stream, null);
 
-    /// <summary>Saves content to a stream using the requested encoding.</summary>
-    /// <param name="stream">The stream to save to.</param>
-    /// <param name="encoding">The encoding to use.</param>
+    /// <summary>Saves the HTML content to a stream using the requested encoding.</summary>
+    /// <param name="stream">The stream to save to. It stays open.</param>
+    /// <param name="encoding">The encoding to use, or <see langword="null"/> for UTF-8.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Save(Stream stream, Encoding? encoding)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -158,16 +169,18 @@ public partial class RichTextBox
         stream.Write(bytes, 0, bytes.Length);
     }
 
-    /// <summary>Saves content to a stream in the requested format.</summary>
-    /// <param name="stream">The stream to save to.</param>
+    /// <summary>Saves content to a stream in the requested format. Text formats use UTF-8.</summary>
+    /// <param name="stream">The stream to save to. It stays open.</param>
     /// <param name="format">The data format to save.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Save(Stream stream, RichTextDataFormat format) => Save(stream, format, null);
 
-    /// <summary>Saves content to a stream in the requested format and encoding.</summary>
-    /// <param name="stream">The stream to save to.</param>
-    /// <param name="format">The data format to save.</param>
-    /// <param name="encoding">The encoding to use.</param>
+    /// <summary>Saves content to a stream in the requested format and encoding. An unknown format saves HTML.</summary>
+    /// <param name="stream">The stream to save to. It stays open.</param>
+    /// <param name="format">The data format to save. DOCX is the Microsoft Word document format.</param>
+    /// <param name="encoding">The encoding for text formats, or <see langword="null"/> for UTF-8. DOCX ignores it.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Save(Stream stream, RichTextDataFormat format, Encoding? encoding)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -191,14 +204,16 @@ public partial class RichTextBox
         stream.Write(bytes, 0, bytes.Length);
     }
 
-    /// <summary>Loads content from a stream.</summary>
-    /// <param name="stream">The stream to load from.</param>
+    /// <summary>Replaces the content with HTML read from a stream as UTF-8. The undo history is cleared.</summary>
+    /// <param name="stream">The stream to load from. It is closed after reading.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Load(Stream stream) => Load(stream, null);
 
-    /// <summary>Loads content from a stream using the requested encoding.</summary>
-    /// <param name="stream">The stream to load from.</param>
-    /// <param name="encoding">The encoding to use.</param>
+    /// <summary>Replaces the content with HTML read from a stream using the requested encoding. The undo history is cleared.</summary>
+    /// <param name="stream">The stream to load from. It is closed after reading.</param>
+    /// <param name="encoding">The encoding to use, or <see langword="null"/> for UTF-8.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Load(Stream stream, Encoding? encoding)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -207,16 +222,19 @@ public partial class RichTextBox
         SetHtml(reader.ReadToEnd());
     }
 
-    /// <summary>Loads content from a stream in the requested format.</summary>
+    /// <summary>Replaces the content from a stream in the requested format. RTF uses Latin-1 and other text formats use UTF-8.</summary>
     /// <param name="stream">The stream to load from.</param>
     /// <param name="format">The data format to load.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Load(Stream stream, RichTextDataFormat format) => Load(stream, format, null);
 
-    /// <summary>Loads content from a stream in the requested format and encoding.</summary>
+    /// <summary>Replaces the content from a stream in the requested format and encoding. An unknown format is read as HTML.</summary>
+    /// <remarks>The undo history is cleared. Text formats close the stream after reading.</remarks>
     /// <param name="stream">The stream to load from.</param>
     /// <param name="format">The data format to load.</param>
-    /// <param name="encoding">The encoding to use.</param>
+    /// <param name="encoding">The encoding for text formats, or <see langword="null"/> for Latin-1 with RTF and UTF-8 otherwise. DOCX ignores it.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Load(Stream stream, RichTextDataFormat format, Encoding? encoding)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -249,7 +267,10 @@ public partial class RichTextBox
 
     /// <summary>Creates an embeddable image source from a dropped storage file.</summary>
     /// <param name="file">The dropped storage file.</param>
-    /// <returns>The embedded data URI, or <see langword="null"/> when the file is not a supported image.</returns>
+    /// <returns>
+    /// A file URI for a valid local image, a data URI for a valid image with no local path, or the web address of an HTTP or HTTPS file that cannot be checked.
+    /// Otherwise <see langword="null"/>.
+    /// </returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Task<string?> TryCreateDroppedImageSourceAsync(IStorageFile file) =>
         RichTextHelpers.TryCreateImageSourceAsync(file);

@@ -42,86 +42,86 @@ public class NumberPad : TemplatedControl
     public static readonly RoutedEvent<RoutedEventArgs> NumberPressedEvent =
         RoutedEvent.Register<NumberPad, RoutedEventArgs>(nameof(NumberPressed), RoutingStrategies.Bubble);
 
-    /// <summary>Provides the _button0 member.</summary>
+    /// <summary>The template button for the digit 0.</summary>
     private global::Avalonia.Controls.Button? _button0;
 
-    /// <summary>Provides the _button1 member.</summary>
+    /// <summary>The template button for the digit 1.</summary>
     private global::Avalonia.Controls.Button? _button1;
 
-    /// <summary>Provides the _button2 member.</summary>
+    /// <summary>The template button for the digit 2.</summary>
     private global::Avalonia.Controls.Button? _button2;
 
-    /// <summary>Provides the _button3 member.</summary>
+    /// <summary>The template button for the digit 3.</summary>
     private global::Avalonia.Controls.Button? _button3;
 
-    /// <summary>Provides the _button4 member.</summary>
+    /// <summary>The template button for the digit 4.</summary>
     private global::Avalonia.Controls.Button? _button4;
 
-    /// <summary>Provides the _button5 member.</summary>
+    /// <summary>The template button for the digit 5.</summary>
     private global::Avalonia.Controls.Button? _button5;
 
-    /// <summary>Provides the _button6 member.</summary>
+    /// <summary>The template button for the digit 6.</summary>
     private global::Avalonia.Controls.Button? _button6;
 
-    /// <summary>Provides the _button7 member.</summary>
+    /// <summary>The template button for the digit 7.</summary>
     private global::Avalonia.Controls.Button? _button7;
 
-    /// <summary>Provides the _button8 member.</summary>
+    /// <summary>The template button for the digit 8.</summary>
     private global::Avalonia.Controls.Button? _button8;
 
-    /// <summary>Provides the _button9 member.</summary>
+    /// <summary>The template button for the digit 9.</summary>
     private global::Avalonia.Controls.Button? _button9;
 
-    /// <summary>Provides the _buttonDecimal member.</summary>
+    /// <summary>The template button for the decimal point.</summary>
     private global::Avalonia.Controls.Button? _buttonDecimal;
 
-    /// <summary>Provides the _buttonBackspace member.</summary>
+    /// <summary>The template button that removes the last character.</summary>
     private global::Avalonia.Controls.Button? _buttonBackspace;
 
-    /// <summary>Occurs when a number button is pressed.</summary>
+    /// <summary>Occurs after <see cref="AppendDigit"/> adds a digit or a decimal point to the value.</summary>
     public event EventHandler<RoutedEventArgs>? NumberPressed
     {
         add => AddHandler(NumberPressedEvent, value);
         remove => RemoveHandler(NumberPressedEvent, value);
     }
 
-    /// <summary>Gets or sets the current value.</summary>
+    /// <summary>Gets or sets the text entered on the keypad. The default is an empty string.</summary>
     public string Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
-    /// <summary>Gets or sets the button size.</summary>
+    /// <summary>Gets or sets the size of each keypad button, in device-independent pixels. The default is 48.</summary>
     public double ButtonSize
     {
         get => GetValue(ButtonSizeProperty);
         set => SetValue(ButtonSizeProperty, value);
     }
 
-    /// <summary>Gets or sets the spacing between buttons.</summary>
+    /// <summary>Gets or sets the spacing between buttons, in device-independent pixels. The default is 4.</summary>
     public double Spacing
     {
         get => GetValue(SpacingProperty);
         set => SetValue(SpacingProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether to show the decimal button.</summary>
+    /// <summary>Gets or sets a value indicating whether to show the decimal button. The default is <see langword="true"/>.</summary>
     public bool ShowDecimal
     {
         get => GetValue(ShowDecimalProperty);
         set => SetValue(ShowDecimalProperty, value);
     }
 
-    /// <summary>Gets or sets the command executed when a number is pressed.</summary>
+    /// <summary>Gets or sets the command executed after a digit or decimal point is added. The command parameter is the added text.</summary>
     public ICommand? NumberPressedCommand
     {
         get => GetValue(NumberPressedCommandProperty);
         set => SetValue(NumberPressedCommandProperty, value);
     }
 
-    /// <summary>Appends a digit to the value.</summary>
-    /// <param name="digit">The digit to append.</param>
+    /// <summary>Appends a digit to the value, raises <see cref="NumberPressed"/> and executes <see cref="NumberPressedCommand"/>.</summary>
+    /// <param name="digit">The text to append. A "." is ignored if the value already contains a decimal point.</param>
     public void AppendDigit(string digit)
     {
         if (digit == "." && Value.Contains('.'))
@@ -134,10 +134,10 @@ public class NumberPad : TemplatedControl
         NumberPressedCommand?.Execute(digit);
     }
 
-    /// <summary>Clears the value.</summary>
+    /// <summary>Sets the value to an empty string.</summary>
     public void Clear() => Value = string.Empty;
 
-    /// <summary>Removes the last digit from the value.</summary>
+    /// <summary>Removes the last character from the value. Does nothing if the value is empty.</summary>
     public void Backspace()
     {
         if (Value.Length == 0)
@@ -175,7 +175,7 @@ public class NumberPad : TemplatedControl
         SubscribeButtons();
     }
 
-    /// <summary>Provides the SubscribeButtons member.</summary>
+    /// <summary>Connects the click events of the template buttons to the keypad actions.</summary>
     private void SubscribeButtons()
     {
         SubscribeDigitButton(_button0, "0");
@@ -216,7 +216,7 @@ public class NumberPad : TemplatedControl
         _buttonBackspace.Click += (_, _) => Backspace();
     }
 
-    /// <summary>Provides the UnsubscribeButtons member.</summary>
+    /// <summary>Releases the references to the template buttons.</summary>
     private void UnsubscribeButtons()
     {
         // Clear references - event handlers will be garbage collected with the buttons

@@ -11,18 +11,24 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Represents an icon that uses a path as its content.</summary>
+/// <summary>An icon drawn from a vector path. The shape is filled and outlined with the foreground brush.</summary>
 [System.Diagnostics.DebuggerDisplay("PathIcon: {Data}")]
 public class PathIcon : IconElement
 {
-    /// <summary>Property for <see cref="Data"/>.</summary>
+    /// <summary>Identifies the <see cref="Data"/> styled property.</summary>
     public static readonly StyledProperty<Geometry?> DataProperty =
         AvaloniaProperty.Register<PathIcon, Geometry?>(nameof(Data));
 
-    /// <summary>Provides the PathIcon member.</summary>
+    /// <summary>
+    /// Initializes static members of the <see cref="PathIcon"/> class.
+    /// It makes the icon redraw when its data changes.
+    /// </summary>
     static PathIcon() => AffectsRender<PathIcon>(DataProperty);
 
-    /// <summary>Gets or sets a <see cref="Geometry"/> that specifies the shape to be drawn.</summary>
+    /// <summary>
+    /// Gets or sets the <see cref="Geometry"/> that specifies the shape to draw. The default is null, which draws nothing.
+    /// The size of the shape's bounds sets the preferred size of the icon.
+    /// </summary>
     public Geometry? Data
     {
         get => GetValue(DataProperty);

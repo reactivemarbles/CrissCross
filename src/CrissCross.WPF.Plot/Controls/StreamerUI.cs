@@ -17,61 +17,59 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>
-/// Provides a user interface component for streaming and visualizing real-time data on a plot, supporting dynamic
-/// scaling and configurable display options.
+/// Streams live data to a plot that holds a fixed number of points. New values push the oldest values out of view.
 /// </summary>
-/// <remarks>This class is intended for use on Windows platforms and integrates with reactive data sources to
-/// update plots in real time. It supports automatic and manual scaling, fixed or variable point display, and
-/// customizable appearance through chart settings. Thread safety is managed internally for UI updates. Dispose of
-/// instances when no longer needed to release resources associated with chart settings and subscriptions.</remarks>
+/// <remarks>This class runs only on Windows. It reads from an observable data stream and updates the plot on the main user interface thread.
+/// It stores automatic scaling, manual scaling and fixed point settings. You can change the appearance through the chart settings.
+/// Dispose of the object when you no longer need it, to release the chart settings and subscriptions.</remarks>
 [System.Diagnostics.DebuggerDisplay("StreamerUI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class StreamerUI : RxObject, IPlottableUI
 {
-    /// <summary>Stores the sample count value.</summary>
+    /// <summary>The sample count, which divides the sampling frequency to give the point period.</summary>
     private readonly uint _sampleCount = 1;
 
-    /// <summary>Stores the fs value.</summary>
+    /// <summary>The sampling frequency used to calculate the point period.</summary>
     private readonly int _fs = 1;
 
-    /// <summary>Stores the number points plotted saved value.</summary>
+    /// <summary>The number of points the streamer holds, as given to the constructor.</summary>
     private readonly int _numberPointsPlottedSaved;
 
     /// <summary>Stores the reusable buffer for incoming samples.</summary>
     private double[] _valueBuffer;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state settings of the series.</summary>
     [Reactive]
     private ChartObjects _chartSettings = new();
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. This class stores the value but does not scale the plot.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. This class stores the value but does not scale the plot.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The mode number of the series. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show. This class does not read it; the constructor value sets the streamer size.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether a fixed number of points is requested. This class stores the value but does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class. It uses the default options.</summary>
+    /// <param name="plot">The plot control that shows the stream.</param>
+    /// <param name="observable">The data stream. The Value list supplies the values to plot, and the first item sets the series name.</param>
     /// <param name="fs">The sampling frequency, in Hz, used for interpreting the data stream.</param>
-    /// <param name="sampleCount">The number of samples to buffer for the streaming plot. Must be greater than
-    /// 0.</param>
-    /// <param name="plottedPointCount">The initial number of data points to display on the plot.</param>
-    /// <param name="color">The color used for the plot line and chart appearance.</param>
+    /// <param name="sampleCount">The sample count. The point period is <paramref name="fs"/> divided by this value. It must be greater than 0.</param>
+    /// <param name="plottedPointCount">The number of data points that the plot holds and shows.</param>
+    /// <param name="color">The color of the line and chart items, as a hexadecimal string such as "#FF0000".</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0.</exception>
     public StreamerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable,
@@ -83,14 +81,15 @@ public partial class StreamerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="fs">The sampling frequency.</param>
-    /// <param name="sampleCount">The sample count.</param>
-    /// <param name="plottedPointCount">The plotted point count.</param>
-    /// <param name="color">The plot color.</param>
+    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class. You choose the automatic scaling setting.</summary>
+    /// <param name="plot">The plot control that shows the stream.</param>
+    /// <param name="observable">The data stream. The Value list supplies the values to plot, and the first item sets the series name.</param>
+    /// <param name="fs">The sampling frequency, in Hz.</param>
+    /// <param name="sampleCount">The sample count. The point period is <paramref name="fs"/> divided by this value. It must be greater than 0.</param>
+    /// <param name="plottedPointCount">The number of data points that the plot holds and shows.</param>
+    /// <param name="color">The plot color as a hexadecimal string, such as "#FF0000".</param>
     /// <param name="autoscale">A value indicating whether automatic scaling is enabled.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0.</exception>
     public StreamerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable,
@@ -110,14 +109,17 @@ public partial class StreamerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="fs">The sampling frequency.</param>
-    /// <param name="sampleCount">The sample count.</param>
-    /// <param name="plottedPointCount">The plotted point count.</param>
-    /// <param name="color">The plot color.</param>
-    /// <param name="options">The streamer configuration.</param>
+    /// <summary>Initializes a new instance of the <see cref="StreamerUI"/> class.
+    /// It reads the settings from a set of options. It adds the streamer to the plot and subscribes to the data.</summary>
+    /// <param name="plot">The plot control that shows the stream.</param>
+    /// <param name="observable">The data stream. The Value list supplies the values to plot, and the first item sets the series name.</param>
+    /// <param name="fs">The sampling frequency, in Hz.</param>
+    /// <param name="sampleCount">The sample count. The point period is <paramref name="fs"/> divided by this value. It must be greater than 0.</param>
+    /// <param name="plottedPointCount">The number of data points that the plot holds and shows.</param>
+    /// <param name="color">The plot color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="options">The scaling and fixed point settings.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0.</exception>
     public StreamerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable,
@@ -158,15 +160,15 @@ public partial class StreamerUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Gets or sets the WPF plot control used to display graphical data within the application.</summary>
-    /// <remarks>Assign this property to embed or update the plot visualization in a WPF user interface. The
-    /// property should be set before interacting with plot-specific features or rendering data.</remarks>
+    /// <summary>Gets or sets the WPF plot control that shows the stream.</summary>
+    /// <remarks>Set this property before you use plot features or draw data.
+    /// Setting a new value does not move an existing line to the new control.</remarks>
     public WpfPlot Plot { get; set; }
 
-    /// <summary>Gets or sets the data streamer used to plot line data in the visualization.</summary>
+    /// <summary>Gets or sets the data streamer that holds and draws the points, or null if none has been created.</summary>
     public DataStreamer? PlotLine { get; set; }
 
-    /// <summary>Initializes a new data streamer line on the plot using the specified color.</summary>
+    /// <summary>Adds a new data streamer line to the plot in the given color, and stores it in <see cref="PlotLine"/>.</summary>
     /// <param name="color">A string representing the color of the streamer line, specified in hexadecimal format (e.g.,
     /// "#FF0000" for red).</param>
     /// <remarks>The method configures the streamer line with default width and period settings, and scrolls
@@ -183,8 +185,10 @@ public partial class StreamerUI : RxObject, IPlottableUI
         PlotLine.Color = Color.FromHex(color);
     }
 
-    /// <summary>Provides the UpdateStreamerFixedPoints member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Subscribes to a data stream and adds its Y values to the streamer.</summary>
+    /// <remarks>If a batch is larger than the streamer, only its newest values are added. The X values are checked but not plotted.
+    /// Batches that arrive while the chart settings are paused are discarded. The stream is subscribed to again after an error.</remarks>
+    /// <param name="observable">The data stream. Items with an empty name, a null or empty list or different list sizes are ignored.</param>
     public void UpdateStreamerFixedPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> observable) =>
         observable
@@ -228,8 +232,8 @@ public partial class StreamerUI : RxObject, IPlottableUI
             })
             .DisposeWith(Disposables);
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases unmanaged resources and, optionally, the chart settings and subscriptions.</summary>
+    /// <param name="disposing"><c>true</c> to release managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

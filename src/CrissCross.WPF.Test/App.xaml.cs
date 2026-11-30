@@ -8,14 +8,14 @@ using ReactiveUI.Builder;
 
 namespace CrissCross.WPF.Test;
 
-/// <summary>Interaction logic for App.xaml.</summary>
+/// <summary>The Windows Presentation Foundation (WPF) test application for CrissCross navigation.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class App : Application
 {
     /// <summary>Gets the text shown by the debugger.</summary>
     private string DebuggerDisplay => nameof(App);
 
-    /// <summary>Raises the <see cref="E:System.Windows.Application.Startup" /> event.</summary>
+    /// <summary>Limits the application to one running instance, sets up ReactiveUI for WPF and raises the <see cref="E:System.Windows.Application.Startup" /> event.</summary>
     /// <param name="e">A <see cref="T:System.Windows.StartupEventArgs" /> that contains the event data.</param>
     protected override void OnStartup(StartupEventArgs e)
     {

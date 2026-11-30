@@ -4,6 +4,9 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>ColorPickersViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the gallery page that shows color controls.
+/// The page includes several color pickers and a text box for hexadecimal color values. This type adds no members of its own.
+/// </summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class ColorPickersViewModel : RxObject;

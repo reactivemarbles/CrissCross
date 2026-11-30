@@ -16,8 +16,8 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>Represents one normalized numeric plot coordinate.</summary>
-/// <param name="X">The numeric or OLE Automation date X value.</param>
-/// <param name="Y">The Y value.</param>
+/// <summary>Represents one point to plot, with both values held as numbers.</summary>
+/// <param name="X">The horizontal value. It is either a plain number or an OLE Automation date, which counts days from 30 December 1899.</param>
+/// <param name="Y">The vertical value.</param>
 [System.Diagnostics.DebuggerDisplay("PlotDataPoint: {ToString(),nq}")]
 public readonly record struct PlotDataPoint(double X, double Y);

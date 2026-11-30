@@ -7,7 +7,7 @@ using ReactiveUI;
 
 namespace CrissCross.WPF.UI.CC_Nav.Test;
 
-/// <summary>Interaction logic for MainWindow.xaml.</summary>
+/// <summary>The main test window, which uses a breadcrumb bar for navigation.</summary>
 public partial class MainWindow
 {
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
@@ -21,13 +21,13 @@ public partial class MainWindow
         Loaded += OnLoaded;
     }
 
-    /// <summary>Gets the navigation.</summary>
+    /// <summary>Gets the breadcrumb bar that other types use to navigate.</summary>
     /// <value>
-    /// The navigation.
+    /// The breadcrumb bar, or <see langword="null"/> before a main window has been created.
     /// </value>
     public static BreadcrumbBar? Navigation { get; private set; }
 
-    /// <summary>Initializes window services after construction.</summary>
+    /// <summary>Starts to follow the system theme and sets up activation when the window first loads.</summary>
     /// <param name="sender">The event source.</param>
     /// <param name="e">The event data.</param>
     private void OnLoaded(object sender, System.Windows.RoutedEventArgs e)
@@ -37,9 +37,9 @@ public partial class MainWindow
         _ = this.WhenActivated(Activate);
     }
 
-    /// <summary>Activates navigation bindings for the window.</summary>
-    /// <param name="disposables">The activation disposables.</param>
-    /// <exception cref="InvalidOperationException">Thrown when <c>Navigation</c> is <see langword="null"/>.</exception>
+    /// <summary>Sets up the back button and opens the main view.</summary>
+    /// <param name="disposables">The collection that disposes the bindings when the window deactivates.</param>
+    /// <exception cref="InvalidOperationException"><see cref="Navigation"/> is <see langword="null"/>.</exception>
     private void Activate(CompositeDisposable disposables)
     {
         var navigation =

@@ -10,7 +10,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.WPF.Plot.Test.ViewModels;
 
-/// <summary>MainViewModel member.</summary>
+/// <summary>The view model for the main demo view. It supplies example data sources for the live chart and commands that switch between them.</summary>
 /// <seealso cref="RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainViewModel: {ReactivePlotSources}")]
 public partial class MainViewModel : RxObject
@@ -185,7 +185,7 @@ public partial class MainViewModel : RxObject
             .Subscribe(_ => StartReactiveDemoStreams());
     }
 
-    /// <summary>Gets all live reactive plot sources used by the example chart.</summary>
+    /// <summary>Gets a stream of the plot source list for the selected example. It sends a new list each time the selection changes.</summary>
     public IObservable<IReadOnlyList<IReactivePlotSource>> ReactivePlotSources { get; }
 
     /// <summary>Gets the command that displays every supported chart type.</summary>
@@ -203,21 +203,21 @@ public partial class MainViewModel : RxObject
     /// <summary>Gets the command that switches the plot between its dark and light themes.</summary>
     public ReactiveCommand<Unit, Unit> ToggleThemeCommand { get; }
 
-    /// <summary>Gets the legacy live chart subject retained for backwards-compatible examples.</summary>
+    /// <summary>Gets the older style of live signal streams, kept so that examples written for it still work.</summary>
     public IEnumerable<Signal<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> LiveChartSubject
     {
         get;
         private set;
     }
 
-    /// <summary>Gets the y axis names.</summary>
+    /// <summary>Gets the Y-axis names and their colors.</summary>
     /// <value>
-    /// The y axis names.
+    /// Two lists matched by position: the axis names and the hexadecimal color of each axis.
     /// </value>
     public (IList<string> YNames, IList<string> HexColors) YAxisNames { get; private set; }
 
-    /// <summary>Releases managed demo subjects.</summary>
-    /// <param name="disposing">true to release managed resources.</param>
+    /// <summary>Stops the demo data timer and disposes the demo data streams.</summary>
+    /// <param name="disposing"><c>true</c> to release managed resources; otherwise, <c>false</c>.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -234,7 +234,7 @@ public partial class MainViewModel : RxObject
     }
 
     /// <summary>Gets the next random value for the demo logger.</summary>
-    /// <returns>The next random value.</returns>
+    /// <returns>A random number from 0 to 100.</returns>
     private static double NextRandomValue()
     {
         var bytes = new byte[RandomUInt64ByteCount];

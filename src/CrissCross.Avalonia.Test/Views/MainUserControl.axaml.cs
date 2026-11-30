@@ -8,14 +8,14 @@ using ReactiveUI;
 
 namespace CrissCross.Avalonia.Test.Views;
 
-/// <summary>MainUserControl member.</summary>
+/// <summary>The navigation host of the test application on platforms that show a single view. It adds a back button beside the navigation frame.</summary>
 [System.Diagnostics.DebuggerDisplay("MainUserControl: {_navBack}")]
 public partial class MainUserControl : NavigationUserControl<MainWindowViewModel>
 {
-    /// <summary>The navigation button height.</summary>
+    /// <summary>The height of the back button, in device-independent pixels.</summary>
     private const double NavigationButtonHeight = 30;
 
-    /// <summary>Provides the navigation back button.</summary>
+    /// <summary>The button that goes back one page, or null before the content presenter is set up.</summary>
     private Button? _navBack;
 
     /// <summary>Initializes a new instance of the <see cref="MainUserControl"/> class.</summary>
@@ -30,10 +30,10 @@ public partial class MainUserControl : NavigationUserControl<MainWindowViewModel
         return view;
     }
 
-    /// <summary>Registers the content presenter.</summary>
-    /// <param name="presenter">The presenter.</param>
+    /// <summary>Registers the content presenter. If the main presenter is empty, it first fills it with a back button and the navigation frame.</summary>
+    /// <param name="presenter">The content presenter to register. A null value is rejected.</param>
     /// <returns>
-    /// A bool.
+    /// <see langword="false"/> if <paramref name="presenter"/> is null; otherwise, the result of the base registration.
     /// </returns>
     protected override bool RegisterContentPresenter(ContentPresenter presenter)
     {
@@ -59,7 +59,7 @@ public partial class MainUserControl : NavigationUserControl<MainWindowViewModel
         return base.RegisterContentPresenter(presenter);
     }
 
-    /// <summary>Registers the navigation host activation.</summary>
+    /// <summary>Sets up activation so that the host shows the main page and connects the back button each time it becomes active.</summary>
     private void InitializeActivation()
     {
         _ = this.WhenActivated(Activate);

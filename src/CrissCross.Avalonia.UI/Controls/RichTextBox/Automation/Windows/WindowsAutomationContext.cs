@@ -24,7 +24,9 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls.Automation.Windows;
 namespace CrissCross.Avalonia.UI.Controls.Automation.Windows;
 #endif
 
-/// <summary>Owns the native automation tree for one window.</summary>
+/// <summary>
+/// Owns the native Windows UI Automation tree for one window. UI Automation is the Windows interface that screen readers and test tools use.
+/// </summary>
 [SupportedOSPlatform("windows")]
 [RequiresDynamicCode("Native UI Automation uses runtime COM callable wrappers.")]
 [RequiresUnreferencedCode("Native COM callable wrappers require provider metadata.")]
@@ -56,6 +58,8 @@ internal sealed class WindowsAutomationContext : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="WindowsAutomationContext"/> class.</summary>
     /// <param name="window">The window to expose.</param>
+    /// <exception cref="NotSupportedException">The window contains a <see cref="NativeControlHost"/>.</exception>
+    /// <exception cref="InvalidOperationException">The caller is not on the UI thread.</exception>
     internal WindowsAutomationContext(AvaloniaWindow window)
     {
         _window = window;
@@ -70,19 +74,21 @@ internal sealed class WindowsAutomationContext : IDisposable
     /// <summary>Gets the root provider.</summary>
     internal WindowsAutomationNode RootNode { get; }
 
-    /// <summary>Gets the top-level native handle.</summary>
+    /// <summary>Gets the native handle of the window, or 0 if the window has none.</summary>
     internal nint Handle => _window.TryGetPlatformHandle()?.Handle ?? 0;
 
-    /// <summary>Gets whether this registration has been released.</summary>
+    /// <summary>Gets a value indicating whether this registration has been released.</summary>
     internal bool IsDisposed => Volatile.Read(ref _disposed) != 0;
 
     /// <summary>Releases native hooks and managed peer event subscriptions.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Dispose() => Dispatcher.UIThread.Invoke(Release);
 
-    /// <summary>Gets the stable provider for a peer.</summary>
+    /// <summary>Gets the provider for a peer, and creates it on the first request. Later calls return the same provider. Call this on the UI thread.</summary>
     /// <param name="peer">The managed automation peer.</param>
     /// <returns>The associated provider.</returns>
+    /// <exception cref="InvalidOperationException">The caller is not on the UI thread.</exception>
+    /// <exception cref="ObjectDisposedException">The registration has been released.</exception>
     internal WindowsAutomationNode Node(AutomationPeer peer)
     {
         Dispatcher.UIThread.VerifyAccess();
@@ -100,7 +106,7 @@ internal sealed class WindowsAutomationContext : IDisposable
 
     /// <summary>Executes a provider operation on the UI thread.</summary>
     /// <param name="action">The operation.</param>
-    /// <exception cref="WindowsAutomationException">The operation cannot complete.</exception>
+    /// <exception cref="WindowsAutomationException">The registration has been released, the element is disabled, or an argument is invalid.</exception>
     internal void Invoke(Action action)
     {
         try
@@ -126,9 +132,10 @@ internal sealed class WindowsAutomationContext : IDisposable
     }
 
     /// <summary>Executes a provider query on the UI thread.</summary>
-    /// <typeparam name="T">The result type.</typeparam>
-    /// <param name="query">The query.</param>
-    /// <returns>The result.</returns>
+    /// <typeparam name="T">The type of value that the query returns.</typeparam>
+    /// <param name="query">The query to run.</param>
+    /// <returns>The value that the query returns.</returns>
+    /// <exception cref="WindowsAutomationException">The registration has been released, the element is disabled, or an argument is invalid.</exception>
     internal T Invoke<T>(Func<T> query)
     {
         var result = default(T)!;
@@ -168,7 +175,7 @@ internal sealed class WindowsAutomationContext : IDisposable
 
     /// <summary>Rejects native islands whose providers cannot be preserved through public APIs.</summary>
     /// <param name="visual">The subtree to validate.</param>
-    /// <exception cref="NotSupportedException">The operation is not supported.</exception>
+    /// <exception cref="NotSupportedException">The subtree contains a <see cref="NativeControlHost"/>.</exception>
     private static void ValidateNativeHosts(Visual visual)
     {
         if (!HasNativeHosts(visual))

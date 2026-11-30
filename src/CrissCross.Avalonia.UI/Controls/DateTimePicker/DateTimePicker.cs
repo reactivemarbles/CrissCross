@@ -11,18 +11,18 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Represents a control that allows the user to select both a date and time.</summary>
+/// <summary>A control that lets the user select a date and a time. It shows a date picker and a time picker side by side.</summary>
 [System.Diagnostics.DebuggerDisplay("DateTimePicker: {SelectedDate}")]
 public class DateTimePicker : StackPanel
 {
-    /// <summary>Property for <see cref="SelectedDate"/>.</summary>
+    /// <summary>Identifies the <see cref="SelectedDate"/> styled property.</summary>
     public static readonly StyledProperty<DateTimeOffset?> SelectedDateProperty =
         AvaloniaProperty.Register<DateTimePicker, DateTimeOffset?>(nameof(SelectedDate));
 
-    /// <summary>Provides the _datePicker member.</summary>
+    /// <summary>The child picker for the date.</summary>
     private readonly global::Avalonia.Controls.DatePicker _datePicker;
 
-    /// <summary>Provides the _timePicker member.</summary>
+    /// <summary>The child picker for the time.</summary>
     private readonly global::Avalonia.Controls.TimePicker _timePicker;
 
     /// <summary>Initializes a new instance of the <see cref="DateTimePicker"/> class.</summary>
@@ -60,14 +60,17 @@ public class DateTimePicker : StackPanel
         };
     }
 
-    /// <summary>Gets or sets the selected date and time.</summary>
+    /// <summary>
+    /// Gets or sets the selected date and time. When the user changes a picker, the value is rebuilt from both pickers, using the offset of the picked date.
+    /// It becomes null if either picker has no selection. Setting this property does not update the pickers.
+    /// </summary>
     public DateTimeOffset? SelectedDate
     {
         get => GetValue(SelectedDateProperty);
         set => SetValue(SelectedDateProperty, value);
     }
 
-    /// <summary>Provides the UpdateSelectedDate member.</summary>
+    /// <summary>Rebuilds <see cref="SelectedDate"/> from the two child pickers.</summary>
     private void UpdateSelectedDate()
     {
         if (_datePicker.SelectedDate.HasValue && _timePicker.SelectedTime.HasValue)

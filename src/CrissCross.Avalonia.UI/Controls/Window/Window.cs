@@ -8,7 +8,8 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Window member.</summary>
+/// <summary>An Avalonia window that is styled by its own runtime type.</summary>
+/// <remarks>A derived window looks for a style that targets the derived type, not this class or the Avalonia window class.</remarks>
 public class Window : global::Avalonia.Controls.Window
 {
     /// <inheritdoc />

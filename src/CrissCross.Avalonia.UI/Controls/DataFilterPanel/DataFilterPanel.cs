@@ -13,51 +13,53 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Represents a descriptor-driven filter editor surface for grids and lists.</summary>
+/// <summary>
+/// A filter editor panel for grids and lists. The panel is driven by descriptors, which are objects that describe the available filters.
+/// </summary>
 [System.Diagnostics.DebuggerDisplay("DataFilterPanel: {FilterState}")]
 public class DataFilterPanel : TemplatedControl
 {
-    /// <summary>Property for <see cref="FilterState"/>.</summary>
+    /// <summary>Identifies the <see cref="FilterState"/> styled property.</summary>
     public static readonly StyledProperty<DataFilterPanelState?> FilterStateProperty = AvaloniaProperty.Register<
         DataFilterPanel,
         DataFilterPanelState?
     >(nameof(FilterState));
 
-    /// <summary>Property for <see cref="SearchText"/>.</summary>
+    /// <summary>Identifies the <see cref="SearchText"/> styled property.</summary>
     public static readonly StyledProperty<string?> SearchTextProperty = AvaloniaProperty.Register<
         DataFilterPanel,
         string?
     >(nameof(SearchText));
 
-    /// <summary>Property for <see cref="ResultCount"/>.</summary>
+    /// <summary>Identifies the <see cref="ResultCount"/> styled property.</summary>
     public static readonly StyledProperty<int?> ResultCountProperty = AvaloniaProperty.Register<DataFilterPanel, int?>(
         nameof(ResultCount));
 
-    /// <summary>Property for <see cref="SubmittedQueryState"/>.</summary>
+    /// <summary>Identifies the <see cref="SubmittedQueryState"/> styled property.</summary>
     public static readonly StyledProperty<SearchQueryState?> SubmittedQueryStateProperty = AvaloniaProperty.Register<
         DataFilterPanel,
         SearchQueryState?
     >(nameof(SubmittedQueryState));
 
-    /// <summary>Property for <see cref="ApplyFiltersCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="ApplyFiltersCommand"/> styled property.</summary>
     public static readonly StyledProperty<ICommand?> ApplyFiltersCommandProperty = AvaloniaProperty.Register<
         DataFilterPanel,
         ICommand?
     >(nameof(ApplyFiltersCommand));
 
-    /// <summary>Property for <see cref="ClearFiltersCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="ClearFiltersCommand"/> styled property.</summary>
     public static readonly StyledProperty<ICommand?> ClearFiltersCommandProperty = AvaloniaProperty.Register<
         DataFilterPanel,
         ICommand?
     >(nameof(ClearFiltersCommand));
 
-    /// <summary>Property for <see cref="AddFilterCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="AddFilterCommand"/> styled property.</summary>
     public static readonly StyledProperty<ICommand?> AddFilterCommandProperty = AvaloniaProperty.Register<
         DataFilterPanel,
         ICommand?
     >(nameof(AddFilterCommand));
 
-    /// <summary>Property for <see cref="RemoveFilterCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="RemoveFilterCommand"/> styled property.</summary>
     public static readonly StyledProperty<ICommand?> RemoveFilterCommandProperty = AvaloniaProperty.Register<
         DataFilterPanel,
         ICommand?
@@ -70,75 +72,84 @@ public class DataFilterPanel : TemplatedControl
         ClearCommand = new PanelCommand(ClearFilters, () => FilterState?.CanClear == true);
     }
 
-    /// <summary>Gets or sets the shared filter panel state projected by the control.</summary>
+    /// <summary>
+    /// Gets or sets the shared filter panel state that the control displays.
+    /// If it is null, <see cref="ApplyCommand"/> and <see cref="ClearCommand"/> cannot run.
+    /// </summary>
     public DataFilterPanelState? FilterState
     {
         get => GetValue(FilterStateProperty);
         set => SetValue(FilterStateProperty, value);
     }
 
-    /// <summary>Gets or sets the query text included when applying filters.</summary>
+    /// <summary>Gets or sets the search text included in the query state when filters are applied. It may be null.</summary>
     public string? SearchText
     {
         get => GetValue(SearchTextProperty);
         set => SetValue(SearchTextProperty, value);
     }
 
-    /// <summary>Gets or sets the optional result count included with the emitted query state.</summary>
+    /// <summary>Gets or sets the number of results to include in the query state. Null means no count is supplied.</summary>
     public int? ResultCount
     {
         get => GetValue(ResultCountProperty);
         set => SetValue(ResultCountProperty, value);
     }
 
-    /// <summary>Gets or sets the latest query state emitted by the panel.</summary>
+    /// <summary>Gets or sets the latest query state the panel produced. <see cref="ApplyFilters"/> updates it. It is null until then.</summary>
     public SearchQueryState? SubmittedQueryState
     {
         get => GetValue(SubmittedQueryStateProperty);
         set => SetValue(SubmittedQueryStateProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when filters are applied.</summary>
+    /// <summary>Gets or sets the command run when filters are applied. The command parameter is the new <see cref="SearchQueryState"/>.</summary>
     public ICommand? ApplyFiltersCommand
     {
         get => GetValue(ApplyFiltersCommandProperty);
         set => SetValue(ApplyFiltersCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when filters are cleared.</summary>
+    /// <summary>Gets or sets the command run when filters are cleared. The command parameter is the current <see cref="FilterState"/>, which may be null.</summary>
     public ICommand? ClearFiltersCommand
     {
         get => GetValue(ClearFiltersCommandProperty);
         set => SetValue(ClearFiltersCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when a descriptor should add or edit a filter.</summary>
+    /// <summary>Gets or sets the command to run when a descriptor should add or edit a filter. The code in this class does not run it.</summary>
     public ICommand? AddFilterCommand
     {
         get => GetValue(AddFilterCommandProperty);
         set => SetValue(AddFilterCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when an active filter token should be removed.</summary>
+    /// <summary>
+    /// Gets or sets the command to run when an active filter token should be removed. A filter token is the item that shows one active filter.
+    /// The code in this class does not run the command.
+    /// </summary>
     public ICommand? RemoveFilterCommand
     {
         get => GetValue(RemoveFilterCommandProperty);
         set => SetValue(RemoveFilterCommandProperty, value);
     }
 
-    /// <summary>Gets the command that applies current filters.</summary>
+    /// <summary>Gets the command that calls <see cref="ApplyFilters"/>. It can run only when the filter state allows filters to be applied.</summary>
     public ICommand ApplyCommand { get; }
 
-    /// <summary>Gets the command that clears current filters.</summary>
+    /// <summary>Gets the command that calls <see cref="ClearFilters"/>. It can run only when the filter state allows filters to be cleared.</summary>
     public ICommand ClearCommand { get; }
 
-    /// <summary>Creates a search query snapshot from the current filter state.</summary>
-    /// <returns>The query state snapshot.</returns>
+    /// <summary>Creates a search query snapshot from the filter state, <see cref="SearchText"/> and <see cref="ResultCount"/>.</summary>
+    /// <returns>The query state. If <see cref="FilterState"/> is null, it holds only the search text and result count.</returns>
     public SearchQueryState CreateQueryState() =>
         FilterState?.ToSearchQueryState(SearchText, ResultCount)
         ?? new SearchQueryState(SearchText, submittedText: SearchText, resultCount: ResultCount);
 
-    /// <summary>Applies the current filters and emits a query-state snapshot.</summary>
+    /// <summary>
+    /// Creates a query state, stores it in <see cref="SubmittedQueryState"/> and passes it to <see cref="ApplyFiltersCommand"/>.
+    /// The command runs only if it is set and says it can run.
+    /// </summary>
     public void ApplyFilters()
     {
         var queryState = CreateQueryState();
@@ -152,7 +163,10 @@ public class DataFilterPanel : TemplatedControl
         ApplyFiltersCommand.Execute(queryState);
     }
 
-    /// <summary>Clears current filters through the configured command hook.</summary>
+    /// <summary>
+    /// Asks <see cref="ClearFiltersCommand"/> to clear the current filters.
+    /// Nothing happens if the command is not set or says it cannot run.
+    /// </summary>
     public void ClearFilters()
     {
         var state = FilterState;
@@ -164,28 +178,28 @@ public class DataFilterPanel : TemplatedControl
         ClearFiltersCommand.Execute(state);
     }
 
-    /// <summary>Provides the PanelCommand member.</summary>
-    /// <param name="execute">The execute value.</param>
-    /// <param name="canExecute">The canExecute value.</param>
+    /// <summary>A command that runs one panel action when a condition allows it.</summary>
+    /// <param name="execute">The action to run.</param>
+    /// <param name="canExecute">Returns true when the action may run.</param>
     private sealed class PanelCommand(Action execute, Func<bool> canExecute) : ICommand
     {
-        /// <summary>Provides the _execute member.</summary>
+        /// <summary>The action that the command runs.</summary>
         private readonly Action _execute = execute;
 
-        /// <summary>Provides the documented member.</summary>
+        /// <summary>The check that decides whether the action may run.</summary>
         private readonly Func<bool> _canExecute = canExecute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the command has run its action.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the command can run.</summary>
+        /// <param name="parameter">Not used.</param>
+        /// <returns>True if the action may run; otherwise, false.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter value.</param>
+        /// <summary>Runs the action if the command can run, then raises <see cref="CanExecuteChanged"/>.</summary>
+        /// <param name="parameter">Not used.</param>
         public void Execute(object? parameter)
         {
             if (!CanExecute(parameter))

@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls.Automation.Windows;
 namespace CrissCross.Avalonia.UI.Controls.Automation.Windows;
 #endif
 
-/// <summary>Maintains native accessibility insertion endpoints in the rich document.</summary>
+/// <summary>A Windows UI Automation text range, which is a span of a rich document between a start and an end insertion position.</summary>
 [ComVisible(true)]
 [ClassInterface(ClassInterfaceType.None)]
 [SupportedOSPlatform("windows")]
@@ -22,31 +22,31 @@ namespace CrissCross.Avalonia.UI.Controls.Automation.Windows;
 [RequiresUnreferencedCode("Built-in COM callable wrappers require the public provider interface metadata.")]
 internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvider
 {
-    /// <summary>The number of endpoints enclosing a unit.</summary>
+    /// <summary>The number of boundaries that surround one text unit, a start and an end.</summary>
     private const int EndpointCount = 2;
 
-    /// <summary>The number of values in a native bounding rectangle.</summary>
+    /// <summary>The number of values that describe one bounding rectangle: left, top, width and height.</summary>
     private const int RectangleValueCount = 4;
 
-    /// <summary>The native rectangle width index.</summary>
+    /// <summary>The position of the width within the four values of a bounding rectangle.</summary>
     private const int RectangleWidthIndex = 2;
 
-    /// <summary>The native rectangle height index.</summary>
+    /// <summary>The position of the height within the four values of a bounding rectangle.</summary>
     private const int RectangleHeightIndex = 3;
 
-    /// <summary>Stores the _node value.</summary>
+    /// <summary>The automation node that owns the rich document and runs calls on the editor thread.</summary>
     private readonly WindowsAutomationNode _node;
 
-    /// <summary>Stores the _start value.</summary>
+    /// <summary>The stored start position of the range. It may be outside the document after the text changes.</summary>
     private int _start;
 
-    /// <summary>Stores the _end value.</summary>
+    /// <summary>The stored end position of the range. It may be outside the document after the text changes.</summary>
     private int _end;
 
     /// <summary>Initializes a new instance of the <see cref="WindowsTextRangeProvider"/> class.</summary>
-    /// <param name="node">The owning document provider.</param>
-    /// <param name="start">The first insertion position.</param>
-    /// <param name="end">The last insertion position.</param>
+    /// <param name="node">The automation node for the document that owns the range.</param>
+    /// <param name="start">The insertion position at one end of the range. The smaller of the two positions becomes the start.</param>
+    /// <param name="end">The insertion position at the other end of the range. The larger of the two positions becomes the end.</param>
     internal WindowsTextRangeProvider(WindowsAutomationNode node, int start, int end)
     {
         _node = node;
@@ -54,13 +54,14 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         _end = Math.Max(start, end);
     }
 
-    /// <summary>Gets the document editor.</summary>
+    /// <summary>Gets the rich text editor that holds the document.</summary>
+    /// <exception cref="InvalidOperationException">The automation node does not own a rich document.</exception>
     private RichTextBox Editor => _node.Editor ?? throw new InvalidOperationException("The node does not own a rich document.");
 
-    /// <summary>Gets the clamped first insertion endpoint.</summary>
+    /// <summary>Gets the start position of the range, limited to the current length of the document.</summary>
     private int Start => Math.Clamp(_start, 0, Editor.Document.Length);
 
-    /// <summary>Gets the clamped last insertion endpoint.</summary>
+    /// <summary>Gets the end position of the range. It is never before the start or past the end of the document.</summary>
     private int End => Math.Clamp(_end, Start, Editor.Document.Length);
 
     /// <inheritdoc/>
@@ -149,31 +150,31 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IWindowsRawElementProviderSimple[] GetChildren() => Invoke(GetChildrenCore);
 
-    /// <summary>Runs an accessibility query on the editor thread.</summary>
-    /// <typeparam name="T">The query result.</typeparam>
-    /// <param name="action">The query.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Runs an accessibility query on the editor thread and returns its result.</summary>
+    /// <typeparam name="T">The type of value that the query returns.</typeparam>
+    /// <param name="action">The query to run.</param>
+    /// <returns>The value that the query returns.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private T Invoke<T>(Func<T> action) => _node.Context.Invoke(action);
 
-    /// <summary>Runs an accessibility mutation on the editor thread.</summary>
-    /// <param name="action">The mutation.</param>
+    /// <summary>Runs an accessibility action that changes state on the editor thread.</summary>
+    /// <param name="action">The action to run.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Invoke(Action action) => _node.Context.Invoke(action);
 
-    /// <summary>Validates that a comparison range belongs to this document.</summary>
-    /// <param name="range">The comparison range.</param>
-    /// <returns>The local range.</returns>
-    /// <exception cref="ArgumentException">An argument is not valid.</exception>
+    /// <summary>Checks that another text range belongs to the same document as this range.</summary>
+    /// <param name="range">The other text range.</param>
+    /// <returns>The other range as a <see cref="WindowsTextRangeProvider"/>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="range"/> belongs to another document or is not a range from this library.</exception>
     private WindowsTextRangeProvider ValidateRange(IWindowsTextRangeProvider range) =>
         range is WindowsTextRangeProvider other && other._node.Context == _node.Context && ReferenceEquals(other.Editor, Editor)
             ? other
             : throw new ArgumentException("The range belongs to another document.", nameof(range));
 
-    /// <summary>Gets a validated insertion endpoint.</summary>
-    /// <param name="endpoint">The requested endpoint.</param>
-    /// <returns>The insertion position.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Gets the position of the start or end of the range.</summary>
+    /// <param name="endpoint">The end of the range to read.</param>
+    /// <returns>The insertion position of that end.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="endpoint"/> is neither the start nor the end.</exception>
     private int GetEndpoint(WindowsTextPatternRangeEndpoint endpoint) => endpoint switch
     {
         WindowsTextPatternRangeEndpoint.Start => Start,
@@ -181,9 +182,10 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         _ => throw new ArgumentOutOfRangeException(nameof(endpoint)),
     };
 
-    /// <summary>Moves an endpoint and collapses the opposing endpoint if crossed.</summary>
-    /// <param name="endpoint">The endpoint to move.</param>
+    /// <summary>Moves one end of the range. If it passes the other end, the other end moves to the same position.</summary>
+    /// <param name="endpoint">The end of the range to move.</param>
     /// <param name="offset">The new insertion position.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="endpoint"/> is neither the start nor the end.</exception>
     private void SetEndpoint(WindowsTextPatternRangeEndpoint endpoint, int offset)
     {
         var start = Start;
@@ -193,8 +195,8 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         _end = endpoint == WindowsTextPatternRangeEndpoint.End ? offset : Math.Max(end, offset);
     }
 
-    /// <summary>Normalizes the range to one enclosing unit.</summary>
-    /// <param name="unit">The requested unit.</param>
+    /// <summary>Changes the range to cover the whole text unit that contains its start. A text unit is a span such as a character or word.</summary>
+    /// <param name="unit">The kind of text unit.</param>
     private void ExpandCore(WindowsTextUnit unit)
     {
         var boundaries = WindowsTextUnits.GetBoundaries(Editor, unit);
@@ -203,10 +205,10 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         _end = boundaries[Math.Min(index + 1, boundaries.Count - 1)];
     }
 
-    /// <summary>Moves a collapsed position or a normalized nonempty unit.</summary>
-    /// <param name="unit">The requested unit.</param>
-    /// <param name="count">The signed requested movement.</param>
-    /// <returns>The signed actual movement.</returns>
+    /// <summary>Moves the range by a number of text units. An empty range stays empty. Other ranges end up covering one text unit.</summary>
+    /// <param name="unit">The kind of text unit to move by.</param>
+    /// <param name="count">The number of units to move. A negative number moves toward the start of the document, and zero does nothing.</param>
+    /// <returns>The number of units actually moved, with the same sign convention as <paramref name="count"/>.</returns>
     private int MoveCore(WindowsTextUnit unit, int count)
     {
         if (count == 0)
@@ -230,11 +232,13 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         return target - origin;
     }
 
-    /// <summary>Searches only within this range.</summary>
-    /// <param name="text">The search text.</param>
-    /// <param name="backward">Whether to find the last match.</param>
-    /// <param name="ignoreCase">Whether to ignore case.</param>
-    /// <returns>The matching range, or null.</returns>
+    /// <summary>Searches for text inside this range, using an ordinal comparison.</summary>
+    /// <param name="text">The text to find. It must not be null or empty.</param>
+    /// <param name="backward"><see langword="true"/> to find the last match; <see langword="false"/> to find the first.</param>
+    /// <param name="ignoreCase"><see langword="true"/> to ignore differences between upper and lower case.</param>
+    /// <returns>The range of the match, or <see langword="null"/> when there is no match.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="text"/> is empty.</exception>
     private WindowsTextRangeProvider? FindTextCore(string text, bool backward, bool ignoreCase)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
@@ -244,8 +248,8 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         return index < 0 ? null : new WindowsTextRangeProvider(_node, Start + index, Start + index + text.Length);
     }
 
-    /// <summary>Converts clipped root rectangles to native screen coordinates.</summary>
-    /// <returns>The flattened screen rectangles.</returns>
+    /// <summary>Gets the screen rectangles around the visible text in this range.</summary>
+    /// <returns>Four numbers for each rectangle, in screen coordinates: left, top, width and height. The array is empty when no text is visible.</returns>
     private double[] GetBoundingRectanglesCore()
     {
         var rectangles = Editor.GetAutomationVisibleRectangles(Start, End - Start);
@@ -263,8 +267,8 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         return result;
     }
 
-    /// <summary>Gets embedded semantic children, excluding ordinary text runs.</summary>
-    /// <returns>The embedded native provider nodes.</returns>
+    /// <summary>Gets the child elements that lie fully inside this range. Plain text elements are left out.</summary>
+    /// <returns>The automation nodes for the matching child elements, or an empty array.</returns>
     private IWindowsRawElementProviderSimple[] GetChildrenCore()
     {
         var result = new List<IWindowsRawElementProviderSimple>();
@@ -280,17 +284,17 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
         return result.ToArray();
     }
 
-    /// <summary>Finds the innermost enclosing semantic element.</summary>
-    /// <returns>The element nearest to this range.</returns>
+    /// <summary>Finds the smallest element that contains the whole range. Plain text elements are skipped.</summary>
+    /// <returns>The automation node for that element. This is the document node when no child element contains the range.</returns>
     private IWindowsRawElementProviderSimple GetEnclosingElementCore()
     {
         var peer = FindEnclosingPeer(_node.Peer);
         return _node.Context.Node(peer);
     }
 
-    /// <summary>Descends through semantic containers enclosing both endpoints.</summary>
-    /// <param name="parent">The current enclosing peer.</param>
-    /// <returns>The innermost enclosing peer.</returns>
+    /// <summary>Searches down the child elements for the smallest one that contains both ends of the range.</summary>
+    /// <param name="parent">An automation peer that contains the range. An automation peer describes a control to accessibility tools.</param>
+    /// <returns>The innermost automation peer that contains the range, or <paramref name="parent"/> when no child does.</returns>
     private AutomationPeer FindEnclosingPeer(AutomationPeer parent)
     {
         foreach (var child in parent.GetChildren())

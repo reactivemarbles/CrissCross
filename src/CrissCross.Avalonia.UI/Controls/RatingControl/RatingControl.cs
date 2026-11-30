@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Displays the rating scale with interactive star selection.</summary>
+/// <summary>Shows a rating as a row of stars. The user can change the rating with the pointer.</summary>
 [System.Diagnostics.DebuggerDisplay("RatingControl: {Value}")]
 public class RatingControl : TemplatedControl
 {
@@ -65,59 +65,61 @@ public class RatingControl : TemplatedControl
     /// <summary>Increment used for half-star ratings.</summary>
     private const double HalfStarIncrement = 0.5D;
 
-    /// <summary>Provides the _starsPanel member.</summary>
+    /// <summary>The template panel that holds the stars.</summary>
     private global::Avalonia.Controls.StackPanel? _starsPanel;
 
-    /// <summary>Gets or sets the rating value.</summary>
+    /// <summary>
+    /// Gets or sets the rating, in stars. The default is 0. The property setter limits the value to the range from 0 to <see cref="MaxRating"/>.
+    /// </summary>
     public double Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, Math.Clamp(value, 0, MaxRating));
     }
 
-    /// <summary>Gets or sets the maximum allowed rating value.</summary>
+    /// <summary>Gets or sets the highest rating, which is also the number of stars. The default is 5.</summary>
     public int MaxRating
     {
         get => GetValue(MaxRatingProperty);
         set => SetValue(MaxRatingProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether half of the star can be selected.</summary>
+    /// <summary>Gets or sets a value indicating whether half of a star can be selected. The default is <see langword="true"/>.</summary>
     public bool HalfStarEnabled
     {
         get => GetValue(HalfStarEnabledProperty);
         set => SetValue(HalfStarEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets the star size.</summary>
+    /// <summary>Gets or sets the width and height of each star, in device-independent pixels. The default is 24.</summary>
     public double StarSize
     {
         get => GetValue(StarSizeProperty);
         set => SetValue(StarSizeProperty, value);
     }
 
-    /// <summary>Gets or sets the spacing between stars.</summary>
+    /// <summary>Gets or sets the space after each star, in device-independent pixels. The default is 4.</summary>
     public double StarSpacing
     {
         get => GetValue(StarSpacingProperty);
         set => SetValue(StarSpacingProperty, value);
     }
 
-    /// <summary>Gets or sets the filled star brush.</summary>
+    /// <summary>Gets or sets the brush for the filled part of the stars. The default is gold.</summary>
     public IBrush FilledBrush
     {
         get => GetValue(FilledBrushProperty);
         set => SetValue(FilledBrushProperty, value);
     }
 
-    /// <summary>Gets or sets the unfilled star brush.</summary>
+    /// <summary>Gets or sets the brush for the unfilled part of the stars. The default is gray.</summary>
     public IBrush UnfilledBrush
     {
         get => GetValue(UnfilledBrushProperty);
         set => SetValue(UnfilledBrushProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the control is read-only.</summary>
+    /// <summary>Gets or sets a value indicating whether pointer input is ignored. The default is <see langword="false"/>.</summary>
     public bool IsReadOnly
     {
         get => GetValue(IsReadOnlyProperty);
@@ -188,8 +190,8 @@ public class RatingControl : TemplatedControl
         UpdateValueFromPosition(position);
     }
 
-    /// <summary>Provides the UpdateValueFromPosition member.</summary>
-    /// <param name="position">The position value.</param>
+    /// <summary>Sets the rating from a pointer position. Does nothing if the star panel is missing or has no width.</summary>
+    /// <param name="position">The pointer position relative to the star panel.</param>
     private void UpdateValueFromPosition(Point position)
     {
         if (_starsPanel is null || _starsPanel.Bounds.Width == 0)
@@ -215,7 +217,7 @@ public class RatingControl : TemplatedControl
         Value = Math.Clamp(Value, 0, MaxRating);
     }
 
-    /// <summary>Provides the UpdateStars member.</summary>
+    /// <summary>Draws the stars again to match the current rating, count, size, spacing and brushes.</summary>
     private void UpdateStars()
     {
         if (_starsPanel is null)
@@ -247,9 +249,9 @@ public class RatingControl : TemplatedControl
         }
     }
 
-    /// <summary>Provides the CreateStarPath member.</summary>
-    /// <param name="fill">The fill value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates a five-pointed star shape at the current star size.</summary>
+    /// <param name="fill">The brush that fills the star.</param>
+    /// <returns>The new star shape.</returns>
     private global::Avalonia.Controls.Shapes.Path CreateStarPath(IBrush fill)
     {
         // Five-pointed star path

@@ -11,35 +11,35 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the RichTextCommand member.</summary>
+/// <summary>A command that runs a delegate when its condition allows it.</summary>
 internal sealed class RichTextCommand : ICommand
 {
-    /// <summary>Provides the _execute member.</summary>
+    /// <summary>The action that the command runs.</summary>
     private readonly Action<object?> _execute;
 
-    /// <summary>Provides the documented member.</summary>
+    /// <summary>The condition that allows the command to run, or <see langword="null"/> to always allow it.</summary>
     private readonly Predicate<object?>? _canExecute;
 
     /// <summary>Initializes a new instance of the <see cref="RichTextCommand"/> class.</summary>
-    /// <param name="execute">The execute value.</param>
-    /// <param name="canExecute">The canExecute value.</param>
-    /// <exception cref="ArgumentNullException">Thrown when <c>execute</c> is <see langword="null"/>.</exception>
+    /// <param name="execute">The action to run. It receives the command parameter.</param>
+    /// <param name="canExecute">The condition that allows the action to run, or <see langword="null"/> to always allow it.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="execute"/> is <see langword="null"/>.</exception>
     public RichTextCommand(Action<object?> execute, Predicate<object?>? canExecute = null)
     {
         _execute = execute ?? throw new ArgumentNullException(nameof(execute));
         _canExecute = canExecute;
     }
 
-    /// <summary>Provides the CanExecuteChanged member.</summary>
+    /// <summary>Occurs when the result of <see cref="CanExecute"/> may have changed.</summary>
     public event EventHandler? CanExecuteChanged;
 
-    /// <summary>Provides the CanExecute member.</summary>
-    /// <param name="parameter">The parameter value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Determines whether the command can run.</summary>
+    /// <param name="parameter">The command parameter. May be <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when there is no condition or the condition allows the parameter.</returns>
     public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
 
-    /// <summary>Provides the Execute member.</summary>
-    /// <param name="parameter">The parameter value.</param>
+    /// <summary>Runs the command. Nothing happens when <see cref="CanExecute"/> returns <see langword="false"/>.</summary>
+    /// <param name="parameter">The command parameter. May be <see langword="null"/>.</param>
     public void Execute(object? parameter)
     {
         if (!CanExecute(parameter))
@@ -50,7 +50,7 @@ internal sealed class RichTextCommand : ICommand
         _execute(parameter);
     }
 
-    /// <summary>Provides the RaiseCanExecuteChanged member.</summary>
+    /// <summary>Raises the <see cref="CanExecuteChanged"/> event.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }

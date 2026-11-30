@@ -18,7 +18,7 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>Interaction logic for WPF Chart AICS.</summary>
+/// <summary>A WPF control that shows a live chart. This part replaces the chart data when the data source properties change.</summary>
 public partial class LiveChart
 {
     /// <summary>Copies reactive plot sources to a stable array for rebinding.</summary>
@@ -26,8 +26,8 @@ public partial class LiveChart
     /// <returns>A snapshot of the supplied sources.</returns>
     private static IReactivePlotSource[] CopyReactivePlotSources(IEnumerable<IReactivePlotSource> sources) => [.. sources];
 
-    /// <summary>Handles the ChangeReactivePlotSources operation.</summary>
-    /// <param name="sources">The sources value.</param>
+    /// <summary>Closes the current plot connection, clears the chart and binds new reactive plot sources.</summary>
+    /// <param name="sources">The new sources. If it is null, or there is no view model, the method only closes the current connection.</param>
     private void ChangeReactivePlotSources(IEnumerable<IReactivePlotSource>? sources)
     {
         DisposeReactivePlotConnection();
@@ -61,7 +61,7 @@ public partial class LiveChart
         ViewModel.InitializeAxisLines();
     }
 
-    /// <summary>Handles the DisposeReactivePlotConnection operation.</summary>
+    /// <summary>Closes the settings popup, disposes the reactive plot connection and ends the crosshair subscription.</summary>
     private void DisposeReactivePlotConnection()
     {
         if (_settingsPopup is not null)
@@ -81,8 +81,8 @@ public partial class LiveChart
         _crosshairDisposable = null;
     }
 
-    /// <summary>Handles the ChangeScatterObserver operation.</summary>
-    /// <param name="input">The input value.</param>
+    /// <summary>Locks the plot, selects automatic scaling and shows scatter lines for the supplied data streams.</summary>
+    /// <param name="input">The wrapper that holds the scatter data streams.</param>
     private void ChangeScatterObserver(ScatterEnumObsPoints input)
     {
         _needLock = true;
@@ -95,7 +95,7 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeScatterObserver operation.</summary>
+    /// <summary>Locks the plot, selects automatic scaling and shows scatter lines for the streams in <c>ScatterObservablesWithTimeStamp</c>.</summary>
     private void ChangeScatterObserver()
     {
         _needLock = true;
@@ -108,8 +108,8 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeSignalObserver operation.</summary>
-    /// <param name="input">The input value.</param>
+    /// <summary>Locks the plot, selects automatic scaling, shows signal lines for the supplied streams and tracks crosshair visibility.</summary>
+    /// <param name="input">The wrapper that holds the signal data streams.</param>
     private void ChangeSignalObserver(SignalEnumObsTicks input)
     {
         _needLock = true;
@@ -125,7 +125,7 @@ public partial class LiveChart
             .Subscribe(ApplyCrosshairVisibility);
     }
 
-    /// <summary>Handles the ChangeSignalObserver operation.</summary>
+    /// <summary>Shows signal lines for the streams in <c>SignalObservablesWithTimeStamp</c>, with automatic scaling and crosshair tracking.</summary>
     private void ChangeSignalObserver()
     {
         _needLock = true;
@@ -141,8 +141,8 @@ public partial class LiveChart
             .Subscribe(ApplyCrosshairVisibility);
     }
 
-    /// <summary>Handles the ChangeDataLoggerObserver operation.</summary>
-    /// <param name="input">The input value.</param>
+    /// <summary>Locks the plot, selects automatic scaling and shows data logger lines for the supplied data streams.</summary>
+    /// <param name="input">The wrapper that holds the data logger streams.</param>
     private void ChangeDataLoggerObserver(DataLoggerEnumObsPoints input)
     {
         _needLock = true;
@@ -155,7 +155,7 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeDataLoggerObserver operation.</summary>
+    /// <summary>Locks the plot, selects automatic scaling and shows data logger lines for the streams in <c>DataLoggerObservablesWithPoints</c>.</summary>
     private void ChangeDataLoggerObserver()
     {
         _needLock = true;
@@ -168,8 +168,8 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeSignalData operation.</summary>
-    /// <param name="input">The input value.</param>
+    /// <summary>Locks the plot, selects automatic scaling and shows the supplied fixed XY signal with a date and time X axis.</summary>
+    /// <param name="input">The wrapper that holds the signal data.</param>
     private void ChangeSignalData(SignalXYTimestamp input)
     {
         _needLock = true;
@@ -182,7 +182,7 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeSignalData operation.</summary>
+    /// <summary>Locks the plot, selects automatic scaling and shows the signal in <c>DataWithTimeStamp</c> with a date and time X axis.</summary>
     private void ChangeSignalData()
     {
         _needLock = true;
@@ -195,11 +195,11 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeSignalDataWithPoints operation.</summary>
-    /// <param name="input">The input value.</param>
+    /// <summary>Shows one fixed XY signal with a numeric X axis.</summary>
+    /// <param name="input">The wrapper that holds the signal data.</param>
     private void ChangeSignalDataWithPoints(SignalXYPoints input) => ChangeSignalDataWithPoints([input.Data]);
 
-    /// <summary>Handles the ChangeSignalDataWithPoints operation.</summary>
+    /// <summary>Locks the plot, selects automatic scaling, shows fixed XY signals with a numeric X axis and fills the control menu.</summary>
     /// <param name="data">The signal data points.</param>
     private void ChangeSignalDataWithPoints(
         IEnumerable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> data)
@@ -215,18 +215,19 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeSignalDataWithPoints operation.</summary>
+    /// <summary>Shows the fixed XY signal in <c>SignalWithPoints</c> with a numeric X axis.</summary>
     private void ChangeSignalDataWithPoints() => ChangeSignalDataWithPoints([SignalWithPoints]);
 
-    /// <summary>Handles the ChangeSignalsDataWithPoints operation.</summary>
-    /// <param name="input">The input value.</param>
+    /// <summary>Shows a group of fixed XY signals with a numeric X axis.</summary>
+    /// <param name="input">The wrapper that holds the group of signal data.</param>
     private void ChangeSignalsDataWithPoints(SignalXYEnumPoints input) => ChangeSignalDataWithPoints(input.Data);
 
-    /// <summary>Handles the ChangeSignalsDataWithPoints operation.</summary>
+    /// <summary>Shows the fixed XY signals in <c>SignalsWithPoints</c> with a numeric X axis.</summary>
     private void ChangeSignalsDataWithPoints() => ChangeSignalsDataWithPoints(new(SignalsWithPoints));
 
-    /// <summary>Handles the ChangeSignalDataObserverWithPoints operation.</summary>
-    /// <param name="input">The input value.</param>
+    /// <summary>Locks the plot, selects automatic scaling and shows streamer lines for the supplied data streams.
+    /// It uses the <c>Frequency</c> and <c>NSamples</c> values.</summary>
+    /// <param name="input">The wrapper that holds the streamer data streams.</param>
     private void ChangeSignalDataObserverWithPoints(StreamerEnumObsPoints input)
     {
         _needLock = true;
@@ -242,7 +243,7 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeSignalDataObserverWithPoints operation.</summary>
+    /// <summary>Shows streamer lines for the streams in <c>SignalObservablesWithPoints</c>, using <c>Frequency</c> and <c>NSamples</c>.</summary>
     private void ChangeSignalDataObserverWithPoints()
     {
         _needLock = true;
@@ -258,8 +259,9 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeScatterDataWithPoints operation.</summary>
-    /// <param name="input">The input value.</param>
+    /// <summary>Locks the plot, selects automatic scaling, adds the supplied fixed scatter series and fills the control menu.
+    /// It does not clear the existing series.</summary>
+    /// <param name="input">The wrapper that holds the scatter data.</param>
     private void ChangeScatterDataWithPoints(ScatterPoints input)
     {
         _needLock = true;
@@ -273,7 +275,7 @@ public partial class LiveChart
         DisposeCrosshairSubscription();
     }
 
-    /// <summary>Handles the ChangeScatterDataWithPoints operation.</summary>
+    /// <summary>Adds the scatter series in <c>ScatterWithPoints</c> and fills the control menu, without clearing the existing series.</summary>
     private void ChangeScatterDataWithPoints()
     {
         _needLock = true;

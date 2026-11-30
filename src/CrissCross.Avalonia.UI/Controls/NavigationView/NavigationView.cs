@@ -17,74 +17,76 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>NavigationView provides a collapsible navigation menu for top-level navigation.</summary>
+/// <summary>
+/// Provides a collapsible menu for top-level navigation. The control shows the selected page, keeps a back and forward history, and raises events during navigation.
+/// </summary>
 [System.Diagnostics.DebuggerDisplay("NavigationView: {_journal}")]
 public partial class NavigationView : TemplatedControl, INavigationView
 {
-    /// <summary>The template element navigation view content presenter.</summary>
+    /// <summary>The name of the template part that shows the current page.</summary>
     protected static readonly string TemplateElementNavigationViewContentPresenter =
         "PART_NavigationViewContentPresenter";
 
-    /// <summary>The template element menu items control.</summary>
+    /// <summary>The name of the template part that lists the main menu items.</summary>
     protected static readonly string TemplateElementMenuItemsItemsControl = "PART_MenuItemsItemsControl";
 
-    /// <summary>The template element footer menu items control.</summary>
+    /// <summary>The name of the template part that lists the footer menu items.</summary>
     protected static readonly string TemplateElementFooterMenuItemsItemsControl =
         "PART_FooterMenuItemsItemsControl";
 
-    /// <summary>The template element back button.</summary>
+    /// <summary>The name of the template part for the back button.</summary>
     protected static readonly string TemplateElementBackButton = "PART_BackButton";
 
-    /// <summary>The template element toggle button.</summary>
+    /// <summary>The name of the template part for the button that opens and closes the pane.</summary>
     protected static readonly string TemplateElementToggleButton = "PART_ToggleButton";
 
-    /// <summary>The template element auto suggest box symbol button.</summary>
+    /// <summary>The name of the template part for the symbol button of the auto suggest box.</summary>
     protected static readonly string TemplateElementAutoSuggestBoxSymbolButton =
         "PART_AutoSuggestBoxSymbolButton";
 
-    /// <summary>The journal.</summary>
+    /// <summary>The navigation history, held as navigation view item identifiers.</summary>
     private readonly List<string> _journal = [with(capacity: 50)];
 
-    /// <summary>The navigation stack.</summary>
+    /// <summary>The stack of navigation view items used to find the selected item.</summary>
     private readonly ObservableCollection<INavigationViewItem> _navigationStack = [];
 
-    /// <summary>The page identifier or target tag navigation views dictionary.</summary>
+    /// <summary>Finds a navigation view item by its identifier or target page tag.</summary>
     private readonly Dictionary<
         string,
         INavigationViewItem
     > _pageIdOrTargetTagNavigationViewsDictionary = [];
 
-    /// <summary>The page type navigation views dictionary.</summary>
+    /// <summary>Finds a navigation view item by its target page type.</summary>
     private readonly Dictionary<Type, INavigationViewItem> _pageTypeNavigationViewsDictionary = [];
 
-    /// <summary>Provides the _menuItems member.</summary>
+    /// <summary>The main menu items.</summary>
     private readonly ObservableCollection<object> _menuItems = [];
 
-    /// <summary>Provides the _footerMenuItems member.</summary>
+    /// <summary>The footer menu items.</summary>
     private readonly ObservableCollection<object> _footerMenuItems = [];
 
-    /// <summary>Provides the _cache member.</summary>
+    /// <summary>The cache for pages created by a page factory.</summary>
     private readonly NavigationCache _cache = new();
 
-    /// <summary>Provides the _serviceProvider member.</summary>
+    /// <summary>The service provider that creates pages, or <see langword="null"/> if none is set.</summary>
     private IServiceProvider? _serviceProvider;
 
-    /// <summary>Provides the _pageService member.</summary>
+    /// <summary>The page service that creates pages when no service provider is set.</summary>
     private IPageService? _pageService;
 
-    /// <summary>Provides the _currentIndexInJournal member.</summary>
+    /// <summary>The position of the current page in the navigation history. The value is -1 before the first navigation.</summary>
     private int _currentIndexInJournal = -1;
 
-    /// <summary>Provides the _navigationViewContentPresenter member.</summary>
+    /// <summary>The template part that shows the current page.</summary>
     private ContentPresenter? _navigationViewContentPresenter;
 
-    /// <summary>Provides the _backButton member.</summary>
+    /// <summary>The back button from the control template.</summary>
     private Button? _backButton;
 
-    /// <summary>Provides the _toggleButton member.</summary>
+    /// <summary>The pane toggle button from the control template.</summary>
     private ToggleButton? _toggleButton;
 
-    /// <summary>Provides the NavigationView member.</summary>
+    /// <summary>Initializes static members of the <see cref="NavigationView"/> class.</summary>
     static NavigationView() => _ = IsPaneOpenProperty.Changed.AddClassHandler<NavigationView>(
             static (x, e) => x.OnIsPaneOpenChanged(e));
 
@@ -197,8 +199,8 @@ public partial class NavigationView : TemplatedControl, INavigationView
         _cache.Clear();
     }
 
-    /// <summary>Called when a navigation view item is clicked.</summary>
-    /// <param name="navigationViewItem">The navigation view item.</param>
+    /// <summary>Raises the item invoked event and navigates to the page of the clicked item.</summary>
+    /// <param name="navigationViewItem">The item that the user clicked.</param>
     internal void OnNavigationViewItemClick(NavigationViewItem navigationViewItem)
     {
         RaiseEvent(new(ItemInvokedEvent));
@@ -229,19 +231,20 @@ public partial class NavigationView : TemplatedControl, INavigationView
         AddItemsToDictionaries();
     }
 
-    /// <summary>Called when back button is clicked.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The event args.</param>
+    /// <summary>Navigates back when the user clicks the back button.</summary>
+    /// <param name="sender">The button that raised the event.</param>
+    /// <param name="e">The click event data.</param>
     protected virtual void OnBackButtonClick(object? sender, RoutedEventArgs e) => GoBack();
 
-    /// <summary>Called when toggle button is clicked.</summary>
-    /// <param name="sender">The sender.</param>
-    /// <param name="e">The event args.</param>
+    /// <summary>Opens or closes the pane when the user clicks the toggle button.</summary>
+    /// <param name="sender">The button that raised the event.</param>
+    /// <param name="e">The click event data.</param>
     protected virtual void OnToggleButtonClick(object? sender, RoutedEventArgs e) =>
         IsPaneOpen = !IsPaneOpen;
 
-    /// <summary>Called when IsPaneOpen changes.</summary>
-    /// <param name="e">The event args.</param>
+    /// <summary>Raises the pane opened or pane closed event when <see cref="IsPaneOpen"/> changes.</summary>
+    /// <param name="e">The property change data. The new value states whether the pane is open.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
     protected virtual void OnIsPaneOpenChanged(AvaloniaPropertyChangedEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -249,15 +252,15 @@ public partial class NavigationView : TemplatedControl, INavigationView
         RaiseEvent(new(isOpen ? PaneOpenedEvent : PaneClosedEvent));
     }
 
-    /// <summary>Adds items to dictionaries.</summary>
+    /// <summary>Registers the main and footer menu items so that navigation can find them.</summary>
     protected virtual void AddItemsToDictionaries()
     {
         AddItemsToDictionaries(MenuItems);
         AddItemsToDictionaries(FooterMenuItems);
     }
 
-    /// <summary>Adds items to dictionaries.</summary>
-    /// <param name="list">The list.</param>
+    /// <summary>Registers each navigation view item in a list, and its child items, by identifier, target page tag and target page type.</summary>
+    /// <param name="list">The items to register. The method skips other item types, keeps the first item for each key, and does nothing if the list is <see langword="null"/>.</param>
     protected virtual void AddItemsToDictionaries(IEnumerable? list)
     {
         if (list is null)
@@ -305,10 +308,10 @@ public partial class NavigationView : TemplatedControl, INavigationView
         }
     }
 
-    /// <summary>Provides the TryToNavigateWithoutINavigationViewItem member.</summary>
-    /// <param name="pageType">The pageType value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Navigates to a page type that has no menu item, and registers a new item for it after a successful navigation.</summary>
+    /// <param name="pageType">The page type to show.</param>
+    /// <param name="dataContext">The data context for the page, or <see langword="null"/> to leave it unchanged.</param>
+    /// <returns><see langword="true"/> if the navigation succeeds; otherwise, <see langword="false"/>.</returns>
     private bool TryToNavigateWithoutINavigationViewItem(Type pageType, object? dataContext = null)
     {
         var navigationViewItem = new NavigationViewItem(pageType);
@@ -324,12 +327,12 @@ public partial class NavigationView : TemplatedControl, INavigationView
         return true;
     }
 
-    /// <summary>Provides the NavigateInternal member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
-    /// <param name="isJournalNavigation">The isJournalNavigation value.</param>
-    /// <param name="journalIndex">The journalIndex value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates the page for an item, raises the navigation events, shows the page and updates the history.</summary>
+    /// <param name="viewItem">The item to navigate to.</param>
+    /// <param name="dataContext">The data context for the page, or <see langword="null"/> to leave it unchanged.</param>
+    /// <param name="isJournalNavigation"><see langword="true"/> for a back or forward move through the history.</param>
+    /// <param name="journalIndex">The history position to move to. Used only for a back or forward move.</param>
+    /// <returns><see langword="true"/> if the navigation succeeds; <see langword="false"/> if a handler cancels it or the item is already current.</returns>
     private bool NavigateInternal(
         INavigationViewItem viewItem,
         object? dataContext = null,
@@ -378,10 +381,10 @@ public partial class NavigationView : TemplatedControl, INavigationView
         return true;
     }
 
-    /// <summary>Provides the AddToJournal member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
-    /// <param name="isJournalNavigation">The isJournalNavigation value.</param>
-    /// <param name="journalIndex">The journalIndex value.</param>
+    /// <summary>Updates the navigation history and <see cref="IsBackEnabled"/> after a navigation.</summary>
+    /// <param name="viewItem">The item that was navigated to.</param>
+    /// <param name="isJournalNavigation"><see langword="true"/> to move to an existing history entry; <see langword="false"/> to record a new entry.</param>
+    /// <param name="journalIndex">The history position to move to. Used only for a move to an existing entry.</param>
     private void AddToJournal(
         INavigationViewItem viewItem,
         bool isJournalNavigation,
@@ -399,11 +402,11 @@ public partial class NavigationView : TemplatedControl, INavigationView
         IsBackEnabled = CanGoBack;
     }
 
-    /// <summary>Provides the GetNavigationItemInstance member.</summary>
-    /// <param name="viewItem">The viewItem value.</param>
-    /// <returns>The result.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when <c>viewItem.TargetPageType is null</c>.</exception>
-    /// <exception cref="InvalidOperationException">Thrown when <c>_serviceProvider.GetService(viewItem.TargetPageType)</c> is <see langword="null"/>.</exception>
+    /// <summary>Gets the page instance for an item from the service provider, the page service or the page factory, in that order.</summary>
+    /// <param name="viewItem">The item that names the target page.</param>
+    /// <returns>The page instance.</returns>
+    /// <exception cref="ArgumentNullException">The target page type of the item is <see langword="null"/>, or the page factory returns <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The service provider or page service returns <see langword="null"/>, or there is no way to create the page.</exception>
     private object GetNavigationItemInstance(INavigationViewItem viewItem)
     {
         ArgumentNullException.ThrowIfNull(viewItem.TargetPageType);
@@ -436,9 +439,9 @@ public partial class NavigationView : TemplatedControl, INavigationView
                 $"Unable to create instance of {viewItem.TargetPageType}");
     }
 
-    /// <summary>Provides the UpdateContent member.</summary>
-    /// <param name="content">The content value.</param>
-    /// <param name="dataContext">The dataContext value.</param>
+    /// <summary>Shows new content, and sets its data context if one is given and the content is a control.</summary>
+    /// <param name="content">The content to show. The value may be <see langword="null"/>.</param>
+    /// <param name="dataContext">The data context for the content, or <see langword="null"/> to leave it unchanged.</param>
     private void UpdateContent(object? content, object? dataContext = null)
     {
         if (dataContext is not null && content is Control control)
@@ -454,9 +457,9 @@ public partial class NavigationView : TemplatedControl, INavigationView
         Content = content;
     }
 
-    /// <summary>Provides the OnMenuItemsCollectionChanged member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Registers the menu items again when a menu item collection changes.</summary>
+    /// <param name="sender">The collection that changed.</param>
+    /// <param name="e">The collection change data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnMenuItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => AddItemsToDictionaries();
 }

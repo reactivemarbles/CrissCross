@@ -13,11 +13,11 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.WPF.Plot.Test;
 
-/// <summary>Interaction logic for MainWindow.xaml.</summary>
+/// <summary>The main window of the plot demo. It hosts the navigation breadcrumb bar and the demo views.</summary>
 [System.Diagnostics.DebuggerDisplay("MainWindow: {_viewBindings}")]
 public partial class MainWindow : IAmBuilt, IDisposable
 {
-    /// <summary>The tracker property.</summary>
+    /// <summary>Identifies the dependency property that holds the tracker, which saves and restores window settings.</summary>
     public static readonly DependencyProperty TrackerProperty = DependencyProperty.Register(
         nameof(Tracker),
         typeof(Tracker),
@@ -38,9 +38,9 @@ public partial class MainWindow : IAmBuilt, IDisposable
         Unloaded += OnUnloaded;
     }
 
-    /// <summary>Gets the nav breadcrumb.</summary>
+    /// <summary>Gets the breadcrumb bar used for navigation.</summary>
     /// <value>
-    /// The nav breadcrumb.
+    /// The breadcrumb bar of the most recently created main window, or null before any main window exists.
     /// </value>
     public static BreadcrumbBar? Navigation { get; private set; }
 

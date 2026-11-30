@@ -7,7 +7,10 @@ using Android.Content.PM;
 
 namespace CrissCross.MAUI.Test;
 
-/// <summary>MainActivity member.</summary>
+/// <summary>
+/// The Android activity that starts the test application with the splash theme. It is the launcher activity.
+/// It handles screen size, orientation, layout, density and user interface mode changes itself.
+/// </summary>
 /// <seealso cref="MauiAppCompatActivity" />
 [Activity(
     Theme = "@style/Maui.SplashTheme",

@@ -6,10 +6,13 @@ using ReactiveUI.Builder;
 
 namespace CrissCross.WPF.UI.Gallery;
 
-/// <summary>Interaction logic for App.xaml.</summary>
+/// <summary>Represents the CrissCross UI Gallery application, which shows examples of the CrissCross user interface controls.</summary>
 public partial class App
 {
     /// <summary>Initializes a new instance of the <see cref="App"/> class.</summary>
-    /// <remarks>Configures ReactiveUI dependency injection and WPF integration during application startup.</remarks>
+    /// <remarks>
+    /// The constructor sets up ReactiveUI dependency injection and Windows Presentation Foundation (WPF) support during application startup.
+    /// Dependency injection is the way the application registers services and finds them later.
+    /// </remarks>
     public App() => RxAppBuilder.CreateReactiveUIBuilder().WithWpf().BuildApp();
 }

@@ -40,10 +40,10 @@ internal static class CssDocumentValues
         ["mm"] = 96D / 25.4,
     };
 
-    /// <summary>Converts a CSS length to device independent pixels.</summary>
+    /// <summary>Converts a CSS length to device independent pixels. Supports px, pt, pc, in, cm, mm, em, rem, % and plain numbers.</summary>
     /// <param name="value">The CSS length.</param>
-    /// <param name="inherited">The font size for relative units.</param>
-    /// <returns>The supported positive length.</returns>
+    /// <param name="inherited">The font size for em and % units. If <see langword="null"/>, 14 is used. The rem unit always uses 14.</param>
+    /// <returns>The length, or <see langword="null"/> if the text is not a finite number greater than zero.</returns>
     internal static double? ParseLength(string value, double? inherited)
     {
         var text = value.Trim().ToLowerInvariant();
@@ -54,8 +54,8 @@ internal static class CssDocumentValues
 
     /// <summary>Parses named, hexadecimal and RGB CSS colors.</summary>
     /// <param name="value">The CSS color.</param>
-    /// <param name="color">The parsed color.</param>
-    /// <returns>Whether the color is supported.</returns>
+    /// <param name="color">The parsed color. Use it only when the method returns <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> if the color is supported; otherwise, <see langword="false"/>.</returns>
     internal static bool TryParseColor(string value, out Color color)
     {
         if (Color.TryParse(value, out color))
@@ -76,7 +76,7 @@ internal static class CssDocumentValues
     /// <summary>Reads and removes a supported unit suffix.</summary>
     /// <param name="text">The CSS number and unit.</param>
     /// <param name="inherited">The inherited font size.</param>
-    /// <returns>The unit multiplier.</returns>
+    /// <returns>The number that converts a value in that unit to pixels. The value is 1 if there is no supported unit.</returns>
     private static double GetUnitMultiplier(ref string text, double? inherited)
     {
         if (text.EndsWith('%'))
@@ -102,7 +102,7 @@ internal static class CssDocumentValues
     /// <summary>Reads font relative unit suffixes.</summary>
     /// <param name="text">The CSS number and unit.</param>
     /// <param name="inherited">The inherited font size.</param>
-    /// <returns>The multiplier.</returns>
+    /// <returns>The number that converts a value in that unit to pixels. The value is 1 if the text has neither em nor rem.</returns>
     private static double GetFontUnitMultiplier(ref string text, double? inherited)
     {
         const string rootFontUnit = "rem";

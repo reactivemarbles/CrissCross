@@ -8,12 +8,12 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>ListViewViewState member.</summary>
+/// <summary>The kind of view a list view is using to lay out its items.</summary>
 public enum ListViewViewState
 {
-    /// <summary>The default.</summary>
+    /// <summary>The list view uses its default layout.</summary>
     Default = 0,
 
-    /// <summary>The grid view.</summary>
+    /// <summary>The list view uses a grid view, which lays out item details in columns.</summary>
     GridView = 1,
 }

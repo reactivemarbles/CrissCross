@@ -4,6 +4,6 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>ContainerControlsViewModel member.</summary>
+/// <summary>Represents the view model for the gallery page that shows cards, expanders, group boxes, an alarm banner and a circular gauge.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class ContainerControlsViewModel : RxObject;

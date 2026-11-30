@@ -6,11 +6,10 @@ using ReactiveUI.Builder;
 
 namespace CrissCross.WPF.Plot.Test;
 
-/// <summary>Interaction logic for App.xaml.</summary>
+/// <summary>The application class for the CrissCross WPF plot demo.</summary>
 public partial class App
 {
-    /// <summary>Initializes a new instance of the <see cref="App"/> class and configures ReactiveUI.</summary>
-    /// <remarks>This constructor sets up the application's dependency injection and platform integration
-    /// using the ReactiveUI framework for WPF. It should be called once at application startup.</remarks>
+    /// <summary>Initializes a new instance of the <see cref="App"/> class. It also configures ReactiveUI.</summary>
+    /// <remarks>This constructor sets up ReactiveUI service registration and WPF platform support. Call it once, when the application starts.</remarks>
     public App() => RxAppBuilder.CreateReactiveUIBuilder().WithWpf().BuildApp();
 }

@@ -4,6 +4,9 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>PasswordBoxViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the gallery page that compares the standard WPF password box with the CrissCross password box.
+/// This type adds no members of its own and does not hold any password.
+/// </summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class PasswordBoxViewModel : RxObject;

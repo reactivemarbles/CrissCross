@@ -11,18 +11,21 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Represents an icon that uses an image.</summary>
+/// <summary>An icon that shows an image. The image is drawn to fill the bounds of the control.</summary>
 [System.Diagnostics.DebuggerDisplay("ImageIcon: {Source}")]
 public class ImageIcon : IconElement
 {
-    /// <summary>Property for <see cref="Source"/>.</summary>
+    /// <summary>Identifies the <see cref="Source"/> styled property.</summary>
     public static readonly StyledProperty<IImage?> SourceProperty =
         AvaloniaProperty.Register<ImageIcon, IImage?>(nameof(Source));
 
-    /// <summary>Provides the ImageIcon member.</summary>
+    /// <summary>
+    /// Initializes static members of the <see cref="ImageIcon"/> class.
+    /// It makes the icon redraw when its source changes.
+    /// </summary>
     static ImageIcon() => AffectsRender<ImageIcon>(SourceProperty);
 
-    /// <summary>Gets or sets the source for the image.</summary>
+    /// <summary>Gets or sets the image to show. The default is null, which draws nothing. The image size sets the preferred size of the icon.</summary>
     public IImage? Source
     {
         get => GetValue(SourceProperty);

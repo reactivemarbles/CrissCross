@@ -8,11 +8,12 @@ using Splat;
 
 namespace CrissCross.Avalonia.Test;
 
-/// <summary>MainWindowViewModel member.</summary>
+/// <summary>The view model of the test application's navigation host. It registers the page view models and views.</summary>
 /// <seealso cref="RxObject" />
 public class MainWindowViewModel : RxObject
 {
-    /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
+    /// It creates the main and first page view models, registers them and their views with the service locator, and marks setup as complete.</summary>
     public MainWindowViewModel()
     {
         var mainViewModel = new MainViewModel();

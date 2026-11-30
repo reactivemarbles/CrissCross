@@ -12,19 +12,19 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>A slider control for adjusting the alpha channel of a color.</summary>
+/// <summary>A slider for adjusting the alpha, or opacity, of a color. Its range is 0 (transparent) to 1 (opaque).</summary>
 [System.Diagnostics.DebuggerDisplay("AlphaSlider: {Color}")]
 public class AlphaSlider : RangeBase
 {
-    /// <summary>Property for <see cref="Color"/>.</summary>
+    /// <summary>Identifies the <see cref="Color"/> styled property. The default value is red.</summary>
     public static readonly StyledProperty<Color> ColorProperty =
         AvaloniaProperty.Register<AlphaSlider, Color>(nameof(Color), Colors.Red);
 
-    /// <summary>Property for <see cref="Alpha"/>.</summary>
+    /// <summary>Identifies the <see cref="Alpha"/> styled property. The default value is 1.</summary>
     public static readonly StyledProperty<double> AlphaProperty =
         AvaloniaProperty.Register<AlphaSlider, double>(nameof(Alpha), 1.0);
 
-    /// <summary>Provides the AlphaSlider member.</summary>
+    /// <summary>Initializes static members of the <see cref="AlphaSlider"/> class. It sets the range to 0 to 1 and links the value to the alpha.</summary>
     static AlphaSlider()
     {
         MinimumProperty.OverrideDefaultValue<AlphaSlider>(0.0);
@@ -33,24 +33,24 @@ public class AlphaSlider : RangeBase
         _ = AlphaProperty.Changed.AddClassHandler<AlphaSlider>(static (x, e) => x.OnAlphaChanged(e));
     }
 
-    /// <summary>Gets or sets the base color (without alpha).</summary>
+    /// <summary>Gets or sets the base color, without alpha, that the slider is adjusting. The default is red.</summary>
     public Color Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>Gets or sets the alpha value (0.0 to 1.0).</summary>
+    /// <summary>Gets or sets the alpha value, from 0.0 (transparent) to 1.0 (opaque). A change to it or to the slider value updates the other.</summary>
     public double Alpha
     {
         get => GetValue(AlphaProperty);
         set => SetValue(AlphaProperty, value);
     }
 
-    /// <summary>Provides the OnValueChanged member.</summary>
+    /// <summary>Copies the slider value to <see cref="Alpha"/>.</summary>
     private void OnValueChanged() => Alpha = Value;
 
-    /// <summary>Provides the OnAlphaChanged member.</summary>
-    /// <param name="e">The e value.</param>
+    /// <summary>Copies a new alpha to the slider value.</summary>
+    /// <param name="e">The change data, whose new value is the new alpha.</param>
     private void OnAlphaChanged(AvaloniaPropertyChangedEventArgs e) => Value = (double)e.NewValue!;
 }

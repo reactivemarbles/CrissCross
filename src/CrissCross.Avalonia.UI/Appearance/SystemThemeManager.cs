@@ -10,14 +10,18 @@ namespace CrissCross.Reactive.Avalonia.UI.Appearance;
 namespace CrissCross.Avalonia.UI.Appearance;
 #endif
 
-/// <summary>Provides methods for detecting the system theme.</summary>
+/// <summary>Detects the theme that the operating system uses and stores the result for later calls.</summary>
 public static class SystemThemeManager
 {
-    /// <summary>Provides the _cachedSystemTheme member.</summary>
+    /// <summary>The last detected system theme, or Unknown before the first detection.</summary>
     private static SystemTheme _cachedSystemTheme;
 
     /// <summary>Gets the current system theme.</summary>
-    /// <returns>The current <see cref="SystemTheme"/>.</returns>
+    /// <returns>
+    /// The stored <see cref="SystemTheme"/>, detected on the first call. Call <see cref="UpdateSystemThemeCache"/> to detect it again.
+    /// Windows reads the user's app theme setting. Linux returns dark when the <c>GTK_THEME</c> environment variable contains "dark".
+    /// macOS, other systems and failed reads give the light theme.
+    /// </returns>
     public static SystemTheme GetSystemTheme()
     {
         if (_cachedSystemTheme == SystemTheme.Unknown)
@@ -28,11 +32,11 @@ public static class SystemThemeManager
         return _cachedSystemTheme;
     }
 
-    /// <summary>Updates the cached system theme.</summary>
+    /// <summary>Detects the system theme again and replaces the stored value.</summary>
     public static void UpdateSystemThemeCache() => _cachedSystemTheme = DetectSystemTheme();
 
     /// <summary>Gets a value indicating whether the system is using high contrast.</summary>
-    /// <returns><see langword="true"/> if high contrast is enabled.</returns>
+    /// <returns><see langword="true"/> if the stored system theme is a high contrast theme; otherwise, <see langword="false"/>.</returns>
     public static bool IsHighContrast()
     {
         var theme = GetSystemTheme();
@@ -40,7 +44,7 @@ public static class SystemThemeManager
     }
 
     /// <summary>Gets a value indicating whether the system is using a dark theme.</summary>
-    /// <returns><see langword="true"/> if using dark theme.</returns>
+    /// <returns><see langword="true"/> if the stored system theme is Dark, CapturedMotion or Glow; otherwise, <see langword="false"/>.</returns>
     public static bool IsDark()
     {
         var theme = GetSystemTheme();
@@ -48,15 +52,15 @@ public static class SystemThemeManager
     }
 
     /// <summary>Gets a value indicating whether the system is using a light theme.</summary>
-    /// <returns><see langword="true"/> if using light theme.</returns>
+    /// <returns><see langword="true"/> if the stored system theme is Light, Flow or Sunrise; otherwise, <see langword="false"/>.</returns>
     public static bool IsLight()
     {
         var theme = GetSystemTheme();
         return theme is SystemTheme.Light or SystemTheme.Flow or SystemTheme.Sunrise;
     }
 
-    /// <summary>Provides the DetectSystemTheme member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Detects the system theme using the method for the current operating system.</summary>
+    /// <returns>The detected theme. macOS and unrecognised systems give the light theme.</returns>
     private static SystemTheme DetectSystemTheme()
     {
         // Cross-platform detection
@@ -73,8 +77,8 @@ public static class SystemThemeManager
         return RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? DetectLinuxTheme() : SystemTheme.Light;
     }
 
-    /// <summary>Provides the DetectWindowsTheme member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the app theme setting of the current Windows user from the registry.</summary>
+    /// <returns>The dark theme if the setting turns light apps off; otherwise, the light theme, also when the setting is missing or cannot be read.</returns>
     private static SystemTheme DetectWindowsTheme()
     {
         if (!OperatingSystem.IsWindows())
@@ -103,8 +107,8 @@ public static class SystemThemeManager
         return SystemTheme.Light;
     }
 
-    /// <summary>Provides the DetectLinuxTheme member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Guesses the Linux theme from the <c>GTK_THEME</c> environment variable.</summary>
+    /// <returns>The dark theme if the variable contains "dark" in any letter case; otherwise, the light theme.</returns>
     private static SystemTheme DetectLinuxTheme()
     {
         // On Linux, theme detection varies by desktop environment

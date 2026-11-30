@@ -62,34 +62,33 @@ public partial class LiveChartViewModel : RxObject
         new(1, nameof(MouseLocationErrorLog)),
         "Mouse location error.");
 
-    /// <summary>Stores the wpf plot1 value.</summary>
+    /// <summary>The plot control that backs <see cref="WpfPlot1vm"/>.</summary>
     private WpfPlot? _wpfPlot1;
 
-    /// <summary>Stores the selected setting value.</summary>
+    /// <summary>The settings of the chart item selected for editing, or null when no item is selected.</summary>
     [Reactive]
     private ChartObjects? _selectedSetting;
 
-    /// <summary>Stores the right property visibility value.</summary>
+    /// <summary>The visibility of the right properties panel. The default is collapsed.</summary>
     [Reactive]
     private Visibility _rightPropertyVisibility = Visibility.Collapsed;
 
-    /// <summary>Stores the cross hair enabled value.</summary>
+    /// <summary>Whether pointer crosshairs are turned on. The default is false.</summary>
     [Reactive]
     private bool _crossHairEnabled;
 
-    /// <summary>Stores the title value.</summary>
+    /// <summary>The chart title. The default is a single space, which means there is no title.</summary>
     [Reactive]
     private string _title = " ";
 
-    /// <summary>Stores the legend position value.</summary>
+    /// <summary>Where the chart legend is shown. A legend is the list that names each series.</summary>
     [Reactive]
     private LegendPosition _legendPosition;
 
     /// <summary>Initializes a new instance of the <see cref="LiveChartViewModel"/> class.</summary>
-    /// <param name="grid">The optional grid that hosts the chart view.</param>
-    /// <remarks>This constructor configures chart axes, UI collections, and command bindings required for
-    /// interactive chart functionality. The chart view is added to the provided grid and initialized with default
-    /// settings. If the grid is not null, its child elements are cleared before adding the chart view.</remarks>
+    /// <param name="grid">The grid that hosts the plot control. Pass null to create the plot without placing it in a grid.</param>
+    /// <remarks>This constructor creates the plot, applies the dark theme, sets up the axes and creates the collections and commands.
+    /// It also starts mouse position tracking. If the grid is not null, its child elements are removed before the plot is added.</remarks>
     public LiveChartViewModel(Grid grid)
     {
         InitializeChart(grid);
@@ -101,67 +100,58 @@ public partial class LiveChartViewModel : RxObject
         ObservePlotSettings();
     }
 
-    /// <summary>Gets or sets the collection of Y-axis objects used for plotting data on the chart.</summary>
-    /// <remarks>The collection supports up to four Y-axes, allowing advanced charting scenarios such as
-    /// multiple scales or overlaying different data series. Modifying this property updates the axes displayed on the
-    /// chart. The order of axes in the collection determines their placement and association with data
-    /// series.</remarks>
+    /// <summary>Gets or sets a collection of Y-axis objects.</summary>
+    /// <remarks>The view model creates this collection empty. Its methods that set up the plot use <see cref="YAxisList"/> instead.
+    /// Changing this collection does not add axes to the plot through those methods.</remarks>
 #if NET6_0_OR_GREATER
     public QuaternaryList<IYAxis> Axes { get; set; } = [];
 #else
     public ReactiveList<IAxis> Axes { get; set; } = [];
 #endif
 
-    /// <summary>Gets the collection of axes used for plotting data in the chart.</summary>
-    /// <remarks>Each axis in the collection defines a coordinate system for the chart. Modifying this
-    /// collection allows customization of axis types, scales, and appearance. Changes to the collection may affect how
-    /// data is rendered and interpreted.</remarks>
+    /// <summary>Gets the collection of data series objects on the chart.</summary>
+    /// <remarks>Each item controls one plot line and its settings. <see cref="ClearContent"/> disposes and removes all items.</remarks>
 #if NET8_0_OR_GREATER
     public QuaternaryList<IPlottableUI> PlotLinesCollectionUI { get; private set; } = [];
 #else
     public ReactiveList<IPlottableUI> PlotLinesCollectionUI { get; private set; } = [];
 #endif
 
-    /// <summary>Gets the collection of plot line UI elements displayed in the chart.</summary>
-    /// <remarks>The collection is reactive, allowing dynamic updates to the chart's plot lines in response to
-    /// changes. Modifying this collection will automatically update the chart's visual representation. Thread safety is
-    /// not guaranteed; access from multiple threads should be synchronized.</remarks>
+    /// <summary>Gets the collection of chart item settings shown in the control menu.</summary>
+    /// <remarks>The collection is reactive, so listeners are told when its items change.
+    /// Thread safety is not guaranteed, so synchronize access from more than one thread.</remarks>
 #if NET6_0_OR_GREATER
     public QuaternaryList<ChartObjects> ControlMenu { get; private set; } = [];
 #else
     public ReactiveList<ChartObjects> ControlMenu { get; private set; } = [];
 #endif
 
-    /// <summary>Gets the chart objects exposed in the menu.</summary>
+    /// <summary>Gets the collection of axis lines for the chart. <see cref="InitializeAxisLines"/> adds them to the plot.</summary>
 #if NET6_0_OR_GREATER
     public QuaternaryList<AxisLinesUI> AxisLinesUI { get; private set; } = [];
 #else
     public ReactiveList<AxisLinesUI> AxisLinesUI { get; private set; } = [];
 #endif
 
-    /// <summary>Gets the collection of axis line UI elements associated with the control.</summary>
-    /// <remarks>The returned list is reactive, allowing dynamic updates to the axis lines in response to
-    /// changes in the underlying data or user interactions. Modifications to this collection will be reflected in the
-    /// UI automatically.</remarks>
+    /// <summary>Gets the collection of crosshairs that the chart manages.</summary>
+    /// <remarks>The collection is reactive, so listeners are told when crosshairs are added or removed.</remarks>
 #if NET6_0_OR_GREATER
     public QuaternaryList<Crosshair_UI> CrosshairCollection { get; private set; } = [];
 #else
     public ReactiveList<Crosshair_UI> CrosshairCollection { get; private set; } = [];
 #endif
 
-    /// <summary>Gets the collection of crosshair UI elements currently managed by the control.</summary>
-    /// <remarks>The collection is reactive, allowing observers to track changes such as additions or removals
-    /// of crosshair elements in real time. This property is read-only; to modify the collection, use the methods
-    /// provided by the underlying ReactiveList.</remarks>
+    /// <summary>Gets the collection of marker and text pairs that label points on the plot.</summary>
+    /// <remarks>The collection is reactive, so listeners are told when its items change. The property cannot be set from outside the class,
+    /// but you can add and remove items with the methods of the collection.</remarks>
 #if NET6_0_OR_GREATER
     public QuaternaryList<(Marker Marker, Text Text)> LabelCollection { get; private set; } = [];
 #else
     public ReactiveList<(Marker Marker, Text Text)> LabelCollection { get; private set; } = [];
 #endif
 
-    /// <summary>Gets or sets the collection of marker and text label pairs displayed on the plot.</summary>
-    /// <remarks>The collection is reactive and updates automatically when items are added or removed. Each
-    /// tuple contains a marker and its associated text label, allowing for dynamic annotation of the plot.</remarks>
+    /// <summary>Gets or sets the WPF plot control that draws the chart.</summary>
+    /// <remarks>Setting a different control raises a property change notification.</remarks>
     public WpfPlot? WpfPlot1vm
     {
         get => _wpfPlot1;
@@ -178,54 +168,44 @@ public partial class LiveChartViewModel : RxObject
     public ReactiveList<ReactivePlotSeriesSettings> SeriesSettings { get; } = [];
 #endif
 
-    /// <summary>Gets or sets the observable stream for mouse coordinate updates.</summary>
-    /// <remarks>Subscribers to this observable receive notifications whenever the mouse coordinates change.
-    /// The stream emits values of type <see cref="Coordinates"/> representing the current mouse position.</remarks>
+    /// <summary>Gets or sets the stream of mouse positions on the plot.</summary>
+    /// <remarks>Subscribers receive a <see cref="Coordinates"/> value, in plot coordinates, each time the mouse moves over the plot.</remarks>
     public Signal<Coordinates> MouseCoordinatesObservable { get; set; } = new();
 
-    /// <summary>Gets or sets the visibility state of the left panel.</summary>
+    /// <summary>Gets or sets the visibility of the left panel. It starts visible, and setting it raises no change notification.</summary>
     public Visibility LeftPanelVisibility { get; set; }
 
-    /// <summary>Gets the command that executes the line property action.</summary>
-    /// <remarks>This command can be used to trigger logic related to line property changes, typically in
-    /// response to user interaction. The command does not require input parameters and does not produce a result value.
-    /// It is intended for use in reactive UI scenarios where command binding is supported.</remarks>
+    /// <summary>Gets the command that closes the right line properties panel.</summary>
+    /// <remarks>The command sets <c>RightPropertyVisibility</c> to collapsed. It takes no input and returns no value.
+    /// You can bind it to a user interface element.</remarks>
     public ReactiveCommand<Unit, Unit> LinePropCommand { get; }
 
-    /// <summary>Gets or sets the collection of Y-axis objects used for plotting data.</summary>
-    /// <remarks>Use this property to configure multiple Y-axes for advanced charting scenarios. The
-    /// collection supports up to four Y-axis instances, allowing for complex visualizations with multiple scales or
-    /// units.</remarks>
+    /// <summary>Gets or sets the right-side Y axes of the chart.</summary>
+    /// <remarks>A series selects its Y axis by its zero-based position in this list. The constructor creates three axes,
+    /// and <see cref="YAxesSetup"/> replaces them.</remarks>
     public List<IYAxis> YAxisList { get; set; } = [];
 
-    /// <summary>Gets or sets the collection of Y-axis definitions used for plotting data on the chart.</summary>
-    /// <remarks>Each item in the collection represents a separate Y-axis. Modifying the collection affects
-    /// how data series are mapped to Y-axes in the chart. The order of axes in the list determines their display
-    /// sequence.</remarks>
+    /// <summary>Gets or sets the bottom X axis of the chart.</summary>
     public IXAxis XAxis1 { get; set; } = null!;
 
     /// <summary>Gets or sets the logger used for chart diagnostics.</summary>
     public ILogger Logger { get; set; } = NullLogger.Instance;
 
     /// <summary>
-    /// Creates an action that automatically adjusts the horizontal axis scaling of a plot using the specified X-axis
-    /// configuration.
+    /// Creates an action that fits a given X axis of a plot to its data.
     /// </summary>
-    /// <param name="xaxis">The X-axis configuration to use for auto-scaling. Cannot be null.</param>
-    /// <returns>An action that automatically scales the plot X-axis.
-    /// based on the provided configuration.</returns>
+    /// <param name="xaxis">The X axis to rescale. It must not be null.</param>
+    /// <returns>An action that rescales that X axis on the plot in the supplied <see cref="RenderPack"/>.</returns>
     public static Action<RenderPack> AutoScaleX(IXAxis xaxis) => rp => rp.Plot.Axes.AutoScaleX(xaxis);
 
     /// <summary>Creates an action that automatically scales the plot Y-axis.</summary>
-    /// <returns>An action that rescales the plot Y-axis in the render pack.
-    /// provided <see cref="RenderPack"/> to encompass all visible data.</returns>
+    /// <returns>An action that rescales the Y axis of the plot in the supplied <see cref="RenderPack"/> to include all visible data.</returns>
     /// <remarks>This method is useful for ensuring that all data points are visible along the Y-axis after
     /// data changes or updates. The X-axis range is not affected by this action.</remarks>
     public static Action<RenderPack> AutoScaleY() => static rp => rp.Plot.Axes.AutoScaleY();
 
     /// <summary>Creates an action that automatically adjusts all axes in a plot to fit the current data.</summary>
-    /// <returns>An action that rescales all plot axes in the render pack.
-    /// <see cref="RenderPack"/> to display all data points.</returns>
+    /// <returns>An action that rescales all axes of the plot in the supplied <see cref="RenderPack"/> to show all data points.</returns>
     /// <remarks>Use this action to ensure that all plot axes are scaled to include the full range of data.
     /// This is useful after adding, removing, or modifying data in the plot to guarantee that all content is
     /// visible.</remarks>
@@ -243,13 +223,11 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>
-    /// Configures the plot to use a bottom axis displaying date and time ticks, and sets the axis range to cover all
-    /// possible date values.
+    /// Gives the plot a bottom axis that shows dates and times, with a range that covers all possible date values.
     /// </summary>
-    /// <remarks>This method removes any existing bottom axis from the plot and replaces it with a new axis
-    /// configured for date and time representation. The axis range is set from the minimum to the maximum supported
-    /// date values. Call this method when you need the plot's X-axis to display time-based data. The axis color is also
-    /// set according to the application's configuration.</remarks>
+    /// <remarks>This method removes the current bottom axis, adds a date and time axis, and stores it in <see cref="XAxis1"/>.
+    /// The range runs from the smallest to the largest date that .NET supports, as OLE Automation dates.
+    /// The axis colors come from the current theme. The plot control must exist.</remarks>
     public void CreateAxisWithTimeStamp()
     {
         WpfPlot1vm?.Plot.Axes.Remove(WpfPlot1vm.Plot.Axes.Bottom);
@@ -261,9 +239,8 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Configures frameless plot axes without labels or tick marks.</summary>
-    /// <remarks>Call this method to create a minimal plot appearance by disabling axis tick labels, hiding
-    /// major and minor tick marks, and removing the grid's major lines and plot frame. This is useful for scenarios
-    /// where a clean, frameless visualization is desired.</remarks>
+    /// <remarks>Call this method to get a plain plot. It hides the X-axis tick labels and the major and minor tick marks.
+    /// It also removes the major grid lines of the Y axis and the plot frame.</remarks>
     public void AxisStyle()
     {
         WpfPlot1vm!.Plot!.Axes.Bottom.TickLabelStyle.IsVisible = false;
@@ -278,10 +255,9 @@ public partial class LiveChartViewModel : RxObject
         WpfPlot1vm!.Plot!.Layout.Frameless();
     }
 
-    /// <summary>Replaces the bottom axis with the current settings.</summary>
-    /// <remarks>Call this method to reset the bottom axis of the plot, typically when axis configuration or
-    /// appearance needs to be refreshed. The method also updates the axis color to match the current settings. If the
-    /// plot view model is not initialized, the method does nothing.</remarks>
+    /// <summary>Replaces the bottom axis with a new numeric axis, and stores it in <see cref="XAxis1"/>.</summary>
+    /// <remarks>Call this method to reset the bottom axis of the plot. The axis colors come from the current theme.
+    /// The plot control must exist.</remarks>
     public void CreateAxisWithPoints()
     {
         WpfPlot1vm?.Plot.Axes.Remove(WpfPlot1vm.Plot.Axes.Bottom);
@@ -290,9 +266,8 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Sets the X-axis label, tick, and frame colors.</summary>
-    /// <remarks>This method updates the color scheme of the X-axis elements, including label text, tick
-    /// marks, and frame lines. Call this method to apply a consistent color style to the X-axis in the chart. This
-    /// operation does not affect other axes or chart elements.</remarks>
+    /// <remarks>The label text gets a fixed blue color. Tick labels, tick marks and the frame line get the axis color of the current theme.
+    /// This method does not affect other axes or chart elements. It does not refresh the plot.</remarks>
     public void SetXAxisColour()
     {
         var baseColor = Color.FromHex(CurrentTheme.Axis);
@@ -386,9 +361,8 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Removes plot data, controls, and labels and releases their resources.</summary>
-    /// <remarks>Call this method to reset the plot and related UI elements to an empty state. Any disposable
-    /// resources associated with plot lines and controls are released. After calling this method, the plot and UI
-    /// collections will be empty, and all labels will be cleared.</remarks>
+    /// <remarks>Call this method to empty the plot. It disposes the plot lines and control menu items and clears those two collections.
+    /// It also clears the labels. It does not clear <see cref="CrosshairCollection"/> or <see cref="AxisLinesUI"/>.</remarks>
     public void ClearContent()
     {
         WpfPlot1vm?.Plot.Clear();
@@ -419,8 +393,8 @@ public partial class LiveChartViewModel : RxObject
         ClearLabels();
     }
 
-    /// <summary>Replaces the plot Y-axes using the supplied names and colors.</summary>
-    /// <param name="data">The data value.</param>
+    /// <summary>Replaces the right-side Y axes using the supplied names and colors, and hides the left axis labels and ticks.</summary>
+    /// <param name="data">The axis names and hexadecimal label colors, matched by position. The shorter list sets the number of axes.</param>
     public void YAxesSetup((IList<string> YNames, IList<string> HexColors) data)
     {
         var baseColor = Color.FromHex(CurrentTheme.Axis);
@@ -452,10 +426,8 @@ public partial class LiveChartViewModel : RxObject
         }
     }
 
-    /// <summary>Sets the Y-axis limits of all axes in the plot to the range 0 to 100.</summary>
-    /// <remarks>This method applies the specified Y-axis range to each axis in the collection and refreshes
-    /// the plot to reflect the changes. Use this method to manually reset the Y-axis scaling when automatic scaling is
-    /// not desired.</remarks>
+    /// <summary>Sets the limits of every axis in <see cref="YAxisList"/> to the range 0 to 100.</summary>
+    /// <remarks>This method refreshes the plot to show the change. Use it to reset the Y-axis scale when you do not want automatic scaling.</remarks>
     public void ManualScaleY()
     {
         foreach (var axis in YAxisList)
@@ -467,7 +439,8 @@ public partial class LiveChartViewModel : RxObject
     }
 
     /// <summary>Applies a complete plot theme and refreshes the rendered surface.</summary>
-    /// <param name="theme">The theme to apply.</param>
+    /// <param name="theme">The colors for the background, axes, grid and legend. It becomes <see cref="CurrentTheme"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="theme"/> is null.</exception>
     public void ApplyTheme(ReactivePlotTheme theme)
     {
         ThrowHelper.ThrowIfNull(theme, nameof(theme));
@@ -487,7 +460,8 @@ public partial class LiveChartViewModel : RxObject
         WpfPlot1vm.Refresh();
     }
 
-    /// <summary>Adds a crosshair bound to the primary axes.</summary>
+    /// <summary>Adds a blue crosshair that uses the first Y axis and the bottom X axis. Mouse movement updates its label text.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="YAxisList"/> is empty.</exception>
     public void AddCrosshair()
     {
         CrosshairCollection.Add(
@@ -640,8 +614,7 @@ public partial class LiveChartViewModel : RxObject
     private void LogMouseLocationError(Exception exception) => MouseLocationErrorLog(Logger, exception);
 
     /// <summary>
-    /// Hides the left axis of the plot by setting its foreground and tick colors to a background color, and updates the
-    /// axis frame color.
+    /// Hides the left axis label and ticks by giving them the plot background color, and sets the axis frame color.
     /// </summary>
     /// <param name="color">The color to apply to the left axis frame line.</param>
     /// <remarks>This method visually conceals the left axis labels and ticks by matching their colors to the

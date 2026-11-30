@@ -10,12 +10,15 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the MarkdownUtilities member.</summary>
+/// <summary>Converts Markdown text for display in the rich text box.</summary>
 internal static class MarkdownUtilities
 {
-    /// <summary>Provides the ToHtml member.</summary>
-    /// <param name="markdown">The markdown value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts Markdown to HTML.</summary>
+    /// <param name="markdown">The Markdown text. May be <see langword="null"/>.</param>
+    /// <returns>
+    /// The HTML, or an empty string when <paramref name="markdown"/> is <see langword="null"/>, empty or white space.
+    /// When conversion fails, the original text is returned unchanged.
+    /// </returns>
     internal static string ToHtml(string? markdown)
     {
         if (string.IsNullOrWhiteSpace(markdown))

@@ -8,7 +8,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Represents the CommandButton type.</summary>
+/// <summary>A button that holds the progress state of a command, such as idle or executing, for styles and templates to show.</summary>
 [System.Diagnostics.DebuggerDisplay("CommandButton: {State}")]
 public class CommandButton : Button
 {
@@ -46,44 +46,46 @@ public class CommandButton : Button
         typeof(string),
         typeof(CommandButton));
 
-    /// <summary>Gets or sets the command execution state displayed by the button.</summary>
+    /// <summary>Gets or sets the command state of the button. The default is <see cref="CommandButtonState.Idle"/>.</summary>
     public CommandButtonState State
     {
         get => (CommandButtonState)GetValue(StateProperty);
         set => SetValue(StateProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the command is currently executing.</summary>
+    /// <summary>Gets or sets a value indicating whether the command is running. The default is <see langword="false"/>.</summary>
+    /// <remarks>Setting <see langword="true"/> changes <see cref="State"/> to executing. Setting <see langword="false"/> changes an executing state back to idle.
+    /// Other states stay as they are.</remarks>
     public bool IsExecuting
     {
         get => (bool)GetValue(IsExecutingProperty);
         set => SetValue(IsExecutingProperty, value);
     }
 
-    /// <summary>Gets or sets optional normalized progress from 0.0 to 1.0.</summary>
+    /// <summary>Gets or sets how much of the command is done, from 0.0 to 1.0, or <see langword="null"/> when unknown.</summary>
     public double? Progress
     {
         get => (double?)GetValue(ProgressProperty);
         set => SetValue(ProgressProperty, value);
     }
 
-    /// <summary>Gets or sets the text displayed by templates while a command is executing.</summary>
+    /// <summary>Gets or sets the text for templates to show while a command runs. The default is "Working...".</summary>
     public string? ExecutingText
     {
         get => (string?)GetValue(ExecutingTextProperty);
         set => SetValue(ExecutingTextProperty, value);
     }
 
-    /// <summary>Gets or sets the text displayed by templates when a command fails.</summary>
+    /// <summary>Gets or sets the text for templates to show when a command fails, or <see langword="null"/> for none.</summary>
     public string? ErrorText
     {
         get => (string?)GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
     }
 
-    /// <summary>Runs the is executing changed operation.</summary>
-    /// <param name="bindable">The bindable object.</param>
-    /// <param name="newValue">The new value.</param>
+    /// <summary>Updates the button state when the running flag changes.</summary>
+    /// <param name="bindable">The button whose flag changed. Other object types are ignored.</param>
+    /// <param name="newValue">The new flag value.</param>
     private static void OnIsExecutingChanged(BindableObject bindable, object newValue)
     {
         if (bindable is not CommandButton button)

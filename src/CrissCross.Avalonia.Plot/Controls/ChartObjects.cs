@@ -58,55 +58,55 @@ public partial class ChartObjects : RxObject, IAppearance
     /// <summary>The cursor marker text offset.</summary>
     private const float CursorMarkerTextOffset = 7;
 
-    /// <summary>Stores the is cross hair visible value.</summary>
+    /// <summary>Whether the crosshair, marker and marker text are wanted. They stay hidden while the item is invisible. The default is <see langword="false"/>.</summary>
     [Reactive]
     private bool _isCrossHairVisible;
 
-    /// <summary>Stores the icon value.</summary>
+    /// <summary>The icon for the chart item. The default is <see langword="null"/>.</summary>
     [Reactive]
     private string? _icon;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is wanted for the item. The default is <see langword="false"/>.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the color value.</summary>
+    /// <summary>The item color, as a system color name or a hexadecimal color code. An unknown value is drawn as white. The default is <c>Green</c>.</summary>
     [Reactive]
     private string? _color;
 
-    /// <summary>Stores the color text value.</summary>
+    /// <summary>The text color, as a hexadecimal color code. The default is <c>#FFD3D3D3</c>, a light gray.</summary>
     [Reactive]
     private string? _colorText;
 
-    /// <summary>Stores the displayed value.</summary>
+    /// <summary>The number held as the item's displayed value. The default is 0.</summary>
     [Reactive]
     private int _displayedValue;
 
-    /// <summary>Stores the is checked value.</summary>
+    /// <summary>Whether the item is selected for display. The default is <see langword="true"/>.</summary>
     [Reactive]
     private bool _isChecked;
 
-    /// <summary>Stores the is paused value.</summary>
+    /// <summary>Whether live updates of the item are paused. The default is <see langword="false"/>.</summary>
     [Reactive]
     private bool _isPaused;
 
-    /// <summary>Stores the is visible value.</summary>
+    /// <summary>The visibility flag of the item. The default is <see langword="true"/>.</summary>
     [Reactive]
     private bool _isVisible;
 
-    /// <summary>Stores the visibility value.</summary>
+    /// <summary>The visibility state, <c>Visible</c> or <c>Invisible</c>. The default is <c>Visible</c>.</summary>
     [Reactive]
     private string? _visibility;
 
-    /// <summary>Stores the item name value.</summary>
+    /// <summary>The display name of the item. The default is <c>---</c>.</summary>
     [Reactive]
     private string? _itemName;
 
-    /// <summary>Stores the line width value.</summary>
+    /// <summary>The width of the plot line. The default is 3.</summary>
     [Reactive]
     private double _lineWidth;
 
-    /// <summary>Stores the opacity check box value.</summary>
+    /// <summary>The opacity setting for the item's check box, held as text. The default is <c>1</c>.</summary>
     [Reactive]
     private string? _opacityCheckBox;
 
@@ -161,8 +161,9 @@ public partial class ChartObjects : RxObject, IAppearance
 
     /// <summary>Initializes visual elements on the specified plot to highlight cursor positions, including a crosshair,
     /// marker, and text label using the provided color.</summary>
-    /// <param name="avaPlot">The avaPlot value.</param>
-    /// <param name="colorName">The colorName value.</param>
+    /// <param name="avaPlot">The plot control that receives the new elements. If it is <see langword="null"/>, nothing happens.</param>
+    /// <param name="colorName">A system color name or a hexadecimal color code. An empty or unknown value gives white.</param>
+    /// <remarks>The new elements are hidden and replace <see cref="Crosshair"/>, <see cref="Marker"/> and <see cref="MarkerText"/>.</remarks>
     public void CreateCursorValues(AvaPlot avaPlot, string colorName)
     {
         if (avaPlot is null)
@@ -196,9 +197,9 @@ public partial class ChartObjects : RxObject, IAppearance
 
     /// <summary>Synchronizes the appearance and visibility properties of the specified plotable object with the current
     /// view model state and updates the provided AvaPlot accordingly.</summary>
-    /// <typeparam name="T">The T type.</typeparam>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="plotable">The plotable value.</param>
+    /// <typeparam name="T">The kind of plot item, which must have a line and a marker.</typeparam>
+    /// <param name="plot">The plot control to refresh when the line width, color or visibility changes.</param>
+    /// <param name="plotable">The plot item whose line width, line color and visibility follow these settings.</param>
     public void AppearanceSubsriptions<T>(AvaPlot plot, T plotable)
         where T : IHasLine, IHasMarker, IPlottable
     {
@@ -232,7 +233,7 @@ public partial class ChartObjects : RxObject, IAppearance
             .DisposeWith(Disposables);
     }
 
-    /// <summary>Provides the AppearanceSubsriptions member.</summary>
+    /// <summary>Keeps the crosshair, marker and marker text in step with these settings, and refreshes the plot after appearance changes.</summary>
     /// <param name="avaPlot">The plot control to refresh when appearance-related properties change.</param>
     /// <remarks>This method establishes reactive subscriptions to properties such as line width, color,
     /// visibility, and crosshair state. When these properties change, the plot control is refreshed to reflect the
@@ -266,20 +267,20 @@ public partial class ChartObjects : RxObject, IAppearance
             .DisposeWith(Disposables);
     }
 
-    /// <summary>Subsriptions for appearance.</summary>
+    /// <summary>Does nothing. This method creates no crosshair subscription.</summary>
     public void CrosshairSubscription() { }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases unmanaged and - optionally - managed resources, including <see cref="IsCheckedCmd"/>.</summary>
+    /// <param name="disposing"><see langword="true"/> to release managed resources; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         IsCheckedCmd?.Dispose();
         base.Dispose(disposing);
     }
 
-    /// <summary>Handles the ResolveColor operation.</summary>
-    /// <param name="colorName">The colorName value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a color name or hexadecimal color code to a plot color.</summary>
+    /// <param name="colorName">A system color name, or a hexadecimal color code that starts with <c>#</c>.</param>
+    /// <returns>The matching color, or white when the value is empty, unknown or badly formed.</returns>
     private static PlotColor ResolveColor(string? colorName)
     {
         if (string.IsNullOrWhiteSpace(colorName))

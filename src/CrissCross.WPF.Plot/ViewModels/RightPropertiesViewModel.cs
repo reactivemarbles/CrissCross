@@ -29,23 +29,23 @@ namespace CrissCross.WPF.Plot;
 [SupportedOSPlatform("windows")]
 public partial class RightPropertiesViewModel : RxObject
 {
-    /// <summary>Stores the selected setting value.</summary>
+    /// <summary>The chart item that the save command updates, or null when no item is selected.</summary>
     [Reactive]
     private ChartObjects? _selectedSetting;
 
-    /// <summary>Stores the line width value.</summary>
+    /// <summary>The line width to save to the selected item.</summary>
     [Reactive]
     private double _lineWidth;
 
-    /// <summary>Stores the line color value.</summary>
+    /// <summary>The line color to save to the selected item. A null or empty value leaves its color unchanged.</summary>
     [Reactive]
     private string? _lineColor;
 
-    /// <summary>Stores the item name value.</summary>
+    /// <summary>The name to save to the selected item. A null or empty value leaves its name unchanged.</summary>
     [Reactive]
     private string? _itemName;
 
-    /// <summary>Stores the item visibility value.</summary>
+    /// <summary>The visibility to save, "Visible" or "Invisible". A null or empty value leaves the visibility unchanged.</summary>
     [Reactive]
     private string? _itemVisibility;
 
@@ -86,26 +86,23 @@ public partial class RightPropertiesViewModel : RxObject
         });
     }
 
-    /// <summary>Gets the command that saves the current configuration settings.</summary>
-    /// <remarks>This command can be executed to persist any changes made to the configuration. The command
-    /// completes when the save operation finishes. Typically used in UI scenarios to trigger saving from a button or
-    /// menu item.</remarks>
+    /// <summary>Gets the command that copies the edited values to the selected chart item.</summary>
+    /// <remarks>The command copies the line width, and also the name, color and visibility if they are not empty.
+    /// It does nothing if no item is selected. It does not write the settings to storage.
+    /// You can run it from a button or menu item.</remarks>
     public ReactiveCommand<Unit, Unit> SaveConfiguration { get; }
 
-    /// <summary>Gets or sets the collection of colors used for lines in the chart or visualization.</summary>
-    /// <remarks>The list contains up to four color values, which are applied in order to the lines rendered.
-    /// If fewer than four colors are specified, default colors may be used for remaining lines. Modifying this property
-    /// allows customization of line appearance.</remarks>
+    /// <summary>Gets or sets the color names that a user can choose for a line.</summary>
+    /// <remarks>The list starts with Blue, Red, Orange, Yellow, Green, Brown, Violet, Pink and Gray.
+    /// Change the list to offer other colors.</remarks>
 #if NET6_0_OR_GREATER
     public QuaternaryList<string> LineColors { get; set; }
 #else
     public ReactiveList<string> LineColors { get; set; }
 #endif
 
-    /// <summary>Gets or sets the colors used to render chart lines.</summary>
-    /// <remarks>The order of colors in the collection determines which color is applied to each line.
-    /// Modifying this collection updates the appearance of the corresponding lines. The property is observable; changes
-    /// to the collection will automatically propagate to any listeners.</remarks>
+    /// <summary>Gets or sets the visibility options that a user can choose for a chart item.</summary>
+    /// <remarks>The list starts with "Visible" and "Invisible". The collection is observable, so listeners are told when its items change.</remarks>
 #if NET6_0_OR_GREATER
     public QuaternaryList<string> Visibilities { get; set; }
 #else

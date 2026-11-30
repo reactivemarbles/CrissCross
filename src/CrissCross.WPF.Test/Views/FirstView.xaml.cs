@@ -10,7 +10,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.WPF.Test.Views;
 
-/// <summary>Interaction logic for MainView.xaml.</summary>
+/// <summary>The first test view, with buttons that run the navigation commands.</summary>
 [System.Diagnostics.DebuggerDisplay("FirstView: {ToString(),nq}")]
 public partial class FirstView
 {
@@ -21,7 +21,7 @@ public partial class FirstView
         Loaded += OnLoaded;
     }
 
-    /// <summary>Registers activation when the fully constructed view is loaded.</summary>
+    /// <summary>Binds the buttons to the view model commands when the view first loads.</summary>
     /// <param name="sender">The event source.</param>
     /// <param name="e">The event data.</param>
     private void OnLoaded(object sender, RoutedEventArgs e)

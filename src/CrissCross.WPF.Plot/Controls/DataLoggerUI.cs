@@ -17,14 +17,12 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>
-/// Provides a user interface component for visualizing and interacting with data streams using a plot, supporting
-/// real-time updates and scaling options. Nice for continuous live data.
+/// Shows a growing data series on a plot and updates it as new data arrives. It suits continuous live data.
 /// </summary>
-/// <remarks>This class is intended for use on Windows platforms and integrates with reactive observables to
-/// display streaming data. It supports automatic and manual scaling of the plot, and can be configured to display a
-/// fixed number of data points. The UI is designed to work with CrissCross.Plot's WpfPlot and DataLogger for efficient data
-/// visualization. Thread safety is managed internally for observable subscriptions and UI updates. Dispose of instances
-/// to release resources when no longer needed.</remarks>
+/// <remarks>This class runs only on Windows. It reads data from an observable stream and draws it with a WpfPlot and a DataLogger.
+/// A DataLogger is a plot item that collects points as they arrive. The class stores automatic and manual scaling settings.
+/// Each data item states how many points to keep. Updates are applied on the main user interface thread.
+/// Dispose of the object when you no longer need it.</remarks>
 [System.Diagnostics.DebuggerDisplay("DataLoggerUI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class DataLoggerUI : RxObject, IPlottableUI
@@ -32,38 +30,38 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <summary>The maximum number of points retained by the data logger.</summary>
     private const int MaximumLoggedPointCount = 100_000_000;
 
-    /// <summary>Stores the value buffer value.</summary>
+    /// <summary>A reusable array for incoming values, which avoids creating a new array for each batch.</summary>
     private double[]? _valueBuffer;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state settings of the series.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. This class stores the value but does not scale the plot.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. This class stores the value but does not scale the plot.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The mode number of the series. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show. This class does not read it; each data item states its own point limit.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to limit the plot to a fixed number of points. This class does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class, configuring a data logger
-    /// visualization for a WpfPlot. using data from an observable sequence.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. Automatic scaling is on and manual scaling is off.
+    /// This overload reads the series name from the stream, but does not plot the stream values.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream that supplies the series name. Only its first item is read, and an empty name is ignored.</param>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
     public DataLoggerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -72,11 +70,12 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. Manual scaling is off.
+    /// This overload reads the series name from the stream, but does not plot the stream values.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream that supplies the series name. Only its first item is read, and an empty name is ignored.</param>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
     public DataLoggerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -86,12 +85,13 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// This overload reads the series name from the stream, but does not plot the stream values.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream that supplies the series name. Only its first item is read, and an empty name is ignored.</param>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
     public DataLoggerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -102,13 +102,14 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="points">The points value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// This overload reads the series name from the stream, but does not plot the stream values.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream that supplies the series name. Only its first item is read, and an empty name is ignored.</param>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
+    /// <param name="points">This value is not used.</param>
     public DataLoggerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -135,11 +136,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class, configuring the plot and data
-    /// logger to visualize. observable data streams with customizable appearance and scaling options.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.
+    /// It plots the values from the stream. Automatic scaling is on and manual scaling is off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The data stream. X holds the values to add, and NPoints is the most points to keep.</param>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
     public DataLoggerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -148,11 +149,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It plots the values from the stream. Manual scaling is off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The data stream. X holds the values to add, and NPoints is the most points to keep.</param>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
     public DataLoggerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -162,12 +163,12 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It plots the values from the stream.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The data stream. X holds the values to add, and NPoints is the most points to keep.</param>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
     public DataLoggerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -178,13 +179,13 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="points">The points value.</param>
+    /// <summary>Initializes a new instance of the <see cref="DataLoggerUI"/> class. It plots the values from the stream.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The data stream. X holds the values to add, and NPoints is the most points to keep.</param>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
+    /// <param name="points">This value is not used.</param>
     public DataLoggerUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, int Axis, int NPoints)> observable,
@@ -212,14 +213,15 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Gets or sets the WPF plot control used to display graphical data within the application.</summary>
+    /// <summary>Gets or sets the WPF plot control that shows the series.</summary>
     public WpfPlot Plot { get; set; }
 
-    /// <summary>Gets or sets the data logger used for recording plot line information.</summary>
+    /// <summary>Gets or sets the data logger that holds and draws the points, or null if none has been created.</summary>
     public DataLogger? PlotLine { get; set; }
 
-    /// <summary>Provides the CreateDataLogger member.</summary>
-    /// <param name="color">The color value.</param>
+    /// <summary>Adds a new data logger to the plot and stores it in <see cref="PlotLine"/>.
+    /// The line is 1 wide, the view slides with new data, and the logger does not manage the axis limits.</summary>
+    /// <param name="color">The line color as a hexadecimal string, such as "#FF0000".</param>
     public void CreateDataLogger(string color)
     {
         PlotLine = Plot.Plot.Add.DataLogger();
@@ -229,8 +231,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
         PlotLine.Color = Color.FromHex(color);
     }
 
-    /// <summary>Provides the UpdateDataLogger member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Subscribes to a data stream and adds its values to the data logger.</summary>
+    /// <remarks>Old points are removed so that no more than NPoints remain, with an upper limit of 100,000,000.
+    /// The plot is not refreshed while the chart settings are paused, but data is still added.
+    /// The stream is subscribed to again after an error. Disposing this object ends the subscription.</remarks>
+    /// <param name="observable">The data stream. Items with an empty name, no values or an NPoints of 0 or less are ignored.</param>
     public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int NPoints)> observable) =>
         observable
             .ObserveOn(RxSchedulers.TaskpoolScheduler)
@@ -283,8 +288,8 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
             })
             .DisposeWith(Disposables);
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases unmanaged resources and, optionally, the chart settings and the value buffer.</summary>
+    /// <param name="disposing"><c>true</c> to release managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

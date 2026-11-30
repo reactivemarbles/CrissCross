@@ -14,67 +14,67 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Represents a control that lets a user pick a color using sliders and a color preview.</summary>
+/// <summary>A control that lets a user pick a color using red, green, blue and alpha sliders with a color preview. Alpha is opacity.</summary>
 [System.Diagnostics.DebuggerDisplay("ColorPicker: {Color}")]
 public class ColorPicker : TemplatedControl
 {
-    /// <summary>Property for <see cref="Color"/>.</summary>
+    /// <summary>Identifies the <see cref="Color"/> styled property. The default value is red.</summary>
     public static readonly StyledProperty<Color> ColorProperty =
         AvaloniaProperty.Register<ColorPicker, Color>(nameof(Color), Colors.Red);
 
-    /// <summary>Property for <see cref="Red"/>.</summary>
+    /// <summary>Identifies the <see cref="Red"/> styled property. The default value is 255.</summary>
     public static readonly StyledProperty<byte> RedProperty =
         AvaloniaProperty.Register<ColorPicker, byte>(nameof(Red), 255);
 
-    /// <summary>Property for <see cref="Green"/>.</summary>
+    /// <summary>Identifies the <see cref="Green"/> styled property. The default value is 0.</summary>
     public static readonly StyledProperty<byte> GreenProperty =
         AvaloniaProperty.Register<ColorPicker, byte>(nameof(Green), 0);
 
-    /// <summary>Property for <see cref="Blue"/>.</summary>
+    /// <summary>Identifies the <see cref="Blue"/> styled property. The default value is 0.</summary>
     public static readonly StyledProperty<byte> BlueProperty =
         AvaloniaProperty.Register<ColorPicker, byte>(nameof(Blue), 0);
 
-    /// <summary>Property for <see cref="Alpha"/>.</summary>
+    /// <summary>Identifies the <see cref="Alpha"/> styled property. The default value is 255.</summary>
     public static readonly StyledProperty<byte> AlphaProperty =
         AvaloniaProperty.Register<ColorPicker, byte>(nameof(Alpha), 255);
 
-    /// <summary>Property for <see cref="IsAlphaEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsAlphaEnabled"/> styled property. The default value is <see langword="true"/>.</summary>
     public static readonly StyledProperty<bool> IsAlphaEnabledProperty =
         AvaloniaProperty.Register<ColorPicker, bool>(nameof(IsAlphaEnabled), true);
 
-    /// <summary>Property for <see cref="HexValue"/>.</summary>
+    /// <summary>Identifies the <see cref="HexValue"/> styled property. The registered default is <c>#FF0000</c>.</summary>
     public static readonly StyledProperty<string> HexValueProperty =
         AvaloniaProperty.Register<ColorPicker, string>(nameof(HexValue), "#FF0000");
 
-    /// <summary>Provides the _isUpdating member.</summary>
+    /// <summary>Set while the control updates its own values, so that those changes do not start another update.</summary>
     private bool _isUpdating;
 
-    /// <summary>Provides the _redSlider member.</summary>
+    /// <summary>The red slider from the control template (<c>PART_RedSlider</c>), or <see langword="null"/> when there is none.</summary>
     private global::Avalonia.Controls.Slider? _redSlider;
 
-    /// <summary>Provides the _greenSlider member.</summary>
+    /// <summary>The green slider from the control template (<c>PART_GreenSlider</c>), or <see langword="null"/> when there is none.</summary>
     private global::Avalonia.Controls.Slider? _greenSlider;
 
-    /// <summary>Provides the _blueSlider member.</summary>
+    /// <summary>The blue slider from the control template (<c>PART_BlueSlider</c>), or <see langword="null"/> when there is none.</summary>
     private global::Avalonia.Controls.Slider? _blueSlider;
 
-    /// <summary>Provides the _alphaSlider member.</summary>
+    /// <summary>The alpha slider from the control template (<c>PART_AlphaSlider</c>), or <see langword="null"/> when there is none.</summary>
     private global::Avalonia.Controls.Slider? _alphaSlider;
 
-    /// <summary>Provides the _colorPreview member.</summary>
+    /// <summary>The preview border from the control template (<c>PART_ColorPreview</c>), or <see langword="null"/> when there is none.</summary>
     private global::Avalonia.Controls.Border? _colorPreview;
 
-    /// <summary>Provides the _hexTextBox member.</summary>
+    /// <summary>The hex text box from the control template (<c>PART_HexTextBox</c>), or <see langword="null"/> when there is none.</summary>
     private global::Avalonia.Controls.TextBox? _hexTextBox;
 
-    /// <summary>Initializes a new instance of the <see cref="ColorPicker"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ColorPicker"/> class. The color starts as opaque red.</summary>
     public ColorPicker()
     {
         UpdateColorFromComponents();
         UpdateHexValue();
     }
 
-    /// <summary>Gets or sets the currently selected color.</summary>
+    /// <summary>Gets or sets the selected color. Setting it also updates the red, green, blue and alpha values and the hex text.</summary>
     public Color Color
     {
         get => GetValue(ColorProperty);
@@ -109,14 +109,15 @@ public class ColorPicker : TemplatedControl
         set => SetValue(AlphaProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether alpha channel editing is enabled.</summary>
+    /// <summary>Gets or sets a value indicating whether alpha editing is enabled. It also decides whether the hex text includes alpha.</summary>
+    /// <remarks>Changing this value does not rebuild <see cref="HexValue"/>. The next color change applies the new format. The default is <see langword="true"/>.</remarks>
     public bool IsAlphaEnabled
     {
         get => GetValue(IsAlphaEnabledProperty);
         set => SetValue(IsAlphaEnabledProperty, value);
     }
 
-    /// <summary>Gets the hex representation of the current color.</summary>
+    /// <summary>Gets the current color as hex text: <c>#AARRGGBB</c> when alpha is enabled, otherwise <c>#RRGGBB</c>.</summary>
     public string HexValue
     {
         get => GetValue(HexValueProperty);
@@ -214,9 +215,9 @@ public class ColorPicker : TemplatedControl
         UpdateHexTextBox();
     }
 
-    /// <summary>Provides the OnSliderValueChanged member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>When a template slider moves, updates the matching color part, the color, the preview and the hex text.</summary>
+    /// <param name="sender">The slider that raised the change.</param>
+    /// <param name="e">The property change data. Changes other than the slider value are ignored.</param>
     private void OnSliderValueChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (e.Property != RangeBase.ValueProperty || _isUpdating)
@@ -251,7 +252,7 @@ public class ColorPicker : TemplatedControl
         _isUpdating = false;
     }
 
-    /// <summary>Provides the UpdateColorFromComponents member.</summary>
+    /// <summary>Builds the color from the alpha, red, green and blue values and updates the preview.</summary>
     private void UpdateColorFromComponents()
     {
         _isUpdating = true;
@@ -260,7 +261,7 @@ public class ColorPicker : TemplatedControl
         _isUpdating = false;
     }
 
-    /// <summary>Provides the UpdateComponentsFromColor member.</summary>
+    /// <summary>Copies the parts of the color to the red, green, blue and alpha values, then updates the sliders and preview.</summary>
     private void UpdateComponentsFromColor()
     {
         _isUpdating = true;
@@ -273,7 +274,7 @@ public class ColorPicker : TemplatedControl
         _isUpdating = false;
     }
 
-    /// <summary>Provides the UpdateSlidersFromComponents member.</summary>
+    /// <summary>Moves each template slider that exists to match its color value.</summary>
     private void UpdateSlidersFromComponents()
     {
         _redSlider?.Value = Red;
@@ -285,16 +286,16 @@ public class ColorPicker : TemplatedControl
         _alphaSlider?.Value = Alpha;
     }
 
-    /// <summary>Provides the UpdatePreview member.</summary>
+    /// <summary>Fills the preview border, if the template has one, with the current color.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdatePreview() => _colorPreview?.Background = new SolidColorBrush(Color);
 
-    /// <summary>Provides the UpdateHexValue member.</summary>
+    /// <summary>Rebuilds <see cref="HexValue"/> from the current color values.</summary>
     private void UpdateHexValue() => HexValue = IsAlphaEnabled
         ? $"#{Alpha:X2}{Red:X2}{Green:X2}{Blue:X2}"
         : $"#{Red:X2}{Green:X2}{Blue:X2}";
 
-    /// <summary>Provides the UpdateHexTextBox member.</summary>
+    /// <summary>Shows <see cref="HexValue"/> in the hex text box, if the template has one.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void UpdateHexTextBox() => _hexTextBox?.Text = HexValue;
 }

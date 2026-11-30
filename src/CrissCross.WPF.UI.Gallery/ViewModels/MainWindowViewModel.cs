@@ -11,15 +11,16 @@ using Splat;
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>MainWindowViewModel member.</summary>
+/// <summary>Represents the view model for the gallery's main window, including its title, navigation list and view registrations.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainWindowViewModel: {ApplicationTitle}")]
 public partial class MainWindowViewModel : RxObject
 {
-    /// <summary>Provides access to persisted window tracking.</summary>
+    /// <summary>Saves the main window's size, position and state so that they can be kept between runs.</summary>
     private readonly Tracker? _tracker;
 
-    /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
+    /// It sets up window tracking, builds the navigation list, registers the gallery views and completes the service locator setup.</summary>
     public MainWindowViewModel()
     {
         _tracker = new();
@@ -49,17 +50,17 @@ public partial class MainWindowViewModel : RxObject
         AppLocator.CurrentMutable.SetupComplete();
     }
 
-    /// <summary>Gets or sets the application title.</summary>
+    /// <summary>Gets or sets the application title. The default is "CrissCross UI Gallery".</summary>
     [Reactive]
     public partial string ApplicationTitle { get; set; } = "CrissCross UI Gallery";
 
-    /// <summary>Gets the navigation models.</summary>
+    /// <summary>Gets the entries shown in the main window's navigation list.</summary>
     /// <value>
-    /// The navigation models.
+    /// The entries in display order. The first entry is the expander, and the "Main" page entry is selected at first.
     /// </value>
     public List<NavigationModel> NavigationModels { get; }
 
-    /// <summary>Registers the individual control demo views.</summary>
+    /// <summary>Registers the main, catalog and single-control demo pages with the service locator.</summary>
     private static void RegisterBasicViews()
     {
         Register<MainViewModel, MainView>();
@@ -82,7 +83,7 @@ public partial class MainWindowViewModel : RxObject
         Register<ColorPickersViewModel, ColorPickersView>();
     }
 
-    /// <summary>Registers the grouped and feature demo views.</summary>
+    /// <summary>Registers the grouped control, feature playground and tree view demo pages with the service locator.</summary>
     private static void RegisterCategoryViews()
     {
         Register<InputControlsViewModel, InputControlsView>();
@@ -96,9 +97,9 @@ public partial class MainWindowViewModel : RxObject
         Register<TreeViewViewModel, TreeViewView>();
     }
 
-    /// <summary>Registers one view model and its corresponding view.</summary>
-    /// <typeparam name="TViewModel">The registered view model type.</typeparam>
-    /// <typeparam name="TView">The registered view type.</typeparam>
+    /// <summary>Registers one view model and its view with the service locator.</summary>
+    /// <typeparam name="TViewModel">The view model type. It is registered as a single shared instance that is created on first use.</typeparam>
+    /// <typeparam name="TView">The view type for <typeparamref name="TViewModel"/>. A new view is created each time one is requested.</typeparam>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Register<TViewModel, TView>()
         where TViewModel : class, IRxObject, new()
@@ -107,13 +108,13 @@ public partial class MainWindowViewModel : RxObject
             .CurrentMutable.RegisterLazySingletonAnd(static () => new TViewModel())
             .Register<IViewFor<TViewModel>>(static () => new TView());
 
-    /// <summary>Creates a configured navigation model.</summary>
-    /// <param name="viewModelType">The destination view model type.</param>
-    /// <param name="name">The navigation label.</param>
-    /// <param name="symbol">The navigation icon.</param>
-    /// <param name="isSelected">Whether the item is initially selected.</param>
-    /// <param name="isExpander">Whether the item represents an expander.</param>
-    /// <returns>The configured navigation model.</returns>
+    /// <summary>Creates an entry for the main window's navigation list.</summary>
+    /// <param name="viewModelType">The view model type of the page to open, or <see langword="null"/> if the entry opens no page.</param>
+    /// <param name="name">The label of the entry. A <see langword="null"/> value gives an empty label.</param>
+    /// <param name="symbol">The symbol used as the entry's icon.</param>
+    /// <param name="isSelected"><see langword="true"/> if the entry is selected at first; the default is <see langword="false"/>.</param>
+    /// <param name="isExpander"><see langword="true"/> if the entry is an expander; the default is <see langword="false"/>.</param>
+    /// <returns>The new entry. This method does not add it to <see cref="NavigationModels"/>.</returns>
     private NavigationModel CreateNavigationModel(
         Type? viewModelType,
         string? name,
@@ -122,7 +123,7 @@ public partial class MainWindowViewModel : RxObject
         bool isExpander = false) =>
         new(viewModelType, NavigationModels, MainWindow.Navigation) { Name = name ?? string.Empty, Icon = new SymbolIcon(symbol), IsSelected = isSelected, IsExpander = isExpander };
 
-    /// <summary>Configures persisted main window tracking.</summary>
+    /// <summary>Registers the window tracker and sets it to save the main window's height, width, position and state when the window closes.</summary>
     private void SetupTracker()
     {
         AppLocator.CurrentMutable.RegisterConstant(_tracker);

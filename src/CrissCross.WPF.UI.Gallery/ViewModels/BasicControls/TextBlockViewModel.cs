@@ -4,6 +4,6 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>TextBlockViewModel member.</summary>
+/// <summary>Represents the view model for the gallery page that compares the WPF and CrissCross <c>TextBlock</c> controls.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class TextBlockViewModel : RxObject;

@@ -4,6 +4,6 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>TextBoxViewModel member.</summary>
+/// <summary>Represents the view model for the gallery page that shows text input controls, including <c>TextBox</c>, <c>HexColorTextBox</c> and <c>RichTextBox</c>.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class TextBoxViewModel : RxObject;

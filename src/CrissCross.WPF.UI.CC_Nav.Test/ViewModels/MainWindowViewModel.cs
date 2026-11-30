@@ -7,11 +7,19 @@ using Splat;
 
 namespace CrissCross.WPF.UI.CC_Nav.Test;
 
-/// <summary>MainWindowViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the main window of the navigation test application.
+/// Creating it registers the page view models and their views.
+/// </summary>
 /// <seealso cref="RxObject" />
 public class MainWindowViewModel : RxObject
 {
-    /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
+    /// It creates one <see cref="MainViewModel"/> and one <see cref="FirstViewModel"/>, and requests the setup of their commands.
+    /// It registers both instances and a view factory for each with the application service locator.
+    /// It then signals that dependency registration is complete.
+    /// </summary>
     public MainWindowViewModel()
     {
         var mainViewModel = new MainViewModel();

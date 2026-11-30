@@ -8,11 +8,11 @@ namespace CrissCross.Reactive.Maui.Plot;
 namespace CrissCross.Maui.Plot;
 #endif
 
-/// <summary>Creates MAUI reactive plot adapters with rotating series colors.</summary>
-/// <param name="chart">The owning live chart view model.</param>
+/// <summary>Creates MAUI reactive plot adapters and gives each new series the next color from a fixed list.</summary>
+/// <param name="chart">The live chart view model that shows the series.</param>
 internal sealed class MauiReactivePlotAdapterFactory(LiveChartViewModel chart) : IReactivePlotAdapterFactory
 {
-    /// <summary>Provides the default color palette for created adapters.</summary>
+    /// <summary>The default series colors, as hexadecimal values. They repeat after the last one.</summary>
     private static readonly string[] Colors =
     [
         "#377eb8",
@@ -24,13 +24,14 @@ internal sealed class MauiReactivePlotAdapterFactory(LiveChartViewModel chart) :
         "#999999",
         "#e41a1c",];
 
-    /// <summary>Stores the next color index.</summary>
+    /// <summary>The position in the color list of the color for the next series.</summary>
     private int _colorIndex;
 
-    /// <summary>Handles the Create operation.</summary>
-    /// <param name="key">The key value.</param>
-    /// <param name="plotType">The plotType value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates an adapter that draws one series on the chart, using the next default color.</summary>
+    /// <param name="key">The key that identifies the series.</param>
+    /// <param name="plotType">The way the series is drawn.</param>
+    /// <returns>The new adapter. Dispose it to remove the series from the chart.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     public IReactivePlotAdapter Create(PlotSeriesKey key, PlotType plotType)
     {
         var color = Colors[_colorIndex];
@@ -38,9 +39,9 @@ internal sealed class MauiReactivePlotAdapterFactory(LiveChartViewModel chart) :
         return new MauiReactivePlotAdapter(chart, key, plotType, color);
     }
 
-    /// <summary>Applies user retention choices before the binder discards samples.</summary>
+    /// <summary>Applies the point limit chosen by the user to an update before the binder drops any samples.</summary>
     /// <param name="update">The incoming source update.</param>
-    /// <returns>The update with the active retention limit.</returns>
+    /// <returns>The update with the point limit of the matching series. The update comes back unchanged when no series settings match its key.</returns>
     internal ReactivePlotUpdate ConfigureUpdate(ReactivePlotUpdate update)
     {
         foreach (var settings in chart.SeriesSettings)

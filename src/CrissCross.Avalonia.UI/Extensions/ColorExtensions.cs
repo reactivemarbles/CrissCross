@@ -12,15 +12,18 @@ namespace CrissCross.Avalonia.UI.Extensions;
 #endif
 
 /// <summary>Adds an extension for <see cref="Color"/> that allows manipulation with HSL and HSV color spaces.</summary>
+/// <remarks>
+/// HSL describes a color by hue, saturation and lightness. HSV describes a color by hue, saturation and value, where value means brightness.
+/// </remarks>
 public static class ColorExtensions
 {
-    /// <summary>Provides the PercentFactorMaximum member.</summary>
+    /// <summary>The largest change factor, in percentage points, that the update methods accept.</summary>
     private const float PercentFactorMaximum = 100F;
 
-    /// <summary>Provides the PercentFactorMinimum member.</summary>
+    /// <summary>The smallest change factor, in percentage points, that the update methods accept.</summary>
     private const float PercentFactorMinimum = -100F;
 
-    /// <summary>Provides the PercentDivisor member.</summary>
+    /// <summary>The number that turns a percentage into a fraction from -1 to 1.</summary>
     private const double PercentDivisor = 100.0;
 
     /// <summary>Provides extension members for <see cref="Color"/>.</summary>
@@ -28,16 +31,16 @@ public static class ColorExtensions
     extension(Color color)
     {
         /// <summary>Creates a <see cref="SolidColorBrush"/> from a <see cref="Color"/>.</summary>
-        /// <returns>Brush converted to color.</returns>
+        /// <returns>A new brush that paints with this color.</returns>
         public SolidColorBrush ToBrush() => new(color);
 
         /// <summary>Creates a SolidColorBrush from a Color with defined brush opacity.</summary>
-        /// <param name="opacity">Degree of opacity.</param>
-        /// <returns>Brush converted to color with modified opacity.</returns>
+        /// <param name="opacity">The brush opacity, from 0 (fully transparent) to 1 (fully opaque).</param>
+        /// <returns>A new brush that paints with this color at the given opacity.</returns>
         public SolidColorBrush ToBrush(double opacity) => new(color, opacity);
 
         /// <summary>Gets <see cref="Color"/> luminance based on HSL space.</summary>
-        /// <returns>Luminance value.</returns>
+        /// <returns>The HSL lightness, from 0 (black) to 1 (white).</returns>
         public double GetLuminance()
         {
             var hsl = color.ToHsl();
@@ -45,7 +48,7 @@ public static class ColorExtensions
         }
 
         /// <summary>Gets <see cref="Color"/> brightness based on HSV space.</summary>
-        /// <returns>Brightness value.</returns>
+        /// <returns>The HSV value, from 0 (darkest) to 1 (brightest).</returns>
         public double GetBrightness()
         {
             var hsv = color.ToHsv();
@@ -53,7 +56,7 @@ public static class ColorExtensions
         }
 
         /// <summary>Gets <see cref="Color"/> hue based on HSV space.</summary>
-        /// <returns>Hue value.</returns>
+        /// <returns>The hue as an angle in degrees, from 0 to 360.</returns>
         public double GetHue()
         {
             var hsv = color.ToHsv();
@@ -61,16 +64,17 @@ public static class ColorExtensions
         }
 
         /// <summary>Gets <see cref="Color"/> saturation based on HSV space.</summary>
-        /// <returns>Saturation value.</returns>
+        /// <returns>The HSV saturation, from 0 (grey) to 1 (full color).</returns>
         public double GetSaturation()
         {
             var hsv = color.ToHsv();
             return hsv.S;
         }
 
-        /// <summary>Allows to change the luminance by a factor based on the HSL color space.</summary>
-        /// <param name="factor">The value of the luminance change factor from 100 to -100.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <summary>Changes the luminance by a factor based on the HSL color space. The result stays within the valid range.</summary>
+        /// <param name="factor">The value of the luminance change factor from 100 to -100. It is added to the lightness as percentage points.</param>
+        /// <returns>A new <see cref="Color"/> with the changed lightness and the same alpha (transparency).</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="factor"/> is greater than 100 or less than -100.</exception>
         public Color UpdateLuminance(float factor)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(factor, PercentFactorMaximum);
@@ -81,9 +85,10 @@ public static class ColorExtensions
             return HslColor.ToRgb(hsl.H, hsl.S, newL, hsl.A);
         }
 
-        /// <summary>Allows to change the saturation by a factor based on the HSL color space.</summary>
-        /// <param name="factor">The value of the saturation change factor from 100 to -100.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <summary>Changes the saturation by a factor based on the HSL color space. The result stays within the valid range.</summary>
+        /// <param name="factor">The value of the saturation change factor from 100 to -100. It is added to the saturation as percentage points.</param>
+        /// <returns>A new <see cref="Color"/> with the changed saturation and the same alpha (transparency).</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="factor"/> is greater than 100 or less than -100.</exception>
         public Color UpdateSaturation(float factor)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(factor, PercentFactorMaximum);
@@ -94,9 +99,10 @@ public static class ColorExtensions
             return HslColor.ToRgb(hsl.H, newS, hsl.L, hsl.A);
         }
 
-        /// <summary>Allows to change the brightness by a factor based on the HSV color space.</summary>
-        /// <param name="factor">The value of the brightness change factor from 100 to -100.</param>
-        /// <returns>Updated <see cref="Color"/>.</returns>
+        /// <summary>Changes the brightness by a factor based on the HSV color space. The result stays within the valid range.</summary>
+        /// <param name="factor">The value of the brightness change factor from 100 to -100. It is added to the HSV value as percentage points.</param>
+        /// <returns>A new <see cref="Color"/> with the changed brightness and the same alpha (transparency).</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="factor"/> is greater than 100 or less than -100.</exception>
         public Color UpdateBrightness(float factor)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(factor, PercentFactorMaximum);
@@ -108,12 +114,12 @@ public static class ColorExtensions
         }
 
         /// <summary>Converts a Color to a hex string.</summary>
-        /// <returns>The hex string representation.</returns>
+        /// <returns>The text that Avalonia gives for the color: <c>#aarrggbb</c> hex, or the color name when it is a named color.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string ToHex() => color.ToString();
 
         /// <summary>Converts a Color to a hex string without alpha.</summary>
-        /// <returns>The hex string representation without alpha.</returns>
+        /// <returns>The color as <c>#RRGGBB</c> in upper-case hex. Alpha, which is the transparency, is left out.</returns>
         public string ToHexWithoutAlpha() => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 
@@ -121,7 +127,7 @@ public static class ColorExtensions
     /// <param name="hex">The string to extend.</param>
     extension(string hex)
     {
-        /// <summary>Converts a hex string to a Color.</summary>
+        /// <summary>Converts a hex string to a Color. It accepts any text that Avalonia can parse as a color, including color names.</summary>
         /// <returns>The color, or null if parsing fails.</returns>
         public Color? FromHex() => Color.TryParse(hex, out var color) ? color : null;
     }

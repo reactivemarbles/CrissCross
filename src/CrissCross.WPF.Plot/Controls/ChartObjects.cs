@@ -24,14 +24,11 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>
-/// Represents a collection of chart-related objects and appearance settings for managing visual elements such as
-/// crosshairs, markers, and labels within a plot. Provides properties and methods to control the visibility, styling,
-/// and interaction of these elements in a Windows environment.
+/// Holds the appearance settings of one item on a chart, together with its cursor crosshair, marker and text label.
+/// Its properties and methods control how these elements look and whether they are visible.
 /// </summary>
-/// <remarks>This class is intended for use with WPF plots and supports reactive updates to appearance and
-/// visibility properties. It enables dynamic control of chart elements, including crosshair and marker display, color
-/// customization, and visibility toggling. Thread safety is not guaranteed; access from multiple threads should be
-/// synchronized. The class is supported only on Windows platforms.</remarks>
+/// <remarks>This class works with WPF plots. After you call an appearance subscription method, changes to the settings are applied to the plot.
+/// The class is not guaranteed to be thread safe, so synchronize access from more than one thread. It runs only on Windows.</remarks>
 [System.Diagnostics.DebuggerDisplay("ChartObjects: {Crosshair}")]
 [SupportedOSPlatform("windows")]
 public partial class ChartObjects : RxObject, IAppearance
@@ -60,74 +57,74 @@ public partial class ChartObjects : RxObject, IAppearance
     /// <summary>The cursor marker text offset.</summary>
     private const float CursorMarkerTextOffset = 7;
 
-    /// <summary>Stores the is cross hair visible value.</summary>
+    /// <summary>Whether the cursor crosshair, marker and label are requested. They stay hidden while the item is invisible. The default is false.</summary>
     [Reactive]
     private bool _isCrossHairVisible;
 
-    /// <summary>Stores the icon value.</summary>
+    /// <summary>The icon for the item, or null if none is set.</summary>
     [Reactive]
     private string? _icon;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is requested for the item. The default is false.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the color value.</summary>
+    /// <summary>The item color, as a color name or a hexadecimal string that starts with "#". The default is "Green".</summary>
     [Reactive]
     private string? _color;
 
-    /// <summary>Stores the color text value.</summary>
+    /// <summary>The color for the item text, as a hexadecimal string. The default is "#FFD3D3D3", a light gray.</summary>
     [Reactive]
     private string? _colorText;
 
-    /// <summary>Stores the displayed value.</summary>
+    /// <summary>The number held as the displayed value of the item. The default is 0.</summary>
     [Reactive]
     private int _displayedValue;
 
-    /// <summary>Stores the is checked value.</summary>
+    /// <summary>Whether the item is checked. Clearing it sets the visibility to "Invisible". The default is true.</summary>
     [Reactive]
     private bool _isChecked;
 
-    /// <summary>Stores the is paused value.</summary>
+    /// <summary>Whether display updates for the item are paused. The default is false.</summary>
     [Reactive]
     private bool _isPaused;
 
-    /// <summary>Stores the is visible value.</summary>
+    /// <summary>The visible flag of the item. The default is true.</summary>
     [Reactive]
     private bool _isVisible;
 
-    /// <summary>Stores the visibility value.</summary>
+    /// <summary>The visibility state, normally "Visible" or "Invisible". The default is "Visible".</summary>
     [Reactive]
     private string? _visibility;
 
-    /// <summary>Stores the item name value.</summary>
+    /// <summary>The name of the chart item. The default is "---".</summary>
     [Reactive]
     private string? _itemName;
 
-    /// <summary>Stores the line width value.</summary>
+    /// <summary>The width of the plot line. The default is 3.</summary>
     [Reactive]
     private double _lineWidth;
 
-    /// <summary>Stores the opacity check box value.</summary>
+    /// <summary>The opacity value for the item check box, held as text. The default is "1".</summary>
     [Reactive]
     private string? _opacityCheckBox;
 
-    /// <summary>Initializes a new instance of the <see cref="ChartObjects"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ChartObjects"/> class. The name is "---" and the color is "Green".</summary>
     public ChartObjects()
         : this(DefaultItemName)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ChartObjects"/> class.</summary>
-    /// <param name="itemName">The name of the chart item to be displayed.</param>
+    /// <summary>Initializes a new instance of the <see cref="ChartObjects"/> class. The color is "Green".</summary>
+    /// <param name="itemName">The name of the chart item to show.</param>
     public ChartObjects(string itemName)
         : this(itemName, DefaultColor)
     {
     }
 
     /// <summary>Initializes a new instance of the <see cref="ChartObjects"/> class.</summary>
-    /// <param name="itemName">The name of the chart item to be displayed.</param>
-    /// <param name="color">The color used to represent the chart item.</param>
+    /// <param name="itemName">The name of the chart item to show.</param>
+    /// <param name="color">The item color, as a color name or a hexadecimal string that starts with "#".</param>
     public ChartObjects(string itemName, string color)
     {
         Color = color;
@@ -147,24 +144,23 @@ public partial class ChartObjects : RxObject, IAppearance
         MarkerText = new();
     }
 
-    /// <summary>Gets or sets the crosshair configuration used for rendering or interaction purposes.</summary>
+    /// <summary>Gets or sets the crosshair that marks the point under the cursor.</summary>
     public Crosshair Crosshair { get; set; }
 
-    /// <summary>Gets or sets the marker associated with the current instance.</summary>
+    /// <summary>Gets or sets the marker that highlights the point under the cursor.</summary>
     public Marker Marker { get; set; }
 
-    /// <summary>Gets or sets the text displayed by the marker.</summary>
+    /// <summary>Gets or sets the text label shown next to the marker.</summary>
     public Text MarkerText { get; set; }
 
-    /// <summary>Gets or sets the command that is executed when the checked state changes.</summary>
-    /// <remarks>This command can be bound to UI elements to handle changes in checked or selected state, such
-    /// as toggling a checkbox. The command executes with no parameters and does not return a value.</remarks>
+    /// <summary>Gets or sets the command to run when the checked state changes, or null if none is set.</summary>
+    /// <remarks>You can bind this command to a user interface element, such as a check box.
+    /// The command takes no input and returns no value. This class does not run it, but disposes it when the object is disposed.</remarks>
     public ReactiveCommand<Unit, Unit>? IsCheckedCmd { get; set; }
 
-    /// <summary>Initializes visual elements on the specified plot to highlight cursor positions, including a crosshair,
-    /// marker, and text label using the provided color.</summary>
-    /// <param name="wpfPlot">The wpfPlot value.</param>
-    /// <param name="colorName">The colorName value.</param>
+    /// <summary>Adds a hidden crosshair, marker and text label to the plot, used to highlight the point under the cursor.</summary>
+    /// <param name="wpfPlot">The plot control that receives the elements. If it is null, the method does nothing.</param>
+    /// <param name="colorName">A color name or hexadecimal string. A blank or unrecognised value gives white.</param>
     public void CreateCursorValues(WpfPlot wpfPlot, string colorName)
     {
         if (wpfPlot is null)
@@ -196,11 +192,12 @@ public partial class ChartObjects : RxObject, IAppearance
         MarkerText.LabelStyle.BackgroundColor = Colors.White;
     }
 
-    /// <summary>Synchronizes the appearance and visibility properties of the specified plotable object with the current
-    /// view model state and updates the provided WpfPlot accordingly.</summary>
-    /// <typeparam name="T">The T type.</typeparam>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="plotable">The plotable value.</param>
+    /// <summary>Keeps a plot item in step with these settings, and refreshes the plot when line width, color or visibility changes.</summary>
+    /// <remarks>The current settings are applied at once. The method also keeps the checked state and visibility in step,
+    /// and shows or hides the cursor elements. The subscriptions end when this object is disposed.</remarks>
+    /// <typeparam name="T">The type of the plot item. It must have a line and a marker.</typeparam>
+    /// <param name="plot">The plot control to refresh.</param>
+    /// <param name="plotable">The plot item that receives the line width, color and visibility.</param>
     public void AppearanceSubsriptions<T>(WpfPlot plot, T plotable)
         where T : IHasLine, IHasMarker, IPlottable
     {
@@ -234,11 +231,11 @@ public partial class ChartObjects : RxObject, IAppearance
             .DisposeWith(Disposables);
     }
 
-    /// <summary>Provides the AppearanceSubsriptions member.</summary>
-    /// <param name="wpfPlot">The plot control to refresh when appearance-related properties change.</param>
-    /// <remarks>This method establishes reactive subscriptions to properties such as line width, color,
-    /// visibility, and crosshair state. When these properties change, the plot control is refreshed to reflect the
-    /// updated appearance. This ensures that UI elements remain synchronized with the underlying data model.</remarks>
+    /// <summary>Keeps the cursor elements in step with these settings, without a separate plot item.</summary>
+    /// <param name="wpfPlot">The plot control to refresh when line width, color or visibility changes.</param>
+    /// <remarks>The method watches line width, color, visibility, checked state and crosshair state.
+    /// It applies the color and visibility to the crosshair, marker and label. The current settings are applied at once.
+    /// The plot is refreshed after a change to line width, color or visibility. The subscriptions end when this object is disposed.</remarks>
     public void AppearanceSubsriptions(WpfPlot wpfPlot)
     {
         _ = this.WhenAnyValue(static x => x.LineWidth, static x => x.Color, static x => x.Visibility, static (width, color, visibility) => (Value1: width, Value2: color, Value3: visibility))
@@ -268,20 +265,20 @@ public partial class ChartObjects : RxObject, IAppearance
             .DisposeWith(Disposables);
     }
 
-    /// <summary>Subsriptions for appearance.</summary>
+    /// <summary>Does nothing. The appearance subscription methods handle crosshair visibility.</summary>
     public void CrosshairSubscription() { }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Disposes the checked state command and releases the other resources of this object.</summary>
+    /// <param name="disposing"><c>true</c> to release managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
     protected override void Dispose(bool disposing)
     {
         IsCheckedCmd?.Dispose();
         base.Dispose(disposing);
     }
 
-    /// <summary>Handles the ResolveColor operation.</summary>
-    /// <param name="colorName">The colorName value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a color name or hexadecimal string to a plot color.</summary>
+    /// <param name="colorName">A color name, or a hexadecimal string that starts with "#".</param>
+    /// <returns>The matching color, or white when the value is null, blank or not recognised.</returns>
     private static PlotColor ResolveColor(string? colorName)
     {
         if (string.IsNullOrWhiteSpace(colorName))

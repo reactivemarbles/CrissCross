@@ -17,12 +17,12 @@ namespace CrissCross.Maui.Plot;
 #endif
 
 /// <summary>
-/// Provides a user interface component for displaying and interacting with a crosshair overlay on a plot, supporting
-/// features such as autoscaling, manual scaling, and dynamic coordinate tracking.
+/// Displays a draggable crosshair on a plot and can show pointer coordinates in the cursor label text. It also stores
+/// automatic and manual scaling flags.
 /// </summary>
 /// <remarks>This class is intended for use with cross-platform desktops and integrates with MauiPlot to visualize
-/// crosshair markers and coordinate information. It supports both numeric and date/time axes, and can subscribe to
-/// coordinate updates for interactive crosshair movement. Thread safety is not guaranteed; ensure that interactions
+/// crosshair markers and coordinate information. It supports both numeric and date/time X axes, and can subscribe to
+/// coordinate updates to change the label text. Thread safety is not guaranteed; ensure that interactions
 /// with UI elements occur on the appropriate thread.</remarks>
 [System.Diagnostics.DebuggerDisplay("Crosshair_UI: {Plot}")]
 public partial class Crosshair_UI : RxObject, IPlottableUI
@@ -39,56 +39,58 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     /// <summary>Provides the local clock used to initialize date/time crosshairs.</summary>
     private readonly TimeProvider _timeProvider;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance settings of the crosshair, such as name, color and cursor elements.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. This class stores the flag but does not scale the plot itself.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. This class stores the flag but does not scale the plot itself.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>A mode number for the caller to use. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to plot. This class does not read it.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to show a fixed number of points. This class does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class, configuring crosshair display and
-    /// marker behavior for the. specified plot with customizable appearance and scaling options.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It adds a draggable crosshair with a numeric X axis and automatic scaling enabled.</summary>
+    /// <param name="plot">The plot that receives the crosshair.</param>
+    /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
+    /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
     public Crosshair_UI(MauiPlot plot, (string? Name, int Axis) data, string color)
         : this(plot, data, color, false)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It adds a draggable crosshair with automatic scaling enabled.</summary>
+    /// <param name="plot">The plot that receives the crosshair.</param>
+    /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
+    /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
+    /// <param name="isXAxisDateTime">Whether the X axis shows dates and times. It only matters when pointer coordinates are supplied.</param>
     public Crosshair_UI(MauiPlot plot, (string? Name, int Axis) data, string color, bool isXAxisDateTime)
         : this(plot, data, color, isXAxisDateTime, true)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It adds a draggable crosshair, enables automatic scaling and labels pointer coordinates.</summary>
+    /// <param name="plot">The plot that receives the crosshair.</param>
+    /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
+    /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
+    /// <param name="isXAxisDateTime">Whether X values are OLE Automation dates. If so, the label shows X as a time.</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates for the label text, or null for no label updates.</param>
     public Crosshair_UI(
         MauiPlot plot,
         (string? Name, int Axis) data,
@@ -99,12 +101,13 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It adds a draggable crosshair with manual scaling disabled.</summary>
+    /// <param name="plot">The plot that receives the crosshair.</param>
+    /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
+    /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
+    /// <param name="isXAxisDateTime">Whether the X axis shows dates and times. It only matters when pointer coordinates are supplied.</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
     public Crosshair_UI(
         MauiPlot plot,
         (string? Name, int Axis) data,
@@ -115,13 +118,14 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It adds a draggable crosshair without pointer coordinate updates.</summary>
+    /// <param name="plot">The plot that receives the crosshair.</param>
+    /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
+    /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
+    /// <param name="isXAxisDateTime">Whether the X axis shows dates and times. It only matters when pointer coordinates are supplied.</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
     public Crosshair_UI(
         MauiPlot plot,
         (string? Name, int Axis) data,
@@ -133,14 +137,15 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It adds a draggable crosshair and labels pointer coordinates when they are supplied.</summary>
+    /// <param name="plot">The plot that receives the crosshair.</param>
+    /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
+    /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
+    /// <param name="isXAxisDateTime">Whether X values are OLE Automation dates. If so, the label shows X as a time.</param>
+    /// <param name="autoscale">The initial value of <c>AutoScale</c>.</param>
+    /// <param name="manualscale">The initial value of <c>ManualScale</c>.</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates for the label text, or null for no label updates.</param>
     public Crosshair_UI(
         MauiPlot plot,
         (string? Name, int Axis) data,
@@ -153,11 +158,13 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="options">The crosshair configuration.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It adds a draggable crosshair as the options describe. With a date and time X axis and pointer coordinates, it starts at the local time.</summary>
+    /// <param name="plot">The plot that receives the crosshair.</param>
+    /// <param name="data">The name of the item and its axis number. This class does not use the axis number.</param>
+    /// <param name="color">The name of a system color for the crosshair, such as "Red".</param>
+    /// <param name="options">The scaling flags, X axis type, pointer coordinate source and clock. A null clock means the system clock.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     public Crosshair_UI(
         MauiPlot plot,
         (string? Name, int Axis) data,
@@ -217,7 +224,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     /// <summary>Gets or sets the crosshair line to display on the plot, if any.</summary>
     public Crosshair? PlotLine { get; set; }
 
-    /// <summary>Adds a draggable crosshair to the plot at the specified position and color.</summary>
+    /// <summary>Adds a draggable crosshair to the plot at position 0 in the specified color.</summary>
     /// <param name="color">The name of the color to use for the crosshair lines and labels. Must be a valid system
     /// color name.</param>
     /// <remarks>The crosshair consists of horizontal and vertical lines that can be dragged by the user. Both
@@ -249,8 +256,8 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
         PlotLine.LineColor = CrissCross.Plot.Color.FromColor(System.Drawing.Color.FromName(color));
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases the chart settings, the pointer coordinate subscription and the other resources.</summary>
+    /// <param name="disposing"><c>true</c> to release managed resources; otherwise, <c>false</c>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

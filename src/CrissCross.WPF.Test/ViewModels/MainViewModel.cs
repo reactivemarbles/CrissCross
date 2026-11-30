@@ -10,7 +10,7 @@ using ReactiveUI;
 
 namespace CrissCross.WPF.Test;
 
-/// <summary>MainViewModel member.</summary>
+/// <summary>The view model for the main view, with commands that move views between navigation hosts.</summary>
 /// <seealso cref="RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainViewModel: {GotoFirst}")]
 public class MainViewModel : RxObject
@@ -18,7 +18,7 @@ public class MainViewModel : RxObject
     /// <summary>Provides the clock for navigation diagnostics.</summary>
     private readonly TimeProvider _timeProvider;
 
-    /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class. It uses the system clock.</summary>
     public MainViewModel()
         : this(TimeProvider.System)
     {
@@ -26,21 +26,22 @@ public class MainViewModel : RxObject
 
     /// <summary>Initializes a new instance of the <see cref="MainViewModel"/> class.</summary>
     /// <param name="timeProvider">The clock for navigation diagnostics.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="timeProvider"/> is <see langword="null"/>.</exception>
     public MainViewModel(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
         _timeProvider = timeProvider;
     }
 
-    /// <summary>Gets the goto first.</summary>
+    /// <summary>Gets the command that shows the main view in the second window and the first view in the browser view.</summary>
     /// <value>
-    /// The goto first.
+    /// The command, or <see langword="null"/> before the commands are created.
     /// </value>
     public ICommand? GotoFirst { get; private set; }
 
-    /// <summary>Gets the goto main.</summary>
+    /// <summary>Gets the command that shows the main view in the browser view and the first view in the second window.</summary>
     /// <value>
-    /// The goto main.
+    /// The command, or <see langword="null"/> before the commands are created.
     /// </value>
     public ICommand? GotoMain { get; private set; }
 
@@ -62,7 +63,7 @@ public class MainViewModel : RxObject
             });
         });
 
-    /// <summary>WhenNavigatedTo member.</summary>
+    /// <summary>Writes a debug message with the time when navigation arrives at this view model.</summary>
     /// <inheritdoc />
     public override void WhenNavigatedTo(IViewModelNavigationEventArgs e, CompositeDisposable disposables)
     {
@@ -72,7 +73,7 @@ public class MainViewModel : RxObject
         base.WhenNavigatedTo(e, disposables);
     }
 
-    /// <summary>WhenNavigatedFrom member.</summary>
+    /// <summary>Writes a debug message with the time when navigation leaves this view model.</summary>
     /// <inheritdoc />
     public override void WhenNavigatedFrom(IViewModelNavigationEventArgs e)
     {
@@ -82,7 +83,7 @@ public class MainViewModel : RxObject
         base.WhenNavigatedFrom(e);
     }
 
-    /// <summary>WhenNavigating member.</summary>
+    /// <summary>Writes a debug message with the time while navigation is in progress.</summary>
     /// <inheritdoc />
     public override void WhenNavigating(IViewModelNavigatingEventArgs e)
     {

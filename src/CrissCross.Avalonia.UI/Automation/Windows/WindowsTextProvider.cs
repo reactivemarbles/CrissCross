@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls.Automation.Windows;
 namespace CrissCross.Avalonia.UI.Controls.Automation.Windows;
 #endif
 
-/// <summary>Exposes the rich document through the native Windows text pattern.</summary>
+/// <summary>Lets Windows UI Automation read the text of a <see cref="RichTextBox"/> through the native text pattern.</summary>
 [ComVisible(true)]
 [ClassInterface(ClassInterfaceType.None)]
 [SupportedOSPlatform("windows")]
@@ -22,14 +22,15 @@ namespace CrissCross.Avalonia.UI.Controls.Automation.Windows;
 [RequiresUnreferencedCode("Built-in COM callable wrappers require the public provider interface metadata.")]
 internal sealed class WindowsTextProvider : IWindowsTextProvider
 {
-    /// <summary>Stores the _node value.</summary>
+    /// <summary>The automation node that owns the rich document and runs calls on the editor thread.</summary>
     private readonly WindowsAutomationNode _node;
 
     /// <summary>Initializes a new instance of the <see cref="WindowsTextProvider"/> class.</summary>
-    /// <param name="node">The document provider node.</param>
+    /// <param name="node">The automation node for the rich document.</param>
     internal WindowsTextProvider(WindowsAutomationNode node) => _node = node;
 
-    /// <summary>Gets the associated rich document.</summary>
+    /// <summary>Gets the rich text editor that holds the document.</summary>
+    /// <exception cref="InvalidOperationException">The automation node does not own a rich document.</exception>
     private RichTextBox Editor => _node.Editor ?? throw new InvalidOperationException("The node does not own a rich document.");
 
     /// <inheritdoc/>
@@ -60,11 +61,11 @@ internal sealed class WindowsTextProvider : IWindowsTextProvider
         return CreateRange(offset, offset);
     });
 
-    /// <summary>Rounds an insertion offset to a grapheme boundary.</summary>
-    /// <param name="boundaries">The document boundaries.</param>
-    /// <param name="offset">The insertion offset.</param>
-    /// <param name="roundUp">Whether to round toward the range end.</param>
-    /// <returns>The boundary index.</returns>
+    /// <summary>Finds the grapheme boundary at or next to an insertion position. A grapheme is one character as the user sees it.</summary>
+    /// <param name="boundaries">The grapheme boundary positions in the document, in ascending order.</param>
+    /// <param name="offset">The insertion position to look up.</param>
+    /// <param name="roundUp"><see langword="true"/> to pick the next boundary when the position falls between two; otherwise, the previous one.</param>
+    /// <returns>The index of the chosen boundary in <paramref name="boundaries"/>.</returns>
     private static int GetBoundaryIndex(List<int> boundaries, int offset, bool roundUp)
     {
         var index = boundaries.BinarySearch(offset);
@@ -76,16 +77,16 @@ internal sealed class WindowsTextProvider : IWindowsTextProvider
         return roundUp ? ~index : ~index - 1;
     }
 
-    /// <summary>Creates a range for this document.</summary>
-    /// <param name="start">The first insertion position.</param>
-    /// <param name="end">The last insertion position.</param>
-    /// <returns>The native range.</returns>
+    /// <summary>Creates a text range over part of this document.</summary>
+    /// <param name="start">The insertion position at one end of the range.</param>
+    /// <param name="end">The insertion position at the other end of the range.</param>
+    /// <returns>A new text range provider. The provider puts the two positions in ascending order.</returns>
     private WindowsTextRangeProvider CreateRange(int start, int end) => new(_node, start, end);
 
-    /// <summary>Maps a semantic document descendant to its rendered range.</summary>
-    /// <param name="child">The semantic descendant.</param>
-    /// <returns>The descendant text range.</returns>
-    /// <exception cref="ArgumentException">An argument is not valid.</exception>
+    /// <summary>Gets the text range that a child element of the document covers.</summary>
+    /// <param name="child">An automation element for content inside this document.</param>
+    /// <returns>The text range from the start of the child element to its end.</returns>
+    /// <exception cref="ArgumentException"><paramref name="child"/> is not an element inside this document.</exception>
     private WindowsTextRangeProvider RangeFromChildCore(IWindowsRawElementProviderSimple child)
     {
         if (child is not WindowsAutomationNode node || node.Context != _node.Context
@@ -97,8 +98,8 @@ internal sealed class WindowsTextProvider : IWindowsTextProvider
         return CreateRange(peer.DocumentStart, peer.DocumentEnd);
     }
 
-    /// <summary>Collects visible grapheme intervals from a single measured document query.</summary>
-    /// <returns>The visible ranges in document order.</returns>
+    /// <summary>Finds the parts of the document that are visible on screen.</summary>
+    /// <returns>The visible text ranges in document order. For an empty document, one empty range when the caret is visible; otherwise, an empty array.</returns>
     private IWindowsTextRangeProvider[] GetVisibleRangesCore()
     {
         if (Editor.Document.Length == 0)
@@ -122,10 +123,10 @@ internal sealed class WindowsTextProvider : IWindowsTextProvider
         return CreateVisibleRanges(intervals);
     }
 
-    /// <summary>Maps a clipped line rectangle and checks only its boundary characters.</summary>
-    /// <param name="rectangle">The visible root rectangle.</param>
-    /// <param name="boundaries">The document grapheme boundaries.</param>
-    /// <returns>The visible insertion interval.</returns>
+    /// <summary>Finds the text that a visible line rectangle covers. Only the characters at each edge are checked for visibility.</summary>
+    /// <param name="rectangle">The visible part of a line, in the coordinates of the window root.</param>
+    /// <param name="boundaries">The grapheme boundary positions in the document, in ascending order.</param>
+    /// <returns>The start and end insertion positions of the visible text. The two positions are equal when no text is visible.</returns>
     private (int Start, int End) MapVisibleRectangle(in global::Avalonia.Rect rectangle, List<int> boundaries)
     {
         const double centerFactor = 0.5;
@@ -149,16 +150,16 @@ internal sealed class WindowsTextProvider : IWindowsTextProvider
         return (boundaries[first], boundaries[last]);
     }
 
-    /// <summary>Checks whether an edge grapheme intersects the viewport.</summary>
-    /// <param name="boundaries">The document grapheme boundaries.</param>
-    /// <param name="index">The grapheme index.</param>
-    /// <returns>Whether any measured portion is visible.</returns>
+    /// <summary>Checks whether any part of one grapheme is visible on screen.</summary>
+    /// <param name="boundaries">The grapheme boundary positions in the document, in ascending order.</param>
+    /// <param name="index">The index of the boundary where the grapheme starts. It must be less than the last index.</param>
+    /// <returns><see langword="true"/> if any part of the grapheme is visible; otherwise, <see langword="false"/>.</returns>
     private bool IsVisibleGrapheme(List<int> boundaries, int index) =>
         Editor.GetAutomationVisibleRectangles(boundaries[index], boundaries[index + 1] - boundaries[index]).Count > 0;
 
-    /// <summary>Combines overlapping intervals while retaining document gaps.</summary>
-    /// <param name="intervals">The sorted visible intervals.</param>
-    /// <returns>The native ranges.</returns>
+    /// <summary>Joins intervals that overlap or touch, and keeps separate intervals apart.</summary>
+    /// <param name="intervals">The visible intervals, sorted by start position.</param>
+    /// <returns>One text range for each joined interval, or an empty array when there are no intervals.</returns>
     private IWindowsTextRangeProvider[] CreateVisibleRanges(List<(int Start, int End)> intervals)
     {
         var result = new List<IWindowsTextRangeProvider>();

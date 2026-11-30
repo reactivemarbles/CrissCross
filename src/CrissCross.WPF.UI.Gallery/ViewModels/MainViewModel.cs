@@ -6,14 +6,14 @@ using ReactiveUI.SourceGenerators;
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>MainViewModel member.</summary>
+/// <summary>Represents the view model for the gallery's welcome page, which holds sample code for setting up an application.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 [System.Diagnostics.DebuggerDisplay("MainViewModel: {AppXamlSetup}")]
 public partial class MainViewModel : RxObject
 {
-    /// <summary>Gets the application xaml setup.</summary>
+    /// <summary>Gets or sets the sample XAML for the application definition file, <c>App.xaml</c>.</summary>
     /// <value>
-    /// The application xaml setup.
+    /// The sample text. By default, it merges the CrissCross controls and themes resource dictionaries and starts <c>MainWindow.xaml</c>.
     /// </value>
     [Reactive]
     public partial string AppXamlSetup { get; set; } = """
@@ -35,9 +35,9 @@ public partial class MainViewModel : RxObject
         </Application>
         """;
 
-    /// <summary>Gets the main window xaml setup.</summary>
+    /// <summary>Gets or sets the sample XAML for the main window file, <c>MainWindow.xaml</c>.</summary>
     /// <value>
-    /// The main window xaml setup.
+    /// The sample text. By default, it defines a <c>FluentNavigationWindow</c> with a search box and a navigation list on the left.
     /// </value>
     [Reactive]
     public partial string MainWindowXamlSetup { get; set; } = """
@@ -80,9 +80,9 @@ public partial class MainViewModel : RxObject
         </ui:FluentNavigationWindow>
         """;
 
-    /// <summary>Gets the main window xaml cs setup.</summary>
+    /// <summary>Gets or sets the sample C# code-behind for the main window file, <c>MainWindow.xaml.cs</c>.</summary>
     /// <value>
-    /// The main window xaml cs setup.
+    /// The sample text. By default, it watches the system theme, tracks the window, binds the view model and opens the main view.
     /// </value>
     [Reactive]
     public partial string MainWindowXamlCsSetup { get; set; } = """

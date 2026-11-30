@@ -17,13 +17,13 @@ namespace CrissCross.Avalonia.Benchmarks;
 [MemoryDiagnoser]
 public class ViewModelRoutedViewHostBenchmark : IDisposable
 {
-    /// <summary>Provides the _host member.</summary>
+    /// <summary>Holds the navigation host that the benchmarks measure. It is <see langword="null"/> before setup and after cleanup.</summary>
     private ViewModelRoutedViewHost? _host;
 
-    /// <summary>Provides the _dummyViewModel member.</summary>
+    /// <summary>Holds the view model instance used for instance navigation and history seeding. It is <see langword="null"/> before setup and after cleanup.</summary>
     private IRxObject? _dummyViewModel;
 
-    /// <summary>Provides the _disposedValue member.</summary>
+    /// <summary>Records whether the benchmark has been disposed. Zero means not disposed and one means disposed.</summary>
     private int _disposedValue;
 
     /// <summary>Initializes the benchmark host and dummy view model.</summary>
@@ -76,7 +76,7 @@ public class ViewModelRoutedViewHostBenchmark : IDisposable
     [Benchmark]
     public void ClearHistory() => _host?.ClearHistory();
 
-    /// <summary>Provides the Dispose member.</summary>
+    /// <summary>Releases the navigation host and view model, and removes the view model registration.</summary>
     public void Dispose()
     {
         // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
@@ -124,18 +124,18 @@ public class ViewModelRoutedViewHostBenchmark : IDisposable
         _dummyViewModel = null;
     }
 
-    /// <summary>Dummy implementation of IRxObject for benchmarking.</summary>
+    /// <summary>A minimal <see cref="IRxObject"/> used as the navigation target in the benchmarks. It raises no events and reacts to no navigation calls.</summary>
     [System.Diagnostics.DebuggerDisplay("DummyRxObject: {DisplayName}")]
     public sealed class DummyRxObject : IRxObject
     {
-        /// <summary>Provides the PropertyChanged member.</summary>
+        /// <summary>Occurs when a property value changes. This type ignores subscribers and never raises the event.</summary>
         public event PropertyChangedEventHandler? PropertyChanged
         {
             add { }
             remove { }
         }
 
-        /// <summary>Gets or sets the value.</summary>
+        /// <summary>Occurs when a property value is about to change. This type ignores subscribers and never raises the event.</summary>
         public event PropertyChangingEventHandler? PropertyChanging
         {
             add { }
@@ -151,44 +151,44 @@ public class ViewModelRoutedViewHostBenchmark : IDisposable
         /// <summary>Gets a value indicating whether this object has been disposed.</summary>
         public bool IsDisposed { get; private set; }
 
-        /// <summary>Gets the value.</summary>
+        /// <summary>Gets the stream of exceptions thrown by this object. The stream is empty and completes at once.</summary>
         public IObservable<Exception> ThrownExceptions => Observable.Empty<Exception>();
 
-        /// <summary>Gets the value.</summary>
+        /// <summary>Gets the stream of notifications sent before a property changes. The stream is empty and completes at once.</summary>
         public IObservable<IReactivePropertyChangedEventArgs<IReactiveObject>> Changing =>
             Observable.Empty<IReactivePropertyChangedEventArgs<IReactiveObject>>();
 
-        /// <summary>Gets changed notifications.</summary>
+        /// <summary>Gets the stream of notifications sent after a property changes. The stream is empty and completes at once.</summary>
         public IObservable<IReactivePropertyChangedEventArgs<IReactiveObject>> Changed =>
             Observable.Empty<IReactivePropertyChangedEventArgs<IReactiveObject>>();
 
-        /// <summary>Provides the Dispose member.</summary>
+        /// <summary>Marks this object as disposed by setting <see cref="IsDisposed"/> to <see langword="true"/>.</summary>
         public void Dispose() => IsDisposed = true;
 
-        /// <summary>Provides the SuppressChangeNotifications member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Returns an empty scope, because this object sends no change notifications to suppress.</summary>
+        /// <returns>A disposable that does nothing when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable SuppressChangeNotifications() => EmptyDisposable.Instance;
 
-        /// <summary>Provides the RaisePropertyChanging member.</summary>
-        /// <param name="args">The args value.</param>
+        /// <summary>Accepts a request to raise <see cref="PropertyChanging"/> and does nothing.</summary>
+        /// <param name="args">The details of the property that is about to change. They are ignored.</param>
         public void RaisePropertyChanging(PropertyChangingEventArgs args) { }
 
-        /// <summary>Provides the RaisePropertyChanged member.</summary>
-        /// <param name="args">The args value.</param>
+        /// <summary>Accepts a request to raise <see cref="PropertyChanged"/> and does nothing.</summary>
+        /// <param name="args">The details of the property that changed. They are ignored.</param>
         public void RaisePropertyChanged(PropertyChangedEventArgs args) { }
 
-        /// <summary>Provides the WhenNavigatedFrom member.</summary>
-        /// <param name="e">The args value.</param>
+        /// <summary>Handles navigation away from this view model. It does nothing.</summary>
+        /// <param name="e">The navigation details. They are ignored.</param>
         public void WhenNavigatedFrom(IViewModelNavigationEventArgs e) { }
 
-        /// <summary>Provides the WhenNavigatedTo member.</summary>
-        /// <param name="e">The args value.</param>
-        /// <param name="disposables">The disposables value.</param>
+        /// <summary>Handles navigation to this view model. It does nothing.</summary>
+        /// <param name="e">The navigation details. They are ignored.</param>
+        /// <param name="disposables">The collection for resources tied to this navigation. Nothing is added to it.</param>
         public void WhenNavigatedTo(IViewModelNavigationEventArgs e, CompositeDisposable disposables) { }
 
-        /// <summary>Provides the WhenNavigating member.</summary>
-        /// <param name="e">The args value.</param>
+        /// <summary>Handles a navigation that is about to happen. It does nothing, so the navigation is not cancelled.</summary>
+        /// <param name="e">The details of the pending navigation. They are ignored.</param>
         public void WhenNavigating(IViewModelNavigatingEventArgs e) { }
     }
 }

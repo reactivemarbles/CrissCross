@@ -24,9 +24,9 @@ namespace CrissCross.Reactive.Avalonia.UI;
 namespace CrissCross.Avalonia.UI;
 #endif
 
-/// <summary>Allows to get the assembly through <see cref="Assembly"/>.</summary>
+/// <summary>Gives access to the CrissCross Avalonia UI library assembly through <see cref="Assembly"/>.</summary>
 public static class UiAssembly
 {
-    /// <summary>Gets the assembly.</summary>
+    /// <summary>Gets the assembly that contains this CrissCross Avalonia UI library.</summary>
     public static Assembly Assembly => typeof(UiAssembly).Assembly;
 }

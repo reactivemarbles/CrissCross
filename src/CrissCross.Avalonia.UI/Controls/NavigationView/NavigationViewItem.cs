@@ -95,14 +95,14 @@ public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationV
         NavigationCacheMode
     >(nameof(NavigationCacheMode), NavigationCacheMode.Disabled);
 
-    /// <summary>Provides the _menuItems member.</summary>
+    /// <summary>The child menu items of this item.</summary>
     private readonly ObservableCollection<object> _menuItems = [];
 
-    /// <summary>Provides the NavigationViewItem member.</summary>
+    /// <summary>Initializes static members of the <see cref="NavigationViewItem"/> class.</summary>
     static NavigationViewItem() => _ = MenuItemsSourceProperty.Changed.AddClassHandler<NavigationViewItem>(
             static (x, e) => x.OnMenuItemsSourceChanged(e));
 
-    /// <summary>Initializes a new instance of the <see cref="NavigationViewItem"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="NavigationViewItem"/> class. The item gets a new unique <see cref="Id"/>.</summary>
     public NavigationViewItem()
     {
         Id = Guid.NewGuid().ToString("n");
@@ -110,20 +110,20 @@ public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationV
     }
 
     /// <summary>Initializes a new instance of the <see cref="NavigationViewItem"/> class.</summary>
-    /// <param name="targetPageType">Type of the target page.</param>
+    /// <param name="targetPageType">The type of the page that the item navigates to.</param>
     public NavigationViewItem(Type targetPageType)
         : this() => TargetPageType = targetPageType;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationViewItem"/> class.</summary>
-    /// <param name="name">The name.</param>
-    /// <param name="targetPageType">Type of the target page.</param>
+    /// <param name="name">The text shown as the content of the item.</param>
+    /// <param name="targetPageType">The type of the page that the item navigates to.</param>
     public NavigationViewItem(string name, Type targetPageType)
         : this(targetPageType) => Content = name;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationViewItem"/> class.</summary>
-    /// <param name="name">The name.</param>
-    /// <param name="targetPageType">Type of the target page.</param>
-    /// <param name="targetPageFactory">The AOT-safe target page factory.</param>
+    /// <param name="name">The text shown as the content of the item.</param>
+    /// <param name="targetPageType">The type of the page that the item navigates to.</param>
+    /// <param name="targetPageFactory">The function that creates the page. It is safe for ahead-of-time (AOT) compilation.</param>
     public NavigationViewItem(string name, Type targetPageType, Func<object?> targetPageFactory)
         : this(name, targetPageType) => TargetPageFactory = targetPageFactory;
 
@@ -283,8 +283,8 @@ public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationV
         IsExpanded = false;
     }
 
-    /// <summary>Provides the OnMenuItemsSourceChanged member.</summary>
-    /// <param name="e">The e value.</param>
+    /// <summary>Replaces the child menu items with the content of the new menu items source.</summary>
+    /// <param name="e">The property change data. A string or a single object becomes one child item.</param>
     private void OnMenuItemsSourceChanged(AvaloniaPropertyChangedEventArgs e)
     {
         _menuItems.Clear();
@@ -302,9 +302,9 @@ public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationV
         }
     }
 
-    /// <summary>Provides the OnMenuItemsCollectionChanged member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Updates <see cref="HasMenuItems"/> and sets this item as the parent of each child item.</summary>
+    /// <param name="sender">The collection that changed.</param>
+    /// <param name="e">The collection change data.</param>
     private void OnMenuItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         HasMenuItems = _menuItems.Count > 0;

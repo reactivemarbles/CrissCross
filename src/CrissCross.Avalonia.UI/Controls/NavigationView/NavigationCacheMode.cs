@@ -14,9 +14,12 @@ public enum NavigationCacheMode
     /// <summary>The page is never cached and a new instance of the page is created on each visit.</summary>
     Disabled = 0,
 
-    /// <summary>Provides the Enabled member.</summary>
+    /// <summary>
+    /// The page is cached. <see cref="NavigationView"/> caches pages only when it creates them with the page factory of the item,
+    /// because no service provider or page service is set.
+    /// </summary>
     Enabled = 1,
 
-    /// <summary>Provides the Required member.</summary>
+    /// <summary>The page must be cached. <see cref="NavigationView"/> treats this value the same way as <see cref="Enabled"/>.</summary>
     Required = 2,
 }

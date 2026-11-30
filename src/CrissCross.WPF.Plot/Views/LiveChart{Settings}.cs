@@ -25,7 +25,7 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>Provides the plot configuration popup.</summary>
+/// <summary>The plot settings popup of the live chart control.</summary>
 public partial class LiveChart
 {
     /// <summary>The popup content padding.</summary>
@@ -109,7 +109,7 @@ public partial class LiveChart
     /// <summary>Reads a finite numeric editor value.</summary>
     /// <param name="input">The numeric editor.</param>
     /// <param name="value">The parsed value.</param>
-    /// <returns>Whether the input is a finite number.</returns>
+    /// <returns><see langword="true"/> if the input is a finite number in the current culture; otherwise, <see langword="false"/>.</returns>
     private static bool TryReadFinite(TextBox input, out double value) =>
         double.TryParse(input.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out value)
         && !double.IsNaN(value) && !double.IsInfinity(value);
@@ -427,7 +427,7 @@ public partial class LiveChart
 
     /// <summary>Checks whether a series already has a reactive editor.</summary>
     /// <param name="name">The series name.</param>
-    /// <returns>Whether a reactive editor exists.</returns>
+    /// <returns><see langword="true"/> if a reactive editor exists for the name; otherwise, <see langword="false"/>.</returns>
     private bool IsReactiveSeries(string? name)
     {
         foreach (var settings in ViewModel!.SeriesSettings)
@@ -441,7 +441,7 @@ public partial class LiveChart
         return false;
     }
 
-    /// <summary>Adds editors for legacy series.</summary>
+    /// <summary>Adds editors for the chart series that have no reactive settings.</summary>
     /// <param name="panel">The target panel.</param>
     private void AddLegacySeriesEditors(Panel panel)
     {
@@ -571,7 +571,7 @@ public partial class LiveChart
     }
 
     /// <summary>Checks whether any configured vertical axis is visible.</summary>
-    /// <returns>Whether a vertical axis is visible.</returns>
+    /// <returns><see langword="true"/> if at least one vertical axis is visible; otherwise, <see langword="false"/>.</returns>
     private bool HasVisibleYAxis()
     {
         foreach (var axis in ViewModel!.YAxisList)
@@ -692,7 +692,7 @@ public partial class LiveChart
         _ = panel.Children.Add(new Expander { Header = "Feed delivery and overflow", Content = content, Margin = new(0, SectionSpacing, 0, 0) });
     }
 
-    /// <summary>Rejects invalid legacy settings before mutating the chart.</summary>
+    /// <summary>Rejects an invalid point count, line width or color before the chart changes.</summary>
     /// <param name="property">The property being edited.</param>
     private sealed class SettingsValueValidationRule(string property) : ValidationRule
     {

@@ -4,6 +4,9 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>CheckBoxViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the gallery page that compares the standard WPF check box with the CrissCross modern check box.
+/// This type adds no members of its own.
+/// </summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class CheckBoxViewModel : RxObject;

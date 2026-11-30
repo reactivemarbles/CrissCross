@@ -10,9 +10,9 @@ namespace CrissCross.Plot;
 public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can be replaced with more task-specific primitives
 {
     /// <summary>Initializes a new instance of the <see cref="Range"/> struct.</summary>
-    /// <param name="min">The minimum value.</param>
-    /// <param name="max">The maximum value.</param>
-    /// <exception cref="ArgumentException">Thrown when <c>double.IsInfinity(min) || double.IsNaN(min)</c>.</exception>
+    /// <param name="min">The minimum value. It must be a finite number.</param>
+    /// <param name="max">The maximum value. It must be a finite number that is at least <paramref name="min"/>.</param>
+    /// <exception cref="ArgumentException">A value is infinite or NaN (not a number), or <paramref name="min"/> is greater than <paramref name="max"/>.</exception>
     public Range(double min, double max)
     {
         if (double.IsInfinity(min) || double.IsNaN(min))
@@ -53,9 +53,10 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
     /// <returns><see langword="true"/> when either endpoint differs.</returns>
     public static bool operator !=(Range left, Range right) => !left.Equals(right);
 
-    /// <summary>Creates a range containing the values in a two-dimensional array.</summary>
+    /// <summary>Creates a range from the lowest and highest values in a two-dimensional array. NaN values are skipped.</summary>
     /// <param name="input">The values to examine.</param>
-    /// <returns>The range of finite values.</returns>
+    /// <returns>The range from the lowest value to the highest value.</returns>
+    /// <exception cref="ArgumentException">There are no values other than NaN, or the lowest or highest value is infinite.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "PerformanceSharp",
         "PSH1020",
@@ -86,9 +87,10 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
         return new(min, max);
     }
 
-    /// <summary>Creates a range containing the values in a sequence.</summary>
+    /// <summary>Creates a range from the lowest and highest values in a sequence. NaN values are skipped.</summary>
     /// <param name="input">The values to examine.</param>
-    /// <returns>The range of finite values.</returns>
+    /// <returns>The range from the lowest value to the highest value.</returns>
+    /// <exception cref="ArgumentException">There are no values other than NaN, or the lowest or highest value is infinite.</exception>
     public static Range GetRange(IEnumerable<double> input)
     {
         var min = double.PositiveInfinity;
@@ -111,11 +113,11 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
     /// <returns>A textual representation of this range.</returns>
     public override string ToString() => $"Range: [{Min}, {Max}]";
 
-    /// <summary>Returns the value's fraction of the range span for min-max scaling.</summary>
+    /// <summary>Normalizes a value, which means expressing it as a fraction of the way from <see cref="Min"/> to <see cref="Max"/>.</summary>
     /// <param name="value">The value to normalize.</param>
-    /// <param name="clamp">Whether values outside the range are clamped to the unit interval.</param>
-    /// <returns>The normalized value.</returns>
-    /// <exception cref="ArgumentException">Thrown when <c>Max == Min</c>.</exception>
+    /// <param name="clamp"><see langword="true"/> to limit the result to between 0 and 1. The default is <see langword="false"/>.</param>
+    /// <returns>0 for <see cref="Min"/>, 1 for <see cref="Max"/>, and values in proportion for others.</returns>
+    /// <exception cref="ArgumentException"><see cref="Min"/> and <see cref="Max"/> are equal.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional parameter default is retained for source and binary compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1473", Justification = "An exact zero-span check preserves the range normalization contract.")]
     public double Normalize(double value, bool clamp = false)

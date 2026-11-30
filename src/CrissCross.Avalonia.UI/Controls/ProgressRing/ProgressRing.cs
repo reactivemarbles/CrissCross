@@ -12,7 +12,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Rotating loading ring.</summary>
+/// <summary>A ring that shows loading progress, either as a percentage or as an animation for work of unknown length.</summary>
 [System.Diagnostics.DebuggerDisplay("ProgressRing: {Progress}")]
 public class ProgressRing : TemplatedControl
 {
@@ -69,7 +69,7 @@ public class ProgressRing : TemplatedControl
     /// <summary>Maximum rendered arc angle.</summary>
     private const double MaximumArcDegrees = 359D;
 
-    /// <summary>Provides the ProgressRing member.</summary>
+    /// <summary>Initializes static members of the <see cref="ProgressRing"/> class.</summary>
     static ProgressRing()
     {
         _ = ProgressProperty.Changed.AddClassHandler<ProgressRing>(static (x, e) => x.UpdateProgressAngle());
@@ -79,56 +79,61 @@ public class ProgressRing : TemplatedControl
             static (x, e) => x.SetCurrentValue(IsIndeterminateProperty, (bool)e.NewValue!));
     }
 
-    /// <summary>Gets or sets the progress.</summary>
+    /// <summary>Gets or sets the progress as a percentage. The arc treats values below 0 as 0 and above 100 as 100. The default is 50.</summary>
     public double Progress
     {
         get => GetValue(ProgressProperty);
         set => SetValue(ProgressProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the ring shows generic animation.</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether the ring shows an animation instead of a percentage. The default is <see langword="false"/>.
+    /// A change also sets <see cref="IsActive"/> to the same value.
+    /// </summary>
     public bool IsIndeterminate
     {
         get => GetValue(IsIndeterminateProperty);
         set => SetValue(IsIndeterminateProperty, value);
     }
 
-    /// <summary>Gets or sets whether the ring is active (alias of IsIndeterminate).</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether the ring is active. This is another name for <see cref="IsIndeterminate"/>, and the two stay equal.
+    /// </summary>
     public bool IsActive
     {
         get => GetValue(IsActiveProperty);
         set => SetValue(IsActiveProperty, value);
     }
 
-    /// <summary>Gets or sets the arc end angle.</summary>
+    /// <summary>Gets or sets the end angle of the progress arc, in degrees. The default is 180. A change to <see cref="Progress"/> replaces this value.</summary>
     public double EngAngle
     {
         get => GetValue(EngAngleProperty);
         set => SetValue(EngAngleProperty, value);
     }
 
-    /// <summary>Gets or sets the arc end angle when indeterminate.</summary>
+    /// <summary>Gets or sets the end angle of the arc in indeterminate mode, in degrees. The default is 180.</summary>
     public double IndeterminateAngle
     {
         get => GetValue(IndeterminateAngleProperty);
         set => SetValue(IndeterminateAngleProperty, value);
     }
 
-    /// <summary>Gets or sets background ring fill.</summary>
+    /// <summary>Gets or sets the brush for the background ring. The default is black.</summary>
     public IBrush CoverRingStroke
     {
         get => GetValue(CoverRingStrokeProperty);
         set => SetValue(CoverRingStrokeProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether background ring is visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the background ring is visible. The default is <see langword="true"/>.</summary>
     public bool CoverRingVisibility
     {
         get => GetValue(CoverRingVisibilityProperty);
         set => SetValue(CoverRingVisibilityProperty, value);
     }
 
-    /// <summary>Re-draws end angle depending on <see cref="Progress"/>.</summary>
+    /// <summary>Sets <see cref="EngAngle"/> from <see cref="Progress"/>. A full circle is limited to 359 degrees.</summary>
     protected void UpdateProgressAngle()
     {
         var percentage = Progress;

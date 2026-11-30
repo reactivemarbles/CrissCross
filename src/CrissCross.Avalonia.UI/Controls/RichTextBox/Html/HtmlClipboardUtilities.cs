@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the HtmlClipboardUtilities member.</summary>
+/// <summary>Reads and writes HTML in the format that the rich text box exchanges through the clipboard.</summary>
 internal static class HtmlClipboardUtilities
 {
     /// <summary>HTML line-break element used for plain-text line endings.</summary>
@@ -24,9 +24,14 @@ internal static class HtmlClipboardUtilities
     private static readonly CompositeFormat ClipboardHeaderFormat = CompositeFormat.Parse(
         "Version:1.0\r\nStartHTML:{0:D10}\r\nEndHTML:{1:D10}\r\nStartFragment:{2:D10}\r\nEndFragment:{3:D10}\r\n");
 
-    /// <summary>Provides the ExtractFragment member.</summary>
-    /// <param name="html">The html value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Extracts the copied fragment from clipboard HTML. A fragment is the part of the page that the user selected.</summary>
+    /// <remarks>
+    /// The fragment comment markers are used first. Without them, the byte offsets in the Windows HTML Clipboard header are used.
+    /// When neither is usable, the whole input is the fragment.
+    /// When the input contains a style element, the styles are applied to the fragment and the result is normalized.
+    /// </remarks>
+    /// <param name="html">The HTML read from the clipboard, with or without a header.</param>
+    /// <returns>The fragment, or an empty string when <paramref name="html"/> is empty or white space.</returns>
     internal static string ExtractFragment(string html)
     {
         if (string.IsNullOrWhiteSpace(html))
@@ -58,7 +63,8 @@ internal static class HtmlClipboardUtilities
 
     /// <summary>Wraps an HTML fragment in the Windows HTML Clipboard Format envelope.</summary>
     /// <param name="fragment">The HTML fragment to wrap.</param>
-    /// <returns>A clipboard-compatible HTML payload.</returns>
+    /// <returns>A header with UTF-8 byte offsets, followed by an HTML document that contains the marked fragment.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="fragment"/> is <see langword="null"/>.</exception>
     internal static string CreateClipboardHtml(string fragment)
     {
         ArgumentNullException.ThrowIfNull(fragment);
@@ -81,9 +87,9 @@ internal static class HtmlClipboardUtilities
         return header + body;
     }
 
-    /// <summary>Provides the EncodePlainText member.</summary>
-    /// <param name="text">The text value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts plain text to HTML. Special characters are encoded and each line ending becomes a line break element.</summary>
+    /// <param name="text">The plain text. May be <see langword="null"/>.</param>
+    /// <returns>The HTML, or an empty string when <paramref name="text"/> is <see langword="null"/> or empty.</returns>
     internal static string EncodePlainText(string? text)
     {
         if (string.IsNullOrEmpty(text))
@@ -98,10 +104,10 @@ internal static class HtmlClipboardUtilities
             .Replace("\r", HtmlLineBreak, StringComparison.Ordinal);
     }
 
-    /// <summary>Provides the GetFragmentIndex member.</summary>
-    /// <param name="html">The html value.</param>
-    /// <param name="marker">The marker value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Reads the number that follows a field name in the clipboard header.</summary>
+    /// <param name="html">The clipboard HTML, including its header.</param>
+    /// <param name="marker">The field name to find, including the colon. The search ignores case.</param>
+    /// <returns>The byte offset, or -1 when the field is missing or its value is not a valid number.</returns>
     private static int GetFragmentIndex(string html, string marker)
     {
         var markerIndex = html.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
@@ -130,7 +136,7 @@ internal static class HtmlClipboardUtilities
     /// <summary>Inlines stylesheet declarations that live outside a clipboard fragment.</summary>
     /// <param name="payload">The complete clipboard envelope.</param>
     /// <param name="fragment">The selected fragment.</param>
-    /// <returns>The standalone fragment with supported class formatting.</returns>
+    /// <returns>The normalized fragment with supported class formatting, or the unchanged fragment when the envelope has no style element.</returns>
     private static string PreserveDocumentStyles(string payload, string fragment)
     {
         if (!payload.Contains("<style", StringComparison.OrdinalIgnoreCase))

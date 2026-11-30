@@ -8,7 +8,7 @@ using ReactiveUI;
 
 namespace CrissCross.WPF.Test;
 
-/// <summary>Interaction logic for SecondWindow.xaml.</summary>
+/// <summary>The second test window, which hosts its own navigation and has a back button.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class SecondWindow : IUseNavigation
 {
@@ -22,7 +22,7 @@ public partial class SecondWindow : IUseNavigation
         Loaded += OnLoaded;
     }
 
-    /// <summary>Registers activation when the fully constructed view is loaded.</summary>
+    /// <summary>Opens the first view and sets up the back button when the window first loads.</summary>
     /// <param name="sender">The event source.</param>
     /// <param name="e">The event data.</param>
     private void OnLoaded(object sender, RoutedEventArgs e)

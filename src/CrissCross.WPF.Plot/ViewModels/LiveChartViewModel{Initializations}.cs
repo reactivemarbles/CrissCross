@@ -39,33 +39,32 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>The line width used for scatter points.</summary>
     private const float ScatterPointLineWidth = 0.3F;
 
-    /// <summary>Stores the is xaxis date time value.</summary>
+    /// <summary>Whether the X axis shows dates and times.</summary>
     [Reactive]
     private bool _isXAxisDateTime;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show. A change is passed to every plot line.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to limit plot lines to a fixed number of points. A change is passed to every plot line.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes and configures up to 16 plot lines in the chart using the provided data and UI creation
-    /// logic, assigning each plot line to the appropriate Y-axis and setting up the X-axis as either date/time or
-    /// numeric points.</summary>
-    /// <typeparam name="T">The T type.</typeparam>
-    /// <param name="data">The data value.</param>
-    /// <param name="getYAxis">The getYAxis value.</param>
-    /// <param name="createPlotUI">The createPlotUI value.</param>
+    /// <summary>Clears the chart and creates up to 16 plot lines from the data. It gives each line a Y axis
+    /// and sets up the X axis for dates and times or for numbers. Items after the first 16 are ignored.</summary>
+    /// <typeparam name="T">The type of one data item.</typeparam>
+    /// <param name="data">The data items. Each item produces one plot line.</param>
+    /// <param name="getYAxis">A function that returns the zero-based Y-axis index of an item, as an <see cref="int"/> or a stream of integers.
+    /// Any other result selects the first axis. It must not be null.</param>
+    /// <param name="createPlotUI">A function that creates the series object for an item. It must return a <see cref="SignalUI"/>,
+    /// <see cref="ScatterUI"/>, <see cref="DataLoggerUI"/>, <see cref="SignalXY_UI"/> or <see cref="StreamerUI"/>.</param>
     /// <param name="isXAxisDateTime">Whether the X-axis values are date/time values; <see langword="false"/> uses
     /// numeric points.</param>
-    /// <exception cref="ArgumentNullException">Thrown if <paramref name="data"/>, <paramref name="getYAxis"/>, or
-    /// <paramref name="createPlotUI"/> is null, or
-    /// if a plot UI element cannot be created for a data item.</exception>
-    /// <exception cref="IndexOutOfRangeException">Thrown if the Y-axis index provided by <paramref name="getYAxis"/> is
-    /// less than zero or greater than or equal to
-    /// the number of available Y-axes.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/>, <paramref name="getYAxis"/> or
+    /// <paramref name="createPlotUI"/> is null, or <paramref name="createPlotUI"/> returns null or an unsupported object.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A Y-axis index from <paramref name="getYAxis"/> is less than zero,
+    /// or is not less than the number of Y axes.</exception>
     public void InitializeGenericPlotLines<T>(
         IEnumerable<T> data,
         Func<T, object>? getYAxis,
@@ -92,8 +91,11 @@ public partial class LiveChartViewModel : RxObject
         UpdateChartObjectsCollection();
     }
 
-    /// <summary>Initializes scatter plot lines using the provided collection of observable data series.</summary>
-    /// <param name="observables">The observables value.</param>
+    /// <summary>Clears the chart and creates a scatter line for each data stream, with a date and time X axis. At most 16 lines are created.</summary>
+    /// <param name="observables">The data streams. The scatter series takes its X values from Value and its Y values from DateTime.
+    /// Axis is the zero-based Y-axis index.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A stream sends a Y-axis index that does not exist.</exception>
     public void InitializeScatterPlotLines(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -102,8 +104,10 @@ public partial class LiveChartViewModel : RxObject
             createPlotUI: obs => new ScatterUI(WpfPlot1vm!, obs, SetColorLegend(PlotLinesCollectionUI!)),
             isXAxisDateTime: true);
 
-    /// <summary>Initializes plot lines for scatter plots using a collection of observable point sequences.</summary>
-    /// <param name="observables">The observables value.</param>
+    /// <summary>Clears the chart and creates a scatter line for each stream of points, with a numeric X axis. At most 16 lines are created.</summary>
+    /// <param name="observables">The data streams, each with a series name, X values, Y values and zero-based Y-axis index.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A stream sends a Y-axis index that does not exist.</exception>
     public void InitializeLinesForScatterObservablesPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -112,8 +116,10 @@ public partial class LiveChartViewModel : RxObject
             createPlotUI: obs => new ScatterUI(WpfPlot1vm!, obs, SetColorLegend(PlotLinesCollectionUI!)),
             isXAxisDateTime: false);
 
-    /// <summary>Initializes plot lines for signal data using the provided collection of observables.</summary>
-    /// <param name="observables">The observables value.</param>
+    /// <summary>Clears the chart and creates a signal line for each data stream, with a date and time X axis. At most 16 lines are created.</summary>
+    /// <param name="observables">The data streams. Value holds the Y values, DateTime holds the X values and Axis is the zero-based Y-axis index.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A stream sends a Y-axis index that does not exist.</exception>
     public void InitializeSignalPlotLines(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>> observables) =>
         InitializeGenericPlotLines(
@@ -122,8 +128,10 @@ public partial class LiveChartViewModel : RxObject
             createPlotUI: CreateSignalUI,
             isXAxisDateTime: true);
 
-    /// <summary>Provides the InitializeSignalPlotLines member.</summary>
-    /// <param name="data">The data value.</param>
+    /// <summary>Clears the chart and shows one fixed XY signal, with a date and time X axis and no mouse tracking.</summary>
+    /// <param name="data">The series name, Y values (Value), X values (DateTime) and zero-based Y-axis index.</param>
+    /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The Y-axis index does not exist.</exception>
     public void InitializeSignalPlotLines(
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data) =>
         InitializeGenericPlotLines(
@@ -135,8 +143,10 @@ public partial class LiveChartViewModel : RxObject
                 SetColorLegend(PlotLinesCollectionUI!)),
             isXAxisDateTime: true);
 
-    /// <summary>Initializes plot lines with data points for the data logger using the provided observables.</summary>
-    /// <param name="observables">The observables value.</param>
+    /// <summary>Clears the chart and creates a data logger line for each stream, with a numeric X axis. At most 16 lines are created.</summary>
+    /// <param name="observables">The data streams, each with a series name, the values to add, a zero-based Y-axis index and the most points to keep.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A stream sends a Y-axis index that does not exist.</exception>
     public void InitializeDataLoggerPlotLinesWithPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>> observables) =>
         InitializeGenericPlotLines(
@@ -148,8 +158,10 @@ public partial class LiveChartViewModel : RxObject
                 color: SetColorLegend(PlotLinesCollectionUI!)),
             isXAxisDateTime: false);
 
-    /// <summary>Initializes plot lines for a single set of signal points using the specified data tuple.</summary>
-    /// <param name="data">The data value.</param>
+    /// <summary>Clears the chart and shows one fixed XY signal, with a numeric X axis and mouse tracking.</summary>
+    /// <param name="data">The series name, Y values (Value), X values (DateTime) and zero-based Y-axis index.</param>
+    /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The Y-axis index does not exist.</exception>
     public void InitializeLinesForSignalPoints(
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data) =>
         InitializeGenericPlotLines(
@@ -162,8 +174,10 @@ public partial class LiveChartViewModel : RxObject
                 coordinatesObs: MouseCoordinatesObservable),
             isXAxisDateTime: false);
 
-    /// <summary>Provides the InitializeLinesForSignalPoints member.</summary>
-    /// <param name="data">The data value.</param>
+    /// <summary>Clears the chart and shows a fixed XY signal for each data item, with a numeric X axis and mouse tracking. At most 16 are shown.</summary>
+    /// <param name="data">The items, each with a series name, Y values (Value), X values (DateTime) and zero-based Y-axis index.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/> is null, or an item has null Y values or X values.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An item has a Y-axis index that does not exist.</exception>
     public void InitializeLinesForSignalPoints(
         IEnumerable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> data) =>
         InitializeGenericPlotLines(
@@ -176,11 +190,13 @@ public partial class LiveChartViewModel : RxObject
                 coordinatesObs: MouseCoordinatesObservable),
             isXAxisDateTime: false);
 
-    /// <summary>Initializes plot lines for a collection of signal observables, configuring each line to display its
-    /// corresponding data points on the plot.</summary>
-    /// <param name="observables">The observables value.</param>
-    /// <param name="fs">The fs value.</param>
-    /// <param name="sampleCount">The sample count value.</param>
+    /// <summary>Clears the chart and creates a streamer line for each data stream, with a numeric X axis. At most 16 lines are created.
+    /// Each streamer holds <c>NumberPointsPlotted</c> points.</summary>
+    /// <param name="observables">The data streams, each with a series name, Y values, X values and zero-based Y-axis index.</param>
+    /// <param name="fs">The sampling frequency, in Hz.</param>
+    /// <param name="sampleCount">The sample count that divides <paramref name="fs"/> to give the point period. It must be greater than 0.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="observables"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="sampleCount"/> is 0, or a stream sends a Y-axis index that does not exist.</exception>
     public void InitializeLinesForSignalObservablesPoints(
         IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>> observables,
         int fs,
@@ -197,8 +213,10 @@ public partial class LiveChartViewModel : RxObject
                 color: SetColorLegend(PlotLinesCollectionUI!)),
             isXAxisDateTime: false);
 
-    /// <summary>Provides the InitializeLinesForScatterPoints member.</summary>
-    /// <param name="data">The data value.</param>
+    /// <summary>Adds one fixed scatter series to the chart without clearing the existing series. It shows the Y axis that the series uses.</summary>
+    /// <param name="data">The series name, X values, Y values and zero-based Y-axis index.</param>
+    /// <exception cref="ArgumentNullException">The X values or the Y values are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The Y-axis index does not exist, or there are fewer Y values than X values.</exception>
     public void InitializeLinesForScatterPoints((string? Name, IList<double> X, IList<double> Y, int Axis) data)
     {
         var newMyItem = new ScatterUI(
@@ -220,8 +238,8 @@ public partial class LiveChartViewModel : RxObject
         UpdateChartObjectsCollection();
     }
 
-    /// <summary>Provides the InitializeControlMenu member.</summary>
-    /// <param name="settings">The settings value.</param>
+    /// <summary>Disposes the current control menu items and replaces them with new ones.</summary>
+    /// <param name="settings">The new menu items. If it is null, the method does nothing.</param>
     public void InitializeControlMenu(IList<ChartObjects>? settings)
     {
         if (settings is null)
@@ -237,9 +255,10 @@ public partial class LiveChartViewModel : RxObject
         ControlMenu.ReplaceAll(settings);
     }
 
-    /// <summary>Provides the InitializeAxisLines member.</summary>
-    /// <remarks>This method assigns the appropriate X and Y axes to each axis line and ensures that only
-    /// non-null axis lines are processed. If no axis lines are present, the method performs no action.</remarks>
+    /// <summary>Adds every line in <c>AxisLinesUI</c> to the plot.</summary>
+    /// <remarks>Each line gets the bottom X axis and the Y axis that matches its index. Each item must already hold a line.
+    /// If there are no axis lines, the method does nothing. It does not refresh the plot.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">An axis line has a Y-axis index that does not exist.</exception>
     public void InitializeAxisLines()
     {
         if (AxisLinesUI is null)
@@ -260,9 +279,10 @@ public partial class LiveChartViewModel : RxObject
         }
     }
 
-    /// <summary>Gets the plottable from a plot UI object.</summary>
-    /// <param name="newItem">The plot UI object.</param>
-    /// <returns>The plottable.</returns>
+    /// <summary>Gets the plottable, which is the item drawn on the plot, from a series object.</summary>
+    /// <param name="newItem">The series object.</param>
+    /// <returns>The plot item that the series object draws.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="newItem"/> is not a supported series type.</exception>
     private static IPlottable GetPlottable(object newItem) =>
         newItem switch
         {
@@ -308,7 +328,7 @@ public partial class LiveChartViewModel : RxObject
     /// <param name="plotLine">The plot line data.</param>
     /// <param name="getYAxis">The axis selector.</param>
     /// <param name="createPlotUI">The plot UI factory.</param>
-    /// <exception cref="ArgumentNullException">Thrown when <c>(IPlottableUI?)newItem</c> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">The factory returns null or an unsupported series object.</exception>
     private void AddGenericPlotLine<T>(T plotLine, Func<T, object> getYAxis, Func<T, object> createPlotUI)
     {
         var newItem = createPlotUI(plotLine);
@@ -381,7 +401,7 @@ public partial class LiveChartViewModel : RxObject
     /// <summary>Gets a visible Y axis by index.</summary>
     /// <param name="axis">The Y axis index.</param>
     /// <returns>The visible Y axis.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <c>axis &lt; 0 || axis &gt;= YAxisList.Count</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="axis"/> is less than zero, or is not less than the number of Y axes.</exception>
     private IYAxis GetVisibleYAxis(int axis)
     {
         if (axis < 0 || axis >= YAxisList.Count)

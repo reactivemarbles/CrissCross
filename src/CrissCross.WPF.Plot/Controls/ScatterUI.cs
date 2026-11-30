@@ -17,53 +17,51 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>
-/// Provides a user interface component for displaying and interacting with scatter plots in a WPF application. Supports
-/// real-time data streaming and customizable scaling options. Nice for plotting XY random values.
+/// Shows a scatter plot in a WPF application. A scatter plot draws a point for each pair of X and Y values.
+/// It can show fixed data or follow a live data stream, and suits X and Y values in any order.
 /// </summary>
-/// <remarks>ScatterUI is designed for use on Windows platforms and integrates with reactive data sources to
-/// update scatter plots dynamically. It supports both automatic and manual axis scaling, and exposes properties for
-/// plot configuration and appearance. Thread safety is ensured for UI updates by observing data on the main thread.
-/// Dispose of instances when no longer needed to release resources associated with plot elements and
-/// subscriptions.</remarks>
+/// <remarks>This class runs only on Windows. Data from a stream is applied on the main user interface thread.
+/// If automatic or manual scaling is on, each stream update fits the bottom and left axes to the data, with a margin of 1.
+/// Dispose of the object when you no longer need it, to end its subscriptions.</remarks>
 [System.Diagnostics.DebuggerDisplay("ScatterUI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class ScatterUI : RxObject, IPlottableUI
 {
-    /// <summary>Stores the horizontal buffer value.</summary>
+    /// <summary>A reusable array for incoming X values.</summary>
     private double[]? _horizontalBuffer;
 
-    /// <summary>Stores the vertical buffer value.</summary>
+    /// <summary>A reusable array for incoming Y values.</summary>
     private double[]? _verticalBuffer;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state settings of the series.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. If it is, each stream update fits the bottom and left axes to the data.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. In this class it has the same effect as automatic scaling.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The mode number of the series. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show. This class does not read it.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to limit the plot to a fixed number of points. This class does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class, configuring a scatter plot
-    /// visualization and subscribing to. observable data updates.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// The series follows a data stream. Automatic scaling is on and manual scaling is off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The data stream. Each item replaces the points. The first item also sets the series name.</param>
+    /// <param name="color">The series color as a hexadecimal string, such as "#FF0000".</param>
     public ScatterUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -72,11 +70,11 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. The series follows a data stream. Manual scaling is off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The data stream. Each item replaces the points. The first item also sets the series name.</param>
+    /// <param name="color">The series color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
     public ScatterUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -86,12 +84,12 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. The series follows a data stream.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The data stream. Each item replaces the points. The first item also sets the series name.</param>
+    /// <param name="color">The series color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
     public ScatterUI(
         WpfPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -119,10 +117,13 @@ public partial class ScatterUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// The series shows fixed data. Automatic scaling is on and manual scaling is off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, X values, Y values and Y-axis index. An empty name leaves the name as "---".</param>
+    /// <param name="color">The series color as a hexadecimal string, such as "#FF0000".</param>
+    /// <exception cref="ArgumentNullException">The X values or the Y values are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">There are fewer Y values than X values.</exception>
     public ScatterUI(
         WpfPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -131,11 +132,13 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. The series shows fixed data. Manual scaling is off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, X values, Y values and Y-axis index. An empty name leaves the name as "---".</param>
+    /// <param name="color">The series color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <exception cref="ArgumentNullException">The X values or the Y values are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">There are fewer Y values than X values.</exception>
     public ScatterUI(
         WpfPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -145,12 +148,14 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class. The series shows fixed data.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, X values, Y values and Y-axis index. An empty name leaves the name as "---".</param>
+    /// <param name="color">The series color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
+    /// <exception cref="ArgumentNullException">The X values or the Y values are null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">There are fewer Y values than X values.</exception>
     public ScatterUI(
         WpfPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -176,17 +181,16 @@ public partial class ScatterUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Gets or sets the WpfPlot control used for rendering interactive plots within the application.</summary>
-    /// <remarks>Assigning a new WpfPlot instance replaces the current plot displayed in the user interface.
-    /// This property is typically used to embed or update graphical data visualizations in WPF applications.</remarks>
+    /// <summary>Gets or sets the WPF plot control that shows the series.</summary>
+    /// <remarks>Setting a new value replaces the stored plot control. It does not move an existing series to the new control.</remarks>
     public WpfPlot Plot { get; set; }
 
-    /// <summary>Gets or sets the plot line to be displayed on the scatter chart.</summary>
+    /// <summary>Gets or sets the scatter plot item that draws the points, or null if none has been created.</summary>
     public Scatter? PlotLine { get; set; }
 
-    /// <summary>Gets or sets the collection of axes used for chart rendering and data visualization.</summary>
-    /// <remarks>Use this property to configure the axes for the chart, such as setting axis types, ranges, or
-    /// labels. Modifying the axes affects how data is displayed and interpreted within the chart.</remarks>
+    /// <summary>Gets or sets the pair of axes, X and Y, that the scatter series uses.</summary>
+    /// <remarks><see cref="InsertData"/> overwrites this value with the axes of the current scatter item and gives them to the replacement item.
+    /// To change the axes of the series, set them on <see cref="PlotLine"/>.</remarks>
     public IAxes Axes { get; set; } = new Axes();
 
     /// <summary>Creates a scatter plot with the specified color.</summary>
@@ -206,8 +210,12 @@ public partial class ScatterUI : RxObject, IPlottableUI
     }
 
     /// <summary>Replaces the current scatter plot data with the specified X and Y coordinate values.</summary>
-    /// <param name="x">The x value.</param>
-    /// <param name="y">The y value.</param>
+    /// <remarks>The method removes the old scatter item and adds a new one that shows markers without a connecting line.
+    /// The new item keeps the axes of the old one, but not its color or other style settings. A scatter item must already exist.</remarks>
+    /// <param name="x">The X values. Their count sets the number of points.</param>
+    /// <param name="y">The Y values, matched to the X values by position. It must have at least as many items as <paramref name="x"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="x"/> or <paramref name="y"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="y"/> has fewer items than <paramref name="x"/>.</exception>
     public void InsertData(IList<double> x, IList<double> y)
     {
         ThrowHelper.ThrowIfNull(x, nameof(x));
@@ -254,8 +262,10 @@ public partial class ScatterUI : RxObject, IPlottableUI
         PlotLine!.Axes = Axes;
     }
 
-    /// <summary>Provides the UpdateScatter member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Subscribes to a data stream and replaces the scatter points with each valid item.</summary>
+    /// <remarks>If automatic or manual scaling is on, the bottom and left axes are fitted to the data, with a margin of 1.
+    /// The plot is not refreshed while the chart settings are paused. Disposing this object ends the subscription.</remarks>
+    /// <param name="observable">The data stream. Items are ignored if the name or a list is null, a list is empty or the list sizes differ.</param>
     public void UpdateScatter(IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable) =>
         observable
             .Where(static data =>
@@ -294,8 +304,8 @@ public partial class ScatterUI : RxObject, IPlottableUI
             })
             .DisposeWith(Disposables);
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases unmanaged resources and, optionally, the chart settings and the value buffers.</summary>
+    /// <param name="disposing"><c>true</c> to release managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

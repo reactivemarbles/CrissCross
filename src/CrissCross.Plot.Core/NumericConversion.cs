@@ -7,8 +7,8 @@ using System.Runtime.CompilerServices;
 namespace CrissCross.Plot;
 
 /// <summary>
-/// This class contains type-specific methods to convert between generic values and doubles
-/// optimized for performance using platform-specific features.
+/// Converts values between generic types and <see cref="double"/>, which plots use for coordinates.
+/// It also provides arithmetic functions for generic types, range limiting, finite number checks and date conversion.
 /// </summary>
 [SuppressMessage("RoslynCommonAnalyzers", "SST1704", Justification = "NumericConversion is a public API name and must remain for compatibility.")]
 public static class NumericConversion
@@ -37,10 +37,10 @@ public static class NumericConversion
     /// <summary>The highest representable year used for date bounds.</summary>
     private const int MaximumPlotDateTimeYear = 9_999;
 
-    /// <summary>Converts an array of generic values to a double array.</summary>
+    /// <summary>Converts an array of values to a new <see cref="double"/> array.</summary>
     /// <typeparam name="T">The type of values in the array.</typeparam>
-    /// <param name="values">The values to convert.</param>
-    /// <returns>A double array containing the converted values.</returns>
+    /// <param name="values">The values to convert. Each value is converted as <see cref="GenericToDouble{T}(ref T)"/> describes.</param>
+    /// <returns>A new array of the same length that holds the converted values.</returns>
     [MethodImpl(ImplOptions)]
     public static double[] GenericToDoubleArray<T>(T[] values)
     {
@@ -54,10 +54,11 @@ public static class NumericConversion
         return values2;
     }
 
-    /// <summary>Converts an enumerable of generic values to a double array.</summary>
+    /// <summary>Converts a sequence of values to a new <see cref="double"/> array.</summary>
     /// <typeparam name="T">The type of values in the sequence.</typeparam>
-    /// <param name="values">The values to convert.</param>
-    /// <returns>A double array containing the converted values.</returns>
+    /// <param name="values">The values to convert. The sequence is read once.</param>
+    /// <returns>A new array that holds the converted values in order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
     [MethodImpl(ImplOptions)]
     public static double[] GenericToDoubleArray<T>(IEnumerable<T> values)
     {
@@ -73,10 +74,15 @@ public static class NumericConversion
         return converted.ToArray();
     }
 
-    /// <summary>Returns the double value of a <typeparamref name="T"/> using a conversion technique optimized for the platform.</summary>
+    /// <summary>
+    /// Converts one value to a <see cref="double"/>. A <see cref="DateTime"/> is converted with <see cref="ToNumber(DateTime)"/>.
+    /// Other types are converted with <see cref="Convert"/>.
+    /// </summary>
     /// <typeparam name="T">The type of value to convert.</typeparam>
-    /// <param name="value">The value to convert.</param>
-    /// <returns>The converted double value.</returns>
+    /// <param name="value">The value to convert. It is passed by reference and is not changed.</param>
+    /// <returns>The converted value. A <see langword="null"/> reference converts to zero.</returns>
+    /// <exception cref="InvalidCastException">The type cannot be converted to a <see cref="double"/>.</exception>
+    /// <exception cref="FormatException">The value is text that is not a valid number.</exception>
     [MethodImpl(ImplOptions)]
     public static double GenericToDouble<T>(ref T value) => value switch
     {
@@ -94,11 +100,11 @@ public static class NumericConversion
         _ => Convert.ToDouble(value),
     };
 
-    /// <summary>Returns the double value at the specified position in a list.</summary>
+    /// <summary>Converts the value at one position in a list to a <see cref="double"/>.</summary>
     /// <typeparam name="T">The type of value in the list.</typeparam>
-    /// <param name="list">The list containing the value.</param>
-    /// <param name="i">The position of the value.</param>
-    /// <returns>The converted double value.</returns>
+    /// <param name="list">The list that holds the value.</param>
+    /// <param name="i">The zero-based position of the value.</param>
+    /// <returns>The converted value.</returns>
     [MethodImpl(ImplOptions)]
     public static double GenericToDouble<T>(IReadOnlyList<T> list, int i)
     {
@@ -106,11 +112,11 @@ public static class NumericConversion
         return GenericToDouble(ref v);
     }
 
-    /// <summary>Returns the double value at the specified position in an array.</summary>
+    /// <summary>Converts the value at one position in an array to a <see cref="double"/>.</summary>
     /// <typeparam name="T">The type of value in the array.</typeparam>
-    /// <param name="array">The array containing the value.</param>
-    /// <param name="i">The position of the value.</param>
-    /// <returns>The converted double value.</returns>
+    /// <param name="array">The array that holds the value.</param>
+    /// <param name="i">The zero-based position of the value.</param>
+    /// <returns>The converted value.</returns>
     [MethodImpl(ImplOptions)]
     public static double GenericToDouble<T>(T[] array, int i)
     {
@@ -118,7 +124,7 @@ public static class NumericConversion
         return GenericToDouble(ref v);
     }
 
-    /// <summary>Converts a pair of generic values to coordinates.</summary>
+    /// <summary>Converts a pair of values to one <see cref="Coordinates"/> point.</summary>
     /// <typeparam name="T1">The type of the x value.</typeparam>
     /// <typeparam name="T2">The type of the y value.</typeparam>
     /// <param name="x">The x value to convert.</param>
@@ -127,12 +133,13 @@ public static class NumericConversion
     [MethodImpl(ImplOptions)]
     public static Coordinates GenericToCoordinates<T1, T2>(ref T1 x, ref T2 y) => new(GenericToDouble(ref x), GenericToDouble(ref y));
 
-    /// <summary>Converts matching sequences of generic x and y values to coordinates.</summary>
+    /// <summary>Pairs a sequence of x values with a sequence of y values to make points.</summary>
     /// <typeparam name="T1">The type of the x values.</typeparam>
     /// <typeparam name="T2">The type of the y values.</typeparam>
     /// <param name="xs">The x values to convert.</param>
     /// <param name="ys">The y values to convert.</param>
-    /// <returns>An array of converted coordinates.</returns>
+    /// <returns>A new array with one point for each pair, in order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="xs"/> or <paramref name="ys"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The sequences do not contain the same number of values.</exception>
     [MethodImpl(ImplOptions)]
     public static Coordinates[] GenericToCoordinates<T1, T2>(IEnumerable<T1> xs, IEnumerable<T2> ys)
@@ -153,10 +160,16 @@ public static class NumericConversion
         return coordinates;
     }
 
-    /// <summary>Creates a <typeparamref name="T"/> for a given double <paramref name="value"/> using a conversion technique optimized for the platform.</summary>
+    /// <summary>
+    /// Converts a <see cref="double"/> to type <typeparamref name="T"/>. Integer types are rounded to the nearest whole number, with halves going to the even number.
+    /// A <see cref="DateTime"/> result treats the value as an OLE Automation date, which counts days from 30 December 1899.
+    /// </summary>
     /// <typeparam name="T">The type of value to create.</typeparam>
-    /// <param name="value">The double value to convert.</param>
-    /// <param name="v">The converted value.</param>
+    /// <param name="value">The value to convert.</param>
+    /// <param name="v">Receives the converted value.</param>
+    /// <exception cref="OverflowException">The value is outside the range of the target type.</exception>
+    /// <exception cref="InvalidCastException">The target type does not support conversion from a <see cref="double"/>.</exception>
+    /// <exception cref="ArgumentException">The target is a <see cref="DateTime"/> and the value is not a valid OLE Automation date.</exception>
     [MethodImpl(ImplOptions)]
     public static void DoubleToGeneric<T>(double value, out T v) => v = Type.GetTypeCode(typeof(T)) switch
     {
@@ -174,10 +187,13 @@ public static class NumericConversion
                 _ => (T)Convert.ChangeType(value, typeof(T)),
             };
 
-            /// <summary>Creates a <typeparamref name="T"/> for a given double value.</summary>
+            /// <summary>Converts a <see cref="double"/> to type <typeparamref name="T"/> and returns the result.</summary>
     /// <typeparam name="T">The type of value to create.</typeparam>
-    /// <param name="value">The double value to convert.</param>
+    /// <param name="value">The value to convert.</param>
     /// <returns>The converted value.</returns>
+    /// <exception cref="OverflowException">The value is outside the range of the target type.</exception>
+    /// <exception cref="InvalidCastException">The target type does not support conversion from a <see cref="double"/>.</exception>
+    /// <exception cref="ArgumentException">The target is a <see cref="DateTime"/> and the value is not a valid OLE Automation date.</exception>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the target type through the required generic type argument.")]
     [MethodImpl(ImplOptions)]
     public static T DoubleToGeneric<T>(double value)
@@ -186,13 +202,15 @@ public static class NumericConversion
         return converted;
     }
 
-    /// <summary>Extension members for <c>double[]</c>.</summary>
+    /// <summary>Adds methods that convert a <see cref="double"/> array to an array of another type.</summary>
     /// <param name="input">The array to convert.</param>
     extension(double[] input)
     {
-        /// <summary>Converts every double in the array to a generic type.</summary>
+        /// <summary>Converts every value in the array to type <typeparamref name="T"/>.</summary>
         /// <typeparam name="T">The target element type.</typeparam>
-        /// <returns>A generic array containing the converted values.</returns>
+        /// <returns>A new array of the same length that holds the converted values.</returns>
+        /// <exception cref="OverflowException">A value is outside the range of the target type.</exception>
+        /// <exception cref="InvalidCastException">The target type does not support conversion from a <see cref="double"/>.</exception>
         [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the target type through the required generic type argument.")]
         public T[] DoubleToGeneric<T>()
         {
@@ -205,9 +223,11 @@ public static class NumericConversion
             return result;
         }
 
-        /// <summary>Converts every double in the array to a generic type.</summary>
+        /// <summary>Creates an array of type <typeparamref name="T"/> from the array. It gives the same result as <c>DoubleToGeneric</c> on the array.</summary>
         /// <typeparam name="T">The target element type.</typeparam>
-        /// <returns>A generic array containing the converted values.</returns>
+        /// <returns>A new array of the same length that holds the converted values.</returns>
+        /// <exception cref="OverflowException">A value is outside the range of the target type.</exception>
+        /// <exception cref="InvalidCastException">The target type does not support conversion from a <see cref="double"/>.</exception>
         [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the target type through the required generic type argument.")]
         public T[] ToGenericArray<T>()
         {
@@ -224,19 +244,19 @@ public static class NumericConversion
     /// <summary>Adds two byte values.</summary>
     /// <param name="a">The first value.</param>
     /// <param name="b">The second value.</param>
-    /// <returns>The addition result, cast to a byte.</returns>
+    /// <returns>The sum as a byte. A sum above 255 wraps around, so only the lowest 8 bits are kept.</returns>
     public static byte AddBytes(byte a, byte b) => (byte)(a + b);
 
     /// <summary>Multiplies two byte values.</summary>
     /// <param name="a">The first value.</param>
     /// <param name="b">The second value.</param>
-    /// <returns>The multiplication result, cast to a byte.</returns>
+    /// <returns>The product as a byte. A product above 255 wraps around, so only the lowest 8 bits are kept.</returns>
     public static byte Multiply(byte a, byte b) => (byte)(a * b);
 
-    /// <summary>Subtracts two byte values.</summary>
-    /// <param name="a">The first value.</param>
-    /// <param name="b">The second value.</param>
-    /// <returns>The subtraction result, cast to a byte.</returns>
+    /// <summary>Subtracts the second byte value from the first.</summary>
+    /// <param name="a">The value to subtract from.</param>
+    /// <param name="b">The value to subtract.</param>
+    /// <returns>The difference as a byte. A result below zero wraps around from 255.</returns>
     public static byte SubtractBytes(byte a, byte b) => (byte)(a - b);
 
     /// <summary>Determines whether one byte is less than or equal to another.</summary>
@@ -245,9 +265,13 @@ public static class NumericConversion
     /// <returns><see langword="true"/> if <paramref name="a"/> is less than or equal to <paramref name="b"/>; otherwise <see langword="false"/>.</returns>
     public static bool LessThanOrEqualBytes(byte a, byte b) => a <= b;
 
-    /// <summary>Creates a function that adds two values of type <typeparamref name="T"/>.</summary>
+    /// <summary>
+    /// Creates a function that adds two values of type <typeparamref name="T"/>. <see cref="int"/> and <see cref="byte"/> results wrap around on overflow.
+    /// Types without a built-in version are compiled from an expression at run time.
+    /// </summary>
     /// <typeparam name="T">The value type.</typeparam>
-    /// <returns>A function that adds two values.</returns>
+    /// <returns>A function that returns the sum of its two arguments.</returns>
+    /// <exception cref="InvalidOperationException">The type has no addition operator.</exception>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the operator value type through the required generic type argument.")]
     public static Func<T, T, T> CreateAddFunction<T>()
     {
@@ -287,9 +311,13 @@ public static class NumericConversion
         return Expression.Lambda<Func<T, T, T>>(body, paramA, paramB).Compile();
     }
 
-    /// <summary>Creates a function that multiplies two values of type <typeparamref name="T"/>.</summary>
+    /// <summary>
+    /// Creates a function that multiplies two values of type <typeparamref name="T"/>. <see cref="int"/> and <see cref="byte"/> results wrap around on overflow.
+    /// Types without a built-in version are compiled from an expression at run time.
+    /// </summary>
     /// <typeparam name="T">The value type.</typeparam>
-    /// <returns>A function that multiplies two values.</returns>
+    /// <returns>A function that returns the product of its two arguments.</returns>
+    /// <exception cref="InvalidOperationException">The type has no multiplication operator.</exception>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the operator value type through the required generic type argument.")]
     public static Func<T, T, T> CreateMultFunction<T>()
     {
@@ -329,9 +357,13 @@ public static class NumericConversion
         return Expression.Lambda<Func<T, T, T>>(body, paramA, paramB).Compile();
     }
 
-    /// <summary>Creates a function that subtracts two values of type <typeparamref name="T"/>.</summary>
+    /// <summary>
+    /// Creates a function that subtracts one value of type <typeparamref name="T"/> from another. <see cref="int"/> and <see cref="byte"/> results wrap around on overflow.
+    /// Types without a built-in version are compiled from an expression at run time.
+    /// </summary>
     /// <typeparam name="T">The value type.</typeparam>
-    /// <returns>A function that subtracts two values.</returns>
+    /// <returns>A function that returns its first argument minus its second argument.</returns>
+    /// <exception cref="InvalidOperationException">The type has no subtraction operator.</exception>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the operator value type through the required generic type argument.")]
     public static Func<T, T, T> CreateSubtractFunction<T>()
     {
@@ -373,7 +405,8 @@ public static class NumericConversion
 
     /// <summary>Creates a function that compares two values of type <typeparamref name="T"/>.</summary>
     /// <typeparam name="T">The value type.</typeparam>
-    /// <returns>A function that determines whether the first value is less than or equal to the second.</returns>
+    /// <returns>A function that returns <see langword="true"/> when its first argument is less than or equal to its second.</returns>
+    /// <exception cref="InvalidOperationException">The type has no less than or equal operator.</exception>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The caller selects the operator value type through the required generic type argument.")]
     public static Func<T, T, bool> CreateLessThanOrEqualFunction<T>()
     {
@@ -414,14 +447,14 @@ public static class NumericConversion
     }
 
     /// <summary>
-    /// NOTE: Implementing Clamp() is for .NET versions less than 6 which do not have Math.Clamp() available.
-    /// Type-specific overloads are included below to enhance performance for common datatypes.
+    /// Limits a comparable value to a range. To clamp a value is to replace it with the nearest end of the range when it is outside.
+    /// This method works on .NET versions that do not have <c>Math.Clamp</c>. Overloads for common number types run faster.
     /// </summary>
     /// <typeparam name="T">The comparable value type.</typeparam>
     /// <param name="input">The value to clamp.</param>
     /// <param name="min">The inclusive minimum.</param>
-    /// <param name="max">The inclusive maximum.</param>
-    /// <returns>The clamped value.</returns>
+    /// <param name="max">The inclusive maximum. The method does not check that it is at least <paramref name="min"/>.</param>
+    /// <returns><paramref name="min"/> if the value is below it, <paramref name="max"/> if the value is above it, otherwise the value.</returns>
     public static T Clamp<T>(T input, T min, T max)
         where T : IComparable
     {
@@ -637,9 +670,12 @@ public static class NumericConversion
         return !float.IsNaN(x) && !float.IsInfinity(x);
     }
 
-    /// <summary>Converts between <see cref="DateTime"/> values and coordinates represented as doubles.</summary>
-    /// <param name="value">The coordinate value to convert.</param>
-    /// <returns>The corresponding date and time.</returns>
+    /// <summary>Converts a plot coordinate to a date and time. The coordinate is an OLE Automation date, which counts days from 30 December 1899.</summary>
+    /// <param name="value">The coordinate to convert.</param>
+    /// <returns>
+    /// The date and time. A value of -657435 or less returns 1 January of year 100. A value of 2958466 or more returns 1 January 9999.
+    /// </returns>
+    /// <exception cref="ArgumentException">The value is not a number (NaN).</exception>
     /// <remarks>
     /// Converting between doubles and OLE Automation dates has limitations, including a restricted range.
     /// Keeping this conversion centralized allows its implementation to change without updating every call site.
@@ -659,7 +695,7 @@ public static class NumericConversion
 
     /// <summary>Converts a DateTime into a number that can be plotted on a numeric axis.</summary>
     /// <param name="value">The date and time to convert.</param>
-    /// <returns>The OLE Automation date, adjusted to the supported plotting range.</returns>
+    /// <returns>The OLE Automation date, which counts days from 30 December 1899. Dates before year 100 are returned as 1 January of year 100.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2016", Justification = "DateTime is part of the public API and conversion behavior must remain compatible.")]
     public static double ToNumber(DateTime value)
     {
@@ -673,18 +709,18 @@ public static class NumericConversion
             : value.ToOADate();
     }
 
-    /// <summary>Returns the next representable double value by incrementing the 64-bit representation.</summary>
-    /// <param name="value">The value to increment.</param>
-    /// <returns>The next representable double value.</returns>
+    /// <summary>Adds one to the 64-bit pattern of a <see cref="double"/>. This moves to the neighbouring value that is further from zero.</summary>
+    /// <param name="value">The starting value.</param>
+    /// <returns>The next larger value for a positive input. The next smaller value for a negative input.</returns>
     public static double IncrementLargeDouble(double value)
     {
         var bits = BitConverter.DoubleToInt64Bits(value);
         return BitConverter.Int64BitsToDouble(bits + 1);
     }
 
-    /// <summary>Returns the previous representable double value by decrementing the 64-bit representation.</summary>
-    /// <param name="value">The value to decrement.</param>
-    /// <returns>The previous representable double value.</returns>
+    /// <summary>Subtracts one from the 64-bit pattern of a <see cref="double"/>. For a value other than zero, this moves to the neighbouring value that is closer to zero.</summary>
+    /// <param name="value">The starting value.</param>
+    /// <returns>The next smaller value for a positive input. The next larger value for a negative input. Positive zero returns NaN.</returns>
     public static double DecrementLargeDouble(double value)
     {
         var bits = BitConverter.DoubleToInt64Bits(value);

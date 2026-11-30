@@ -15,7 +15,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the Input members for <see cref="RichTextBox"/>.</summary>
+/// <summary>Contains the keyboard, text input and property change members of <see cref="RichTextBox"/>.</summary>
 public partial class RichTextBox
 {
     /// <summary>Handles command gestures before the composed text editor consumes them.</summary>
@@ -82,9 +82,9 @@ public partial class RichTextBox
                 _ => null,
             };
 
-    /// <summary>Provides the OnTextBoxTextChanged member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Applies a change typed in the editing text box to the document.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The event data.</param>
     private void OnTextBoxTextChanged(object? sender, TextChangedEventArgs e)
     {
         if (Volatile.Read(ref _isUpdating) != 0)
@@ -112,9 +112,9 @@ public partial class RichTextBox
         Volatile.Write(ref _isUpdating, 0);
     }
 
-    /// <summary>Provides the OnTextBoxPropertyChanged member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Copies selection and caret changes from the editing text box to the control. It is ignored when page layout is enabled.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The property change data.</param>
     private void OnTextBoxPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (IsPageLayoutEnabled || Volatile.Read(ref _isUpdating) != 0)
@@ -140,25 +140,25 @@ public partial class RichTextBox
         }
     }
 
-    /// <summary>Provides the OnTextBoxGotFocus member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Updates the display mode and selection when the editing text box gets focus.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The focus event data.</param>
     private void OnTextBoxGotFocus(object? sender, FocusChangedEventArgs e)
     {
         UpdateDisplayMode();
         SynchronizeSelectionFromIndexes(raiseEvent: false);
     }
 
-    /// <summary>Provides the OnTextBoxLostFocus member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Refreshes the formatted view and display mode when the editing text box loses focus.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The focus event data.</param>
     private void OnTextBoxLostFocus(object? sender, FocusChangedEventArgs e)
     {
         UpdateFormattedPresenter();
         UpdateDisplayMode();
     }
 
-    /// <summary>Provides the SelectAllCore member.</summary>
+    /// <summary>Selects the whole document.</summary>
     private void SelectAllCore()
     {
         SelectionStart = 0;
@@ -169,7 +169,7 @@ public partial class RichTextBox
         NotifyCommandStateChanged();
     }
 
-    /// <summary>Provides the ClearFormattingCore member.</summary>
+    /// <summary>Clears formatting from the whole document when there is a selection; otherwise clears the formatting for text typed next.</summary>
     private void ClearFormattingCore()
     {
         if (IsReadOnlyInternal)
@@ -190,9 +190,9 @@ public partial class RichTextBox
         CommitHistory(before);
     }
 
-    /// <summary>Provides the SetHtmlCore member.</summary>
-    /// <param name="html">The html value.</param>
-    /// <param name="resetUndo">The resetUndo value.</param>
+    /// <summary>Replaces the document content with HTML.</summary>
+    /// <param name="html">The HTML content. May be <see langword="null"/>.</param>
+    /// <param name="resetUndo"><see langword="true"/> to clear the undo and redo history and the formatting for text typed next.</param>
     private void SetHtmlCore(string? html, bool resetUndo)
     {
         if (resetUndo)
@@ -374,8 +374,8 @@ public partial class RichTextBox
         RichTextHelpers.SetAllowDrop(_formattedPresenter, allowDrop);
     }
 
-    /// <summary>Provides the GetClipboardAdapter member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Gets the clipboard adapter to use.</summary>
+    /// <returns>The adapter that you set, or the default adapter of the control.</returns>
     private IRichTextClipboardAdapter GetClipboardAdapter() =>
         ClipboardAdapter ?? _defaultClipboardAdapter;
 

@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot;
 
-/// <summary>Combines value hashes without depending on framework-specific hash-code APIs.</summary>
+/// <summary>Combines the hash codes of several values into one, without using hash code APIs that only some .NET versions have.</summary>
 internal static class HashCodeCombiner
 {
     /// <summary>The multiplier used to mix component hash codes.</summary>

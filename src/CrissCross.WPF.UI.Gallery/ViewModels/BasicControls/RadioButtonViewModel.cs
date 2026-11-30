@@ -4,5 +4,8 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>RadioButtonViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the gallery page that compares standard WPF radio buttons with CrissCross radio buttons.
+/// This type adds no members of its own.
+/// </summary>
 public class RadioButtonViewModel : RxObject;

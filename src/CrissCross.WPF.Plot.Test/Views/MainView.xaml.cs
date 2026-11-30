@@ -11,7 +11,7 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.WPF.Plot.Test.Views;
 
-/// <summary>Interaction logic for MainView.xaml.</summary>
+/// <summary>The main demo view. It shows the live chart and the controls that change the example data and theme.</summary>
 [System.Diagnostics.DebuggerDisplay("MainView: {BindingRoot}")]
 public partial class MainView : IDisposable, IViewFor<MainViewModel>
 {

@@ -34,117 +34,117 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// </remarks>
 public partial class RichTextBox : TemplatedControl
 {
-    /// <summary>Property for <see cref="Text"/>.</summary>
+    /// <summary>Identifies the <see cref="Text"/> property.</summary>
     public static readonly StyledProperty<string?> TextProperty = AvaloniaProperty.Register<
         RichTextBox,
         string?
     >(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
 
-    /// <summary>Property for <see cref="AcceptsReturn"/>.</summary>
+    /// <summary>Identifies the <see cref="AcceptsReturn"/> property.</summary>
     public static readonly StyledProperty<bool> AcceptsReturnProperty = AvaloniaProperty.Register<
         RichTextBox,
         bool
     >(nameof(AcceptsReturn), true);
 
-    /// <summary>Property for <see cref="AcceptsTab"/>.</summary>
+    /// <summary>Identifies the <see cref="AcceptsTab"/> property.</summary>
     public static readonly StyledProperty<bool> AcceptsTabProperty = AvaloniaProperty.Register<
         RichTextBox,
         bool
     >(nameof(AcceptsTab), true);
 
-    /// <summary>Property for <see cref="IsReadOnly"/>.</summary>
+    /// <summary>Identifies the <see cref="IsReadOnly"/> property.</summary>
     public static readonly StyledProperty<bool> IsReadOnlyProperty = AvaloniaProperty.Register<
         RichTextBox,
         bool
     >(nameof(IsReadOnly), false);
 
-    /// <summary>Property for <see cref="IsTextSelectionEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsTextSelectionEnabled"/> property.</summary>
     public static readonly StyledProperty<bool> IsTextSelectionEnabledProperty =
         AvaloniaProperty.Register<RichTextBox, bool>(nameof(IsTextSelectionEnabled), false);
 
-    /// <summary>Property for <see cref="TextWrapping"/>.</summary>
+    /// <summary>Identifies the <see cref="TextWrapping"/> property.</summary>
     public static readonly StyledProperty<TextWrapping> TextWrappingProperty =
         AvaloniaProperty.Register<RichTextBox, TextWrapping>(
             nameof(TextWrapping),
             TextWrapping.Wrap);
 
-    /// <summary>Property for <see cref="HorizontalScrollBarVisibility"/>.</summary>
+    /// <summary>Identifies the <see cref="HorizontalScrollBarVisibility"/> property.</summary>
     public static readonly StyledProperty<ScrollBarVisibility> HorizontalScrollBarVisibilityProperty =
         AvaloniaProperty.Register<RichTextBox, ScrollBarVisibility>(
             nameof(HorizontalScrollBarVisibility),
             ScrollBarVisibility.Disabled);
 
-    /// <summary>Property for <see cref="VerticalScrollBarVisibility"/>.</summary>
+    /// <summary>Identifies the <see cref="VerticalScrollBarVisibility"/> property.</summary>
     public static readonly StyledProperty<ScrollBarVisibility> VerticalScrollBarVisibilityProperty =
         AvaloniaProperty.Register<RichTextBox, ScrollBarVisibility>(
             nameof(VerticalScrollBarVisibility),
             ScrollBarVisibility.Auto);
 
-    /// <summary>Property for <see cref="CaretBrush"/>.</summary>
+    /// <summary>Identifies the <see cref="CaretBrush"/> property.</summary>
     public static readonly StyledProperty<IBrush?> CaretBrushProperty = AvaloniaProperty.Register<
         RichTextBox,
         IBrush?
     >(nameof(CaretBrush), Brushes.White);
 
-    /// <summary>Property for <see cref="SelectionBrush"/>.</summary>
+    /// <summary>Identifies the <see cref="SelectionBrush"/> property.</summary>
     public static readonly StyledProperty<IBrush?> SelectionBrushProperty =
         AvaloniaProperty.Register<RichTextBox, IBrush?>(
             nameof(SelectionBrush),
             Brush.Parse("#400078D4"));
 
-    /// <summary>Property for <see cref="Watermark"/>.</summary>
+    /// <summary>Identifies the <see cref="Watermark"/> property.</summary>
     public static readonly StyledProperty<string?> WatermarkProperty = AvaloniaProperty.Register<
         RichTextBox,
         string?
     >(nameof(Watermark));
 
-    /// <summary>Property for <see cref="IsFormattingEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsFormattingEnabled"/> property.</summary>
     public static readonly StyledProperty<bool> IsFormattingEnabledProperty =
         AvaloniaProperty.Register<RichTextBox, bool>(nameof(IsFormattingEnabled), true);
 
-    /// <summary>Property for <see cref="IsDocumentEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsDocumentEnabled"/> property.</summary>
     public static readonly StyledProperty<bool> IsDocumentEnabledProperty =
         AvaloniaProperty.Register<RichTextBox, bool>(nameof(IsDocumentEnabled), false);
 
-    /// <summary>Property for <see cref="IsDragDropEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsDragDropEnabled"/> property.</summary>
     public static readonly StyledProperty<bool> IsDragDropEnabledProperty =
         AvaloniaProperty.Register<RichTextBox, bool>(nameof(IsDragDropEnabled), true);
 
-    /// <summary>Property for <see cref="EditMode"/>.</summary>
+    /// <summary>Identifies the <see cref="EditMode"/> property.</summary>
     public static readonly StyledProperty<RichTextEditMode> EditModeProperty =
         AvaloniaProperty.Register<RichTextBox, RichTextEditMode>(
             nameof(EditMode),
             RichTextEditMode.EditOnFocus);
 
-    /// <summary>Property for <see cref="IsRichClipboardEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsRichClipboardEnabled"/> property.</summary>
     public static readonly StyledProperty<bool> IsRichClipboardEnabledProperty =
         AvaloniaProperty.Register<RichTextBox, bool>(nameof(IsRichClipboardEnabled), true);
 
-    /// <summary>Property for <see cref="IsImagePasteEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsImagePasteEnabled"/> property.</summary>
     public static readonly StyledProperty<bool> IsImagePasteEnabledProperty =
         AvaloniaProperty.Register<RichTextBox, bool>(nameof(IsImagePasteEnabled), true);
 
-    /// <summary>Property for <see cref="IsImageDropEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsImageDropEnabled"/> property.</summary>
     public static readonly StyledProperty<bool> IsImageDropEnabledProperty =
         AvaloniaProperty.Register<RichTextBox, bool>(nameof(IsImageDropEnabled), true);
 
-    /// <summary>Property for <see cref="MaxDroppedTextFileBytes"/>.</summary>
+    /// <summary>Identifies the <see cref="MaxDroppedTextFileBytes"/> property.</summary>
     public static readonly StyledProperty<long> MaxDroppedTextFileBytesProperty =
         AvaloniaProperty.Register<RichTextBox, long>(nameof(MaxDroppedTextFileBytes), 1_048_576);
 
-    /// <summary>Property for <see cref="SelectionStart"/>.</summary>
+    /// <summary>Identifies the <see cref="SelectionStart"/> property.</summary>
     public static readonly StyledProperty<int> SelectionStartProperty = AvaloniaProperty.Register<
         RichTextBox,
         int
     >(nameof(SelectionStart));
 
-    /// <summary>Property for <see cref="SelectionEnd"/>.</summary>
+    /// <summary>Identifies the <see cref="SelectionEnd"/> property.</summary>
     public static readonly StyledProperty<int> SelectionEndProperty = AvaloniaProperty.Register<
         RichTextBox,
         int
     >(nameof(SelectionEnd));
 
-    /// <summary>Property for <see cref="CaretIndex"/>.</summary>
+    /// <summary>Identifies the <see cref="CaretIndex"/> property.</summary>
     public static readonly StyledProperty<int> CaretIndexProperty = AvaloniaProperty.Register<
         RichTextBox,
         int
@@ -168,53 +168,53 @@ public partial class RichTextBox : TemplatedControl
             nameof(FormattingApplied),
             RoutingStrategies.Bubble);
 
-    /// <summary>Provides the CharacterWidthFontScale member.</summary>
+    /// <summary>The estimated character width as a fraction of the font size.</summary>
     private const double CharacterWidthFontScale = 0.6D;
 
-    /// <summary>Provides the DefaultCharacterWidth member.</summary>
+    /// <summary>The estimated character width to use when the font size is not above 0.</summary>
     private const double DefaultCharacterWidth = 8.4D;
 
-    /// <summary>Provides the LineHeightFontScale member.</summary>
+    /// <summary>The estimated line height as a multiple of the font size.</summary>
     private const double LineHeightFontScale = 1.4D;
 
-    /// <summary>Provides the DefaultLineHeight member.</summary>
+    /// <summary>The estimated line height to use when the font size is not above 0.</summary>
     private const double DefaultLineHeight = 19.6D;
 
-    /// <summary>Provides the SmallFontSize member.</summary>
+    /// <summary>The small font size offered by the context menu.</summary>
     private const double SmallFontSize = 12D;
 
-    /// <summary>Provides the MediumFontSize member.</summary>
+    /// <summary>The medium font size offered by the context menu.</summary>
     private const double MediumFontSize = 16D;
 
-    /// <summary>Provides the LargeFontSize member.</summary>
+    /// <summary>The large font size offered by the context menu.</summary>
     private const double LargeFontSize = 20D;
 
-    /// <summary>Provides the WebPHeaderLength member.</summary>
+    /// <summary>The number of bytes needed to check a WebP image header.</summary>
     private const int WebPHeaderLength = 12;
 
-    /// <summary>Provides the RiffSignatureLength member.</summary>
+    /// <summary>The number of bytes in the RIFF container marker at the start of a WebP file.</summary>
     private const int RiffSignatureLength = 4;
 
-    /// <summary>Provides the WebPSignatureOffset member.</summary>
+    /// <summary>The byte position of the WebP marker in the file header.</summary>
     private const int WebPSignatureOffset = 8;
 
-    /// <summary>Provides the _propertyChangedHandlers member.</summary>
+    /// <summary>The action to run when each tracked property changes.</summary>
     private readonly Dictionary<AvaloniaProperty, Action> _propertyChangedHandlers;
 
-    /// <summary>Provides the _undoStack member.</summary>
+    /// <summary>The saved states that undo can restore.</summary>
     private readonly Stack<RichTextHistoryEntry> _undoStack = new();
 
-    /// <summary>Provides the _redoStack member.</summary>
+    /// <summary>The saved states that redo can restore.</summary>
     private readonly Stack<RichTextHistoryEntry> _redoStack = new();
 
-    /// <summary>Provides the _defaultClipboardAdapter member.</summary>
+    /// <summary>The in-memory clipboard used when no other clipboard is available.</summary>
     private readonly IRichTextClipboardAdapter _defaultClipboardAdapter =
         new RichTextMemoryClipboardAdapter();
 
-    /// <summary>Provides the _editingTextBox member.</summary>
+    /// <summary>The text box from the control template that accepts typed input.</summary>
     private global::Avalonia.Controls.TextBox? _editingTextBox;
 
-    /// <summary>Provides the _formattedPresenter member.</summary>
+    /// <summary>The view from the control template that shows formatted content.</summary>
     private FormattedTextPresenter? _formattedPresenter;
 
     /// <summary>Scroll host for formatted display and image overlays.</summary>
@@ -223,10 +223,10 @@ public partial class RichTextBox : TemplatedControl
     /// <summary>Composed image layer used because text inlines do not render child visuals reliably.</summary>
     private Canvas? _imageOverlay;
 
-    /// <summary>Provides the _contextMenu member.</summary>
+    /// <summary>The editor context menu, or <see langword="null"/> before it is created.</summary>
     private ContextMenu? _contextMenu;
 
-    /// <summary>Provides the _isUpdating member.</summary>
+    /// <summary>Set to 1 while the control updates its own content, so that change handlers ignore the update.</summary>
     private int _isUpdating;
 
     /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>

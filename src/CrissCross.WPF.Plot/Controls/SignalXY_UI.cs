@@ -15,46 +15,47 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>
-/// Provides a user interface component for plotting and interacting with XY signal data on a Windows platform. Supports
-/// visualization, autoscaling, manual scaling, and real-time mouse coordinate tracking within a WPF plot.
+/// Plots a fixed set of XY signal data on a WPF plot in Windows, and can mark the data point near the mouse.
+/// An XY signal is a line drawn from paired X and Y values.
 /// </summary>
-/// <remarks>This class is intended for use in WPF applications and requires Windows. It enables dynamic plotting
-/// of XY data, including features such as autoscale, manual scale, and interactive crosshair updates based on mouse
-/// movement. The plotted data and appearance can be customized via constructor parameters and exposed properties.
-/// Thread safety is not guaranteed; all interactions should occur on the UI thread.</remarks>
+/// <remarks>This class is for WPF applications and requires Windows. It stores automatic and manual scaling settings.
+/// If you supply a mouse position stream, the crosshair, marker and label follow the data point with the nearest X value.
+/// You can change the data and appearance through the constructor values and properties.
+/// Thread safety is not guaranteed, so use the user interface thread for all calls.</remarks>
 [System.Diagnostics.DebuggerDisplay("SignalXY_UI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class SignalXY_UI : RxObject, IPlottableUI
 {
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state settings of the series.</summary>
     [Reactive]
     private ChartObjects? _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. This class stores the value but does not scale the plot.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. This class stores the value but does not scale the plot.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The mode number of the series. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show. This class does not read it, and shows all the supplied points.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to limit the plot to a fixed number of points. This class does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class to display an XY signal on the
-    /// specified WpfPlot using the. provided data and appearance settings.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
+    /// Automatic scaling is on, manual scaling is off, and there is no mouse tracking.</summary>
+    /// <param name="plot">The plot control that shows the signal.</param>
+    /// <param name="data">The series name, Y values (Value), X values (DateTime) and Y-axis index.</param>
+    /// <param name="color">The signal color as a hexadecimal string, such as "#FF0000".</param>
+    /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
     public SignalXY_UI(
         WpfPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -63,11 +64,12 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class. Manual scaling is off and there is no mouse tracking.</summary>
+    /// <param name="plot">The plot control that shows the signal.</param>
+    /// <param name="data">The series name, Y values (Value), X values (DateTime) and Y-axis index.</param>
+    /// <param name="color">The signal color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
     public SignalXY_UI(
         WpfPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -77,11 +79,13 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.
+    /// Automatic scaling is on and manual scaling is off. A mouse position stream can turn on mouse tracking.</summary>
+    /// <param name="plot">The plot control that shows the signal.</param>
+    /// <param name="data">The series name, Y values (Value), X values (DateTime) and Y-axis index.</param>
+    /// <param name="color">The signal color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="coordinatesObs">The stream of mouse positions in plot coordinates, or null for no mouse tracking.</param>
+    /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
     public SignalXY_UI(
         WpfPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -91,12 +95,13 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class. You choose the scaling settings. There is no mouse tracking.</summary>
+    /// <param name="plot">The plot control that shows the signal.</param>
+    /// <param name="data">The series name, Y values (Value), X values (DateTime) and Y-axis index.</param>
+    /// <param name="color">The signal color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
+    /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
     public SignalXY_UI(
         WpfPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -107,13 +112,14 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalXY_UI"/> class. You choose the scaling settings and whether to track the mouse.</summary>
+    /// <param name="plot">The plot control that shows the signal.</param>
+    /// <param name="data">The series name, Y values (Value), X values (DateTime) and Y-axis index.</param>
+    /// <param name="color">The signal color as a hexadecimal string, such as "#FF0000".</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
+    /// <param name="coordinatesObs">The stream of mouse positions in plot coordinates, or null for no mouse tracking.</param>
+    /// <exception cref="ArgumentNullException">The Y values or the X values are null.</exception>
     public SignalXY_UI(
         WpfPlot plot,
         (string? Name, IList<double>? Value, IList<double> DateTime, int Axis) data,
@@ -161,18 +167,16 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
             .DisposeWith(Disposables);
     }
 
-    /// <summary>Gets or sets the WpfPlot control used for rendering interactive plots within the application.</summary>
-    /// <remarks>Assigning a new WpfPlot instance replaces the current plot displayed in the control. This
-    /// property is typically used to configure or update the plot shown to users.</remarks>
+    /// <summary>Gets or sets the WPF plot control that shows the signal.</summary>
+    /// <remarks>Setting a new value replaces the stored plot control. It does not move an existing signal to the new control.</remarks>
     public WpfPlot Plot { get; set; }
 
-    /// <summary>Gets or sets the plot line to be displayed on the chart as an XY signal.</summary>
+    /// <summary>Gets or sets the XY signal plot item that draws the data, or null if none has been created.</summary>
     public SignalXY? PlotLine { get; set; }
 
-    /// <summary>Gets or sets the subscription used to observe mouse coordinate changes.</summary>
-    /// <remarks>Dispose the returned object to stop receiving mouse coordinate updates and release associated
-    /// resources. Assigning a new value may replace an existing subscription; ensure previous subscriptions are
-    /// disposed if no longer needed.</remarks>
+    /// <summary>Gets or sets the subscription to mouse position updates, or null if there is no mouse tracking.</summary>
+    /// <remarks>Dispose the subscription to stop mouse updates and release its resources.
+    /// Setting a new value does not dispose the old subscription, so dispose it yourself if you no longer need it.</remarks>
     public IDisposable? MouseCoordinatesObs { get; set; }
 
     /// <summary>Creates a new signal plot line with the specified color.</summary>
@@ -190,8 +194,8 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
         PlotLine.Color = Color.FromHex(color);
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases unmanaged resources and, optionally, managed resources such as the mouse subscription.</summary>
+    /// <param name="disposing"><c>true</c> to release managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

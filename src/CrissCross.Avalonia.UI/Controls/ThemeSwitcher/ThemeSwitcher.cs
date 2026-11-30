@@ -24,37 +24,37 @@ namespace CrissCross.Avalonia.UI.Controls;
 [System.Diagnostics.DebuggerDisplay("ThemeSwitcher: {SelectedChoice}")]
 public class ThemeSwitcher : TemplatedControl
 {
-    /// <summary>Property for <see cref="SelectedChoice"/>.</summary>
+    /// <summary>Identifies the <see cref="SelectedChoice"/> styled property. The default is <see cref="ThemeChoice.System"/> and it binds two ways.</summary>
     public static readonly StyledProperty<ThemeChoice> SelectedChoiceProperty = AvaloniaProperty.Register<
         ThemeSwitcher,
         ThemeChoice
     >(nameof(SelectedChoice), ThemeChoice.System, defaultBindingMode: BindingMode.TwoWay);
 
-    /// <summary>Property for <see cref="SystemChoice"/>.</summary>
+    /// <summary>Identifies the <see cref="SystemChoice"/> styled property. The default is <see cref="ThemeChoice.Light"/>.</summary>
     public static readonly StyledProperty<ThemeChoice> SystemChoiceProperty = AvaloniaProperty.Register<
         ThemeSwitcher,
         ThemeChoice
     >(nameof(SystemChoice), ThemeChoice.Light);
 
-    /// <summary>Property for <see cref="SupportsHighContrast"/>.</summary>
+    /// <summary>Identifies the <see cref="SupportsHighContrast"/> styled property. The default is <see langword="true"/>.</summary>
     public static readonly StyledProperty<bool> SupportsHighContrastProperty = AvaloniaProperty.Register<
         ThemeSwitcher,
         bool
     >(nameof(SupportsHighContrast), true);
 
-    /// <summary>Property for <see cref="CurrentState"/>.</summary>
+    /// <summary>Identifies the <see cref="CurrentState"/> styled property.</summary>
     public static readonly StyledProperty<ThemePreferenceState?> CurrentStateProperty = AvaloniaProperty.Register<
         ThemeSwitcher,
         ThemePreferenceState?
     >(nameof(CurrentState));
 
-    /// <summary>Property for <see cref="ThemeService"/>.</summary>
+    /// <summary>Identifies the <see cref="ThemeService"/> styled property.</summary>
     public static readonly StyledProperty<IThemeService?> ThemeServiceProperty = AvaloniaProperty.Register<
         ThemeSwitcher,
         IThemeService?
     >(nameof(ThemeService));
 
-    /// <summary>Property for <see cref="ThemeChangedCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="ThemeChangedCommand"/> styled property.</summary>
     public static readonly StyledProperty<ICommand?> ThemeChangedCommandProperty = AvaloniaProperty.Register<
         ThemeSwitcher,
         ICommand?
@@ -67,14 +67,17 @@ public class ThemeSwitcher : TemplatedControl
         CurrentState = CreateState();
     }
 
-    /// <summary>Gets or sets the selected theme preference.</summary>
+    /// <summary>Gets or sets the selected theme preference. Setting it updates <see cref="CurrentState"/> but does not apply the theme.</summary>
     public ThemeChoice SelectedChoice
     {
         get => GetValue(SelectedChoiceProperty);
         set => SetValue(SelectedChoiceProperty, value);
     }
 
-    /// <summary>Gets or sets the current concrete system theme.</summary>
+    /// <summary>
+    /// Gets or sets the current concrete system theme. A concrete theme is a real theme, not the "follow the system" choice.
+    /// <see cref="ApplyChoice"/> reads it again from the theme service.
+    /// </summary>
     public ThemeChoice SystemChoice
     {
         get => GetValue(SystemChoiceProperty);
@@ -95,7 +98,7 @@ public class ThemeSwitcher : TemplatedControl
         set => SetValue(CurrentStateProperty, value);
     }
 
-    /// <summary>Gets or sets the optional platform theme service used when applying a choice.</summary>
+    /// <summary>Gets or sets the optional platform theme service used when applying a choice. When it is <see langword="null"/>, a new default service is used.</summary>
     public IThemeService? ThemeService
     {
         get => GetValue(ThemeServiceProperty);
@@ -117,7 +120,9 @@ public class ThemeSwitcher : TemplatedControl
     public ThemePreferenceState CreateState() => new(SelectedChoice, SystemChoice, SupportsHighContrast);
 
     /// <summary>Applies a theme choice and emits the selected choice.</summary>
-    /// <param name="choice">The requested theme choice or name.</param>
+    /// <param name="choice">
+    /// The requested theme choice or name. Names ignore letter case. A <see langword="null"/> or unrecognised name selects <see cref="ThemeChoice.System"/>.
+    /// </param>
     public void ApplyChoice(object? choice)
     {
         var themeService = ThemeService ?? new ThemeService();
@@ -156,9 +161,9 @@ public class ThemeSwitcher : TemplatedControl
         CurrentState = CreateState();
     }
 
-    /// <summary>Provides the ParseChoice member.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a command value to a theme choice.</summary>
+    /// <param name="value">A theme choice or its name.</param>
+    /// <returns>The matching choice, or <see cref="ThemeChoice.System"/> when the value cannot be read.</returns>
     private static ThemeChoice ParseChoice(object? value)
     {
         if (value is ThemeChoice choice)
@@ -174,9 +179,9 @@ public class ThemeSwitcher : TemplatedControl
             : ThemeChoice.System;
     }
 
-    /// <summary>Provides the ApplyTheme member.</summary>
-    /// <param name="themeService">The themeService value.</param>
-    /// <param name="effectiveChoice">The effectiveChoice value.</param>
+    /// <summary>Asks the theme service to apply a theme.</summary>
+    /// <param name="themeService">The theme service. Nothing happens when it is <see langword="null"/>.</param>
+    /// <param name="effectiveChoice">The theme to apply.</param>
     private static void ApplyTheme(IThemeService? themeService, ThemeChoice effectiveChoice)
     {
         if (themeService is null)
@@ -187,9 +192,9 @@ public class ThemeSwitcher : TemplatedControl
         _ = themeService.SetTheme(ToApplicationTheme(effectiveChoice));
     }
 
-    /// <summary>Provides the ToApplicationTheme member.</summary>
-    /// <param name="choice">The choice value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a theme choice to an application theme.</summary>
+    /// <param name="choice">The theme choice.</param>
+    /// <returns>The dark or high contrast theme when chosen; otherwise, the light theme.</returns>
     private static ApplicationTheme ToApplicationTheme(ThemeChoice choice) =>
         choice switch
         {
@@ -198,9 +203,9 @@ public class ThemeSwitcher : TemplatedControl
             _ => ApplicationTheme.Light,
         };
 
-    /// <summary>Provides the ToThemeChoice member.</summary>
-    /// <param name="theme">The theme value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts an application theme to a theme choice.</summary>
+    /// <param name="theme">The application theme.</param>
+    /// <returns>The dark or high contrast choice when it matches; otherwise, the light choice.</returns>
     private static ThemeChoice ToThemeChoice(ApplicationTheme theme) =>
         theme switch
         {
@@ -209,27 +214,27 @@ public class ThemeSwitcher : TemplatedControl
             _ => ThemeChoice.Light,
         };
 
-    /// <summary>Provides the ThemeSwitcherCommand member.</summary>
+    /// <summary>A command that applies the theme choice passed as its parameter.</summary>
     private sealed class ThemeSwitcherCommand : ICommand
     {
-        /// <summary>Provides the documented member.</summary>
+        /// <summary>The action that applies a theme choice.</summary>
         private readonly Action<object?> _execute;
 
         /// <summary>Initializes a new instance of the <see cref="ThemeSwitcherCommand"/> class.</summary>
-        /// <param name="execute">The execute value.</param>
+        /// <param name="execute">The action that applies a theme choice.</param>
         public ThemeSwitcherCommand(Action<object?> execute) => _execute = execute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the command runs.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Reports that the command can always run.</summary>
+        /// <param name="parameter">Not used.</param>
+        /// <returns>Always <c>true</c>.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => true;
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter value.</param>
+        /// <summary>Applies the theme choice, then raises <see cref="CanExecuteChanged"/>.</summary>
+        /// <param name="parameter">A theme choice or its name.</param>
         public void Execute(object? parameter)
         {
             _execute(parameter);

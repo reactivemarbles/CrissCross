@@ -10,39 +10,45 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>MessageBoxAsync provides static methods to show message boxes asynchronously.</summary>
+/// <summary>Provides static methods that show a <see cref="MessageBox"/> and wait for the result asynchronously.</summary>
 public static class MessageBoxAsync
 {
-    /// <summary>Displays a message box.</summary>
+    /// <summary>Shows a message box with an empty title, a "Close" button and no owner window.</summary>
     /// <param name="text">The text to display.</param>
-    /// <returns>MessageBoxResult.</returns>
+    /// <returns>A task that gives the result when the message box is closed with one.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<MessageBoxResult> ShowAsync(string text) =>
         ShowAsync(text, string.Empty, MessageBoxButton.Close, null);
 
-    /// <summary>Displays a message box.</summary>
+    /// <summary>Shows a message box with a title, a "Close" button and no owner window.</summary>
     /// <param name="text">The text to display.</param>
-    /// <param name="title">The title.</param>
-    /// <returns>MessageBoxResult.</returns>
+    /// <param name="title">The window title.</param>
+    /// <returns>A task that gives the result when the message box is closed with one.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<MessageBoxResult> ShowAsync(string text, string title) =>
         ShowAsync(text, title, MessageBoxButton.Close, null);
 
-    /// <summary>Displays a message box.</summary>
+    /// <summary>Shows a message box with a title and a chosen button, with no owner window.</summary>
     /// <param name="text">The text to display.</param>
-    /// <param name="title">The title.</param>
-    /// <param name="buttons">The buttons to show.</param>
-    /// <returns>MessageBoxResult.</returns>
+    /// <param name="title">The window title.</param>
+    /// <param name="buttons">
+    /// The button to label: primary is "OK", secondary is "Cancel" and close is "Close". The other button texts are empty.
+    /// Any other value leaves all three texts empty.
+    /// </param>
+    /// <returns>A task that gives the result when the message box is closed with one.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<MessageBoxResult> ShowAsync(string text, string title, MessageBoxButton buttons) =>
         ShowAsync(text, title, buttons, null);
 
-    /// <summary>Shows a message box with the specified text.</summary>
+    /// <summary>Shows a message box with the specified text, title, button and owner window.</summary>
     /// <param name="text">The text to display.</param>
-    /// <param name="title">The title.</param>
-    /// <param name="buttons">The buttons to show.</param>
-    /// <param name="owner">The owner window.</param>
-    /// <returns>MessageBoxResult.</returns>
+    /// <param name="title">The window title.</param>
+    /// <param name="buttons">
+    /// The button to label: primary is "OK", secondary is "Cancel" and close is "Close". The other button texts are empty.
+    /// Any other value leaves all three texts empty.
+    /// </param>
+    /// <param name="owner">The owner window of a modal dialog, or null to show the message box without an owner.</param>
+    /// <returns>A task that gives the result when the message box is closed with one.</returns>
     public static Task<MessageBoxResult> ShowAsync(
         string text,
         string title,
@@ -56,9 +62,9 @@ public static class MessageBoxAsync
         return messageBox.ShowDialogAsync(owner);
     }
 
-    /// <summary>Provides the ConfigureButtons member.</summary>
-    /// <param name="messageBox">The messageBox value.</param>
-    /// <param name="buttons">The buttons value.</param>
+    /// <summary>Sets the three button texts of a message box to match the chosen button.</summary>
+    /// <param name="messageBox">The message box to change.</param>
+    /// <param name="buttons">The button that receives a label.</param>
     private static void ConfigureButtons(MessageBox messageBox, MessageBoxButton buttons)
     {
         var (primaryButtonText, secondaryButtonText, closeButtonText) = buttons switch

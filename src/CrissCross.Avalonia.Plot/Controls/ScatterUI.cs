@@ -27,41 +27,41 @@ namespace CrissCross.Avalonia.Plot;
 [System.Diagnostics.DebuggerDisplay("ScatterUI: {Plot}")]
 public partial class ScatterUI : RxObject, IPlottableUI
 {
-    /// <summary>Stores the horizontal buffer value.</summary>
+    /// <summary>A reusable buffer for the X values.</summary>
     private double[]? _horizontalBuffer;
 
-    /// <summary>Stores the vertical buffer value.</summary>
+    /// <summary>A reusable buffer for the Y values.</summary>
     private double[]? _verticalBuffer;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state of the series, such as its name, color and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The numeric display mode of the element.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show when the point count is fixed.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether only a fixed number of points is shown.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class, configuring a scatter plot
-    /// visualization and subscribing to. observable data updates.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// It redraws the scatter plot for each stream value and enables automatic scaling.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, X values, Y values and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series, such as <c>#FF0000</c>.</param>
     public ScatterUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -70,11 +70,12 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// It redraws the scatter plot for each stream value. Manual scaling is off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, X values, Y values and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether to fit the axis limits to the data.</param>
     public ScatterUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -84,12 +85,14 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="observable">The observable value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// It redraws the scatter plot for each stream value that has a name and equal, non-empty X and Y lists.
+    /// If either scale flag is set, the bottom and left axis limits fit the data with a margin of 1.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="observable">The stream of series name, X values, Y values and Y axis index.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
     public ScatterUI(
         AvaPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -117,10 +120,12 @@ public partial class ScatterUI : RxObject, IPlottableUI
         ChartSettings.AppearanceSubsriptions(Plot, PlotLine!);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// It draws a fixed set of points and enables automatic scaling.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, X values, Y values and Y axis index. Each X value needs a matching Y value.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <exception cref="ArgumentNullException">The X or Y list in <paramref name="data"/> is <see langword="null"/>.</exception>
     public ScatterUI(
         AvaPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -129,11 +134,13 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// It draws a fixed set of points with manual scaling off.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, X values, Y values and Y axis index. Each X value needs a matching Y value.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <exception cref="ArgumentNullException">The X or Y list in <paramref name="data"/> is <see langword="null"/>.</exception>
     public ScatterUI(
         AvaPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -143,12 +150,14 @@ public partial class ScatterUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="ScatterUI"/> class.
+    /// It draws a fixed set of points once.</summary>
+    /// <param name="plot">The plot control that shows the series.</param>
+    /// <param name="data">The series name, X values, Y values and Y axis index. Each X value needs a matching Y value.</param>
+    /// <param name="color">The hexadecimal color code of the series.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
+    /// <exception cref="ArgumentNullException">The X or Y list in <paramref name="data"/> is <see langword="null"/>.</exception>
     public ScatterUI(
         AvaPlot plot,
         (string? Name, IList<double> X, IList<double> Y, int Axis) data,
@@ -203,9 +212,12 @@ public partial class ScatterUI : RxObject, IPlottableUI
         PlotLine.Color = Color.FromHex(color);
     }
 
-    /// <summary>Replaces the current scatter plot data with the specified X and Y coordinate values.</summary>
-    /// <param name="x">The x value.</param>
-    /// <param name="y">The y value.</param>
+    /// <summary>Replaces the current scatter plot data with the specified X and Y coordinate values. Only markers are drawn, and the chart is not refreshed.</summary>
+    /// <param name="x">The X coordinates. An empty list is allowed.</param>
+    /// <param name="y">The Y coordinates. It needs at least as many items as <paramref name="x"/>; extra items are ignored.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="x"/> or <paramref name="y"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="y"/> is a list with fewer items than <paramref name="x"/>.</exception>
+    /// <exception cref="IndexOutOfRangeException"><paramref name="y"/> is an array with fewer items than <paramref name="x"/>.</exception>
     public void InsertData(IList<double> x, IList<double> y)
     {
         ThrowHelper.ThrowIfNull(x, nameof(x));
@@ -252,8 +264,11 @@ public partial class ScatterUI : RxObject, IPlottableUI
         PlotLine!.Axes = Axes;
     }
 
-    /// <summary>Provides the UpdateScatter member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>
+    /// Subscribes to a stream and replaces the scatter data for each value. Updates are applied on the main thread.
+    /// If manual or automatic scaling is set, the axis limits fit the data with a margin of 1. The chart refreshes unless the series is paused.
+    /// </summary>
+    /// <param name="observable">The stream of series data. Values without a name, or without equal and non-empty X and Y lists, are ignored.</param>
     public void UpdateScatter(IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable) =>
         observable
             .Where(static data =>
@@ -293,7 +308,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
             .DisposeWith(Disposables);
 
     /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing"><see langword="true"/> to also dispose the chart settings and release the buffers; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

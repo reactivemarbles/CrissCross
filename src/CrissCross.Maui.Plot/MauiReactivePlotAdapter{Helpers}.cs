@@ -15,13 +15,13 @@ namespace CrissCross.Reactive.Maui.Plot;
 namespace CrissCross.Maui.Plot;
 #endif
 
-/// <summary>Applies normalized reactive plot updates to MAUI plot UI elements.</summary>
+/// <summary>Draws one data series on a MAUI chart and keeps it up to date as reactive plot updates arrive.</summary>
 internal sealed partial class MauiReactivePlotAdapter
 {
-    /// <summary>Copies the newest values inside the display window.</summary>
-    /// <param name="values">The retained history.</param>
-    /// <param name="maximum">The largest visible sample count.</param>
-    /// <returns>An owned visible snapshot.</returns>
+    /// <summary>Copies the newest values that fit the display limit.</summary>
+    /// <param name="values">The kept values, oldest first.</param>
+    /// <param name="maximum">The largest number of values to show.</param>
+    /// <returns>A new array with up to <paramref name="maximum"/> of the latest values.</returns>
     private static double[] CopyTail(List<double> values, int maximum)
     {
         var count = Math.Min(values.Count, maximum);
@@ -30,10 +30,10 @@ internal sealed partial class MauiReactivePlotAdapter
         return result;
     }
 
-    /// <summary>Sets legend text for a UI-backed series.</summary>
-    /// <param name="plottable">The series plottable.</param>
+    /// <summary>Sets the legend text of a signal, scatter, data logger, streamer or signal XY series. Other types are left unchanged.</summary>
+    /// <param name="plottable">The drawn series item.</param>
     /// <param name="name">The series name.</param>
-    /// <param name="showInLegend">Whether to include the series.</param>
+    /// <param name="showInLegend"><see langword="true"/> to show the name; <see langword="false"/> to set empty legend text.</param>
     private static void SetUiLegendText(IPlottable plottable, string name, bool showInLegend)
     {
         var legendText = showInLegend ? name : string.Empty;
@@ -49,14 +49,14 @@ internal sealed partial class MauiReactivePlotAdapter
         apply?.Invoke();
     }
 
-    /// <summary>Copies a value list into an owned list for mutable plot adapters.</summary>
+    /// <summary>Copies values into a new list that the plot UI element may change.</summary>
     /// <param name="values">The source values.</param>
-    /// <returns>The copied values.</returns>
+    /// <returns>A new list that holds the same values.</returns>
     private static List<double> CopyToList(IReadOnlyList<double> values) => new(values);
 
-    /// <summary>Copies a value list into an owned array.</summary>
+    /// <summary>Copies values into a new array.</summary>
     /// <param name="values">The source values.</param>
-    /// <returns>The copied values.</returns>
+    /// <returns>A new array that holds the same values.</returns>
     private static double[] CopyToArray(IReadOnlyList<double> values)
     {
         var copied = new double[values.Count];
@@ -68,14 +68,14 @@ internal sealed partial class MauiReactivePlotAdapter
         return copied;
     }
 
-    /// <summary>Clears a SignalXY UI element.</summary>
-    /// <param name="signalXy">The SignalXY UI element.</param>
+    /// <summary>Replaces the data of a signal XY UI element with an empty data set.</summary>
+    /// <param name="signalXy">The signal XY UI element to clear.</param>
     private static void ClearSignalXy(SignalXY_UI signalXy) =>
         signalXy.PlotLine!.Data = new SignalXYSourceDoubleArray([], []);
 
-    /// <summary>Completes and disposes a subject.</summary>
-    /// <typeparam name="T">The subject value type.</typeparam>
-    /// <param name="subject">The subject to dispose.</param>
+    /// <summary>Tells subscribers that a data feed has ended, then disposes it.</summary>
+    /// <typeparam name="T">The type of value the feed sends.</typeparam>
+    /// <param name="subject">The data feed, or <see langword="null"/> to do nothing.</param>
     private static void DisposeSubject<T>(Signal<T>? subject)
     {
         if (subject is null)
@@ -87,11 +87,11 @@ internal sealed partial class MauiReactivePlotAdapter
         subject.Dispose();
     }
 
-    /// <summary>Creates a horizontal-step scatter line.</summary>
-    /// <param name="plot">The destination plot.</param>
-    /// <param name="x">The rendered X values.</param>
-    /// <param name="y">The rendered Y values.</param>
-    /// <returns>The created scatter line.</returns>
+    /// <summary>Adds a step line, which joins points with horizontal and vertical segments.</summary>
+    /// <param name="plot">The plot that receives the line.</param>
+    /// <param name="x">The X values to draw.</param>
+    /// <param name="y">The Y values to draw.</param>
+    /// <returns>The new scatter line.</returns>
     private static Scatter CreateStepLine(PlotModel plot, double[] x, double[] y)
     {
         var scatter = plot.Add.ScatterLine(x, y);
@@ -99,12 +99,12 @@ internal sealed partial class MauiReactivePlotAdapter
         return scatter;
     }
 
-    /// <summary>Creates an area series with optional baseline styling.</summary>
-    /// <param name="plot">The destination plot.</param>
-    /// <param name="x">The rendered X values.</param>
-    /// <param name="y">The rendered Y values.</param>
-    /// <param name="style">Optional series styling.</param>
-    /// <returns>The created area scatter.</returns>
+    /// <summary>Adds an area series, which is a line with the space between it and a baseline filled.</summary>
+    /// <param name="plot">The plot that receives the series.</param>
+    /// <param name="x">The X values to draw.</param>
+    /// <param name="y">The Y values to draw.</param>
+    /// <param name="style">The series style that sets the baseline. When <see langword="null"/>, the area fills to zero.</param>
+    /// <returns>The new area series.</returns>
     private static Scatter CreateArea(PlotModel plot, double[] x, double[] y, ReactivePlotSeriesStyle? style)
     {
         var scatter = plot.Add.ScatterLine(x, y);
@@ -114,10 +114,10 @@ internal sealed partial class MauiReactivePlotAdapter
         return scatter;
     }
 
-    /// <summary>Converts normalized X values to values rendered by CrissCross.Plot.</summary>
-    /// <param name="x">The normalized X values.</param>
-    /// <param name="axisKind">The X-axis interpretation.</param>
-    /// <returns>The rendered X values.</returns>
+    /// <summary>Converts X values to the form the chart draws. Tick values become OLE Automation dates in local time.</summary>
+    /// <param name="x">The source X values.</param>
+    /// <param name="axisKind">The way the X values are read. Only tick values are converted.</param>
+    /// <returns>A new array of X values to draw.</returns>
     private static double[] ConvertXValues(IReadOnlyList<double> x, PlotXAxisKind axisKind)
     {
         var converted = new double[x.Count];
@@ -139,11 +139,11 @@ internal sealed partial class MauiReactivePlotAdapter
         return converted;
     }
 
-    /// <summary>Sets a legend label on a supported snapshot plottable.</summary>
-    /// <param name="plottable">The plottable to update.</param>
+    /// <summary>Sets the legend text of a scatter, bar or stem series.</summary>
+    /// <param name="plottable">The drawn series item to update.</param>
     /// <param name="name">The series name.</param>
-    /// <param name="showInLegend">Whether the label is visible in the legend.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <param name="showInLegend"><see langword="true"/> to show the name; <see langword="false"/> to set empty legend text.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plottable"/> is not a scatter, bar or stem series.</exception>
     private static void SetLegendText(IPlottable plottable, string name, bool showInLegend)
     {
         var legendText = showInLegend ? name : string.Empty;
@@ -171,9 +171,9 @@ internal sealed partial class MauiReactivePlotAdapter
             "The plottable does not support legend text.");
     }
 
-    /// <summary>Resolves a named or hexadecimal series color.</summary>
-    /// <param name="colorName">The color value.</param>
-    /// <returns>The CrissCross.Plot color.</returns>
+    /// <summary>Converts a color name or a hexadecimal value to a chart color.</summary>
+    /// <param name="colorName">A known color name, or a hexadecimal value that starts with <c>#</c>.</param>
+    /// <returns>The matching chart color, or white when the name is not known.</returns>
     private static Color ResolveColor(string colorName)
     {
         if (colorName.StartsWith('#'))

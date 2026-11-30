@@ -14,13 +14,13 @@ namespace CrissCross.Avalonia.UI.Controls;
 [System.Diagnostics.DebuggerDisplay("RichTextDocument: {Segments}")]
 public class RichTextDocument
 {
-    /// <summary>Provides the _segments member.</summary>
+    /// <summary>The formatted segments parsed from the content.</summary>
     private readonly List<TextSegment> _segments = [];
 
-    /// <summary>Provides the _rawText member.</summary>
+    /// <summary>The HTML content.</summary>
     private string _rawText = string.Empty;
 
-    /// <summary>Provides the _projection member.</summary>
+    /// <summary>The visible text of the content, with the source position of each character.</summary>
     private HtmlTextProjection _projection = HtmlTextProjection.Create(string.Empty);
 
     /// <summary>Gets the segments in the document.</summary>
@@ -36,7 +36,7 @@ public class RichTextDocument
     public int Length => _projection.Length;
 
     /// <summary>Sets the document text, replacing existing content.</summary>
-    /// <param name="text">The HTML or markdown text to set.</param>
+    /// <param name="text">The HTML or Markdown text to set. The document reads it as HTML. <see langword="null"/> empties the document.</param>
     public void SetText(string? text)
     {
         _rawText = text ?? string.Empty;
@@ -44,7 +44,7 @@ public class RichTextDocument
     }
 
     /// <summary>Appends text to the end of the document.</summary>
-    /// <param name="text">The HTML fragment to append.</param>
+    /// <param name="text">The HTML fragment to append. A <see langword="null"/> or empty value changes nothing.</param>
     public void AppendText(string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -56,9 +56,9 @@ public class RichTextDocument
         RebuildSegments();
     }
 
-    /// <summary>Inserts text at the specified offset.</summary>
-    /// <param name="offset">The insertion offset.</param>
-    /// <param name="text">The HTML fragment to insert.</param>
+    /// <summary>Inserts text at the specified position in the visible text.</summary>
+    /// <param name="offset">The position in the visible text. A value outside the valid range is moved to the nearest end.</param>
+    /// <param name="text">The HTML fragment to insert. A <see langword="null"/> or empty value changes nothing.</param>
     public void Insert(int offset, string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -71,9 +71,9 @@ public class RichTextDocument
         RebuildSegments();
     }
 
-    /// <summary>Deletes text in the provided range.</summary>
-    /// <param name="offset">The start offset.</param>
-    /// <param name="length">The number of characters to delete.</param>
+    /// <summary>Deletes a range of visible text and removes empty formatting elements.</summary>
+    /// <param name="offset">The start position in the visible text. A position outside the text changes nothing.</param>
+    /// <param name="length">The number of characters to delete. Zero or less changes nothing.</param>
     public void Delete(int offset, int length)
     {
         if (length <= 0 || offset < 0 || offset >= _projection.Length)
@@ -85,10 +85,10 @@ public class RichTextDocument
         RebuildSegments();
     }
 
-    /// <summary>Replaces a range with new text.</summary>
-    /// <param name="offset">The start offset.</param>
-    /// <param name="length">The length of the range to replace.</param>
-    /// <param name="text">The replacement HTML.</param>
+    /// <summary>Replaces a range of visible text with new content and removes empty formatting elements.</summary>
+    /// <param name="offset">The start position in the visible text. A value outside the valid range is moved to the nearest end.</param>
+    /// <param name="length">The length of the range to replace. A negative value is treated as 0.</param>
+    /// <param name="text">The replacement HTML. <see langword="null"/> removes the range.</param>
     public void Replace(int offset, int length, string? text)
     {
         _rawText = RemoveEmptyFormattingElements(HtmlSelectionFragment.Replace(
@@ -117,7 +117,7 @@ public class RichTextDocument
         return applied;
     }
 
-    /// <summary>Clears all formatting information, keeping the textual content.</summary>
+    /// <summary>Clears all formatting from the whole document and keeps the visible text.</summary>
     public void ClearFormatting()
     {
         _rawText = HtmlClipboardUtilities.EncodePlainText(_projection.Text);
@@ -152,9 +152,9 @@ public class RichTextDocument
         return safeLength <= 0 ? string.Empty : _rawText.Substring(sourceStart, safeLength);
     }
 
-    /// <summary>Provides the RemoveEmptyFormattingElements member.</summary>
-    /// <param name="text">The text value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Removes empty bold, italic, underline and strikethrough elements, including ones that become empty during removal.</summary>
+    /// <param name="text">The HTML to clean.</param>
+    /// <returns>The cleaned HTML.</returns>
     private static string RemoveEmptyFormattingElements(string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -182,7 +182,7 @@ public class RichTextDocument
         return cleaned;
     }
 
-    /// <summary>Provides the RebuildSegments member.</summary>
+    /// <summary>Parses the content again to rebuild the segments and the visible text.</summary>
     private void RebuildSegments()
     {
         _segments.Clear();

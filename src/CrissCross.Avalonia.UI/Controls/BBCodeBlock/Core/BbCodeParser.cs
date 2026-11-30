@@ -10,22 +10,22 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls.BBCode;
 namespace CrissCross.Avalonia.UI.Controls.BBCode;
 #endif
 
-/// <summary>Parses a forgiving BBCode subset into a nested document tree.</summary>
+/// <summary>Turns BBCode, a markup that uses tags in square brackets, into a tree of nodes. Text that is not a valid tag is kept as text.</summary>
 internal sealed class BbCodeParser
 {
-    /// <summary>The synthetic document root name.</summary>
+    /// <summary>The name of the root node that the parser adds to hold the whole document.</summary>
     private const string RootTagName = "root";
 
-    /// <summary>The source to parse.</summary>
+    /// <summary>The BBCode text to parse.</summary>
     private readonly string _source;
 
     /// <summary>Initializes a new instance of the <see cref="BbCodeParser"/> class.</summary>
-    /// <param name="source">The BBCode source.</param>
-    /// <exception cref="ArgumentNullException">Thrown when <c>source</c> is <see langword="null"/>.</exception>
+    /// <param name="source">The BBCode text to parse. It may be empty but not <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     internal BbCodeParser(string source) => _source = source ?? throw new ArgumentNullException(nameof(source));
 
-    /// <summary>Parses the configured source.</summary>
-    /// <returns>A synthetic document root.</returns>
+    /// <summary>Parses the BBCode text into a tree of tag and text nodes. A tag with no closing tag stays open to the end of the text.</summary>
+    /// <returns>A new root node that holds the parsed content as its children.</returns>
     internal BbCodeNode Parse()
     {
         var root = new BbCodeNode(RootTagName, null, string.Empty);
@@ -64,8 +64,8 @@ internal sealed class BbCodeParser
         return root;
     }
 
-    /// <summary>Preserves unmatched closing tags and closes a matching scope.</summary>
-    /// <param name="stack">The open tag stack.</param>
+    /// <summary>Closes the nearest open tag with the same name, and any tags opened inside it. An unmatched closing tag is kept as text.</summary>
+    /// <param name="stack">The open tag nodes, with the most recently opened on top and the root at the bottom.</param>
     /// <param name="tag">The closing tag.</param>
     private static void CloseTag(Stack<BbCodeNode> stack, in ParsedTag tag)
     {
@@ -94,9 +94,9 @@ internal sealed class BbCodeParser
         }
     }
 
-    /// <summary>Adds buffered text to a parent node.</summary>
-    /// <param name="parent">The text parent.</param>
-    /// <param name="text">The text buffer.</param>
+    /// <summary>Adds any collected text to a node as a new child, then clears the buffer.</summary>
+    /// <param name="parent">The node that receives the text.</param>
+    /// <param name="text">The buffer of collected text. Nothing happens when it is empty.</param>
     private static void FlushText(BbCodeNode parent, StringBuilder text)
     {
         if (text.Length <= 0)
@@ -108,11 +108,11 @@ internal sealed class BbCodeParser
         _ = text.Clear();
     }
 
-    /// <summary>Reads a tag at the supplied source offset.</summary>
-    /// <param name="index">The opening bracket offset.</param>
-    /// <param name="tag">The parsed tag.</param>
-    /// <param name="nextIndex">The offset following the tag.</param>
-    /// <returns>Whether a valid tag was found.</returns>
+    /// <summary>Tries to read a tag that starts at a position in the source text.</summary>
+    /// <param name="index">The position of the opening square bracket.</param>
+    /// <param name="tag">When this method returns <see langword="true"/>, the parsed tag.</param>
+    /// <param name="nextIndex">The position after the tag. It equals <paramref name="index"/> when no tag is found.</param>
+    /// <returns><see langword="true"/> if a valid tag was found; otherwise, <see langword="false"/>.</returns>
     private bool TryReadTag(int index, out ParsedTag tag, out int nextIndex)
     {
         tag = default;
@@ -133,21 +133,21 @@ internal sealed class BbCodeParser
         return true;
     }
 
-    /// <summary>Represents a parsed tag header.</summary>
-    /// <param name="Name">The normalized tag name.</param>
-    /// <param name="Value">The optional shorthand value.</param>
-    /// <param name="Raw">The literal tag text.</param>
-    /// <param name="IsClosing">Whether the tag closes a scope.</param>
-    /// <param name="IsSelfClosing">Whether the tag is self-closing.</param>
+    /// <summary>Holds the parts of one parsed tag.</summary>
+    /// <param name="Name">The tag name in lower case.</param>
+    /// <param name="Value">The value after the equals sign, with matching quotes removed, or <see langword="null"/> when there is none.</param>
+    /// <param name="Raw">The original tag text, including the square brackets.</param>
+    /// <param name="IsClosing">Whether the tag starts with a slash and closes an open tag.</param>
+    /// <param name="IsSelfClosing">Whether the tag ends with a slash and holds no content.</param>
     private readonly record struct ParsedTag(string Name, string? Value, string Raw, bool IsClosing, bool IsSelfClosing);
 
-    /// <summary>Parses BBCode tag literals.</summary>
+    /// <summary>Reads the text of a single BBCode tag.</summary>
     private static class TagParser
     {
-        /// <summary>Parses a BBCode tag literal.</summary>
-        /// <param name="raw">The literal tag source.</param>
-        /// <param name="tag">The parsed tag.</param>
-        /// <returns>Whether the source has a valid tag name.</returns>
+        /// <summary>Tries to parse tag text such as <c>[b]</c> or <c>[/b]</c>. A name may use letters, digits, asterisks and underscores.</summary>
+        /// <param name="raw">The tag text, including the square brackets.</param>
+        /// <param name="tag">When this method returns <see langword="true"/>, the parsed tag.</param>
+        /// <returns><see langword="true"/> if the text has a valid tag name; otherwise, <see langword="false"/>.</returns>
         internal static bool TryParse(string raw, out ParsedTag tag)
         {
             tag = default;
@@ -178,9 +178,9 @@ internal sealed class BbCodeParser
             return true;
         }
 
-        /// <summary>Removes matching quote delimiters.</summary>
-        /// <param name="value">The source value.</param>
-        /// <returns>The unquoted value.</returns>
+        /// <summary>Removes one pair of matching single or double quotes around a value.</summary>
+        /// <param name="value">The tag value, which may be quoted.</param>
+        /// <returns>The value without the outer quotes, or the value unchanged when it has no matching pair.</returns>
         private static string Unquote(string value) =>
             value.Length >= 2 && ((value[0] == '\"' && value[^1] == '\"') || (value[0] == '\'' && value[^1] == '\''))
                 ? value[1..^1]

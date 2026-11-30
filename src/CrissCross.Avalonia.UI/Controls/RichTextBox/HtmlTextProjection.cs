@@ -12,13 +12,13 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the HtmlTextProjection member.</summary>
+/// <summary>Holds the visible text of an HTML source, with the source position of each visible character.</summary>
 internal sealed class HtmlTextProjection
 {
-    /// <summary>Provides the EmbeddedObjectText member.</summary>
+    /// <summary>The object replacement character that stands for an image in the visible text.</summary>
     private const string EmbeddedObjectText = "\uFFFC";
 
-    /// <summary>Provides the MaximumEntityLength member.</summary>
+    /// <summary>The largest distance, in characters, from the <c>&amp;</c> to the <c>;</c> of an HTML entity that is decoded.</summary>
     private const int MaximumEntityLength = 16;
 
     /// <summary>Character delimiters that terminate an HTML tag name.</summary>
@@ -27,13 +27,13 @@ internal sealed class HtmlTextProjection
     /// <summary>HTML block elements whose closing tag contributes a paragraph break.</summary>
     private static readonly HashSet<string> BlockEndTags = [with(StringComparer.OrdinalIgnoreCase), "P", "DIV", "LI", "TR", "H1", "H2", "H3", "H4", "H5", "H6"];
 
-    /// <summary>Provides the documented member.</summary>
+    /// <summary>The source range of each visible character, in text order.</summary>
     private readonly List<RenderedCharacter> _characters;
 
     /// <summary>Initializes a new instance of the <see cref="HtmlTextProjection"/> class.</summary>
-    /// <param name="source">The source value.</param>
-    /// <param name="text">The text value.</param>
-    /// <param name="characters">The characters value.</param>
+    /// <param name="source">The HTML source.</param>
+    /// <param name="text">The visible text taken from the source.</param>
+    /// <param name="characters">The source range of each character in <paramref name="text"/>.</param>
     private HtmlTextProjection(string source, string text, List<RenderedCharacter> characters)
     {
         Source = source;
@@ -41,18 +41,23 @@ internal sealed class HtmlTextProjection
         _characters = characters;
     }
 
-    /// <summary>Gets the value.</summary>
+    /// <summary>Gets the HTML source.</summary>
     internal string Source { get; }
 
-    /// <summary>Gets the value.</summary>
+    /// <summary>Gets the visible text taken from the source.</summary>
     internal string Text { get; }
 
-    /// <summary>Gets the Length value.</summary>
+    /// <summary>Gets the number of characters in the visible text.</summary>
     internal int Length => Text.Length;
 
-    /// <summary>Provides the Create member.</summary>
-    /// <param name="source">The source value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Builds the visible text and its source positions from HTML.</summary>
+    /// <remarks>
+    /// Comments and the content of style, script, template and head elements are skipped.
+    /// Line breaks and the end tags of blocks become line endings. A page break becomes a form feed.
+    /// Adjacent table cells are separated by a tab. An image becomes one object replacement character. HTML entities are decoded.
+    /// </remarks>
+    /// <param name="source">The HTML source. <see langword="null"/> is treated as an empty string.</param>
+    /// <returns>The new projection.</returns>
     internal static HtmlTextProjection Create(string? source)
     {
         var html = source ?? string.Empty;
@@ -84,10 +89,10 @@ internal sealed class HtmlTextProjection
         return new(html, text.ToString(), characters);
     }
 
-    /// <summary>Provides the GetRangeText member.</summary>
-    /// <param name="start">The start value.</param>
-    /// <param name="length">The length value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Gets part of the visible text.</summary>
+    /// <param name="start">The zero-based position in the visible text. A value outside the text is moved to the nearest end.</param>
+    /// <param name="length">The number of characters wanted. It is shortened to fit the text.</param>
+    /// <returns>The text in the range, or an empty string when the range is empty.</returns>
     internal string GetRangeText(int start, int length)
     {
         if (length <= 0 || Length == 0)
@@ -100,10 +105,10 @@ internal sealed class HtmlTextProjection
         return boundedLength <= 0 ? string.Empty : Text.Substring(boundedStart, boundedLength);
     }
 
-    /// <summary>Provides the GetSourceRange member.</summary>
-    /// <param name="start">The start value.</param>
-    /// <param name="length">The length value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a range of visible text to the matching range of the HTML source.</summary>
+    /// <param name="start">The zero-based position in the visible text.</param>
+    /// <param name="length">The number of visible characters. Zero or less asks for an insertion point.</param>
+    /// <returns>The source start and length. The length is 0 when the visible range is empty.</returns>
     internal (int Start, int Length) GetSourceRange(int start, int length)
     {
         if (length <= 0 || _characters.Count == 0)
@@ -125,9 +130,12 @@ internal sealed class HtmlTextProjection
         return (rawStart, rawEnd - rawStart);
     }
 
-    /// <summary>Provides the GetSourceInsertionOffset member.</summary>
-    /// <param name="offset">The offset value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Finds the HTML source position at which to insert content for a position in the visible text.</summary>
+    /// <param name="offset">The zero-based position in the visible text. A value outside the valid range is moved to the nearest end.</param>
+    /// <returns>
+    /// The source position of the character at <paramref name="offset"/>, or the position after the last visible character at the end.
+    /// When there is no visible text, <paramref name="offset"/> is limited to the length of the source.
+    /// </returns>
     internal int GetSourceInsertionOffset(int offset)
     {
         if (_characters.Count == 0)
@@ -144,11 +152,11 @@ internal sealed class HtmlTextProjection
         return boundedOffset >= Length ? _characters[^1].SourceEnd : _characters[boundedOffset].SourceStart;
     }
 
-    /// <summary>Provides the AppendLiteral member.</summary>
-    /// <param name="source">The source value.</param>
-    /// <param name="sourceIndex">The sourceIndex value.</param>
-    /// <param name="text">The text value.</param>
-    /// <param name="characters">The characters value.</param>
+    /// <summary>Copies one source character to the visible text and records its position.</summary>
+    /// <param name="source">The HTML source.</param>
+    /// <param name="sourceIndex">The position of the character in the source.</param>
+    /// <param name="text">The visible text builder.</param>
+    /// <param name="characters">The source map. A source map lists the source range of each visible character.</param>
     private static void AppendLiteral(
         string source,
         int sourceIndex,
@@ -159,12 +167,12 @@ internal sealed class HtmlTextProjection
         characters.Add(new(sourceIndex, sourceIndex + 1));
     }
 
-    /// <summary>Provides the AppendMapped member.</summary>
-    /// <param name="rendered">The rendered value.</param>
-    /// <param name="sourceStart">The sourceStart value.</param>
-    /// <param name="sourceEnd">The sourceEnd value.</param>
-    /// <param name="text">The text value.</param>
-    /// <param name="characters">The characters value.</param>
+    /// <summary>Adds visible text that stands for one source range, and records that range for each added character.</summary>
+    /// <param name="rendered">The visible text to add.</param>
+    /// <param name="sourceStart">The first source position of the range.</param>
+    /// <param name="sourceEnd">The source position just after the range.</param>
+    /// <param name="text">The visible text builder.</param>
+    /// <param name="characters">The source map.</param>
     private static void AppendMapped(
         string rendered,
         int sourceStart,
@@ -334,9 +342,9 @@ internal sealed class HtmlTextProjection
         return true;
     }
 
-    /// <summary>Provides the IsBreakTag member.</summary>
-    /// <param name="tagContent">The tagContent value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Determines whether a tag is a line break tag.</summary>
+    /// <param name="tagContent">The text between the angle brackets of the tag.</param>
+    /// <returns><see langword="true"/> when the tag name is <c>br</c>.</returns>
     private static bool IsBreakTag(string tagContent)
     {
         if (string.IsNullOrWhiteSpace(tagContent))
@@ -354,9 +362,9 @@ internal sealed class HtmlTextProjection
     private static bool IsBlockEndTag(string tagContent) =>
         tagContent.StartsWith('/') && BlockEndTags.Contains(GetTagName(tagContent[1..]));
 
-    /// <summary>Provides the IsImageTag member.</summary>
-    /// <param name="tagContent">The tagContent value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Determines whether a tag is an opening image tag.</summary>
+    /// <param name="tagContent">The text between the angle brackets of the tag.</param>
+    /// <returns><see langword="true"/> when the tag name is <c>img</c> and the tag is not an end tag.</returns>
     private static bool IsImageTag(string tagContent)
     {
         if (string.IsNullOrWhiteSpace(tagContent) || tagContent.StartsWith('/'))
@@ -378,8 +386,8 @@ internal sealed class HtmlTextProjection
         return (separatorIndex >= 0 ? content[..separatorIndex] : content).ToString();
     }
 
-    /// <summary>Provides the RenderedCharacter member.</summary>
-    /// <param name="SourceStart">The SourceStart value.</param>
-    /// <param name="SourceEnd">The SourceEnd value.</param>
+    /// <summary>The HTML source range that produced one visible character.</summary>
+    /// <param name="SourceStart">The first source position of the range.</param>
+    /// <param name="SourceEnd">The source position just after the range.</param>
     private readonly record struct RenderedCharacter(int SourceStart, int SourceEnd);
 }

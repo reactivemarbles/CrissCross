@@ -10,7 +10,7 @@ using Splat;
 
 namespace CrissCross.Avalonia.Test.Views;
 
-/// <summary>MainView member.</summary>
+/// <summary>The view of the first test page, with buttons that run the navigation commands of <see cref="FirstViewModel"/>.</summary>
 /// <seealso cref="UserControl" />
 [System.Diagnostics.DebuggerDisplay("FirstView: {ToString(),nq}")]
 public partial class FirstView : ReactiveUserControl<FirstViewModel>
@@ -18,8 +18,8 @@ public partial class FirstView : ReactiveUserControl<FirstViewModel>
     /// <summary>Initializes a new instance of the <see cref="FirstView"/> class.</summary>
     public FirstView() => InitializeComponent();
 
-    /// <summary>Creates a view and registers activation after construction.</summary>
-    /// <returns>The initialized view.</returns>
+    /// <summary>Creates the view and sets up the bindings that run when it becomes active.</summary>
+    /// <returns>The new view, ready to use.</returns>
     internal static FirstView Create()
     {
         var view = new FirstView();
@@ -27,7 +27,7 @@ public partial class FirstView : ReactiveUserControl<FirstViewModel>
         return view;
     }
 
-    /// <summary>Registers the view activation bindings.</summary>
+    /// <summary>Binds the buttons to the view model commands each time the view becomes active. It gets the view model from the service locator if none is set.</summary>
     private void InitializeActivation() =>
         _ = this.WhenActivated(d =>
         {

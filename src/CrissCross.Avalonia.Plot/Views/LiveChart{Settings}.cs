@@ -28,28 +28,28 @@ namespace CrissCross.Reactive.Avalonia.Plot;
 namespace CrissCross.Avalonia.Plot;
 #endif
 
-/// <summary>Provides the plot configuration popup.</summary>
+/// <summary>Builds the popup where the user changes plot and data series settings.</summary>
 public partial class LiveChart
 {
-    /// <summary>The popup content padding.</summary>
+    /// <summary>The padding around the popup content, in device-independent pixels.</summary>
     private const double PopupPadding = 16;
 
-    /// <summary>The popup content width.</summary>
+    /// <summary>The width of the popup content, in device-independent pixels.</summary>
     private const double PopupWidth = 420;
 
-    /// <summary>The color picker swatch height.</summary>
+    /// <summary>The height of the color swatch and color picker, in device-independent pixels.</summary>
     private const double ColorPickerHeight = 32;
 
-    /// <summary>The minimum popup height.</summary>
+    /// <summary>The smallest value allowed for the popup's maximum height, in device-independent pixels.</summary>
     private const double MinimumPopupHeight = 220;
 
-    /// <summary>The space reserved for the toolbar.</summary>
+    /// <summary>The part of the chart height kept free for the toolbar when sizing the popup.</summary>
     private const double PopupHeightInset = 100;
 
     /// <summary>The space between settings sections.</summary>
     private const double SectionSpacing = 10;
 
-    /// <summary>The numeric input spacing.</summary>
+    /// <summary>The space around numeric inputs and beside action buttons.</summary>
     private const double InputSpacing = 6;
 
     /// <summary>The space below labels.</summary>
@@ -58,36 +58,36 @@ public partial class LiveChart
     /// <summary>The space below descriptions.</summary>
     private const double DescriptionSpacing = 4;
 
-    /// <summary>The popup background red and green channels.</summary>
+    /// <summary>The value of the red and green channels of the popup background color.</summary>
     private const byte PopupBackgroundRedGreen = 37;
 
-    /// <summary>The popup background blue channel.</summary>
+    /// <summary>The value of the blue channel of the popup background color.</summary>
     private const byte PopupBackgroundBlue = 38;
 
-    /// <summary>The label for pointer coordinate features.</summary>
+    /// <summary>The label of the settings that show data coordinates at the pointer.</summary>
     private const string PointerValuesLabel = "Pointer values";
 
-    /// <summary>The popup actions whose icons reflect their current state.</summary>
+    /// <summary>The popup action buttons whose icons show the current state, each with the function that picks its icon.</summary>
     private readonly List<(AppBarButton Button, Func<AppBarIcons> Icon)> _settingsActions = [];
 
-    /// <summary>The currently open settings popup.</summary>
+    /// <summary>The most recently created settings popup, which may be closed, or null before the first one.</summary>
     private Popup? _settingsPopup;
 
-    /// <summary>The time window used to group incoming reactive updates.</summary>
+    /// <summary>The time, in milliseconds, over which incoming reactive updates are grouped into a batch. Zero is the default.</summary>
     private double _batchWindowMilliseconds;
 
-    /// <summary>The maximum number of updates in one batch.</summary>
+    /// <summary>The maximum number of updates in one batch. The default is 1.</summary>
     private int _maximumBatchSize = 1;
 
-    /// <summary>The strategy used when retained data exceeds its limit.</summary>
+    /// <summary>The rule for choosing which data to keep when it exceeds its limit.</summary>
     private ReactivePlotOverflowStrategy _overflowStrategy;
 
-    /// <summary>The policy used for invalid reactive updates.</summary>
+    /// <summary>The rule for handling invalid reactive updates.</summary>
     private ReactivePlotErrorMode _errorMode;
 
-    /// <summary>Returns choices for a settings enumeration.</summary>
+    /// <summary>Gets all values of an enumeration to offer as choices in a setting.</summary>
     /// <typeparam name="T">The enumeration type.</typeparam>
-    /// <returns>The available values.</returns>
+    /// <returns>An array of the values that the enumeration defines.</returns>
     private static T[] GetSettingsChoices<T>()
         where T : struct, Enum =>
 #if NET6_0_OR_GREATER
@@ -96,11 +96,11 @@ public partial class LiveChart
         (T[])Enum.GetValues(typeof(T));
 #endif
 
-    /// <summary>Adds an unbound numeric value input.</summary>
-    /// <param name="panel">The target panel.</param>
-    /// <param name="label">The value label.</param>
-    /// <param name="value">The initial value.</param>
-    /// <returns>The value editor.</returns>
+    /// <summary>Adds a labelled text box for a number. The text box is not bound to a setting.</summary>
+    /// <param name="panel">The panel that receives the label and text box.</param>
+    /// <param name="label">The text shown above the text box.</param>
+    /// <param name="value">The starting number, written in the current culture's format.</param>
+    /// <returns>The new text box, so the caller can read what the user types.</returns>
     private static TextBox AddValueInput(Panel panel, string label, double value)
     {
         panel.Children.Add(new TextBlock { Text = label, Foreground = Brushes.White, Margin = new(0, InputSpacing, 0, LabelSpacing) });
@@ -109,18 +109,18 @@ public partial class LiveChart
         return input;
     }
 
-    /// <summary>Reads a finite numeric editor value.</summary>
-    /// <param name="input">The numeric editor.</param>
-    /// <param name="value">The parsed value.</param>
-    /// <returns>Whether the input is a finite number.</returns>
+    /// <summary>Tries to read a finite number from a text box, using the current culture's number format.</summary>
+    /// <param name="input">The text box to read.</param>
+    /// <param name="value">The number read from the text. Do not use it when the method returns <see langword="false"/>.</param>
+    /// <returns><see langword="true"/> if the text is a number that is not NaN (not a number) or infinity; otherwise, <see langword="false"/>.</returns>
     private static bool TryReadFinite(TextBox input, out double value) =>
         double.TryParse(input.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out value)
         && !double.IsNaN(value) && !double.IsInfinity(value);
 
-    /// <summary>Adds a control description.</summary>
-    /// <param name="panel">The target panel.</param>
-    /// <param name="label">The control label.</param>
-    /// <param name="description">The control description.</param>
+    /// <summary>Adds a heading and an explanation for a setting.</summary>
+    /// <param name="panel">The panel that receives the text.</param>
+    /// <param name="label">The heading text. An empty string adds no heading.</param>
+    /// <param name="description">The explanation, which wraps onto more lines as needed.</param>
     private static void AddDescription(Panel panel, string label, string description)
     {
         if (label.Length > 0)
@@ -131,12 +131,12 @@ public partial class LiveChart
         panel.Children.Add(new TextBlock { Text = description, Foreground = Brushes.LightGray, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, DescriptionSpacing) });
     }
 
-    /// <summary>Adds a bound toggle.</summary>
-    /// <param name="panel">The target panel.</param>
-    /// <param name="label">The toggle label.</param>
-    /// <param name="description">The toggle description.</param>
-    /// <param name="source">The settings source.</param>
-    /// <param name="property">The source property.</param>
+    /// <summary>Adds a described check box that is bound both ways to a setting and writes each change at once.</summary>
+    /// <param name="panel">The panel that receives the check box.</param>
+    /// <param name="label">The heading and check box text.</param>
+    /// <param name="description">The explanation of the setting.</param>
+    /// <param name="source">The object that holds the setting.</param>
+    /// <param name="property">The name of the property on <paramref name="source"/> to bind.</param>
     private static void AddBoundToggle(Panel panel, string label, string description, object source, string property)
     {
         AddDescription(panel, label, description);
@@ -147,12 +147,12 @@ public partial class LiveChart
         panel.Children.Add(toggle);
     }
 
-    /// <summary>Adds a bound value editor.</summary>
-    /// <param name="panel">The target panel.</param>
-    /// <param name="label">The editor label.</param>
-    /// <param name="description">The editor description.</param>
-    /// <param name="source">The settings source.</param>
-    /// <param name="property">The source property.</param>
+    /// <summary>Adds a described text box bound both ways to a setting. It checks and writes the value when it loses focus.</summary>
+    /// <param name="panel">The panel that receives the text box.</param>
+    /// <param name="label">The heading text.</param>
+    /// <param name="description">The explanation of the setting.</param>
+    /// <param name="source">The object that holds the setting.</param>
+    /// <param name="property">The name of the property on <paramref name="source"/> to bind.</param>
     private static void AddBoundEditor(Panel panel, string label, string description, object source, string property)
     {
         AddDescription(panel, label, description);
@@ -161,9 +161,9 @@ public partial class LiveChart
         panel.Children.Add(editor);
     }
 
-    /// <summary>Adds a color swatch that opens the portable color picker.</summary>
-    /// <param name="panel">The target panel.</param>
-    /// <param name="source">The series settings.</param>
+    /// <summary>Adds a color swatch that opens a color picker with transparency control. The picker works on all platforms.</summary>
+    /// <param name="panel">The panel that receives the swatch.</param>
+    /// <param name="source">The series settings object. Its color property is updated as soon as the user picks a color.</param>
     private static void AddBoundColorPicker(Panel panel, object source)
     {
         const string description = "Select the color swatch to choose a series color and transparency. Changes apply immediately.";
@@ -183,13 +183,13 @@ public partial class LiveChart
         panel.Children.Add(swatch);
     }
 
-    /// <summary>Adds a bound choice editor.</summary>
-    /// <param name="panel">The target panel.</param>
-    /// <param name="label">The choice label.</param>
-    /// <param name="description">The choice description.</param>
-    /// <param name="source">The settings source.</param>
-    /// <param name="property">The source property.</param>
-    /// <param name="choices">The available choices.</param>
+    /// <summary>Adds a described drop-down list that is bound both ways to a setting and writes each choice at once.</summary>
+    /// <param name="panel">The panel that receives the list.</param>
+    /// <param name="label">The heading text.</param>
+    /// <param name="description">The explanation of the setting.</param>
+    /// <param name="source">The object that holds the setting.</param>
+    /// <param name="property">The name of the property on <paramref name="source"/> to bind.</param>
+    /// <param name="choices">The values that the user can pick from.</param>
     private static void AddBoundChoice(Panel panel, string label, string description, object source, string property, Array choices)
     {
         AddDescription(panel, label, description);
@@ -200,10 +200,10 @@ public partial class LiveChart
         panel.Children.Add(editor);
     }
 
-    /// <summary>Creates an immediate, validated settings binding.</summary>
-    /// <param name="source">The settings source.</param>
-    /// <param name="property">The source property.</param>
-    /// <returns>The settings binding.</returns>
+    /// <summary>Creates a two-way binding to a setting that checks the value before writing it.</summary>
+    /// <param name="source">The object that holds the setting.</param>
+    /// <param name="property">The name of the property on <paramref name="source"/> to bind.</param>
+    /// <returns>A binding that writes when the control loses focus. The caller may change that trigger.</returns>
     private static global::Avalonia.Markup.Xaml.MarkupExtensions.CompiledBindingExtension CreateSettingsBinding(object source, string property)
     {
         var binding = SettingsBinding.Create(source, property);
@@ -213,9 +213,9 @@ public partial class LiveChart
         return binding;
     }
 
-    /// <summary>Adds supported appearance and streaming editors.</summary>
-    /// <param name="series">The series editor panel.</param>
-    /// <param name="settings">The attached series settings.</param>
+    /// <summary>Adds the appearance, streaming and point limit editors that the series' plot type supports.</summary>
+    /// <param name="series">The panel that holds the editors for this series.</param>
+    /// <param name="settings">The settings of the reactive data series.</param>
     private static void AddReactiveAppearanceEditors(Panel series, ReactivePlotSeriesSettings settings)
     {
         AddBoundEditor(series, "Series name", "The label shown in the series selector and plot legend; the feed identity remains stable.", settings, nameof(ReactivePlotSeriesSettings.SeriesLabel));
@@ -269,12 +269,12 @@ public partial class LiveChart
             nameof(ReactivePlotSeriesSettings.MaxPoints));
     }
 
-    /// <summary>Adds a described AppBar action.</summary>
-    /// <param name="panel">The target panel.</param>
-    /// <param name="label">The action label.</param>
-    /// <param name="description">The action description.</param>
-    /// <param name="action">The action to execute.</param>
-    /// <param name="stateIcon">The icon for the current feature state.</param>
+    /// <summary>Adds an app bar button with a heading and explanation. A click runs the action and then refreshes the state icons.</summary>
+    /// <param name="panel">The panel that receives the button row.</param>
+    /// <param name="label">The heading and accessible name. It also picks the icon when <paramref name="stateIcon"/> is null.</param>
+    /// <param name="description">The explanation shown beside the button and used as its accessible help text.</param>
+    /// <param name="action">The work to run when the user clicks the button.</param>
+    /// <param name="stateIcon">A function that returns the icon for the feature's current state, or null for a fixed icon.</param>
     private void AddAction(Panel panel, string label, string description, Action action, Func<AppBarIcons>? stateIcon = null)
     {
         var icon = label switch
@@ -312,7 +312,7 @@ public partial class LiveChart
         panel.Children.Add(row);
     }
 
-    /// <summary>Opens an editor for plot-wide and attached-series settings.</summary>
+    /// <summary>Opens the popup for settings of the whole plot and of each data series. If the popup is open, this method closes it instead.</summary>
     private void OpenPlotSettings()
     {
         if (_settingsPopup is { IsOpen: true })
@@ -359,8 +359,8 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>Adds editors for each attached series.</summary>
-    /// <param name="panel">The target panel.</param>
+    /// <summary>Adds a collapsible group of editors for each reactive data series, then for each other series.</summary>
+    /// <param name="panel">The panel that receives the groups.</param>
     private void AddSeriesEditors(Panel panel)
     {
         foreach (var settings in ViewModel!.SeriesSettings)
@@ -392,9 +392,9 @@ public partial class LiveChart
         AddLegacySeriesEditors(panel);
     }
 
-    /// <summary>Checks whether a series already has a reactive editor.</summary>
-    /// <param name="name">The series name.</param>
-    /// <returns>Whether a reactive editor exists.</returns>
+    /// <summary>Checks whether a series name belongs to a reactive series, which has its own editors.</summary>
+    /// <param name="name">The series name to compare with each reactive series label.</param>
+    /// <returns><see langword="true"/> if a reactive series has that label; otherwise, <see langword="false"/>.</returns>
     private bool IsReactiveSeries(string? name)
     {
         foreach (var settings in ViewModel!.SeriesSettings)
@@ -408,8 +408,8 @@ public partial class LiveChart
         return false;
     }
 
-    /// <summary>Adds editors for legacy series.</summary>
-    /// <param name="panel">The target panel.</param>
+    /// <summary>Adds editors for legacy series, which are plot series that have no reactive series settings.</summary>
+    /// <param name="panel">The panel that receives the editors.</param>
     private void AddLegacySeriesEditors(Panel panel)
     {
         foreach (var line in ViewModel!.PlotLinesCollectionUI)
@@ -439,8 +439,8 @@ public partial class LiveChart
         }
     }
 
-    /// <summary>Adds immediate plot actions.</summary>
-    /// <param name="panel">The target panel.</param>
+    /// <summary>Adds the plot action buttons, such as following data, fitting axes, appearance and annotations.</summary>
+    /// <param name="panel">The panel that receives the buttons.</param>
     private void AddPlotActions(Panel panel)
     {
         AddAction(
@@ -464,8 +464,8 @@ public partial class LiveChart
         AddAnnotationActions(panel);
     }
 
-    /// <summary>Adds plot appearance and visibility actions.</summary>
-    /// <param name="panel">The target panel.</param>
+    /// <summary>Adds buttons for the theme, plot legend, grid lines, series selector and Y-axis visibility.</summary>
+    /// <param name="panel">The panel that receives the buttons.</param>
     private void AddAppearanceActions(Panel panel)
     {
         AddAction(
@@ -525,8 +525,8 @@ public partial class LiveChart
             () => HasVisibleYAxis() ? AppBarIcons.ArrowUp : AppBarIcons.Cancel);
     }
 
-    /// <summary>Adds pointer annotation actions.</summary>
-    /// <param name="panel">The target panel.</param>
+    /// <summary>Adds buttons that add a crosshair and clear coordinate labels and crosshairs.</summary>
+    /// <param name="panel">The panel that receives the buttons.</param>
     private void AddAnnotationActions(Panel panel)
     {
         AddAction(panel, "Add crosshair", "Add a crosshair that follows the pointer on the primary axes. Clear annotations removes added crosshairs.", () => ViewModel!.AddCrosshair());
@@ -537,8 +537,8 @@ public partial class LiveChart
         });
     }
 
-    /// <summary>Checks whether any configured vertical axis is visible.</summary>
-    /// <returns>Whether a vertical axis is visible.</returns>
+    /// <summary>Checks whether any of the chart's configured Y axes is visible.</summary>
+    /// <returns><see langword="true"/> if at least one Y axis is visible; otherwise, <see langword="false"/>.</returns>
     private bool HasVisibleYAxis()
     {
         foreach (var axis in ViewModel!.YAxisList)
@@ -552,8 +552,8 @@ public partial class LiveChart
         return false;
     }
 
-    /// <summary>Adds plot-wide value editors.</summary>
-    /// <param name="panel">The target panel.</param>
+    /// <summary>Adds editors that affect the whole plot: title, series selector, point limit, axis ranges and feed delivery.</summary>
+    /// <param name="panel">The panel that receives the editors.</param>
     private void AddPlotEditors(Panel panel)
     {
         AddBoundEditor(panel, "Title", "Text displayed above the chart. A single space hides the title.", this, nameof(TitleContent));
@@ -570,8 +570,8 @@ public partial class LiveChart
         AddBindingEditors(panel);
     }
 
-    /// <summary>Adds manual range editors for the configured axes.</summary>
-    /// <param name="panel">The target panel.</param>
+    /// <summary>Adds a collapsible group where the user sets a fixed X range and a fixed range for one Y axis.</summary>
+    /// <param name="panel">The panel that receives the group.</param>
     private void AddAxisEditors(Panel panel)
     {
         var content = new StackPanel();
@@ -610,8 +610,8 @@ public partial class LiveChart
         panel.Children.Add(new Expander { Header = "Axis ranges", Content = content, Margin = new(0, SectionSpacing, 0, 0) });
     }
 
-    /// <summary>Adds explicit reactive connection configuration.</summary>
-    /// <param name="panel">The target panel.</param>
+    /// <summary>Adds a group for batching, overflow and invalid update settings. It adds nothing when the chart has no reactive plot sources.</summary>
+    /// <param name="panel">The panel that receives the group.</param>
     private void AddBindingEditors(Panel panel)
     {
         if (ReactivePlotSources is null)
@@ -664,8 +664,8 @@ public partial class LiveChart
         panel.Children.Add(new Expander { Header = "Feed delivery and overflow", Content = content, Margin = new(0, SectionSpacing, 0, 0) });
     }
 
-    /// <summary>Validates editor values before the binding writes to a setting.</summary>
-    /// <param name="property">The edited property.</param>
+    /// <summary>Checks and converts text typed by the user before the binding writes it to a setting.</summary>
+    /// <param name="property">The name of the edited property, which decides the allowed number range.</param>
     private sealed class SettingsValueConverter(string property) : global::Avalonia.Data.Converters.IValueConverter
     {
         /// <inheritdoc />
@@ -698,20 +698,20 @@ public partial class LiveChart
             return type == typeof(int) ? ConvertInteger(number) : number;
         }
 
-        /// <summary>Converts an integer within its supported range.</summary>
-        /// <param name="number">The parsed number.</param>
-        /// <returns>The integer or a validation notification.</returns>
+        /// <summary>Converts a number to a 32-bit integer if it is within the integer range. Any fraction is cut off.</summary>
+        /// <param name="number">The number read from the text.</param>
+        /// <returns>The integer, or a data validation error notification when the number is out of range.</returns>
         private static object ConvertInteger(double number) => number is >= int.MinValue and <= int.MaxValue
             ? (object)(int)number
             : InvalidValue();
 
-        /// <summary>Reports an invalid editor value.</summary>
-        /// <returns>A validation notification.</returns>
+        /// <summary>Creates the error that tells the user the typed value is not allowed.</summary>
+        /// <returns>A binding notification that holds a <see cref="FormatException"/> as a data validation error.</returns>
         private static BindingNotification InvalidValue() => new(new FormatException("Enter a finite value within the supported range."), BindingErrorType.DataValidationError);
 
-        /// <summary>Checks the numeric bounds for the edited property.</summary>
-        /// <param name="number">The parsed number.</param>
-        /// <returns>Whether the value is supported.</returns>
+        /// <summary>Checks that a number is finite and within the range allowed for the edited property.</summary>
+        /// <param name="number">The number read from the text.</param>
+        /// <returns><see langword="true"/> if the property accepts the number; otherwise, <see langword="false"/>.</returns>
         private bool IsValidNumber(double number)
         {
             if (!double.IsFinite(number))

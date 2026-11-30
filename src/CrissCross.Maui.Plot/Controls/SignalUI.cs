@@ -20,14 +20,14 @@ namespace CrissCross.Maui.Plot;
 #endif
 
 /// <summary>
-/// Provides an MAUI UI component for plotting and streaming time-series signal data, supporting real-time updates,
-/// autoscaling, and interactive features. Nice for historical data (performance).
+/// Provides a MAUI component for plotting and streaming time-series signal data, with real-time updates
+/// and a cursor that follows the pointer. Nice for historical data (performance).
 /// </summary>
 /// <remarks>SignalUI integrates with CrissCross.Plot and ReactiveUI.Primitives to visualize data streams in MAUI applications.
 /// It
 /// manages plot appearance, data buffering, and user interaction such as crosshair and marker updates based on mouse
-/// coordinates. The class supports both automatic and manual scaling, and can limit the number of displayed points for
-/// performance. Thread safety is maintained for UI updates via scheduler usage. SignalUI is intended for use on MAUI desktops
+/// coordinates. The class stores automatic and manual scaling flags, and can limit the number of displayed points for
+/// performance. Incoming data is applied to the plot on the main thread. SignalUI is intended for use on MAUI desktop
 /// platforms.</remarks>
 [System.Diagnostics.DebuggerDisplay("SignalUI: {Plot}")]
 public partial class SignalUI : RxObject, IPlottableUI
@@ -35,48 +35,48 @@ public partial class SignalUI : RxObject, IPlottableUI
     /// <summary>The initial number of signal points shown in the viewport.</summary>
     private const int InitialViewPointCount = 100;
 
-    /// <summary>Stores the time set value.</summary>
+    /// <summary>Every X value added since the data was last cleared. It is used to skip repeated values.</summary>
     private readonly HashSet<double> _timeSet = [];
 
-    /// <summary>Stores the unique data buffer value.</summary>
+    /// <summary>The Y values of the new points in the current batch.</summary>
     private readonly List<double> _uniqueDataBuffer = [];
 
-    /// <summary>Stores the unique time buffer value.</summary>
+    /// <summary>The X values of the new points in the current batch.</summary>
     private readonly List<double> _uniqueTimeBuffer = [];
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance settings of the series, such as name, color, line width and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. This class stores the flag but does not scale the plot itself.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. This class stores the flag but does not scale the plot itself.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>A mode number for the caller to use. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The largest number of points to keep when <c>UseFixedNumberOfPoints</c> is true. The oldest points are removed first.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether the plot keeps only the number of points set by <c>NumberPointsPlotted</c>.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Stores the ticks value.</summary>
+    /// <summary>Whether horizontal values are <see cref="DateTime"/> ticks. If so, they are plotted and labelled as local dates and times.</summary>
     [Reactive]
     private bool _ticks;
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI" /> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates obs.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI" /> class with the default options.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="observable">The data source. In each item, <c>X</c> holds the vertical values and <c>Y</c> the horizontal values.</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates. The crosshair and marker move to the point nearest in X.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
     public SignalUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -86,11 +86,11 @@ public partial class SignalUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates observable.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class with a chosen automatic scaling flag.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="observable">The data source. In each item, <c>X</c> holds the vertical values and <c>Y</c> the horizontal values.</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates. The crosshair and marker move to the point nearest in X.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
     /// <param name="autoscale">A value indicating whether automatic scaling is enabled.</param>
     public SignalUI(
         MauiPlot plot,
@@ -102,11 +102,11 @@ public partial class SignalUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates observable.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class with chosen scaling flags.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="observable">The data source. In each item, <c>X</c> holds the vertical values and <c>Y</c> the horizontal values.</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates. The crosshair and marker move to the point nearest in X.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
     /// <param name="autoscale">A value indicating whether automatic scaling is enabled.</param>
     /// <param name="manualscale">A value indicating whether manual scaling is enabled.</param>
     public SignalUI(
@@ -120,14 +120,14 @@ public partial class SignalUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates observable.</param>
-    /// <param name="color">The color.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class with scaling flags and a fixed point mode stream.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="observable">The data source. In each item, <c>X</c> holds the vertical values and <c>Y</c> the horizontal values.</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates. The crosshair and marker move to the point nearest in X.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
     /// <param name="autoscale">A value indicating whether automatic scaling is enabled.</param>
     /// <param name="manualscale">A value indicating whether manual scaling is enabled.</param>
-    /// <param name="fixedPoints">The optional stream controlling fixed-point display mode.</param>
+    /// <param name="fixedPoints">The optional stream that sets <c>UseFixedNumberOfPoints</c>. It may be null.</param>
     public SignalUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -140,12 +140,14 @@ public partial class SignalUI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.</summary>
-    /// <param name="plot">The plot.</param>
-    /// <param name="observable">The observable.</param>
-    /// <param name="coordinatesObs">The coordinates observable.</param>
-    /// <param name="color">The color.</param>
-    /// <param name="options">The signal configuration.</param>
+    /// <summary>Initializes a new instance of the <see cref="SignalUI"/> class.
+    /// It plots incoming data, adds hidden cursor elements and moves them as pointer coordinates arrive.</summary>
+    /// <param name="plot">The plot that receives the signal.</param>
+    /// <param name="observable">The data source. In each item, <c>X</c> holds the vertical values and <c>Y</c> the horizontal values.</param>
+    /// <param name="coordinatesObs">The source of pointer coordinates. The crosshair and marker move to the point nearest in X.</param>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
+    /// <param name="options">The scaling flags, tick time format and the optional streams that control the point limit.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     public SignalUI(
         MauiPlot plot,
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable,
@@ -215,7 +217,7 @@ public partial class SignalUI : RxObject, IPlottableUI
     /// resources. The property may be null if no subscription is active.</remarks>
     public IDisposable? MouseCoordinatesObs { get; set; }
 
-    /// <summary>Provides the ClearData member.</summary>
+    /// <summary>Removes all plotted points and forgets the X values seen so far. It does not refresh the plot.</summary>
     public void ClearData()
     {
         PlotLine!.Data.Coordinates.Clear();
@@ -224,8 +226,8 @@ public partial class SignalUI : RxObject, IPlottableUI
         _uniqueTimeBuffer.Clear();
     }
 
-    /// <summary>Provides the CreateDataLogger member.</summary>
-    /// <param name="color">The color value.</param>
+    /// <summary>Adds a new data logger to the plot, with a sliding view and a line width of 1, and stores it in <c>PlotLine</c>.</summary>
+    /// <param name="color">The line color as a hexadecimal code, such as "#FF0000".</param>
     public void CreateDataLogger(string color)
     {
         PlotLine = Plot.Plot.Add.DataLogger();
@@ -236,8 +238,12 @@ public partial class SignalUI : RxObject, IPlottableUI
         PlotLine.ViewSlide(InitialViewPointCount);
     }
 
-    /// <summary>Provides the UpdateSignal member.</summary>
-    /// <param name="observable">The observable value.</param>
+    /// <summary>Subscribes to data and appends each batch of points to the plot, in X order.
+    /// Repeated X values are skipped, and batches that arrive while the chart settings are paused are dropped.</summary>
+    /// <param name="observable">
+    /// The data source. <c>Value</c> holds the vertical values and <c>DateTime</c> the horizontal values.
+    /// Items need a name and two non-empty lists of equal length; others are ignored.
+    /// </param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateSignal(
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> observable) =>
@@ -256,8 +262,8 @@ public partial class SignalUI : RxObject, IPlottableUI
             .SubscribeSynchronized(Plot.Plot, data => AppendSignalData(data.Value, data.Time))
             .DisposeWith(Disposables);
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases the chart settings, the pointer coordinate subscription and the data buffers.</summary>
+    /// <param name="disposing"><c>true</c> to release managed resources; otherwise, <c>false</c>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)
@@ -293,7 +299,7 @@ public partial class SignalUI : RxObject, IPlottableUI
         IObservable<bool>? fixedPoints) =>
         new() { AutoScale = autoScale, ManualScale = manualScale, FixedPoints = fixedPoints };
 
-    /// <summary>Provides the FindClosestCoordinate member.</summary>
+    /// <summary>Finds the coordinate whose X value is nearest to a target.</summary>
     /// <param name="coordinates">The collection of coordinates to search. Must contain at least one element.</param>
     /// <param name="targetX">The target X value to compare against each coordinate's X value.</param>
     /// <returns>The coordinate whose X value is nearest to the specified target X value.</returns>

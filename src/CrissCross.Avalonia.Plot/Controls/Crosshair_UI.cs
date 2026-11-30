@@ -36,56 +36,58 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     /// <summary>Provides the local clock used to initialize date/time crosshairs.</summary>
     private readonly TimeProvider _timeProvider;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state of the crosshair, such as its name, color and paused state.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The numeric display mode of the element.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show when the point count is fixed.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether only a fixed number of points is shown.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class, configuring crosshair display and
-    /// marker behavior for the. specified plot with customizable appearance and scaling options.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It uses a numeric X axis, enables automatic scaling and does not follow the pointer.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
+    /// <param name="color">The name of a system color for the crosshair.</param>
     public Crosshair_UI(AvaPlot plot, (string? Name, int Axis) data, string color)
         : this(plot, data, color, false)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It enables automatic scaling and does not follow the pointer.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
+    /// <param name="color">The name of a system color for the crosshair.</param>
+    /// <param name="isXAxisDateTime">Whether the X axis shows date and time values.</param>
     public Crosshair_UI(AvaPlot plot, (string? Name, int Axis) data, string color, bool isXAxisDateTime)
         : this(plot, data, color, isXAxisDateTime, true)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It enables automatic scaling and shows the pointer coordinates in the marker text.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
+    /// <param name="color">The name of a system color for the crosshair.</param>
+    /// <param name="isXAxisDateTime">Whether the X axis shows date and time values.</param>
+    /// <param name="coordinatesObs">The stream of pointer coordinates, or <see langword="null"/> to not follow the pointer.</param>
     public Crosshair_UI(
         AvaPlot plot,
         (string? Name, int Axis) data,
@@ -96,12 +98,13 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// Manual scaling is off and the crosshair does not follow the pointer.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
+    /// <param name="color">The name of a system color for the crosshair.</param>
+    /// <param name="isXAxisDateTime">Whether the X axis shows date and time values.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
     public Crosshair_UI(
         AvaPlot plot,
         (string? Name, int Axis) data,
@@ -112,13 +115,14 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// The crosshair does not follow the pointer.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
+    /// <param name="color">The name of a system color for the crosshair.</param>
+    /// <param name="isXAxisDateTime">Whether the X axis shows date and time values.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
     public Crosshair_UI(
         AvaPlot plot,
         (string? Name, int Axis) data,
@@ -130,14 +134,15 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// It uses the system clock to place the crosshair on a date and time axis.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
+    /// <param name="color">The name of a system color for the crosshair.</param>
+    /// <param name="isXAxisDateTime">Whether the X axis shows date and time values.</param>
+    /// <param name="autoscale">Whether automatic scaling is enabled.</param>
+    /// <param name="manualscale">Whether manual scaling is enabled.</param>
+    /// <param name="coordinatesObs">The stream of pointer coordinates, or <see langword="null"/> to not follow the pointer.</param>
     public Crosshair_UI(
         AvaPlot plot,
         (string? Name, int Axis) data,
@@ -150,11 +155,13 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// A new crosshair on a date and time axis starts at the current local time. Otherwise it starts at X position 0.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The crosshair name and Y axis index. Only the name is used.</param>
+    /// <param name="color">The name of a system color for the crosshair.</param>
     /// <param name="options">The crosshair configuration.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     public Crosshair_UI(
         AvaPlot plot,
         (string? Name, int Axis) data,
@@ -247,7 +254,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     }
 
     /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing"><see langword="true"/> to also dispose the chart settings and pointer subscription; otherwise, <see langword="false"/>.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)

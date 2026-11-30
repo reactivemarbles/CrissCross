@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Displays active search/filter tokens with clear and remove command hooks.</summary>
+/// <summary>Shows the active search filters, with commands to clear all of them or remove one. A filter token describes one active filter.</summary>
 [System.Diagnostics.DebuggerDisplay("FilterBar: {SearchState}")]
 public class FilterBar : ContentView
 {
@@ -35,49 +35,49 @@ public class FilterBar : ContentView
         typeof(FilterBar),
         propertyChanged: static (bindable, _, _) => OnCommandChanged(bindable));
 
-    /// <summary>Semantic text color resource key.</summary>
+    /// <summary>The resource key for the text color.</summary>
     private const string TextColorResourceKey = "CrissCrossTextColor";
 
-    /// <summary>Semantic accent color resource key.</summary>
+    /// <summary>The resource key for the accent color.</summary>
     private const string AccentColorResourceKey = "CrissCrossAccentColor";
 
-    /// <summary>Semantic accent text color resource key.</summary>
+    /// <summary>The resource key for the color of text on accent surfaces.</summary>
     private const string AccentTextColorResourceKey = "CrissCrossAccentTextColor";
 
-    /// <summary>Semantic subtle surface color resource key.</summary>
+    /// <summary>The resource key for the pale background color of a filter chip.</summary>
     private const string SubtleSurfaceColorResourceKey = "CrissCrossSubtleSurfaceColor";
 
-    /// <summary>Horizontal action padding.</summary>
+    /// <summary>The left and right padding of an action button.</summary>
     private const double ActionPaddingHorizontal = 10D;
 
-    /// <summary>Vertical action padding.</summary>
+    /// <summary>The top and bottom padding of an action button.</summary>
     private const double ActionPaddingVertical = 6D;
 
-    /// <summary>Minimum action width.</summary>
+    /// <summary>The smallest width of an action button.</summary>
     private const double ActionMinimumWidth = 96D;
 
-    /// <summary>Root layout spacing.</summary>
+    /// <summary>The space between the main parts of the bar.</summary>
     private const double RootSpacing = 8D;
 
-    /// <summary>Root vertical padding.</summary>
+    /// <summary>The top and bottom padding of the bar.</summary>
     private const double RootPaddingVertical = 4D;
 
-    /// <summary>Chip layout spacing.</summary>
+    /// <summary>The space between items in a filter chip.</summary>
     private const double ChipSpacing = 6D;
 
-    /// <summary>Chip horizontal padding.</summary>
+    /// <summary>The left and right padding of a filter chip.</summary>
     private const double ChipPaddingHorizontal = 10D;
 
-    /// <summary>Chip vertical padding.</summary>
+    /// <summary>The top and bottom padding of a filter chip.</summary>
     private const double ChipPaddingVertical = 4D;
 
-    /// <summary>Displays the current active-filter summary.</summary>
+    /// <summary>The label that summarizes the active filters.</summary>
     private readonly Label _summaryLabel = CreateLabel("No active filters", FontAttributes.Bold);
 
-    /// <summary>Hosts active filter chip rows.</summary>
+    /// <summary>The wrapping layout that holds the filter chips.</summary>
     private readonly FlexLayout _chipHost = new() { Direction = FlexDirection.Row, Wrap = FlexWrap.Wrap, AlignItems = FlexAlignItems.Center };
 
-    /// <summary>Clears all active filters.</summary>
+    /// <summary>The button that clears all active filters.</summary>
     private readonly Button _clearButton = CreateActionButton("Clear filters");
 
     /// <summary>Initializes a new instance of the <see cref="FilterBar"/> class.</summary>
@@ -87,29 +87,29 @@ public class FilterBar : ContentView
         ApplyState(null);
     }
 
-    /// <summary>Gets or sets the shared CrissCross state projected by this control.</summary>
+    /// <summary>Gets or sets the search state whose active filters are shown, or <see langword="null"/> for none.</summary>
     public SearchQueryState? SearchState
     {
         get => (SearchQueryState?)GetValue(SearchStateProperty);
         set => SetValue(SearchStateProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked by the control surface.</summary>
+    /// <summary>Gets or sets the command run by the clear button. It receives the search state.</summary>
     public ICommand? ClearFiltersCommand
     {
         get => (ICommand?)GetValue(ClearFiltersCommandProperty);
         set => SetValue(ClearFiltersCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when a removable filter token is removed.</summary>
+    /// <summary>Gets or sets the command run when the user removes a removable filter. It receives the filter token.</summary>
     public ICommand? RemoveFilterCommand
     {
         get => (ICommand?)GetValue(RemoveFilterCommandProperty);
         set => SetValue(RemoveFilterCommandProperty, value);
     }
 
-    /// <summary>Invokes the clear-filters command with the current search state.</summary>
-    /// <returns><c>true</c> when the clear command was executed.</returns>
+    /// <summary>Runs <see cref="ClearFiltersCommand"/> with the search state.</summary>
+    /// <returns><c>true</c> when the command ran; <c>false</c> when there is no command or it cannot run.</returns>
     public bool ClearFilters()
     {
         var state = SearchState;
@@ -122,9 +122,9 @@ public class FilterBar : ContentView
         return true;
     }
 
-    /// <summary>Invokes the remove-filter command for a token.</summary>
-    /// <param name="token">The token to remove.</param>
-    /// <returns><c>true</c> when the remove command was executed.</returns>
+    /// <summary>Runs <see cref="RemoveFilterCommand"/> for a filter token.</summary>
+    /// <param name="token">The filter token to remove. It must not be null.</param>
+    /// <returns><c>true</c> when the command ran; <c>false</c> when the token cannot be removed, or no command can run.</returns>
     public bool RemoveFilter(FilterToken token)
     {
         if (!token.IsRemovable || RemoveFilterCommand?.CanExecute(token) != true)
@@ -136,7 +136,7 @@ public class FilterBar : ContentView
         return true;
     }
 
-    /// <summary>Creates a label using semantic theme color resources.</summary>
+    /// <summary>Creates a label that uses the theme text color.</summary>
     /// <param name="text">The label text.</param>
     /// <param name="fontAttributes">The font attributes.</param>
     /// <returns>The configured label.</returns>
@@ -147,7 +147,7 @@ public class FilterBar : ContentView
         return label;
     }
 
-    /// <summary>Creates an action button using semantic theme color resources.</summary>
+    /// <summary>Creates an action button that uses the theme accent colors.</summary>
     /// <param name="text">The button text.</param>
     /// <returns>The configured button.</returns>
     private static Button CreateActionButton(string text)
@@ -158,9 +158,9 @@ public class FilterBar : ContentView
         return button;
     }
 
-    /// <summary>Runs when the search state changes.</summary>
-    /// <param name="bindable">The bindable object.</param>
-    /// <param name="newValue">The new value.</param>
+    /// <summary>Rebuilds the bar when the search state changes.</summary>
+    /// <param name="bindable">The bar whose state changed. Other object types are ignored.</param>
+    /// <param name="newValue">The new state, which may be null.</param>
     private static void OnSearchStateChanged(BindableObject bindable, object? newValue)
     {
         if (bindable is not FilterBar filterBar)
@@ -171,8 +171,8 @@ public class FilterBar : ContentView
         filterBar.ApplyState(newValue as SearchQueryState);
     }
 
-    /// <summary>Runs when command availability changes.</summary>
-    /// <param name="bindable">The bindable object.</param>
+    /// <summary>Rebuilds the bar when a command property changes.</summary>
+    /// <param name="bindable">The bar whose command changed. Other object types are ignored.</param>
     private static void OnCommandChanged(BindableObject bindable)
     {
         if (bindable is not FilterBar filterBar)
@@ -183,16 +183,16 @@ public class FilterBar : ContentView
         filterBar.ApplyState(filterBar.SearchState);
     }
 
-    /// <summary>Gets the summary text for the current filters.</summary>
-    /// <param name="filterCount">The active filter count.</param>
-    /// <param name="resultSummary">The optional result summary.</param>
-    /// <returns>The formatted summary text.</returns>
+    /// <summary>Builds the text that states the number of active filters and any result summary.</summary>
+    /// <param name="filterCount">The number of active filters.</param>
+    /// <param name="resultSummary">The text about the results, or null or empty to leave it out.</param>
+    /// <returns>The summary text.</returns>
     private static string GetSummaryText(int filterCount, string? resultSummary) => resultSummary is { Length: > 0 }
         ? $"{filterCount} active filters, {resultSummary}"
         : $"{filterCount} active filters";
 
-    /// <summary>Creates the root layout.</summary>
-    /// <returns>The root layout.</returns>
+    /// <summary>Creates the bar layout with the summary, filter chips and clear button.</summary>
+    /// <returns>The bar layout.</returns>
     private VerticalStackLayout CreateLayout()
     {
         var root = new VerticalStackLayout { Spacing = RootSpacing, Padding = new(0D, RootPaddingVertical) };
@@ -202,8 +202,8 @@ public class FilterBar : ContentView
         return root;
     }
 
-    /// <summary>Applies search state to native child presenters.</summary>
-    /// <param name="state">The search state.</param>
+    /// <summary>Updates the summary, chips, clear button and accessibility description for a state.</summary>
+    /// <param name="state">The search state, or <see langword="null"/>.</param>
     private void ApplyState(SearchQueryState? state)
     {
         var filters = state?.ActiveFilters ?? [];
@@ -223,8 +223,8 @@ public class FilterBar : ContentView
         SemanticProperties.SetDescription(this, _summaryLabel.Text);
     }
 
-    /// <summary>Creates a native chip row for one active filter token.</summary>
-    /// <param name="token">The token to present.</param>
+    /// <summary>Creates a chip with the filter text and a remove button.</summary>
+    /// <param name="token">The filter token to show.</param>
     /// <returns>The chip view.</returns>
     private HorizontalStackLayout CreateChip(FilterToken token)
     {

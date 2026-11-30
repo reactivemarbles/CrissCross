@@ -8,7 +8,7 @@ using Avalonia.Android;
 
 namespace CrissCross.Avalonia.Test.Android;
 
-/// <summary>MainActivity member.</summary>
+/// <summary>The Android activity that starts the Avalonia test application. It is the screen that Android opens from the app launcher.</summary>
 [Activity(
     Label = "CrissCross.Avalonia.Test.Android",
     Theme = "@style/MyTheme.NoActionBar",

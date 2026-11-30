@@ -11,13 +11,16 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls.Automation.Windows;
 namespace CrissCross.Avalonia.UI.Controls.Automation.Windows;
 #endif
 
-/// <summary>Preserves native VARIANT field order and pointer-sized union storage.</summary>
-/// <param name="type">The native VARIANT type.</param>
-/// <param name="reserved1">The first reserved word.</param>
-/// <param name="reserved2">The second reserved word.</param>
-/// <param name="reserved3">The third reserved word.</param>
-/// <param name="data">The union payload.</param>
-/// <param name="recordInformation">The record information payload.</param>
+/// <summary>
+/// Matches the memory layout of the native VARIANT, the COM type that can hold many kinds of data.
+/// It keeps the native field order and uses pointer-sized fields for the union, which is the storage shared by the possible values.
+/// </summary>
+/// <param name="type">The code that says which kind of data the VARIANT holds.</param>
+/// <param name="reserved1">The first reserved 16-bit word.</param>
+/// <param name="reserved2">The second reserved 16-bit word.</param>
+/// <param name="reserved3">The third reserved 16-bit word.</param>
+/// <param name="data">The first pointer-sized part of the union, which holds the value or a pointer to it.</param>
+/// <param name="recordInformation">The second pointer-sized part of the union, used for record information.</param>
 [StructLayout(LayoutKind.Sequential)]
 internal readonly struct WindowsAutomationVariant(
     ushort type,
@@ -45,17 +48,17 @@ internal readonly struct WindowsAutomationVariant(
     /// <summary>The native record pointer payload.</summary>
     private readonly nint _recordInformation = recordInformation;
 
-    /// <summary>Compares two native VARIANT storage values.</summary>
+    /// <summary>Checks whether two VARIANT values have identical fields. Pointers are compared, not the data they point to.</summary>
     /// <param name="left">The first value.</param>
     /// <param name="right">The second value.</param>
-    /// <returns>Whether the storage is equal.</returns>
+    /// <returns><see langword="true"/> if all fields match; otherwise, <see langword="false"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool operator ==(WindowsAutomationVariant left, WindowsAutomationVariant right) => left.Equals(right);
 
-    /// <summary>Compares two native VARIANT storage values.</summary>
+    /// <summary>Checks whether two VARIANT values differ in any field. Pointers are compared, not the data they point to.</summary>
     /// <param name="left">The first value.</param>
     /// <param name="right">The second value.</param>
-    /// <returns>Whether the storage differs.</returns>
+    /// <returns><see langword="true"/> if any field differs; otherwise, <see langword="false"/>.</returns>
     public static bool operator !=(WindowsAutomationVariant left, WindowsAutomationVariant right) => !left.Equals(right);
 
     /// <inheritdoc/>

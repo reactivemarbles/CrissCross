@@ -17,79 +17,79 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// <summary>Reads editable HTML from Word document packages.</summary>
 internal static partial class DocxDocumentConverter
 {
-    /// <summary>The disabled Word property value.</summary>
+    /// <summary>The Word property value that turns a property off.</summary>
     private const string ReaderDisabledValue = "0";
 
-    /// <summary>The id token used during document reading.</summary>
+    /// <summary>The name of the Word identifier attribute.</summary>
     private const string ReaderId = "id";
 
-    /// <summary>The sectPr token used during document reading.</summary>
+    /// <summary>The Word element name for section properties.</summary>
     private const string ReaderSectionProperties = "sectPr";
 
-    /// <summary>The numId token used during document reading.</summary>
+    /// <summary>The Word element name for a list numbering identifier.</summary>
     private const string ReaderNumberId = "numId";
 
-    /// <summary>The abstractNumId token used during document reading.</summary>
+    /// <summary>The Word name for a shared (abstract) numbering definition identifier.</summary>
     private const string ReaderAbstractNumberId = "abstractNumId";
 
-    /// <summary>The ilvl token used during document reading.</summary>
+    /// <summary>The Word name for the nesting level of a list.</summary>
     private const string ReaderListLevel = "ilvl";
 
-    /// <summary>The pPr token used during document reading.</summary>
+    /// <summary>The Word element name for paragraph properties.</summary>
     private const string ReaderParagraphProperties = "pPr";
 
-    /// <summary>The style token used during document reading.</summary>
+    /// <summary>The name used for both the Word style element and the HTML style attribute.</summary>
     private const string ReaderStyle = "style";
 
-    /// <summary>The tcPr token used during document reading.</summary>
+    /// <summary>The Word element name for table cell properties.</summary>
     private const string ReaderCellProperties = "tcPr";
 
-    /// <summary>The gridSpan token used during document reading.</summary>
+    /// <summary>The Word element name for the number of columns that a cell covers.</summary>
     private const string ReaderGridSpan = "gridSpan";
 
-    /// <summary>The vMerge token used during document reading.</summary>
+    /// <summary>The Word element name for a vertical cell merge.</summary>
     private const string ReaderVerticalMerge = "vMerge";
 
-    /// <summary>The restart token used during document reading.</summary>
+    /// <summary>The Word value that starts a new vertical merge.</summary>
     private const string ReaderMergeRestart = "restart";
 
-    /// <summary>The rPr token used during document reading.</summary>
+    /// <summary>The Word element name for the properties of a run (text with one format).</summary>
     private const string ReaderRunProperties = "rPr";
 
-    /// <summary>The 0.### token used during document reading.</summary>
+    /// <summary>The number format for pixel values, with up to three decimal places.</summary>
     private const string ReaderPixelFormat = "0.###";
 
-    /// <summary>The auto token used during document reading.</summary>
+    /// <summary>The Word color value that means the automatic color.</summary>
     private const string ReaderAutomaticColor = "auto";
 
-    /// <summary>The none token used during document reading.</summary>
+    /// <summary>The Word value that means no underline or highlight.</summary>
     private const string ReaderNoFormatting = "none";
 
-    /// <summary>The application/octet-stream token used during document reading.</summary>
+    /// <summary>The content type used for an image of unknown type.</summary>
     private const string ReaderBinaryMime = "application/octet-stream";
 
-    /// <summary>The document unit or bound used by the reader.</summary>
+    /// <summary>The number of twips (twentieths of a point) in one CSS pixel.</summary>
     private const int ReaderTwipsPerPixel = 15;
 
-    /// <summary>The document unit or bound used by the reader.</summary>
+    /// <summary>The number of English Metric Units (EMU), the Word drawing unit, in one CSS pixel.</summary>
     private const int ReaderEmusPerPixel = 9525;
 
-    /// <summary>The document unit or bound used by the reader.</summary>
+    /// <summary>The highest zero-based list nesting level that the reader supports.</summary>
     private const int ReaderMaximumListLevel = 8;
 
-    /// <summary>The document unit or bound used by the reader.</summary>
+    /// <summary>The largest number of columns that one table cell may cover.</summary>
     private const int ReaderMaximumTableSpan = 1000;
 
-    /// <summary>The document unit or bound used by the reader.</summary>
+    /// <summary>The number of half-points in one point. Word stores font sizes in half-points.</summary>
     private const int ReaderHalfPointsPerPoint = 2;
 
-    /// <summary>Projects section boundaries, geometry, and page chrome into HTML metadata.</summary>
-    /// <param name="body">The main story.</param>
+    /// <summary>Writes the document body as HTML, with the boundaries, page layout, headers and footers of each section.</summary>
+    /// <param name="body">The body element of the main document.</param>
     /// <param name="output">The HTML destination.</param>
-    /// <param name="parts">The package.</param>
-    /// <param name="path">The main part.</param>
-    /// <param name="rels">The relationships.</param>
-    /// <param name="styles">The styles.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the main document part.</param>
+    /// <param name="rels">The relationships (links to other parts) of the main part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
     private static void ReadSections(
         XElement body,
         StringBuilder output,
@@ -125,21 +125,21 @@ internal static partial class DocxDocumentConverter
         ReadBlocks(blocks, output, parts, path, rels, styles);
     }
 
-    /// <summary>Converts twips to invariant CSS pixels.</summary>
-    /// <param name="value">The Word dimension.</param>
-    /// <returns>The CSS dimension.</returns>
+    /// <summary>Converts a size in twips to CSS pixels, written in a culture-independent format.</summary>
+    /// <param name="value">The Word size in twips.</param>
+    /// <returns>The pixel size as text, or <see langword="null"/> if the value is missing or not a number.</returns>
     private static string? TwipPixels(string? value) =>
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var size)
             ? (size / ReaderTwipsPerPixel).ToString(ReaderPixelFormat, CultureInfo.InvariantCulture)
             : null;
 
-    /// <summary>Groups consecutive numbered paragraphs into nested semantic lists.</summary>
-    /// <param name="elements">The source blocks.</param>
+    /// <summary>Writes blocks as HTML, and groups consecutive numbered paragraphs into nested HTML lists.</summary>
+    /// <param name="elements">The Word blocks to read.</param>
     /// <param name="output">The HTML destination.</param>
-    /// <param name="parts">The package.</param>
-    /// <param name="path">The main part.</param>
-    /// <param name="rels">The relationships.</param>
-    /// <param name="styles">The named styles.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the blocks.</param>
+    /// <param name="rels">The relationships of that part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
     private static void ReadBlocks(
         IEnumerable<XElement> elements,
         StringBuilder output,
@@ -189,7 +189,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Closes nested HTML lists to the requested depth.</summary>
     /// <param name="output">The HTML destination.</param>
     /// <param name="lists">The list stack.</param>
-    /// <param name="depth">The retained depth.</param>
+    /// <param name="depth">The number of list levels to keep open.</param>
     private static void CloseLists(StringBuilder output, List<(string Id, string Tag)> lists, int depth)
     {
         while (lists.Count > depth)
@@ -199,24 +199,24 @@ internal static partial class DocxDocumentConverter
         }
     }
 
-    /// <summary>Reads the bullet or ordered numbering format for a list level.</summary>
-    /// <param name="parts">The package.</param>
-    /// <param name="path">The main part.</param>
-    /// <param name="rels">The relationships.</param>
+    /// <summary>Chooses the HTML list tag from the numbering format of a list level.</summary>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the list.</param>
+    /// <param name="rels">The relationships of that part.</param>
     /// <param name="id">The numbering identifier.</param>
-    /// <param name="level">The level.</param>
-    /// <returns>The HTML list tag.</returns>
+    /// <param name="level">The zero-based nesting level.</param>
+    /// <returns>"ul" for a bullet list; otherwise, "ol".</returns>
     private static string ListTag(Dictionary<string, byte[]> parts, string path, Dictionary<string, PackageRelationship> rels, string id, int level)
     {
         var numbering = ReadListLevel(parts, path, rels, id, level);
         return numbering.Format == "bullet" ? "ul" : "ol";
     }
 
-    /// <summary>Reads named styles for rendering inherited formatting.</summary>
-    /// <param name="parts">The package.</param>
-    /// <param name="path">The main part.</param>
-    /// <param name="rels">The main relationships.</param>
-    /// <returns>The style definitions.</returns>
+    /// <summary>Reads the named styles, which supply inherited formatting.</summary>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the main document part.</param>
+    /// <param name="rels">The relationships of the main part.</param>
+    /// <returns>The style definitions keyed by identifier. The result is empty if the package has no internal styles part.</returns>
     private static Dictionary<string, XElement> ReadStyleDefinitions(Dictionary<string, byte[]> parts, string path, Dictionary<string, PackageRelationship> rels)
     {
         var styles = new Dictionary<string, XElement>(StringComparer.Ordinal);
@@ -238,13 +238,13 @@ internal static partial class DocxDocumentConverter
         return styles;
     }
 
-    /// <summary>Reads one block, preserving XML for structures outside the editable subset.</summary>
+    /// <summary>Writes one block as HTML. A paragraph or table is editable, and any other element keeps its original XML.</summary>
     /// <param name="element">The Word element.</param>
     /// <param name="output">The HTML destination.</param>
-    /// <param name="parts">The package.</param>
-    /// <param name="path">The main part.</param>
-    /// <param name="rels">The relationships.</param>
-    /// <param name="styles">The named styles.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the block.</param>
+    /// <param name="rels">The relationships of that part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
     private static void ReadBlock(
         XElement element,
         StringBuilder output,
@@ -283,13 +283,13 @@ internal static partial class DocxDocumentConverter
         }
     }
 
-    /// <summary>Reads one table, projecting vertical merge continuations into row spans.</summary>
-    /// <param name="table">The table.</param>
+    /// <summary>Writes one table as HTML, and turns vertically merged cells into row spans.</summary>
+    /// <param name="table">The Word table.</param>
     /// <param name="output">The HTML destination.</param>
-    /// <param name="parts">The package.</param>
-    /// <param name="path">The main part.</param>
-    /// <param name="rels">The relationships.</param>
-    /// <param name="styles">The named styles.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the table.</param>
+    /// <param name="rels">The relationships of that part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
     private static void ReadTable(
         XElement table,
         StringBuilder output,
@@ -312,13 +312,15 @@ internal static partial class DocxDocumentConverter
         _ = output.Append("</table>");
     }
 
-    /// <summary>Reads runs, hyperlinks, and opaque inline structures.</summary>
+    /// <summary>
+    /// Writes an inline element as HTML. It handles page fields, runs, hyperlinks and tracked insertions and deletions, and keeps the XML of other elements.
+    /// </summary>
     /// <param name="element">The source element.</param>
     /// <param name="output">The HTML destination.</param>
-    /// <param name="parts">The package.</param>
-    /// <param name="path">The main part.</param>
-    /// <param name="rels">The relationships.</param>
-    /// <param name="styles">The named styles.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the element.</param>
+    /// <param name="rels">The relationships of that part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
     private static void ReadInline(
         XElement element,
         StringBuilder output,
@@ -372,12 +374,14 @@ internal static partial class DocxDocumentConverter
         }
     }
 
-    /// <summary>Reads an embedded image without accessing external resources.</summary>
-    /// <param name="element">The drawing.</param>
+    /// <summary>
+    /// Writes an embedded image as an HTML image without access to external resources. A drawing with no usable embedded image keeps its XML instead.
+    /// </summary>
+    /// <param name="element">The Word drawing.</param>
     /// <param name="output">The HTML destination.</param>
-    /// <param name="parts">The package.</param>
-    /// <param name="path">The main part.</param>
-    /// <param name="rels">The relationships.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the drawing.</param>
+    /// <param name="rels">The relationships of that part.</param>
     private static void ReadImage(XElement element, StringBuilder output, Dictionary<string, byte[]> parts, string path, Dictionary<string, PackageRelationship> rels)
     {
         var blip = FirstReaderDescendant(element, Drawing + "blip");
@@ -401,16 +405,16 @@ internal static partial class DocxDocumentConverter
         _ = output.Append('>');
     }
 
-    /// <summary>Converts drawing units to CSS pixels.</summary>
+    /// <summary>Converts a size in English Metric Units (EMU) to CSS pixels.</summary>
     /// <param name="value">The EMU size.</param>
-    /// <returns>The pixel size.</returns>
+    /// <returns>The pixel size as text, or <see langword="null"/> if the value is missing or not a number.</returns>
     private static string? EmuPixels(string? value) =>
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var size)
             ? (size / ReaderEmusPerPixel).ToString(ReaderPixelFormat, CultureInfo.InvariantCulture)
             : null;
 
-    /// <summary>Reads paragraph style properties.</summary>
-    /// <param name="properties">The properties.</param>
+    /// <summary>Adds CSS for paragraph alignment and a page break before the paragraph.</summary>
+    /// <param name="properties">The paragraph properties, or <see langword="null"/> if there are none.</param>
     /// <param name="css">The CSS destination.</param>
     private static void ReadParagraphStyles(XElement? properties, StringBuilder css)
     {
@@ -427,8 +431,8 @@ internal static partial class DocxDocumentConverter
         _ = css.Append("break-before:page;");
     }
 
-    /// <summary>Reads directly specified run formatting.</summary>
-    /// <param name="properties">The properties.</param>
+    /// <summary>Adds CSS for the formatting set directly in run properties.</summary>
+    /// <param name="properties">The run properties, or <see langword="null"/> if there are none.</param>
     /// <param name="css">The CSS destination.</param>
     private static void ReadRunStyles(XElement? properties, StringBuilder css)
     {
@@ -463,11 +467,11 @@ internal static partial class DocxDocumentConverter
         ReadRunVerticalAlignment(properties, css);
     }
 
-    /// <summary>Resolves style inheritance with cycle protection.</summary>
-    /// <param name="id">The style identifier.</param>
-    /// <param name="styles">The definitions.</param>
+    /// <summary>Adds CSS for a named style, after the styles that it is based on. A loop between styles is read only once.</summary>
+    /// <param name="id">The style identifier, or <see langword="null"/> for no style.</param>
+    /// <param name="styles">The style definitions, keyed by identifier.</param>
     /// <param name="css">The CSS destination.</param>
-    /// <param name="visited">The recursion guard.</param>
+    /// <param name="visited">The identifiers already read, which stop a loop.</param>
     private static void ReadNamedStyle(string? id, Dictionary<string, XElement> styles, StringBuilder css, HashSet<string> visited)
     {
         if (id is null || !visited.Add(id) || !styles.TryGetValue(id, out var style))
@@ -481,15 +485,15 @@ internal static partial class DocxDocumentConverter
     }
 
     /// <summary>Checks a Word on/off property.</summary>
-    /// <param name="element">The property.</param>
-    /// <returns>Whether it is enabled.</returns>
+    /// <param name="element">The property element, or <see langword="null"/> if it is absent.</param>
+    /// <returns><see langword="true"/> if the property exists and its value is not "0", "false" or "off"; otherwise, <see langword="false"/>.</returns>
     private static bool Enabled(XElement? element) => element is not null && Value(element) is not (ReaderDisabledValue or "false" or "off");
 
     /// <summary>Parses a bounded positive table span.</summary>
-    /// <param name="value">The span text.</param>
-    /// <param name="fallback">The missing-value default.</param>
-    /// <returns>The validated span.</returns>
-    /// <exception cref="InvalidDataException">The data is not valid.</exception>
+    /// <param name="value">The span text, or <see langword="null"/> if it is absent.</param>
+    /// <param name="fallback">The value to return if the text is absent.</param>
+    /// <returns>The span from 1 to 1000, or <paramref name="fallback"/>.</returns>
+    /// <exception cref="InvalidDataException">The text is not a whole number from 1 to 1000.</exception>
     private static int PositiveInteger(string? value, int fallback)
     {
         if (value is null)
@@ -505,10 +509,10 @@ internal static partial class DocxDocumentConverter
         return result;
     }
 
-    /// <summary>Writes escaped HTML attributes.</summary>
-    /// <param name="output">The destination.</param>
+    /// <summary>Writes one HTML attribute with an encoded value.</summary>
+    /// <param name="output">The HTML destination.</param>
     /// <param name="name">The attribute name.</param>
-    /// <param name="value">The optional value.</param>
+    /// <param name="value">The attribute value. If <see langword="null"/>, nothing is written.</param>
     private static void Attribute(StringBuilder output, string name, string? value)
     {
         if (value is null)
@@ -519,16 +523,16 @@ internal static partial class DocxDocumentConverter
         _ = output.Append(' ').Append(name).Append("=\"").Append(WebUtility.HtmlEncode(value)).Append('"');
     }
 
-    /// <summary>Preserves nonvisual Word property elements.</summary>
-    /// <param name="output">The destination.</param>
-    /// <param name="properties">The property element.</param>
+    /// <summary>Stores a Word property element in a hidden HTML data attribute, so that it is not lost.</summary>
+    /// <param name="output">The HTML destination.</param>
+    /// <param name="properties">The property element. If <see langword="null"/>, nothing is written.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void PropertyAttribute(StringBuilder output, XElement? properties) => Attribute(output, "data-docx-properties", properties is null ? null : EncodeXml(properties));
 
-    /// <summary>Preserves unsupported XML as an inert, noneditable template.</summary>
+    /// <summary>Keeps unsupported XML in an HTML template element, which is not shown and cannot be edited.</summary>
     /// <param name="element">The original XML.</param>
-    /// <param name="output">The destination.</param>
-    /// <param name="inRun">Whether the XML was a run child.</param>
+    /// <param name="output">The HTML destination.</param>
+    /// <param name="inRun">Whether the XML was a child of a run.</param>
     private static void ReadOpaque(XElement element, StringBuilder output, bool inRun = false)
     {
         _ = output.Append("<template data-docx-xml=\"").Append(EncodeXml(element)).Append('"');
@@ -540,10 +544,10 @@ internal static partial class DocxDocumentConverter
         _ = output.Append("></template>");
     }
 
-    /// <summary>Projects section geometry into HTML metadata.</summary>
-    /// <param name="section">The section.</param>
-    /// <param name="output">The output.</param>
-    /// <param name="id">The id.</param>
+    /// <summary>Writes the opening HTML section tag with the page size and margins of the section.</summary>
+    /// <param name="section">The Word section properties.</param>
+    /// <param name="output">The HTML destination.</param>
+    /// <param name="id">The identifier to give the HTML section.</param>
     private static void ReadSectionMetadata(XElement section, StringBuilder output, string id)
     {
         _ = output.Append("<section");
@@ -566,14 +570,14 @@ internal static partial class DocxDocumentConverter
         _ = output.Append('>');
     }
 
-    /// <summary>Preserves section headers and footers in inert templates.</summary>
-    /// <param name="section">The section.</param>
-    /// <param name="output">The output.</param>
-    /// <param name="parts">The parts.</param>
-    /// <param name="path">The path.</param>
-    /// <param name="rels">The rels.</param>
-    /// <param name="styles">The styles.</param>
-    /// <param name="id">The id.</param>
+    /// <summary>Writes the headers and footers of a section into HTML template elements. Missing and external parts are skipped.</summary>
+    /// <param name="section">The Word section properties.</param>
+    /// <param name="output">The HTML destination.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the main document part.</param>
+    /// <param name="rels">The relationships of the main part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
+    /// <param name="id">The section identifier.</param>
     private static void ReadSectionRegions(
         XElement section,
         StringBuilder output,
@@ -606,14 +610,14 @@ internal static partial class DocxDocumentConverter
         }
     }
 
-    /// <summary>Projects a resolved section header or footer into a template.</summary>
-    /// <param name="reference">The region reference.</param>
+    /// <summary>Writes one section header or footer into an HTML template element.</summary>
+    /// <param name="reference">The header or footer reference in the section.</param>
     /// <param name="output">The HTML destination.</param>
-    /// <param name="parts">The package parts.</param>
-    /// <param name="regionPath">The region part path.</param>
-    /// <param name="styles">The named styles.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="regionPath">The path of the header or footer part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
     /// <param name="id">The section identifier.</param>
-    /// <param name="bytes">The region XML.</param>
+    /// <param name="bytes">The XML content of the header or footer part.</param>
     private static void ReadSectionRegion(
         XElement reference,
         StringBuilder output,
@@ -636,9 +640,9 @@ internal static partial class DocxDocumentConverter
     }
 
     /// <summary>Finds the first relationship with the requested type suffix.</summary>
-    /// <param name="rels">The rels.</param>
-    /// <param name="suffix">The suffix.</param>
-    /// <returns>The resolved value.</returns>
+    /// <param name="rels">The relationships to search.</param>
+    /// <param name="suffix">The text that the relationship type must end with.</param>
+    /// <returns>The relationship, or <see langword="null"/> if none matches.</returns>
     private static PackageRelationship? FindReaderRelationship(Dictionary<string, PackageRelationship> rels, string suffix)
     {
         foreach (var relationship in rels.Values)
@@ -652,12 +656,12 @@ internal static partial class DocxDocumentConverter
         return null;
     }
 
-    /// <summary>Finds the first matching Word attribute.</summary>
-    /// <param name="parent">The parent.</param>
-    /// <param name="name">The name.</param>
-    /// <param name="attribute">The attribute.</param>
-    /// <param name="value">The value.</param>
-    /// <returns>The resolved value.</returns>
+    /// <summary>Finds the first child element whose Word attribute has a given value.</summary>
+    /// <param name="parent">The parent element, or <see langword="null"/>.</param>
+    /// <param name="name">The child element name.</param>
+    /// <param name="attribute">The attribute name.</param>
+    /// <param name="value">The attribute value to match.</param>
+    /// <returns>The element, or <see langword="null"/> if none matches.</returns>
     private static XElement? FindReaderElement(XElement? parent, XName name, string attribute, string? value)
     {
         foreach (var element in parent?.Elements(name) ?? [])
@@ -672,19 +676,19 @@ internal static partial class DocxDocumentConverter
     }
 
     /// <summary>Finds the first descendant with the requested name.</summary>
-    /// <param name="element">The element.</param>
-    /// <param name="name">The name.</param>
-    /// <returns>The resolved value.</returns>
+    /// <param name="element">The element to search.</param>
+    /// <param name="name">The descendant element name.</param>
+    /// <returns>The element, or <see langword="null"/> if none exists.</returns>
     private static XElement? FirstReaderDescendant(XElement element, XName name)
     {
         using var descendants = element.Descendants(name).GetEnumerator();
         return descendants.MoveNext() ? descendants.Current : null;
     }
 
-    /// <summary>Enumerates content without its property element.</summary>
-    /// <param name="element">The element.</param>
-    /// <param name="name">The name.</param>
-    /// <returns>The resolved value.</returns>
+    /// <summary>Lists the child elements except those with a given name, such as the property element.</summary>
+    /// <param name="element">The parent element.</param>
+    /// <param name="name">The element name to leave out.</param>
+    /// <returns>The remaining child elements in document order.</returns>
     private static IEnumerable<XElement> ReaderChildrenExcept(XElement element, XName name)
     {
         foreach (var child in element.Elements())
@@ -696,14 +700,15 @@ internal static partial class DocxDocumentConverter
         }
     }
 
-    /// <summary>Projects one table row and its merge origins.</summary>
-    /// <param name="rows">The rows.</param>
-    /// <param name="rowIndex">The rowIndex.</param>
-    /// <param name="output">The output.</param>
-    /// <param name="parts">The parts.</param>
-    /// <param name="path">The path.</param>
-    /// <param name="rels">The rels.</param>
-    /// <param name="styles">The styles.</param>
+    /// <summary>Writes one table row as HTML. A cell that continues a vertical merge is left out.</summary>
+    /// <param name="rows">All rows of the table.</param>
+    /// <param name="rowIndex">The zero-based index of the row to write.</param>
+    /// <param name="output">The HTML destination.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the table.</param>
+    /// <param name="rels">The relationships of that part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
+    /// <exception cref="InvalidDataException">A column span is not a whole number from 1 to 1000.</exception>
     private static void ReadTableRow(
         List<XElement> rows,
         int rowIndex,
@@ -745,12 +750,13 @@ internal static partial class DocxDocumentConverter
         _ = output.Append("</tr>");
     }
 
-    /// <summary>Counts matching vertical merge continuations.</summary>
-    /// <param name="rows">The rows.</param>
-    /// <param name="rowIndex">The rowIndex.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="span">The span.</param>
-    /// <returns>The resolved value.</returns>
+    /// <summary>Counts the rows that a vertically merged cell covers.</summary>
+    /// <param name="rows">All rows of the table.</param>
+    /// <param name="rowIndex">The zero-based index of the row where the merge starts.</param>
+    /// <param name="column">The zero-based grid column of the cell.</param>
+    /// <param name="span">The number of columns that the cell covers.</param>
+    /// <returns>The row span, which is at least 1.</returns>
+    /// <exception cref="InvalidDataException">A column span is not a whole number from 1 to 1000.</exception>
     private static int ReaderRowSpan(List<XElement> rows, int rowIndex, int column, int span)
     {
         var rowSpan = 1;
@@ -767,11 +773,12 @@ internal static partial class DocxDocumentConverter
         return rowSpan;
     }
 
-    /// <summary>Tests whether the same column continues a vertical merge.</summary>
-    /// <param name="row">The row.</param>
-    /// <param name="column">The column.</param>
-    /// <param name="span">The span.</param>
-    /// <returns>The resolved value.</returns>
+    /// <summary>Checks whether a row continues a vertical merge at the same column and width.</summary>
+    /// <param name="row">The row to check.</param>
+    /// <param name="column">The zero-based grid column of the merged cell.</param>
+    /// <param name="span">The number of columns that the merged cell covers.</param>
+    /// <returns><see langword="true"/> if the merge continues; otherwise, <see langword="false"/>.</returns>
+    /// <exception cref="InvalidDataException">A column span is not a whole number from 1 to 1000.</exception>
     private static bool ReaderMergeContinues(XElement row, int column, int span)
     {
         var nextColumn = 0;
@@ -790,13 +797,13 @@ internal static partial class DocxDocumentConverter
         return false;
     }
 
-    /// <summary>Projects a formatted Word run.</summary>
-    /// <param name="element">The element.</param>
-    /// <param name="output">The output.</param>
-    /// <param name="parts">The parts.</param>
-    /// <param name="path">The path.</param>
-    /// <param name="rels">The rels.</param>
-    /// <param name="styles">The styles.</param>
+    /// <summary>Writes a formatted Word run as an HTML span.</summary>
+    /// <param name="element">The Word run.</param>
+    /// <param name="output">The HTML destination.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the run.</param>
+    /// <param name="rels">The relationships of that part.</param>
+    /// <param name="styles">The named styles, keyed by identifier.</param>
     private static void ReadInlineRun(
         XElement element,
         StringBuilder output,
@@ -821,12 +828,12 @@ internal static partial class DocxDocumentConverter
         _ = output.Append("</span>");
     }
 
-    /// <summary>Projects one run child while preserving unsupported XML.</summary>
-    /// <param name="child">The child.</param>
-    /// <param name="output">The output.</param>
-    /// <param name="parts">The parts.</param>
-    /// <param name="path">The path.</param>
-    /// <param name="rels">The rels.</param>
+    /// <summary>Writes one child of a run, such as text, a tab, a break or a drawing, and keeps the XML of unsupported children.</summary>
+    /// <param name="child">The child element of the run.</param>
+    /// <param name="output">The HTML destination.</param>
+    /// <param name="parts">The files in the document package, keyed by path.</param>
+    /// <param name="path">The path of the part that holds the run.</param>
+    /// <param name="rels">The relationships of that part.</param>
     private static void ReadRunChild(
         XElement child,
         StringBuilder output,
@@ -861,10 +868,10 @@ internal static partial class DocxDocumentConverter
         }
     }
 
-    /// <summary>Resolves image content types using override precedence.</summary>
-    /// <param name="root">The root.</param>
-    /// <param name="imagePath">The imagePath.</param>
-    /// <returns>The resolved value.</returns>
+    /// <summary>Finds the content type of an image. An entry for the individual part wins over the default for its file extension.</summary>
+    /// <param name="root">The root of the content type declarations.</param>
+    /// <param name="imagePath">The image part path.</param>
+    /// <returns>The content type, or "application/octet-stream" if none is declared.</returns>
     private static string ReaderImageMime(XElement? root, string imagePath)
     {
         if (ReaderImageOverrideMime(root, imagePath) is { } mime)
@@ -887,7 +894,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Finds a content type specified for an individual image part.</summary>
     /// <param name="root">The content type declarations.</param>
     /// <param name="imagePath">The image part path.</param>
-    /// <returns>The explicitly declared content type.</returns>
+    /// <returns>The content type declared for that part, or <see langword="null"/> if there is none.</returns>
     private static string? ReaderImageOverrideMime(XElement? root, string imagePath)
     {
         foreach (var item in root?.Elements(ContentTypes + "Override") ?? [])
@@ -901,9 +908,9 @@ internal static partial class DocxDocumentConverter
         return null;
     }
 
-    /// <summary>Projects underline and strike formatting.</summary>
-    /// <param name="properties">The properties.</param>
-    /// <param name="css">The css.</param>
+    /// <summary>Adds CSS for underline and strikethrough formatting.</summary>
+    /// <param name="properties">The run properties.</param>
+    /// <param name="css">The CSS destination.</param>
     private static void ReadRunDecorations(XElement properties, StringBuilder css)
     {
         var decorations = new List<string>();
@@ -925,9 +932,9 @@ internal static partial class DocxDocumentConverter
         _ = css.Append("text-decoration:").AppendJoin(' ', decorations).Append(';');
     }
 
-    /// <summary>Projects foreground, shading, and highlight colors.</summary>
-    /// <param name="properties">The properties.</param>
-    /// <param name="css">The css.</param>
+    /// <summary>Adds CSS for the text color and background color. A shading fill wins over a highlight.</summary>
+    /// <param name="properties">The run properties.</param>
+    /// <param name="css">The CSS destination.</param>
     private static void ReadRunColors(XElement properties, StringBuilder css)
     {
         if (Value(properties.Element(Word + "color")) is { } color && color != ReaderAutomaticColor)
@@ -946,9 +953,9 @@ internal static partial class DocxDocumentConverter
         }
     }
 
-    /// <summary>Projects superscript and subscript alignment.</summary>
-    /// <param name="properties">The properties.</param>
-    /// <param name="css">The css.</param>
+    /// <summary>Adds CSS for superscript, subscript or baseline alignment.</summary>
+    /// <param name="properties">The run properties.</param>
+    /// <param name="css">The CSS destination.</param>
     private static void ReadRunVerticalAlignment(XElement properties, StringBuilder css)
     {
         if (Value(properties.Element(Word + "vertAlign")) is not { } vertical)
@@ -965,9 +972,9 @@ internal static partial class DocxDocumentConverter
         _ = css.Append("vertical-align:").Append(alignment).Append(';');
     }
 
-    /// <summary>Parses and bounds a Word list level.</summary>
-    /// <param name="number">The numbering properties.</param>
-    /// <returns>The supported nesting level.</returns>
+    /// <summary>Reads a Word list level and limits it to the supported range.</summary>
+    /// <param name="number">The numbering properties, or <see langword="null"/>.</param>
+    /// <returns>The nesting level from 0 to 8. The value is 0 if the level is missing or not a number.</returns>
     private static int ReaderNumberLevel(XElement? number) =>
         int.TryParse(Value(number?.Element(Word + ReaderListLevel)), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
             ? Math.Clamp(parsed, 0, ReaderMaximumListLevel)
@@ -975,7 +982,7 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>Maps Word highlight names to CSS colors.</summary>
     /// <param name="highlight">The Word color name.</param>
-    /// <returns>The equivalent CSS color.</returns>
+    /// <returns>The CSS color. A name with no special mapping is returned unchanged.</returns>
     private static string ReaderHighlightColor(string highlight) =>
         highlight switch
         {

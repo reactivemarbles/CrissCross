@@ -15,7 +15,7 @@ namespace CrissCross.Reactive.Avalonia.UI;
 namespace CrissCross.Avalonia.UI;
 #endif
 
-/// <summary>Represents a contract with the service that creates <see cref="ContentDialog"/>.</summary>
+/// <summary>Shows a <see cref="ContentDialog"/> in a content presenter that you register with this service.</summary>
 /// <example>
 /// <code lang="xml">
 /// &lt;ContentPresenter x:Name="RootContentDialogPresenter" Grid.Row="0" /&gt;
@@ -24,27 +24,29 @@ namespace CrissCross.Avalonia.UI;
 /// IContentDialogService contentDialogService = new ContentDialogService();
 /// contentDialogService.SetContentPresenter(RootContentDialogPresenter);
 ///
-/// await _contentDialogService.ShowAsync(
+/// await contentDialogService.ShowAsync(
 ///     new ContentDialog(){
 ///         Title = "CrissCross Dialog?",
 ///         Content = "Async Dialog!",
 ///         PrimaryButtonText = "Save",
 ///         SecondaryButtonText = "Don't Save",
 ///         CloseButtonText = "Cancel"
-///     }
+///     },
+///     cancellationToken
 /// );
 /// </code>
 /// </example>
 [System.Diagnostics.DebuggerDisplay("ContentDialogService: {_contentPresenter}")]
 public class ContentDialogService : IContentDialogService
 {
-    /// <summary>Provides the _contentPresenter member.</summary>
+    /// <summary>The presenter that hosts dialogs, or <see langword="null"/> until one is set.</summary>
     private ContentPresenter? _contentPresenter;
 
     /// <inheritdoc/>
     public void SetContentPresenter(ContentPresenter contentPresenter) => _contentPresenter = contentPresenter;
 
     /// <inheritdoc/>
+    /// <exception cref="ArgumentNullException">No content presenter has been set.</exception>
     public ContentPresenter GetContentPresenter() => _contentPresenter switch
     {
         null => throw new ArgumentNullException("The ContentPresenter didn't set previously."),
@@ -52,6 +54,8 @@ public class ContentDialogService : IContentDialogService
     };
 
     /// <inheritdoc/>
+    /// <exception cref="ArgumentNullException">No content presenter has been set, or <paramref name="dialog"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The dialog already uses a different content presenter from the one set on this service.</exception>
     public Task<ContentDialogResult> ShowAsync(ContentDialog dialog, CancellationToken cancellationToken)
     {
         if (_contentPresenter is null)

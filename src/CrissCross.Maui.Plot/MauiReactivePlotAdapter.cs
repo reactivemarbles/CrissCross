@@ -27,71 +27,73 @@ namespace CrissCross.Reactive.Maui.Plot;
 namespace CrissCross.Maui.Plot;
 #endif
 
-/// <summary>Applies normalized reactive plot updates to MAUI plot UI elements.</summary>
+/// <summary>Draws one data series on a MAUI chart and keeps it up to date as reactive plot updates arrive.</summary>
 internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
 {
-    /// <summary>Stores the owning live chart view model.</summary>
+    /// <summary>The live chart view model that shows the series.</summary>
     private readonly LiveChartViewModel _chart;
 
-    /// <summary>Coordinates complete series mutations with rendering.</summary>
+    /// <summary>The plot lock that stops the chart from drawing while the series changes.</summary>
     private readonly object _plotSync;
 
-    /// <summary>Stores the configured series color.</summary>
+    /// <summary>The series color to use when an update does not name one.</summary>
     private readonly string _color;
 
-    /// <summary>Stores editable settings retained across source updates.</summary>
+    /// <summary>The user-editable series settings, which are kept between source updates.</summary>
     private readonly ReactivePlotSeriesSettings _settings;
 
-    /// <summary>Stores the signal subject value.</summary>
+    /// <summary>The data feed for a signal series, or <see langword="null"/> for other plot types.</summary>
     private readonly Signal<(string? Name, IList<double>? Value, IList<double> X, int Axis)>? _signalSubject;
 
-    /// <summary>Stores the scatter subject value.</summary>
+    /// <summary>The data feed for a scatter series, or <see langword="null"/> for other plot types.</summary>
     private readonly Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)>? _scatterSubject;
 
-    /// <summary>Stores the data logger subject value.</summary>
+    /// <summary>The data feed for a data logger series, or <see langword="null"/> for other plot types.</summary>
     private readonly Signal<(string? Name, IList<double>? Value, int Axis, int NPoints)>? _dataLoggerSubject;
 
-    /// <summary>Stores the streamer subject value.</summary>
+    /// <summary>The data feed for a streamer series, or <see langword="null"/> for other plot types.</summary>
     private readonly Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)>? _streamerSubject;
 
-    /// <summary>Stores retained X values for append operations.</summary>
+    /// <summary>The kept X values, used to redraw the series after appends and setting changes.</summary>
     private readonly List<double> _retainedX = [];
 
-    /// <summary>Stores retained Y values for append operations.</summary>
+    /// <summary>The kept Y values, used to redraw the series after appends and setting changes.</summary>
     private readonly List<double> _retainedY = [];
 
-    /// <summary>Stores the current plottable UI element.</summary>
+    /// <summary>The current plot UI element, or <see langword="null"/> when the series does not use one.</summary>
     private IPlottableUI? _ui;
 
-    /// <summary>Stores the current snapshot-oriented CrissCross.Plot plottable.</summary>
+    /// <summary>The drawn item for a snapshot chart type, such as a line or bar series. A snapshot chart is redrawn in full on each update.</summary>
     private IPlottable? _snapshotPlottable;
 
-    /// <summary>Stores the signal X-axis kind currently used by the UI.</summary>
+    /// <summary>The X-axis kind that the current signal UI element was created for.</summary>
     private PlotXAxisKind? _signalXAxisKind;
 
-    /// <summary>Stores whether the adapter has been disposed.</summary>
+    /// <summary>A flag that is nonzero after the adapter has been disposed.</summary>
     private int _disposed;
 
-    /// <summary>Stores whether source defaults have been applied.</summary>
+    /// <summary>Whether the series settings have taken their starting values from a source update.</summary>
     private bool _settingsInitialized;
 
-    /// <summary>Stores whether the binder supplied a retained snapshot.</summary>
+    /// <summary>Whether the latest update carries a full set of kept points that replaces the earlier ones.</summary>
     private bool _incomingSnapshot;
 
-    /// <summary>Stores whether initial axis visibility has been established.</summary>
+    /// <summary>Whether the series has made its first Y axis visible.</summary>
     private bool _axisAssigned;
 
-    /// <summary>Prevents recursive synchronization of the series selectors.</summary>
+    /// <summary>Whether settings are being copied to the UI element, so that its change events must be ignored.</summary>
     private bool _applyingSettings;
 
-    /// <summary>Stores the latest X-coordinate interpretation for static redraws.</summary>
+    /// <summary>The X-axis kind of the latest update, used to redraw kept data.</summary>
     private PlotXAxisKind _lastXAxisKind;
 
     /// <summary>Initializes a new instance of the <see cref="MauiReactivePlotAdapter"/> class.</summary>
-    /// <param name="chart">The chart value.</param>
-    /// <param name="key">The key value.</param>
-    /// <param name="plotType">The plotType value.</param>
-    /// <param name="color">The color value.</param>
+    /// <param name="chart">The live chart view model that will show the series. Its plot must exist.</param>
+    /// <param name="key">The key that identifies the series.</param>
+    /// <param name="plotType">The way the series is drawn.</param>
+    /// <param name="color">The default series color, as a color name or a hexadecimal value that starts with <c>#</c>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="chart"/> or <paramref name="color"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     internal MauiReactivePlotAdapter(LiveChartViewModel chart, PlotSeriesKey key, PlotType plotType, string color)
     {
         ThrowHelper.ThrowIfNull(chart, nameof(chart));
@@ -119,14 +121,15 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Gets the key value.</summary>
+    /// <summary>Gets the key that identifies the series.</summary>
     public PlotSeriesKey Key { get; }
 
-    /// <summary>Gets the plot type value.</summary>
+    /// <summary>Gets the way the series is drawn.</summary>
     public PlotType PlotType { get; }
 
-    /// <summary>Handles the Apply operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Applies an update to the series and redraws the chart. A paused series ignores every update except a clear.</summary>
+    /// <param name="update">The data, X-axis kind and options to apply.</param>
+    /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
     public void Apply(ReactivePlotUpdate update)
     {
         lock (_plotSync)
@@ -135,7 +138,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Handles the Dispose operation.</summary>
+    /// <summary>Removes the series and its settings from the chart and releases its resources. Later calls do nothing.</summary>
     public void Dispose()
     {
         lock (_plotSync)
@@ -144,8 +147,9 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Applies a complete update while rendering is excluded.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Applies a complete update. The caller must hold the plot lock.</summary>
+    /// <param name="update">The data, X-axis kind and options to apply.</param>
+    /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
     private void ApplyCore(ReactivePlotUpdate update)
     {
         EnsureNotDisposed();
@@ -176,7 +180,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         _chart.MauiPlot1vm?.Refresh();
     }
 
-    /// <summary>Removes the series while rendering is excluded.</summary>
+    /// <summary>Removes the series and releases its resources once. The caller must hold the plot lock.</summary>
     private void DisposeCore()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -203,10 +207,10 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         RemoveSnapshotPlottable();
     }
 
-    /// <summary>Creates plot-type specific adapter state.</summary>
-    /// <param name="plotType">The plot type.</param>
-    /// <returns>The initialized adapter state.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Creates the data feed and UI element that a plot type needs at the start.</summary>
+    /// <param name="plotType">The way the series is drawn.</param>
+    /// <returns>The data feeds and UI element. Parts that the plot type does not need yet are <see langword="null"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     private PlotAdapterInitialization CreateInitialization(PlotType plotType) =>
         plotType switch
         {
@@ -218,24 +222,24 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
             _ => throw new ArgumentOutOfRangeException(nameof(plotType), plotType, "Unsupported reactive plot type."),
         };
 
-    /// <summary>Creates scatter adapter state.</summary>
-    /// <returns>The initialized adapter state.</returns>
+    /// <summary>Creates the data feed and UI element for a scatter series.</summary>
+    /// <returns>The scatter data feed and its UI element.</returns>
     private PlotAdapterInitialization CreateScatterInitialization()
     {
         Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)> scatterSubject = new();
         return new(null, scatterSubject, null, null, new ScatterUI(_chart.MauiPlot1vm!, scatterSubject, _color));
     }
 
-    /// <summary>Creates data logger adapter state.</summary>
-    /// <returns>The initialized adapter state.</returns>
+    /// <summary>Creates the data feed and UI element for a data logger series.</summary>
+    /// <returns>The data logger feed and its UI element.</returns>
     private PlotAdapterInitialization CreateDataLoggerInitialization()
     {
         Signal<(string? Name, IList<double>? Value, int Axis, int NPoints)> dataLoggerSubject = new();
         return new(null, null, dataLoggerSubject, null, new DataLoggerUI(_chart.MauiPlot1vm!, dataLoggerSubject, _color));
     }
 
-    /// <summary>Creates streamer adapter state.</summary>
-    /// <returns>The initialized adapter state.</returns>
+    /// <summary>Creates the data feed and UI element for a streamer series, which shows a fixed number of the latest samples.</summary>
+    /// <returns>The streamer data feed and its UI element.</returns>
     private PlotAdapterInitialization CreateStreamerInitialization()
     {
         Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)> streamerSubject = new();
@@ -253,8 +257,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
                 _color));
     }
 
-    /// <summary>Ensures the shared chart X axis matches the incoming series.</summary>
-    /// <param name="axisKind">The incoming X-axis interpretation.</param>
+    /// <summary>Switches the shared chart X axis between date and numeric forms when the incoming series needs it.</summary>
+    /// <param name="axisKind">The way the incoming X values are read.</param>
     private void ConfigureXAxis(PlotXAxisKind axisKind)
     {
         var isDateTime = axisKind is PlotXAxisKind.OADate or PlotXAxisKind.Ticks;
@@ -276,13 +280,14 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Throws when the adapter has been disposed.</summary>
+    /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void EnsureNotDisposed() =>
         ThrowHelper.ThrowIfDisposed(Volatile.Read(ref _disposed) != 0, this);
 
-    /// <summary>Applies clear semantics for clear and replace updates.</summary>
-    /// <param name="update">The update value.</param>
-    /// <returns><see langword="true"/> when the update was a terminal clear.</returns>
+    /// <summary>Clears the series when the update is a clear or a replace.</summary>
+    /// <param name="update">The incoming update.</param>
+    /// <returns><see langword="true"/> for a clear, which needs no further work; otherwise, <see langword="false"/>.</returns>
     private bool TryApplyClear(ReactivePlotUpdate update) =>
         update.Kind switch
         {
@@ -291,17 +296,17 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
             _ => false,
         };
 
-    /// <summary>Applies a non-clear plot update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Sends the update data to the series in the way its plot type needs.</summary>
+    /// <param name="update">An update that is not a clear.</param>
     private void ApplyPlotUpdate(ReactivePlotUpdate update)
     {
         var apply = ResolvePlotUpdateApplier();
         apply(update);
     }
 
-    /// <summary>Resolves the update applier for the current plot type.</summary>
-    /// <returns>The update applier.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Selects the method that applies updates for the current plot type.</summary>
+    /// <returns>The method that applies an update.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="PlotType"/> is not supported by the MAUI adapter.</exception>
     private Action<ReactivePlotUpdate> ResolvePlotUpdateApplier() =>
         PlotType switch
         {
@@ -317,15 +322,15 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
                 "The plot type is not supported by the MAUI adapter."),
         };
 
-    /// <summary>Applies a signal XY update after preparing snapshot values.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Combines the update with the kept points and draws them as a signal XY series.</summary>
+    /// <param name="update">The incoming update.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ApplySignalXySnapshot(ReactivePlotUpdate update) =>
         ApplySignalXy(PrepareSnapshotUpdate(update));
 
-    /// <summary>Renders a retained snapshot using one of the extended CrissCross.Plot chart types.</summary>
-    /// <param name="update">The source update.</param>
-    /// <exception cref="InvalidOperationException">Thrown when <c>_chart.MauiPlot1vm?.Plot</c> is <see langword="null"/>.</exception>
+    /// <summary>Redraws the kept points as a line, step line, area, bar, stem or points series, replacing the earlier drawing.</summary>
+    /// <param name="update">The incoming update.</param>
+    /// <exception cref="InvalidOperationException">The chart has no MAUI plot, or the plot type is not one of the listed chart types.</exception>
     private void ApplySnapshot(ReactivePlotUpdate update)
     {
         var snapshot = PrepareSnapshotUpdate(update);
@@ -348,8 +353,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         SetLegendText(_snapshotPlottable, _settings.SeriesLabel, snapshot.Style?.ShowInLegend ?? true);
     }
 
-    /// <summary>Applies immutable styling to the active series.</summary>
-    /// <param name="style">The optional series style.</param>
+    /// <summary>Applies a style to the active series.</summary>
+    /// <param name="style">The series style, or <see langword="null"/> to leave the series unchanged.</param>
     private void ApplyStyle(ReactivePlotSeriesStyle? style)
     {
         if (style is null)
@@ -399,8 +404,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Updates settings on a UI-backed series.</summary>
-    /// <param name="style">The effective style.</param>
+    /// <summary>Copies the settings and style to the series UI element, if the series has one.</summary>
+    /// <param name="style">The style to apply.</param>
     private void ApplyUiSettings(ReactivePlotSeriesStyle style)
     {
         if (_ui is null)
@@ -431,9 +436,9 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Preserves edits made through the existing external series selector.</summary>
-    /// <param name="sender">The chart settings.</param>
-    /// <param name="args">The changed property.</param>
+    /// <summary>Saves visibility and crosshair changes made on the series UI element to the series settings.</summary>
+    /// <param name="sender">The chart settings that changed.</param>
+    /// <param name="args">The details that name the changed property.</param>
     private void UiSettingsChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (_applyingSettings || !_settingsInitialized || _ui is null)
@@ -454,9 +459,9 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         _settings.IsCrossHairVisible = _ui.ChartSettings.IsCrossHairVisible;
     }
 
-    /// <summary>Refreshes presentation immediately when settings change.</summary>
-    /// <param name="sender">The settings instance.</param>
-    /// <param name="args">The changed property.</param>
+    /// <summary>Restyles and redraws the series as soon as its settings change.</summary>
+    /// <param name="sender">The series settings that changed.</param>
+    /// <param name="args">The details that name the changed property.</param>
     private void SettingsChanged(object? sender, PropertyChangedEventArgs args)
     {
         lock (_plotSync)
@@ -477,9 +482,9 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Updates static feeds when the global display window changes.</summary>
-    /// <param name="sender">The chart view model.</param>
-    /// <param name="args">The changed property.</param>
+    /// <summary>Redraws the series when the chart-wide point limit changes, without waiting for new data.</summary>
+    /// <param name="sender">The chart view model that changed.</param>
+    /// <param name="args">The details that name the changed property.</param>
     private void ChartSettingsChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName is not (nameof(LiveChartViewModel.NumberPointsPlotted) or nameof(LiveChartViewModel.UseFixedNumberOfPoints)))
@@ -496,7 +501,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Redraws retained snapshot data without awaiting another source emission.</summary>
+    /// <summary>Redraws the kept data without waiting for the source to send more. It does nothing when no data is kept.</summary>
     private void ReapplyRetainedData()
     {
         if (_retainedX.Count == 0 || Volatile.Read(ref _disposed) != 0)
@@ -519,7 +524,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         AssignAxis(Key.Axis);
     }
 
-    /// <summary>Enforces the editable retained point limit on logger-backed series.</summary>
+    /// <summary>Removes the oldest points above the point limit from signal and data logger series.</summary>
     private void TrimUiPoints()
     {
         var maximum = GetPointLimit();
@@ -543,14 +548,15 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         logger.Data.Coordinates.RemoveRange(0, logger.Data.Coordinates.Count - maximum);
     }
 
-    /// <summary>Resolves the tightest configured presentation point limit.</summary>
-    /// <returns>The active point limit.</returns>
+    /// <summary>Finds the smallest point limit set by the series and, when it uses a fixed number of points, by the chart.</summary>
+    /// <returns>The largest number of points to show, or <see cref="int.MaxValue"/> when there is no limit.</returns>
     private int GetPointLimit() => _chart.UseFixedNumberOfPoints
         ? Math.Min(_settings.MaxPoints ?? int.MaxValue, Math.Max(1, _chart.NumberPointsPlotted))
         : _settings.MaxPoints ?? int.MaxValue;
 
-    /// <summary>Applies line, marker, and legend settings to existing UI series.</summary>
-    /// <param name="style">The effective series style.</param>
+    /// <summary>Applies visibility, color, line, marker, legend and streamer settings to the item drawn by the series UI element.</summary>
+    /// <param name="style">The style to apply.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The streamer view mode is not a known value.</exception>
     private void ApplyUiStyle(ReactivePlotSeriesStyle style)
     {
         var plottable = _ui?.GetPlottable();
@@ -576,8 +582,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         SetUiLegendText(plottable, _settings.SeriesLabel, style.ShowInLegend);
     }
 
-    /// <summary>Applies the fixed-buffer stream view and sample interval.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
+    /// <summary>Applies the sample period, buffer size and view mode to a streamer series. Changing the buffer size empties the buffer.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The streamer view mode is not a known value.</exception>
     private void ApplyStreamerSettings()
     {
         if (_ui is not StreamerUI { PlotLine: { } streamer })
@@ -603,16 +609,16 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         apply();
     }
 
-    /// <summary>Applies a signal update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Sends an update to the signal series, creating its UI element when needed.</summary>
+    /// <param name="update">The incoming update.</param>
     private void ApplySignal(ReactivePlotUpdate update)
     {
         EnsureSignalUi(update.XAxisKind);
         _signalSubject?.OnNext((update.Key.Name, CopyToList(update.Y), CopyToList(update.X), update.Key.Axis));
     }
 
-    /// <summary>Applies a scatter update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Combines the update with the kept points and shows them in the scatter series.</summary>
+    /// <param name="update">The incoming update.</param>
     private void ApplyScatter(ReactivePlotUpdate update)
     {
         var scatterUpdate = PrepareSnapshotUpdate(update);
@@ -625,20 +631,20 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         scatter.InsertData(CopyToList(scatterUpdate.X), CopyToList(scatterUpdate.Y));
     }
 
-    /// <summary>Applies a data logger update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Sends the Y values and the point limit to the data logger series.</summary>
+    /// <param name="update">The incoming update.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ApplyDataLogger(ReactivePlotUpdate update) =>
         _dataLoggerSubject?.OnNext(
             (update.Key.Name, CopyToList(update.Y), update.Key.Axis, Math.Min(update.MaxPoints ?? int.MaxValue, GetPointLimit())));
 
-    /// <summary>Applies a streamer update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Sends the update values to the streamer series.</summary>
+    /// <param name="update">The incoming update.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ApplyStreamer(ReactivePlotUpdate update) =>
         _streamerSubject?.OnNext((update.Key.Name, CopyToList(update.Y), CopyToList(update.X), update.Key.Axis));
 
-    /// <summary>Handles the AddUi operation.</summary>
+    /// <summary>Adds the current UI element to the chart, watches its settings and assigns its Y axis.</summary>
     private void AddUi()
     {
         if (_ui is null)
@@ -652,8 +658,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         AssignAxis(Key.Axis);
     }
 
-    /// <summary>Handles the EnsureSignalUi operation.</summary>
-    /// <param name="axisKind">The X-axis kind value.</param>
+    /// <summary>Creates the signal UI element, or replaces it when the X-axis kind changes.</summary>
+    /// <param name="axisKind">The way the X values are read.</param>
     private void EnsureSignalUi(PlotXAxisKind axisKind)
     {
         if (_ui is SignalUI && _signalXAxisKind == axisKind)
@@ -686,9 +692,9 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         AddUi();
     }
 
-    /// <summary>Handles the PrepareSnapshotUpdate operation.</summary>
-    /// <param name="update">The update value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Adds the points of an append or replace update to the kept points and drops the oldest ones above the series limit.</summary>
+    /// <param name="update">The incoming update.</param>
+    /// <returns>The update with the latest kept points up to the point limit. Other kinds of update come back unchanged.</returns>
     private ReactivePlotUpdate PrepareSnapshotUpdate(ReactivePlotUpdate update)
     {
         if (update.Kind == ReactivePlotUpdateKind.Replace || _incomingSnapshot)
@@ -719,8 +725,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         };
     }
 
-    /// <summary>Handles the ApplySignalXy operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Creates the signal XY UI element on first use, or replaces its data on later updates.</summary>
+    /// <param name="update">The update that holds the points to show.</param>
     private void ApplySignalXy(ReactivePlotUpdate update)
     {
         if (_ui is not SignalXY_UI signalXy)
@@ -737,8 +743,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         signalXy.PlotLine!.Data = new SignalXYSourceDoubleArray(CopyToArray(update.X), CopyToArray(update.Y));
     }
 
-    /// <summary>Handles the ApplyClear operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Removes the kept and drawn data of the series and redraws the chart.</summary>
+    /// <param name="update">The update that asked for the clear. Its key names the Y axis.</param>
     private void ApplyClear(ReactivePlotUpdate update)
     {
         _retainedX.Clear();
@@ -751,24 +757,24 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         _chart.MauiPlot1vm?.Refresh();
     }
 
-    /// <summary>Applies a clear operation and returns the requested result.</summary>
-    /// <param name="update">The update value.</param>
-    /// <param name="result">The result to return.</param>
-    /// <returns>The supplied result.</returns>
+    /// <summary>Clears the series and returns a value chosen by the caller.</summary>
+    /// <param name="update">The update that asked for the clear.</param>
+    /// <param name="result">The value to return.</param>
+    /// <returns>The value of <paramref name="result"/>.</returns>
     private bool ApplyClear(ReactivePlotUpdate update, bool result)
     {
         ApplyClear(update);
         return result;
     }
 
-    /// <summary>Clears the current UI element.</summary>
+    /// <summary>Removes the data from the current UI element, if there is one.</summary>
     private void ClearUi()
     {
         var clear = ResolveClearUiAction();
         clear?.Invoke();
     }
 
-    /// <summary>Resolves the clear action for the current UI element.</summary>
+    /// <summary>Selects the action that clears the current UI element.</summary>
     /// <returns>The clear action, or <see langword="null"/> when no UI element is active.</returns>
     private Action? ResolveClearUiAction() =>
         _ui switch
@@ -781,8 +787,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
             _ => null,
         };
 
-    /// <summary>Clears a streamer UI element.</summary>
-    /// <param name="streamer">The streamer UI element.</param>
+    /// <summary>Replaces the streamer buffer with zeros. The new size is the chart point count, with a minimum of one.</summary>
+    /// <param name="streamer">The streamer UI element to clear.</param>
     private void ClearStreamer(StreamerUI streamer)
     {
         if (streamer.PlotLine?.Data is null)
@@ -793,8 +799,8 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         streamer.PlotLine.Data = new(new double[Math.Max(1, _chart.NumberPointsPlotted)]);
     }
 
-    /// <summary>Handles the AssignAxis operation.</summary>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Attaches the series to a Y axis and to the chart X axis. The first assignment also makes the Y axis visible.</summary>
+    /// <param name="axis">The zero-based Y axis index. An index outside the Y axis list is ignored.</param>
     private void AssignAxis(int axis)
     {
         if (axis < 0 || axis >= _chart.YAxisList.Count)
@@ -827,7 +833,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         plottable.Axes.XAxis = _chart.XAxis1;
     }
 
-    /// <summary>Removes the current snapshot plottable from the underlying plot.</summary>
+    /// <summary>Removes the current snapshot drawing from the plot, if there is one.</summary>
     private void RemoveSnapshotPlottable()
     {
         if (_snapshotPlottable is null)
@@ -839,7 +845,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         _snapshotPlottable = null;
     }
 
-    /// <summary>Adds the UI element when the current plot type owns one.</summary>
+    /// <summary>Adds the UI element to the chart when the plot type created one.</summary>
     private void AddUiIfPresent()
     {
         if (_ui is null)
@@ -850,12 +856,12 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         AddUi();
     }
 
-    /// <summary>Stores the constructor output for plot-type specific adapter state.</summary>
-    /// <param name="SignalSubject">The signal subject.</param>
-    /// <param name="ScatterSubject">The scatter subject.</param>
-    /// <param name="DataLoggerSubject">The data logger subject.</param>
-    /// <param name="StreamerSubject">The streamer subject.</param>
-    /// <param name="Ui">The UI plottable.</param>
+    /// <summary>Holds the data feeds and UI element created for a plot type when the adapter is built.</summary>
+    /// <param name="SignalSubject">The signal data feed, or <see langword="null"/> when not used.</param>
+    /// <param name="ScatterSubject">The scatter data feed, or <see langword="null"/> when not used.</param>
+    /// <param name="DataLoggerSubject">The data logger feed, or <see langword="null"/> when not used.</param>
+    /// <param name="StreamerSubject">The streamer data feed, or <see langword="null"/> when not used.</param>
+    /// <param name="Ui">The plot UI element, or <see langword="null"/> when it is not created at the start.</param>
     private sealed record PlotAdapterInitialization(
         Signal<(string? Name, IList<double>? Value, IList<double> X, int Axis)>? SignalSubject,
         Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)>? ScatterSubject,

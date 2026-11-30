@@ -4,11 +4,11 @@
 
 namespace CrissCross.MAUI.Test;
 
-/// <summary>MauiProgram member.</summary>
+/// <summary>Configures and builds the .NET Multi-platform App UI (MAUI) test application.</summary>
 public static class MauiProgram
 {
-    /// <summary>Creates the maui application.</summary>
-    /// <returns>A MauiApp.</returns>
+    /// <summary>Creates the MAUI application that uses <see cref="App"/> and registers the Open Sans regular and semibold fonts.</summary>
+    /// <returns>The built application.</returns>
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();

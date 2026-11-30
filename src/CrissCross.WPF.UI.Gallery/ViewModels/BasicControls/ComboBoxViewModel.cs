@@ -4,6 +4,9 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>ComboBoxViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the gallery page that compares the standard WPF combo box with the CrissCross combo box.
+/// Both examples allow typing and text search. This type adds no members of its own.
+/// </summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class ComboBoxViewModel : RxObject;

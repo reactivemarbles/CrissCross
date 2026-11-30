@@ -4,6 +4,9 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>ButtonsViewModel member.</summary>
+/// <summary>
+/// Represents the view model for the gallery page that shows button controls.
+/// The page includes standard, drop-down, toggle, bezel and gel buttons. This type adds no members of its own.
+/// </summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class ButtonsViewModel : RxObject;

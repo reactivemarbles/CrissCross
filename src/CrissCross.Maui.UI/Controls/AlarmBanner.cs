@@ -16,7 +16,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Presents an inline alarm with reactive acknowledge and close actions.</summary>
+/// <summary>Shows an alarm message inside the page, with buttons to acknowledge or dismiss it.</summary>
 [System.Diagnostics.DebuggerDisplay("AlarmBanner: {IsActive}")]
 public class AlarmBanner : ContentView
 {
@@ -47,16 +47,17 @@ public class AlarmBanner : ContentView
     /// <summary>Spacing between inline actions.</summary>
     private const double ActionSpacing = 8;
 
-    /// <summary>Displays the alarm message.</summary>
+    /// <summary>The label that shows the alarm message.</summary>
     private readonly Label _message = new();
 
-    /// <summary>Hosts the acknowledgement action.</summary>
+    /// <summary>The button that acknowledges the alarm.</summary>
     private readonly Button _acknowledge = new();
 
-    /// <summary>Hosts the close action.</summary>
+    /// <summary>The button that dismisses the alarm.</summary>
     private readonly Button _close = new() { Text = "Dismiss" };
 
     /// <summary>Initializes a new instance of the <see cref="AlarmBanner"/> class.</summary>
+    /// <remarks>The default acknowledge and close commands both hide the banner.</remarks>
     public AlarmBanner()
     {
         var actions = new HorizontalStackLayout { Spacing = ActionSpacing, Children = { _acknowledge, _close } };
@@ -67,67 +68,70 @@ public class AlarmBanner : ContentView
         Refresh();
     }
 
-    /// <summary>Gets or sets a value indicating whether the banner is visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the banner is visible. The default is <see langword="true"/>.</summary>
     public bool IsActive
     {
         get => (bool)GetValue(IsActiveProperty);
         set => SetValue(IsActiveProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the close action is visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the dismiss button may be shown. The default is <see langword="true"/>.</summary>
+    /// <remarks>The button is also hidden when <see cref="CloseCommand"/> is <see langword="null"/>.</remarks>
     public bool IsClosable
     {
         get => (bool)GetValue(IsClosableProperty);
         set => SetValue(IsClosableProperty, value);
     }
 
-    /// <summary>Gets or sets the alarm message.</summary>
+    /// <summary>Gets or sets the alarm message shown in the banner. The default is empty text.</summary>
     public string? Message
     {
         get => (string?)GetValue(MessageProperty);
         set => SetValue(MessageProperty, value);
     }
 
-    /// <summary>Gets or sets the semantic severity.</summary>
+    /// <summary>Gets or sets how serious the alarm is. The default is <see cref="InfoBarSeverity.Error"/>.</summary>
+    /// <remarks>The severity is part of the accessibility description that screen readers use. It does not change the banner colors.</remarks>
     public InfoBarSeverity Severity
     {
         get => (InfoBarSeverity)GetValue(SeverityProperty);
         set => SetValue(SeverityProperty, value);
     }
 
-    /// <summary>Gets or sets the acknowledgement label.</summary>
+    /// <summary>Gets or sets the text on the acknowledge button. The default is "Acknowledge".</summary>
     public string? AcknowledgeText
     {
         get => (string?)GetValue(AcknowledgeTextProperty);
         set => SetValue(AcknowledgeTextProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether acknowledgement is available.</summary>
+    /// <summary>Gets or sets a value indicating whether the acknowledge button may be shown. The default is <see langword="true"/>.</summary>
+    /// <remarks>The button is also hidden when <see cref="AcknowledgeCommand"/> is <see langword="null"/>.</remarks>
     public bool IsAcknowledgeVisible
     {
         get => (bool)GetValue(IsAcknowledgeVisibleProperty);
         set => SetValue(IsAcknowledgeVisibleProperty, value);
     }
 
-    /// <summary>Gets or sets the command that acknowledges the alarm.</summary>
+    /// <summary>Gets or sets the command run by the acknowledge button. The default command hides the banner.</summary>
     public ICommand? AcknowledgeCommand
     {
         get => (ICommand?)GetValue(AcknowledgeCommandProperty);
         set => SetValue(AcknowledgeCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command that dismisses the alarm.</summary>
+    /// <summary>Gets or sets the command run by the dismiss button. The default command hides the banner.</summary>
     public ICommand? CloseCommand
     {
         get => (ICommand?)GetValue(CloseCommandProperty);
         set => SetValue(CloseCommandProperty, value);
     }
 
-    /// <summary>Creates a bindable property that refreshes the composed native view.</summary>
+    /// <summary>Creates a bindable property that updates the banner when its value changes.</summary>
     /// <typeparam name="T">The property value type.</typeparam>
     /// <param name="name">The public property name.</param>
-    /// <param name="defaultValue">The default value.</param>
-    /// <returns>The bindable property definition.</returns>
+    /// <param name="defaultValue">The value used when none is set.</param>
+    /// <returns>The new bindable property.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static BindableProperty CreateProperty<T>(string name, T defaultValue) => BindableProperty.Create(
         name,
@@ -136,7 +140,7 @@ public class AlarmBanner : ContentView
         defaultValue,
         propertyChanged: static (view, _, _) => ((AlarmBanner)view).Refresh());
 
-    /// <summary>Updates the visual and accessibility state from the bindable snapshot.</summary>
+    /// <summary>Updates the visibility, text, buttons and accessibility description from the property values.</summary>
     private void Refresh()
     {
         IsVisible = IsActive;
@@ -149,6 +153,6 @@ public class AlarmBanner : ContentView
         SemanticProperties.SetDescription(this, $"{Severity}: {Message}");
     }
 
-    /// <summary>Completes the default reactive banner action.</summary>
+    /// <summary>Hides the banner. The default commands run this method.</summary>
     private void Dismiss() => IsActive = false;
 }

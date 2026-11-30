@@ -23,22 +23,27 @@ namespace CrissCross.Avalonia;
 #endif
 
 /// <summary>Hosts routed view model navigation content.</summary>
+/// <remarks>
+/// A navigation request resolves a view for a view model and publishes it under the host name.
+/// Call <see cref="Setup"/> so that the host handles the results. A listener may cancel a request before the host completes it.
+/// The host keeps a history of view model types for back navigation.
+/// </remarks>
 [System.Diagnostics.DebuggerDisplay("ViewModelRoutedViewHost: {ViewLocator}")]
 public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IResolvedViewModelRoutedViewHost
 {
-    /// <summary>The can navigate back property.</summary>
+    /// <summary>Identifies the <see cref="CanNavigateBack"/> styled property.</summary>
     public static readonly StyledProperty<bool?> CanNavigateBackProperty = AvaloniaProperty.Register<
         ViewModelRoutedViewHost,
         bool?
     >(nameof(CanNavigateBack));
 
-    /// <summary>The host name property.</summary>
+    /// <summary>Identifies the <see cref="HostName"/> styled property.</summary>
     public static readonly StyledProperty<string?> HostNameProperty = AvaloniaProperty.Register<
         ViewModelRoutedViewHost,
         string?
     >(nameof(HostName));
 
-    /// <summary>The navigate back is enabled property.</summary>
+    /// <summary>Identifies the <see cref="NavigateBackIsEnabled"/> styled property.</summary>
     public static readonly StyledProperty<bool?> NavigateBackIsEnabledProperty = AvaloniaProperty.Register<
         ViewModelRoutedViewHost,
         bool?
@@ -47,37 +52,37 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     /// <summary>The offset from the end of the stack to the previous entry.</summary>
     private const int PreviousEntryOffset = 2;
 
-    /// <summary>Stores the can Navigate Back Subject value.</summary>
+    /// <summary>Publishes changes to whether back navigation is possible.</summary>
     private readonly Signal<bool?> _canNavigateBackSubject = new();
 
     /// <summary>Stores the resolved views in the same order as the public navigation stack.</summary>
     private readonly List<IViewFor?> _navigationViews = [];
 
-    /// <summary>Stores the current View Model value.</summary>
+    /// <summary>Publishes each view model that becomes current.</summary>
     private readonly Signal<INotifiyRoutableViewModel> _currentViewModel = new();
 
-    /// <summary>Stores the active View Model value.</summary>
+    /// <summary>The view model that the latest forward navigation made active.</summary>
     private IRxObject? _activeViewModel;
 
-    /// <summary>Stores the current View value.</summary>
+    /// <summary>The view for the current or pending navigation.</summary>
     private IViewFor? _currentView;
 
-    /// <summary>Stores the last View value.</summary>
+    /// <summary>The view that was current before the latest forward navigation request.</summary>
     private IViewFor? _lastView;
 
-    /// <summary>Stores the navigate Back value.</summary>
+    /// <summary>Whether the pending navigation goes back.</summary>
     private bool _navigateBack;
 
-    /// <summary>Stores the reset Stack value.</summary>
+    /// <summary>Whether the pending navigation clears the history.</summary>
     private bool _resetStack;
 
-    /// <summary>Stores the to View Model value.</summary>
+    /// <summary>The target view model of the latest navigation request.</summary>
     private IRxObject? _toViewModel;
 
     /// <summary>Stores the navigation result subscription.</summary>
     private IDisposable? _navigationResultSubscription;
 
-    /// <summary>Stores the disposed value.</summary>
+    /// <summary>Set to 1 after disposal starts, so that disposal runs only once.</summary>
     private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="ViewModelRoutedViewHost"/> class.</summary>
@@ -105,35 +110,35 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         });
     }
 
-    /// <summary>Gets or sets the view  AppLocator.</summary>
+    /// <summary>Gets or sets the view locator, which finds the view for a view model.</summary>
     /// <value>
-    /// The view  AppLocator.
+    /// The view locator. It starts as the one registered with the application locator, or <see langword="null"/> if none is registered.
     /// </value>
     public IViewLocator? ViewLocator { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
-    /// <value><c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.</value>
+    /// <summary>Gets or sets a value indicating whether the history holds an earlier entry to go back to.</summary>
+    /// <value><c>true</c> if the history has more than one entry; otherwise, <c>false</c> or <see langword="null"/>. The host updates it during navigation.</value>
     public bool? CanNavigateBack
     {
         get => GetValue(CanNavigateBackProperty)!;
         set => SetValue(CanNavigateBackProperty, value);
     }
 
-    /// <summary>Gets the can navigate back observable.</summary>
+    /// <summary>Gets a stream that reports whether back navigation is possible.</summary>
     /// <value>
-    /// The can navigate back observable.
+    /// A stream that sends a value when the host updates <see cref="CanNavigateBack"/> during navigation.
     /// </value>
     public IObservable<bool?> CanNavigateBackObservable => _canNavigateBackSubject;
 
-    /// <summary>Gets the current view model.</summary>
+    /// <summary>Gets a stream of the view models that become current.</summary>
     /// <value>
-    /// The current view model.
+    /// A shared stream that sends each view model that becomes current.
     /// </value>
     public IObservable<INotifiyRoutableViewModel> CurrentViewModel => _currentViewModel.Publish().RefCount();
 
-    /// <summary>Gets or sets the name of the host.</summary>
+    /// <summary>Gets or sets the name of the host, which identifies it for navigation.</summary>
     /// <value>
-    /// The name of the host.
+    /// The name of the host, or an empty string when none is set. Navigation uses <see cref="Name"/> when this value is blank.
     /// </value>
     public string HostName
     {
@@ -152,9 +157,10 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         set => base.Name = value;
     }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
+    /// <summary>Gets or sets a value indicating whether back navigation is enabled.</summary>
     /// <value>
-    ///   <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
+    ///   <c>true</c> if back navigation is enabled; otherwise, <c>false</c> or <see langword="null"/>. The default is <see langword="null"/>.
+    ///   <see cref="NavigateBack"/> requires <c>true</c>. <see cref="Refresh"/> trims the history only when the value is <c>false</c>.
     /// </value>
     public bool? NavigateBackIsEnabled
     {
@@ -162,15 +168,15 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         set => SetValue(NavigateBackIsEnabledProperty, value);
     }
 
-    /// <summary>Gets the navigation stack.</summary>
+    /// <summary>Gets the navigation stack, which is the history of visited view models.</summary>
     /// <value>
-    /// The navigation stack.
+    /// The view model types in visit order. The last entry is the newest.
     /// </value>
     public ObservableCollection<Type?> NavigationStack { get; } = [];
 
-    /// <summary>Gets a value indicating whether [requires setup].</summary>
+    /// <summary>Gets a value indicating whether the host needs a call to <see cref="Setup"/>.</summary>
     /// <value>
-    /// <c>true</c> if [requires setup]; otherwise, <c>false</c>.
+    /// Always <c>true</c>.
     /// </value>
     public bool RequiresSetup => true;
 
@@ -184,7 +190,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     /// </remarks>
     protected override Type StyleKeyOverride => typeof(ReactiveTransitioningContentControl);
 
-    /// <summary>Clears the history.</summary>
+    /// <summary>Clears the navigation history. The view on screen does not change, and no back navigation notice is sent.</summary>
     public void ClearHistory()
     {
         NavigationStack.Clear();
@@ -193,17 +199,19 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
 
     /// <summary>Navigates a view model instance whose type is known at compile time.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="contract">The name that picks one of several views for the view model, or <see langword="null"/> for the default view.</param>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be <see langword="null"/>.</param>
+    /// <exception cref="ArgumentException">Neither <see cref="HostName"/> nor <see cref="Name"/> is set.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => NavigateTyped(viewModel, contract, parameter);
 
-    /// <summary>Navigates the ViewModel contract.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <summary>Navigates to a view model instance, finding its view from its runtime type.</summary>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="contract">The name that picks one of several views for the view model, or <see langword="null"/> for the default view.</param>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be <see langword="null"/>.</param>
+    /// <exception cref="ArgumentException">Neither <see cref="HostName"/> nor <see cref="Name"/> is set.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
@@ -212,8 +220,10 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     public void Navigate(IRxObject viewModel, string? contract, object? parameter) =>
         NavigateRuntime(viewModel, contract, parameter);
 
-    /// <summary>Navigates the resolved ViewModel/View pair.</summary>
-    /// <param name="resolution">The resolved navigation pair.</param>
+    /// <summary>Navigates to a view model and view pair that has already been resolved.</summary>
+    /// <param name="resolution">The resolved view model, view and navigation parameter.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="resolution"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Neither <see cref="HostName"/> nor <see cref="Name"/> is set.</exception>
     public void Navigate(NavigationResolution resolution)
     {
         ThrowHelper.ThrowIfNull(resolution, nameof(resolution));
@@ -222,9 +232,10 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
 
     /// <summary>Navigates a view model instance whose type is known at compile time and resets history.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="contract">The name that picks one of several views for the view model, or <see langword="null"/> for the default view.</param>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be <see langword="null"/>.</param>
+    /// <exception cref="ArgumentException">Neither <see cref="HostName"/> nor <see cref="Name"/> is set.</exception>
     public void NavigateAndReset<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject
     {
@@ -232,10 +243,11 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         NavigateTyped(viewModel, contract, parameter);
     }
 
-    /// <summary>Navigates the and reset.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <summary>Navigates to a view model instance by its runtime type and resets history.</summary>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="contract">The name that picks one of several views for the view model, or <see langword="null"/> for the default view.</param>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be <see langword="null"/>.</param>
+    /// <exception cref="ArgumentException">Neither <see cref="HostName"/> nor <see cref="Name"/> is set.</exception>
     [RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
     [RequiresUnreferencedCode(
@@ -246,8 +258,10 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         NavigateRuntime(viewModel, contract, parameter);
     }
 
-    /// <summary>Navigates the resolved ViewModel/View pair and resets history.</summary>
-    /// <param name="resolution">The resolved navigation pair.</param>
+    /// <summary>Navigates to a view model and view pair that has already been resolved, and resets history.</summary>
+    /// <param name="resolution">The resolved view model, view and navigation parameter.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="resolution"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">Neither <see cref="HostName"/> nor <see cref="Name"/> is set.</exception>
     public void NavigateAndReset(NavigationResolution resolution)
     {
         ThrowHelper.ThrowIfNull(resolution, nameof(resolution));
@@ -255,9 +269,16 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         NavigateResolved(resolution.ViewModel, resolution.View, resolution.Parameter);
     }
 
-    /// <summary>Navigates back.</summary>
-    /// <param name="parameter">The parameter.</param>
-    /// <returns>The target ViewModel.</returns>
+    /// <summary>Requests navigation to the previous entry in the history.</summary>
+    /// <remarks>
+    /// The request happens only when <see cref="NavigateBackIsEnabled"/> and <see cref="CanNavigateBack"/> are <c>true</c> and the history has more than one entry.
+    /// The previous view model comes from the application locator.
+    /// </remarks>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be <see langword="null"/>.</param>
+    /// <returns>
+    /// The target view model. When no request is made, it is the target of the latest earlier request. It is <see langword="null"/> when there is no target.
+    /// </returns>
+    /// <exception cref="ArgumentException">A request is made and neither <see cref="HostName"/> nor <see cref="Name"/> is set.</exception>
     public IRxObject? NavigateBack(object? parameter = null)
     {
         if (NavigateBackIsEnabled == true && CanNavigateBack == true && NavigationStack.Count > 1)
@@ -291,7 +312,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         return _toViewModel;
     }
 
-    /// <summary>Refreshes this instance.</summary>
+    /// <summary>Shows the current view again if the content is empty. If back navigation is disabled, it keeps only the newest history entry.</summary>
     public void Refresh()
     {
         // Keep existing view
@@ -316,8 +337,11 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         }
     }
 
-    /// <summary>Setups this instance.</summary>
-    /// <exception cref="ArgumentNullException">Navigation Host Name not set.</exception>
+    /// <summary>
+    /// Starts handling navigation results for this host name on the main thread. A repeat call replaces the earlier subscription.
+    /// Nothing is subscribed if no result stream is registered for the name.
+    /// </summary>
+    /// <exception cref="ArgumentException">The navigation host name is not set, because both <see cref="HostName"/> and <see cref="Name"/> are blank.</exception>
     public void Setup()
     {
         var hostName = ResolveHostName();
@@ -336,7 +360,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
             .Subscribe(e => HandleNavigationResult(e, hostName));
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
+    /// <summary>Releases unmanaged and - optionally - managed resources. It also unregisters this navigation host. Later calls do nothing.</summary>
     /// <param name="disposing">Whether managed resources should also be released.</param>
     protected override void Dispose(bool disposing)
     {
@@ -527,7 +551,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     private void NavigateRuntime(IRxObject viewModel, string? contract, object? parameter) =>
         NavigateCore(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter);
 
-    /// <summary>Runs the internal Navigate operation for an already resolved ViewModel/View pair.</summary>
+    /// <summary>Starts navigation for an already resolved view model and view pair.</summary>
     /// <param name="viewModel">The view model.</param>
     /// <param name="view">The resolved view.</param>
     /// <param name="parameter">The navigation parameter.</param>
@@ -567,8 +591,9 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         }
     }
 
-    /// <summary>Runs the resolve Host Name operation.</summary>
+    /// <summary>Returns the host name, first copying <see cref="Name"/> into <see cref="HostName"/> when it is blank.</summary>
     /// <returns>The resolved host name.</returns>
+    /// <exception cref="ArgumentException">Both names are blank.</exception>
     private string ResolveHostName()
     {
         if (string.IsNullOrWhiteSpace(HostName))

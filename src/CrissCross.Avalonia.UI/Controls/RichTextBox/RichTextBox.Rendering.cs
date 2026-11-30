@@ -17,10 +17,10 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the Rendering members for <see cref="RichTextBox"/>.</summary>
+/// <summary>Contains the display, drag and drop and hit testing members of <see cref="RichTextBox"/>.</summary>
 public partial class RichTextBox
 {
-    /// <summary>Provides the UpdateFormattedPresenter member.</summary>
+    /// <summary>Refreshes the document in the formatted and paged views, then updates the display mode.</summary>
     private void UpdateFormattedPresenter()
     {
         if (_formattedPresenter is null)
@@ -52,7 +52,7 @@ public partial class RichTextBox
         UpdateDisplayMode();
     }
 
-    /// <summary>Provides the UpdateDisplayMode member.</summary>
+    /// <summary>Shows the paged view, the editing view or the formatted view to match the layout setting, edit mode and focus.</summary>
     private void UpdateDisplayMode()
     {
         if (_pageScrollViewer is not null)
@@ -145,9 +145,9 @@ public partial class RichTextBox
             _ => _editingTextBox?.IsFocused == true || IsFocused,
         };
 
-    /// <summary>Provides the OnDragOver member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Shows whether the dragged data can be dropped. An event that is already handled is ignored.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The drag event data.</param>
     private void OnDragOver(object? sender, DragEventArgs e)
     {
         if (e.Handled)
@@ -159,9 +159,9 @@ public partial class RichTextBox
         e.Handled = true;
     }
 
-    /// <summary>Provides the OnDrop member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Moves the caret to the drop point and inserts the dropped data.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The drag event data.</param>
     private async void OnDrop(object? sender, DragEventArgs e)
     {
         if (e.Handled)
@@ -182,9 +182,9 @@ public partial class RichTextBox
         e.Handled = true;
     }
 
-    /// <summary>Provides the CanAcceptDropData member.</summary>
-    /// <param name="dataTransfer">The dataTransfer value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Determines whether the editor can accept dragged data.</summary>
+    /// <param name="dataTransfer">The dragged data.</param>
+    /// <returns><see langword="true"/> for text, a supported text file, or a supported image when image drop is enabled, and the control can be edited.</returns>
     private bool CanAcceptDropData(IDataTransfer dataTransfer)
     {
         if (!IsDragDropEnabled || IsReadOnlyInternal)
@@ -221,9 +221,9 @@ public partial class RichTextBox
         return false;
     }
 
-    /// <summary>Provides the TryInsertDropDataAsync member.</summary>
-    /// <param name="dataTransfer">The dataTransfer value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Inserts dropped files, or dropped text when there are no files.</summary>
+    /// <param name="dataTransfer">The dropped data.</param>
+    /// <returns>A task that gives <see langword="true"/> when at least one item was inserted.</returns>
     private async Task<bool> TryInsertDropDataAsync(IDataTransfer dataTransfer)
     {
         var files = dataTransfer.TryGetFiles();
@@ -253,9 +253,9 @@ public partial class RichTextBox
         return TryDropText(dataTransfer.TryGetText());
     }
 
-    /// <summary>Provides the TryDropStorageFileAsync member.</summary>
-    /// <param name="file">The file value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Inserts a dropped image file or UTF-8 text file. A text file larger than <see cref="MaxDroppedTextFileBytes"/> is rejected.</summary>
+    /// <param name="file">The dropped file.</param>
+    /// <returns>A task that gives <see langword="true"/> when the content was inserted.</returns>
     private async Task<bool> TryDropStorageFileAsync(IStorageFile file)
     {
         var path = RichTextHelpers.GetStorageItemPath(file);
@@ -287,8 +287,8 @@ public partial class RichTextBox
         return Encoding.UTF8.GetByteCount(text) <= MaxDroppedTextFileBytes && TryDropText(text);
     }
 
-    /// <summary>Provides the MoveSelectionToDropPoint member.</summary>
-    /// <param name="point">The point value.</param>
+    /// <summary>Moves the caret to the document position nearest a drop point.</summary>
+    /// <param name="point">The drop point in control coordinates.</param>
     private void MoveSelectionToDropPoint(Point point)
     {
         var position = GetPositionFromPoint(point, snapToText: true);
@@ -300,10 +300,10 @@ public partial class RichTextBox
         Select(position.Offset, 0);
     }
 
-    /// <summary>Provides the TryGetRenderedDocumentOffsetFromPoint member.</summary>
-    /// <param name="point">The point value.</param>
-    /// <param name="offset">The offset value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Tries to find the document position at a point by using the text layout that is on screen.</summary>
+    /// <param name="point">The point in control coordinates.</param>
+    /// <param name="offset">The document position. Use it only when the method returns <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when a position was found.</returns>
     private bool TryGetRenderedDocumentOffsetFromPoint(Point point, out int offset)
     {
         offset = 0;
@@ -337,11 +337,11 @@ public partial class RichTextBox
         return TryHitTestTextLayout(_formattedPresenter, point, out offset);
     }
 
-    /// <summary>Provides the TryHitTestTextLayout member.</summary>
-    /// <param name="visual">The visual value.</param>
-    /// <param name="point">The point value.</param>
-    /// <param name="offset">The offset value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Tests a point against the text layout of a view.</summary>
+    /// <param name="visual">The text view, or <see langword="null"/>.</param>
+    /// <param name="point">The point in control coordinates.</param>
+    /// <param name="offset">The nearest document position, or 0 when there is no usable text layout.</param>
+    /// <returns><see langword="true"/> when the point is inside the text or the view.</returns>
     private bool TryHitTestTextLayout(Visual? visual, Point point, out int offset)
     {
         offset = 0;
@@ -370,8 +370,8 @@ public partial class RichTextBox
         return hitTest.IsInside || new Rect(visual.Bounds.Size).Contains(translatedPoint.Value);
     }
 
-    /// <summary>Provides the GetTextHitTestBounds member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Gets the area used to test whether a point is on the content.</summary>
+    /// <returns>The bounds of the editing or formatted view. Without either view, the control size or an estimate.</returns>
     private Rect GetTextHitTestBounds()
     {
         if (_editingTextBox is not null)
@@ -392,10 +392,10 @@ public partial class RichTextBox
         return new(0, 0, width, height);
     }
 
-    /// <summary>Provides the EstimateDocumentOffsetFromPoint member.</summary>
-    /// <param name="point">The point value.</param>
-    /// <param name="bounds">The bounds value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Estimates the document position at a point from average character and line sizes.</summary>
+    /// <param name="point">The point in control coordinates.</param>
+    /// <param name="bounds">The content area.</param>
+    /// <returns>The estimated plain text position.</returns>
     private int EstimateDocumentOffsetFromPoint(Point point, in Rect bounds)
     {
         var text = Document.PlainText;
@@ -438,14 +438,14 @@ public partial class RichTextBox
         return Document.Length;
     }
 
-    /// <summary>Provides the GetEstimatedCharacterWidth member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Estimates the width of one character from the font size.</summary>
+    /// <returns>The width, at least 1.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private double GetEstimatedCharacterWidth() =>
         Math.Max(1, FontSize > 0 ? FontSize * CharacterWidthFontScale : DefaultCharacterWidth);
 
-    /// <summary>Provides the GetEstimatedLineHeight member.</summary>
-    /// <returns>The result.</returns>
+    /// <summary>Estimates the height of one line from the font size.</summary>
+    /// <returns>The height, at least 1.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private double GetEstimatedLineHeight() =>
         Math.Max(1, FontSize > 0 ? FontSize * LineHeightFontScale : DefaultLineHeight);

@@ -15,13 +15,12 @@ namespace CrissCross.WPF.Plot;
 #endif
 
 /// <summary>
-/// Provides a user interface component for displaying and interacting with a crosshair overlay on a plot, supporting
-/// features such as autoscaling, manual scaling, and dynamic coordinate tracking.
+/// Shows a draggable crosshair on a WPF plot. A crosshair is a pair of lines, one horizontal and one vertical, that cross at one point.
+/// The class also stores automatic and manual scaling settings, and can show pointer coordinates in the marker label.
 /// </summary>
-/// <remarks>This class is intended for use with Windows platforms and integrates with WpfPlot to visualize
-/// crosshair markers and coordinate information. It supports both numeric and date/time axes, and can subscribe to
-/// coordinate updates for interactive crosshair movement. Thread safety is not guaranteed; ensure that interactions
-/// with UI elements occur on the appropriate thread.</remarks>
+/// <remarks>This class runs only on Windows. It supports number and date and time X axes.
+/// It can subscribe to a stream of pointer coordinates, which updates the label text.
+/// Thread safety is not guaranteed, so use the correct thread for user interface elements.</remarks>
 [System.Diagnostics.DebuggerDisplay("Crosshair_UI: {Plot}")]
 [SupportedOSPlatform("windows")]
 public partial class Crosshair_UI : RxObject, IPlottableUI
@@ -38,56 +37,58 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     /// <summary>Provides the local clock used to initialize date/time crosshairs.</summary>
     private readonly TimeProvider _timeProvider;
 
-    /// <summary>Stores the chart settings value.</summary>
+    /// <summary>The appearance and state settings of the crosshair, including its marker and label.</summary>
     [Reactive]
     private ChartObjects _chartSettings;
 
-    /// <summary>Stores the auto scale value.</summary>
+    /// <summary>Whether automatic scaling is enabled. This class stores the value but does not scale the plot.</summary>
     [Reactive]
     private bool _autoScale;
 
-    /// <summary>Stores the manual scale value.</summary>
+    /// <summary>Whether manual scaling is enabled. This class stores the value but does not scale the plot.</summary>
     [Reactive]
     private bool _manualScale;
 
-    /// <summary>Stores the mode value.</summary>
+    /// <summary>The mode number of the plot item. This class does not read it.</summary>
     [Reactive]
     private int _mode;
 
-    /// <summary>Stores the number points plotted value.</summary>
+    /// <summary>The number of points to show. This class does not read it, because a crosshair has no data series.</summary>
     [Reactive]
     private int _numberPointsPlotted;
 
-    /// <summary>Stores the use fixed number of points value.</summary>
+    /// <summary>Whether to limit the plot to a fixed number of points. This class does not read it.</summary>
     [Reactive]
     private bool _useFixedNumberOfPoints;
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class, configuring crosshair display and
-    /// marker behavior for the. specified plot with customizable appearance and scaling options.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// The X axis holds numbers, automatic scaling is on, manual scaling is off, and no pointer stream is used.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
+    /// <param name="color">The name of the crosshair color, such as "Blue".</param>
     public Crosshair_UI(WpfPlot plot, (string? Name, int Axis) data, string color)
         : this(plot, data, color, false)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// Automatic scaling is on, manual scaling is off, and no pointer stream is used.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
+    /// <param name="color">The name of the crosshair color, such as "Blue".</param>
+    /// <param name="isXAxisDateTime"><c>true</c> if the X axis holds dates and times; otherwise, <c>false</c>.</param>
     public Crosshair_UI(WpfPlot plot, (string? Name, int Axis) data, string color, bool isXAxisDateTime)
         : this(plot, data, color, isXAxisDateTime, true)
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// Automatic scaling is on and manual scaling is off.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
+    /// <param name="color">The name of the crosshair color, such as "Blue".</param>
+    /// <param name="isXAxisDateTime"><c>true</c> if the X axis holds dates and times; otherwise, <c>false</c>.</param>
+    /// <param name="coordinatesObs">The stream of pointer positions that updates the label text, or null for none.</param>
     public Crosshair_UI(
         WpfPlot plot,
         (string? Name, int Axis) data,
@@ -98,12 +99,13 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.
+    /// Manual scaling is off and no pointer stream is used.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
+    /// <param name="color">The name of the crosshair color, such as "Blue".</param>
+    /// <param name="isXAxisDateTime"><c>true</c> if the X axis holds dates and times; otherwise, <c>false</c>.</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
     public Crosshair_UI(
         WpfPlot plot,
         (string? Name, int Axis) data,
@@ -114,13 +116,13 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. No pointer stream is used.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
+    /// <param name="color">The name of the crosshair color, such as "Blue".</param>
+    /// <param name="isXAxisDateTime"><c>true</c> if the X axis holds dates and times; otherwise, <c>false</c>.</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
     public Crosshair_UI(
         WpfPlot plot,
         (string? Name, int Axis) data,
@@ -132,14 +134,14 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="isXAxisDateTime">The isXAxisDateTime value.</param>
-    /// <param name="autoscale">The autoscale value.</param>
-    /// <param name="manualscale">The manualscale value.</param>
-    /// <param name="coordinatesObs">The coordinatesObs value.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. You choose the scaling settings and the pointer stream.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
+    /// <param name="color">The name of the crosshair color, such as "Blue".</param>
+    /// <param name="isXAxisDateTime"><c>true</c> if the X axis holds dates and times; otherwise, <c>false</c>.</param>
+    /// <param name="autoscale"><c>true</c> to enable automatic scaling; otherwise, <c>false</c>.</param>
+    /// <param name="manualscale"><c>true</c> to enable manual scaling; otherwise, <c>false</c>.</param>
+    /// <param name="coordinatesObs">The stream of pointer positions that updates the label text, or null for none.</param>
     public Crosshair_UI(
         WpfPlot plot,
         (string? Name, int Axis) data,
@@ -152,11 +154,13 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class.</summary>
-    /// <param name="plot">The plot value.</param>
-    /// <param name="data">The data value.</param>
-    /// <param name="color">The color value.</param>
-    /// <param name="options">The crosshair configuration.</param>
+    /// <summary>Initializes a new instance of the <see cref="Crosshair_UI"/> class. It reads the settings from a set of options and adds the crosshair to the plot.
+    /// If the X axis holds dates and a pointer stream is given, the crosshair starts at the current local time. Otherwise it starts at X position 0.</summary>
+    /// <param name="plot">The plot control that shows the crosshair.</param>
+    /// <param name="data">The item name and Y-axis index. The constructor uses only the name.</param>
+    /// <param name="color">The name of the crosshair color, such as "Blue".</param>
+    /// <param name="options">The scaling, X-axis, pointer stream and clock settings. A null clock means the system clock.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     public Crosshair_UI(
         WpfPlot plot,
         (string? Name, int Axis) data,
@@ -205,28 +209,27 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
         }
     }
 
-    /// <summary>Gets or sets the WpfPlot control used for rendering interactive plots within the application.</summary>
+    /// <summary>Gets or sets the WPF plot control that shows the crosshair.</summary>
     public WpfPlot Plot { get; set; }
 
-    /// <summary>Gets or sets the subscription used to observe mouse coordinate changes.</summary>
-    /// <remarks>Dispose the returned object to stop receiving mouse coordinate updates and release resources
-    /// associated with the observation.</remarks>
+    /// <summary>Gets or sets the subscription to the pointer coordinate stream, or null if there is none.</summary>
+    /// <remarks>Dispose the subscription to stop coordinate updates and release its resources.</remarks>
     public IDisposable? MouseCoordinatesObs { get; set; }
 
-    /// <summary>Gets or sets the crosshair line to display on the plot, if any.</summary>
+    /// <summary>Gets or sets the crosshair shown on the plot, or null if none has been created.</summary>
     public Crosshair? PlotLine { get; set; }
 
-    /// <summary>Adds a draggable crosshair to the plot at the specified position and color.</summary>
-    /// <param name="color">The name of the color to use for the crosshair lines and labels. Must be a valid system
-    /// color name.</param>
+    /// <summary>Adds a draggable crosshair in the given color at position (0, 0), and stores it in <see cref="PlotLine"/>.</summary>
+    /// <param name="color">The name of the color for the crosshair lines and the horizontal line label. It must be a valid system color name.</param>
     /// <remarks>The crosshair consists of horizontal and vertical lines that can be dragged by the user. Both
     /// lines display a label with a customizable background color. If an invalid color name is provided, the crosshair
     /// may not display as intended.</remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void CreateCrosshair(string color) => CreateCrosshair(color, 0.0);
 
-    /// <summary>Adds a draggable crosshair to the plot at the specified position and color.</summary>
-    /// <param name="color">The name of the color to use for the crosshair lines and labels.</param>
+    /// <summary>Adds a draggable crosshair in the given color at an X position and Y position 0, and stores it in <see cref="PlotLine"/>.
+    /// Both line labels show "Click and drag me" on a white background.</summary>
+    /// <param name="color">The name of the color for the crosshair lines and the horizontal line label.</param>
     /// <param name="position">The horizontal position, in plot coordinates.</param>
     public void CreateCrosshair(string color, double position)
     {
@@ -248,8 +251,8 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
         PlotLine.LineColor = CrissCross.Plot.Color.FromColor(System.Drawing.Color.FromName(color));
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <summary>Releases unmanaged resources and, optionally, the chart settings and the pointer subscription.</summary>
+    /// <param name="disposing"><c>true</c> to release managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
     protected override void Dispose(bool disposing)
     {
         if (!disposing)
@@ -264,7 +267,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
         base.Dispose(disposing);
     }
 
-    /// <summary>Creates configuration from the legacy scalar constructor arguments.</summary>
+    /// <summary>Creates crosshair options from separate constructor arguments. The options use the system clock.</summary>
     /// <param name="isXAxisDateTime">A value indicating whether the X-axis represents date/time values.</param>
     /// <param name="autoScale">A value indicating whether automatic scaling is enabled.</param>
     /// <param name="manualScale">A value indicating whether manual scaling is enabled.</param>

@@ -7,11 +7,11 @@ using CrissCross.WPF.UI.Gallery.ViewModels;
 
 namespace CrissCross.WPF.UI.Gallery.Views;
 
-/// <summary>Interaction logic for ComboBoxView.xaml.</summary>
+/// <summary>Represents the gallery page that compares editable WPF and CrissCross <c>ComboBox</c> controls with text search turned on.</summary>
 [System.Diagnostics.DebuggerDisplay("ComboBoxView: {BindingRoot}")]
 public partial class ComboBoxView : IViewFor<ComboBoxViewModel>
 {
-    /// <summary>The view model dependency property.</summary>
+    /// <summary>Identifies the <see cref="ViewModel"/> dependency property. Its default value is <see langword="null"/>.</summary>
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
         typeof(ComboBoxViewModel),
@@ -21,7 +21,7 @@ public partial class ComboBoxView : IViewFor<ComboBoxViewModel>
     /// <summary>Initializes a new instance of the <see cref="ComboBoxView"/> class.</summary>
     public ComboBoxView() => InitializeComponent();
 
-    /// <summary>Gets the binding root view model.</summary>
+    /// <summary>Gets the same object as <see cref="ViewModel"/>, which the debugger display shows. It can be <see langword="null"/>.</summary>
     public ComboBoxViewModel? BindingRoot => ViewModel;
 
     /// <inheritdoc/>

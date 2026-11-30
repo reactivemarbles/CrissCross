@@ -14,7 +14,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Exports editable table CSS while preserving unedited native formatting.</summary>
+/// <summary>Exports editable table CSS to Word while preserving unedited native formatting. Native formatting is the original Word XML.</summary>
 internal static partial class DocxDocumentConverter
 {
     /// <summary>The original visible CSS stored alongside native properties.</summary>
@@ -233,14 +233,14 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>Parses a percentage without applying font relative units.</summary>
     /// <param name="text">The percentage string.</param>
-    /// <returns>The finite nonnegative percentage.</returns>
+    /// <returns>The finite percentage of zero or more, or <see langword="null"/> if the text is not valid.</returns>
     private static double? TablePercentage(string text) =>
         double.TryParse(text[..^1], NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
         && double.IsFinite(number) && number >= 0 ? number : null;
 
     /// <summary>Parses a nonnegative CSS length.</summary>
     /// <param name="text">The CSS length.</param>
-    /// <returns>The pixel length.</returns>
+    /// <returns>The length in pixels, or <see langword="null"/> if the text is not a supported length.</returns>
     private static double? TableCssLength(string text) =>
         text is "0" or "0px" or "0pt" ? 0 : CssDocumentValues.ParseLength(text, null);
 
@@ -253,13 +253,13 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>Parses a CSS color into the native RGB representation.</summary>
     /// <param name="text">The CSS color.</param>
-    /// <returns>The native color, or null for unsupported values.</returns>
+    /// <returns>The six-digit RGB value, "auto" for a fully transparent color, or <see langword="null"/> for an unsupported or partly transparent color.</returns>
     private static string? TableCssColor(string text) =>
         CssDocumentValues.TryParseColor(text, out var color) ? TableNativeColor(color) : null;
 
     /// <summary>Maps transparent or opaque CSS colors to native RGB.</summary>
     /// <param name="color">The parsed color.</param>
-    /// <returns>The native color.</returns>
+    /// <returns>The six-digit RGB value, "auto" for a fully transparent color, or <see langword="null"/> for a partly transparent color.</returns>
     private static string? TableNativeColor(Color color) => color.A switch
     {
         0 => "auto",
@@ -270,7 +270,7 @@ internal static partial class DocxDocumentConverter
     /// <summary>Expands one through four CSS shorthand components.</summary>
     /// <param name="text">The shorthand declaration.</param>
     /// <param name="index">The side index in CSS order.</param>
-    /// <returns>The applicable component.</returns>
+    /// <returns>The value for that side, or <see langword="null"/> if the text is missing or does not have one to four parts.</returns>
     private static string? TableSideValue(string? text, int index)
     {
         var parts = text?.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -438,7 +438,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="component">The component name.</param>
     /// <param name="index">The side index.</param>
     /// <param name="common">The common value.</param>
-    /// <returns>The applicable component.</returns>
+    /// <returns>The value for that side, or <see langword="null"/> if no declaration supplies one.</returns>
     private static string? TableBorderComponentValue(
         Dictionary<string, string> styles,
         string component,
@@ -471,7 +471,7 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>Maps a CSS border style to its native pattern.</summary>
     /// <param name="text">The CSS style.</param>
-    /// <returns>The native pattern, or null.</returns>
+    /// <returns>The native pattern, or <see langword="null"/> if the text is not a supported border style.</returns>
     private static string? TableBorderPattern(string text) => text.ToLowerInvariant() switch
     {
         "none" or "hidden" => "nil",

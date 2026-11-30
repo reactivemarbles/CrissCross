@@ -18,13 +18,13 @@ namespace CrissCross.Avalonia.UI;
 [System.Diagnostics.DebuggerDisplay("SnackbarService: {DefaultTimeOut}")]
 public class SnackbarService : ISnackbarService
 {
-    /// <summary>Provides the DefaultTimeoutSeconds member.</summary>
+    /// <summary>The initial default timeout, in seconds.</summary>
     private const int DefaultTimeoutSeconds = 5;
 
-    /// <summary>Provides the _presenter member.</summary>
+    /// <summary>The presenter that displays snackbars, or <see langword="null"/> until one is set.</summary>
     private SnackbarPresenter? _presenter;
 
-    /// <summary>Provides the _snackbar member.</summary>
+    /// <summary>The snackbar that every call reuses, or <see langword="null"/> before the first call.</summary>
     private Snackbar? _snackbar;
 
     /// <inheritdoc />
@@ -34,10 +34,15 @@ public class SnackbarService : ISnackbarService
     public void SetSnackbarPresenter(SnackbarPresenter contentPresenter) => _presenter = contentPresenter;
 
     /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">No snackbar presenter has been set.</exception>
     public SnackbarPresenter GetSnackbarPresenter() =>
         _presenter ?? throw new InvalidOperationException("The SnackbarPresenter has not been set.");
 
     /// <inheritdoc />
+    /// <remarks>
+    /// The service reuses one snackbar and shows it at once, ahead of any queue. A zero <paramref name="timeout"/> uses <see cref="DefaultTimeOut"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">No snackbar presenter has been set.</exception>
     public void Show(
         string title,
         string message,

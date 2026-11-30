@@ -9,11 +9,11 @@ using UIKit;
 
 namespace CrissCross.MAUI.Test
 {
-    /// <summary>Program member.</summary>
+    /// <summary>Holds the startup method of the Mac Catalyst test app.</summary>
     public static class Program
     {
-        /// <summary>Defines the entry point of the application.</summary>
-        /// <param name="args">The arguments.</param>
+        /// <summary>Starts the application and uses <see cref="AppDelegate"/> as its application delegate.</summary>
+        /// <param name="args">The command-line arguments, which the method passes to the platform.</param>
         private static void Main(string[] args)
         {
             // if you want to use a different Application Delegate class from "AppDelegate"

@@ -13,7 +13,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Represents a descriptor-driven property inspector surface.</summary>
+/// <summary>A property inspector control that shows and edits the properties described by a <see cref="PropertyGridState"/>.</summary>
 [System.Diagnostics.DebuggerDisplay("PropertyGridLite: {InspectorState}")]
 public class PropertyGridLite : TemplatedControl
 {
@@ -48,48 +48,48 @@ public class PropertyGridLite : TemplatedControl
         ResetCommand = new InspectorCommand(ResetChanges, () => InspectorState?.CanReset == true);
     }
 
-    /// <summary>Gets or sets the shared inspector state projected by the control.</summary>
+    /// <summary>Gets or sets the inspector state that the control shows. The value may be <see langword="null"/>.</summary>
     public PropertyGridState? InspectorState
     {
         get => GetValue(InspectorStateProperty);
         set => SetValue(InspectorStateProperty, value);
     }
 
-    /// <summary>Gets or sets the search text used to filter property descriptors.</summary>
+    /// <summary>Gets or sets the search text used to filter property descriptors (the entries that describe each property).</summary>
     public string? SearchText
     {
         get => GetValue(SearchTextProperty);
         set => SetValue(SearchTextProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when modified properties are committed.</summary>
+    /// <summary>Gets or sets your command that saves modified properties. Its parameter is the filtered <see cref="PropertyGridState"/>.</summary>
     public ICommand? CommitChangesCommand
     {
         get => GetValue(CommitChangesCommandProperty);
         set => SetValue(CommitChangesCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when modified properties are reset.</summary>
+    /// <summary>Gets or sets your command that resets modified properties. Its parameter is <see cref="InspectorState"/>, which may be <see langword="null"/>.</summary>
     public ICommand? ResetChangesCommand
     {
         get => GetValue(ResetChangesCommandProperty);
         set => SetValue(ResetChangesCommandProperty, value);
     }
 
-    /// <summary>Gets the command that commits modified properties.</summary>
+    /// <summary>Gets the command that calls <see cref="CommitChanges"/>. It can run only when the inspector state allows a commit.</summary>
     public ICommand CommitCommand { get; }
 
-    /// <summary>Gets the command that resets modified properties.</summary>
+    /// <summary>Gets the command that calls <see cref="ResetChanges"/>. It can run only when the inspector state allows a reset.</summary>
     public ICommand ResetCommand { get; }
 
     /// <summary>Creates a filtered state snapshot using the current search text.</summary>
-    /// <returns>The filtered state snapshot.</returns>
+    /// <returns>A new state filtered by <see cref="SearchText"/>. It has no descriptors if <see cref="InspectorState"/> is <see langword="null"/>.</returns>
     public PropertyGridState CreateVisibleState() =>
         InspectorState is null
             ? new PropertyGridState(null, SearchText)
             : new PropertyGridState(InspectorState.Descriptors, SearchText, InspectorState.IsCommitting);
 
-    /// <summary>Commits the current inspector state through the configured command hook.</summary>
+    /// <summary>Executes <see cref="CommitChangesCommand"/> with the filtered state, if the command is set and can execute.</summary>
     public void CommitChanges()
     {
         var state = CreateVisibleState();
@@ -101,7 +101,7 @@ public class PropertyGridLite : TemplatedControl
         CommitChangesCommand.Execute(state);
     }
 
-    /// <summary>Resets the current inspector state through the configured command hook.</summary>
+    /// <summary>Executes <see cref="ResetChangesCommand"/> with <see cref="InspectorState"/>, if the command is set and can execute.</summary>
     public void ResetChanges()
     {
         var state = InspectorState;
@@ -113,28 +113,28 @@ public class PropertyGridLite : TemplatedControl
         ResetChangesCommand.Execute(state);
     }
 
-    /// <summary>Provides the InspectorCommand member.</summary>
-    /// <param name="execute">The execute value.</param>
-    /// <param name="canExecute">The canExecute value.</param>
+    /// <summary>A command that runs an action only when a condition allows it.</summary>
+    /// <param name="execute">The action to run.</param>
+    /// <param name="canExecute">The function that states whether the action may run.</param>
     private sealed class InspectorCommand(Action execute, Func<bool> canExecute) : ICommand
     {
-        /// <summary>Provides the _execute member.</summary>
+        /// <summary>The action to run.</summary>
         private readonly Action _execute = execute;
 
-        /// <summary>Provides the documented member.</summary>
+        /// <summary>The function that states whether the action may run.</summary>
         private readonly Func<bool> _canExecute = canExecute;
 
-        /// <summary>Provides the CanExecuteChanged member.</summary>
+        /// <summary>Occurs after the command runs its action.</summary>
         public event EventHandler? CanExecuteChanged;
 
-        /// <summary>Provides the CanExecute member.</summary>
-        /// <param name="parameter">The parameter value.</param>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the command may run.</summary>
+        /// <param name="parameter">The command parameter. The command ignores it.</param>
+        /// <returns><see langword="true"/> if the command may run; otherwise, <see langword="false"/>.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool CanExecute(object? parameter) => _canExecute();
 
-        /// <summary>Provides the Execute member.</summary>
-        /// <param name="parameter">The parameter value.</param>
+        /// <summary>Runs the action and raises <see cref="CanExecuteChanged"/>, if the command may run.</summary>
+        /// <param name="parameter">The command parameter. The command ignores it.</param>
         public void Execute(object? parameter)
         {
             if (!CanExecute(parameter))

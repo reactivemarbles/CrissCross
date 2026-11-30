@@ -15,225 +15,173 @@ namespace CrissCross.Reactive.WPF.Plot;
 namespace CrissCross.WPF.Plot;
 #endif
 
-/// <summary>
-/// Represents a live-updating chart control that displays real-time data streams with customizable axes, legends, and
-/// visualization options.
-/// </summary>
-/// <remarks>LiveChart is designed for scenarios where data changes frequently and needs to be visualized in real
-/// time, such as monitoring signals, logging data, or displaying observables. The control exposes a variety of
-/// dependency properties to configure chart appearance, data sources, and behavior, including support for multiple data
-/// series, axis labeling, and legend positioning. It is intended for use in WPF applications and supports binding to
-/// reactive data sources for dynamic updates.</remarks>
+/// <summary>A Windows Presentation Foundation (WPF) chart control that shows live data, with settings for axes, legends and display.</summary>
+/// <remarks>Use LiveChart when data changes often and must be shown as it arrives. Examples are signal monitoring, data logging and observable
+/// streams. Dependency properties set the chart's appearance, data sources and behaviour. The chart supports several data series, Y-axis labels
+/// and a choice of legend position. A reactive data source can update the chart while it is shown.</remarks>
 public partial class LiveChart
 {
-    /// <summary>
-    /// Identifies the UseFixedNumberOfPoints dependency property, which determines whether the chart uses a fixed
-    /// number of data points for rendering.
-    /// </summary>
-    /// <remarks>This field is typically used when interacting with the WPF property system, such as when
-    /// calling methods like SetValue or GetValue. The default value is <see langword="false"/>.</remarks>
+    /// <summary>Identifies the <see cref="UseFixedNumberOfPoints"/> dependency property, which limits the chart to a fixed number of recent points.</summary>
+    /// <remarks>Use this field with the WPF property system, for example with SetValue or GetValue. The default value is
+    /// <see langword="false"/>.</remarks>
     public static readonly DependencyProperty UseFixedNumberOfPointsProperty = DependencyProperty.Register(
         nameof(UseFixedNumberOfPoints),
         typeof(bool),
         typeof(LiveChart),
         new(false, new(UseFixedNumberOfPointsCallback)));
 
-    /// <summary>
-    /// Identifies the NumberPointsPlotted dependency property, which specifies the maximum number of data points to
-    /// display in the chart.
-    /// </summary>
-    /// <remarks>This field is used when referencing the NumberPointsPlotted property in code, such as for
-    /// data binding or property metadata operations. The default value is 600. Changing this property affects how many
-    /// points are rendered in the chart at any given time.</remarks>
+    /// <summary>Identifies the <see cref="NumberPointsPlotted"/> dependency property, which sets how many recent data points the chart shows.</summary>
+    /// <remarks>Use this field for data binding or property metadata operations. The default value is 600. The limit applies when
+    /// <see cref="UseFixedNumberOfPoints"/> is <see langword="true"/>.</remarks>
     public static readonly DependencyProperty NumberPointsPlottedProperty = DependencyProperty.Register(
         nameof(NumberPointsPlotted),
         typeof(int),
         typeof(LiveChart),
         new(600, new(NumberPointsPlottedCallback)));
 
-    /// <summary>Identifies the dependency property for the displayed chart title.</summary>
-    /// <remarks>This field is typically used when interacting with the LiveChart control's title in XAML or
-    /// when calling methods such as SetValue or GetValue. The default value is a single space character.</remarks>
+    /// <summary>Identifies the <see cref="TitleContent"/> dependency property, which holds the chart title.</summary>
+    /// <remarks>Use this field to set the chart title in XAML, or with methods such as SetValue or GetValue. The default value is a single space
+    /// character. A title of exactly one space hides the title.</remarks>
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(TitleContent),
         typeof(string),
         typeof(LiveChart),
         new(" ", new(TitleCallback)));
 
-    /// <summary>Identifies the dependency property for the chart legend position.</summary>
-    /// <remarks>This field is used when referencing the LegendPosition property in property system
-    /// operations, such as data binding or styling. The default value is LegendPosition.Top.</remarks>
+    /// <summary>Identifies the <see cref="LegendPosition"/> dependency property, which sets where the chart shows its series selector legend.</summary>
+    /// <remarks>Use this field in property system operations, such as data binding or styling. The default value is LegendPosition.Top.</remarks>
     public static readonly DependencyProperty LegendPositionProperty = DependencyProperty.Register(
         nameof(LegendPosition),
         typeof(LegendPosition),
         typeof(LiveChart),
         new(LegendPosition.Top, new(LegendPositionCallback)));
 
-    /// <summary>Identifies the dependency property for the right panel width.</summary>
-    /// <remarks>This property can be used in XAML or code to set or retrieve the width of the right panel.
-    /// Changes to this property will trigger layout updates for the control. The default value is a GridLength of
-    /// 0.</remarks>
+    /// <summary>Identifies the <see cref="RightWidth"/> dependency property, which holds the width of the right panel.</summary>
+    /// <remarks>Use this field to get or set the width of the right panel in XAML or code. A change to the value may update the control's layout.
+    /// The default value is a GridLength of 0.</remarks>
     public static readonly DependencyProperty RightWidthProperty = DependencyProperty.Register(
         nameof(RightWidth),
         typeof(GridLength),
         typeof(LiveChart),
         new(new GridLength(0), new(RightWidthCallback)));
 
-    /// <summary>Identifies the LegendWidth dependency property.</summary>
-    /// <remarks>This field is used to reference the LegendWidth property in property system operations, such
-    /// as data binding or styling within XAML. It is typically used when calling methods that require a
-    /// DependencyProperty identifier.</remarks>
+    /// <summary>Identifies the <see cref="LegendWidth"/> dependency property, which sets the width of the legend on the right of the chart.</summary>
+    /// <remarks>Use this field in property system operations, such as data binding or styling in XAML. Methods that need a DependencyProperty
+    /// identifier take this field.</remarks>
     public static readonly DependencyProperty LegendWidthProperty = DependencyProperty.Register(
         nameof(LegendWidth),
         typeof(double),
         typeof(LiveChart),
         new(new(LegendWidthCallback)));
 
-    /// <summary>Identifies the dependency property for the displayed sample count.</summary>
-    /// <remarks>This field is used when referencing the NSamples property in property system operations, such
-    /// as data binding or property metadata configuration. The default value is 2024.</remarks>
+    /// <summary>Identifies the <see cref="NSamples"/> dependency property, which sets the sample count for streaming series.</summary>
+    /// <remarks>Use this field in property system operations, such as data binding or property metadata configuration. The default value is
+    /// 2024.</remarks>
     public static readonly DependencyProperty NSamplesProperty = DependencyProperty.Register(
         nameof(NSamples),
         typeof(int),
         typeof(LiveChart),
         new(2024, new(NSamplesCallback)));
 
-    /// <summary>Identifies the dependency property for the sampling frequency.</summary>
-    /// <remarks>This field is used when referencing the Frequency property in property system operations,
-    /// such as data binding or property metadata overrides. The default value is 32,000. Changing the Frequency
-    /// property affects how often the LiveChart control samples or updates its data.</remarks>
+    /// <summary>Identifies the <see cref="Frequency"/> dependency property, which sets the sampling frequency for streaming series.</summary>
+    /// <remarks>Use this field in property system operations, such as data binding or property metadata overrides. The default value is 32,000.
+    /// The chart reads the value when it creates streaming series.</remarks>
     public static readonly DependencyProperty FrequencyProperty = DependencyProperty.Register(
         nameof(Frequency),
         typeof(int),
         typeof(LiveChart),
         new(32_000, new(FrequencyCallback)));
 
-    /// <summary>
-    /// Identifies the Observables dependency property, which enables data binding for a collection of observable data
-    /// series in a LiveChart control.
-    /// </summary>
-    /// <remarks>This dependency property allows the LiveChart to bind to an enumerable collection of
-    /// IObservable tuples, where each tuple represents a data series with a string key and a double value. Use this
-    /// property to provide dynamic, real-time data updates to the chart through data binding in XAML or code.</remarks>
+    /// <summary>Identifies the <see cref="Observables"/> dependency property, which holds a collection of observable data series.</summary>
+    /// <remarks>The value is a collection of <see cref="IObservable{T}"/> streams. Each stream sends pairs of a series name and a
+    /// <see cref="double"/> value. Set or bind the property in XAML or code.</remarks>
     public static readonly DependencyProperty ObservablesProperty = DependencyProperty.Register(
         nameof(Observables),
         typeof(IEnumerable<IObservable<(string Name, double Value)>>),
         typeof(LiveChart));
 
-    /// <summary>Identifies the dependency property for normalized reactive plot sources.</summary>
+    /// <summary>Identifies the <see cref="ReactivePlotSources"/> dependency property, which holds the reactive data sources for the chart.</summary>
+    /// <remarks>A new value closes the current connection and connects the new sources. A <see langword="null"/> value only closes the connection.
+    /// The default value is <see langword="null"/>.</remarks>
     public static readonly DependencyProperty ReactivePlotSourcesProperty = DependencyProperty.Register(
         nameof(ReactivePlotSources),
         typeof(IEnumerable<IReactivePlotSource>),
         typeof(LiveChart),
         new(null, new(ReactivePlotSourcesCallback)));
 
-    /// <summary>
-    /// Identifies the SignalObservablesWithTimeStamp dependency property, which enables binding to a collection of
-    /// observables that provide time-stamped signal data for the chart.
-    /// </summary>
-    /// <remarks>Each observable in the collection emits a tuple containing an optional signal name, optional
-    /// X values, Y values, and a time stamp index. This property is typically used to display real-time or historical
-    /// signal data in the chart. The property is intended for use with data binding in XAML or code-behind.</remarks>
+    /// <summary>Identifies the <see cref="SignalObservablesWithTimeStamp"/> dependency property, which holds streams of time-stamped signal data.</summary>
+    /// <remarks>Each stream sends an optional signal name, optional Y values, time stamps for the X axis and a Y-axis index. Use the property to
+    /// show live or past signal data. The chart redraws the series when code calls the property setter. A direct SetValue call or a XAML binding
+    /// stores the value without that redraw.</remarks>
     public static readonly DependencyProperty SignalObservablesWithTimeStampProperty = DependencyProperty.Register(
         nameof(SignalObservablesWithTimeStamp),
         typeof(IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>>),
         typeof(LiveChart));
 
-    /// <summary>
-    /// Identifies the DataLoggerObservablesWithPoints dependency property, which enables binding a collection of
-    /// observables containing data point information to the LiveChart control.
-    /// </summary>
-    /// <remarks>Each observable in the collection provides a tuple containing a series name, a list of data
-    /// point values, and two integer values representing additional metadata. This property is typically used to supply
-    /// dynamic or real-time data to the chart through data binding.</remarks>
+    /// <summary>Identifies the <see cref="DataLoggerObservablesWithPoints"/> dependency property, which holds streams of data logger points.</summary>
+    /// <remarks>Each stream sends an optional series name, optional data values, a Y-axis index and the maximum number of points. A data logger is
+    /// a series that adds new values to the ones it holds. The chart redraws the series when code calls the property setter. A direct SetValue call
+    /// or a XAML binding stores the value without that redraw.</remarks>
     public static readonly DependencyProperty DataLoggerObservablesWithPointsProperty = DependencyProperty.Register(
         nameof(DataLoggerObservablesWithPoints),
         typeof(IEnumerable<IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)>>),
         typeof(LiveChart));
 
-    /// <summary>
-    /// Identifies the DataWithTimeStamp dependency property, which stores a tuple containing optional string data,
-    /// optional and required lists of double values, and an integer value for the LiveChart control.
-    /// </summary>
-    /// <remarks>This property enables data binding, styling, and animation for the associated
-    /// DataWithTimeStamp property in LiveChart. The tuple consists of four elements: a nullable string, a nullable list
-    /// of doubles, a non-nullable list of doubles, and an integer. The property is typically used to represent chart
-    /// data along with associated timestamps and metadata.</remarks>
+    /// <summary>Identifies the <see cref="DataWithTimeStamp"/> dependency property, which holds one time-stamped signal.</summary>
+    /// <remarks>The value has four parts. They are an optional signal name, optional Y values, time stamps for the X axis and a Y-axis index.
+    /// The field supports data binding, styling and animation. The chart redraws the signal when code calls the property setter. A direct SetValue
+    /// call or a XAML binding stores the value without that redraw.</remarks>
     public static readonly DependencyProperty DataWithTimeStampProperty = DependencyProperty.Register(
         nameof(DataWithTimeStamp),
         typeof((string? Name, IList<double>? Value, IList<double> DateTime, int Axis)),
         typeof(LiveChart));
 
-    /// <summary>
-    /// Identifies the SignalWithPoints dependency property, which stores a tuple containing a signal name, optional X
-    /// and Y coordinate lists, and a point count for use in LiveChart visualizations.
-    /// </summary>
-    /// <remarks>This property enables data binding and styling for chart signals that include both metadata
-    /// and point data. The tuple consists of a signal name (string or null), an optional list of X coordinates, a
-    /// required list of Y coordinates, and an integer representing the number of points. The property is intended for
-    /// scenarios where both the signal's identity and its associated data points need to be provided to the chart
-    /// control.</remarks>
+    /// <summary>Identifies the <see cref="SignalWithPoints"/> dependency property, which holds the name, points and Y axis of one signal.</summary>
+    /// <remarks>The value has an optional signal name, an optional list of Y coordinates, a list of X coordinates and a Y-axis index. The field
+    /// supports data binding and styling. The chart redraws the signal when code calls the property setter. A direct SetValue call or a XAML
+    /// binding stores the value without that redraw.</remarks>
     public static readonly DependencyProperty SignalWithPointsProperty = DependencyProperty.Register(
         nameof(SignalWithPoints),
         typeof((string? Name, IList<double>? Value, IList<double> DateTime, int Axis)),
         typeof(LiveChart));
 
-    /// <summary>
-    /// Identifies the SignalsWithPoints dependency property, which represents a collection of signal data points to be
-    /// displayed in the chart.
-    /// </summary>
-    /// <remarks>Each item in the collection is a tuple containing a signal name, optional X values, Y values,
-    /// and a color index. This property enables data binding for multiple signals with associated points in a LiveChart
-    /// control.</remarks>
+    /// <summary>Identifies the <see cref="SignalsWithPoints"/> dependency property, which holds the points for several signals.</summary>
+    /// <remarks>Each item has an optional signal name, optional Y values, X values and a Y-axis index. The chart redraws the signals when code
+    /// calls the property setter. A direct SetValue call or a XAML binding stores the value without that redraw.</remarks>
     public static readonly DependencyProperty SignalsWithPointsProperty = DependencyProperty.Register(
         nameof(SignalsWithPoints),
         typeof(IEnumerable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>),
         typeof(LiveChart));
 
-    /// <summary>
-    /// Identifies the SignalObservablesWithPoints dependency property, which enables data binding for a collection of
-    /// observable data series with associated point values.
-    /// </summary>
-    /// <remarks>This property is intended for scenarios where the chart should react to changes in multiple
-    /// observable data sources, each providing a series name, optional X and Y values, and a count. The property can be
-    /// used to bind dynamic data streams to the chart for real-time updates. The expected value is an enumerable of
-    /// observables, where each observable emits a tuple containing a series name, optional X values, Y values, and a
-    /// point count.</remarks>
+    /// <summary>Identifies the <see cref="SignalObservablesWithPoints"/> dependency property, which holds streams of signal points.</summary>
+    /// <remarks>The value is a collection of <see cref="IObservable{T}"/> streams. Each stream sends an optional series name, optional Y values,
+    /// X values and a Y-axis index. The chart shows them as streaming series when code calls the property setter. A direct SetValue call or a XAML
+    /// binding stores the value without that update.</remarks>
     public static readonly DependencyProperty SignalObservablesWithPointsProperty = DependencyProperty.Register(
         nameof(SignalObservablesWithPoints),
         typeof(IEnumerable<IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)>>),
         typeof(LiveChart));
 
-    /// <summary>
-    /// Identifies the ScatterObservablesWithTimeStamp dependency property, which enables data binding for a collection
-    /// of observable scatter data points with associated timestamps.
-    /// </summary>
-    /// <remarks>This property is intended for use in scenarios where scatter plot data is provided as a
-    /// sequence of observables, each emitting tuples containing an optional series name, optional X values, required Y
-    /// values, and a timestamp. The property supports dynamic updates to the chart as new data arrives. The expected
-    /// value is an enumerable of IObservable sequences, each producing a tuple of (string?, IList{double}?,
-    /// IList{double}, int).</remarks>
+    /// <summary>Identifies the <see cref="ScatterObservablesWithTimeStamp"/> dependency property, which holds streams of scatter plot points.</summary>
+    /// <remarks>The value is a collection of <see cref="IObservable{T}"/> streams. Each stream sends (string?, IList{double}?, IList{double}, int).
+    /// The parts are an optional series name, optional X values, required Y values and a Y-axis index. The chart redraws the series when code calls
+    /// the property setter. A direct SetValue call or a XAML binding stores the value without that redraw.</remarks>
     public static readonly DependencyProperty ScatterObservablesWithTimeStampProperty = DependencyProperty.Register(
         nameof(ScatterObservablesWithTimeStamp),
         typeof(IEnumerable<IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)>>),
         typeof(LiveChart));
 
-    /// <summary>
-    /// Identifies the ScatterWithPoints dependency property, which stores the configuration for a scatter plot with
-    /// associated data points.
-    /// </summary>
-    /// <remarks>The value of this property is a tuple containing an optional series name, two lists of double
-    /// values representing the X and Y coordinates of the points, and an integer specifying the series index. This
-    /// property is typically used to bind scatter plot data to a LiveChart control in XAML or code-behind.</remarks>
+    /// <summary>Identifies the <see cref="ScatterWithPoints"/> dependency property, which holds the data points for one scatter plot.</summary>
+    /// <remarks>The value has an optional series name, a list of X coordinates, a list of Y coordinates and a Y-axis index. The chart redraws the
+    /// scatter plot when code calls the property setter. A direct SetValue call or a XAML binding stores the value without that redraw.</remarks>
     public static readonly DependencyProperty ScatterWithPointsProperty = DependencyProperty.Register(
         nameof(ScatterWithPoints),
         typeof((string? Name, IList<double>? X, IList<double> Y, int Axis)),
         typeof(LiveChart));
 
-    /// <summary>Identifies the dependency property for Y-axis names.</summary>
-    /// <remarks>This dependency property is used to associate a pair of string lists representing Y axis
-    /// names with a LiveChart instance. It enables data binding and styling for Y axis labels in XAML-based
-    /// applications.</remarks>
+    /// <summary>Identifies the <see cref="YAxisName"/> dependency property, which holds the Y-axis names and their colors.</summary>
+    /// <remarks>The value is a pair of string lists: axis names and hexadecimal colors. The field supports data binding and styling in XAML. A new
+    /// value rebuilds the Y axes if both lists have items. It also reconnects any reactive plot sources.</remarks>
     public static readonly DependencyProperty YAxisNameProperty = DependencyProperty.Register(
         nameof(YAxisName),
         typeof((IList<string> YNames, IList<string> HexColors)),
@@ -242,13 +190,9 @@ public partial class LiveChart
             default((IList<string> YNames, IList<string> HexColors)),
             new(static (d, _) => YAxisNameCallback(d))));
 
-    /// <summary>
-    /// Identifies the ControlMenu dependency property, which represents a collection of chart objects associated with
-    /// the control.
-    /// </summary>
-    /// <remarks>This field is typically used when interacting with the property system, such as for data
-    /// binding, styling, or animation in XAML. To get or set the value of the ControlMenu property, use the
-    /// corresponding CLR property on the LiveChart class.</remarks>
+    /// <summary>Identifies the <see cref="ControlMenu"/> dependency property, which holds the chart objects for the control menu.</summary>
+    /// <remarks>Use this field with the WPF property system, such as for data binding, styling or animation in XAML. To read the value in code, use
+    /// the <see cref="ControlMenu"/> property on LiveChart. Only the control can set that property.</remarks>
 #if NET8_0_OR_GREATER
     public static readonly DependencyProperty ControlMenuProperty = DependencyProperty.Register(
         nameof(ControlMenu),
@@ -261,12 +205,11 @@ public partial class LiveChart
         typeof(LiveChart));
 #endif
 
-    /// <summary>Handles changes to the right width property of a LiveChart control.</summary>
-    /// <param name="d">The changed LiveChart dependency object.</param>
-    /// <param name="e">The property-change event data.</param>
-    /// <remarks>This callback is typically used as a property changed handler for a DependencyProperty
-    /// representing the right width of a LiveChart. If the provided dependency object is not a LiveChart or the new
-    /// value is not a GridLength, the callback does nothing.</remarks>
+    /// <summary>Handles a change to the right panel width of a LiveChart.</summary>
+    /// <param name="d">The object whose property changed.</param>
+    /// <param name="e">The old and new property values.</param>
+    /// <remarks>This is the property changed callback for <see cref="RightWidthProperty"/>. It does nothing if <paramref name="d"/> is not a
+    /// LiveChart or the new value is not a GridLength.</remarks>
     private static void RightWidthCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not GridLength gridLength)
@@ -277,9 +220,9 @@ public partial class LiveChart
         livechart.ApplyRightWidth(gridLength);
     }
 
-    /// <summary>Handles reactive plot source collection changes by rebinding the chart connection.</summary>
-    /// <param name="d">The dependency object on which the property changed.</param>
-    /// <param name="e">The dependency property change event arguments.</param>
+    /// <summary>Reconnects the chart when the reactive plot sources change.</summary>
+    /// <param name="d">The object whose property changed. Nothing happens if it is not a LiveChart.</param>
+    /// <param name="e">The old and new source collections.</param>
     private static void ReactivePlotSourcesCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart)
@@ -290,8 +233,8 @@ public partial class LiveChart
         livechart.ApplyReactivePlotSources(e.NewValue as IEnumerable<IReactivePlotSource>);
     }
 
-    /// <summary>Rebuilds chart axes before reactive sources are rebound.</summary>
-    /// <param name="d">The dependency object on which the property changed.</param>
+    /// <summary>Rebuilds the Y axes and then reconnects the reactive plot sources.</summary>
+    /// <param name="d">The object whose property changed. Nothing happens if it is not a LiveChart.</param>
     private static void YAxisNameCallback(DependencyObject d)
     {
         if (d is not LiveChart livechart)
@@ -303,9 +246,9 @@ public partial class LiveChart
         livechart.RefreshReactivePlotSources();
     }
 
-    /// <summary>Updates the chart's right legend width.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Updates the width of the chart's right legend.</summary>
+    /// <param name="d">The object whose property changed. Nothing happens if it is not a LiveChart.</param>
+    /// <param name="e">The old and new widths. Nothing happens if the new value is not a <see cref="double"/>.</param>
     private static void LegendWidthCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not double gridLength)
@@ -316,15 +259,11 @@ public partial class LiveChart
         livechart.ApplyLegendWidth(gridLength);
     }
 
-    /// <summary>
-    /// Handles changes to the NSamples dependency property by updating the corresponding value on the associated
-    /// LiveChart instance.
-    /// </summary>
-    /// <param name="d">The changed LiveChart dependency object.</param>
-    /// <param name="e">The sample-count change event data.</param>
-    /// <remarks>This callback is typically used in property metadata to synchronize the NSamples property
-    /// value between the dependency property system and the LiveChart control. If the dependency object is not a
-    /// LiveChart or the new value is not an integer, no action is taken.</remarks>
+    /// <summary>Handles a change to the sample count of a LiveChart.</summary>
+    /// <param name="d">The object whose property changed.</param>
+    /// <param name="e">The old and new sample counts.</param>
+    /// <remarks>This is the property changed callback for <see cref="NSamplesProperty"/>. It does nothing if <paramref name="d"/> is not a
+    /// LiveChart or the new value is not an integer.</remarks>
     private static void NSamplesCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not int sampleCount)
@@ -335,12 +274,11 @@ public partial class LiveChart
         livechart.ApplySampleCount(sampleCount);
     }
 
-    /// <summary>Updates the LiveChart sampling frequency.</summary>
-    /// <param name="d">The changed LiveChart dependency object.</param>
-    /// <param name="e">The frequency-change event data.</param>
-    /// <remarks>This callback is typically used in property metadata to synchronize the LiveChart's Frequency
-    /// property with the value of the dependency property. If the dependency object is not a LiveChart or the new value
-    /// is not an integer, no action is taken.</remarks>
+    /// <summary>Handles a change to the sampling frequency of a LiveChart.</summary>
+    /// <param name="d">The object whose property changed.</param>
+    /// <param name="e">The old and new frequencies.</param>
+    /// <remarks>This is the property changed callback for <see cref="FrequencyProperty"/>. It does nothing if <paramref name="d"/> is not a
+    /// LiveChart or the new value is not an integer.</remarks>
     private static void FrequencyCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not int frequency)
@@ -352,8 +290,8 @@ public partial class LiveChart
     }
 
     /// <summary>Updates the plotted-point count on the chart and its view model.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The plotted-point change event data.</param>
+    /// <param name="d">The object whose property changed. Nothing happens if it is not a LiveChart.</param>
+    /// <param name="e">The old and new point counts. Nothing happens if the new value is not an integer.</param>
     private static void NumberPointsPlottedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not int numberOfSamples)
@@ -364,12 +302,11 @@ public partial class LiveChart
         livechart.ApplyNumberPointsPlotted(numberOfSamples);
     }
 
-    /// <summary>Handles changes to the Title property by updating the associated LiveChart's ViewModel title.</summary>
-    /// <param name="d">The dependency object whose Title property has changed. Must be a LiveChart instance.</param>
-    /// <param name="e">The fixed-point change event data.</param>
-    /// <remarks>This callback is typically used as a property changed handler for the Title dependency
-    /// property on LiveChart controls. If the dependency object is not a LiveChart or the new value is not a string, no
-    /// action is taken.</remarks>
+    /// <summary>Copies a changed chart title to the view model of the LiveChart.</summary>
+    /// <param name="d">The object whose title changed. It must be a LiveChart.</param>
+    /// <param name="e">The old and new titles.</param>
+    /// <remarks>This is the property changed callback for <see cref="TitleProperty"/>. It does nothing if <paramref name="d"/> is not a LiveChart
+    /// or the new value is not a string.</remarks>
     private static void TitleCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not string title)
@@ -380,9 +317,9 @@ public partial class LiveChart
         livechart.ApplyTitle(title);
     }
 
-    /// <summary>Handles changes to the legend position dependency property for a LiveChart control.</summary>
-    /// <param name="d">The d value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Copies a changed legend position to the view model of the LiveChart.</summary>
+    /// <param name="d">The object whose property changed. Nothing happens if it is not a LiveChart.</param>
+    /// <param name="e">The old and new positions. Nothing happens if the new value is not a legend position.</param>
     private static void LegendPositionCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not LegendPosition position)
@@ -393,15 +330,11 @@ public partial class LiveChart
         livechart.ApplyLegendPosition(position);
     }
 
-    /// <summary>
-    /// Handles changes to the UseFixedNumberOfPoints dependency property by updating the corresponding property on the
-    /// LiveChart and its ViewModel.
-    /// </summary>
-    /// <param name="d">The changed LiveChart dependency object.</param>
-    /// <param name="e">The graph-count change event data.</param>
-    /// <remarks>This callback is typically used in property metadata to synchronize the
-    /// UseFixedNumberOfPoints setting between the LiveChart control and its associated ViewModel. The method expects
-    /// the new value to be of type Boolean.</remarks>
+    /// <summary>Copies a changed fixed point count setting to the LiveChart and its view model.</summary>
+    /// <param name="d">The object whose property changed.</param>
+    /// <param name="e">The old and new settings.</param>
+    /// <remarks>This is the property changed callback for <see cref="UseFixedNumberOfPointsProperty"/>. It does nothing if <paramref name="d"/> is
+    /// not a LiveChart or the new value is not a <see cref="bool"/>.</remarks>
     private static void UseFixedNumberOfPointsCallback(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not LiveChart livechart || e.NewValue is not bool fixedNumberOfSamples)
@@ -460,8 +393,8 @@ public partial class LiveChart
     /// <param name="position">The legend position.</param>
     private void ApplyLegendPosition(LegendPosition position) => ViewModel?.LegendPosition = position;
 
-    /// <summary>Applies fixed point rendering configuration.</summary>
-    /// <param name="fixedNumberOfSamples">A value indicating whether fixed point rendering is enabled.</param>
+    /// <summary>Sets whether the chart and its view model show a fixed number of points.</summary>
+    /// <param name="fixedNumberOfSamples"><see langword="true"/> to show a fixed number of points; otherwise, <see langword="false"/>.</param>
     private void ApplyUseFixedNumberOfPoints(bool fixedNumberOfSamples)
     {
         UseFixedNumberOfPoints = fixedNumberOfSamples;

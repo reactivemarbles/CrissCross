@@ -27,10 +27,11 @@ internal sealed class AvaloniaReactivePlotAdapterFactory(LiveChartViewModel char
     /// <summary>Stores the next color index.</summary>
     private int _colorIndex;
 
-    /// <summary>Handles the Create operation.</summary>
-    /// <param name="key">The key value.</param>
-    /// <param name="plotType">The plotType value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Creates an adapter for one series and gives it the next color in the palette. The palette repeats after eight series.</summary>
+    /// <param name="key">The key that identifies the series.</param>
+    /// <param name="plotType">The kind of plot used to draw the series.</param>
+    /// <returns>A new adapter that is already attached to the chart.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     public IReactivePlotAdapter Create(PlotSeriesKey key, PlotType plotType)
     {
         var color = Colors[_colorIndex];

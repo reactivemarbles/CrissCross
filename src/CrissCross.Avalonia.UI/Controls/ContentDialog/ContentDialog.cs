@@ -16,163 +16,170 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Dialogue displayed inside the application covering its internals, displaying some content.</summary>
+/// <summary>A dialog that appears inside the application window, over the application's own content.</summary>
+/// <remarks>
+/// Set <see cref="ContentPresenter"/> to the element that will host the dialog, then call <c>ShowAsync</c>.
+/// The returned task completes when the dialog is hidden with a result.
+/// </remarks>
 [System.Diagnostics.DebuggerDisplay("ContentDialog: {Title}")]
 public class ContentDialog : ContentControl
 {
-    /// <summary>Property for <see cref="Title"/>.</summary>
+    /// <summary>Identifies the <see cref="Title"/> styled property.</summary>
     public static readonly StyledProperty<object?> TitleProperty = AvaloniaProperty.Register<ContentDialog, object?>(
         nameof(Title));
 
-    /// <summary>Property for <see cref="TitleTemplate"/>.</summary>
+    /// <summary>Identifies the <see cref="TitleTemplate"/> styled property.</summary>
     public static readonly StyledProperty<IDataTemplate?> TitleTemplateProperty = AvaloniaProperty.Register<
         ContentDialog,
         IDataTemplate?
     >(nameof(TitleTemplate));
 
-    /// <summary>Property for <see cref="PrimaryButtonText"/>.</summary>
+    /// <summary>Identifies the <see cref="PrimaryButtonText"/> styled property.</summary>
     public static readonly StyledProperty<string> PrimaryButtonTextProperty = AvaloniaProperty.Register<
         ContentDialog,
         string
     >(nameof(PrimaryButtonText), string.Empty);
 
-    /// <summary>Property for <see cref="SecondaryButtonText"/>.</summary>
+    /// <summary>Identifies the <see cref="SecondaryButtonText"/> styled property.</summary>
     public static readonly StyledProperty<string> SecondaryButtonTextProperty = AvaloniaProperty.Register<
         ContentDialog,
         string
     >(nameof(SecondaryButtonText), string.Empty);
 
-    /// <summary>Property for <see cref="CloseButtonText"/>.</summary>
+    /// <summary>Identifies the <see cref="CloseButtonText"/> styled property.</summary>
     public static readonly StyledProperty<string> CloseButtonTextProperty = AvaloniaProperty.Register<
         ContentDialog,
         string
     >(nameof(CloseButtonText), "Close");
 
-    /// <summary>Property for <see cref="PrimaryButtonCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="PrimaryButtonCommand"/> styled property.</summary>
     public static readonly StyledProperty<ICommand?> PrimaryButtonCommandProperty = AvaloniaProperty.Register<
         ContentDialog,
         ICommand?
     >(nameof(PrimaryButtonCommand));
 
-    /// <summary>Property for <see cref="SecondaryButtonCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="SecondaryButtonCommand"/> styled property.</summary>
     public static readonly StyledProperty<ICommand?> SecondaryButtonCommandProperty = AvaloniaProperty.Register<
         ContentDialog,
         ICommand?
     >(nameof(SecondaryButtonCommand));
 
-    /// <summary>Property for <see cref="CloseButtonCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="CloseButtonCommand"/> styled property.</summary>
     public static readonly StyledProperty<ICommand?> CloseButtonCommandProperty = AvaloniaProperty.Register<
         ContentDialog,
         ICommand?
     >(nameof(CloseButtonCommand));
 
-    /// <summary>Property for <see cref="IsPrimaryButtonEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsPrimaryButtonEnabled"/> styled property.</summary>
     public static readonly StyledProperty<bool> IsPrimaryButtonEnabledProperty = AvaloniaProperty.Register<
         ContentDialog,
         bool
     >(nameof(IsPrimaryButtonEnabled), true);
 
-    /// <summary>Property for <see cref="IsSecondaryButtonEnabled"/>.</summary>
+    /// <summary>Identifies the <see cref="IsSecondaryButtonEnabled"/> styled property.</summary>
     public static readonly StyledProperty<bool> IsSecondaryButtonEnabledProperty = AvaloniaProperty.Register<
         ContentDialog,
         bool
     >(nameof(IsSecondaryButtonEnabled), true);
 
-    /// <summary>Property for <see cref="DefaultButton"/>.</summary>
+    /// <summary>Identifies the <see cref="DefaultButton"/> styled property.</summary>
     public static readonly StyledProperty<ContentDialogButton> DefaultButtonProperty = AvaloniaProperty.Register<
         ContentDialog,
         ContentDialogButton
     >(nameof(DefaultButton), ContentDialogButton.Primary);
 
-    /// <summary>Property for <see cref="PrimaryButtonAppearance"/>.</summary>
+    /// <summary>Identifies the <see cref="PrimaryButtonAppearance"/> styled property.</summary>
     public static readonly StyledProperty<ControlAppearance> PrimaryButtonAppearanceProperty =
         AvaloniaProperty.Register<ContentDialog, ControlAppearance>(
             nameof(PrimaryButtonAppearance),
             ControlAppearance.Primary);
 
-    /// <summary>Property for <see cref="SecondaryButtonAppearance"/>.</summary>
+    /// <summary>Identifies the <see cref="SecondaryButtonAppearance"/> styled property.</summary>
     public static readonly StyledProperty<ControlAppearance> SecondaryButtonAppearanceProperty =
         AvaloniaProperty.Register<ContentDialog, ControlAppearance>(
             nameof(SecondaryButtonAppearance),
             ControlAppearance.Secondary);
 
-    /// <summary>Property for <see cref="CloseButtonAppearance"/>.</summary>
+    /// <summary>Identifies the <see cref="CloseButtonAppearance"/> styled property.</summary>
     public static readonly StyledProperty<ControlAppearance> CloseButtonAppearanceProperty = AvaloniaProperty.Register<
         ContentDialog,
         ControlAppearance
     >(nameof(CloseButtonAppearance), ControlAppearance.Secondary);
 
-    /// <summary>Property for <see cref="DialogWidth"/>.</summary>
+    /// <summary>Identifies the <see cref="DialogWidth"/> styled property.</summary>
     public static readonly StyledProperty<double> DialogWidthProperty = AvaloniaProperty.Register<
         ContentDialog,
         double
     >(nameof(DialogWidth), double.PositiveInfinity);
 
-    /// <summary>Property for <see cref="DialogHeight"/>.</summary>
+    /// <summary>Identifies the <see cref="DialogHeight"/> styled property.</summary>
     public static readonly StyledProperty<double> DialogHeightProperty = AvaloniaProperty.Register<
         ContentDialog,
         double
     >(nameof(DialogHeight), double.PositiveInfinity);
 
-    /// <summary>Property for <see cref="DialogMaxWidth"/>.</summary>
+    /// <summary>Identifies the <see cref="DialogMaxWidth"/> styled property.</summary>
     public static readonly StyledProperty<double> DialogMaxWidthProperty = AvaloniaProperty.Register<
         ContentDialog,
         double
     >(nameof(DialogMaxWidth), double.PositiveInfinity);
 
-    /// <summary>Property for <see cref="DialogMaxHeight"/>.</summary>
+    /// <summary>Identifies the <see cref="DialogMaxHeight"/> styled property.</summary>
     public static readonly StyledProperty<double> DialogMaxHeightProperty = AvaloniaProperty.Register<
         ContentDialog,
         double
     >(nameof(DialogMaxHeight), double.PositiveInfinity);
 
-    /// <summary>Property for <see cref="DialogMargin"/>.</summary>
+    /// <summary>Identifies the <see cref="DialogMargin"/> styled property.</summary>
     public static readonly StyledProperty<Thickness> DialogMarginProperty = AvaloniaProperty.Register<
         ContentDialog,
         Thickness
     >(nameof(DialogMargin), default);
 
-    /// <summary>Property for <see cref="IsFooterVisible"/>.</summary>
+    /// <summary>Identifies the <see cref="IsFooterVisible"/> styled property.</summary>
     public static readonly StyledProperty<bool> IsFooterVisibleProperty = AvaloniaProperty.Register<
         ContentDialog,
         bool
     >(nameof(IsFooterVisible), true);
 
-    /// <summary>Routed event for <see cref="Opened"/>.</summary>
+    /// <summary>Identifies the <see cref="Opened"/> routed event, which bubbles up the element tree.</summary>
     public static readonly RoutedEvent<RoutedEventArgs> OpenedEvent = RoutedEvent.Register<
         ContentDialog,
         RoutedEventArgs
     >(nameof(Opened), RoutingStrategies.Bubble);
 
-    /// <summary>Routed event for <see cref="Closing"/>.</summary>
+    /// <summary>Identifies the <see cref="Closing"/> routed event, which bubbles up the element tree.</summary>
     public static readonly RoutedEvent<ContentDialogClosingEventArgs> ClosingEvent = RoutedEvent.Register<
         ContentDialog,
         ContentDialogClosingEventArgs
     >(nameof(Closing), RoutingStrategies.Bubble);
 
-    /// <summary>Routed event for <see cref="Closed"/>.</summary>
+    /// <summary>Identifies the <see cref="Closed"/> routed event, which bubbles up the element tree.</summary>
     public static readonly RoutedEvent<ContentDialogClosedEventArgs> ClosedEvent = RoutedEvent.Register<
         ContentDialog,
         ContentDialogClosedEventArgs
     >(nameof(Closed), RoutingStrategies.Bubble);
 
-    /// <summary>Routed event for <see cref="ButtonClicked"/>.</summary>
+    /// <summary>Identifies the <see cref="ButtonClicked"/> routed event, which bubbles up the element tree.</summary>
     public static readonly RoutedEvent<ContentDialogButtonClickEventArgs> ButtonClickedEvent = RoutedEvent.Register<
         ContentDialog,
         ContentDialogButtonClickEventArgs
     >(nameof(ButtonClicked), RoutingStrategies.Bubble);
 
-    /// <summary>Provides the _tcs member.</summary>
+    /// <summary>Completes the task returned by <c>ShowAsync</c> with the dialog result.</summary>
     private TaskCompletionSource<ContentDialogResult>? _tcs;
 
-    /// <summary>Occurs after the dialog is opened.</summary>
+    /// <summary>Occurs when <c>ShowAsync</c> has placed the dialog in the <see cref="ContentPresenter"/>.</summary>
     public event EventHandler<RoutedEventArgs>? Opened
     {
         add => AddHandler(OpenedEvent, value);
         remove => RemoveHandler(OpenedEvent, value);
     }
 
-    /// <summary>Occurs after the dialog starts to close, but before it is closed.</summary>
+    /// <summary>
+    /// Occurs after the dialog starts to close, but before it is closed.
+    /// A handler can set <see cref="ContentDialogClosingEventArgs.Cancel"/> to keep the dialog open.
+    /// </summary>
     public event EventHandler<ContentDialogClosingEventArgs>? Closing
     {
         add => AddHandler(ClosingEvent, value);
@@ -193,158 +200,166 @@ public class ContentDialog : ContentControl
         remove => RemoveHandler(ButtonClickedEvent, value);
     }
 
-    /// <summary>Gets or sets the title of the <see cref="ContentDialog"/>.</summary>
+    /// <summary>Gets or sets the title of the dialog. This can be text or any other object. The default is null.</summary>
     public object? Title
     {
         get => GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
     }
 
-    /// <summary>Gets or sets the title template.</summary>
+    /// <summary>Gets or sets the data template used to display the <see cref="Title"/>. The default is null.</summary>
     public IDataTemplate? TitleTemplate
     {
         get => GetValue(TitleTemplateProperty);
         set => SetValue(TitleTemplateProperty, value);
     }
 
-    /// <summary>Gets or sets the text to display on the primary button.</summary>
+    /// <summary>Gets or sets the text to display on the primary button. The default is an empty string.</summary>
     public string PrimaryButtonText
     {
         get => GetValue(PrimaryButtonTextProperty);
         set => SetValue(PrimaryButtonTextProperty, value);
     }
 
-    /// <summary>Gets or sets the text to be displayed on the secondary button.</summary>
+    /// <summary>Gets or sets the text to display on the secondary button. The default is an empty string.</summary>
     public string SecondaryButtonText
     {
         get => GetValue(SecondaryButtonTextProperty);
         set => SetValue(SecondaryButtonTextProperty, value);
     }
 
-    /// <summary>Gets or sets the text to display on the close button.</summary>
+    /// <summary>Gets or sets the text to display on the close button. The default is "Close".</summary>
     public string CloseButtonText
     {
         get => GetValue(CloseButtonTextProperty);
         set => SetValue(CloseButtonTextProperty, value);
     }
 
-    /// <summary>Gets or sets the command for the primary button.</summary>
+    /// <summary>Gets or sets the command for the primary button. The default is null. The code in this class does not run the command.</summary>
     public ICommand? PrimaryButtonCommand
     {
         get => GetValue(PrimaryButtonCommandProperty);
         set => SetValue(PrimaryButtonCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command for the secondary button.</summary>
+    /// <summary>Gets or sets the command for the secondary button. The default is null. The code in this class does not run the command.</summary>
     public ICommand? SecondaryButtonCommand
     {
         get => GetValue(SecondaryButtonCommandProperty);
         set => SetValue(SecondaryButtonCommandProperty, value);
     }
 
-    /// <summary>Gets or sets the command for the close button.</summary>
+    /// <summary>Gets or sets the command for the close button. The default is null. The code in this class does not run the command.</summary>
     public ICommand? CloseButtonCommand
     {
         get => GetValue(CloseButtonCommandProperty);
         set => SetValue(CloseButtonCommandProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the primary button is enabled.</summary>
+    /// <summary>Gets or sets a value indicating whether the primary button is enabled. The default is true.</summary>
     public bool IsPrimaryButtonEnabled
     {
         get => GetValue(IsPrimaryButtonEnabledProperty);
         set => SetValue(IsPrimaryButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the secondary button is enabled.</summary>
+    /// <summary>Gets or sets a value indicating whether the secondary button is enabled. The default is true.</summary>
     public bool IsSecondaryButtonEnabled
     {
         get => GetValue(IsSecondaryButtonEnabledProperty);
         set => SetValue(IsSecondaryButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets a value that indicates which button on the dialog is the default action.</summary>
+    /// <summary>Gets or sets which button on the dialog is the default action. The default is <see cref="ContentDialogButton.Primary"/>.</summary>
     public ContentDialogButton DefaultButton
     {
         get => GetValue(DefaultButtonProperty);
         set => SetValue(DefaultButtonProperty, value);
     }
 
-    /// <summary>Gets or sets the appearance of the primary button.</summary>
+    /// <summary>Gets or sets the visual style of the primary button. The default is <see cref="ControlAppearance.Primary"/>.</summary>
     public ControlAppearance PrimaryButtonAppearance
     {
         get => GetValue(PrimaryButtonAppearanceProperty);
         set => SetValue(PrimaryButtonAppearanceProperty, value);
     }
 
-    /// <summary>Gets or sets the appearance of the secondary button.</summary>
+    /// <summary>Gets or sets the visual style of the secondary button. The default is <see cref="ControlAppearance.Secondary"/>.</summary>
     public ControlAppearance SecondaryButtonAppearance
     {
         get => GetValue(SecondaryButtonAppearanceProperty);
         set => SetValue(SecondaryButtonAppearanceProperty, value);
     }
 
-    /// <summary>Gets or sets the appearance of the close button.</summary>
+    /// <summary>Gets or sets the visual style of the close button. The default is <see cref="ControlAppearance.Secondary"/>.</summary>
     public ControlAppearance CloseButtonAppearance
     {
         get => GetValue(CloseButtonAppearanceProperty);
         set => SetValue(CloseButtonAppearanceProperty, value);
     }
 
-    /// <summary>Gets or sets the width of the dialog.</summary>
+    /// <summary>Gets or sets the width of the dialog, in device-independent pixels. The default is positive infinity.</summary>
     public double DialogWidth
     {
         get => GetValue(DialogWidthProperty);
         set => SetValue(DialogWidthProperty, value);
     }
 
-    /// <summary>Gets or sets the height of the dialog.</summary>
+    /// <summary>Gets or sets the height of the dialog, in device-independent pixels. The default is positive infinity.</summary>
     public double DialogHeight
     {
         get => GetValue(DialogHeightProperty);
         set => SetValue(DialogHeightProperty, value);
     }
 
-    /// <summary>Gets or sets the max width of the dialog.</summary>
+    /// <summary>Gets or sets the largest width of the dialog, in device-independent pixels. The default is positive infinity, which means no limit.</summary>
     public double DialogMaxWidth
     {
         get => GetValue(DialogMaxWidthProperty);
         set => SetValue(DialogMaxWidthProperty, value);
     }
 
-    /// <summary>Gets or sets the max height of the dialog.</summary>
+    /// <summary>Gets or sets the largest height of the dialog, in device-independent pixels. The default is positive infinity, which means no limit.</summary>
     public double DialogMaxHeight
     {
         get => GetValue(DialogMaxHeightProperty);
         set => SetValue(DialogMaxHeightProperty, value);
     }
 
-    /// <summary>Gets or sets the margin of the dialog.</summary>
+    /// <summary>Gets or sets the space around the outside of the dialog. The default is zero on all sides.</summary>
     public Thickness DialogMargin
     {
         get => GetValue(DialogMarginProperty);
         set => SetValue(DialogMarginProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the footer is visible.</summary>
+    /// <summary>Gets or sets a value indicating whether the footer of the dialog is visible. The default is true.</summary>
     public bool IsFooterVisible
     {
         get => GetValue(IsFooterVisibleProperty);
         set => SetValue(IsFooterVisibleProperty, value);
     }
 
-    /// <summary>Gets or sets the content presenter for displaying the dialog.</summary>
+    /// <summary>
+    /// Gets or sets the content presenter that hosts the dialog while it is shown.
+    /// You must set this before calling <c>ShowAsync</c>.
+    /// </summary>
     public ContentPresenter? ContentPresenter { get; set; }
 
-    /// <summary>Shows the dialog asynchronously.</summary>
-    /// <returns>A ContentDialogResult.</returns>
+    /// <summary>Shows the dialog in the <see cref="ContentPresenter"/> and waits for it to be hidden.</summary>
+    /// <returns>A task that gives the result the dialog was hidden with.</returns>
+    /// <exception cref="InvalidOperationException"><see cref="ContentPresenter"/> is null.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<ContentDialogResult> ShowAsync() => ShowAsync(CancellationToken.None);
 
-    /// <summary>Shows the dialog asynchronously.</summary>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A ContentDialogResult.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when <c>ContentPresenter is null</c>.</exception>
+    /// <summary>
+    /// Shows the dialog in the <see cref="ContentPresenter"/> and waits for it to be hidden.
+    /// When the wait ends, the method clears the content of the presenter and calls <see cref="OnClosed"/>.
+    /// </summary>
+    /// <param name="cancellationToken">A token that cancels the wait. Cancelling also removes the dialog from the presenter.</param>
+    /// <returns>A task that gives the result the dialog was hidden with.</returns>
+    /// <exception cref="InvalidOperationException"><see cref="ContentPresenter"/> is null.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is cancelled before the dialog is hidden.</exception>
     public async Task<ContentDialogResult> ShowAsync(CancellationToken cancellationToken)
     {
         if (ContentPresenter is null)
@@ -374,12 +389,15 @@ public class ContentDialog : ContentControl
         }
     }
 
-    /// <summary>Hides the dialog.</summary>
+    /// <summary>Asks the dialog to hide with the result <see cref="ContentDialogResult.None"/>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Hide() => Hide(ContentDialogResult.None);
 
-    /// <summary>Hides the dialog with result.</summary>
-    /// <param name="result">The result.</param>
+    /// <summary>
+    /// Asks the dialog to hide with the given result. The method raises <see cref="Closing"/> first.
+    /// If a handler cancels the event, the dialog stays open.
+    /// </summary>
+    /// <param name="result">The result that the waiting <c>ShowAsync</c> task returns.</param>
     public virtual void Hide(ContentDialogResult result)
     {
         var closingEventArgs = new ContentDialogClosingEventArgs(result);
@@ -393,8 +411,8 @@ public class ContentDialog : ContentControl
         _tcs?.TrySetResult(result);
     }
 
-    /// <summary>Called when a button is clicked.</summary>
-    /// <param name="button">The button that was clicked.</param>
+    /// <summary>Handles a button click. It raises <see cref="ButtonClicked"/> and then hides the dialog with the matching result.</summary>
+    /// <param name="button">The button that was clicked. Any button other than primary or secondary gives <see cref="ContentDialogResult.None"/>.</param>
     protected virtual void OnButtonClick(ContentDialogButton button)
     {
         var buttonClickEventArgs = new ContentDialogButtonClickEventArgs(button);
@@ -410,8 +428,8 @@ public class ContentDialog : ContentControl
         Hide(result);
     }
 
-    /// <summary>Called after the dialog is closed.</summary>
-    /// <param name="result">The result.</param>
+    /// <summary>Runs after the dialog is closed and raises the <see cref="Closed"/> event.</summary>
+    /// <param name="result">The result of the dialog. It is <see cref="ContentDialogResult.None"/> if the wait was cancelled.</param>
     protected virtual void OnClosed(ContentDialogResult result)
     {
         var closedEventArgs = new ContentDialogClosedEventArgs(result);

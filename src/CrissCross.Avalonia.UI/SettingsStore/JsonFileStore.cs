@@ -13,7 +13,7 @@ namespace CrissCross.Reactive.Avalonia.UI.Storage;
 namespace CrissCross.Avalonia.UI.Storage;
 #endif
 
-/// <summary>An implementation of IStore that saves data to a JSON file.</summary>
+/// <summary>An implementation of IStore that saves data to a JSON file. Each ID has its own file, named <c>{id}.json</c>, in <see cref="FolderPath"/>.</summary>
 [System.Diagnostics.DebuggerDisplay("JsonFileStore: {FolderPath}")]
 [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
     "Arbitrary runtime value types require dynamic JSON serialization metadata.")]
@@ -24,13 +24,13 @@ public class JsonFileStore : IStore
     /// <summary>Name of the serialized type metadata property.</summary>
     private const string TypePropertyName = nameof(Type);
 
-    /// <summary>Provides the SerializerOptions member.</summary>
+    /// <summary>Options used to convert stored values to and from JSON.</summary>
     private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true, PropertyNameCaseInsensitive = false, DefaultIgnoreCondition = JsonIgnoreCondition.Never, };
 
     /// <summary>Options used to write indented JSON to disk.</summary>
     private static readonly JsonWriterOptions WriterOptions = new() { Indented = true };
 
-    /// <summary>Initializes a new instance of the <see cref="JsonFileStore"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="JsonFileStore"/> class. It stores files in the per-user application data folder.</summary>
     public JsonFileStore()
         : this(true) { }
 
@@ -38,7 +38,10 @@ public class JsonFileStore : IStore
     /// Initializes a new instance of the <see cref="JsonFileStore"/> class.
     /// Creates a JsonFileStore that will store files in a per-user or per-machine folder.
     /// </summary>
-    /// <param name="perUser">Specified if a per-user or per-machine folder will be used for storing the data.</param>
+    /// <param name="perUser">
+    /// Specifies which folder stores the data. <c>true</c> uses the per-user application data folder; <c>false</c> uses the shared, per-machine one.
+    /// The company and title of the entry assembly, when set, become subfolders.
+    /// </param>
     public JsonFileStore(bool perUser)
         : this(
             ConstructPath(
@@ -54,6 +57,13 @@ public class JsonFileStore : IStore
     public string FolderPath { get; set; }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// Names are matched without regard to letter case. A missing file gives an empty dictionary.
+    /// File access errors and invalid JSON are ignored, and the result holds only the entries read before the error.
+    /// A value that cannot be converted from JSON is returned as <see langword="null"/>.
+    /// When the saved type cannot be found, numbers become <see cref="long"/> or <see cref="double"/>, objects become dictionaries and arrays become lists.
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The JSON serializer does not support a saved value type.</exception>
     public IDictionary<string, object?> GetData(string id)
     {
         var filePath = GetFilePath(id);
@@ -98,6 +108,9 @@ public class JsonFileStore : IStore
     }
 
     /// <inheritdoc/>
+    /// <remarks>This method creates the folder if needed and replaces any existing file. It saves each value with its type name. File errors are not caught.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="id"/> or <paramref name="values"/> is <see langword="null"/>.</exception>
+    /// <exception cref="NotSupportedException">The JSON serializer does not support the type of a value.</exception>
     public void SetData(string id, IDictionary<string, object?> values)
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -185,9 +198,9 @@ public class JsonFileStore : IStore
         }
     }
 
-    /// <summary>Provides the DeserializeUnknown member.</summary>
-    /// <param name="element">The element value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a JSON element to a plain .NET value when its saved type is not known.</summary>
+    /// <param name="element">The JSON element.</param>
+    /// <returns>A string, number, Boolean, list or dictionary, or <see langword="null"/> for JSON null and other kinds.</returns>
     private static object? DeserializeUnknown(JsonElement element) =>
         element.ValueKind switch
         {
@@ -314,9 +327,9 @@ public class JsonFileStore : IStore
         return values;
     }
 
-    /// <summary>Provides the DeserializeNumber member.</summary>
-    /// <param name="element">The element value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Converts a JSON number to a .NET number.</summary>
+    /// <param name="element">The JSON number.</param>
+    /// <returns>A <see cref="long"/> if the number fits, otherwise a <see cref="double"/>, or <see langword="null"/> if neither can hold it.</returns>
     private static object? DeserializeNumber(JsonElement element)
     {
         if (element.TryGetInt64(out var longValue))
@@ -327,9 +340,9 @@ public class JsonFileStore : IStore
         return element.TryGetDouble(out var doubleValue) ? doubleValue : null;
     }
 
-    /// <summary>Provides the ConstructPath member.</summary>
-    /// <param name="baseFolder">The baseFolder value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Builds the store folder path from a system folder and the entry assembly's company and title.</summary>
+    /// <param name="baseFolder">The system folder to start from.</param>
+    /// <returns>The store folder path. A missing company or title is left out.</returns>
     private static string ConstructPath(Environment.SpecialFolder baseFolder)
     {
         var companyPart = string.Empty;
@@ -356,9 +369,9 @@ public class JsonFileStore : IStore
         return Path.Combine(Environment.GetFolderPath(baseFolder), companyPart + appNamePart);
     }
 
-    /// <summary>Provides the GetFilePath member.</summary>
-    /// <param name="id">The id value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Builds the path of the file that stores an ID.</summary>
+    /// <param name="id">The store ID, used as the file name without extension.</param>
+    /// <returns>The full file path inside <see cref="FolderPath"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private string GetFilePath(string id) => Path.Combine(FolderPath, $"{id}.json");
 }

@@ -9,18 +9,17 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>Provides data binding and state management for hierarchical tree view data.</summary>
-/// <remarks>This view model is typically used in MVVM architectures to facilitate interaction between a tree view
-/// UI component and the underlying data. It inherits from RxObject to support reactive property change
-/// notifications.</remarks>
+/// <summary>Holds the data, selection state and commands for the gallery's tree view page.</summary>
+/// <remarks>Use this view model with the Model-View-ViewModel (MVVM) pattern to connect a tree view to its data.
+/// It inherits from <c>RxObject</c>, so it reports property changes to the user interface.</remarks>
 [System.Diagnostics.DebuggerDisplay("TreeViewViewModel: {Family}")]
 public class TreeViewViewModel : RxObject
 {
     /// <summary>Initializes a new instance of the <see cref="TreeViewViewModel"/> class.</summary>
-    /// <remarks>This constructor creates an initial family tree structure and configures reactive commands
-    /// for adding persons or pets, expanding or collapsing tree nodes, and removing items. It also establishes
-    /// subscriptions to update selection-related properties based on user interactions. The default tree includes two
-    /// root persons, each with a child, to provide an example structure for immediate use.</remarks>
+    /// <remarks>The constructor creates a sample family tree and the commands that add people or pets, expand or
+    /// collapse items, and remove items. It also watches whether tree items are selected, and updates
+    /// <see cref="SelectedElement"/> and <see cref="LastSelectedElement"/>. The sample tree has two people at the top
+    /// level. Each of them has a child, and one of those children has a pet.</remarks>
     public TreeViewViewModel()
     {
         Family = CreateFamily();
@@ -81,45 +80,44 @@ public class TreeViewViewModel : RxObject
         });
     }
 
-    /// <summary>Gets a read-only collection containing the child items related to this tree node.</summary>
-    /// <remarks>The collection reflects changes to the underlying set of child items in real time.
-    /// Modifications to the collection must be performed through the appropriate methods on the parent object; direct
-    /// changes to the collection are not permitted.</remarks>
+    /// <summary>Gets the top-level items of the family tree.</summary>
+    /// <remarks>The list reports changes to its items as they happen, so a bound tree view stays up to date.
+    /// To add an item below another item, call <c>AddChild</c> on the parent item.</remarks>
     public ReactiveList<ReactiveTreeItem> Family { get; }
 
-    /// <summary>Gets the add person.</summary>
+    /// <summary>Gets the command that adds a person, named from <see cref="NewName"/>, as a child of <see cref="SelectedItem"/>.</summary>
     /// <value>
-    /// The add person.
+    /// A command that selects the new person and expands the path to them. It does nothing when no item is selected.
     /// </value>
     public ReactiveCommand<Unit, Unit> AddPerson { get; }
 
-    /// <summary>Gets the add pet.</summary>
+    /// <summary>Gets the command that adds a pet, named from <see cref="PetName"/>, as a child of <see cref="SelectedItem"/>.</summary>
     /// <value>
-    /// The add pet.
+    /// A command that selects the new pet and expands the path to it. It does nothing when no item is selected.
     /// </value>
     public ReactiveCommand<Unit, Unit> AddPet { get; }
 
-    /// <summary>Gets the remove.</summary>
+    /// <summary>Gets the command that removes <see cref="SelectedItem"/>, and the items below it, from its parent.</summary>
     /// <value>
-    /// The remove.
+    /// A command that does nothing when no item is selected or when the selected item is at the top level.
     /// </value>
     public ReactiveCommand<Unit, Unit> Remove { get; }
 
-    /// <summary>Gets the collapse.</summary>
+    /// <summary>Gets the command that collapses <see cref="SelectedItem"/> and every parent above it.</summary>
     /// <value>
-    /// The collapse.
+    /// A command that does nothing when no item is selected.
     /// </value>
     public ReactiveCommand<Unit, Unit> Collapse { get; }
 
-    /// <summary>Gets the expand.</summary>
+    /// <summary>Gets the command that expands <see cref="SelectedItem"/> and every parent above it.</summary>
     /// <value>
-    /// The expand.
+    /// A command that does nothing when no item is selected.
     /// </value>
     public ReactiveCommand<Unit, Unit> Expand { get; }
 
-    /// <summary>Gets or sets creates new name.</summary>
+    /// <summary>Gets or sets the name that <see cref="AddPerson"/> gives to the next person.</summary>
     /// <value>
-    /// The new name.
+    /// The name entered for the new person, or <see langword="null"/> if no name has been set.
     /// </value>
     public string? NewName
     {
@@ -127,9 +125,9 @@ public class TreeViewViewModel : RxObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Gets or sets the name of the pet.</summary>
+    /// <summary>Gets or sets the name that <see cref="AddPet"/> gives to the next pet.</summary>
     /// <value>
-    /// The name of the pet.
+    /// The name entered for the new pet, or <see langword="null"/> if no name has been set.
     /// </value>
     public string? PetName
     {
@@ -137,9 +135,9 @@ public class TreeViewViewModel : RxObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Gets or sets the selected element.</summary>
+    /// <summary>Gets or sets the display name of the tree item that most recently became selected.</summary>
     /// <value>
-    /// The selected element.
+    /// The name of a person or pet, "NoName" for any other kind of item, or <see langword="null"/> if no name has been set.
     /// </value>
     public string? SelectedElement
     {
@@ -147,9 +145,10 @@ public class TreeViewViewModel : RxObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Gets or sets the last selected element.</summary>
+    /// <summary>Gets or sets the display name of the tree item that most recently reported that it is not selected.</summary>
     /// <value>
-    /// The last selected element.
+    /// The name of a person or pet, "NoName" for any other kind of item, or <see langword="null"/> if no name has been set.
+    /// An item reports this when its selection is cleared, and also when the view model first starts to watch it.
     /// </value>
     public string? LastSelectedElement
     {
@@ -157,9 +156,9 @@ public class TreeViewViewModel : RxObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Gets or sets the selected item.</summary>
+    /// <summary>Gets or sets the tree item that the commands act on.</summary>
     /// <value>
-    /// The selected item.
+    /// The selected item, or <see langword="null"/> when no item is selected. The tree view page copies the tree's selection to this property.
     /// </value>
     public ReactiveTreeItem? SelectedItem
     {
@@ -167,12 +166,10 @@ public class TreeViewViewModel : RxObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Provides the Dispose member.</summary>
-    /// <param name="disposing">true to release both managed and unmanaged resources; false to release only unmanaged
-    /// resources.</param>
-    /// <remarks>This method overrides Dispose to ensure that all managed resources associated with the
-    /// control are properly disposed when disposing is true. Call this method when you are finished using the control
-    /// to free resources promptly.</remarks>
+    /// <summary>Releases the resources that this view model uses.</summary>
+    /// <param name="disposing"><see langword="true"/> to release both managed and unmanaged resources; <see langword="false"/> to release only unmanaged resources.</param>
+    /// <remarks>When <paramref name="disposing"/> is <see langword="true"/>, this method disposes the family tree list and the five commands.
+    /// It then calls the base class method. Dispose the view model when you have finished with it to free resources promptly.</remarks>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -188,8 +185,8 @@ public class TreeViewViewModel : RxObject
         base.Dispose(disposing);
     }
 
-    /// <summary>Creates the sample family tree and attaches its items to this view model's lifetime.</summary>
-    /// <returns>The sample family tree.</returns>
+    /// <summary>Creates the sample family tree and disposes its people when this view model is disposed.</summary>
+    /// <returns>A list that holds the two top-level people of the sample tree.</returns>
     private ReactiveList<ReactiveTreeItem> CreateFamily()
     {
         var cliffordPulman = new Person("Clifford Pulman", [new Pet("Kitty")]);

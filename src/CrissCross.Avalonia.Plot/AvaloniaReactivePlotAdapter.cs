@@ -37,16 +37,16 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Stores editable settings retained across source updates.</summary>
     private readonly ReactivePlotSeriesSettings _settings;
 
-    /// <summary>Stores the signal subject value.</summary>
+    /// <summary>Sends data to a signal series. It is <see langword="null"/> for other plot types.</summary>
     private readonly Signal<(string? Name, IList<double>? Value, IList<double> X, int Axis)>? _signalSubject;
 
-    /// <summary>Stores the scatter subject value.</summary>
+    /// <summary>Sends data to a scatter series. It is <see langword="null"/> for other plot types.</summary>
     private readonly Signal<(string? Name, IList<double>? X, IList<double> Y, int Axis)>? _scatterSubject;
 
-    /// <summary>Stores the data logger subject value.</summary>
+    /// <summary>Sends data to a data logger series. It is <see langword="null"/> for other plot types.</summary>
     private readonly Signal<(string? Name, IList<double>? Value, int Axis, int NPoints)>? _dataLoggerSubject;
 
-    /// <summary>Stores the streamer subject value.</summary>
+    /// <summary>Sends data to a streamer series. It is <see langword="null"/> for other plot types.</summary>
     private readonly Signal<(string? Name, IList<double>? Y, IList<double> X, int Axis)>? _streamerSubject;
 
     /// <summary>Stores retained X values for append operations.</summary>
@@ -82,11 +82,13 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Stores the latest X-coordinate interpretation for static redraws.</summary>
     private PlotXAxisKind _lastXAxisKind;
 
-    /// <summary>Initializes a new instance of the <see cref="AvaloniaReactivePlotAdapter"/> class.</summary>
-    /// <param name="chart">The chart value.</param>
-    /// <param name="key">The key value.</param>
-    /// <param name="plotType">The plotType value.</param>
-    /// <param name="color">The color value.</param>
+    /// <summary>Initializes a new instance of the <see cref="AvaloniaReactivePlotAdapter"/> class. It adds the series settings and any series UI element to the chart.</summary>
+    /// <param name="chart">The live chart view model that displays the series. Its plot control must already exist.</param>
+    /// <param name="key">The key that identifies the series, including its name and Y axis index.</param>
+    /// <param name="plotType">The kind of plot used to draw the series.</param>
+    /// <param name="color">The series color, as a color name or a hexadecimal color code that starts with <c>#</c>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="chart"/> or <paramref name="color"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     internal AvaloniaReactivePlotAdapter(LiveChartViewModel chart, PlotSeriesKey key, PlotType plotType, string color)
     {
         ThrowHelper.ThrowIfNull(chart, nameof(chart));
@@ -114,14 +116,17 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Gets the key value.</summary>
+    /// <summary>Gets the key that identifies the series handled by this adapter.</summary>
     public PlotSeriesKey Key { get; }
 
-    /// <summary>Gets the plot type value.</summary>
+    /// <summary>Gets the kind of plot used to draw the series.</summary>
     public PlotType PlotType { get; }
 
-    /// <summary>Handles the Apply operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Applies a data update to the series and refreshes the chart. Data updates are ignored while the series is paused, but a clear update is always applied.</summary>
+    /// <param name="update">The update that holds the data, the update kind and the optional style.</param>
+    /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The plot type or a streamer view mode is not supported.</exception>
+    /// <exception cref="InvalidOperationException">The chart has no plot to draw on.</exception>
     public void Apply(ReactivePlotUpdate update)
     {
         lock (_plotSync)
@@ -130,7 +135,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         }
     }
 
-    /// <summary>Handles the Dispose operation.</summary>
+    /// <summary>Removes the series and its settings from the chart and releases its resources. Later calls do nothing.</summary>
     public void Dispose()
     {
         lock (_plotSync)
@@ -140,7 +145,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a complete update while rendering is excluded.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update to apply.</param>
     private void ApplyCore(ReactivePlotUpdate update)
     {
         EnsureNotDisposed();
@@ -202,6 +207,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     /// <summary>Creates plot-type specific adapter state.</summary>
     /// <param name="plotType">The plot type.</param>
     /// <returns>The initialized adapter state.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     private PlotAdapterInitialization CreateInitialization(PlotType plotType) =>
         plotType switch
         {
@@ -271,11 +277,12 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Throws when the adapter has been disposed.</summary>
+    /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
     private void EnsureNotDisposed() =>
         ThrowHelper.ThrowIfDisposed(_disposed, this);
 
     /// <summary>Applies clear semantics for clear and replace updates.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update to inspect. A replace update also clears the series.</param>
     /// <returns><see langword="true"/> when the update was a terminal clear.</returns>
     private bool TryApplyClear(ReactivePlotUpdate update) =>
         update.Kind switch
@@ -286,7 +293,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         };
 
     /// <summary>Applies a non-clear plot update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update that holds the new data.</param>
     private void ApplyPlotUpdate(ReactivePlotUpdate update)
     {
         var apply = ResolvePlotUpdateApplier();
@@ -295,6 +302,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
 
     /// <summary>Resolves the update applier for the current plot type.</summary>
     /// <returns>The update applier.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The plot type is not supported by the Avalonia adapter.</exception>
     private Action<ReactivePlotUpdate> ResolvePlotUpdateApplier() =>
         PlotType switch
         {
@@ -311,13 +319,13 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         };
 
     /// <summary>Applies a signal XY update after preparing snapshot values.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update that holds the new X and Y values.</param>
     private void ApplySignalXySnapshot(ReactivePlotUpdate update) =>
         ApplySignalXy(PrepareSnapshotUpdate(update));
 
     /// <summary>Renders a retained snapshot using one of the extended CrissCross.Plot chart types.</summary>
     /// <param name="update">The source update.</param>
-    /// <exception cref="InvalidOperationException">Thrown when <c>_chart.AvaPlot1vm?.Plot</c> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The chart has no plot, or the plot type is not a snapshot chart type.</exception>
     private void ApplySnapshot(ReactivePlotUpdate update)
     {
         var snapshot = PrepareSnapshotUpdate(update);
@@ -569,6 +577,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies the fixed-buffer stream view and sample interval.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The streamer view mode is not supported.</exception>
     private void ApplyStreamerSettings()
     {
         if (_ui is not StreamerUI { PlotLine: { } streamer })
@@ -595,7 +604,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a signal update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update that holds the signal values.</param>
     private void ApplySignal(ReactivePlotUpdate update)
     {
         EnsureSignalUi(update.XAxisKind);
@@ -603,7 +612,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a scatter update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update that holds the scatter points.</param>
     private void ApplyScatter(ReactivePlotUpdate update)
     {
         var scatterUpdate = PrepareSnapshotUpdate(update);
@@ -612,17 +621,17 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a data logger update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update that holds the values to log.</param>
     private void ApplyDataLogger(ReactivePlotUpdate update) =>
         _dataLoggerSubject?.OnNext(
             (update.Key.Name, CopyToList(update.Y), update.Key.Axis, Math.Min(update.MaxPoints ?? int.MaxValue, GetPointLimit())));
 
     /// <summary>Applies a streamer update.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The update that holds the new samples.</param>
     private void ApplyStreamer(ReactivePlotUpdate update) =>
         _streamerSubject?.OnNext((update.Key.Name, CopyToList(update.Y), CopyToList(update.X), update.Key.Axis));
 
-    /// <summary>Handles the AddUi operation.</summary>
+    /// <summary>Adds the current UI element to the chart, watches its settings and assigns its Y axis.</summary>
     private void AddUi()
     {
         if (_ui is null)
@@ -636,8 +645,8 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         AssignAxis(Key.Axis);
     }
 
-    /// <summary>Handles the EnsureSignalUi operation.</summary>
-    /// <param name="axisKind">The X-axis kind value.</param>
+    /// <summary>Makes sure a signal UI element exists for the X-axis kind. It replaces the current element when the kind differs.</summary>
+    /// <param name="axisKind">The way to read the X values of the incoming data.</param>
     private void EnsureSignalUi(PlotXAxisKind axisKind)
     {
         if (_ui is SignalUI && _signalXAxisKind == axisKind)
@@ -670,9 +679,9 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         AddUi();
     }
 
-    /// <summary>Handles the PrepareSnapshotUpdate operation.</summary>
-    /// <param name="update">The update value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Updates the retained history for an append or replace update and builds the data to draw. The history is trimmed to the series point limit.</summary>
+    /// <param name="update">The incoming update.</param>
+    /// <returns>For append and replace updates, a copy that holds the newest retained points within the display limit; otherwise, the update unchanged.</returns>
     private ReactivePlotUpdate PrepareSnapshotUpdate(ReactivePlotUpdate update)
     {
         if (update.Kind == ReactivePlotUpdateKind.Replace || _incomingSnapshot)
@@ -703,8 +712,8 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         };
     }
 
-    /// <summary>Handles the ApplySignalXy operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Draws signal XY data. It creates the UI element on first use and otherwise replaces its data.</summary>
+    /// <param name="update">The update that holds the X and Y values.</param>
     private void ApplySignalXy(ReactivePlotUpdate update)
     {
         if (_ui is not SignalXY_UI signalXy)
@@ -721,8 +730,8 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         signalXy.PlotLine!.Data = new SignalXYSourceDoubleArray(CopyToArray(update.X), CopyToArray(update.Y));
     }
 
-    /// <summary>Handles the ApplyClear operation.</summary>
-    /// <param name="update">The update value.</param>
+    /// <summary>Removes the retained history and the drawn data, then refreshes the chart.</summary>
+    /// <param name="update">The clear or replace update. Its key gives the Y axis index.</param>
     private void ApplyClear(ReactivePlotUpdate update)
     {
         _retainedX.Clear();
@@ -736,7 +745,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     }
 
     /// <summary>Applies a clear operation and returns the requested result.</summary>
-    /// <param name="update">The update value.</param>
+    /// <param name="update">The clear or replace update.</param>
     /// <param name="result">The result to return.</param>
     /// <returns>The supplied result.</returns>
     private bool ApplyClear(ReactivePlotUpdate update, bool result)
@@ -777,8 +786,8 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         streamer.PlotLine.Data = new(new double[Math.Max(1, _chart.NumberPointsPlotted)]);
     }
 
-    /// <summary>Handles the AssignAxis operation.</summary>
-    /// <param name="axis">The axis value.</param>
+    /// <summary>Attaches the series to a Y axis and the chart X axis. An index outside the Y axis list is ignored.</summary>
+    /// <param name="axis">The zero-based Y axis index.</param>
     private void AssignAxis(int axis)
     {
         if (axis < 0 || axis >= _chart.YAxisList.Count)

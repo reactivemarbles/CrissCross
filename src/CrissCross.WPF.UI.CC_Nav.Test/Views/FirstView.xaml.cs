@@ -10,20 +10,24 @@ using static ReactiveUI.Binding.ReactiveUIBindingExtensions;
 
 namespace CrissCross.WPF.UI.CC_Nav.Test.Views;
 
-/// <summary>Interaction logic for MainView.xaml.</summary>
+/// <summary>Represents the first page of the navigation test application. It has buttons that open the main page and the first page.</summary>
 [System.Diagnostics.DebuggerDisplay("FirstView: {ToString(),nq}")]
 public partial class FirstView
 {
-    /// <summary>Initializes a new instance of the <see cref="FirstView"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="FirstView"/> class. It sets up activation when the view first loads.</summary>
     public FirstView()
     {
         InitializeComponent();
         Loaded += OnLoaded;
     }
 
-    /// <summary>Registers activation when the fully constructed view is loaded.</summary>
-    /// <param name="sender">The event source.</param>
-    /// <param name="e">The event data.</param>
+    /// <summary>
+    /// Sets up activation the first time the view loads, then stops listening for the load event.
+    /// On activation, the view gets its view model from the service locator if it has none.
+    /// It binds the two buttons to the navigation commands until the view is deactivated.
+    /// </summary>
+    /// <param name="sender">The object that raised the load event. This method does not use it.</param>
+    /// <param name="e">The data for the load event. This method does not use it.</param>
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         Loaded -= OnLoaded;

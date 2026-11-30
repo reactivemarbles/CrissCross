@@ -13,8 +13,10 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>The modified password control. TextProperty contains asterisks OR raw password if IsPasswordRevealed is set
-/// to true, PasswordProperty always contains raw password.</summary>
+/// <summary>
+/// A text box for passwords. The text shows mask characters, or the plain password when <see cref="IsPasswordRevealed"/> is <see langword="true"/>.
+/// <see cref="Password"/> always holds the plain password.
+/// </summary>
 [System.Diagnostics.DebuggerDisplay("PasswordBox: {Password}")]
 public class PasswordBox : TextBox
 {
@@ -52,10 +54,10 @@ public class PasswordBox : TextBox
             nameof(PasswordChanged),
             AvaloniaInteractivity.RoutingStrategies.Bubble);
 
-    /// <summary>Provides the _passwordHelper member.</summary>
+    /// <summary>Works out the new password from the edited masked text.</summary>
     private readonly PasswordHelper _passwordHelper;
 
-    /// <summary>Provides the _lockUpdatingContents member.</summary>
+    /// <summary>Whether the control is changing its own text or password, so that further updates are skipped.</summary>
     private bool _lockUpdatingContents;
 
     /// <summary>Initializes a new instance of the <see cref="PasswordBox"/> class.</summary>
@@ -65,42 +67,44 @@ public class PasswordBox : TextBox
         _passwordHelper = new();
     }
 
-    /// <summary>Event fired from this text box when its inner content has been changed.</summary>
+    /// <summary>Occurs when the control synchronizes the password and the text after a change.</summary>
     public event EventHandler<AvaloniaInteractivity.RoutedEventArgs>? PasswordChanged
     {
         add => AddHandler(PasswordChangedEvent, value);
         remove => RemoveHandler(PasswordChangedEvent, value);
     }
 
-    /// <summary>Gets or sets currently typed text represented by asterisks.</summary>
+    /// <summary>Gets or sets the plain, unmasked password. The default is an empty string.</summary>
     public string Password
     {
         get => GetValue(PasswordProperty);
         set => SetValue(PasswordProperty, value);
     }
 
-    /// <summary>Gets or sets character used to mask the password.</summary>
+    /// <summary>Gets or sets the character used to mask the password.</summary>
     public new char PasswordChar
     {
         get => GetValue(PasswordCharProperty);
         set => SetValue(PasswordCharProperty, value);
     }
 
-    /// <summary>Gets a value indicating whether the password is revealed.</summary>
+    /// <summary>Gets a value indicating whether the password is shown as plain text. The default is <see langword="false"/>.</summary>
     public bool IsPasswordRevealed
     {
         get => GetValue(IsPasswordRevealedProperty);
         private set => SetValue(IsPasswordRevealedProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether to reveal the password (XAML-friendly alias).</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether to reveal the password. Use this property in XAML. Setting it also sets <see cref="IsPasswordRevealed"/>.
+    /// </summary>
     public new bool RevealPassword
     {
         get => GetValue(RevealPasswordProperty);
         set => SetValue(RevealPasswordProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether to display the reveal password button.</summary>
+    /// <summary>Gets or sets a value indicating whether to display the reveal password button. The default is <see langword="true"/>.</summary>
     public bool RevealButtonEnabled
     {
         get => GetValue(RevealButtonEnabledProperty);
@@ -151,10 +155,10 @@ public class PasswordBox : TextBox
         }
     }
 
-    /// <summary>Is called when <see cref="Password"/> property is changing.</summary>
+    /// <summary>Updates the displayed text after <see cref="Password"/> changes.</summary>
     protected virtual void OnPasswordChanged() => UpdateTextContents(false);
 
-    /// <summary>Is called when <see cref="PasswordChar"/> property is changing.</summary>
+    /// <summary>Masks the text again after <see cref="PasswordChar"/> changes. Does nothing while the password is revealed.</summary>
     protected virtual void OnPasswordCharChanged()
     {
         // If password is currently revealed, do not replace displayed text with asterisks
@@ -168,7 +172,7 @@ public class PasswordBox : TextBox
         _lockUpdatingContents = false;
     }
 
-    /// <summary>Called when password reveal mode changed.</summary>
+    /// <summary>Shows the plain password or the masked text after <see cref="IsPasswordRevealed"/> changes.</summary>
     protected virtual void OnPasswordRevealModeChanged()
     {
         _lockUpdatingContents = true;
@@ -176,8 +180,8 @@ public class PasswordBox : TextBox
         _lockUpdatingContents = false;
     }
 
-    /// <summary>Triggered by clicking a button in the control template.</summary>
-    /// <param name="parameter">Additional parameters.</param>
+    /// <summary>Handles a click on a button in the control template.</summary>
+    /// <param name="parameter">The button parameter. "reveal" shows or hides the password. The base class handles other values.</param>
     protected override void OnTemplateButtonClick(string? parameter)
     {
         Debug.WriteLine(
@@ -196,8 +200,8 @@ public class PasswordBox : TextBox
         base.OnTemplateButtonClick(parameter);
     }
 
-    /// <summary>Provides the UpdateTextContents member.</summary>
-    /// <param name="isTriggeredByTextInput">The isTriggeredByTextInput value.</param>
+    /// <summary>Synchronizes the password and the displayed text.</summary>
+    /// <param name="isTriggeredByTextInput"><see langword="true"/> if the text changed; <see langword="false"/> if the password changed.</param>
     private void UpdateTextContents(bool isTriggeredByTextInput)
     {
         if (_lockUpdatingContents)
@@ -264,24 +268,24 @@ public class PasswordBox : TextBox
         _lockUpdatingContents = false;
     }
 
-    /// <summary>Provides the PasswordHelper member.</summary>
+    /// <summary>Rebuilds the plain password from edits made to the masked text.</summary>
     private sealed class PasswordHelper
     {
-        /// <summary>Provides the _currentText member.</summary>
+        /// <summary>The displayed text being processed.</summary>
         private string _currentText = string.Empty;
 
-        /// <summary>Provides the _newPasswordValue member.</summary>
+        /// <summary>The password being built.</summary>
         private string _newPasswordValue = string.Empty;
 
-        /// <summary>Provides the _currentPassword member.</summary>
+        /// <summary>The password before the edit.</summary>
         private string _currentPassword = string.Empty;
 
-        /// <summary>Provides the GetNewPassword member.</summary>
+        /// <summary>Applies the edit in the displayed text to the password.</summary>
         /// <param name="password">The current password.</param>
         /// <param name="text">The current displayed text.</param>
         /// <param name="selectionIndex">The current selection index.</param>
         /// <param name="passwordChar">The masking character.</param>
-        /// <returns>The result.</returns>
+        /// <returns>The new plain password.</returns>
         public string GetNewPassword(string password, string text, int selectionIndex, char passwordChar)
         {
             _currentPassword = password;
@@ -333,9 +337,9 @@ public class PasswordBox : TextBox
             return _newPasswordValue;
         }
 
-        /// <summary>Provides the UpdatePasswordWithInputCharacter member.</summary>
-        /// <param name="insertIndex">The insertIndex value.</param>
-        /// <param name="insertValue">The insertvalue.</param>
+        /// <summary>Puts typed text into the new password, and replaces a character if the lengths already match.</summary>
+        /// <param name="insertIndex">The zero-based position in the password.</param>
+        /// <param name="insertValue">The text to put at that position.</param>
         private void UpdatePasswordWithInputCharacter(int insertIndex, string insertValue)
         {
             if (_currentText.Length == _newPasswordValue.Length)
@@ -349,8 +353,8 @@ public class PasswordBox : TextBox
             }
         }
 
-        /// <summary>Provides the IsDeleteOption member.</summary>
-        /// <returns>The result.</returns>
+        /// <summary>Checks whether the edit removed characters.</summary>
+        /// <returns><see langword="true"/> if the displayed text is shorter than the old password; otherwise, <see langword="false"/>.</returns>
         private bool IsDeleteOption() => _currentText.Length < _currentPassword.Length;
     }
 }

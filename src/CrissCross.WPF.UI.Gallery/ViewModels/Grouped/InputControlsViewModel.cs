@@ -4,6 +4,6 @@
 
 namespace CrissCross.WPF.UI.Gallery.ViewModels;
 
-/// <summary>InputControlsViewModel member.</summary>
+/// <summary>Represents the view model for the gallery page that groups common user input controls, such as buttons, check boxes and text boxes.</summary>
 /// <seealso cref="CrissCross.RxObject" />
 public class InputControlsViewModel : RxObject;

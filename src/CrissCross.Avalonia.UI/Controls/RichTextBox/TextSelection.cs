@@ -15,12 +15,12 @@ namespace CrissCross.Avalonia.UI.Controls;
 [System.Diagnostics.DebuggerDisplay("TextSelection: {Document}")]
 public sealed class TextSelection
 {
-    /// <summary>Provides the _document member.</summary>
+    /// <summary>The document that holds the selection.</summary>
     private FlowDocument _document;
 
     /// <summary>Initializes a new instance of the <see cref="TextSelection"/> class.</summary>
-    /// <param name="document">The owning document.</param>
-    /// <exception cref="ArgumentNullException">Thrown when <c>document</c> is <see langword="null"/>.</exception>
+    /// <param name="document">The owning document. The new selection is empty and at the start of it.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
     internal TextSelection(FlowDocument document)
     {
         _document = document ?? throw new ArgumentNullException(nameof(document));
@@ -49,6 +49,8 @@ public sealed class TextSelection
     /// <summary>Replaces the selection with the specified range.</summary>
     /// <param name="start">The start pointer.</param>
     /// <param name="end">The end pointer.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="start"/> or <paramref name="end"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">A pointer belongs to a different document.</exception>
     public void Select(TextPointer start, TextPointer end)
     {
         ArgumentNullException.ThrowIfNull(start);
@@ -67,7 +69,7 @@ public sealed class TextSelection
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Clear() => Select(_document.ContentStart, _document.ContentStart);
 
-    /// <summary>Applies formatting to the current selection.</summary>
+    /// <summary>Toggles formatting on the current selection. Nothing happens when the selection is empty.</summary>
     /// <param name="formatType">The formatting to toggle.</param>
     public void ApplyFormatting(TextFormatType formatType)
     {
@@ -81,22 +83,23 @@ public sealed class TextSelection
     }
 
     /// <summary>Gets the range represented by the selection.</summary>
-    /// <returns>A tuple describing the range.</returns>
+    /// <returns>The start position and length of the selection.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public (int Start, int Length) GetRange() => _document.GetRange(Start, End);
 
     /// <summary>Updates the selection using absolute offsets.</summary>
-    /// <param name="startOffset">Start offset.</param>
-    /// <param name="endOffset">End offset.</param>
+    /// <param name="startOffset">The zero-based start position in the document.</param>
+    /// <param name="endOffset">The zero-based end position in the document.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A position is negative or greater than the document length.</exception>
     internal void Select(int startOffset, int endOffset)
     {
         Start = _document.GetTextPointer(startOffset);
         End = _document.GetTextPointer(endOffset);
     }
 
-    /// <summary>Rebinds the selection to a new document instance.</summary>
+    /// <summary>Moves the selection to another document, as an empty selection at its start.</summary>
     /// <param name="document">The document to attach.</param>
-    /// <exception cref="ArgumentNullException">Thrown when <c>document</c> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
     internal void Attach(FlowDocument document)
     {
         _document = document ?? throw new ArgumentNullException(nameof(document));
@@ -104,10 +107,10 @@ public sealed class TextSelection
         End = document.ContentStart;
     }
 
-    /// <summary>Provides the ValidatePointer member.</summary>
-    /// <param name="pointer">The pointer value.</param>
-    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
-    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
+    /// <summary>Checks that a pointer belongs to the document of this selection.</summary>
+    /// <param name="pointer">The pointer to check.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="pointer"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The pointer belongs to a different document.</exception>
     private void ValidatePointer(TextPointer pointer)
     {
         ArgumentNullException.ThrowIfNull(pointer);

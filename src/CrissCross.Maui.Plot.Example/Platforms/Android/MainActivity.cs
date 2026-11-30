@@ -7,7 +7,7 @@ using Android.Content.PM;
 
 namespace CrissCross.Maui.Plot.Example;
 
-/// <summary>MainActivity member.</summary>
+/// <summary>The Android activity that launches the plot example app and shows its splash theme.</summary>
 /// <seealso cref="MauiAppCompatActivity" />
 [Activity(
     Theme = "@style/Maui.SplashTheme",

@@ -4,13 +4,13 @@
 
 namespace CrissCross.MAUI.Test;
 
-/// <summary>AppShell member.</summary>
+/// <summary>The root shell of the test application.</summary>
 /// <seealso cref="Shell" />
 public partial class AppShell
 {
     /// <summary>Initializes a new instance of the <see cref="AppShell"/> class.</summary>
     /// <remarks>
-    /// To be added.
+    /// The constructor loads the shell layout from its XAML file.
     /// </remarks>
     public AppShell() => InitializeComponent();
 }

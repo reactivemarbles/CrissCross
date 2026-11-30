@@ -17,7 +17,7 @@ using RichTextBoxControl = CrissCross.Avalonia.UI.Controls.RichTextBox;
 
 namespace CrissCross.Avalonia.UI.Gallery.Views.Pages;
 
-/// <summary>Page demonstrating input controls.</summary>
+/// <summary>The gallery page that shows input controls, including the features of the rich text box.</summary>
 [System.Diagnostics.DebuggerDisplay("InputPageView: {DemoRichTextBox}")]
 public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
 {
@@ -36,7 +36,7 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
     /// <summary>Inline image height used by the RichTextBox sample.</summary>
     private const int InlineImageHeight = 48;
 
-    /// <summary>Provides the DemoImageDataUri member.</summary>
+    /// <summary>A sample PNG image stored as a data URI, which is a text address that contains the image itself.</summary>
     private const string DemoImageDataUri =
         "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAAAsTAAALEwEAmpwYAA"
         + "AAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAABWYSURBVHgB7VxbrJ3XUZ759+3cYp84viW+pXZwkrapklLaUAItlEiFgK"
@@ -118,17 +118,17 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         + "U5kmDSzlF880+uLUBQzEnvMZWmlMoI9j+SQC2eSswlWD/k/1tJ/p2PWxAbUj/o5iZZAOsbIRcFVcgWVui44ngv8TOeZ+E8BH"
         + "//eyfhVrvVbrVb7ceo/T8Xs6FFnPnC6gAAAABJRU5ErkJggg==";
 
-    /// <summary>Provides the SampleMarkdown member.</summary>
+    /// <summary>The sample Markdown text that the Markdown button loads.</summary>
     private const string SampleMarkdown =
         "# RichTextBox Markdown\n\n- **Bold** command sample\n- *Italic* command sample\n"
         + "- <u>Underline</u> command sample\n\nThis sample mirrors WPF-style rich content workflows.";
 
-    /// <summary>Provides the ClipboardHtmlSample member.</summary>
+    /// <summary>The sample HTML that the paste demo puts on the demo clipboard.</summary>
     private const string ClipboardHtmlSample =
         "<p><strong>Clipboard rich text</strong> with <em>italic</em>, <u>underline</u>, and "
         + "<span style='color:#FF8C00'>foreground color</span>.</p>";
 
-    /// <summary>Provides the RepresentativeHtml member.</summary>
+    /// <summary>The starting HTML document, with formatting, lists, a link, an image, a table and page breaks.</summary>
     private const string RepresentativeHtml =
         "<h2>RichTextBox capabilities</h2><p><strong>Bold</strong>, <em>italic</em>, <u>underline</u>, "
         + "<s>strikethrough</s>, <span style='font-family:Consolas;font-size:18;color:#00BFFF;"
@@ -148,13 +148,14 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         + "<h2 style='break-before:page;color:#17365D'>Notes and next steps</h2>"
         + "<p>The document stays editable across sheets. Select content and use the separate destination editor to verify rich clipboard transfer.</p>";
 
-    /// <summary>Provides the _demoClipboard member.</summary>
+    /// <summary>An in-memory clipboard that the paste demos use.</summary>
     private readonly RichTextMemoryClipboardAdapter _demoClipboard = new();
 
-    /// <summary>Provides the _displayModeEnabled member.</summary>
+    /// <summary>Whether the main editor is in display mode instead of edit-on-focus mode.</summary>
     private bool _displayModeEnabled;
 
-    /// <summary>Initializes a new instance of the <see cref="InputPageView"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="InputPageView"/> class.
+    /// It loads the sample document into the rich text box.</summary>
     public InputPageView()
     {
         InitializeComponent();
@@ -170,11 +171,11 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         LoadRepresentativeRichTextContent(richTextBox);
     }
 
-    /// <summary>Gets the demo rich text box.</summary>
+    /// <summary>Gets the main demo rich text box, or <see langword="null"/> if it cannot be found.</summary>
     private RichTextBoxControl? DemoRichTextBox => this.FindControl<RichTextBoxControl>(nameof(FormattingRichTextBox));
 
-    /// <summary>Provides the EnsureDemoSelection member.</summary>
-    /// <param name="richTextBox">The richTextBox value.</param>
+    /// <summary>Selects up to the first 12 characters when the editor has text but no selection.</summary>
+    /// <param name="richTextBox">The editor to check.</param>
     private static void EnsureDemoSelection(RichTextBoxControl richTextBox)
     {
         if (richTextBox.HasSelection || richTextBox.PlainText.Length == 0)
@@ -185,9 +186,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         richTextBox.Select(0, Math.Min(DefaultSelectionLength, richTextBox.PlainText.Length));
     }
 
-    /// <summary>Provides the TruncateForStatus member.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Shortens text so that it fits on the status line.</summary>
+    /// <param name="value">The text to shorten.</param>
+    /// <returns>The text with line breaks replaced by spaces. Text over 96 characters is cut to 96 and ends with "...".</returns>
     private static string TruncateForStatus(string value)
     {
         var normalized = value
@@ -231,8 +232,8 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         _ = (EventHandler<RoutedEventArgs>)OnRichTextToggleDisplayModeClick;
     }
 
-    /// <summary>Provides the LoadRepresentativeRichTextContent member.</summary>
-    /// <param name="richTextBox">The richTextBox value.</param>
+    /// <summary>Loads the sample document, applies the current edit mode, selects the start of the text and updates the preview.</summary>
+    /// <param name="richTextBox">The editor that receives the document.</param>
     private void LoadRepresentativeRichTextContent(RichTextBoxControl richTextBox)
     {
         richTextBox.EditMode = _displayModeEnabled ? RichTextEditMode.Display : RichTextEditMode.EditOnFocus;
@@ -241,9 +242,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("Representative sample content loaded.");
     }
 
-    /// <summary>Provides the OnRichTextResetClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Restores the sample document.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextResetClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -255,9 +256,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         LoadRepresentativeRichTextContent(richTextBox);
     }
 
-    /// <summary>Provides the OnRichTextAppendPlainClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Adds a line of plain text to the end of the document.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextAppendPlainClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -270,9 +271,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("Plain text appended.");
     }
 
-    /// <summary>Provides the OnRichTextAppendHtmlClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Adds a formatted HTML fragment to the end of the document.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextAppendHtmlClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -288,9 +289,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("HTML fragment appended.");
     }
 
-    /// <summary>Provides the OnRichTextMarkdownClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Replaces the document with the sample Markdown.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextMarkdownClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -303,9 +304,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("Markdown imported through SetMarkdown().");
     }
 
-    /// <summary>Provides the OnRichTextInsertImageClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Adds the sample image to the end of the document.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextInsertImageClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -320,9 +321,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("Inline image inserted from data URI.");
     }
 
-    /// <summary>Provides the OnRichTextReplaceSelectionClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Replaces the selection, or a default selection, with sample HTML.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextReplaceSelectionClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -336,113 +337,113 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("Selection replaced with HTML.");
     }
 
-    /// <summary>Provides the OnRichTextSelectAllClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Selects all the content in the editor.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextSelectAllClick(object? sender, RoutedEventArgs e)
     {
         DemoRichTextBox?.SelectAll();
         UpdateStatus("All editor content selected.");
     }
 
-    /// <summary>Provides the OnRichTextBoldClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Turns bold on or off for the selection.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextBoldClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(static richTextBox => richTextBox.ToggleBold(), "Bold toggled for the current selection.");
 
-    /// <summary>Provides the OnRichTextItalicClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Turns italic on or off for the selection.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextItalicClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(static richTextBox => richTextBox.ToggleItalic(), "Italic toggled for the current selection.");
 
-    /// <summary>Provides the OnRichTextUnderlineClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Turns underline on or off for the selection.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextUnderlineClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.ToggleUnderline(),
             "Underline toggled for the current selection.");
 
-    /// <summary>Provides the OnRichTextStrikeClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Turns strikethrough on or off for the selection.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextStrikeClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.ToggleStrikethrough(),
             "Strikethrough toggled for the current selection.");
 
-    /// <summary>Provides the OnRichTextClearFormattingClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Removes the formatting from the selection.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextClearFormattingClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.ClearFormatting(),
             "Formatting cleared for the current selection.");
 
-    /// <summary>Provides the OnRichTextFontFamilyClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Changes the font of the selection to Consolas.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextFontFamilyClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.SetSelectionFontFamily("Consolas"),
             "Font Family changed to Consolas.");
 
-    /// <summary>Provides the OnRichTextFontSizeClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Changes the font size of the selection to 20.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextFontSizeClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.SetSelectionFontSize(FormattingFontSize),
             $"Font Size changed to {FormattingFontSize}.");
 
-    /// <summary>Provides the OnRichTextForegroundClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Changes the text color of the selection to deep sky blue.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextForegroundClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.SetSelectionForeground(Colors.DeepSkyBlue),
             "Foreground changed to DeepSkyBlue.");
 
-    /// <summary>Provides the OnRichTextHighlightClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Highlights the selection in dark slate blue.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnRichTextHighlightClick(object? sender, RoutedEventArgs e) =>
         ApplySelectionAction(
             static richTextBox => richTextBox.SetSelectionHighlight(Colors.DarkSlateBlue),
             "Highlight changed to DarkSlateBlue.");
 
-    /// <summary>Provides the OnRichTextUndoClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Undoes the last edit.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextUndoClick(object? sender, RoutedEventArgs e)
     {
         DemoRichTextBox?.Undo();
         UpdateDisplayPreview("Undo executed.");
     }
 
-    /// <summary>Provides the OnRichTextRedoClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Redoes the last undone edit.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextRedoClick(object? sender, RoutedEventArgs e)
     {
         DemoRichTextBox?.Redo();
         UpdateDisplayPreview("Redo executed.");
     }
 
-    /// <summary>Provides the OnRichTextCopyClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Copies the selection, or a default selection, to the system clipboard and reports its length.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private async void OnRichTextCopyClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -458,9 +459,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
             + $"HTML={richTextBox.SelectedHtml.Length} chars.");
     }
 
-    /// <summary>Provides the OnRichTextCutClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Cuts the selection, or a default selection, to the system clipboard.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private async void OnRichTextCutClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -474,9 +475,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("Cut selection to the system clipboard.");
     }
 
-    /// <summary>Provides the OnRichTextPasteSampleClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Pastes sample HTML, which has a plain-text fallback, from the demo clipboard.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextPasteSampleClick(object? sender, RoutedEventArgs e)
     {
         _demoClipboard.SetPlainText("Clipboard plain-text fallback");
@@ -485,9 +486,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("Rich clipboard HTML sample pasted with plain-text fallback.");
     }
 
-    /// <summary>Provides the OnRichTextPasteImageSampleClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Pastes the sample image from the demo clipboard.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextPasteImageSampleClick(object? sender, RoutedEventArgs e)
     {
         _demoClipboard.SetImage(DemoImageDataUri);
@@ -495,7 +496,7 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview("Image clipboard sample pasted from data URI.");
     }
 
-    /// <summary>Pastes a deterministic sample while retaining platform clipboard integration.</summary>
+    /// <summary>Pastes from the demo clipboard, then gives the editor its original clipboard back.</summary>
     private void PasteDemoClipboard()
     {
         if (DemoRichTextBox is not { } editor)
@@ -515,9 +516,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         }
     }
 
-    /// <summary>Provides the OnRichTextDropTextSampleClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Simulates dropping HTML text onto the editor and reports whether the editor accepted it.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextDropTextSampleClick(object? sender, RoutedEventArgs e)
     {
         var inserted =
@@ -527,36 +528,36 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
             inserted ? "Text/HTML drop sample accepted." : "Text/HTML drop sample rejected by current mode.");
     }
 
-    /// <summary>Provides the OnRichTextDropImageSampleClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Simulates dropping the sample image onto the editor and reports whether the editor accepted it.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextDropImageSampleClick(object? sender, RoutedEventArgs e)
     {
         var inserted = DemoRichTextBox?.TryDropImage(DemoImageDataUri) == true;
         UpdateDisplayPreview(inserted ? "Image drop sample accepted." : "Image drop sample rejected by current mode.");
     }
 
-    /// <summary>Provides the OnRichTextExportHtmlClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Shows the length and a short preview of the document as HTML.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextExportHtmlClick(object? sender, RoutedEventArgs e)
     {
         var html = DemoRichTextBox?.Html ?? string.Empty;
         UpdateStatus($"Export HTML: {html.Length} chars. Preview: {TruncateForStatus(html)}");
     }
 
-    /// <summary>Provides the OnRichTextExportMarkdownClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Shows the length and a short preview of the document as Markdown.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextExportMarkdownClick(object? sender, RoutedEventArgs e)
     {
         var markdown = DemoRichTextBox?.Markdown ?? string.Empty;
         UpdateStatus($"Export Markdown: {markdown.Length} chars. Preview: {TruncateForStatus(markdown)}");
     }
 
-    /// <summary>Provides the OnRichTextSaveLoadStreamClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Saves the document as HTML to a memory stream and loads it back.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextSaveLoadStreamClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -572,9 +573,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview($"Save/Load stream round-trip completed ({memoryStream.Length} bytes).");
     }
 
-    /// <summary>Provides the OnRichTextToggleDisplayModeClick member.</summary>
-    /// <param name="sender">The sender value.</param>
-    /// <param name="e">The e value.</param>
+    /// <summary>Switches the main editor between display mode and edit-on-focus mode.</summary>
+    /// <param name="sender">The clicked control.</param>
+    /// <param name="e">The click event data.</param>
     private void OnRichTextToggleDisplayModeClick(object? sender, RoutedEventArgs e)
     {
         var richTextBox = DemoRichTextBox;
@@ -591,9 +592,9 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview(status);
     }
 
-    /// <summary>Provides the ApplySelectionAction member.</summary>
-    /// <param name="action">The action value.</param>
-    /// <param name="status">The status value.</param>
+    /// <summary>Makes sure text is selected, runs an editing action and updates the preview.</summary>
+    /// <param name="action">The change to make to the editor.</param>
+    /// <param name="status">The status message to show.</param>
     private void ApplySelectionAction(Action<RichTextBoxControl> action, string status)
     {
         var richTextBox = DemoRichTextBox;
@@ -607,8 +608,8 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateDisplayPreview(status);
     }
 
-    /// <summary>Provides the UpdateDisplayPreview member.</summary>
-    /// <param name="status">The status value.</param>
+    /// <summary>Copies the editor's HTML to the preview box, if both exist, and shows a status message.</summary>
+    /// <param name="status">The status message to show.</param>
     private void UpdateDisplayPreview(string status)
     {
         var source = DemoRichTextBox;
@@ -624,8 +625,8 @@ public partial class InputPageView : ReactiveUserControl<InputPageViewModel>
         UpdateStatus(status);
     }
 
-    /// <summary>Provides the UpdateStatus member.</summary>
-    /// <param name="status">The status value.</param>
+    /// <summary>Shows a message on the status line with the edit mode and the plain text and HTML lengths.</summary>
+    /// <param name="status">The message to show.</param>
     private void UpdateStatus(string status)
     {
         var richTextBox = DemoRichTextBox;

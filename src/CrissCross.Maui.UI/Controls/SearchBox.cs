@@ -10,7 +10,7 @@ namespace CrissCross.Reactive.Maui.UI.Controls;
 namespace CrissCross.Maui.UI.Controls;
 #endif
 
-/// <summary>Represents a search input that projects a shared <see cref="SearchQueryState"/> snapshot.</summary>
+/// <summary>A search bar that shows the text of a <see cref="SearchQueryState"/> and sends submitted text to a command.</summary>
 [System.Diagnostics.DebuggerDisplay("SearchBox: {SearchState}")]
 public class SearchBox : SearchBar
 {
@@ -30,22 +30,22 @@ public class SearchBox : SearchBar
     /// <summary>Initializes a new instance of the <see cref="SearchBox"/> class.</summary>
     public SearchBox() => SearchButtonPressed += OnSearchButtonPressed;
 
-    /// <summary>Gets or sets the shared search state snapshot.</summary>
+    /// <summary>Gets or sets the search state. A new state copies its text to the search bar; <see langword="null"/> leaves the text unchanged.</summary>
     public SearchQueryState? SearchState
     {
         get => (SearchQueryState?)GetValue(SearchStateProperty);
         set => SetValue(SearchStateProperty, value);
     }
 
-    /// <summary>Gets or sets the command invoked when a search is submitted.</summary>
+    /// <summary>Gets or sets the command run when a search is submitted. It receives the trimmed search text.</summary>
     public ICommand? SubmitCommand
     {
         get => (ICommand?)GetValue(SubmitCommandProperty);
         set => SetValue(SubmitCommandProperty, value);
     }
 
-    /// <summary>Submits the current query text through <see cref="SubmitCommand"/>.</summary>
-    /// <returns><c>true</c> when the command was invoked; otherwise, <c>false</c>.</returns>
+    /// <summary>Runs <see cref="SubmitCommand"/> with the search text, with spaces trimmed from both ends.</summary>
+    /// <returns><c>true</c> when the command ran; <c>false</c> when there is no command or it cannot run.</returns>
     public bool SubmitSearch()
     {
         var normalizedText = (Text ?? SearchState?.Text ?? string.Empty).Trim();
@@ -58,9 +58,9 @@ public class SearchBox : SearchBar
         return true;
     }
 
-    /// <summary>Runs the search state changed operation.</summary>
-    /// <param name="bindable">The bindable object.</param>
-    /// <param name="newValue">The new value.</param>
+    /// <summary>Copies the text of a new search state to the search bar.</summary>
+    /// <param name="bindable">The search box whose state changed. Other object types are ignored.</param>
+    /// <param name="newValue">The new state. A value that is not a search state is ignored.</param>
     private static void OnSearchStateChanged(BindableObject bindable, object newValue)
     {
         if (bindable is not SearchBox searchBox || newValue is not SearchQueryState state)
@@ -71,9 +71,9 @@ public class SearchBox : SearchBar
         searchBox.Text = state.Text;
     }
 
-    /// <summary>Runs the search button pressed operation.</summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">The event arguments.</param>
+    /// <summary>Submits the search when the user presses the search button.</summary>
+    /// <param name="sender">The object that raised the event.</param>
+    /// <param name="e">The event data, which is not used.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnSearchButtonPressed(object? sender, EventArgs e) => SubmitSearch();
 }

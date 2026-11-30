@@ -5,7 +5,10 @@ using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot;
 
-/// <summary>Represents limits for the visible rectangular area on a two-dimensional coordinate system.</summary>
+/// <summary>
+/// Holds the left, right, bottom and top limits of a rectangular area on a two-dimensional plot.
+/// Limits may be reversed (for example, left greater than right) to show an inverted axis.
+/// </summary>
 [System.Diagnostics.DebuggerDisplay("AxisLimits: {Left}")]
 public readonly struct AxisLimits : IEquatable<AxisLimits>
 {
@@ -15,7 +18,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <summary>The multiplier used to calculate half of a value.</summary>
     private const double Half = 0.5;
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct from a coordinate.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct. The limits cover a single point and have no area.</summary>
     /// <param name="coordinates">The coordinate used for all four limits.</param>
     public AxisLimits(Coordinates coordinates)
     {
@@ -25,7 +28,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
         Top = coordinates.Y;
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct from a rectangle.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct. The limits are copied from a rectangle.</summary>
     /// <param name="rect">The rectangle whose edges define the limits.</param>
     public AxisLimits(CoordinateRect rect)
     {
@@ -35,7 +38,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
         Top = rect.Top;
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct from edge values.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct. Each edge value is stored as given.</summary>
     /// <param name="left">The left horizontal limit.</param>
     /// <param name="right">The right horizontal limit.</param>
     /// <param name="bottom">The bottom vertical limit.</param>
@@ -48,7 +51,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
         Top = top;
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct from axis ranges.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct. The limits come from a horizontal and a vertical range.</summary>
     /// <param name="xRange">The horizontal range.</param>
     /// <param name="yRange">The vertical range.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "Parameter names are part of the public API for named-argument callers.")]
@@ -60,7 +63,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
         Top = yRange.IsInverted ? yRange.Min : yRange.Max;
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct from plottables.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct. The limits cover the data of all the plottables, which are items drawn on a plot.</summary>
     /// <param name="plottables">The plottables whose limits are included.</param>
     public AxisLimits(IEnumerable<IPlottable> plottables)
     {
@@ -71,7 +74,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
         Top = limits.Top;
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct from coordinates.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct. The limits cover all the points.</summary>
     /// <param name="coordinates">The coordinates whose limits are included.</param>
     public AxisLimits(IEnumerable<Coordinates> coordinates)
     {
@@ -84,7 +87,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
         Top = limits.Top;
     }
 
-    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct from 3D coordinates.</summary>
+    /// <summary>Initializes a new instance of the <see cref="AxisLimits"/> struct. The limits cover the X and Y values of the 3D points. Z values are ignored.</summary>
     /// <param name="coordinates">The coordinates whose XY limits are included.</param>
     public AxisLimits(IEnumerable<Coordinates3d> coordinates)
     {
@@ -100,7 +103,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <summary>Gets the default limits, spanning from -10 to 10 on both axes.</summary>
     public static AxisLimits Default { get; } = new(-DefaultLimit, DefaultLimit, -DefaultLimit, DefaultLimit);
 
-    /// <summary>Gets limits with no defined bounds.</summary>
+    /// <summary>Gets limits with no defined bounds. All four values are NaN (not a number).</summary>
     public static AxisLimits NoLimits => new(double.NaN, double.NaN, double.NaN, double.NaN);
 
     /// <summary>Gets unset limits, represented by inverted infinite ranges.</summary>
@@ -148,16 +151,16 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <summary>Gets the rectangular representation of these limits.</summary>
     public CoordinateRect Rect => new(Left, Right, Bottom, Top);
 
-    /// <summary>Gets whether both horizontal limits are real numbers.</summary>
+    /// <summary>Gets a value indicating whether both horizontal limits are finite numbers.</summary>
     public bool IsRealX => NumericConversion.AreReal(Left, Right);
 
-    /// <summary>Gets whether both vertical limits are real numbers.</summary>
+    /// <summary>Gets a value indicating whether both vertical limits are finite numbers.</summary>
     public bool IsRealY => NumericConversion.AreReal(Bottom, Top);
 
-    /// <summary>Gets whether all limits are real numbers.</summary>
+    /// <summary>Gets a value indicating whether all four limits are finite numbers.</summary>
     public bool IsReal => IsRealX && IsRealY;
 
-    /// <summary>Gets whether both spans are non-zero and all limits are real.</summary>
+    /// <summary>Gets a value indicating whether all limits are finite and both spans are not zero.</summary>
     public bool HasArea => IsReal && HorizontalSpan != 0 && VerticalSpan != 0;
 
     /// <summary>Compares two limits for equality.</summary>
@@ -198,7 +201,7 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "Parameter names are part of the public API for named-argument callers.")]
     public static AxisLimits HorizontalOnly(double xMin, double xMax) => new(xMin, xMax, double.NaN, double.NaN);
 
-    /// <summary>Creates limits expanded to include the specified point.</summary>
+    /// <summary>Creates limits expanded to include a point. A limit that is NaN takes the point's value. Left and bottom are treated as the minimum values.</summary>
     /// <param name="x">The horizontal coordinate to include.</param>
     /// <param name="y">The vertical coordinate to include.</param>
     /// <returns>A copy of these limits expanded to include the point.</returns>
@@ -263,16 +266,16 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     /// <returns>A copy of these limits translated by the offsets.</returns>
     public AxisLimits WithPan(double deltaX, double deltaY) => new(Left + deltaX, Right + deltaX, Bottom + deltaY, Top + deltaY);
 
-    /// <summary>Returns limits zoomed by the specified fractions around their center.</summary>
-    /// <param name="fracX">The horizontal zoom fraction.</param>
-    /// <param name="fracY">The vertical zoom fraction.</param>
+    /// <summary>Returns limits zoomed around their center.</summary>
+    /// <param name="fracX">The horizontal zoom fraction. Values above 1 zoom in and values between 0 and 1 zoom out.</param>
+    /// <param name="fracY">The vertical zoom fraction. Values above 1 zoom in and values between 0 and 1 zoom out.</param>
     /// <returns>A copy of these limits zoomed around their center.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits WithZoom(double fracX, double fracY) => WithZoom(fracX, fracY, HorizontalCenter, VerticalCenter);
 
-    /// <summary>Returns limits zoomed by the specified fractions around a coordinate.</summary>
-    /// <param name="fracX">The horizontal zoom fraction.</param>
-    /// <param name="fracY">The vertical zoom fraction.</param>
+    /// <summary>Returns limits zoomed around a point, which stays at the same relative position.</summary>
+    /// <param name="fracX">The horizontal zoom fraction. Values above 1 zoom in and values between 0 and 1 zoom out.</param>
+    /// <param name="fracY">The vertical zoom fraction. Values above 1 zoom in and values between 0 and 1 zoom out.</param>
     /// <param name="zoomToX">The horizontal coordinate to zoom around.</param>
     /// <param name="zoomToY">The vertical coordinate to zoom around.</param>
     /// <returns>A copy of these limits zoomed around the specified coordinate.</returns>

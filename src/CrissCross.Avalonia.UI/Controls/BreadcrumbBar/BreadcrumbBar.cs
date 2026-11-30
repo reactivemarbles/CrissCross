@@ -15,33 +15,33 @@ namespace CrissCross.Reactive.Avalonia.UI.Controls;
 namespace CrissCross.Avalonia.UI.Controls;
 #endif
 
-/// <summary>Provides the BreadcrumbBar member.</summary>
+/// <summary>Shows a breadcrumb trail, which is a row of items for the path the user took, and updates it as you navigate a hosted view.</summary>
 [System.Diagnostics.DebuggerDisplay("BreadcrumbBar: {TemplateButtonCommand}")]
 public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
 {
-    /// <summary>Property for <see cref="Command"/>.</summary>
+    /// <summary>Identifies the <see cref="Command"/> styled property.</summary>
     public static readonly StyledProperty<ICommand> CommandProperty = AvaloniaProperty.Register<
         BreadcrumbBar,
         ICommand
     >(nameof(Command));
 
-    /// <summary>Property for <see cref="TemplateButtonCommand"/>.</summary>
+    /// <summary>Identifies the <see cref="TemplateButtonCommand"/> styled property.</summary>
     public static readonly StyledProperty<IReactiveCommand> TemplateButtonCommandProperty = AvaloniaProperty.Register<
         BreadcrumbBar,
         IReactiveCommand
     >(nameof(TemplateButtonCommand));
 
-    /// <summary>Property for <see cref="ItemClicked"/>.</summary>
+    /// <summary>Identifies the <see cref="ItemClicked"/> routed event. The event bubbles up the control tree.</summary>
     public static readonly RoutedEvent ItemClickedEvent = RoutedEvent.Register<BreadcrumbBarItemClickedEventArgs>(
         nameof(ItemClicked),
         RoutingStrategies.Bubble,
         typeof(BreadcrumbBar));
 
-    /// <summary>Error shown when navigation is used before host setup.</summary>
+    /// <summary>The error message used when navigation runs before <see cref="SetupNavigation"/> sets a host name.</summary>
     private const string MissingHostNameMessage =
         "Host name is not set. Call SetupNavigation and pass the Host Name of the Navigation host.";
 
-    /// <summary>Provides the _hostName member.</summary>
+    /// <summary>The name of the navigation host, or <see langword="null"/> before <see cref="SetupNavigation"/> is called.</summary>
     private string? _hostName;
 
     /// <summary>Initializes a new instance of the <see cref="BreadcrumbBar"/> class.</summary>
@@ -49,17 +49,17 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
             TemplateButtonCommandProperty,
             ReactiveCommand.Create<object>(static content => ArgumentNullException.ThrowIfNull(content)));
 
-    /// <summary>Occurs when an item is clicked in the <see cref="BreadcrumbBar"/>.</summary>
+    /// <summary>Occurs when an item is clicked in the <see cref="BreadcrumbBar"/>. <see cref="OnItemClicked"/> raises this event.</summary>
     public event EventHandler<BreadcrumbBarItemClickedEventArgs> ItemClicked
     {
         add => AddHandler(ItemClickedEvent, value);
         remove => RemoveHandler(ItemClickedEvent, value);
     }
 
-    /// <summary>Gets the <see cref="ReactiveCommand{Tin, Tout}"/> triggered after clicking.</summary>
+    /// <summary>Gets the <see cref="ReactiveCommand{Tin, Tout}"/> for item buttons in the control template. The built-in command only rejects null content.</summary>
     public IReactiveCommand TemplateButtonCommand => GetValue(TemplateButtonCommandProperty);
 
-    /// <summary>Gets or sets custom command executed after selecting the item.</summary>
+    /// <summary>Gets or sets your own command to run when an item is clicked. It can run twice: with the item and with null, if it allows each.</summary>
     public ICommand Command
     {
         get => GetValue(CommandProperty);
@@ -69,12 +69,14 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(BreadcrumbBar);
 
-    /// <summary>Setups the navigation.</summary>
-    /// <param name="hostName">Name of the host.</param>
+    /// <summary>Sets the navigation host that this breadcrumb bar controls. Call it before you navigate.</summary>
+    /// <param name="hostName">The name of the navigation host.</param>
     public void SetupNavigation(string hostName) => _hostName = hostName;
 
-    /// <summary>Navigates to the specified view as registered to the viewmodel and updates the Breadcrumb.</summary>
-    /// <param name="type">Type of ViewModel.</param>
+    /// <summary>Navigates to the view registered for a view model type and updates the breadcrumb trail.</summary>
+    /// <param name="type">The type of the view model to show.</param>
+    /// <exception cref="InvalidOperationException">No host name is set. Call <see cref="SetupNavigation"/> first.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
@@ -82,9 +84,11 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         "Resolving a view from a runtime view model type may require members removed by trimming.")]
     public void NavigateTo(Type type) => NavigateTo(type, null, null, null);
 
-    /// <summary>Navigates to the specified view as registered to the viewmodel and updates the Breadcrumb.</summary>
-    /// <param name="type">Type of ViewModel.</param>
-    /// <param name="contract">The viewmodel contract.</param>
+    /// <summary>Navigates to the view registered for a view model type and contract, and updates the breadcrumb trail.</summary>
+    /// <param name="type">The type of the view model to show.</param>
+    /// <param name="contract">The contract, a name that picks one of several registrations, or <see langword="null"/> for the default.</param>
+    /// <exception cref="InvalidOperationException">No host name is set. Call <see cref="SetupNavigation"/> first.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
@@ -92,10 +96,12 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         "Resolving a view from a runtime view model type may require members removed by trimming.")]
     public void NavigateTo(Type type, string? contract) => NavigateTo(type, contract, null, null);
 
-    /// <summary>Navigates to the specified view as registered to the viewmodel and updates the Breadcrumb.</summary>
-    /// <param name="type">Type of ViewModel.</param>
-    /// <param name="contract">The viewmodel contract.</param>
-    /// <param name="parameter">The navigation parameter.</param>
+    /// <summary>Navigates to the view registered for a view model type, passes a parameter, and updates the breadcrumb trail.</summary>
+    /// <param name="type">The type of the view model to show.</param>
+    /// <param name="contract">The contract, a name that picks one of several registrations, or <see langword="null"/> for the default.</param>
+    /// <param name="parameter">A value to pass with the navigation request, or <see langword="null"/>.</param>
+    /// <exception cref="InvalidOperationException">No host name is set. Call <see cref="SetupNavigation"/> first.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
@@ -104,12 +110,14 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     public void NavigateTo(Type type, string? contract, object? parameter) =>
         NavigateTo(type, contract, parameter, null);
 
-    /// <summary>Navigates to the specified view as registered to the viewmodel and updates the Breadcrumb.</summary>
-    /// <param name="type">Type of ViewModel.</param>
-    /// <param name="contract">The viewmodel contract.</param>
-    /// <param name="parameter">The navigation parameter.</param>
-    /// <param name="breadcrumbItemContent">Content of the breadcrumb item.</param>
-    /// <exception cref="InvalidOperationException">Thrown when <c>string.IsNullOrEmpty(_hostName)</c>.</exception>
+    /// <summary>Updates the breadcrumb trail and then navigates to the view registered for a view model type.</summary>
+    /// <remarks>If the trail already has an item for the type, the items after it are removed. Otherwise, a new item is added at the end.</remarks>
+    /// <param name="type">The type of the view model to show.</param>
+    /// <param name="contract">The contract, a name that picks one of several registrations, or <see langword="null"/> for the default.</param>
+    /// <param name="parameter">A value to pass with the navigation request, or <see langword="null"/>.</param>
+    /// <param name="breadcrumbItemContent">The content of a new breadcrumb item. <see langword="null"/> uses the type name. An existing item keeps its content.</param>
+    /// <exception cref="InvalidOperationException">No host name is set. Call <see cref="SetupNavigation"/> first.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model type requires runtime type inspection.")]
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
@@ -130,15 +138,16 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
             new NavigationRequestOptions { HostName = _hostName, Contract = contract, Parameter = parameter, });
     }
 
-    /// <summary>Navigates back and updates the Breadcrumb to remove the last item.</summary>
-    /// <returns>The target ViewModel.</returns>
+    /// <summary>Navigates back and trims the breadcrumb trail to the view model that is shown.</summary>
+    /// <returns>The view model navigated back to, or <see langword="null"/> when the trail is empty or there is nowhere to go back to.</returns>
+    /// <exception cref="InvalidOperationException">No host name is set. Call <see cref="SetupNavigation"/> first.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IRxObject? NavigateBack() => NavigateBack(null);
 
-    /// <summary>Navigates back and updates the Breadcrumb to remove the last item.</summary>
-    /// <param name="parameter">The parameter.</param>
-    /// <returns>The target ViewModel.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when <c>string.IsNullOrEmpty(_hostName)</c>.</exception>
+    /// <summary>Navigates back, passes a parameter, and trims the breadcrumb trail to the view model that is shown.</summary>
+    /// <param name="parameter">A value to pass with the back navigation, or <see langword="null"/>.</param>
+    /// <returns>The view model navigated back to, or <see langword="null"/> when the trail is empty or there is nowhere to go back to.</returns>
+    /// <exception cref="InvalidOperationException">No host name is set. Call <see cref="SetupNavigation"/> first.</exception>
     public IRxObject? NavigateBack(object? parameter)
     {
         if (string.IsNullOrEmpty(_hostName))
@@ -160,9 +169,9 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         return vm;
     }
 
-    /// <summary>Called when an item is clicked in the <see cref="BreadcrumbBar"/>.</summary>
-    /// <param name="item">The item.</param>
-    /// <param name="index">The index.</param>
+    /// <summary>Raises <see cref="ItemClicked"/> and then runs <see cref="Command"/> with the item and with null, where the command allows each.</summary>
+    /// <param name="item">The item that was clicked.</param>
+    /// <param name="index">The position of the clicked item, starting at zero.</param>
     protected virtual void OnItemClicked(object item, int index)
     {
         var args = new BreadcrumbBarItemClickedEventArgs(ItemClickedEvent, this, item, index);
@@ -181,27 +190,27 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         Command.Execute(null);
     }
 
-    /// <summary>Creates or identifies the element that is used to display the given item.</summary>
-    /// <param name="item">The item.</param>
-    /// <param name="index">The index.</param>
-    /// <param name="recycleKey">The recycle key.</param>
+    /// <summary>Creates the element that is used to display the given item.</summary>
+    /// <param name="item">The item to display. This method does not use it.</param>
+    /// <param name="index">The position of the item. This method does not use it.</param>
+    /// <param name="recycleKey">The key used to reuse containers. This method does not use it.</param>
     /// <returns>
-    /// The element that is used to display the given item.
+    /// A new <see cref="BreadcrumbBarItem"/>.
     /// </returns>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) =>
         new BreadcrumbBarItem();
 
-    /// <summary>Called when the <see cref="BreadcrumbBar"/> is loaded.</summary>
+    /// <summary>Called when the <see cref="BreadcrumbBar"/> is loaded. This override does nothing and does not call the base method.</summary>
     /// <param name="e">The routed event arguments.</param>
     protected override void OnLoaded(RoutedEventArgs e) { }
 
-    /// <summary>Called when the <see cref="BreadcrumbBar"/> is unloaded.</summary>
+    /// <summary>Called when the <see cref="BreadcrumbBar"/> is unloaded. This override does nothing and does not call the base method.</summary>
     /// <param name="e">The routed event arguments.</param>
     protected override void OnUnloaded(RoutedEventArgs e) { }
 
-    /// <summary>Finds the item that navigates to a type.</summary>
-    /// <param name="typeName">The navigation type.</param>
-    /// <returns>The item, or null when no item navigates to the type.</returns>
+    /// <summary>Finds the first breadcrumb item that navigates to a type.</summary>
+    /// <param name="typeName">The view model type to look for.</param>
+    /// <returns>The matching item, or <see langword="null"/> when no item navigates to the type.</returns>
     private BreadcrumbBarItem? FindItem(Type typeName)
     {
         foreach (var item in Items)
@@ -215,9 +224,9 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         return null;
     }
 
-    /// <summary>Provides the UpdateItems member.</summary>
-    /// <param name="typeName">The typeName value.</param>
-    /// <param name="content">The content value.</param>
+    /// <summary>Removes the items after the one for a type, or adds a new item for the type when there is none.</summary>
+    /// <param name="typeName">The view model type being shown.</param>
+    /// <param name="content">The content of a new item, or <see langword="null"/> to use the type name.</param>
     private void UpdateItems(Type typeName, string? content = null)
     {
         var existingItem = FindItem(typeName);

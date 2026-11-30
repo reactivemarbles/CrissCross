@@ -32,14 +32,14 @@ public partial class NavigationShell
         IUseNavigation,
         IDisposable
 {
-    /// <summary>The navigate back is enabled property.</summary>
+    /// <summary>Identifies the <see cref="CanNavigateBack"/> bindable property. Its default value is <c>false</c>.</summary>
     public static readonly BindableProperty CanNavigateBackProperty = BindableProperty.Create(
         nameof(CanNavigateBack),
         typeof(bool?),
         typeof(NavigationShell),
         false);
 
-    /// <summary>The host name property.</summary>
+    /// <summary>Identifies the <see cref="Name"/> bindable property. A change registers this shell as a navigation host.</summary>
     public static readonly BindableProperty NameProperty = BindableProperty.Create(
         nameof(Name),
         typeof(string),
@@ -48,7 +48,7 @@ public partial class NavigationShell
         BindingMode.Default,
         propertyChanged: static (bindable, _, _) => NameChanged(bindable));
 
-    /// <summary>The navigate back is enabled property.</summary>
+    /// <summary>Identifies the <see cref="NavigateBackIsEnabled"/> bindable property. Its default value is <c>true</c>.</summary>
     public static readonly BindableProperty NavigateBackIsEnabledProperty = BindableProperty.Create(
         nameof(NavigateBackIsEnabled),
         typeof(bool?),
@@ -58,7 +58,7 @@ public partial class NavigationShell
     /// <summary>Offset from the current navigation stack count to the previous view model entry.</summary>
     private const int PreviousViewModelStackOffset = 2;
 
-    /// <summary>Stores the can Navigate Back Subject value.</summary>
+    /// <summary>Sends each new back navigation state to subscribers of <see cref="CanNavigateBackObservable"/>.</summary>
     private readonly Signal<bool?> _canNavigateBackSubject = new();
 
     /// <summary>Stores resolved views in the same order as the view model navigation stack.</summary>
@@ -67,37 +67,38 @@ public partial class NavigationShell
     /// <summary>Stores event and routed navigation subscriptions created by this shell.</summary>
     private readonly List<IDisposable> _subscriptions = [];
 
-    /// <summary>Stores the current View Model value.</summary>
+    /// <summary>Source of the <see cref="CurrentViewModel"/> observable.</summary>
     private readonly Signal<INotifiyRoutableViewModel> _currentViewModel = new();
 
-    /// <summary>Stores the active View Model value.</summary>
+    /// <summary>The view model that the shell most recently recorded as active.</summary>
     private IRxObject? _activeViewModel;
 
-    /// <summary>Stores the current View value.</summary>
+    /// <summary>The view chosen by the most recent navigation request.</summary>
     private IViewFor? _currentView;
 
-    /// <summary>Stores the last View value.</summary>
+    /// <summary>The view that was current before the most recent navigation request.</summary>
     private IViewFor? _lastView;
 
-    /// <summary>Stores the navigate Back value.</summary>
+    /// <summary>Whether the navigation in progress goes back.</summary>
     private bool _navigateBack;
 
-    /// <summary>Stores the reset Stack value.</summary>
+    /// <summary>Records that a caller asked to reset the history.</summary>
     private bool _resetStack;
 
-    /// <summary>Stores the to View Model value.</summary>
+    /// <summary>The view model that the most recent navigation request targets.</summary>
     private IRxObject? _toViewModel;
 
-    /// <summary>Stores the user Instigated value.</summary>
+    /// <summary>Whether a caller has asked this shell to navigate.</summary>
     private bool _userInstigated;
 
-    /// <summary>Stores the disposed value.</summary>
+    /// <summary>Set to a value other than zero once disposal starts.</summary>
     private int _disposedValue;
 
     /// <summary>Stores whether routed shell subscriptions have been initialized.</summary>
     private int _isSetup;
 
-    /// <summary>Initializes a new instance of the <see cref="NavigationShell"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="NavigationShell"/> class.
+    /// It gets the view locator from the application locator and starts to watch for view model changes.</summary>
     public NavigationShell()
     {
         ViewLocator = AppLocator.Current.GetService<IViewLocator>();
@@ -135,29 +136,29 @@ public partial class NavigationShell
             }));
     }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
-    /// <value><c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.</value>
+    /// <summary>Gets or sets a value indicating whether the history holds an earlier view model to go back to.</summary>
+    /// <value><c>true</c> if the shell can navigate back; otherwise, <c>false</c>. The shell updates the value after navigation.</value>
     public bool? CanNavigateBack
     {
         get => (bool?)GetValue(CanNavigateBackProperty);
         set => SetValue(CanNavigateBackProperty, value);
     }
 
-    /// <summary>Gets the can navigate back observable.</summary>
+    /// <summary>Gets an observable that reports whether the shell can navigate back.</summary>
     /// <value>
-    /// The can navigate back observable.
+    /// An observable that sends the value of <see cref="CanNavigateBack"/> after each update by the shell.
     /// </value>
     public IObservable<bool?> CanNavigateBackObservable => _canNavigateBackSubject;
 
-    /// <summary>Gets the current view model.</summary>
+    /// <summary>Gets an observable that reports the current view model.</summary>
     /// <value>
-    /// The current view model.
+    /// An observable of view models. The shell updates its history and shows the page when this observable sends a value.
     /// </value>
     public IObservable<INotifiyRoutableViewModel> CurrentViewModel => _currentViewModel.Publish().RefCount();
 
-    /// <summary>Gets or sets the name of the host.</summary>
+    /// <summary>Gets or sets the name of the navigation host.</summary>
     /// <value>
-    /// The name of the host.
+    /// The name that navigation requests use to find this shell. The default is an empty string. A change registers the shell as a host.
     /// </value>
     public string Name
     {
@@ -167,7 +168,7 @@ public partial class NavigationShell
 
     /// <summary>Gets or sets the host name used for navigation.</summary>
     /// <value>
-    /// The host name used for navigation.
+    /// The same value as <see cref="Name"/>. Setting this property sets <see cref="Name"/>.
     /// </value>
     public string HostName
     {
@@ -175,9 +176,10 @@ public partial class NavigationShell
         set => Name = value;
     }
 
-    /// <summary>Gets or sets a value indicating whether [navigate back is enabled].</summary>
+    /// <summary>Gets or sets a value indicating whether back navigation is allowed.</summary>
     /// <value>
-    ///   <c>true</c> if [navigate back is enabled]; otherwise, <c>false</c>.
+    ///   <c>true</c> if <see cref="NavigateBack"/> may go back; otherwise, <c>false</c> or null. The default is <c>true</c>.
+    ///   When the value is <c>false</c>, <see cref="Refresh"/> also removes older history entries.
     /// </value>
     public bool? NavigateBackIsEnabled
     {
@@ -185,25 +187,25 @@ public partial class NavigationShell
         set => SetValue(NavigateBackIsEnabledProperty, value);
     }
 
-    /// <summary>Gets the navigation stack.</summary>
+    /// <summary>Gets the navigation history as a list of view model types.</summary>
     /// <value>
-    /// The navigation stack.
+    /// The view model types, oldest first. The last entry is the most recent.
     /// </value>
     public ObservableCollection<Type?> NavigationStack { get; } = [];
 
-    /// <summary>Gets a value indicating whether [requires setup].</summary>
+    /// <summary>Gets a value indicating whether the shell still needs its navigation setup.</summary>
     /// <value>
-    ///   <c>true</c> if [requires setup]; otherwise, <c>false</c>.
+    ///   <c>true</c> if the routed shell subscriptions are not marked as set up; otherwise, <c>false</c>.
     /// </value>
     public bool RequiresSetup => Volatile.Read(ref _isSetup) == 0;
 
-    /// <summary>Gets or sets the view  AppLocator.</summary>
+    /// <summary>Gets or sets the view locator that finds the view for a view model.</summary>
     /// <value>
-    /// The view  AppLocator.
+    /// The view locator. The constructor takes it from the application locator. When it is null, the shell cannot resolve a view.
     /// </value>
     public IViewLocator? ViewLocator { get; set; }
 
-    /// <summary>Clears the history.</summary>
+    /// <summary>Removes every entry from the navigation history and the stored views.</summary>
     public void ClearHistory()
     {
         NavigationStack.Clear();
@@ -212,17 +214,19 @@ public partial class NavigationShell
 
     /// <summary>Navigates a view model instance whose type is known at compile time.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="contract">A name that selects one of several views for the view model. Null selects the default view.</param>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be null.</param>
+    /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject => InternalNavigateTyped(viewModel, contract, parameter);
 
-    /// <summary>Navigates the specified contract.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <summary>Navigates a view model instance whose view is found from its runtime type.</summary>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="contract">A name that selects one of several views for the view model. Null selects the default view.</param>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be null.</param>
+    /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
 #if NET8_0_OR_GREATER
     [RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
@@ -232,19 +236,22 @@ public partial class NavigationShell
     public void Navigate(IRxObject viewModel, string? contract, object? parameter) =>
         InternalNavigate(viewModel, contract, parameter);
 
-    /// <summary>Navigates the resolved ViewModel/View pair.</summary>
-    /// <param name="resolution">The resolved navigation pair.</param>
+    /// <summary>Navigates to a view model and view that are already resolved. The view receives the view model.</summary>
+    /// <param name="resolution">The view model, view and navigation parameter to use.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="resolution"/> is null.</exception>
+    /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
     public void Navigate(NavigationResolution resolution)
     {
         ThrowHelper.ThrowIfNull(resolution, nameof(resolution));
         InternalNavigate(resolution.ViewModel, resolution.View, resolution.Parameter);
     }
 
-    /// <summary>Navigates a view model instance whose type is known at compile time and resets history.</summary>
+    /// <summary>Navigates a view model instance whose type is known at compile time and asks for a history reset.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="contract">A name that selects one of several views for the view model. Null selects the default view.</param>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be null.</param>
+    /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
     public void NavigateAndReset<T>(T viewModel, string? contract, object? parameter)
         where T : class, IRxObject
     {
@@ -252,10 +259,11 @@ public partial class NavigationShell
         InternalNavigateTyped(viewModel, contract, parameter);
     }
 
-    /// <summary>Navigates the and reset.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="contract">The contract.</param>
-    /// <param name="parameter">The parameter.</param>
+    /// <summary>Navigates a view model instance, found by its runtime type, and asks for a history reset.</summary>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="contract">A name that selects one of several views for the view model. Null selects the default view.</param>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be null.</param>
+    /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
 #if NET8_0_OR_GREATER
     [RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
@@ -268,8 +276,10 @@ public partial class NavigationShell
         InternalNavigate(viewModel, contract, parameter);
     }
 
-    /// <summary>Navigates the resolved ViewModel/View pair and resets history.</summary>
-    /// <param name="resolution">The resolved navigation pair.</param>
+    /// <summary>Navigates to a view model and view that are already resolved, and asks for a history reset.</summary>
+    /// <param name="resolution">The view model, view and navigation parameter to use.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="resolution"/> is null.</exception>
+    /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
     public void NavigateAndReset(NavigationResolution resolution)
     {
         ThrowHelper.ThrowIfNull(resolution, nameof(resolution));
@@ -277,9 +287,13 @@ public partial class NavigationShell
         InternalNavigate(resolution.ViewModel, resolution.View, resolution.Parameter);
     }
 
-    /// <summary>Navigates back.</summary>
-    /// <param name="parameter">The parameter.</param>
-    /// <returns>The target ViewModel.</returns>
+    /// <summary>Navigates back to the previous view model in the history.</summary>
+    /// <param name="parameter">Extra data passed with the navigation events. It may be null.</param>
+    /// <returns>
+    /// The target view model, which the application locator supplies. If back navigation is disabled or not possible,
+    /// the method returns the target of the most recent request, which may be null.
+    /// </returns>
+    /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
     public IRxObject? NavigateBack(object? parameter = null)
     {
         if (NavigateBackIsEnabled == true && CanNavigateBack == true && NavigationStack.Count > 1)
@@ -311,7 +325,7 @@ public partial class NavigationShell
         return _toViewModel;
     }
 
-    /// <summary>Refreshes this instance.</summary>
+    /// <summary>Shows the current view if no page is shown. When back navigation is disabled, it also keeps only the latest history entry.</summary>
     public void Refresh()
     {
         // Keep existing view
@@ -336,20 +350,20 @@ public partial class NavigationShell
         }
     }
 
-    /// <summary>Releases unmanaged and - optionally - managed resources.</summary>
+    /// <summary>Removes this shell from the navigation hosts and releases its subscriptions.</summary>
     public void Dispose()
     {
         Dispose(disposing: true);
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Converts to page.</summary>
-    /// <param name="item">The item.</param>
-    /// <returns>A Page.</returns>
+    /// <summary>Treats an object as a MAUI page.</summary>
+    /// <param name="item">The object to convert.</param>
+    /// <returns>The object as a <see cref="Page"/>, or null if it is not a page.</returns>
     protected static Page? ToPage(object item) => item as Page;
 
-    /// <summary>Disposes the specified disposing.</summary>
-    /// <param name="disposing">if set to <c>true</c> [disposing].</param>
+    /// <summary>Releases the resources of the shell. Only the first call has any effect.</summary>
+    /// <param name="disposing"><c>true</c> to unregister the host and release managed resources; <c>false</c> to release nothing.</param>
     protected virtual void Dispose(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
@@ -374,8 +388,8 @@ public partial class NavigationShell
         _currentViewModel.Dispose();
     }
 
-    /// <summary>Runs the name Changed operation.</summary>
-    /// <param name="bindable">The bindable object.</param>
+    /// <summary>Registers a shell as a navigation host after its name changes.</summary>
+    /// <param name="bindable">The object whose name changed. The method ignores objects that are not a <see cref="NavigationShell"/>.</param>
     private static void NameChanged(BindableObject bindable)
     {
         if (bindable is not NavigationShell ns)
@@ -436,7 +450,7 @@ public partial class NavigationShell
         }
     }
 
-    /// <summary>Runs the goto Page operation.</summary>
+    /// <summary>Shows the current view as a page by popping to the root, popping, or pushing, then assigns the active view model.</summary>
     /// <returns>A task that completes when navigation finishes.</returns>
     private async Task GotoPageAsync()
     {
@@ -474,7 +488,7 @@ public partial class NavigationShell
 
     /// <summary>Runs typed navigation for a supplied view model instance.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model.</param>
+    /// <param name="viewModel">The view model to show. When it is null, the view is found from the type alone.</param>
     /// <param name="contract">The optional navigation contract.</param>
     /// <param name="parameter">The optional navigation parameter.</param>
     private void InternalNavigateTyped<T>(T? viewModel, string? contract, object? parameter)
@@ -509,8 +523,8 @@ public partial class NavigationShell
         }
     }
 
-    /// <summary>Runs the internal Navigate operation.</summary>
-    /// <param name="viewModel">The view model.</param>
+    /// <summary>Resolves a view from the runtime type of the view model and raises the navigating event.</summary>
+    /// <param name="viewModel">The view model to show.</param>
     /// <param name="contract">The optional navigation contract.</param>
     /// <param name="parameter">The optional navigation parameter.</param>
     [RequiresDynamicCode(
@@ -543,9 +557,9 @@ public partial class NavigationShell
         }
     }
 
-    /// <summary>Runs the internal Navigate operation for an already resolved ViewModel/View pair.</summary>
-    /// <param name="viewModel">The view model.</param>
-    /// <param name="view">The resolved view.</param>
+    /// <summary>Raises the navigating event for a view model and view that are already resolved.</summary>
+    /// <param name="viewModel">The view model to show.</param>
+    /// <param name="view">The resolved view, which receives the view model.</param>
     /// <param name="parameter">The navigation parameter.</param>
     private void InternalNavigate(IRxObject viewModel, IViewFor view, object? parameter)
     {
