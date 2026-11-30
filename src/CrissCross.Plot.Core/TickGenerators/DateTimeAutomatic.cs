@@ -50,6 +50,7 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
     /// <param name="size">The axis size.</param>
     /// <param name="paint">The paint settings.</param>
     /// <param name="labelStyle">The tick-label style.</param>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public void Regenerate(CoordinateRange range, Edge edge, PixelLength size, Paint paint, LabelStyle labelStyle)
     {
         const int MinimumTickLabelWidth = 16;

@@ -168,6 +168,7 @@ public static partial class ViewModelRoutedViewHostMixins
     {
         /// <summary>Gets a value indicating whether the named host can navigate back.</summary>
         /// <returns>An observable back-navigation state.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IObservable<bool> CanNavigateBack() => navigation.CanNavigateBack(string.Empty);
 
         /// <summary>Gets a value indicating whether the named host can navigate back.</summary>
@@ -205,6 +206,7 @@ public static partial class ViewModelRoutedViewHostMixins
         }
 
         /// <summary>Clears the history for the named navigation host.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ClearHistory() => navigation.ClearHistory(string.Empty);
 
         /// <summary>Clears the history for the named navigation host.</summary>
@@ -218,11 +220,13 @@ public static partial class ViewModelRoutedViewHostMixins
 
         /// <summary>Navigates backward on the named host.</summary>
         /// <returns>The target view model.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IRxObject? NavigateBack() => navigation.NavigateBack(string.Empty, null);
 
         /// <summary>Navigates backward on the named host.</summary>
         /// <param name="hostName">Name of the host.</param>
         /// <returns>The target view model.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IRxObject? NavigateBack(string? hostName) => navigation.NavigateBack(hostName, null);
 
         /// <summary>Navigates backward on the named host.</summary>
@@ -251,6 +255,7 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <summary>Navigates the named host to the requested view model type.</summary>
         /// <param name="rxObject">The view model type.</param>
 #if NET8_0_OR_GREATER
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
             "Resolving a view from a runtime view model type requires runtime type inspection.")]
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
@@ -298,6 +303,7 @@ public static partial class ViewModelRoutedViewHostMixins
 
         /// <summary>Navigates the named host to the registered navigation key.</summary>
         /// <param name="navigationKey">The caller-facing view model or view lookup key.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NavigateTo(Type navigationKey) =>
             navigation.NavigateTo(navigationKey, new());
 
@@ -330,11 +336,13 @@ public static partial class ViewModelRoutedViewHostMixins
 
         /// <summary>Notifies when the named host is setup.</summary>
         /// <returns>An observable setup state.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IObservable<bool> WhenSetup() => navigation.WhenSetup(string.Empty);
 
         /// <summary>Notifies when the named host is setup.</summary>
         /// <param name="hostName">Name of the host.</param>
         /// <returns>An observable setup state.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IObservable<bool> WhenSetup(string? hostName) =>
             Observable.Create<bool>(observer =>
             {

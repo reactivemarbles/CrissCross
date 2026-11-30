@@ -231,6 +231,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
     /// <summary>Renders the scatter points, connecting lines, markers, and optional fill.</summary>
     /// <param name="rp">The render context.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public virtual void Render(RenderPack rp)
     {
         var coordinates = Data.GetScatterPoints();

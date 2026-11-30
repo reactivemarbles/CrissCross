@@ -20,6 +20,7 @@ internal static class ThrowHelper
     internal static void ThrowIfNull(object? value, string paramName) =>
         ArgumentNullException.ThrowIfNull(value, paramName);
 #else
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     internal static void ThrowIfNull(object? value, string paramName)
     {
         if (value is not null)
@@ -38,6 +39,7 @@ internal static class ThrowHelper
     internal static void ThrowIfNullOrWhiteSpace(string? value, string paramName) =>
         ArgumentException.ThrowIfNullOrWhiteSpace(value, paramName);
 #else
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     internal static void ThrowIfNullOrWhiteSpace(string? value, string paramName)
     {
         if (!string.IsNullOrWhiteSpace(value))

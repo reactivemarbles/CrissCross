@@ -112,6 +112,7 @@ internal readonly struct Index : IEquatable<Index>
     }
 
     /// <summary>Throws the standard range exception for a negative index value.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private static void ThrowValueArgumentOutOfRange_NeedNonNegNumException()
     {
 #if SYSTEM_PRIVATE_CORELIB

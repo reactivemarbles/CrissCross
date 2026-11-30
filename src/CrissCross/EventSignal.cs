@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System;
 using System.Threading;
 
@@ -27,6 +28,7 @@ public static class EventSignal
     /// <param name="addHandler">The handler subscription callback.</param>
     /// <param name="removeHandler">The handler unsubscription callback.</param>
     /// <returns>An observable sequence of event arguments.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IObservable<TEventArgs> From<TEventHandler, TEventArgs>(
         Func<EventHandler<TEventArgs>, TEventHandler> handlerFactory,
         Action<TEventHandler> addHandler,
@@ -47,6 +49,7 @@ public static class EventSignal
     /// <param name="addHandler">The handler subscription callback.</param>
     /// <param name="removeHandler">The handler unsubscription callback.</param>
     /// <returns>An observable sequence of event arguments.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IObservable<TEventArgs> From<TEventArgs>(
         Action<EventHandler<TEventArgs>> addHandler,
         Action<EventHandler<TEventArgs>> removeHandler)
@@ -64,6 +67,7 @@ public static class EventSignal
         private Action? _dispose = () => removeHandler(handler);
 
         /// <summary>Removes the subscribed event handler once.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Dispose() => Interlocked.Exchange(ref _dispose, null)?.Invoke();
     }
 }

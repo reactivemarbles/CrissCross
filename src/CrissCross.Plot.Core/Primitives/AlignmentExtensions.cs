@@ -50,6 +50,7 @@ public static class AlignmentExtensions
 
         /// <summary>Gets the horizontal fraction represented by the alignment.</summary>
         /// <returns>Zero for the left edge, one half for the center, or one for the right edge.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public float HorizontalFraction() => alignment switch
         {
             Alignment.UpperLeft or Alignment.MiddleLeft or Alignment.LowerLeft => 0,
@@ -60,6 +61,7 @@ public static class AlignmentExtensions
 
         /// <summary>Gets the vertical fraction represented by the alignment.</summary>
         /// <returns>One for the upper edge, one half for the center, or zero for the lower edge.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public float VerticalFraction() => alignment switch
         {
             Alignment.UpperLeft or Alignment.UpperCenter or Alignment.UpperRight => 1,
@@ -70,6 +72,7 @@ public static class AlignmentExtensions
 
         /// <summary>Converts the alignment to its Skia text alignment.</summary>
         /// <returns>The matching Skia text alignment.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public SKTextAlign ToSKTextAlign() => alignment switch
         {
             Alignment.UpperLeft or Alignment.MiddleLeft or Alignment.LowerLeft => SKTextAlign.Left,

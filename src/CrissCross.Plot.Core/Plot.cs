@@ -593,6 +593,7 @@ public class Plot : IDisposable
     /// <param name="format">The image format to write.</param>
     /// <param name="quality">The encoding quality for formats that support it.</param>
     /// <returns>Information about the saved image and render.</returns>
+    /// <exception cref="NotImplementedException">The operation is not implemented.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2309",

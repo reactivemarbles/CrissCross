@@ -127,6 +127,7 @@ public class PopulationSymbol(Population population) : IPlottable
 
     /// <summary>Gets the coordinate rectangle occupied by population markers.</summary>
     /// <returns>The marker coordinate rectangle.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private CoordinateRect GetMarkerRect()
     {
         var rect = GetRect();
@@ -144,6 +145,7 @@ public class PopulationSymbol(Population population) : IPlottable
 
     /// <summary>Gets the coordinate rectangle occupied by the bar and box.</summary>
     /// <returns>The summary coordinate rectangle.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private CoordinateRect GetBarRect()
     {
         var rect = GetRect();

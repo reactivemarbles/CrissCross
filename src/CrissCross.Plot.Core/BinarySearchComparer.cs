@@ -56,6 +56,7 @@ public sealed class BinarySearchComparer : IComparer<Coordinates>, IComparer<dou
     /// <param name="x">The first object.</param>
     /// <param name="y">The second object.</param>
     /// <returns>A value indicating the relative order.</returns>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     public int Compare(object? x, object? y)
     {
         if (x == y)

@@ -31,6 +31,7 @@ public static class Platform
 
     /// <summary>Launches a web browser to a URL using a command appropriate for the operating system.</summary>
     /// <param name="url">The URL to open.</param>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public static void LaunchWebBrowser(string url)
     {
         var startInfo = ThisOS switch

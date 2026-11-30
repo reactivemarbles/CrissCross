@@ -127,6 +127,7 @@ public static partial class ViewModelRoutedViewHostMixins
         ?? throw new InvalidOperationException("No bidirectional navigation registry has been registered.");
 
     /// <summary>Throws when no navigation hosts are registered.</summary>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     private static void EnsureNavigationHostAvailable()
     {
         if (NavigationHost.Count != 0)
@@ -184,6 +185,7 @@ public static partial class ViewModelRoutedViewHostMixins
     /// <summary>Gets a required navigation host or throws a descriptive exception.</summary>
     /// <param name="hostName">The requested host name.</param>
     /// <returns>The resolved host.</returns>
+    /// <exception cref="KeyNotFoundException">The operation cannot complete.</exception>
     private static IViewModelRoutedViewHost GetRequiredNavigationHost(string? hostName)
     {
         if (TryGetNavigationHost(hostName, out var host) && host is not null)

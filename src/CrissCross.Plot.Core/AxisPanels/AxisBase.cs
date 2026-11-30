@@ -125,6 +125,7 @@ public abstract class AxisBase : LabelStyleProperties
     /// <param name="panelRect">The pixel rectangle occupied by the panel.</param>
     /// <param name="edge">The edge on which to draw the frame.</param>
     /// <param name="lineStyle">The style of the frame line.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public static void DrawFrame(RenderPack rp, PixelRect panelRect, Edge edge, LineStyle lineStyle)
     {
         PixelLine line = edge switch

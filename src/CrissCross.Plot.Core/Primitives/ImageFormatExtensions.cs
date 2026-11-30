@@ -12,6 +12,7 @@ public static class ImageFormatExtensions
     {
         /// <summary>Gets whether this image format is raster-based.</summary>
         /// <returns><see langword="true"/> for raster image formats.</returns>
+        /// <exception cref="ArgumentException">An argument is not valid.</exception>
         public bool IsRasterFormat() => format switch
         {
             ImageFormat.Bmp or ImageFormat.Jpeg or ImageFormat.Png or ImageFormat.Webp => true,

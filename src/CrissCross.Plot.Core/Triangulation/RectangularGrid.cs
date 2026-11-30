@@ -127,6 +127,7 @@ public static class RectangularGrid
     /// <param name="i">The column of the cell's lower-left vertex.</param>
     /// <param name="j">The row of the cell's lower-left vertex.</param>
     /// <returns>The cell's edge lines, or <see langword="null"/> for an empty cell.</returns>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Performance",
         "PSH1020",

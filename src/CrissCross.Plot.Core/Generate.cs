@@ -1307,6 +1307,7 @@ public static class Generate
     /// <summary>Throws when a value is negative.</summary>
     /// <param name="value">Value that must be non-negative.</param>
     /// <param name="parameterName">Name of the argument to report.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private static void ThrowIfNegative(int value, string parameterName)
     {
 #if NET7_0_OR_GREATER

@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
@@ -78,6 +79,7 @@ public static class RxObjectMixins
         /// <summary>Returns true when any observable in the current list matches the predicate.</summary>
         /// <param name="predicate">The predicate.</param>
         /// <returns>An observable boolean result.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IObservable<bool> AnyMatch(Func<T, bool> predicate) =>
             Observable.Create<bool>(observer =>
             {
@@ -160,6 +162,7 @@ public static class RxObjectMixins
         /// <param name="predicate">The property selector.</param>
         /// <returns>An observable of item property observables.</returns>
 #if NET8_0_OR_GREATER
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
             "Evaluates expression-based member chains via reflection; members may be trimmed.")]
 #endif

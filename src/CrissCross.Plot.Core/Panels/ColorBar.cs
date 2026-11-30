@@ -82,6 +82,7 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
     /// <param name="offset">The distance from the plot data rectangle.</param>
     /// <param name="paint">The paint object used to measure tick labels.</param>
     /// <returns>The complete color bar panel rectangle.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public PixelRect GetPanelRect(PixelRect dataRect, float size, float offset, Paint paint)
     {
         var bmpRect = GetColormapBitmapRect(dataRect, offset);
@@ -117,6 +118,7 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
     /// <param name="dataRect">The plot data rectangle.</param>
     /// <param name="offset">The distance from the data rectangle.</param>
     /// <returns>The rectangle occupied by the colormap bitmap.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private PixelRect GetColormapBitmapRect(PixelRect dataRect, float offset) => Edge switch
     {
         Edge.Left => new(
@@ -156,6 +158,7 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
     /// <param name="rp">The render pack to draw into.</param>
     /// <param name="colormapRect">The bitmap destination rectangle.</param>
     /// <param name="size">The size allocated for the panel.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private void RenderColorbarAxis(RenderPack rp, PixelRect colormapRect, float size)
     {
         GenerateTicks(rp.DataRect, rp.Paint);

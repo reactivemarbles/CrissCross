@@ -9,6 +9,7 @@ internal static class ArgumentChecks
     /// <summary>Throws when a reference argument is null.</summary>
     /// <param name="value">The value to check.</param>
     /// <param name="parameterName">The name of the argument.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     internal static void ThrowIfNull(object? value, string parameterName)
     {
         if (value is not null)
@@ -22,6 +23,7 @@ internal static class ArgumentChecks
     /// <summary>Throws when an integer argument is negative.</summary>
     /// <param name="value">The value to check.</param>
     /// <param name="parameterName">The name of the argument.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     internal static void ThrowIfNegative(int value, string parameterName)
     {
         if (value >= 0)
@@ -36,6 +38,7 @@ internal static class ArgumentChecks
     /// <param name="value">The value to check.</param>
     /// <param name="upperBound">The exclusive upper bound.</param>
     /// <param name="parameterName">The name of the argument.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     internal static void ThrowIfGreaterThanOrEqual(int value, int upperBound, string parameterName)
     {
         if (value < upperBound)

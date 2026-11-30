@@ -114,6 +114,7 @@ public class SignalXY(ISignalXYSource dataSource) : IPlottable, IHasLine, IHasMa
 
     /// <summary>Renders the paired signal values.</summary>
     /// <param name="rp">The render context.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public virtual void Render(RenderPack rp)
     {
         if (!IsVisible || Data.Count == 0)

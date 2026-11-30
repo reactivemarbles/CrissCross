@@ -75,6 +75,7 @@ public static class Fonts
     /// <summary>Legacy API that is unavailable; use <see cref="GetTypeface(string, FontWeight, FontSlant, FontSpacing)"/> instead.</summary>
     /// <param name="fontName">The font family name.</param>
     /// <returns>This legacy API always throws.</returns>
+    /// <exception cref="NotFiniteNumberException">The operation cannot complete.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2310",
@@ -90,6 +91,7 @@ public static class Fonts
     /// <param name="bold">Whether to use bold weight.</param>
     /// <param name="italic">Whether to use italic slant.</param>
     /// <returns>This legacy API always throws.</returns>
+    /// <exception cref="NotFiniteNumberException">The operation cannot complete.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST2310",

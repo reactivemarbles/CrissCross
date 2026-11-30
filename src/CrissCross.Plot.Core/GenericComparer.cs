@@ -20,6 +20,7 @@ public static class GenericComparer<T>
 
     /// <summary>Creates the comparer supported for <typeparamref name="T"/>.</summary>
     /// <returns>The comparer for the generic type.</returns>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     private static IComparer<T> GetComparer()
     {
         if (typeof(T).IsPrimitive)

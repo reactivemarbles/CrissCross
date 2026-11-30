@@ -12,6 +12,7 @@ public static class FontExtensions
     {
         /// <summary>Converts this slant to a SkiaSharp font-style slant.</summary>
         /// <returns>The SkiaSharp equivalent of this slant.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public SKFontStyleSlant ToSKFontStyleSlant() => slant switch
         {
             FontSlant.Upright => SKFontStyleSlant.Upright,
@@ -27,6 +28,7 @@ public static class FontExtensions
     {
         /// <summary>Converts this spacing to a SkiaSharp font-style width.</summary>
         /// <returns>The SkiaSharp equivalent of this spacing.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public SKFontStyleWidth ToSKFontStyleWidth() => width switch
         {
             FontSpacing.UltraCondensed => SKFontStyleWidth.UltraCondensed,
@@ -48,6 +50,7 @@ public static class FontExtensions
     {
         /// <summary>Converts this weight to a SkiaSharp font-style weight.</summary>
         /// <returns>The SkiaSharp equivalent of this weight.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public SKFontStyleWeight ToSKFontStyleWeight() => weight switch
         {
             FontWeight.Invisible => SKFontStyleWeight.Invisible,

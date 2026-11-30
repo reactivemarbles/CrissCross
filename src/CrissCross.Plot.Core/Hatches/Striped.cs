@@ -52,6 +52,7 @@ public class Striped(StripeDirection stripeDirection) : IHatch
     /// <param name="hatchColor">The hatch color.</param>
     /// <param name="rect">The plot rectangle.</param>
     /// <returns>The tiled stripe shader.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public SKShader GetShader(Color backgroundColor, Color hatchColor, PixelRect rect)
     {
         var rotationMatrix = StripeDirection switch

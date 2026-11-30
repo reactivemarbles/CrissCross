@@ -13,6 +13,7 @@ public static class ArrowShapeExtensions
     {
         /// <summary>Gets the implementation associated with this arrow shape.</summary>
         /// <returns>The arrow shape implementation.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "Microsoft.Design",
             "CA1024:UsePropertiesWhereAppropriate",

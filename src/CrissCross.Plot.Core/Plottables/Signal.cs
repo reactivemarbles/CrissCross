@@ -116,6 +116,7 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
     /// <param name="renderInfo">The render details used to map coordinates.</param>
     /// <param name="maxDistance">The maximum distance at which a point is considered.</param>
     /// <returns>The nearest data point.</returns>
+    /// <exception cref="NotSupportedException">The operation is not supported.</exception>
     public DataPoint GetNearest(Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance = 15)
     {
         if (Data is IDataSource ds)
@@ -136,6 +137,7 @@ public class Signal(ISignalSource data) : IPlottable, IHasLine, IHasMarker, IHas
     /// <param name="renderInfo">The render details used to map coordinates.</param>
     /// <param name="maxDistance">The maximum distance at which a point is considered.</param>
     /// <returns>The nearest data point by X coordinate.</returns>
+    /// <exception cref="NotSupportedException">The operation is not supported.</exception>
     public DataPoint GetNearestX(Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance = 15)
     {
         if (Data is IDataSource ds)

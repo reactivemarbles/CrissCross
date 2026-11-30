@@ -39,6 +39,7 @@ public abstract class PanelBase : IPanel
     /// <param name="offset">The distance from the data rectangle.</param>
     /// <param name="paint">The paint object used to measure panel contents.</param>
     /// <returns>The rectangle for the panel.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public PixelRect GetPanelRect(PixelRect dataRect, float size, float offset, Paint paint) => Edge switch
     {
         Edge.Left => new(

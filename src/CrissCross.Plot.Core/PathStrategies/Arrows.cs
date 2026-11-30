@@ -11,6 +11,7 @@ public static class Arrows // TODO: use an interface to let users inject custom 
     /// <param name="style">The anchor and line style used for the arrows.</param>
     /// <param name="maxBladeWidth">The maximum width of each arrowhead.</param>
     /// <returns>A path containing the arrow geometry.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional blade-width default is part of the existing public API.")]
     public static SKPath GetPath(IEnumerable<RootedPixelVector> vectors, ArrowStyle style, float maxBladeWidth = float.PositiveInfinity)
     {

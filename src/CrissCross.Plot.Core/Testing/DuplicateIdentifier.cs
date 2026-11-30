@@ -24,6 +24,7 @@ public class DuplicateIdentifier<T>(string title)
     public void Add(string id, T thing) => _things.Add(new(id, thing));
 
     /// <summary>Throws an exception if any identifier has been added more than once.</summary>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public void ShouldHaveNoDuplicates()
     {
         HashSet<string> duplicateIDs = new();

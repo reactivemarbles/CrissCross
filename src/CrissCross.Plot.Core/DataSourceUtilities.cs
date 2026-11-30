@@ -613,6 +613,7 @@ public static class DataSourceUtilities
     /// <typeparam name="T">The validated reference type.</typeparam>
     /// <param name="value">The value to validate.</param>
     /// <param name="parameterName">The public parameter name.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     private static void ValidateNotNull<T>(T value, string parameterName)
     {
         if (value is not null)

@@ -300,6 +300,7 @@ public sealed class CircularBuffer<T> : IList<T>, IReadOnlyList<T>
 
     /// <summary>Ensures an index refers to an existing buffer item.</summary>
     /// <param name="index">The zero-based index to validate.</param>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     private void ValidateIndexInRange(int index)
     {
         if (index >= 0 && index < Count)

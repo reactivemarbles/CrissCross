@@ -12,6 +12,7 @@ public static class EdgeExtensions
     {
         /// <summary>Determines whether the edge represents a horizontal axis.</summary>
         /// <returns><see langword="true"/> for bottom and top edges.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public bool IsHorizontal() => edge switch
         {
             Edge.Left or Edge.Right => false,
@@ -21,6 +22,7 @@ public static class EdgeExtensions
 
         /// <summary>Determines whether the edge represents a vertical axis.</summary>
         /// <returns><see langword="true"/> for left and right edges.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public bool IsVertical() => edge switch
         {
             Edge.Left or Edge.Right => true,

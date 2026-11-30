@@ -31,6 +31,7 @@ public class DateTimeXAxis : XAxisBase
     /// <summary>Converts dates to the coordinate values used by this axis.</summary>
     /// <param name="dates">The dates to convert.</param>
     /// <returns>The corresponding coordinate values.</returns>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public IEnumerable<double> ConvertToCoordinateSpace(IEnumerable<DateTime> dates) =>
         TickGenerator is IDateTimeTickGenerator dateTickGenerator
             ? dateTickGenerator.ConvertToCoordinateSpace(dates)

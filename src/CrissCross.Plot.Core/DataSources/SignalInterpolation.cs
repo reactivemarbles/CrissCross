@@ -22,6 +22,7 @@ public static class SignalInterpolation
     /// <param name="rp">The render pack containing the data rectangle.</param>
     /// <param name="pixels">The rendered points, including outside points at either end.</param>
     /// <param name="connectStyle">The style connecting consecutive points.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public static void InterpolateBeforeX(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle)
     {
         if (pixels.Length < MinimumPixelCount)
@@ -55,6 +56,7 @@ public static class SignalInterpolation
     /// <param name="rp">The render pack containing the data rectangle.</param>
     /// <param name="pixels">The rendered points, including outside points at either end.</param>
     /// <param name="connectStyle">The style connecting consecutive points.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public static void InterpolateBeforeY(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle)
     {
         if (pixels.Length < MinimumPixelCount)
@@ -88,6 +90,7 @@ public static class SignalInterpolation
     /// <param name="rp">The render pack containing the data rectangle.</param>
     /// <param name="pixels">The rendered points, including outside points at either end.</param>
     /// <param name="connectStyle">The style connecting consecutive points.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public static void InterpolateAfterX(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle)
     {
         if (pixels.Length < MinimumPixelCount)
@@ -121,6 +124,7 @@ public static class SignalInterpolation
     /// <param name="rp">The render pack containing the data rectangle.</param>
     /// <param name="pixels">The rendered points, including outside points at either end.</param>
     /// <param name="connectStyle">The style connecting consecutive points.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     public static void InterpolateAfterY(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle)
     {
         if (pixels.Length < MinimumPixelCount)

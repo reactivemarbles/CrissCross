@@ -205,6 +205,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
 
     /// <summary>Renders the current data points and marks the source as rendered.</summary>
     /// <param name="rp">The render pack containing the canvas and paint.</param>
+    /// <exception cref="NotSupportedException">The operation is not supported.</exception>
     public virtual void Render(RenderPack rp)
     {
         var markerPixels = Rotated

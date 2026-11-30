@@ -81,6 +81,7 @@ public sealed class NavigationRegistry : INavigationRegistry
     /// <summary>Throws when a lookup key is already registered.</summary>
     /// <param name="registrations">The existing registration map.</param>
     /// <param name="key">The lookup key to validate.</param>
+    /// <exception cref="NavigationRegistrationException">The operation cannot complete.</exception>
     private static void EnsureAvailable(
         Dictionary<NavigationLookupKey, NavigationRegistrationDescriptor> registrations,
         NavigationLookupKey key)

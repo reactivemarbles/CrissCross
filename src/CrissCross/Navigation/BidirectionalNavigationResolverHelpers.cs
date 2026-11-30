@@ -21,6 +21,7 @@ internal static class BidirectionalNavigationResolverHelpers
     /// <param name="sourceKey">The source key.</param>
     /// <param name="contract">The requested contract.</param>
     /// <returns>The matching descriptor.</returns>
+    /// <exception cref="NavigationResolutionException">The operation cannot complete.</exception>
     internal static NavigationRegistrationDescriptor GetDescriptor(
         IReadOnlyDictionary<NavigationLookupKey, NavigationRegistrationDescriptor> registrations,
         NavigationSourceKind sourceKind,

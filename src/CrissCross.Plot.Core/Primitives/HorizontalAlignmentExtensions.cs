@@ -12,6 +12,7 @@ public static class HorizontalAlignmentExtensions
     {
         /// <summary>Converts this alignment to a Skia text alignment.</summary>
         /// <returns>The corresponding Skia text alignment.</returns>
+        /// <exception cref="NotSupportedException">The operation is not supported.</exception>
         public SKTextAlign ToSKTextAlign() => ha switch
         {
             HorizontalAlignment.Left => SKTextAlign.Left,

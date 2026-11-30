@@ -15,6 +15,7 @@ public class SystemFontResolver : IFontResolver
 
     /// <summary>Creates a typeface for the default system font.</summary>
     /// <returns>The default system typeface.</returns>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public static SKTypeface CreateDefaultTypeface()
     {
         var fontName = DefaultSystemFont();

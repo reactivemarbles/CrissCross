@@ -106,6 +106,7 @@ public sealed class CoordinateRangeMutable(double min, double max) : IEquatable<
     }
 
     /// <summary>Resets the range to indicate it has not been set.</summary>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public void Reset()
     {
         Min = double.PositiveInfinity;

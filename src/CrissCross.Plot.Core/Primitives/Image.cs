@@ -270,6 +270,7 @@ public class Image : IDisposable
     /// <param name="format">The output image format.</param>
     /// <param name="quality">The quality value used by lossy encoders.</param>
     /// <returns>Information about the saved file.</returns>
+    /// <exception cref="ArgumentException">An argument is not valid.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "Optional output defaults are part of the established public API.")]
     public SavedImageInfo Save(string path, ImageFormat format = ImageFormat.Png, int quality = 85) => format switch
         {
@@ -444,6 +445,7 @@ public class Image : IDisposable
     /// <typeparam name="T">The reference type to validate.</typeparam>
     /// <param name="value">The value to validate.</param>
     /// <param name="parameterName">The name of the parameter.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1409", Justification = "ArgumentNullException.ThrowIfNull is unavailable for the supported .NET Framework targets.")]
     private static void ThrowIfNull<T>(T value, string parameterName)
         where T : class

@@ -17,6 +17,7 @@ public static class ImageScaleModeExtensions
         /// <param name="imageSize">The size of the image.</param>
         /// <param name="targetRect">The rectangle in which to display the image.</param>
         /// <returns>The rectangle occupied by the image.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
         public PixelRect GetRect(PixelSize imageSize, PixelRect targetRect)
         {
             var imgWidth = imageSize.Width;

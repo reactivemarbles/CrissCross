@@ -14,6 +14,7 @@ public class TickModifierLabel : IPlottable
 
     /// <summary>Initializes a new instance of the <see cref="TickModifierLabel"/> class.</summary>
     /// <param name="axis">The axis whose tick labels are modified.</param>
+    /// <exception cref="NotSupportedException">The operation is not supported.</exception>
     public TickModifierLabel(IAxis axis)
     {
         Axis = axis;

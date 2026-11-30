@@ -126,6 +126,7 @@ public static class KernelDensity
     /// <typeparam name="T">The reference type to validate.</typeparam>
     /// <param name="value">The value to validate.</param>
     /// <param name="parameterName">The name of the parameter.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1409", Justification = "ArgumentNullException.ThrowIfNull is unavailable for the supported .NET Framework targets.")]
     private static void ThrowIfNull<T>(T value, string parameterName)
         where T : class
@@ -145,6 +146,7 @@ public static class KernelDensity
     /// <summary>Gets the function associated with a kernel selection.</summary>
     /// <param name="kernel">The kernel selection.</param>
     /// <returns>The kernel function.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private static Func<double, double> GetKernel(KdeKernel kernel) => kernel switch
     {
         KdeKernel.Epanechnikov => EpanechnikovKernel,
@@ -158,6 +160,7 @@ public static class KernelDensity
     /// <param name="bandwidthRule">The bandwidth selection rule.</param>
     /// <param name="values">The observed values used to estimate bandwidth.</param>
     /// <returns>The estimated bandwidth.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private static double GetBandWidth(KdeBandWidthRule bandwidthRule, IReadOnlyList<double> values) => bandwidthRule switch
     {
         KdeBandWidthRule.Scotts => ScottsRule(values),

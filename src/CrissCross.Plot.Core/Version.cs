@@ -25,6 +25,7 @@ public static class Version
 
     /// <summary>Throws if this version does not match the expected major version.</summary>
     /// <param name="major">The expected major version.</param>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public static void ShouldBe(int major)
     {
         if (major == Major)
@@ -38,6 +39,7 @@ public static class Version
     /// <summary>Throws if this version does not match the expected major and minor versions.</summary>
     /// <param name="major">The expected major version.</param>
     /// <param name="minor">The expected minor version.</param>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public static void ShouldBe(int major, int minor)
     {
         if ((major == Major) && (minor == Minor))
@@ -52,6 +54,7 @@ public static class Version
     /// <param name="major">The expected major version.</param>
     /// <param name="minor">The expected minor version.</param>
     /// <param name="build">The expected build version.</param>
+    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public static void ShouldBe(int major, int minor, int build)
     {
         if ((major == Major) && (minor == Minor) && (build == Build))

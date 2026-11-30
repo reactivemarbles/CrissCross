@@ -38,6 +38,7 @@ public class DraggablePlottableDecorator : HittablePlottableDecorator
 
     /// <summary>Gets the current offset of the supported plottable.</summary>
     /// <returns>The wrapped plottable's current offset.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private Coordinates GetOffset() => Source switch
     {
         Signal signal => new Coordinates(signal.Data.XOffset, signal.Data.YOffset),
@@ -56,6 +57,7 @@ public class DraggablePlottableDecorator : HittablePlottableDecorator
     /// <summary>Sets the offset of the wrapped plottable.</summary>
     /// <param name="offsetX">The horizontal offset.</param>
     /// <param name="offsetY">The vertical offset.</param>
+    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
     private void SetOffset(double offsetX, double offsetY)
     {
         if (TrySetDataOffset(offsetX, offsetY) || TrySetPlottableOffset(offsetX, offsetY))
