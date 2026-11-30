@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -86,7 +87,7 @@ public partial class RichTextBox
     /// <param name="e">The e value.</param>
     private void OnTextBoxTextChanged(object? sender, TextChangedEventArgs e)
     {
-        if (_isUpdating)
+        if (Volatile.Read(ref _isUpdating) != 0)
         {
             return;
         }
@@ -97,7 +98,7 @@ public partial class RichTextBox
             return;
         }
 
-        _isUpdating = true;
+        Volatile.Write(ref _isUpdating, 1);
         var before = CaptureHistory();
 
         if (RichTextEditingShim.ApplyPlainTextChange(Document, newText, EncodeTypedText))
@@ -108,7 +109,7 @@ public partial class RichTextBox
             RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
         }
 
-        _isUpdating = false;
+        Volatile.Write(ref _isUpdating, 0);
     }
 
     /// <summary>Provides the OnTextBoxPropertyChanged member.</summary>
@@ -116,7 +117,7 @@ public partial class RichTextBox
     /// <param name="e">The e value.</param>
     private void OnTextBoxPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (IsPageLayoutEnabled || _isUpdating)
+        if (IsPageLayoutEnabled || Volatile.Read(ref _isUpdating) != 0)
         {
             return;
         }
@@ -200,7 +201,7 @@ public partial class RichTextBox
             _typingStylePosition = -1;
         }
 
-        _isUpdating = true;
+        Volatile.Write(ref _isUpdating, 1);
         Document.SetText(html);
         Text = html;
         if (_editingTextBox is not null)
@@ -209,7 +210,7 @@ public partial class RichTextBox
             _editingTextBox.CaretIndex = Document.Length;
         }
 
-        _isUpdating = false;
+        Volatile.Write(ref _isUpdating, 0);
         ClampSelectionToDocument();
         UpdateFormattedPresenter();
         if (resetUndo)
@@ -271,7 +272,7 @@ public partial class RichTextBox
     /// <summary>Handles text property updates.</summary>
     private void OnTextPropertyChanged()
     {
-        _isUpdating = true;
+        Volatile.Write(ref _isUpdating, 1);
         try
         {
             Document.SetText(Text);
@@ -280,7 +281,7 @@ public partial class RichTextBox
         }
         finally
         {
-            _isUpdating = false;
+            Volatile.Write(ref _isUpdating, 0);
         }
 
         ClampSelectionToDocument();

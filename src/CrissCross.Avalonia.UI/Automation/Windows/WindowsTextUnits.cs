@@ -49,7 +49,10 @@ internal static class WindowsTextUnits
         {
             AddParagraphBoundaries(editor.Document.Segments, 0, result);
         }
-        else ArgumentOutOfRangeException.ThrowIfNotEqual(unit, WindowsTextUnit.Document);
+        else
+        {
+            ArgumentOutOfRangeException.ThrowIfNotEqual(unit, WindowsTextUnit.Document);
+        }
 
         return new(result);
     }

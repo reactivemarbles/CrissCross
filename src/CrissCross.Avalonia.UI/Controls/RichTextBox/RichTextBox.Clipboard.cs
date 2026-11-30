@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -331,7 +332,7 @@ public partial class RichTextBox
     {
         base.OnPropertyChanged(change);
 
-        if (change is null || _isUpdating)
+        if (change is null || Volatile.Read(ref _isUpdating) != 0)
         {
             return;
         }

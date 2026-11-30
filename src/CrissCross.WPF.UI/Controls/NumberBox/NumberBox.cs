@@ -4,6 +4,7 @@
 
 using System.Drawing;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Data;
 using System.Windows.Input;
 
@@ -103,7 +104,7 @@ public partial class NumberBox : TextBox
         typeof(NumberBox));
 
     /// <summary>Stores the _valueUpdating value.</summary>
-    private bool _valueUpdating;
+    private int _valueUpdating;
 
     /// <summary>Provides the NumberBox member.</summary>
     static NumberBox()
@@ -271,12 +272,11 @@ public partial class NumberBox : TextBox
     /// <param name="oldValue">The old value.</param>
     protected virtual void OnValueChanged(DependencyObject d, double? oldValue)
     {
-        if (_valueUpdating)
+        if (Interlocked.Exchange(ref _valueUpdating, 1) != 0)
         {
             return;
         }
 
-        _valueUpdating = true;
 
         var newValue = Value;
 
@@ -297,7 +297,7 @@ public partial class NumberBox : TextBox
 
         UpdateTextToValue();
 
-        _valueUpdating = false;
+        Volatile.Write(ref _valueUpdating, 0);
     }
 
     /// <summary>Is called when something is pasted in this <see cref="NumberBox" />.</summary>

@@ -59,9 +59,5 @@ public class PassiveScrollViewer : ScrollViewer
     /// <summary>Provides the HasReachedEndOfScrolling member.</summary>
     /// <param name="e">The event arguments.</param>
     /// <returns>The result.</returns>
-    private bool HasReachedEndOfScrolling(MouseWheelEventArgs e)
-    {
-
-        return ((e.Delta > 0) && (VerticalOffset == 0)) || ((e.Delta < 0) && (VerticalOffset >= ScrollableHeight));
-    }
+    private bool HasReachedEndOfScrolling(MouseWheelEventArgs e) => ((e.Delta > 0) && (VerticalOffset == 0)) || ((e.Delta < 0) && (VerticalOffset >= ScrollableHeight));
 }

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 #if REACTIVELIST_REACTIVE
+using System.Threading;
 namespace CrissCross.Reactive.WPF.UI.Designer;
 #else
 namespace CrissCross.WPF.UI.Designer;
@@ -12,7 +13,7 @@ namespace CrissCross.WPF.UI.Designer;
 public static class DesignerHelper
 {
     /// <summary>Stores the _isValueAlreadyValidated value.</summary>
-    private static bool _isValueAlreadyValidated;
+    private static int _isValueAlreadyValidated;
 
     /// <summary>Stores the _isInDesignMode value.</summary>
     private static bool _isInDesignMode;
@@ -27,7 +28,7 @@ public static class DesignerHelper
     /// <returns>The result.</returns>
     private static bool IsCurrentAppInDebugMode()
     {
-        if (_isValueAlreadyValidated)
+        if (Volatile.Read(ref _isValueAlreadyValidated) != 0)
         {
             return _isInDesignMode;
         }
@@ -35,7 +36,7 @@ public static class DesignerHelper
         _isInDesignMode = (bool)(
             DesignerProperties.IsInDesignModeProperty.GetMetadata(typeof(DependencyObject))?.DefaultValue ?? false);
 
-        _isValueAlreadyValidated = true;
+        Volatile.Write(ref _isValueAlreadyValidated, 1);
 
         return _isInDesignMode;
     }

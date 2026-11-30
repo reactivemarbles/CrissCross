@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Threading;
 using System.Windows.Threading;
 
 #if REACTIVELIST_REACTIVE
@@ -18,7 +19,7 @@ namespace CrissCross.WPF.UI.Controls;
 public partial class NavigationView : IUseHostedNavigation, IDisposable
 {
     /// <summary>Stores the _disposed value.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Stores the _viewModelNavigationSubscriptions value.</summary>
     private CompositeDisposable? _viewModelNavigationSubscriptions;
@@ -34,7 +35,7 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
     /// <param name="disposing">True if disposing.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
@@ -45,7 +46,6 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
             _viewModelNavigationSubscriptions = null;
         }
 
-        _disposed = true;
     }
 
     /// <summary>Provides the EnumerateWithChildren member.</summary>

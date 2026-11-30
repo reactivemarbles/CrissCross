@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -83,7 +84,7 @@ public partial class PersonPicture : Control, IDisposable
     private string? _m_displayNameInitials;
 
     /// <summary>Stores the _disposed value.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="PersonPicture"/> class.</summary>
     public PersonPicture()
@@ -128,7 +129,7 @@ public partial class PersonPicture : Control, IDisposable
     /// <param name="disposing">True when called from Dispose.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
@@ -139,7 +140,6 @@ public partial class PersonPicture : Control, IDisposable
             SizeChanged -= OnSizeChanged;
         }
 
-        _disposed = true;
     }
 
     /// <summary>Static helper after fields / ctor per SA12 series preference for fields, ctors, methods.</summary>

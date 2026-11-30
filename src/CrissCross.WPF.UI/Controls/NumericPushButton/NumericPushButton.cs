@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Threading;
 using System.Windows.Threading;
 #if !REACTIVE_SHIM
 using ReactiveUI;
@@ -143,7 +144,7 @@ public partial class NumericPushButton : System.Windows.Controls.Button, INumber
     private NumberPad? _keypad;
 
     /// <summary>Stores the _disposedvalue.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="NumericPushButton"/> class.</summary>
     public NumericPushButton() => DefaultStyleKey = typeof(NumericPushButton);
@@ -320,7 +321,7 @@ public partial class NumericPushButton : System.Windows.Controls.Button, INumber
     /// <param name="disposing">if set to <c>true</c> [disposing].</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -335,7 +336,6 @@ public partial class NumericPushButton : System.Windows.Controls.Button, INumber
             _keypadDisposable.Dispose();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Maximum Changed Dependency.</summary>

@@ -227,7 +227,7 @@ public partial class RichTextBox : TemplatedControl
     private ContextMenu? _contextMenu;
 
     /// <summary>Provides the _isUpdating member.</summary>
-    private bool _isUpdating;
+    private int _isUpdating;
 
     /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>
     public RichTextBox()

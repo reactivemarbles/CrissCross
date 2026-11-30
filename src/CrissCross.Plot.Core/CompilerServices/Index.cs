@@ -4,7 +4,6 @@
 using System.Runtime.CompilerServices;
 #if !NETSTANDARD2_1_OR_GREATER && !NET6_0_OR_GREATER
 
-
 namespace System;
 
 /// <summary>Represents an index into a collection from the start or the end.</summary>

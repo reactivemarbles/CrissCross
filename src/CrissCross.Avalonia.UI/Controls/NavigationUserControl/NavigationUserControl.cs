@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -49,7 +50,7 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
     private bool _isUpdatingContent;
 
     /// <summary>Stores a value indicating whether this control has already disposed its navigation host.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Initializes static members of the <see cref="NavigationUserControl"/> class.</summary>
     static NavigationUserControl() =>
@@ -165,7 +166,7 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
     /// <param name="disposing">Whether managed resources should be disposed.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -182,13 +183,12 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
             frame?.Dispose();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Ensures the composed navigation frame exists and owns the visible content.</summary>
     private void EnsureHost()
     {
-        if (_disposedValue)
+        if (Volatile.Read(ref _disposedValue) != 0)
         {
             return;
         }

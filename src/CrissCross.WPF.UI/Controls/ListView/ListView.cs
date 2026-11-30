@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
@@ -28,7 +29,7 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
     private DependencyPropertyDescriptor? _descriptor;
 
     /// <summary>Stores the _disposed value.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Provides the ListView member.</summary>
     static ListView() =>
@@ -66,7 +67,7 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
     /// <param name="disposing">If true, dispose managed resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
@@ -78,7 +79,6 @@ public class ListView : System.Windows.Controls.ListView, IDisposable
             _descriptor = null;
         }
 
-        _disposed = true;
     }
 
     /// <summary>Provides the OnViewStateChanged member.</summary>

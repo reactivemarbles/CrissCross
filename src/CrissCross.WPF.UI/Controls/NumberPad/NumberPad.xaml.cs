@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Threading;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -73,7 +74,7 @@ public partial class NumberPad : IDisposable
     private string? _currentValue;
 
     /// <summary>Stores the _disposedvalue.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Stores the _hasFocus value.</summary>
     private bool _hasFocus;
@@ -133,7 +134,7 @@ public partial class NumberPad : IDisposable
     /// only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -145,7 +146,6 @@ public partial class NumberPad : IDisposable
             Close();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Digit Pressed on key pad.</summary>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 #if REACTIVELIST_REACTIVE
+using System.Threading;
 namespace CrissCross.Reactive.WPF.UI;
 #else
 namespace CrissCross.WPF.UI;
@@ -14,7 +15,7 @@ namespace CrissCross.WPF.UI;
 public class SingleAssign<T>
 {
     /// <summary>Stores the _assigned value.</summary>
-    private bool _assigned;
+    private int _assigned;
 
     /// <summary>Gets the value.</summary>
     /// <value>
@@ -30,12 +31,11 @@ public class SingleAssign<T>
     /// <param name="value">The value.</param>
     public void Assign(T? value)
     {
-        if (_assigned)
+        if (Interlocked.Exchange(ref _assigned, 1) != 0)
         {
             return;
         }
 
         Value = value;
-        _assigned = true;
     }
 }

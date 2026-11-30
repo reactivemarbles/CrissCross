@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 #if REACTIVELIST_REACTIVE
@@ -114,7 +115,7 @@ public abstract partial class Animator : DependencyObject, IDisposable
     private CancellationTokenSource? _cancellationTokenSource;
 
     /// <summary>Stores the _disposed value.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Stores the _disposing value.</summary>
     private volatile bool _disposing;
@@ -347,7 +348,7 @@ public abstract partial class Animator : DependencyObject, IDisposable
     /// only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
@@ -372,7 +373,6 @@ public abstract partial class Animator : DependencyObject, IDisposable
             }
         }
 
-        _disposed = true;
     }
 
     /// <summary>Gets the specified repeat behavior.</summary>

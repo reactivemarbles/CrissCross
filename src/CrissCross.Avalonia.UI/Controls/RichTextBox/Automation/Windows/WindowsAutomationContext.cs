@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Threading;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -51,7 +52,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     private readonly Win32Properties.CustomWndProcHookCallback _hook;
 
     /// <summary>Whether this registration has been released.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="WindowsAutomationContext"/> class.</summary>
     /// <param name="window">The window to expose.</param>
@@ -73,7 +74,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     internal nint Handle => _window.TryGetPlatformHandle()?.Handle ?? 0;
 
     /// <summary>Gets whether this registration has been released.</summary>
-    internal bool IsDisposed => _disposed;
+    internal bool IsDisposed => Volatile.Read(ref _disposed) != 0;
 
     /// <summary>Releases native hooks and managed peer event subscriptions.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -85,7 +86,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     internal WindowsAutomationNode Node(AutomationPeer peer)
     {
         Dispatcher.UIThread.VerifyAccess();
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
         ref var node = ref CollectionsMarshal.GetValueRefOrAddDefault(_nodes, peer, out var exists);
         if (exists)
         {
@@ -106,7 +107,7 @@ internal sealed class WindowsAutomationContext : IDisposable
         {
             Dispatcher.UIThread.Invoke(() =>
             {
-                if (_disposed)
+                if (Volatile.Read(ref _disposed) != 0)
                 {
                     throw new WindowsAutomationException("The automation registration is no longer available.", ElementUnavailableError);
                 }
@@ -261,7 +262,7 @@ internal sealed class WindowsAutomationContext : IDisposable
     {
         const uint GetObjectMessage = 0x003D;
         const int UiaRootObjectId = -25;
-        if (_disposed || message != GetObjectMessage || unchecked((int)longParameter) != UiaRootObjectId)
+        if (Volatile.Read(ref _disposed) != 0 || message != GetObjectMessage || unchecked((int)longParameter) != UiaRootObjectId)
         {
             return 0;
         }
@@ -299,12 +300,11 @@ internal sealed class WindowsAutomationContext : IDisposable
     /// <summary>Releases registration resources on the UI thread.</summary>
     private void Release()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
 
-        _disposed = true;
         Win32Properties.RemoveWndProcHookCallback(_window, _hook);
         _window.Closed -= OnClosed;
         _window.RemoveHandler(InputElement.GotFocusEvent, OnFocusChanged);

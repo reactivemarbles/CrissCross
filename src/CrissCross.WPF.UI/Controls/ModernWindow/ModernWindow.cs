@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
 #if REACTIVELIST_REACTIVE
@@ -211,7 +212,7 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
     private Storyboard? _show;
 
     /// <summary>Stores the _disposedvalue.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="ModernWindow"/> class.</summary>
     public ModernWindow()
@@ -566,7 +567,7 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
     /// only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -578,7 +579,6 @@ public class ModernWindow : NavigationWindow, IWpfShell, IListenForMessages, ICa
             _cleanUp.Dispose();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Hides the application bar.</summary>

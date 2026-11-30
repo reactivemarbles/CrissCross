@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -55,10 +56,10 @@ public partial class PasswordBox : TextBox
     private PasswordHelper _passwordHelper = null!;
 
     /// <summary>Stores the _lockUpdatingContents value.</summary>
-    private bool _lockUpdatingContents;
+    private int _lockUpdatingContents;
 
     /// <summary>Initializes a new instance of the <see cref="PasswordBox"/> class.</summary>
-    public PasswordBox() => _lockUpdatingContents = false;
+    public PasswordBox() => Volatile.Write(ref _lockUpdatingContents, 0);
 
     /// <summary>Event fired from this text box when its inner content has been changed.</summary>
     /// <remarks>
@@ -107,7 +108,7 @@ public partial class PasswordBox : TextBox
     {
         UpdateTextContents(true);
 
-        if (_lockUpdatingContents)
+        if (Volatile.Read(ref _lockUpdatingContents) != 0)
         {
             base.OnTextChanged(e);
         }
@@ -131,21 +132,21 @@ public partial class PasswordBox : TextBox
             return;
         }
 
-        _lockUpdatingContents = true;
+        Volatile.Write(ref _lockUpdatingContents, 1);
 
         Text = new(PasswordChar, Password.Length);
 
-        _lockUpdatingContents = false;
+        Volatile.Write(ref _lockUpdatingContents, 0);
     }
 
     /// <summary>Called when [password reveal mode changed].</summary>
     protected virtual void OnPasswordRevealModeChanged()
     {
-        _lockUpdatingContents = true;
+        Volatile.Write(ref _lockUpdatingContents, 1);
 
         Text = IsPasswordRevealed ? Password : new string(PasswordChar, Password.Length);
 
-        _lockUpdatingContents = false;
+        Volatile.Write(ref _lockUpdatingContents, 0);
     }
 
     /// <summary>Triggered by clicking a button in the control template.</summary>
@@ -188,7 +189,7 @@ public partial class PasswordBox : TextBox
     /// <param name="isTriggeredByTextInput">The isTriggeredByTextInput value.</param>
     private void UpdateTextContents(bool isTriggeredByTextInput)
     {
-        if (_lockUpdatingContents)
+        if (Volatile.Read(ref _lockUpdatingContents) != 0)
         {
             return;
         }
@@ -200,7 +201,7 @@ public partial class PasswordBox : TextBox
                 return;
             }
 
-            _lockUpdatingContents = true;
+            Volatile.Write(ref _lockUpdatingContents, 1);
 
             if (isTriggeredByTextInput)
             {
@@ -214,7 +215,7 @@ public partial class PasswordBox : TextBox
 
             RaiseEvent(new(PasswordChangedEvent));
 
-            _lockUpdatingContents = false;
+            Volatile.Write(ref _lockUpdatingContents, 0);
 
             return;
         }
@@ -227,7 +228,7 @@ public partial class PasswordBox : TextBox
             newPasswordValue = _passwordHelper.GetNewPassword();
         }
 
-        _lockUpdatingContents = true;
+        Volatile.Write(ref _lockUpdatingContents, 1);
 
         Text = new(PasswordChar, newPasswordValue?.Length ?? 0);
         Password = newPasswordValue ?? string.Empty;
@@ -235,7 +236,7 @@ public partial class PasswordBox : TextBox
 
         RaiseEvent(new(PasswordChangedEvent));
 
-        _lockUpdatingContents = false;
+        Volatile.Write(ref _lockUpdatingContents, 0);
     }
 
     /// <summary>Provides the PasswordHelper member.</summary>

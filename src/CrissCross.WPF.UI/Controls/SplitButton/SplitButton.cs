@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Controls;
 
 #if REACTIVELIST_REACTIVE
@@ -38,7 +39,7 @@ public class SplitButton : Button, IDisposable
     private ContextMenu? _contextMenu;
 
     /// <summary>Stores the _disposedvalue.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="SplitButton"/> class.</summary>
     public SplitButton() => Unloaded += OnUnloaded;
@@ -124,7 +125,7 @@ public class SplitButton : Button, IDisposable
     /// only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -136,7 +137,6 @@ public class SplitButton : Button, IDisposable
 
         // TODO: free unmanaged resources (unmanaged objects) and override finalizer
         // TODO: set large fields to null
-        _disposedValue = true;
     }
 
     /// <summary>Called when [flyout changed callback].</summary>

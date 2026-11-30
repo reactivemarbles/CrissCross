@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Threading;
 using Avalonia;
 using Avalonia.Media;
 
@@ -20,7 +21,7 @@ public class HexColorTextBox : TextBox
         AvaloniaProperty.Register<HexColorTextBox, Color>(nameof(Color), Colors.Red);
 
     /// <summary>Provides the _updating member.</summary>
-    private bool _updating;
+    private int _updating;
 
     /// <summary>Provides the HexColorTextBox member.</summary>
     static HexColorTextBox()
@@ -43,12 +44,11 @@ public class HexColorTextBox : TextBox
     /// <param name="e">The e value.</param>
     private void OnColorChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        if (_updating)
+        if (Interlocked.Exchange(ref _updating, 1) != 0)
         {
             return;
         }
 
-        _updating = true;
         try
         {
             var color = (Color)e.NewValue!;
@@ -56,7 +56,7 @@ public class HexColorTextBox : TextBox
         }
         finally
         {
-            _updating = false;
+            Volatile.Write(ref _updating, 0);
         }
     }
 
@@ -64,12 +64,11 @@ public class HexColorTextBox : TextBox
     /// <param name="e">The e value.</param>
     private void OnTextChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        if (_updating)
+        if (Interlocked.Exchange(ref _updating, 1) != 0)
         {
             return;
         }
 
-        _updating = true;
         try
         {
             var text = (string?)e.NewValue;
@@ -80,7 +79,7 @@ public class HexColorTextBox : TextBox
         }
         finally
         {
-            _updating = false;
+            Volatile.Write(ref _updating, 0);
         }
     }
 }

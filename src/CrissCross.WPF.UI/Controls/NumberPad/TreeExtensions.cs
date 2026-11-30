@@ -131,12 +131,7 @@ internal static class TreeExtensions
             var parentObject = GetParentObject(source);
 
             // we've reached the end of the tree
-            if (parentObject is null)
-            {
-                return null;
-            }
-
-            return (parentObject as T) ?? TryFindParent<T>(parentObject);
+            return parentObject is null ? null : (parentObject as T) ?? TryFindParent<T>(parentObject);
 
             // use recursion to proceed with next level
         }

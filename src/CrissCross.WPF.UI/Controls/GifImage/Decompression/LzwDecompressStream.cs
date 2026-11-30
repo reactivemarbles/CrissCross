@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Threading;
 using Buffer = System.Buffer;
 
 #if REACTIVELIST_REACTIVE
@@ -29,7 +30,7 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
     private byte[]? _remainingBytes;
 
     /// <summary>Stores the _endOfStream value.</summary>
-    private bool _endOfStream;
+    private int _endOfStream;
 
     /// <inheritdoc />
     public override bool CanRead => true;
@@ -64,7 +65,7 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
     {
         ValidateReadArgs(buffer, offset, count);
 
-        if (_endOfStream)
+        if (Volatile.Read(ref _endOfStream) != 0)
         {
             return 0;
         }
@@ -82,7 +83,7 @@ public sealed class LzwDecompressStream(byte[] compressedBuffer, int minimumCode
                 continue;
             }
 
-            _endOfStream = true;
+            Volatile.Write(ref _endOfStream, 1);
             break;
         }
 

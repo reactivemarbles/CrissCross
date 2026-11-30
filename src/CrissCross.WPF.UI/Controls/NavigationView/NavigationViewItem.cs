@@ -5,6 +5,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Threading;
 using System.Windows.Input;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.WPF.UI.Converters;
@@ -130,7 +131,7 @@ public class NavigationViewItem
     private CompositeDisposable? _subscriptions;
 
     /// <summary>Stores the _disposed value.</summary>
-    private bool _disposed;
+    private int _disposed;
 
     /// <summary>Provides the NavigationViewItem member.</summary>
     static NavigationViewItem()
@@ -411,7 +412,7 @@ public class NavigationViewItem
     /// <param name="disposing">Disposing flag.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
@@ -422,7 +423,6 @@ public class NavigationViewItem
             _subscriptions = null;
         }
 
-        _disposed = true;
     }
 
     /// <summary>Called when the control is initialized.</summary>

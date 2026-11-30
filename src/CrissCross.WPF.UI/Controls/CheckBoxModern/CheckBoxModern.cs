@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -187,7 +188,7 @@ public partial class CheckBoxModern : Control, ICommandSource, IDisposable
     private bool _startedTime;
 
     /// <summary>Stores the _disposedvalue.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Provides the CheckBoxModern member.</summary>
     static CheckBoxModern() =>
@@ -466,7 +467,7 @@ public partial class CheckBoxModern : Control, ICommandSource, IDisposable
     /// only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -477,7 +478,6 @@ public partial class CheckBoxModern : Control, ICommandSource, IDisposable
             _disposables.Dispose();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Checks the property changed.</summary>

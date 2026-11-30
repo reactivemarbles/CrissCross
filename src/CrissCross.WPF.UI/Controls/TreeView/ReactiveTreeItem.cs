@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using System.Threading;
 #if REACTIVELIST_REACTIVE
 using CP.Reactive.Collections;
 #else
@@ -28,7 +29,7 @@ public abstract partial class ReactiveTreeItem : RxObject
     private ReactiveTreeItem? _parent;
 
     /// <summary>Indicates whether initial parent links have been established.</summary>
-    private bool _parentLinksInitialized;
+    private int _parentLinksInitialized;
 
     /// <summary>Gets or sets a value indicating whether this instance is expanded.</summary>
     /// <value>
@@ -117,7 +118,7 @@ public abstract partial class ReactiveTreeItem : RxObject
     /// <summary>Establishes parent links for children supplied during construction.</summary>
     private void EnsureParentLinks()
     {
-        if (_parentLinksInitialized)
+        if (Interlocked.Exchange(ref _parentLinksInitialized, 1) != 0)
         {
             return;
         }
@@ -127,6 +128,5 @@ public abstract partial class ReactiveTreeItem : RxObject
             child._parent = this;
         }
 
-        _parentLinksInitialized = true;
     }
 }

@@ -5,6 +5,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using BenchmarkDotNet.Attributes;
 using ReactiveUI;
 using Splat;
@@ -28,7 +29,7 @@ public class ViewModelRoutedViewHostBenchmark : IDisposable
     private IRxObject? _dummyViewModel;
 
     /// <summary>Provides the _disposedValue member.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Initializes the benchmark host and dummy view model.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -93,7 +94,7 @@ public class ViewModelRoutedViewHostBenchmark : IDisposable
     /// only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -103,7 +104,6 @@ public class ViewModelRoutedViewHostBenchmark : IDisposable
             DisposeState();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Creates a fresh host and a fresh navigation view model.</summary>

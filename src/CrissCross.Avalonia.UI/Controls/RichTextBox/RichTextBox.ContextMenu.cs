@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Threading;
 using Avalonia.Input;
 using Avalonia.Media;
 
@@ -120,12 +121,12 @@ public partial class RichTextBox
     /// <summary>Provides the SyncTextFromDocument member.</summary>
     private void SyncTextFromDocument()
     {
-        _isUpdating = true;
+        Volatile.Write(ref _isUpdating, 1);
         Text = Document.Text;
 
         _editingTextBox?.Text = Document.PlainText;
 
-        _isUpdating = false;
+        Volatile.Write(ref _isUpdating, 0);
         ClampSelectionToDocument();
         UpdateFormattedPresenter();
     }

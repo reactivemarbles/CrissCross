@@ -406,7 +406,7 @@ public class TrackingConfiguration : ITrackingConfiguration
                     var right = Expression.Parameter(typeof(object));
                     var propType = (m as PropertyInfo)?.PropertyType;
                     return (
-                        Name: m.Name,
+                        m.Name,
                         Type: propType,
                         Getter: Expression
                             .Lambda(

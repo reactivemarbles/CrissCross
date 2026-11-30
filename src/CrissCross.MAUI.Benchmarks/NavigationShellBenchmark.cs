@@ -5,6 +5,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using BenchmarkDotNet.Attributes;
 using ReactiveUI;
 using Splat;
@@ -23,7 +24,7 @@ public partial class NavigationShellBenchmark : IDisposable
     private IRxObject? _dummyViewModel;
 
     /// <summary>Provides the _disposedValue member.</summary>
-    private bool _disposedValue;
+    private int _disposedValue;
 
     /// <summary>Setups this instance.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -88,7 +89,7 @@ public partial class NavigationShellBenchmark : IDisposable
     /// only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (_disposedValue)
+        if (Interlocked.Exchange(ref _disposedValue, 1) != 0)
         {
             return;
         }
@@ -98,7 +99,6 @@ public partial class NavigationShellBenchmark : IDisposable
             DisposeState();
         }
 
-        _disposedValue = true;
     }
 
     /// <summary>Creates a fresh shell and a fresh navigation view model.</summary>

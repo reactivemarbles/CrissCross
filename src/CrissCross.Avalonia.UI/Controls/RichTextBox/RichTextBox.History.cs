@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Threading;
 using System.Windows.Input;
 using Avalonia.Controls;
 
@@ -52,7 +53,7 @@ public partial class RichTextBox
     /// <param name="entry">The entry value.</param>
     private void RestoreHistory(RichTextHistoryEntry entry)
     {
-        _isUpdating = true;
+        Volatile.Write(ref _isUpdating, 1);
         Document.SetText(entry.Html);
         Text = entry.Html;
         if (_editingTextBox is not null)
@@ -60,7 +61,7 @@ public partial class RichTextBox
             _editingTextBox.Text = Document.PlainText;
         }
 
-        _isUpdating = false;
+        Volatile.Write(ref _isUpdating, 0);
         SelectionStart = Math.Clamp(entry.SelectionStart, 0, Document.Length);
         SelectionEnd = Math.Clamp(entry.SelectionEnd, 0, Document.Length);
         CaretIndex = Math.Clamp(entry.CaretIndex, 0, Document.Length);
