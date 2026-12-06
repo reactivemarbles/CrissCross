@@ -9,10 +9,6 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("FloatingAxis: {IsVisible}")]
 public class FloatingAxis : IPlottable
 {
-    /// <summary>Gets or sets the axis position as a fraction of the data area.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained public field for source and binary compatibility.")]
-    public double Position = 0.5;
-
     /// <summary>Initializes a new instance of the <see cref="FloatingAxis"/> class for a horizontal axis.</summary>
     /// <param name="axis">The x-axis providing the tick generator.</param>
     public FloatingAxis(IXAxis axis)
@@ -30,6 +26,9 @@ public class FloatingAxis : IPlottable
         TickGenerator = axis.TickGenerator;
         TickLabelStyle.Alignment = Alignment.MiddleRight;
     }
+
+    /// <summary>Gets or sets the axis position as a fraction of the data area.</summary>
+    public double Position { get; set; } = 0.5;
 
     /// <summary>Gets or sets whether this axis is visible.</summary>
     public bool IsVisible { get; set; } = true;

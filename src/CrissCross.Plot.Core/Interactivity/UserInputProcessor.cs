@@ -14,26 +14,6 @@ namespace CrissCross.Plot.Interactivity;
 [System.Diagnostics.DebuggerDisplay("UserInputProcessor: {PlotControl}")]
 public class UserInputProcessor
 {
-    /// <summary>Tracks which keys are currently pressed.</summary>
-    [SuppressMessage("StyleSharp", "SST1401", Justification = "KeyState is an existing public field; replacing it with a property would break binary compatibility.")]
-    public readonly KeyboardState KeyState = new();
-
-    /// <summary>
-    /// Gets the ordered user action responses.
-    /// Callers may modify this list to change default interaction behavior or add custom responses.
-    /// </summary>
-    [SuppressMessage("StyleSharp", "SST1401", Justification = "UserActionResponses is an existing public field; replacing it with a property would break binary compatibility.")]
-    [SuppressMessage("StyleSharp", "SST2322", Justification = "The mutable response list is the supported public customization surface for interaction behavior.")]
-    public readonly List<IUserActionResponse> UserActionResponses = [];
-
-    /// <summary>Gets or sets the action invoked when the plot control loses focus.</summary>
-    [SuppressMessage("StyleSharp", "SST1401", Justification = "LostFocusAction is an existing public field; replacing it with a property would break binary compatibility.")]
-    public Action<IPlotControl> LostFocusAction = static (plotControl) =>
-    {
-        ResetState(plotControl);
-        plotControl.Refresh();
-    };
-
     /// <summary>Tracks the response that currently owns an active input sequence.</summary>
     private IUserActionResponse? _primaryResponse;
 
@@ -45,6 +25,23 @@ public class UserInputProcessor
         Reset();
         IsEnabled = true;
     }
+
+    /// <summary>Gets tracks which keys are currently pressed.</summary>
+    public KeyboardState KeyState { get; } = new();
+
+    /// <summary>
+    /// Gets the ordered user action responses.
+    /// Callers may modify this list to change default interaction behavior or add custom responses.
+    /// </summary>
+    [SuppressMessage("StyleSharp", "SST2322", Justification = "The mutable response list is the supported public customization surface for interaction behavior.")]
+    public List<IUserActionResponse> UserActionResponses { get; } = [];
+
+    /// <summary>Gets or sets the action invoked when the plot control loses focus.</summary>
+    public Action<IPlotControl> LostFocusAction { get; set; } = static (plotControl) =>
+    {
+        ResetState(plotControl);
+        plotControl.Refresh();
+    };
 
     /// <summary>Gets the plot this input processor will act on.</summary>
     public IPlotControl PlotControl { get; }

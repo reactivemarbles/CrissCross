@@ -602,18 +602,14 @@ public static class Generate
     /// <param name="columns">Number of columns to generate.</param>
     /// <param name="spacing">Spacing between adjacent values.</param>
     /// <param name="offset">Value added to each generated sample.</param>
-    /// <returns>The generated double[, ] value.</returns>
+    /// <returns>The generated rectangular grid value.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1020",
-        Justification = "The multidimensional-array return type is part of the existing public API and data contract.")]
-    public static double[, ] Consecutive2D(int rows, int columns, double spacing = 1, double offset = 0)
+    public static RectangularGrid<double> Consecutive2D(int rows, int columns, double spacing = 1, double offset = 0)
     {
-        var data = new double[rows, columns];
+        var data = new RectangularGrid<double>(rows, columns);
 
         var count = offset;
         for (var y = 0; y < data.GetLength(0); y++)
@@ -634,22 +630,18 @@ public static class Generate
     /// <param name="xPeriod">Horizontal period factor for the generated pattern.</param>
     /// <param name="yPeriod">Vertical period factor for the generated pattern.</param>
     /// <param name="multiple">Intensity multiplier applied to the generated pattern.</param>
-    /// <returns>The generated double[, ] value.</returns>
+    /// <returns>The generated rectangular grid value.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1020",
-        Justification = "The multidimensional-array return type is part of the existing public API and data contract.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Naming",
         "SST1305",
         Justification = "These coordinate-prefixed parameter names are public named-argument identifiers and cannot be changed compatibly.")]
-    public static double[, ] Sin2D(int width, int height, double xPeriod = .2, double yPeriod = .2, double multiple = 100)
+    public static RectangularGrid<double> Sin2D(int width, int height, double xPeriod = .2, double yPeriod = .2, double multiple = 100)
     {
-        var intensities = new double[height, width];
+        var intensities = new RectangularGrid<double>(height, width);
 
         for (int y = 0; y < height; y++)
         {
@@ -669,18 +661,14 @@ public static class Generate
     /// <param name="height">Number of rows or vertical extent of the generated data.</param>
     /// <param name="min">Inclusive lower bound or starting value.</param>
     /// <param name="max">Exclusive upper bound or ending value, depending on the operation.</param>
-    /// <returns>The generated double[, ] value.</returns>
+    /// <returns>The generated rectangular grid value.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "RoslynCommonAnalyzers",
         "SST2309",
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1020",
-        Justification = "The multidimensional-array return type is part of the existing public API and data contract.")]
-    public static double[, ] Ramp2D(int width, int height, double min = 0, double max = 1)
+    public static RectangularGrid<double> Ramp2D(int width, int height, double min = 0, double max = 1)
     {
-        var intensities = new double[height, width];
+        var intensities = new RectangularGrid<double>(height, width);
 
         var span = max - min;
 

@@ -41,14 +41,6 @@ public class SegmentedTree<T>
     private static readonly Func<T, T, bool> _greaterThanExp = static (left, right) =>
         Comparer<T>.Default.Compare(left, right) > 0;
 
-    /// <summary>
-    /// Whether the segment tree is built and range queries may use it. It is <see langword="false"/> before the first build and while a rebuild runs.
-    /// When it is <see langword="false"/>, range queries read the source array directly.
-    /// </summary>
-    [SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
-    [SuppressMessage("StyleSharp", "SST1202", Justification = "Static helper fields must precede instance members under SST1204, and this existing public field must remain public.")]
-    public bool TreesReady;
-
     /// <summary>Source values indexed by callers of this segment tree.</summary>
     private T[] _sourceArray = [];
 
@@ -75,6 +67,12 @@ public class SegmentedTree<T>
             throw new ArgumentOutOfRangeException(typeof(T).Name, typeof(T), "Unsupported data type; provide a type convertible to double.");
         }
     }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the segment tree is built and range queries may use it. It is <see langword="false"/> before the first build and while a rebuild runs.
+    /// When it is <see langword="false"/>, range queries read the source array directly.
+    /// </summary>
+    public bool TreesReady { get; set; }
 
     /// <summary>
     /// Gets or sets the array of values that the tree covers. Setting it rebuilds the tree on the calling thread.

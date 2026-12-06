@@ -34,9 +34,6 @@ public static class NumericConversion
     /// <summary>The latest supported OLE Automation date coordinate.</summary>
     private const double MaximumOADate = 2_958_466;
 
-    /// <summary>The highest representable year used for date bounds.</summary>
-    private const int MaximumPlotDateTimeYear = 9_999;
-
     /// <summary>Converts an array of values to a new <see cref="double"/> array.</summary>
     /// <typeparam name="T">The type of values in the array.</typeparam>
     /// <param name="values">The values to convert. Each value is converted as <see cref="GenericToDouble{T}(ref T)"/> describes.</param>

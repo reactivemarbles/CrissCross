@@ -5,11 +5,7 @@ namespace CrissCross.Plot;
 
 /// <summary>Represents a single item in a right-click pop-up menu.</summary>
 [System.Diagnostics.DebuggerDisplay("ContextMenuItem: {IsSeparator}")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage(
-    "PerformanceSharp",
-    "PSH1005",
-    Justification = "This public mutable struct remains mutable for API compatibility; callers must not use it as a hash key while mutating its properties.")]
-public struct ContextMenuItem
+public record struct ContextMenuItem
 {
     /// <summary>Gets or sets whether this item is a separator.</summary>
     public bool IsSeparator { get; set; }

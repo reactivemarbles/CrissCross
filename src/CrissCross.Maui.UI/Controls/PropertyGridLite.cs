@@ -304,6 +304,18 @@ public class PropertyGridLite : ContentView
         return label;
     }
 
+    /// <summary>Creates a button that runs the set-value command of a property.</summary>
+    /// <param name="descriptor">The property descriptor.</param>
+    /// <returns>The command button.</returns>
+    private static Button CreateCommandPresenter(PropertyDescriptorModel descriptor)
+    {
+        var button = CreateActionButton(descriptor.DisplayName);
+        button.Command = descriptor.SetValueCommand;
+        button.CommandParameter = descriptor;
+        button.IsEnabled = descriptor.SetValueCommand?.CanExecute(descriptor) == true;
+        return button;
+    }
+
     /// <summary>Creates the grid layout with the summary, categories and commit button.</summary>
     /// <returns>The grid layout.</returns>
     private VerticalStackLayout CreateLayout()
@@ -422,18 +434,6 @@ public class PropertyGridLite : ContentView
         datePicker.SetDynamicResource(DatePicker.TextColorProperty, TextColorResourceKey);
         datePicker.DateSelected += (_, args) => _ = EditProperty(descriptor.Key, args.NewDate);
         return datePicker;
-    }
-
-    /// <summary>Creates a button that runs the set-value command of a property.</summary>
-    /// <param name="descriptor">The property descriptor.</param>
-    /// <returns>The command button.</returns>
-    private Button CreateCommandPresenter(PropertyDescriptorModel descriptor)
-    {
-        var button = CreateActionButton(descriptor.DisplayName);
-        button.Command = descriptor.SetValueCommand;
-        button.CommandParameter = descriptor;
-        button.IsEnabled = descriptor.SetValueCommand?.CanExecute(descriptor) == true;
-        return button;
     }
 
     /// <summary>Edits the property with the value chosen in the list. An invalid selection is ignored.</summary>

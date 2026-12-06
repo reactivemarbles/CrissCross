@@ -57,15 +57,7 @@ public readonly struct Range : IEquatable<Range> // TODO: evaluate if this can b
     /// <param name="input">The values to examine.</param>
     /// <returns>The range from the lowest value to the highest value.</returns>
     /// <exception cref="ArgumentException">There are no values other than NaN, or the lowest or highest value is infinite.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "PerformanceSharp",
-        "PSH1020",
-        Justification = "This overload preserves the established rectangular-array API; changing to a jagged array would break callers.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1001",
-        Justification = "The multidimensional array rank syntax requires adjacent commas.")]
-    public static Range GetRange(double[,] input)
+    public static Range GetRange(RectangularGrid<double> input)
     {
         var min = double.PositiveInfinity;
         var max = double.NegativeInfinity;

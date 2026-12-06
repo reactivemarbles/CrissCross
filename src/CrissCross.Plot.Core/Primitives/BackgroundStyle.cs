@@ -7,15 +7,11 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("BackgroundStyle: {Color}")]
 public class BackgroundStyle : IDisposable
 {
-    /// <summary>Gets or sets whether to antialias the background image.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST1401",
-        Justification = "AntiAlias is an existing public field; replacing it with a property would break the compiled API.")]
-    public bool AntiAlias = true;
-
     /// <summary>Holds the decoded bitmap used to manage the background image resources.</summary>
     private SKBitmap? _bitmap;
+
+    /// <summary>Gets or sets whether to antialias the background image.</summary>
+    public bool AntiAlias { get; set; } = true;
 
     /// <summary>Gets or sets the background color.</summary>
     public Color Color { get => FillStyle.Color; set => FillStyle.Color = value; }

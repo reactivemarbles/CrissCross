@@ -10,24 +10,19 @@ namespace CrissCross.Plot;
 public class AxisSpanUnderMouse
 {
     /// <summary>Gets or sets the axis span under the pointer.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a required public field to preserve the existing interaction-state API.")]
-    public required Plottables.AxisSpan Span;
+    public required Plottables.AxisSpan Span { get; set; }
 
     /// <summary>Gets or sets the pointer position when the interaction began.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a required public field to preserve the existing interaction-state API.")]
-    public required Coordinates MouseStart;
+    public required Coordinates MouseStart { get; set; }
 
     /// <summary>Gets or sets the original range of the span.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a required public field to preserve the existing interaction-state API.")]
-    public required CoordinateRange OriginalRange;
+    public required CoordinateRange OriginalRange { get; set; }
 
     /// <summary>Gets or sets whether the first edge is being resized.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing interaction-state API.")]
-    public bool ResizeEdge1;
+    public bool ResizeEdge1 { get; set; }
 
     /// <summary>Gets or sets whether the second edge is being resized.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing interaction-state API.")]
-    public bool ResizeEdge2;
+    public bool ResizeEdge2 { get; set; }
 
     /// <summary>Gets whether either edge is being resized.</summary>
     public bool IsResizing => ResizeEdge1 || ResizeEdge2;

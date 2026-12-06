@@ -26,7 +26,7 @@ public sealed class DocxCrossRangeTests
     {
         var bytes = CreateCrossingFixture();
         var html = DocxDocumentConverter.ToHtml(bytes);
-        var parsed = new HtmlParser().ParseDocument(html);
+        var parsed = await new HtmlParser().ParseDocumentAsync(html);
         var paragraphs = parsed.QuerySelectorAll("p");
         await Assert.That(paragraphs[0].QuerySelector("span[data-bookmark='target']")?.TextContent).IsEqualTo("First");
         await Assert.That(paragraphs[1].QuerySelector("span[data-bookmark='target']")?.TextContent).IsEqualTo("Second");

@@ -60,6 +60,18 @@ internal static class ReadOnlyListExtensions
             Func<TFirst, TSecond, TOutput> zippingFunction) => new ZipListView<TFirst, TSecond, TOutput>(inputList, toZipWith, zippingFunction);
     }
 
+    /// <summary>Enumerates the view without copying the underlying list.</summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="view">The list view to enumerate.</param>
+    /// <returns>An enumerator over the indexed values.</returns>
+    private static IEnumerator<T> Enumerate<T>(IReadOnlyList<T> view)
+    {
+        for (var index = 0; index < view.Count; index++)
+        {
+            yield return view[index];
+        }
+    }
+
     /// <summary>
     /// List view which projects elements from the original list onto a new form.
     /// A view-only equivalent of Enumerable#Select(...).
@@ -68,7 +80,7 @@ internal static class ReadOnlyListExtensions
     /// <typeparam name="TOutput">The type of the output elements.</typeparam>
     /// <param name="inputList">The original list.</param>
     /// <param name="mappingFunction">The function used to map elements.</param>
-    private sealed class SelectListView<TInput, TOutput>(IReadOnlyList<TInput> inputList, Func<TInput, TOutput> mappingFunction) : ListViewDecorator<TOutput>
+    private sealed class SelectListView<TInput, TOutput>(IReadOnlyList<TInput> inputList, Func<TInput, TOutput> mappingFunction) : IReadOnlyList<TOutput>
     {
         /// <summary>The original list.</summary>
         private readonly IReadOnlyList<TInput> _inputList = inputList;
@@ -77,10 +89,18 @@ internal static class ReadOnlyListExtensions
         private readonly Func<TInput, TOutput> _mappingFunction = mappingFunction;
 
         /// <summary>Gets the number of elements in this view.</summary>
-        public override int Count => _inputList.Count;
+        public int Count => _inputList.Count;
 
         /// <summary>Maps and gets the element at the specified index.</summary>
-        public override TOutput this[int index] => _mappingFunction.Invoke(_inputList[index]);
+        public TOutput this[int index] => _mappingFunction.Invoke(_inputList[index]);
+
+        /// <summary>Gets an enumerator over the elements in this view.</summary>
+        /// <returns>An enumerator over the indexed values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IEnumerator<TOutput> GetEnumerator() => Enumerate(this);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     /// <summary>
@@ -108,7 +128,7 @@ internal static class ReadOnlyListExtensions
     private sealed class GrowListView<T>(
             IReadOnlyList<T> inputList,
             uint growthFactor,
-            Func<int, int, IReadOnlyList<T>, T> growthFunction) : ListViewDecorator<T>
+            Func<int, int, IReadOnlyList<T>, T> growthFunction) : IReadOnlyList<T>
     {
         /// <summary>The original list.</summary>
         private readonly IReadOnlyList<T> _inputList = inputList;
@@ -120,13 +140,21 @@ internal static class ReadOnlyListExtensions
         private readonly Func<int, int, IReadOnlyList<T>, T> _growthFunction = growthFunction;
 
         /// <summary>Gets the number of elements in this view.</summary>
-        public override int Count => (int)(_inputList.Count * _growthFactor);
+        public int Count => (int)(_inputList.Count * _growthFactor);
 
         /// <summary>Gets the generated element at the specified index.</summary>
-        public override T this[int index] => _growthFunction.Invoke(
+        public T this[int index] => _growthFunction.Invoke(
             (int)(index % _growthFactor), // current step (starts at zero)
             (int)Math.Floor((double)index / _growthFactor), // original index
             _inputList);
+
+        /// <summary>Gets an enumerator over the elements in this view.</summary>
+        /// <returns>An enumerator over the indexed values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IEnumerator<T> GetEnumerator() => Enumerate(this);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     /// <summary>List view which zips two lists together by applying a mapping function. A view-only equivalent of Enumerable#Zip(...).</summary>
@@ -139,7 +167,7 @@ internal static class ReadOnlyListExtensions
     private sealed class ZipListView<TFirst, TSecond, TOutput>(
             IReadOnlyList<TFirst> firstInput,
             IReadOnlyList<TSecond> secondInput,
-            Func<TFirst, TSecond, TOutput> zippingFunction) : ListViewDecorator<TOutput>
+            Func<TFirst, TSecond, TOutput> zippingFunction) : IReadOnlyList<TOutput>
     {
         /// <summary>The first input list.</summary>
         private readonly IReadOnlyList<TFirst> _firstInput = firstInput;
@@ -151,18 +179,26 @@ internal static class ReadOnlyListExtensions
         private readonly Func<TFirst, TSecond, TOutput> _zippingFunction = zippingFunction;
 
         /// <summary>Gets the number of elements in this view.</summary>
-        public override int Count => Math.Min(_firstInput.Count, _secondInput.Count);
+        public int Count => Math.Min(_firstInput.Count, _secondInput.Count);
 
         /// <summary>Gets the combined element at the specified index.</summary>
-        public override TOutput this[int index] =>
+        public TOutput this[int index] =>
             _zippingFunction.Invoke(_firstInput[index], _secondInput[index]);
+
+        /// <summary>Gets an enumerator over the elements in this view.</summary>
+        /// <returns>An enumerator over the indexed values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IEnumerator<TOutput> GetEnumerator() => Enumerate(this);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     /// <summary>List view which skips N elements from the start of the list. A view-only equivalent of Enumerable#Skip(N).</summary>
     /// <typeparam name="T">The type of the list elements.</typeparam>
     /// <param name="originalList">The original list.</param>
     /// <param name="toSkip">The number of elements to skip.</param>
-    private sealed class SkipListView<T>(IReadOnlyList<T> originalList, int toSkip) : ListViewDecorator<T>
+    private sealed class SkipListView<T>(IReadOnlyList<T> originalList, int toSkip) : IReadOnlyList<T>
     {
         /// <summary>The original list.</summary>
         private readonly IReadOnlyList<T> _originalList = originalList;
@@ -171,17 +207,25 @@ internal static class ReadOnlyListExtensions
         private readonly int _toSkip = toSkip;
 
         /// <summary>Gets the number of elements in this view.</summary>
-        public override int Count => Math.Max(_originalList.Count - _toSkip, 0);
+        public int Count => Math.Max(_originalList.Count - _toSkip, 0);
 
         /// <summary>Gets the source element adjusted for the skipped prefix.</summary>
-        public override T this[int index] => _originalList[index + _toSkip];
+        public T this[int index] => _originalList[index + _toSkip];
+
+        /// <summary>Gets an enumerator over the elements in this view.</summary>
+        /// <returns>An enumerator over the indexed values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IEnumerator<T> GetEnumerator() => Enumerate(this);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     /// <summary>List view which takes N elements from the start of the list. A view-only equivalent of Enumerable#Take(N).</summary>
     /// <typeparam name="T">The type of the list elements.</typeparam>
     /// <param name="originalList">The original list.</param>
     /// <param name="toTake">The maximum number of elements exposed.</param>
-    private sealed class TakeListView<T>(IReadOnlyList<T> originalList, int toTake) : ListViewDecorator<T>
+    private sealed class TakeListView<T>(IReadOnlyList<T> originalList, int toTake) : IReadOnlyList<T>
     {
         /// <summary>The original list.</summary>
         private readonly IReadOnlyList<T> _originalList = originalList;
@@ -190,10 +234,10 @@ internal static class ReadOnlyListExtensions
         private readonly int _toTake = toTake;
 
         /// <summary>Gets the number of elements in this view.</summary>
-        public override int Count => Math.Min(_originalList.Count, _toTake);
+        public int Count => Math.Min(_originalList.Count, _toTake);
 
         /// <summary>Gets the source element at the specified index.</summary>
-        public override T this[int index]
+        public T this[int index]
         {
             get
             {
@@ -205,27 +249,11 @@ internal static class ReadOnlyListExtensions
                 return _originalList[index];
             }
         }
-    }
 
-    /// <summary>Provides enumeration behavior for read-only list views.</summary>
-    /// <typeparam name="T">The element type.</typeparam>
-    private abstract class ListViewDecorator<T> : IReadOnlyList<T>
-    {
-        /// <summary>Gets the number of elements in the view.</summary>
-        public abstract int Count { get; }
-
-        /// <summary>Gets the element at the specified index.</summary>
-        public abstract T this[int index] { get; }
-
-        /// <summary>Gets an enumerator for the elements in the view.</summary>
-        /// <returns>An enumerator over the view.</returns>
-        public IEnumerator<T> GetEnumerator()
-        {
-            for (int i = 0; i < Count; i++)
-            {
-                yield return this[i];
-            }
-        }
+        /// <summary>Gets an enumerator over the elements in this view.</summary>
+        /// <returns>An enumerator over the indexed values.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IEnumerator<T> GetEnumerator() => Enumerate(this);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

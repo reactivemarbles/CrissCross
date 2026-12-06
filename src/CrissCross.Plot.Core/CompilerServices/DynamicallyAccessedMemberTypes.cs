@@ -14,7 +14,7 @@ namespace System.Diagnostics.CodeAnalysis;
     "RoslynCommonAnalyzers",
     "SST2461",
     Justification = "The enum values intentionally match the framework trimming API, including its composite constructor and all-members values.")]
-public enum DynamicallyAccessedMemberTypes
+internal enum DynamicallyAccessedMemberTypes
 {
     /// <summary>No members are preserved.</summary>
     None = 0,
@@ -52,14 +52,14 @@ public enum DynamicallyAccessedMemberTypes
     /// <summary>All non-public properties are preserved.</summary>
     NonPublicProperties = 1 << 10,
 
-    /// <summary>All interfaces implemented by the type are preserved.</summary>
-    Interfaces = 1 << 11,
-
     /// <summary>All public events are preserved.</summary>
-    PublicEvents = 1 << 12,
+    PublicEvents = 1 << 11,
 
     /// <summary>All non-public events are preserved.</summary>
-    NonPublicEvents = 1 << 13,
+    NonPublicEvents = 1 << 12,
+
+    /// <summary>All interfaces implemented by the type are preserved.</summary>
+    Interfaces = 1 << 13,
 
     /// <summary>All members are preserved.</summary>
     All = -1,

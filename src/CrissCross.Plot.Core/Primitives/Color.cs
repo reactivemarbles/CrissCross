@@ -15,22 +15,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("Color: {R}")]
 public readonly struct Color : IEquatable<Color>
 {
-    /// <summary>Gets the red component.</summary>
-    [SuppressMessage("Style", "SST1401", Justification = "The public field is retained for binary and source compatibility with the existing API.")]
-    public readonly byte Red;
-
-    /// <summary>Gets the green component.</summary>
-    [SuppressMessage("Style", "SST1401", Justification = "The public field is retained for binary and source compatibility with the existing API.")]
-    public readonly byte Green;
-
-    /// <summary>Gets the blue component.</summary>
-    [SuppressMessage("Style", "SST1401", Justification = "The public field is retained for binary and source compatibility with the existing API.")]
-    public readonly byte Blue;
-
-    /// <summary>Gets the alpha component.</summary>
-    [SuppressMessage("Style", "SST1401", Justification = "The public field is retained for binary and source compatibility with the existing API.")]
-    public readonly byte Alpha;
-
     /// <summary>The maximum value representable by a color channel.</summary>
     private const int ByteMaximum = byte.MaxValue;
 
@@ -118,6 +102,18 @@ public readonly struct Color : IEquatable<Color>
     }
 
     /// <summary>Gets the red component.</summary>
+    public byte Red { get; }
+
+    /// <summary>Gets the green component.</summary>
+    public byte Green { get; }
+
+    /// <summary>Gets the blue component.</summary>
+    public byte Blue { get; }
+
+    /// <summary>Gets the alpha component.</summary>
+    public byte Alpha { get; }
+
+    /// <summary>Gets the red component.</summary>
     public byte R => Red;
 
     /// <summary>Gets the green component.</summary>
@@ -152,6 +148,18 @@ public readonly struct Color : IEquatable<Color>
 
     /// <summary>Gets saturation as a fraction from 0 to 1.</summary>
     public float Saturation => ToHSL().S;
+
+    /// <summary>Determines whether two colors have the same ARGB value.</summary>
+    /// <param name="a">The first color.</param>
+    /// <param name="b">The second color.</param>
+    /// <returns><see langword="true"/> when the colors are equal; otherwise, <see langword="false"/>.</returns>
+    public static bool operator ==(Color a, Color b) => a.ARGB == b.ARGB;
+
+    /// <summary>Determines whether two colors differ.</summary>
+    /// <param name="a">The first color.</param>
+    /// <param name="b">The second color.</param>
+    /// <returns><see langword="true"/> when the colors differ; otherwise, <see langword="false"/>.</returns>
+    public static bool operator !=(Color a, Color b) => a.ARGB != b.ARGB;
 
     /// <summary>Creates a grayscale color.</summary>
     /// <param name="value">The gray component value.</param>
@@ -312,18 +320,6 @@ public readonly struct Color : IEquatable<Color>
 
         return array;
     }
-
-    /// <summary>Determines whether two colors have the same ARGB value.</summary>
-    /// <param name="a">The first color.</param>
-    /// <param name="b">The second color.</param>
-    /// <returns><see langword="true"/> when the colors are equal; otherwise, <see langword="false"/>.</returns>
-    public static bool operator ==(Color a, Color b) => a.ARGB == b.ARGB;
-
-    /// <summary>Determines whether two colors differ.</summary>
-    /// <param name="a">The first color.</param>
-    /// <param name="b">The second color.</param>
-    /// <returns><see langword="true"/> when the colors differ; otherwise, <see langword="false"/>.</returns>
-    public static bool operator !=(Color a, Color b) => a.ARGB != b.ARGB;
 
     /// <summary>Interpolates this color with another color.</summary>
     /// <param name="c1">The first color.</param>

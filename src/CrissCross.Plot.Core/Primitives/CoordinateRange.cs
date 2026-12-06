@@ -11,26 +11,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("CoordinateRange: {Span}")]
 public readonly struct CoordinateRange(double value1, double value2) : IEquatable<CoordinateRange>
 {
-    /// <summary>Gets the first endpoint as provided.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API.")]
-    public readonly double Value1 = value1;
-
-    /// <summary>Gets the second endpoint as provided.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API.")]
-    public readonly double Value2 = value2;
-
-    /// <summary>Gets the lower of the two endpoints.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API.")]
-    public readonly double Min = Math.Min(value1, value2);
-
-    /// <summary>Gets the higher of the two endpoints.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API.")]
-    public readonly double Max = Math.Max(value1, value2);
-
-    /// <summary>Gets whether the first endpoint is greater than the second.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API.")]
-    public readonly bool IsInverted = value1 > value2;
-
     /// <summary>The divisor used to calculate the range center.</summary>
     private const double CenterDivisor = 2;
 
@@ -41,6 +21,21 @@ public readonly struct CoordinateRange(double value1, double value2) : IEquatabl
 
     /// <summary>Gets a value indicating that the range has no defined limits.</summary>
     public static CoordinateRange NoLimits => new(double.NaN, double.NaN);
+
+    /// <summary>Gets the first endpoint as provided.</summary>
+    public double Value1 { get; } = value1;
+
+    /// <summary>Gets the second endpoint as provided.</summary>
+    public double Value2 { get; } = value2;
+
+    /// <summary>Gets the lower of the two endpoints.</summary>
+    public double Min { get; } = Math.Min(value1, value2);
+
+    /// <summary>Gets the higher of the two endpoints.</summary>
+    public double Max { get; } = Math.Max(value1, value2);
+
+    /// <summary>Gets whether the first endpoint is greater than the second.</summary>
+    public bool IsInverted { get; } = value1 > value2;
 
     /// <summary>Gets the signed distance from <see cref="Value1"/> to <see cref="Value2"/>.</summary>
     public double Span => Value2 - Value1;

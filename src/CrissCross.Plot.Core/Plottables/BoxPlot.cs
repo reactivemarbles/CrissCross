@@ -8,9 +8,8 @@ namespace CrissCross.Plot.Plottables;
 public class BoxPlot : IPlottable, IHasLegendText
 {
     /// <summary>Gets the mutable collection of boxes in this plot.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for source and binary compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers intentionally mutate this public collection to configure the plot.")]
-    public readonly List<Box> Boxes = [];
+    public List<Box> Boxes { get; } = [];
 
     /// <summary>Gets or sets whether this plot is visible.</summary>
     public bool IsVisible { get; set; } = true;

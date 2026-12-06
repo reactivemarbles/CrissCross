@@ -9,18 +9,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("DataPoint: {Coordinates}")]
 public readonly struct DataPoint : IEquatable<DataPoint>
 {
-    /// <summary>Gets the horizontal coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
-    public readonly double X;
-
-    /// <summary>Gets the vertical coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
-    public readonly double Y;
-
-    /// <summary>Gets the data point's index.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
-    public readonly int Index;
-
     /// <summary>Initializes a new instance of the <see cref="DataPoint"/> struct from coordinates and an index.</summary>
     /// <param name="x">The horizontal coordinate.</param>
     /// <param name="y">The vertical coordinate.</param>
@@ -44,6 +32,15 @@ public readonly struct DataPoint : IEquatable<DataPoint>
 
     /// <summary>Gets a sentinel point with NaN coordinates and an index of -1.</summary>
     public static DataPoint None => new(double.NaN, double.NaN, -1);
+
+    /// <summary>Gets the horizontal coordinate.</summary>
+    public double X { get; }
+
+    /// <summary>Gets the vertical coordinate.</summary>
+    public double Y { get; }
+
+    /// <summary>Gets the data point's index.</summary>
+    public int Index { get; }
 
     /// <summary>Gets the point as a two-dimensional coordinate.</summary>
     public Coordinates Coordinates => new(X, Y);

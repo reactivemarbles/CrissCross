@@ -9,7 +9,11 @@ namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
 /// <summary>Represents a labeled GIF extension, such as frame controls, a comment, or application data.</summary>
+#if NETFRAMEWORK || NET11_0_OR_GREATER
+internal closed class GifExtension : GifBlock
+#else
 internal abstract class GifExtension : GifBlock
+#endif
 {
     /// <summary>The byte that introduces every GIF extension.</summary>
     internal const int ExtensionIntroducer = 0x21;

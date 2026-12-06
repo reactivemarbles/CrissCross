@@ -5,9 +5,9 @@
 using System.Runtime.CompilerServices;
 using System.Threading;
 #if REACTIVELIST_REACTIVE
-using CP.Reactive.Collections;
+using ReactiveList.Reactive.Collections;
 #else
-using CP.Primitives.Collections;
+using ReactiveList.Collections;
 #endif
 using ReactiveUI.SourceGenerators;
 

@@ -26,7 +26,7 @@ public sealed class RtfTableImportTests
     public async Task ToHtml_HorizontalMerge_CombinesCellsAndWidth()
     {
         const string Rtf = @"{\rtf1\ansi\trowd\clmgf\cellx1500\clmrg\cellx3000\cellx4500\pard\intbl A\cell B\cell C\cell\row}";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf));
         var cells = document.QuerySelectorAll("td");
         await Assert.That(cells.Length).IsEqualTo(MergedCellCount);
         await Assert.That(cells[0].GetAttribute(ColumnSpanAttribute)).IsEqualTo("2");
@@ -42,7 +42,7 @@ public sealed class RtfTableImportTests
     {
         const string Rtf = @"{\rtf1\trowd\clvmgf\cellx1500\cellx3000\intbl A\cell B\cell\row"
             + @"\trowd\clvmrg\cellx1500\cellx3000\intbl\cell C\cell\row}";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf));
         var rows = document.QuerySelectorAll("tr");
         await Assert.That(rows.Length).IsEqualTo(MergedCellCount);
         await Assert.That(rows[0].QuerySelector("td")!.GetAttribute("rowspan")).IsEqualTo("2");
@@ -57,7 +57,7 @@ public sealed class RtfTableImportTests
     {
         const string Rtf = @"{\rtf1\trowd\clmgf\clvmgf\cellx1500\clmrg\clvmgf\cellx3000\intbl A\cell\cell\row"
             + @"\trowd\clmgf\clvmrg\cellx1500\clmrg\clvmrg\cellx3000\intbl\cell\cell\row}";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf));
         var cells = document.QuerySelectorAll("td");
         await Assert.That(cells.Length).IsEqualTo(1);
         await Assert.That(cells[0].GetAttribute(ColumnSpanAttribute)).IsEqualTo("2");
@@ -74,7 +74,7 @@ public sealed class RtfTableImportTests
             + @"\pard\intbl\itap2 inside\nestcell{\nonesttables duplicate\par}"
             + @"{\*\nesttableprops\trowd\cellx1500\nestrow}"
             + @"\pard\intbl\itap1 after\cell\row}";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf));
         await Assert.That(document.QuerySelectorAll("table").Length).IsEqualTo(MergedCellCount);
         await Assert.That(document.QuerySelector("td table td")!.TextContent).IsEqualTo("inside");
         await Assert.That(document.QuerySelector("td")!.TextContent).IsEqualTo("beforeinsideafter");
@@ -89,7 +89,7 @@ public sealed class RtfTableImportTests
         const string Rtf = @"{\rtf1{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}"
             + @"\trowd\clftsWidth3\clwWidth1800\clcbpat1\clvertalc"
             + @"\clbrdrt\brdrdb\brdrw30\brdrcf2\cellx3000\intbl decorated\cell\row}";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf));
         var style = document.QuerySelector("td")!.GetAttribute(StyleAttribute)!;
         await Assert.That(style).Contains("width:120px");
         await Assert.That(style).Contains("background-color:#FF0000");
@@ -104,7 +104,7 @@ public sealed class RtfTableImportTests
     {
         const string Rtf = @"{\rtf1\trowd\cellx1500\intbl A\cell"
             + @"{\trowd\cellx3000\row}}";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf));
         await Assert.That(document.QuerySelectorAll("td").Length).IsEqualTo(1);
         await Assert.That(document.QuerySelector("td")!.TextContent).IsEqualTo("A");
         await Assert.That(document.QuerySelector("td")!.GetAttribute(StyleAttribute)!).Contains("width:200px");
@@ -117,7 +117,7 @@ public sealed class RtfTableImportTests
     {
         const string Rtf = @"{\rtf1\trowd\clmgf\clbrdrl\brdrs\brdrw15\cellx1500"
             + @"\clmrg\clbrdrr\brdrdash\brdrw30\cellx3000\intbl A\cell\cell\row}";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf));
         var style = document.QuerySelector("td")!.GetAttribute(StyleAttribute)!;
         await Assert.That(style).Contains("border-left:1px solid currentColor");
         await Assert.That(style).Contains("border-right:2px dashed currentColor");
@@ -129,7 +129,7 @@ public sealed class RtfTableImportTests
     public async Task ToHtml_InheritedRowDefinition_PreservesCellWidths()
     {
         const string Rtf = @"{\rtf1\trowd\cellx1500\intbl A\cell\row\intbl B\cell\row}";
-        var cells = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf)).QuerySelectorAll("td");
+        var cells = (await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf))).QuerySelectorAll("td");
         await Assert.That(cells.Length).IsEqualTo(MergedCellCount);
         await Assert.That(cells[1].TextContent).IsEqualTo("B");
         await Assert.That(cells[1].GetAttribute(StyleAttribute)!).Contains("width:100px");
@@ -143,13 +143,13 @@ public sealed class RtfTableImportTests
         var clipboard = new RichTextMemoryClipboardAdapter { RtfText = @"{\rtf1\trowd\clmgf\cellx1500\clmrg\cellx3000\intbl merged\cell\cell\row}" };
         var editor = new RichTextBox { ClipboardAdapter = clipboard };
         await editor.PasteFromClipboardAsync();
-        var document = new HtmlParser().ParseDocument(editor.Html);
+        var document = await new HtmlParser().ParseDocumentAsync(editor.Html);
         await Assert.That(document.QuerySelector("td")!.GetAttribute(ColumnSpanAttribute)).IsEqualTo("2");
         await Assert.That(document.QuerySelector("td")!.TextContent).IsEqualTo("merged");
         editor.Undo();
         await Assert.That(editor.PlainText).IsEqualTo(string.Empty);
         editor.Redo();
-        await Assert.That(new HtmlParser().ParseDocument(editor.Html).QuerySelector("td")!.TextContent).IsEqualTo("merged");
+        await Assert.That((await new HtmlParser().ParseDocumentAsync(editor.Html)).QuerySelector("td")!.TextContent).IsEqualTo("merged");
     }
 
     /// <summary>Rejects malformed merge ranges and cell definitions instead of losing structure.</summary>

@@ -15,7 +15,11 @@ namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
 /// <summary>Represents a part of a GIF stream, such as an image, extension, or end marker.</summary>
+#if NETFRAMEWORK || NET11_0_OR_GREATER
+internal closed class GifBlock
+#else
 internal abstract class GifBlock
+#endif
 {
     /// <summary>Gets the block category that tells the decoder how to use it.</summary>
     internal abstract GifBlockKind Kind { get; }

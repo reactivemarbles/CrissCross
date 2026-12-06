@@ -66,4 +66,36 @@
     <ProjectReference Include="..\..\CrissCross.Maui.UI\CrissCross.Maui.UI.csproj" />
   </ItemGroup>
 
+  <UsingTask TaskName="InitializeMsixProcessorArchitecture"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll"
+             Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Runtime.InteropServices" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        const string variable = "PROCESSOR_ARCHITECTURE";
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(variable)))
+        {
+            var architecture = RuntimeInformation.ProcessArchitecture;
+            var value = architecture switch
+            {
+                Architecture.X86 => "x86",
+                Architecture.X64 => "AMD64",
+                _ => architecture.ToString().ToUpperInvariant(),
+            };
+
+            Environment.SetEnvironmentVariable(variable, value, EnvironmentVariableTarget.Process);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <!-- The MSIX recipe task requires the build node's processor architecture in its environment. -->
+  <Target Name="EnsureMsixProcessorArchitecture"
+          BeforeTargets="_GenerateAppxPackageRecipeFile;_GenerateAppxUploadPackageRecipeFile"
+          Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$(AppxPackage)' == 'true'">
+    <InitializeMsixProcessorArchitecture />
+  </Target>
+
 </Project>

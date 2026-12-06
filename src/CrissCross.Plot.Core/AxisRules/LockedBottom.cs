@@ -13,15 +13,11 @@ namespace CrissCross.Plot.AxisRules;
     Justification = "The constructor parameter names are retained for existing named-argument callers.")]
 public class LockedBottom(IYAxis yAxis, double yMin) : IAxisRule
 {
-    /// <summary>Gets the vertical axis constrained by this rule.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public readonly IYAxis YAxis = yAxis;
-
     /// <summary>The fixed minimum coordinate.</summary>
     private readonly double _minimumCoordinate = yMin;
+
+    /// <summary>Gets the vertical axis constrained by this rule.</summary>
+    public IYAxis YAxis { get; } = yAxis;
 
     /// <summary>Applies this rule by setting the vertical axis minimum.</summary>
     /// <param name="rp">The render pack containing the plot state.</param>

@@ -117,7 +117,7 @@ public sealed partial class MainPage
     {
         var limits = plot.Axes.GetLimits();
         var rect = plot.LastRender.DataRect;
-        var nativeRender = FormattableString.Invariant($"data-rect={rect.Width:F2}x{rect.Height:F2}; x=[{limits.Left:R},{limits.Right:R}]; y=[{limits.Bottom:R},{limits.Top:R}]");
+        var nativeRender = string.Create(CultureInfo.InvariantCulture, $"data-rect={rect.Width:F2}x{rect.Height:F2}; x=[{limits.Left:R},{limits.Right:R}]; y=[{limits.Bottom:R},{limits.Top:R}]");
         if (!double.IsFinite(rect.Width) || !double.IsFinite(rect.Height) || !double.IsFinite(limits.Left) || !double.IsFinite(limits.Right)
             || !double.IsFinite(limits.Bottom) || !double.IsFinite(limits.Top) || limits.Left >= limits.Right || limits.Bottom >= limits.Top)
         {
@@ -176,21 +176,26 @@ public sealed partial class MainPage
     /// <param name="state">The watchdog counters.</param>
     /// <param name="cancellationToken">The window lifetime.</param>
     /// <returns>The dispatcher snapshot.</returns>
-    /// <exception cref="InvalidOperationException">The dispatcher did not accept the request to complete the measurement.</exception>
     private async Task<ResponsivenessSnapshot> ProbeResponsivenessAsync(IDispatcher dispatcher, ResponsivenessState state, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var steady = Stopwatch.GetElapsedTime(state.Started) >= TimeSpan.FromSeconds(ResponsivenessCyclingSeconds);
         var transition = steady ? !state.SteadyStarted : state.Probes % ResponsivenessTransitionInterval == 0;
         var currentTransition = steady ? 0 : state.Transitions;
-        var completion = new TaskCompletionSource<ResponsivenessSnapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
         var started = Stopwatch.GetTimestamp();
-        if (!dispatcher.Dispatch(() => CompleteResponsivenessProbe(completion, transition, currentTransition, cancellationToken)))
+        ResponsivenessSnapshot snapshot;
+        try
         {
-            throw new InvalidOperationException("The native dispatcher rejected the responsiveness sentinel.");
+            snapshot = await dispatcher.DispatchAsync(() => CaptureResponsivenessProbe(transition, currentTransition, cancellationToken))
+                .WaitAsync(TimeSpan.FromSeconds(ResponsivenessDeadlineSeconds), cancellationToken)
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            // The dispatcher task can complete inline on the UI thread.
+            await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
         }
 
-        var snapshot = await completion.Task.WaitAsync(TimeSpan.FromSeconds(ResponsivenessDeadlineSeconds), cancellationToken).ConfigureAwait(false);
         var latency = Stopwatch.GetElapsedTime(started);
         if (latency > state.MaximumLatency)
         {
@@ -201,31 +206,23 @@ public sealed partial class MainPage
         return snapshot;
     }
 
-    /// <summary>Completes a sentinel only after native UI work and snapshot capture finish.</summary>
-    /// <param name="completion">The independent watchdog completion.</param>
+    /// <summary>Captures a sentinel after the native UI work finishes.</summary>
     /// <param name="transition">Whether to switch scenarios.</param>
     /// <param name="currentTransition">The scenario index.</param>
     /// <param name="cancellationToken">The window lifetime.</param>
-    private void CompleteResponsivenessProbe(
-        TaskCompletionSource<ResponsivenessSnapshot> completion,
+    /// <returns>The current native snapshot.</returns>
+    private ResponsivenessSnapshot CaptureResponsivenessProbe(
         bool transition,
         uint currentTransition,
         CancellationToken cancellationToken)
     {
-        try
+        cancellationToken.ThrowIfCancellationRequested();
+        if (transition)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (transition)
-            {
-                ApplyResponsivenessTransition(currentTransition);
-            }
+            ApplyResponsivenessTransition(currentTransition);
+        }
 
-            completion.SetResult(CaptureResponsivenessSnapshot());
-        }
-        catch (Exception error)
-        {
-            completion.SetException(error);
-        }
+        return CaptureResponsivenessSnapshot();
     }
 
     /// <summary>Reads and validates actual native geometry only on the dispatcher.</summary>

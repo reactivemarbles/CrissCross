@@ -9,21 +9,6 @@ namespace CrissCross.Plot.Finance;
 [System.Diagnostics.DebuggerDisplay("SimpleMovingAverage: {Means}")]
 public class SimpleMovingAverage
 {
-    /// <summary>Gets the moving-average values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for existing binary API compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
-    public readonly double[] Means;
-
-    /// <summary>Gets the timestamps corresponding to the moving-average values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for existing binary API compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
-    public readonly DateTime[] DateTimes;
-
-    /// <summary>Gets the OLE Automation dates corresponding to the moving-average values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for existing binary API compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
-    public readonly double[] Dates;
-
     /// <summary>Initializes a new instance of the <see cref="SimpleMovingAverage"/> class.</summary>
     /// <param name="ohlcs">The OHLC data.</param>
     /// <param name="n">The moving-average window size.</param>
@@ -45,4 +30,16 @@ public class SimpleMovingAverage
             Dates[i] = DateTimes[i].ToOADate();
         }
     }
+
+    /// <summary>Gets the moving-average values.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
+    public double[] Means { get; }
+
+    /// <summary>Gets the timestamps corresponding to the moving-average values.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
+    public DateTime[] DateTimes { get; }
+
+    /// <summary>Gets the OLE Automation dates corresponding to the moving-average values.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
+    public double[] Dates { get; }
 }

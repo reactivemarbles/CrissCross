@@ -9,31 +9,6 @@ namespace CrissCross.Plot.Finance;
 [System.Diagnostics.DebuggerDisplay("BollingerBands: {Means}")]
 public class BollingerBands
 {
-    /// <summary>Gets the simple moving average values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for existing binary API compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
-    public readonly double[] Means;
-
-    /// <summary>Gets the upper band values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for existing binary API compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
-    public readonly double[] UpperValues;
-
-    /// <summary>Gets the lower band values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for existing binary API compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
-    public readonly double[] LowerValues;
-
-    /// <summary>Gets the timestamps corresponding to the band values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for existing binary API compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
-    public readonly DateTime[] DateTimes;
-
-    /// <summary>Gets the OLE Automation dates corresponding to the band values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained for existing binary API compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
-    public readonly double[] Dates;
-
     /// <summary>Initializes a new instance of the <see cref="BollingerBands"/> class.</summary>
     /// <param name="ohlcs">The OHLC data.</param>
     /// <param name="n">The moving-average window size.</param>
@@ -68,4 +43,24 @@ public class BollingerBands
             Dates[i] = DateTimes[i].ToOADate();
         }
     }
+
+    /// <summary>Gets the simple moving average values.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
+    public double[] Means { get; }
+
+    /// <summary>Gets the upper band values.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
+    public double[] UpperValues { get; }
+
+    /// <summary>Gets the lower band values.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
+    public double[] LowerValues { get; }
+
+    /// <summary>Gets the timestamps corresponding to the band values.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
+    public DateTime[] DateTimes { get; }
+
+    /// <summary>Gets the OLE Automation dates corresponding to the band values.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2322", Justification = "Callers rely on the existing mutable array API.")]
+    public double[] Dates { get; }
 }

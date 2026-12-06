@@ -124,11 +124,11 @@ public sealed class DocxAnnotationTests
         exported.Position = 0;
         var imported = new RichTextBox();
         imported.Load(exported, RichTextDataFormat.Docx);
-        var markup = new HtmlParser().ParseDocument(imported.Html);
+        var markup = await new HtmlParser().ParseDocumentAsync(imported.Html);
         await Assert.That(markup.QuerySelector("ins")?.GetAttribute("data-revision-id")).IsEqualTo("change-α");
         imported.AcceptRevision("change-α");
         await Assert.That(imported.PlainText).IsEqualTo($"afterformatted{Environment.NewLine}");
-        var acceptedMarkup = new HtmlParser().ParseDocument(imported.Html);
+        var acceptedMarkup = await new HtmlParser().ParseDocumentAsync(imported.Html);
         await Assert.That(acceptedMarkup.QuerySelectorAll("p").Length).IsEqualTo(1);
         await Assert.That(acceptedMarkup.QuerySelectorAll("ins,del")).IsEmpty();
         await using var accepted = new MemoryStream();

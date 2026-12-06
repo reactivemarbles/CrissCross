@@ -11,15 +11,14 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("Bar: {Position}")]
 public class Bar : IHasFill, IHasLine
 {
-    /// <summary>
-    /// Labels for bars less than this value will be displayed beneath the bar.
-    /// Set this value to negative infinity to force labels to be always on top of the bar.
-    /// </summary>
-    [SuppressMessage("Style", "SST1401", Justification = "Retained as a public field for binary and source compatibility with the existing API.")]
-    public double LabelInvertWhenValueBelow;
-
     /// <summary>Divisor used when calculating a midpoint.</summary>
     private const float HalfDivisor = 2F;
+
+    /// <summary>
+    /// Gets or sets labels for bars less than this value will be displayed beneath the bar.
+    /// Set this value to negative infinity to force labels to be always on top of the bar.
+    /// </summary>
+    public double LabelInvertWhenValueBelow { get; set; }
 
     /// <summary>
     /// Gets or sets the position (not the value) of the bar.

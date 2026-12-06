@@ -15,18 +15,14 @@ public static class DataOperations
     /// <summary>Resizes a rectangular data array to half its original dimensions by averaging each block.</summary>
     /// <param name="values">The source values.</param>
     /// <returns>A new array with each dimension reduced by half.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "PerformanceSharp",
-        "PSH1020",
-        Justification = "Changing this public rectangular-array API to jagged arrays would break compatibility.")]
-    public static double[, ] ResizeHalf(double[, ] values)
+    public static RectangularGrid<double> ResizeHalf(RectangularGrid<double> values)
     {
         var height = values.GetLength(0);
         var width = values.GetLength(1);
 
         var heightNew = height / ReductionFactor;
         var widthNew = width / ReductionFactor;
-        var output = new double[heightNew, widthNew];
+        var output = new RectangularGrid<double>(heightNew, widthNew);
 
         for (int y = 0; y < heightNew; y++)
         {
@@ -48,15 +44,11 @@ public static class DataOperations
     /// <summary>Replaces null values with <see cref="double.NaN"/>.</summary>
     /// <param name="values">The nullable source values.</param>
     /// <returns>A new rectangular array with nulls represented as NaN.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "PerformanceSharp",
-        "PSH1020",
-        Justification = "Changing this public rectangular-array API to jagged arrays would break compatibility.")]
-    public static double[, ] ReplaceNullWithNaN(double?[, ] values)
+    public static RectangularGrid<double> ReplaceNullWithNaN(RectangularGrid<double?> values)
     {
         var height = values.GetLength(0);
         var width = values.GetLength(1);
-        var output = new double[height, width];
+        var output = new RectangularGrid<double>(height, width);
 
         for (int y = 0; y < height; y++)
         {
@@ -72,15 +64,11 @@ public static class DataOperations
     /// <summary>Replaces NaN values with null.</summary>
     /// <param name="values">The source values.</param>
     /// <returns>A new nullable rectangular array with NaN values represented as null.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "PerformanceSharp",
-        "PSH1020",
-        Justification = "Changing this public rectangular-array API to jagged arrays would break compatibility.")]
-    public static double?[, ] ReplaceNaNWithNull(double[, ] values)
+    public static RectangularGrid<double?> ReplaceNaNWithNull(RectangularGrid<double> values)
     {
         var height = values.GetLength(0);
         var width = values.GetLength(1);
-        var output = new double?[height, width];
+        var output = new RectangularGrid<double?>(height, width);
 
         for (int y = 0; y < height; y++)
         {
@@ -96,11 +84,7 @@ public static class DataOperations
     /// <summary>Multiplies every value in a rectangular array by the specified factor.</summary>
     /// <param name="values">The values to modify in place.</param>
     /// <param name="mult">The multiplier.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "PerformanceSharp",
-        "PSH1020",
-        Justification = "Changing this public rectangular-array API to jagged arrays would break compatibility.")]
-    public static void Multiply2D(double[, ] values, double mult)
+    public static void Multiply2D(RectangularGrid<double> values, double mult)
     {
         for (int i = 0; i < values.GetLength(0); i++)
         {

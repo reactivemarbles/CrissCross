@@ -169,8 +169,7 @@ public partial class PlottableAdder
     /// <summary>Creates and adds a radar chart for the supplied data series.</summary>
     /// <param name="values">The values represented by the plot.</param>
     /// <returns>The created Radar.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "Existing rectangular-array overloads are part of the public API.")]
-    public Radar Radar(double[, ] values)
+    public Radar Radar(RectangularGrid<double> values)
     {
         List<double[]> valuesList = [];
 

@@ -9,10 +9,6 @@ namespace CrissCross.Plot.DataSources;
 public class SignalConstSource<T> : SignalSourceGenericArray<T>
     where T : struct, IComparable
 {
-    /// <summary>The segmented tree used to query minimum and maximum values.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "SegmentedTree is an existing public field; changing it to a property would break binary compatibility.")]
-    public readonly SegmentedTree<T> SegmentedTree = new();
-
     /// <summary>Initializes a new instance of the <see cref="SignalConstSource{T}"/> class.</summary>
     /// <param name="ys">The signal sample values.</param>
     /// <param name="period">The interval between samples.</param>
@@ -21,6 +17,9 @@ public class SignalConstSource<T> : SignalSourceGenericArray<T>
     {
         SegmentedTree.SourceArray = ys;
     }
+
+    /// <summary>Gets the segmented tree used to query minimum and maximum values.</summary>
+    public SegmentedTree<T> SegmentedTree { get; } = new();
 
     /// <summary>Gets the minimum and maximum values over the specified sample range.</summary>
     /// <param name="firstIndex">The first sample index in the range.</param>

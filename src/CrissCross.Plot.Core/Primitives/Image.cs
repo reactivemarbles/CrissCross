@@ -23,15 +23,6 @@ public class Image : IDisposable
     /// <summary>Bit shift for the alpha channel in packed pixels.</summary>
     private const int AlphaChannelShift = 24;
 
-    /// <summary>Index of the first RGB channel in pixel data.</summary>
-    private const int FirstColorChannel = 0;
-
-    /// <summary>Index of the second RGB channel in pixel data.</summary>
-    private const int SecondColorChannel = 1;
-
-    /// <summary>Index of the third RGB channel in pixel data.</summary>
-    private const int ThirdColorChannel = 2;
-
     /// <summary>Byte offset of the green component in a pixel.</summary>
     private const int GreenPixelOffset = 1;
 
@@ -110,8 +101,7 @@ public class Image : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="Image"/> class.</summary>
     /// <param name="pixelArray">The grayscale value for each pixel.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The multidimensional byte-array constructor preserves the public pixel-array API.")]
-    public Image(byte[, ] pixelArray)
+    public Image(RectangularGrid<byte> pixelArray)
     {
         ThrowIfNull(pixelArray, nameof(pixelArray));
 
@@ -140,8 +130,7 @@ public class Image : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="Image"/> class.</summary>
     /// <param name="pixelArray">The color channel values for each pixel.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The multidimensional byte-array constructor preserves the public pixel-array API.")]
-    public Image(byte[, , ] pixelArray)
+    public Image(RectangularGrid<Color> pixelArray)
     {
         ThrowIfNull(pixelArray, nameof(pixelArray));
 
@@ -153,9 +142,9 @@ public class Image : IDisposable
         {
             for (int x = 0; x < width; x++)
             {
-                var red = pixelArray[y, x, FirstColorChannel];
-                var green = pixelArray[y, x, SecondColorChannel];
-                var blue = pixelArray[y, x, ThirdColorChannel];
+                var red = pixelArray[y, x].Red;
+                var green = pixelArray[y, x].Green;
+                var blue = pixelArray[y, x].Blue;
                 var alpha = byte.MaxValue;
 
                 pixelValues[(y * width) + x] = red
@@ -197,7 +186,7 @@ public class Image : IDisposable
         SKAlphaType.Opaque => AlphaType.Opaque,
         SKAlphaType.Premul => AlphaType.Premultiplied,
         SKAlphaType.Unpremul => AlphaType.Unpremultiplied,
-        _ => throw new ArgumentOutOfRangeException()
+        _ => AlphaType.Unknown
     };
 
     /// <summary>Gets the underlying Skia image.</summary>
@@ -296,20 +285,19 @@ public class Image : IDisposable
     public void Render(SKCanvas canvas, PixelRect target, Paint paint, bool antiAlias)
     {
         paint.Color = Colors.White;
-        paint.ResizeFilter = antiAlias ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor;
+        paint.SetResizeFilter(antiAlias ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor);
         paint.IsAntialias = antiAlias;
         Drawing.DrawImage(canvas, SKImage, target, paint);
     }
 
     /// <summary>Returns the image as a two-dimensional grayscale byte array.</summary>
     /// <returns>A grayscale value for each pixel, indexed by row then column.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The multidimensional result preserves the established public pixel-array API.")]
-    public byte[, ] GetArrayGrayscale()
+    public RectangularGrid<byte> GetArrayGrayscale()
     {
         using var bmp = SKBitmap.FromImage(SKImage);
 
         ReadOnlySpan<byte> pixelBytes = bmp.GetPixelSpan();
-        var grayscaleBytes = new byte[bmp.Height, bmp.Width];
+        var grayscaleBytes = new RectangularGrid<byte>(bmp.Height, bmp.Width);
         for (int y = 0; y < bmp.Height; y++)
         {
             for (int x = 0; x < bmp.Width; x++)
@@ -325,15 +313,14 @@ public class Image : IDisposable
         return grayscaleBytes;
     }
 
-    /// <summary>Returns the image as a three-dimensional RGB byte array.</summary>
-    /// <returns>Color channel values for each pixel, indexed by row, column, then channel.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The multidimensional result preserves the established public pixel-array API.")]
-    public byte[, , ] GetArrayRGB()
+    /// <summary>Returns the image as a rectangular grid of RGB colors.</summary>
+    /// <returns>Color channel values for each pixel, indexed by row then column.</returns>
+    public RectangularGrid<Color> GetArrayRGB()
     {
         using var bmp = SKBitmap.FromImage(SKImage);
 
         ReadOnlySpan<byte> pixelBytes = bmp.GetPixelSpan();
-        var rgbBytes = new byte[bmp.Height, bmp.Width, RgbChannelCount];
+        var rgbBytes = new RectangularGrid<Color>(bmp.Height, bmp.Width);
         for (int y = 0; y < bmp.Height; y++)
         {
             for (int x = 0; x < bmp.Width; x++)
@@ -342,9 +329,7 @@ public class Image : IDisposable
                 var red = pixelBytes[offset];
                 var green = pixelBytes[offset + GreenPixelOffset];
                 var blue = pixelBytes[offset + BluePixelOffset];
-                rgbBytes[y, x, ThirdColorChannel] = red;
-                rgbBytes[y, x, SecondColorChannel] = green;
-                rgbBytes[y, x, FirstColorChannel] = blue;
+                rgbBytes[y, x] = new(blue, green, red);
             }
         }
 
@@ -353,7 +338,6 @@ public class Image : IDisposable
 
     /// <summary>Returns a new image with brightness and contrast scaled to the data range.</summary>
     /// <returns>An image with its brightest color channel mapped to the maximum byte value.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The multidimensional image representation preserves the existing public pixel-array API.")]
     public Image GetAutoscaledImage()
     {
         var values = GetArrayRGB();
@@ -363,10 +347,8 @@ public class Image : IDisposable
         {
             for (int x = 0; x < values.GetLength(1); x++)
             {
-                for (int c = 0; c < values.GetLength(RgbChannelCount - 1); c++)
-                {
-                    maxValue = Math.Max(maxValue, values[y, x, c]);
-                }
+                var color = values[y, x];
+                maxValue = Math.Max(maxValue, Math.Max(color.Red, Math.Max(color.Green, color.Blue)));
             }
         }
 
@@ -379,10 +361,11 @@ public class Image : IDisposable
         {
             for (int x = 0; x < values.GetLength(1); x++)
             {
-                for (int c = 0; c < values.GetLength(RgbChannelCount - 1); c++)
-                {
-                    values[y, x, c] = (byte)((double)values[y, x, c] / maxValue * byte.MaxValue);
-                }
+                var color = values[y, x];
+                values[y, x] = new(
+                    (byte)((double)color.Red / maxValue * byte.MaxValue),
+                    (byte)((double)color.Green / maxValue * byte.MaxValue),
+                    (byte)((double)color.Blue / maxValue * byte.MaxValue));
             }
         }
 
@@ -417,7 +400,7 @@ public class Image : IDisposable
         PixelRect newRect = new(0, newWidth, 0, newHeight);
 
         using var paint = Paint.NewDisposablePaint();
-        paint.ResizeFilter = antiAlias ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor;
+        paint.SetResizeFilter(antiAlias ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor);
         using SKBitmap targetBitmap = new(newWidth, newHeight);
         using SKCanvas targetCanvas = new(targetBitmap);
         using var sourceBitmap = SKBitmap.FromImage(SKImage);

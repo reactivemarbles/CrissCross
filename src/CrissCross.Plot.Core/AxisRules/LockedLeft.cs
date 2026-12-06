@@ -13,15 +13,11 @@ namespace CrissCross.Plot.AxisRules;
     Justification = "The constructor parameter names are retained for existing named-argument callers.")]
 public class LockedLeft(IXAxis xAxis, double xMin) : IAxisRule
 {
-    /// <summary>Gets the horizontal axis constrained by this rule.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public readonly IXAxis XAxis = xAxis;
-
     /// <summary>The fixed minimum coordinate.</summary>
     private readonly double _minimumCoordinate = xMin;
+
+    /// <summary>Gets the horizontal axis constrained by this rule.</summary>
+    public IXAxis XAxis { get; } = xAxis;
 
     /// <summary>Applies this rule by setting the horizontal axis minimum.</summary>
     /// <param name="rp">The render pack containing the plot state.</param>

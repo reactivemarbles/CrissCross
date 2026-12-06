@@ -8,8 +8,7 @@ namespace CrissCross.Plot.Plottables;
 public class Ellipse : IPlottable, IHasLine, IHasFill, IHasLegendText
 {
     /// <summary>Gets or sets the center coordinate of the ellipse.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained public field for source and binary compatibility.")]
-    public Coordinates Center = Coordinates.Origin;
+    public Coordinates Center { get; set; } = Coordinates.Origin;
 
     /// <summary>Gets or sets whether this ellipse is visible.</summary>
     public bool IsVisible { get; set; } = true;

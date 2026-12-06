@@ -10,20 +10,6 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("IsoLines: {IsVisible}")]
 public class IsoLines : IPlottable, IHasLine
 {
-    /// <summary>Gets the mutable list of manually specified isoline positions and labels.</summary>
-    [SuppressMessage("Design", "SST1401", Justification = "Changing this public field to a property would break the existing API.")]
-    [SuppressMessage("Design", "SST1414", Justification = "Naming the tuple elements changes the existing public tuple type.")]
-    [SuppressMessage("Design", "SST2322", Justification = "The public mutable list is the existing API for configuring manual isolines.")]
-    public readonly List<(double, string)> ManualPositions = [];
-
-    /// <summary>Gets or sets the style used to render tick labels.</summary>
-    [SuppressMessage("Design", "SST1401", Justification = "Changing this public field to a property would break the existing API.")]
-    public LabelStyle TickLabelStyle = new();
-
-    /// <summary>Gets or sets the formatter used to convert automatic tick positions to labels.</summary>
-    [SuppressMessage("Design", "SST1401", Justification = "Changing this public field to a property would break the existing API.")]
-    public Func<double, string> TickLabelFormatter = DefaultTickFormatter;
-
     /// <summary>The default alpha used for isoline rendering.</summary>
     private const float DefaultLineAlpha = 0.2F;
 
@@ -53,6 +39,17 @@ public class IsoLines : IPlottable, IHasLine
 
     /// <summary>The slope used to calculate diagonal grid lines.</summary>
     private const double GridLineSlope = 1.0;
+
+    /// <summary>Gets the mutable list of manually specified isoline positions and labels.</summary>
+    [SuppressMessage("Design", "SST1414", Justification = "Naming the tuple elements changes the existing public tuple type.")]
+    [SuppressMessage("Design", "SST2322", Justification = "The public mutable list is the existing API for configuring manual isolines.")]
+    public List<(double, string)> ManualPositions { get; } = [];
+
+    /// <summary>Gets or sets the style used to render tick labels.</summary>
+    public LabelStyle TickLabelStyle { get; set; } = new();
+
+    /// <summary>Gets or sets the formatter used to convert automatic tick positions to labels.</summary>
+    public Func<double, string> TickLabelFormatter { get; set; } = DefaultTickFormatter;
 
     /// <summary>Gets or sets whether this plottable is visible.</summary>
     public bool IsVisible { get; set; } = true;

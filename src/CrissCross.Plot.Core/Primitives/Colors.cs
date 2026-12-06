@@ -9,8 +9,7 @@ using CrissCross.Plot.Palettes;
 namespace CrissCross.Plot;
 
 /// <summary>Provides named colors and palette helpers for plots.</summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1005", Justification = "Empty marker struct; equality members would change the public API.")]
-public readonly struct Colors
+public static class Colors
 {
     /// <summary>Contains the Category10 colors; array elements are mutable.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1499", Justification = "Array mutability is part of the existing public API.")]

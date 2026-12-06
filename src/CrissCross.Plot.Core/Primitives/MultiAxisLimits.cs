@@ -8,12 +8,11 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("MultiAxisLimits: {Plot}")]
 public class MultiAxisLimits(Plot plot)
 {
-    /// <summary>Gets the plot whose axis limits are stored.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
-    public readonly Plot Plot = plot;
-
     /// <summary>The original range for each axis on the plot.</summary>
     private readonly Dictionary<IAxis, CoordinateRange> _axisRanges = CreateInitialAxisRanges(plot);
+
+    /// <summary>Gets the plot whose axis limits are stored.</summary>
+    public Plot Plot { get; } = plot;
 
     /// <summary>Set all axis limits to their original ranges.</summary>
     public void Recall()

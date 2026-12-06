@@ -9,8 +9,7 @@ namespace CrissCross.Plot.LayoutEngines;
 public class Automatic : LayoutEngineBase, ILayoutEngine
 {
     /// <summary>Gets or sets the size used for axis panels when they have no data.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "The public field is retained to preserve the existing API for consumers.")]
-    public float SizeForAxisPanelsWithoutData = 10;
+    public float SizeForAxisPanelsWithoutData { get; set; } = 10;
 
     /// <summary>Calculates a layout by measuring the plot panels.</summary>
     /// <param name="figureRect">The rectangle available for the plot.</param>

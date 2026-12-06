@@ -12,12 +12,10 @@ namespace CrissCross.Plot;
 public struct CoordinateSize(double width, double height) : IEquatable<CoordinateSize>
 {
     /// <summary>Gets or sets the width.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API.")]
-    public double Width = width;
+    public double Width { get; set; } = width;
 
     /// <summary>Gets or sets the height.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API.")]
-    public double Height = height;
+    public double Height { get; set; } = height;
 
     /// <summary>Gets the size area.</summary>
     public readonly double Area => Width * Height;

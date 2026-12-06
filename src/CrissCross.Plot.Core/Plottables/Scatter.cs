@@ -12,10 +12,6 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("Scatter: {Label}")]
 public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IHasLegendText, IDataSource, IGetNearest
 {
-    /// <summary>Controls whether this scatter plot connects points with lines.</summary>
-    [SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Changing this public field to a property would break API compatibility.")]
-    public ConnectStyle ConnectStyle;
-
     /// <summary>The default marker size in pixels.</summary>
     private const float DefaultMarkerSize = 5;
 
@@ -27,6 +23,9 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
     /// <summary>The data source when it also implements <see cref="IDataSource"/>.</summary>
     private readonly IDataSource? _dataSource = data as IDataSource;
+
+    /// <summary>Gets or sets controls whether this scatter plot connects points with lines.</summary>
+    public ConnectStyle ConnectStyle { get; set; }
 
     /// <summary>Gets or sets the legacy legend label.</summary>
     [Obsolete("use LegendText")]
@@ -167,6 +166,14 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
             MarkerStyle.LineColor = value;
         }
     }
+
+    bool IDataSource.PreferCoordinates => _dataSource?.PreferCoordinates ?? true;
+
+    int IDataSource.Length => _dataSource?.Length ?? Data.GetScatterPoints().Count;
+
+    int IDataSource.MinRenderIndex => Data.MinRenderIndex;
+
+    int IDataSource.MaxRenderIndex => Data.MaxRenderIndex;
 
     /// <summary>Gets stepped display pixels for the supplied scatter points.</summary>
     /// <param name="pixels">The original scatter point pixels.</param>
@@ -349,14 +356,6 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
     }
 
     bool IDataSource.IsSorted() => _dataSource?.IsSorted() ?? false;
-
-    bool IDataSource.PreferCoordinates => _dataSource?.PreferCoordinates ?? true;
-
-    int IDataSource.Length => _dataSource?.Length ?? Data.GetScatterPoints().Count;
-
-    int IDataSource.MinRenderIndex => Data.MinRenderIndex;
-
-    int IDataSource.MaxRenderIndex => Data.MaxRenderIndex;
 
     int IDataSource.GetXClosestIndex(Coordinates mouseLocation)
     {

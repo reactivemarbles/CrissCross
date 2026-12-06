@@ -14,15 +14,11 @@ public class SnapToTicksY(
         Justification = "Keep the public constructor parameter name for named-argument compatibility.")]
     IYAxis yAxis) : IAxisRule
 {
-    /// <summary>Gets the axis whose limits are snapped to its major ticks.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST1401",
-        Justification = "This public field is retained to preserve the existing public API.")]
-    public readonly IYAxis YAxis = yAxis;
-
     /// <summary>The minimum major tick count required to determine a tick interval.</summary>
     private const int MinimumMajorTickCount = 2;
+
+    /// <summary>Gets the axis whose limits are snapped to its major ticks.</summary>
+    public IYAxis YAxis { get; } = yAxis;
 
     /// <summary>Applies this rule after layout to snap the vertical axis limits to major ticks.</summary>
     /// <param name="rp">The render data used to determine axis limits and tick positions.</param>

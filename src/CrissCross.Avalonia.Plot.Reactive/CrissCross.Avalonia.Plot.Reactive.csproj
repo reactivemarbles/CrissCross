@@ -12,7 +12,7 @@
   <ItemGroup>
     <Compile Include="..\CrissCross.Avalonia.Plot\**\*.cs" Exclude="..\CrissCross.Avalonia.Plot\bin\**;..\CrissCross.Avalonia.Plot\obj\**" LinkBase="CrissCross.Avalonia.Plot" />
     <_ReactiveMarkupSource Include="..\CrissCross.Avalonia.Plot\**\*.axaml" Exclude="..\CrissCross.Avalonia.Plot\bin\**;..\CrissCross.Avalonia.Plot\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
-    <AvaloniaXaml Include="@(_ReactiveMarkupSource->'$(IntermediateOutputPath)ReactiveMarkup\%(Link)')" />
+    <AvaloniaXaml Include="@(_ReactiveMarkupSource->'$(IntermediateOutputPath)$(_ReactiveMarkupOutputSubdirectory)\%(Link)')" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="ReactiveUI.Reactive" />

@@ -158,7 +158,7 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
     /// <summary>Gets the next larger supported unit after the specified unit.</summary>
     /// <param name="timeUnit">The current time unit.</param>
     /// <returns>The next larger supported time unit.</returns>
-    private ITimeUnit GetLargerTimeUnit(ITimeUnit timeUnit)
+    private static ITimeUnit GetLargerTimeUnit(ITimeUnit timeUnit)
     {
         for (int i = 0; i < TheseTimeUnits.Count - 1; i++)
         {

@@ -51,7 +51,7 @@ public class AutoScaleUnsetAxes : IRenderAction
 
     /// <summary>Autoscale unset axes using the plot's data.</summary>
     /// <param name="plot">The plot whose axes are updated.</param>
-    private void AutoscaleUnsetAxesToData(Plot plot)
+    private static void AutoscaleUnsetAxesToData(Plot plot)
     {
         foreach (var plottable in plot.PlottableList)
         {

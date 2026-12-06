@@ -123,10 +123,8 @@ public sealed class ReactiveMauiNavigationShellBehaviorTests
     {
         var page = new ContentPage();
         object nonPage = new();
-        using var shell = new NavigationShellProbe();
-
-        await Assert.That(shell.ProjectPage(page)).IsEqualTo(page);
-        await Assert.That(shell.ProjectPage(nonPage)).IsNull();
+        await Assert.That(NavigationShellProbe.ProjectPage(page)).IsEqualTo(page);
+        await Assert.That(NavigationShellProbe.ProjectPage(nonPage)).IsNull();
     }
 
     /// <summary>Verifies all public navigation overloads publish safely when view resolution is intentionally unavailable.</summary>
@@ -290,7 +288,7 @@ public sealed class ReactiveMauiNavigationShellBehaviorTests
         /// <param name="value">The value to project.</param>
         /// <returns>The supplied page, when the value is a page.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Page? ProjectPage(object value) => ToPage(value);
+        public static Page? ProjectPage(object value) => ToPage(value);
     }
 
     /// <summary>Provides a routed view model for shell navigation.</summary>

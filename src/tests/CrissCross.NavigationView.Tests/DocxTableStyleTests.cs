@@ -60,7 +60,7 @@ public sealed class DocxTableStyleTests
     public async Task ImportedCss_UnchangedBorderSurvivesFillEdit()
     {
         var original = NativeBorderPackage();
-        var html = new HtmlParser().ParseDocument(DocxDocumentConverter.ToHtml(original));
+        var html = await new HtmlParser().ParseDocumentAsync(DocxDocumentConverter.ToHtml(original));
         var table = html.QuerySelector("table") ?? throw new InvalidDataException("Missing imported table.");
         var body = html.Body ?? throw new InvalidDataException("Missing document body.");
         table.SetAttribute(HtmlStyleAttribute, $"{table.GetAttribute(HtmlStyleAttribute)}background-color:#00FF00;");
@@ -78,7 +78,7 @@ public sealed class DocxTableStyleTests
     [Test]
     public async Task ImportedCss_ChangedBorderUpdatesNativeFormatting()
     {
-        var html = new HtmlParser().ParseDocument(DocxDocumentConverter.ToHtml(NativeBorderPackage()));
+        var html = await new HtmlParser().ParseDocumentAsync(DocxDocumentConverter.ToHtml(NativeBorderPackage()));
         var table = html.QuerySelector("table") ?? throw new InvalidDataException("Missing imported table.");
         var body = html.Body ?? throw new InvalidDataException("Missing document body.");
         table.SetAttribute(HtmlStyleAttribute, "border:4px dotted #445566;width:75%;padding:0;");

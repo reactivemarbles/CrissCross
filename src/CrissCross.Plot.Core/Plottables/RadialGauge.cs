@@ -4,7 +4,7 @@
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>A radial gauge rendered with configurable angles, labels, and styles.</summary>
-internal class RadialGauge
+internal sealed class RadialGauge
 {
     /// <summary>The number of degrees in a half turn.</summary>
     private const double HalfTurnDegrees = 180;
@@ -99,7 +99,7 @@ internal class RadialGauge
     /// <summary>Renders the gauge background, foreground, and label.</summary>
     /// <param name="rp">The render context.</param>
     /// <param name="radius">The gauge radius in pixels.</param>
-    internal virtual void Render(RenderPack rp, float radius)
+    internal void Render(RenderPack rp, float radius)
     {
         RenderBackground(rp, radius);
         RenderGaugeForeground(rp, radius);

@@ -44,32 +44,27 @@ public readonly record struct Triangle3D(int Index, IEnumerable<Coordinates3d> P
     /// <summary>Gets the maximum Z coordinate.</summary>
     public double MaxZ => GetZRange().Max;
 
-    /// <summary>Gets the vertices projected onto the XY plane.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1017",
-        Justification = "The existing public property returns a new projected array on every access; changing that contract would break callers.")]
-    public Coordinates[] Points2d
-    {
-        get
-        {
-            if (Points is null)
-            {
-                throw new ArgumentNullException("source");
-            }
-
-            var points = new List<Coordinates>();
-            foreach (var point in Points)
-            {
-                points.Add(point.Coordinates2d());
-            }
-
-            return points.ToArray();
-        }
-    }
-
     /// <summary>Gets the closed 2D coordinate path.</summary>
-    public CoordinatePath Path => CoordinatePath.Closed(Points2d);
+    public CoordinatePath Path => CoordinatePath.Closed(GetPoints2d());
+
+    /// <summary>Projects the vertices onto the XY plane.</summary>
+    /// <returns>A new array containing the projected vertices.</returns>
+    /// <exception cref="InvalidOperationException">The vertices are not initialized.</exception>
+    public Coordinates[] GetPoints2d()
+    {
+        if (Points is null)
+        {
+            throw new InvalidOperationException("The triangle does not have vertices.");
+        }
+
+        var points = new List<Coordinates>();
+        foreach (var point in Points)
+        {
+            points.Add(point.Coordinates2d());
+        }
+
+        return points.ToArray();
+    }
 
     /// <summary>Calculates the minimum and maximum Z values for the triangle points.</summary>
     /// <returns>The minimum and maximum Z coordinates.</returns>

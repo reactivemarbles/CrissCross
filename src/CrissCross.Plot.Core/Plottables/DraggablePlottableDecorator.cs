@@ -117,8 +117,7 @@ public class DraggablePlottableDecorator : HittablePlottableDecorator
 
         if (Source is Ellipse ellipse)
         {
-            ellipse.Center.X = offsetX;
-            ellipse.Center.Y = offsetY;
+            ellipse.Center = new(offsetX, offsetY);
             return true;
         }
 

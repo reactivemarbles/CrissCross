@@ -15,20 +15,6 @@ namespace CrissCross.Plot.AxisRules;
     Justification = "The constructor parameter names are retained for existing named-argument callers.")]
 public class MaximumSpan(IXAxis xAxis, IYAxis yAxis, double xSpan, double ySpan) : IAxisRule
 {
-    /// <summary>Gets or sets the maximum horizontal span.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public double XSpan = xSpan;
-
-    /// <summary>Gets or sets the maximum vertical span.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public double YSpan = ySpan;
-
     /// <summary>Divisor used to calculate half of an axis span.</summary>
     private const double HalfSpanDivisor = 2;
 
@@ -37,6 +23,12 @@ public class MaximumSpan(IXAxis xAxis, IYAxis yAxis, double xSpan, double ySpan)
 
     /// <summary>The vertical axis constrained by this rule.</summary>
     private readonly IYAxis _verticalAxis = yAxis;
+
+    /// <summary>Gets or sets the maximum horizontal span.</summary>
+    public double XSpan { get; set; } = xSpan;
+
+    /// <summary>Gets or sets the maximum vertical span.</summary>
+    public double YSpan { get; set; } = ySpan;
 
     /// <summary>Applies this rule by limiting each axis span around its center.</summary>
     /// <param name="rp">The render pack containing the plot state.</param>

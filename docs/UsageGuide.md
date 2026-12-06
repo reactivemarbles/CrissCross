@@ -54,6 +54,20 @@ Choose a library or package by platform and feature:
 
 `NumericConversion` creates statically compiled addition, multiplication, subtraction, and comparison delegates for `double`, `float`, `int`, `byte`, `decimal`, and nullable `decimal`, without reflection or expression compilation. Integer and byte arithmetic retains unchecked wrapping; decimal arithmetic retains overflow checks and nullable decimal operations retain lifted null semantics. Other operator types retain the existing expression-based behavior; this does not imply that every custom operator is trimming-safe.
 
+### Plot API migration
+
+Plot APIs for rectangular data use `RectangularGrid<T>`. Pass rows and columns to allocate a grid, or pass equal-length rows to copy existing values. The indexer uses `[row, column]`. The row and column counts remain available even when either dimension is zero.
+
+```csharp
+var intensities = new RectangularGrid<double>([[1.0, 2.0], [3.0, 4.0]]);
+plot.Add.Heatmap(intensities);
+```
+
+- Heatmaps, contour lines, radar plots, and grid statistics accept `RectangularGrid<T>` in place of multidimensional arrays. Image grids use `byte` for grayscale pixels and `Color` for RGB pixels.
+- Use `SetContourLineLevels` to assign contour levels. Pass `null` to calculate levels from the data or pass an empty sequence to draw zero contours.
+- Rebuild clients that reference the plot fields converted to properties. If a caller updates a member of a mutable struct obtained from a property, update a local copy and assign the complete value back.
+- Use `Paint.SetResizeFilter` to configure sampling and `GetPoints2d()` to project triangle or Voronoi vertices into a new array.
+
 ## Gallery Projects
 
 Run the galleries:

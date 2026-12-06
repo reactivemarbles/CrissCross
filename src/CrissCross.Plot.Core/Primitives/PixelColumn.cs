@@ -15,24 +15,19 @@ namespace CrissCross.Plot;
 public readonly struct PixelColumn(float x, float enter, float exit, float bottom, float top) : IEquatable<PixelColumn>
 {
     /// <summary>Gets the X coordinate of the pixel column.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Public fields are retained for compatibility with the existing data-structure API.")]
-    public readonly float X = x;
+    public float X { get; } = x;
 
     /// <summary>Gets the first edge value in the column.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Public fields are retained for compatibility with the existing data-structure API.")]
-    public readonly float Enter = enter;
+    public float Enter { get; } = enter;
 
     /// <summary>Gets the second edge value in the column.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Public fields are retained for compatibility with the existing data-structure API.")]
-    public readonly float Exit = exit;
+    public float Exit { get; } = exit;
 
     /// <summary>Gets the bottom Y coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Public fields are retained for compatibility with the existing data-structure API.")]
-    public readonly float Bottom = bottom;
+    public float Bottom { get; } = bottom;
 
     /// <summary>Gets the top Y coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Public fields are retained for compatibility with the existing data-structure API.")]
-    public readonly float Top = top;
+    public float Top { get; } = top;
 
     /// <summary>Gets whether this column contains data.</summary>
     public bool HasData => !float.IsNaN(Enter);

@@ -11,15 +11,13 @@ public class Slide : IAxisLimitManager
     /// Gets or sets the fraction of the display width added as whitespace to the right of overflowing data.
     /// A value of 0 slides whenever new data is added; a value of 1 slides only when data moves off-screen.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
-    public double PaddingFractionX;
+    public double PaddingFractionX { get; set; }
 
     /// <summary>
     /// Gets or sets the fraction of the data span added as whitespace above or below overflowing data.
     /// A value of 0 tightly fits the data height; a value of 1 doubles the span in the direction of overflow.
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
-    public double PaddingFractionY = .5;
+    public double PaddingFractionY { get; set; } = .5;
 
     /// <summary>Gets or sets the amount of horizontal area to display, in axis units.</summary>
     public double Width { get; set; } = 1000;

@@ -9,18 +9,6 @@ namespace CrissCross.Plot.Statistics;
 [System.Diagnostics.DebuggerDisplay("LinearRegression: {Formula}")]
 public readonly struct LinearRegression : IEquatable<LinearRegression>
 {
-    /// <summary>Gets the slope of the regression line.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly double Slope;
-
-    /// <summary>Gets the vertical offset of the regression line.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly double Offset;
-
-    /// <summary>Gets the coefficient of determination.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly double Rsquared;
-
     /// <summary>Initializes a new instance of the <see cref="LinearRegression"/> struct from coordinates.</summary>
     /// <param name="coordinates">The coordinates used to calculate the regression.</param>
     /// <exception cref="ArgumentException">Thrown when <c>coordinates.Length &lt; 2</c>.</exception>
@@ -110,6 +98,15 @@ public readonly struct LinearRegression : IEquatable<LinearRegression>
         var xs = Generate.Consecutive(count: ys.Length, delta: xSpacing, first: firstX);
         (Slope, Offset, Rsquared) = GetCoefficients(xs, ys);
     }
+
+    /// <summary>Gets the slope of the regression line.</summary>
+    public double Slope { get; }
+
+    /// <summary>Gets the vertical offset of the regression line.</summary>
+    public double Offset { get; }
+
+    /// <summary>Gets the coefficient of determination.</summary>
+    public double Rsquared { get; }
 
     /// <summary>Gets the formula for the regression line.</summary>
     public string Formula => $"y = {Slope:0.###}x + {Offset:0.###}";

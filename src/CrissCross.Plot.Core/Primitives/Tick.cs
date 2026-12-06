@@ -9,18 +9,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("Tick: {Position}")]
 public readonly struct Tick : IEquatable<Tick>
 {
-    /// <summary>Gets the tick position.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly double Position;
-
-    /// <summary>Gets the tick label.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly string Label;
-
-    /// <summary>Gets a value indicating whether this is a major tick.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly bool IsMajor;
-
     /// <summary>Initializes a new instance of the <see cref="Tick"/> struct for a major tick.</summary>
     /// <param name="position">The tick position.</param>
     /// <param name="label">The tick label.</param>
@@ -41,6 +29,15 @@ public readonly struct Tick : IEquatable<Tick>
         Label = label;
         IsMajor = isMajor;
     }
+
+    /// <summary>Gets the tick position.</summary>
+    public double Position { get; }
+
+    /// <summary>Gets the tick label.</summary>
+    public string Label { get; }
+
+    /// <summary>Gets a value indicating whether this is a major tick.</summary>
+    public bool IsMajor { get; }
 
     /// <summary>Creates a major tick.</summary>
     /// <param name="position">The tick position.</param>

@@ -7,13 +7,11 @@ namespace CrissCross.Plot.TickGenerators;
 [System.Diagnostics.DebuggerDisplay("NumericAutomatic: {Ticks}")]
 public class NumericAutomatic : ITickGenerator
 {
-    /// <summary>Gets the calculator used to choose decimal tick spacing.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public DecimalTickSpacingCalculator TickSpacingCalculator = new();
+    /// <summary>Gets or sets gets the calculator used to choose decimal tick spacing.</summary>
+    public DecimalTickSpacingCalculator TickSpacingCalculator { get; set; } = new();
 
     /// <summary>Gets or sets the requested tick count, when specified.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public int? TargetTickCount;
+    public int? TargetTickCount { get; set; }
 
     /// <summary>Gets or sets the generated ticks.</summary>
     public Tick[] Ticks { get; set; } = [];

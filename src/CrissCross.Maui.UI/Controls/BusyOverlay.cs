@@ -115,6 +115,39 @@ public class BusyOverlay : ContentView
         overlay.RefreshAccessibility();
     }
 
+    /// <summary>Creates the centered card that shows the busy details.</summary>
+    /// <param name="activity">The activity indicator.</param>
+    /// <param name="progress">The progress bar.</param>
+    /// <param name="title">The title label.</param>
+    /// <param name="message">The message label.</param>
+    /// <param name="cancelButton">The cancel button.</param>
+    /// <returns>The busy card.</returns>
+    private static Border CreateBusyCard(
+        ActivityIndicator activity,
+        ProgressBar progress,
+        Label title,
+        Label message,
+        Button cancelButton)
+    {
+        var content = new VerticalStackLayout { Spacing = CardSpacing };
+        content.Children.Add(activity);
+        content.Children.Add(progress);
+        content.Children.Add(title);
+        content.Children.Add(message);
+        content.Children.Add(cancelButton);
+
+        var shape = new RoundRectangle { CornerRadius = new(CardCornerRadius) };
+
+        var card = new Border { HorizontalOptions = LayoutOptions.Center };
+        card.MaximumWidthRequest = CardMaximumWidth;
+        card.Padding = new(CardPadding);
+        card.StrokeShape = shape;
+        card.VerticalOptions = LayoutOptions.Center;
+        card.Content = content;
+        card.SetDynamicResource(VisualElement.BackgroundColorProperty, SurfaceColorResourceKey);
+        return card;
+    }
+
     /// <summary>Creates the default template, which shows the content with a blocking layer on top while busy.</summary>
     /// <returns>The root layout of the template.</returns>
     private Grid CreateDefaultTemplate()
@@ -241,39 +274,6 @@ public class BusyOverlay : ContentView
             Button.IsVisibleProperty,
             new Binding($"{nameof(Operation)}.{nameof(BusyOperation.IsCancellable)}", source: this));
         return button;
-    }
-
-    /// <summary>Creates the centered card that shows the busy details.</summary>
-    /// <param name="activity">The activity indicator.</param>
-    /// <param name="progress">The progress bar.</param>
-    /// <param name="title">The title label.</param>
-    /// <param name="message">The message label.</param>
-    /// <param name="cancelButton">The cancel button.</param>
-    /// <returns>The busy card.</returns>
-    private Border CreateBusyCard(
-        ActivityIndicator activity,
-        ProgressBar progress,
-        Label title,
-        Label message,
-        Button cancelButton)
-    {
-        var content = new VerticalStackLayout { Spacing = CardSpacing };
-        content.Children.Add(activity);
-        content.Children.Add(progress);
-        content.Children.Add(title);
-        content.Children.Add(message);
-        content.Children.Add(cancelButton);
-
-        var shape = new RoundRectangle { CornerRadius = new(CardCornerRadius) };
-
-        var card = new Border { HorizontalOptions = LayoutOptions.Center };
-        card.MaximumWidthRequest = CardMaximumWidth;
-        card.Padding = new(CardPadding);
-        card.StrokeShape = shape;
-        card.VerticalOptions = LayoutOptions.Center;
-        card.Content = content;
-        card.SetDynamicResource(VisualElement.BackgroundColorProperty, SurfaceColorResourceKey);
-        return card;
     }
 
     /// <summary>Creates the overlay layer that blocks covered content while busy.</summary>

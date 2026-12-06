@@ -9,8 +9,7 @@ namespace CrissCross.Plot.Plottables;
 public class OhlcPlot(IOHLCSource data) : IPlottable
 {
     /// <summary>Gets or sets the fractional width of an OHLC symbol relative to its time span.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained as a public field to preserve the existing binary API.")]
-    public double SymbolWidth = Constants.DefaultSymbolWidth;
+    public double SymbolWidth { get; set; } = Constants.DefaultSymbolWidth;
 
     /// <summary>Gets or sets whether this plot is visible.</summary>
     public bool IsVisible { get; set; } = true;

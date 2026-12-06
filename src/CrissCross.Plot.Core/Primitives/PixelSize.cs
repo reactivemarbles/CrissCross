@@ -9,14 +9,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("PixelSize: {Area}")]
 public readonly struct PixelSize : IEquatable<PixelSize>
 {
-    /// <summary>Gets the width in pixels.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly float Width;
-
-    /// <summary>Gets the height in pixels.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly float Height;
-
     /// <summary>Initializes a new instance of the <see cref="PixelSize"/> struct.</summary>
     /// <param name="width">The width in pixels.</param>
     /// <param name="height">The height in pixels.</param>
@@ -43,6 +35,12 @@ public readonly struct PixelSize : IEquatable<PixelSize>
 
     /// <summary>Gets a size whose width and height are both positive infinity.</summary>
     public static PixelSize Infinity => new(float.PositiveInfinity, float.PositiveInfinity);
+
+    /// <summary>Gets the width in pixels.</summary>
+    public float Width { get; }
+
+    /// <summary>Gets the height in pixels.</summary>
+    public float Height { get; }
 
     /// <summary>Gets the area in square pixels.</summary>
     public float Area => Width * Height;

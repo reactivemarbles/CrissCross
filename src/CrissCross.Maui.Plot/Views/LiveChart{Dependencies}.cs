@@ -3,9 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 using Microsoft.Maui.Controls;
 #if REACTIVE_SHIM
-using CP.Reactive.Collections;
+using ReactiveList.Reactive.Collections;
 #else
-using CP.Primitives.Collections;
+using ReactiveList.Collections;
 #endif
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Maui.Plot;

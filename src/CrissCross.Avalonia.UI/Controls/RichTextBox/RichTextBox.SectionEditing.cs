@@ -75,7 +75,7 @@ public partial class RichTextBox
             section.SetAttribute(SectionIdentifierAttribute, id);
             section.SetAttribute("data-page-width", size.Width.ToString(CultureInfo.InvariantCulture));
             section.SetAttribute("data-page-height", size.Height.ToString(CultureInfo.InvariantCulture));
-            section.SetAttribute("data-page-padding", FormattableString.Invariant($"{padding.Left},{padding.Top},{padding.Right},{padding.Bottom}"));
+            section.SetAttribute("data-page-padding", string.Create(CultureInfo.InvariantCulture, $"{padding.Left},{padding.Top},{padding.Right},{padding.Bottom}"));
             _ = parent.InsertBefore(section, paragraphs[0]);
             foreach (var paragraph in paragraphs)
             {

@@ -88,8 +88,8 @@ public partial class PlottableAdder
     /// <param name="count">The number of contours to draw.</param>
     /// <returns>The created ContourLines.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Retained optional defaults preserve existing source compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "Existing rectangular-array overloads are part of the public API.")]
-    public ContourLines ContourLines(Coordinates3d[, ] coordinates, int count = 10)
+
+    public ContourLines ContourLines(RectangularGrid<Coordinates3d> coordinates, int count = 10)
     {
         ContourLines contour = new() { ContourLineCount = count };
         contour.Update(coordinates);
@@ -413,8 +413,7 @@ public partial class PlottableAdder
     /// <summary>Creates and adds a heatmap for the supplied intensity data.</summary>
     /// <param name="intensities">The intensity value at each grid position.</param>
     /// <returns>The created Heatmap.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "Existing rectangular-array overloads are part of the public API.")]
-    public Heatmap Heatmap(double[, ] intensities)
+    public Heatmap Heatmap(RectangularGrid<double> intensities)
     {
         Heatmap heatmap = new(intensities);
         Plot.PlottableList.Add(heatmap);
@@ -424,12 +423,11 @@ public partial class PlottableAdder
     /// <summary>Creates and adds a heatmap for the supplied intensity data.</summary>
     /// <param name="values">The values represented by the plot.</param>
     /// <returns>The created Heatmap.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "Existing rectangular-array overloads are part of the public API.")]
-    public Heatmap Heatmap(Coordinates3d[, ] values)
+    public Heatmap Heatmap(RectangularGrid<Coordinates3d> values)
     {
         var height = values.GetLength(0);
         var width = values.GetLength(1);
-        var intensities = new double[height, width];
+        var intensities = new RectangularGrid<double>(height, width);
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)

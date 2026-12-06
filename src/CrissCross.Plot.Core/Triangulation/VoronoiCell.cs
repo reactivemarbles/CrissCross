@@ -35,27 +35,22 @@ namespace CrissCross.Plot.Triangulation;
 /// <summary>Represents a Voronoi cell.</summary>
 /// <param name="Index">The source point index.</param>
 /// <param name="Points">The cell vertices in 3D coordinates.</param>
-[System.Diagnostics.DebuggerDisplay("VoronoiCell: {Points2d}")]
+[System.Diagnostics.DebuggerDisplay("VoronoiCell: {Index}")]
 public readonly record struct VoronoiCell(int Index, Coordinates3d[] Points)
 {
-    /// <summary>Gets the vertices projected onto the XY plane.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1017",
-        Justification = "The existing public property returns a new projected array on every access; changing that contract would break callers.")]
-    public Coordinates[] Points2d
-    {
-        get
-        {
-            if (Points is null)
-            {
-                throw new ArgumentNullException("source");
-            }
-
-            return Array.ConvertAll(Points, static point => point.Coordinates2d());
-        }
-    }
-
     /// <summary>Gets the closed 2D coordinate path.</summary>
-    public CoordinatePath Path => CoordinatePath.Closed(Points2d);
+    public CoordinatePath Path => CoordinatePath.Closed(GetPoints2d());
+
+    /// <summary>Projects the vertices onto the XY plane.</summary>
+    /// <returns>A new array containing the projected vertices.</returns>
+    /// <exception cref="InvalidOperationException">The vertices are not initialized.</exception>
+    public Coordinates[] GetPoints2d()
+    {
+        if (Points is null)
+        {
+            throw new InvalidOperationException("The cell does not have vertices.");
+        }
+
+        return Array.ConvertAll(Points, static point => point.Coordinates2d());
+    }
 }

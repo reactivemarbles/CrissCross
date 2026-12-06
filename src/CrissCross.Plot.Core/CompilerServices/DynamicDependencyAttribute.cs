@@ -9,7 +9,7 @@ namespace System.Diagnostics.CodeAnalysis;
 /// <param name="type">The type whose members must be preserved.</param>
 [System.Diagnostics.DebuggerDisplay("DynamicDependencyAttribute: {MemberTypes}")]
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Constructor | AttributeTargets.Field, AllowMultiple = true, Inherited = false)]
-public sealed class DynamicDependencyAttribute(DynamicallyAccessedMemberTypes memberTypes, Type type) : Attribute
+internal sealed class DynamicDependencyAttribute(DynamicallyAccessedMemberTypes memberTypes, Type type) : Attribute
 {
     /// <summary>Gets the members that must be preserved.</summary>
     public DynamicallyAccessedMemberTypes MemberTypes { get; } = memberTypes;

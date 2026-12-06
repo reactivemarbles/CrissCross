@@ -17,25 +17,13 @@ namespace CrissCross.Plot.AxisRules;
 public class LockedHorizontal(IXAxis xAxis, double xMin, double xMax) : IAxisRule
 {
     /// <summary>Gets the horizontal axis constrained by this rule.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public readonly IXAxis XAxis = xAxis;
+    public IXAxis XAxis { get; } = xAxis;
 
     /// <summary>Gets or sets the fixed minimum coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public double XMin = xMin;
+    public double XMin { get; set; } = xMin;
 
     /// <summary>Gets or sets the fixed maximum coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public double XMax = xMax;
+    public double XMax { get; set; } = xMax;
 
     /// <summary>Applies this rule by setting the horizontal axis range.</summary>
     /// <param name="rp">The render pack containing the plot state.</param>

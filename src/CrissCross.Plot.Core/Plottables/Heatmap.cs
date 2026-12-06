@@ -6,8 +6,8 @@ namespace CrissCross.Plot.Plottables;
 /// <summary>Displays a two-dimensional array of values as a color-mapped heatmap.</summary>
 /// <param name="intensities">The intensity values to display.</param>
 [System.Diagnostics.DebuggerDisplay("Heatmap: {Intensities}")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "The multidimensional data-array constructor is an established public API.")]
-public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
+
+public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColorAxis
 {
     /// <summary>The divisor used to calculate half-cell offsets.</summary>
     private const double HalfCellDivisor = 2;
@@ -25,7 +25,7 @@ public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
     }
 
     /// <summary>Gets the data values displayed by the heatmap. Call <see cref="Update"/> after editing the array.</summary>
-    public double[, ] Intensities { get; } = intensities;
+    public RectangularGrid<double> Intensities { get; } = intensities;
 
     /// <summary>Gets or sets whether this plottable is visible.</summary>
     public bool IsVisible { get; set; } = true;
@@ -80,13 +80,10 @@ public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
         }
     }
 
-    /// <summary>Sets the rectangle within whose edges the heatmap is rendered.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1421",
-        Justification = "This established write-only property configures the heatmap extent; adding a getter would require defining new inverse semantics.")]
+    /// <summary>Gets or sets gets the aligned bounds when an extent is set, or sets the bounds from which the cell-center extent is calculated.</summary>
     public CoordinateRect? Rectangle
     {
+        get => Extent is null ? null : GetAlignedExtent();
         set
         {
             if (value is null)
@@ -167,7 +164,7 @@ public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
         "StyleSharp",
         "SST2305",
         Justification = "Callers rely on replacing the complete alpha map through this established public setter.")]
-    public byte[, ]? AlphaMap { get; set; }
+    public RectangularGrid<byte>? AlphaMap { get; set; }
 
     /// <summary>Gets or sets the opacity of the entire heatmap from 0 (transparent) to 1 (opaque).</summary>
     public double Opacity
@@ -411,7 +408,7 @@ public class Heatmap(double[, ] intensities) : IPlottable, IHasColorAxis
                 rp.Paint.IsAntialias = hm.Smooth;
 
                 // filter controls resize anti-aliasing
-                rp.Paint.ResizeFilter = hm.Smooth ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor;
+                rp.Paint.SetResizeFilter(hm.Smooth ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor);
 
                 var rect = hm.Axes.GetPixelRect(hm.GetAlignedExtent());
                 Drawing.DrawImage(rp.Canvas, hm._bitmap, rect, rp.Paint);

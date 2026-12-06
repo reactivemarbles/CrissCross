@@ -11,14 +11,6 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("PopulationSymbol: {Population}")]
 public class PopulationSymbol(Population population) : IPlottable
 {
-    /// <summary>Gets or sets the fractional width occupied by the individual markers.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained as a public field to preserve the existing binary API.")]
-    public double MarkerWidthFraction = 0.8;
-
-    /// <summary>Gets or sets the fractional width occupied by the bar.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained as a public field to preserve the existing binary API.")]
-    public double BarWidthFraction = 0.9;
-
     /// <summary>The cached random x-coordinates for population markers.</summary>
     private readonly List<double> _randomXs = [];
 
@@ -27,6 +19,12 @@ public class PopulationSymbol(Population population) : IPlottable
 
     /// <summary>The deterministic random-number generator used to place markers.</summary>
     private readonly RandomDataGenerator _rand = new(0);
+
+    /// <summary>Gets or sets the fractional width occupied by the individual markers.</summary>
+    public double MarkerWidthFraction { get; set; } = 0.8;
+
+    /// <summary>Gets or sets the fractional width occupied by the bar.</summary>
+    public double BarWidthFraction { get; set; } = 0.9;
 
     /// <summary>Gets the population represented by this symbol.</summary>
     public Population Population { get; } = population;

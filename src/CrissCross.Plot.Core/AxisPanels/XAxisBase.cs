@@ -139,7 +139,7 @@ public abstract class XAxisBase : AxisBase, IXAxis
     /// <param name="size">The axis panel height.</param>
     /// <param name="offset">The distance from the data rectangle.</param>
     /// <returns>The bottom axis panel rectangle.</returns>
-    private PixelRect GetPanelRectangleBottom(PixelRect dataRect, float size, float offset) => new(
+    private static PixelRect GetPanelRectangleBottom(PixelRect dataRect, float size, float offset) => new(
             left: dataRect.Left,
             right: dataRect.Right,
             bottom: dataRect.Bottom + offset + size,
@@ -150,7 +150,7 @@ public abstract class XAxisBase : AxisBase, IXAxis
     /// <param name="size">The axis panel height.</param>
     /// <param name="offset">The distance from the data rectangle.</param>
     /// <returns>The top axis panel rectangle.</returns>
-    private PixelRect GetPanelRectangleTop(PixelRect dataRect, float size, float offset) => new(
+    private static PixelRect GetPanelRectangleTop(PixelRect dataRect, float size, float offset) => new(
             left: dataRect.Left,
             right: dataRect.Right,
             bottom: dataRect.Top - offset,
