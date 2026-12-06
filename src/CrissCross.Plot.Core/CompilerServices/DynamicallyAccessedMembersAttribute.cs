@@ -8,7 +8,7 @@ namespace System.Diagnostics.CodeAnalysis;
 /// <param name="memberTypes">The members that must be preserved.</param>
 [System.Diagnostics.DebuggerDisplay("DynamicallyAccessedMembersAttribute: {MemberTypes}")]
 [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.ReturnValue | AttributeTargets.GenericParameter, Inherited = false)]
-public sealed class DynamicallyAccessedMembersAttribute(DynamicallyAccessedMemberTypes memberTypes) : Attribute
+internal sealed class DynamicallyAccessedMembersAttribute(DynamicallyAccessedMemberTypes memberTypes) : Attribute
 {
     /// <summary>Gets the members that must be preserved.</summary>
     public DynamicallyAccessedMemberTypes MemberTypes { get; } = memberTypes;

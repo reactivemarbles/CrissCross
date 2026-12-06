@@ -4,9 +4,9 @@
 
 using System.Windows;
 #if REACTIVE_SHIM
-using CP.Reactive.Collections;
+using ReactiveList.Reactive.Collections;
 #else
-using CP.Primitives.Collections;
+using ReactiveList.Collections;
 #endif
 
 #if REACTIVELIST_REACTIVE

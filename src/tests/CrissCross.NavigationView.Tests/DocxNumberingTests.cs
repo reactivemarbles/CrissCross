@@ -53,7 +53,7 @@ public sealed class DocxNumberingTests
         var fixture = CreateNumberingFixture();
         var original = ReadPart(fixture, NumberingPartPath);
         var html = DocxDocumentConverter.ToHtml(fixture);
-        var parsed = new HtmlParser().ParseDocument(html);
+        var parsed = await new HtmlParser().ParseDocumentAsync(html);
         var list = parsed.QuerySelector("ol") ?? throw new InvalidDataException("Missing ordered list.");
         var style = list.GetAttribute("style") ?? throw new InvalidDataException("Missing ordered list style.");
         await Assert.That(list.GetAttribute("start")).IsEqualTo(ExpectedListStart.ToString(System.Globalization.CultureInfo.InvariantCulture));

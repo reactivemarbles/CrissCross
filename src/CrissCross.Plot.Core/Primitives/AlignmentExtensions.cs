@@ -6,30 +6,19 @@ namespace CrissCross.Plot;
 /// <summary>Provides extension operations for <see cref="Alignment"/> values.</summary>
 public static class AlignmentExtensions
 {
-    /// <summary>
-    /// A 3 by 3 table of alignment values, read by row and then column. Rows 0 to 2 are upper, middle and lower. Columns 0 to 2 are left, center and right.
-    /// The array can be changed, and changes are visible to all callers.
-    /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST1499",
-        Justification = "The public mutable matrix is retained to preserve the existing API and its caller-visible behavior.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "PSH1020",
-        Justification = "Changing the public multidimensional matrix to a jagged array would break API compatibility.")]
-    public static readonly Alignment[ , ] AlignmentMatrix =
-    {
-        { Alignment.UpperLeft, Alignment.UpperCenter, Alignment.UpperRight },
-        { Alignment.MiddleLeft, Alignment.MiddleCenter, Alignment.MiddleRight },
-        { Alignment.LowerLeft, Alignment.LowerCenter, Alignment.LowerRight },
-    };
-
     /// <summary>The fraction used for centered alignment.</summary>
     private const float CenterFraction = 0.5F;
 
     /// <summary>The error message used for unsupported alignment values.</summary>
     private const string UnsupportedAlignmentMessage = "Unsupported alignment.";
+
+    /// <summary>Gets the mutable alignment lookup, indexed by row (upper to lower) then column (left to right).</summary>
+    public static RectangularGrid<Alignment> AlignmentMatrix { get; } = new(
+    [
+        [Alignment.UpperLeft, Alignment.UpperCenter, Alignment.UpperRight],
+        [Alignment.MiddleLeft, Alignment.MiddleCenter, Alignment.MiddleRight],
+        [Alignment.LowerLeft, Alignment.LowerCenter, Alignment.LowerRight],
+    ]);
 
     /// <summary>Adds edge checks and conversions to <see cref="Alignment"/> values.</summary>
     /// <param name="alignment">The alignment value to examine.</param>

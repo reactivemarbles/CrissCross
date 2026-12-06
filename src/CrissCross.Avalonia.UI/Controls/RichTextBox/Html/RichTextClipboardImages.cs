@@ -32,7 +32,7 @@ internal static class RichTextClipboardImages
             return html;
         }
 
-        var document = new HtmlParser().ParseDocument(html);
+        var document = await new HtmlParser().ParseDocumentAsync(html, cancellationToken).ConfigureAwait(false);
         var images = document.QuerySelectorAll("img[src]");
         if (images.Length == 0)
         {

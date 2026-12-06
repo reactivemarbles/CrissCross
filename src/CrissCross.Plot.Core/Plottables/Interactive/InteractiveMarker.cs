@@ -8,12 +8,10 @@ namespace CrissCross.Plot.Plottables.Interactive;
 public class InteractiveMarker : IPlottable, IHasInteractiveHandles
 {
     /// <summary>Gets or sets the x-coordinate of the marker.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained public field for source and binary compatibility.")]
-    public double X;
+    public double X { get; set; }
 
     /// <summary>Gets or sets the y-coordinate of the marker.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained public field for source and binary compatibility.")]
-    public double Y;
+    public double Y { get; set; }
 
     /// <summary>Gets or sets whether the marker is visible.</summary>
     public bool IsVisible { get; set; } = true;

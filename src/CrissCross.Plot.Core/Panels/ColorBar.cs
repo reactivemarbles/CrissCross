@@ -150,7 +150,7 @@ public class ColorBar(IHasColorAxis source, Edge edge = Edge.Right) : IPanel
     private void RenderColorbarBitmap(RenderPack rp, PixelRect colormapRect)
     {
         using var bmp = Edge.IsVertical() ? Source.Colormap.GetImageVertical() : Source.Colormap.GetImageHorizontal();
-        rp.Paint.ResizeFilter = ResizeFilter.Bicubic;
+        rp.Paint.SetResizeFilter(ResizeFilter.Bicubic);
         Drawing.DrawImage(rp.Canvas, bmp, colormapRect, rp.Paint);
     }
 

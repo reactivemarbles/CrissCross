@@ -50,19 +50,6 @@ public sealed class Paint : IDisposable
     /// <summary>Gets or sets whether the font is emboldened.</summary>
     public bool Bold { get => SKFont.Embolden; set => SKFont.Embolden = value; }
 
-    /// <summary>Sets options for images.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1421", Justification = "The write-only option intentionally configures an external sampling struct without exposing it as API.")]
-    public ResizeFilter ResizeFilter
-    {
-        set => SKSamplingOptions = value switch
-            {
-                ResizeFilter.NearestNeighbor => new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None),
-                ResizeFilter.Bilinear => new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear),
-                ResizeFilter.Bicubic => new SKSamplingOptions(SKCubicResampler.Mitchell),
-                _ => throw new ArgumentOutOfRangeException(nameof(value), $"Unknown filter quality: '{value}'"),
-            };
-    }
-
     /// <summary>Gets or sets the underlying Skia paint instance.</summary>
     public SKPaint SKPaint { get; set; } = new();
 
@@ -101,6 +88,18 @@ public sealed class Paint : IDisposable
     /// <summary>Creates a disposable paint instance.</summary>
     /// <returns>A new paint instance.</returns>
     public static Paint NewDisposablePaint() => new();
+
+    /// <summary>Configures image sampling for the selected resize filter.</summary>
+    /// <param name="filter">The filter used to resample the image.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The filter is not a supported resize filter.</exception>
+    public void SetResizeFilter(ResizeFilter filter) =>
+        SKSamplingOptions = filter switch
+        {
+            ResizeFilter.NearestNeighbor => new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None),
+            ResizeFilter.Bilinear => new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear),
+            ResizeFilter.Bicubic => new SKSamplingOptions(SKCubicResampler.Mitchell),
+            _ => throw new ArgumentOutOfRangeException(nameof(filter), $"Unknown filter quality: '{filter}'"),
+        };
 
     /// <summary>Releases the underlying Skia paint and font resources.</summary>
     public void Dispose()

@@ -8,28 +8,22 @@ namespace CrissCross.Plot;
 public class TickMarkStyle
 {
     /// <summary>Gets or sets the tick mark length.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public float Length;
+    public float Length { get; set; }
 
     /// <summary>Gets or sets the tick mark stroke width.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public float Width;
+    public float Width { get; set; }
 
     /// <summary>Gets or sets a value indicating whether to use a hairline stroke.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public bool Hairline;
+    public bool Hairline { get; set; }
 
     /// <summary>Gets or sets the tick mark color.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public Color Color;
+    public Color Color { get; set; }
 
     /// <summary>Gets or sets a value indicating whether anti-aliasing is enabled.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public bool AntiAlias;
+    public bool AntiAlias { get; set; }
 
     /// <summary>Gets or sets the tick mark line pattern.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public LinePattern Pattern = LinePattern.Solid;
+    public LinePattern Pattern { get; set; } = LinePattern.Solid;
 
     /// <summary>Renders a tick mark using the configured style.</summary>
     /// <param name="canvas">The canvas to draw on.</param>

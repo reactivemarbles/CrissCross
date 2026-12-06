@@ -1,13 +1,12 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace CrissCross.Plot;
 
 /// <summary>Renders and stores an SVG image using a Skia canvas.</summary>
-internal class SvgImage : IDisposable
+internal sealed class SvgImage : IDisposable
 {
     /// <summary>The stream containing the rendered SVG document.</summary>
     private readonly MemoryStream _stream;
@@ -40,8 +39,16 @@ internal class SvgImage : IDisposable
     public SKCanvas Canvas => _canvas ?? throw new InvalidOperationException("Canvas cannot be accessed after rendering.");
 
     /// <summary>Disposes the SVG canvas and stream.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Dispose() => Dispose(true);
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _isDisposed, 1) != 0)
+        {
+            return;
+        }
+
+        _canvas?.Dispose();
+        _stream.Dispose();
+    }
 
     /// <summary>Gets the rendered SVG document as XML.</summary>
     /// <returns>The SVG document text.</returns>
@@ -53,23 +60,5 @@ internal class SvgImage : IDisposable
 
         _canvas = null;
         return Encoding.UTF8.GetString(_stream.ToArray());
-    }
-
-    /// <summary>Releases managed resources when requested and marks this image disposed.</summary>
-    /// <param name="disposing"><see langword="true"/> to dispose managed resources.</param>
-    protected virtual void Dispose(bool disposing)
-    {
-        if (Interlocked.Exchange(ref _isDisposed, 1) != 0)
-        {
-            return;
-        }
-
-        if (!disposing)
-        {
-            return;
-        }
-
-        _canvas?.Dispose();
-        _stream.Dispose();
     }
 }

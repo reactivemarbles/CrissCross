@@ -9,22 +9,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("PixelPadding: {Horizontal}")]
 public struct PixelPadding : IEquatable<PixelPadding>
 {
-    /// <summary>Gets or sets the left padding.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public float Left;
-
-    /// <summary>Gets or sets the right padding.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public float Right;
-
-    /// <summary>Gets or sets the bottom padding.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public float Bottom;
-
-    /// <summary>Gets or sets the top padding.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public float Top;
-
     /// <summary>Initializes a new instance of the <see cref="PixelPadding"/> struct with equal padding on all sides.</summary>
     /// <param name="padding">The padding amount.</param>
     public PixelPadding(float padding)
@@ -72,6 +56,18 @@ public struct PixelPadding : IEquatable<PixelPadding>
 
     /// <summary>Gets zero padding on every edge.</summary>
     public static PixelPadding Zero => new();
+
+    /// <summary>Gets or sets the left padding.</summary>
+    public float Left { get; set; }
+
+    /// <summary>Gets or sets the right padding.</summary>
+    public float Right { get; set; }
+
+    /// <summary>Gets or sets the bottom padding.</summary>
+    public float Bottom { get; set; }
+
+    /// <summary>Gets or sets the top padding.</summary>
+    public float Top { get; set; }
 
     /// <summary>Gets the total horizontal padding.</summary>
     public readonly float Horizontal => Left + Right;

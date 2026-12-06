@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\ReactiveShim.props" />
 
   <PropertyGroup>
@@ -19,7 +19,7 @@
     <_ReactiveMarkupSource Include="..\CrissCross.WPF.Plot\**\*.xaml"
                            Exclude="..\CrissCross.WPF.Plot\bin\**;..\CrissCross.WPF.Plot\obj\**"
                            Link="%(RecursiveDir)%(Filename)%(Extension)" />
-    <Page Include="@(_ReactiveMarkupSource->'$(IntermediateOutputPath)ReactiveMarkup\%(Link)')" />
+    <Page Include="@(_ReactiveMarkupSource->'$(IntermediateOutputPath)$(_ReactiveMarkupOutputSubdirectory)\%(Link)')" />
   </ItemGroup>
 
   <ItemGroup>

@@ -333,9 +333,8 @@ public static class Descriptive
     /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The mean, or NaN when no non-NaN values remain.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
-    public static double NanMean(double[, ] values, uint row = 0, uint? column = null)
+    public static double NanMean(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
         return NanMean(vector);
@@ -358,16 +357,12 @@ public static class Descriptive
     }
 
     /// <summary>Returns the sample variance of a row or column, ignoring NaN values.</summary>
-    /// <typeparam name="T">The unused generic type placeholder retained for overload compatibility.</typeparam>
     /// <param name="values">The two-dimensional values.</param>
     /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The sample variance, or NaN when fewer than two values remain.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST1452", Justification = "The generic parameter is retained for compatibility with the overload family.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The generic parameter is retained for compatibility and cannot be inferred from a double[,] overload.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
-    public static double NanVariance<T>(double[, ] values, uint row = 0, uint? column = null)
+    public static double NanVariance(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
         return Variance(RemoveNaN(vector));
@@ -390,16 +385,12 @@ public static class Descriptive
     }
 
     /// <summary>Returns the population variance of a row or column, ignoring NaN values.</summary>
-    /// <typeparam name="T">The unused generic type placeholder retained for overload compatibility.</typeparam>
     /// <param name="values">The two-dimensional values.</param>
     /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The population variance, or NaN when fewer than two values remain.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST1452", Justification = "The generic parameter is retained for compatibility with the overload family.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The generic parameter is retained for compatibility and cannot be inferred from a double[,] overload.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
-    public static double NanVarianceP<T>(double[, ] values, uint row = 0, uint? column = null)
+    public static double NanVarianceP(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
         return VarianceP(RemoveNaN(vector));
@@ -417,16 +408,12 @@ public static class Descriptive
     }
 
     /// <summary>Returns the sample standard deviation of a row or column, ignoring NaN values.</summary>
-    /// <typeparam name="T">The unused generic type placeholder retained for overload compatibility.</typeparam>
     /// <param name="values">The two-dimensional values.</param>
     /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The sample standard deviation.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST1452", Justification = "The generic parameter is retained for compatibility with the overload family.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The generic parameter is retained for compatibility and cannot be inferred from a double[,] overload.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
-    public static double NanStandardDeviation<T>(double[, ] values, uint row = 0, uint? column = null)
+    public static double NanStandardDeviation(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
         return StandardDeviation(RemoveNaN(vector));
@@ -444,16 +431,12 @@ public static class Descriptive
     }
 
     /// <summary>Returns the population standard deviation of a row or column, ignoring NaN values.</summary>
-    /// <typeparam name="T">The unused generic type placeholder retained for overload compatibility.</typeparam>
     /// <param name="values">The two-dimensional values.</param>
     /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The population standard deviation.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST1452", Justification = "The generic parameter is retained for compatibility with the overload family.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The generic parameter is retained for compatibility and cannot be inferred from a double[,] overload.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
-    public static double NanStandardDeviationP<T>(double[, ] values, uint row = 0, uint? column = null)
+    public static double NanStandardDeviationP(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
         return StandardDeviationP(RemoveNaN(vector));
@@ -471,16 +454,12 @@ public static class Descriptive
     }
 
     /// <summary>Returns the NaN-aware standard error of a row or column.</summary>
-    /// <typeparam name="T">The unused generic type placeholder retained for overload compatibility.</typeparam>
     /// <param name="values">The two-dimensional values.</param>
     /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The standard error, or NaN when no values remain.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST1452", Justification = "The generic parameter is retained for compatibility with the overload family.")]
-    [SuppressMessage("RoslynCommonAnalyzers", "SST2307", Justification = "The generic parameter is retained for compatibility and cannot be inferred from a double[,] overload.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
-    public static double NanStandardError<T>(double[, ] values, uint row = 0, uint? column = null)
+    public static double NanStandardError(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
         return NanStandardError(RemoveNaN(vector));
@@ -489,12 +468,11 @@ public static class Descriptive
     /// <summary>Transpose a multidimensional (not jagged) array.</summary>
     /// <param name="matrix">The matrix to transpose.</param>
     /// <returns>The transposed matrix.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    public static double[, ] ArrayTranspose(double[, ] matrix)
+    public static RectangularGrid<double> ArrayTranspose(RectangularGrid<double> matrix)
     {
         var rows = matrix.GetLength(0);
         var cols = matrix.GetLength(One);
-        var result = new double[cols, rows];
+        var result = new RectangularGrid<double>(cols, rows);
 
         for (int i = 0; i < rows; i++)
         {
@@ -513,9 +491,8 @@ public static class Descriptive
     /// <param name="column">The column to extract, or <see langword="null"/> to extract <paramref name="row"/>.</param>
     /// <returns>The extracted row or column.</returns>
     /// <exception cref="ArgumentException">Thrown when <paramref name="values"/> is empty.</exception>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
-    public static double[] ArrayToVector(double[, ] values, uint? row = 0, uint? column = null)
+    public static double[] ArrayToVector(RectangularGrid<double> values, uint? row = 0, uint? column = null)
     {
         if (values.GetLength(0) == 0)
         {
@@ -526,7 +503,7 @@ public static class Descriptive
         if (row is not null)
         {
             vector = new double[values.GetLength(One)];
-            Array.Copy(values, (int)row * values.GetLength(One), vector, 0, values.GetLength(One));
+            values.CopyRowTo((int)row, vector);
         }
         else if (column is not null)
         {
@@ -540,8 +517,7 @@ public static class Descriptive
     /// <param name="values">The two-dimensional values.</param>
     /// <param name="columnIndex">The zero-based column index.</param>
     /// <returns>The requested column.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    public static double[] VerticalSlice(double[, ] values, int columnIndex)
+    public static double[] VerticalSlice(RectangularGrid<double> values, int columnIndex)
     {
         var slice = new double[values.GetLength(0)];
 
@@ -556,8 +532,7 @@ public static class Descriptive
     /// <summary>Calculates the mean of each column.</summary>
     /// <param name="values">The two-dimensional values.</param>
     /// <returns>The mean for each column.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    public static double[] VerticalMean(double[, ] values)
+    public static double[] VerticalMean(RectangularGrid<double> values)
     {
         var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
@@ -571,8 +546,7 @@ public static class Descriptive
     /// <summary>Calculates the mean of each column while ignoring NaN values.</summary>
     /// <param name="values">The two-dimensional values.</param>
     /// <returns>The NaN-aware mean for each column.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    public static double[] VerticalNanMean(double[, ] values)
+    public static double[] VerticalNanMean(RectangularGrid<double> values)
     {
         var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
@@ -586,8 +560,7 @@ public static class Descriptive
     /// <summary>Calculates the sample standard deviation of each column.</summary>
     /// <param name="values">The two-dimensional values.</param>
     /// <returns>The sample standard deviation for each column.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    public static double[] VerticalStandardDeviation(double[, ] values)
+    public static double[] VerticalStandardDeviation(RectangularGrid<double> values)
     {
         var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
@@ -601,8 +574,7 @@ public static class Descriptive
     /// <summary>Calculates the NaN-aware sample standard deviation of each column.</summary>
     /// <param name="values">The two-dimensional values.</param>
     /// <returns>The NaN-aware sample standard deviation for each column.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    public static double[] VerticalNanStandardDeviation(double[, ] values)
+    public static double[] VerticalNanStandardDeviation(RectangularGrid<double> values)
     {
         var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
@@ -616,8 +588,7 @@ public static class Descriptive
     /// <summary>Calculates the standard error of each column.</summary>
     /// <param name="values">The two-dimensional values.</param>
     /// <returns>The standard error for each column.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    public static double[] VerticalStandardError(double[, ] values)
+    public static double[] VerticalStandardError(RectangularGrid<double> values)
     {
         var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)
@@ -631,8 +602,7 @@ public static class Descriptive
     /// <summary>Calculates the NaN-aware standard error of each column.</summary>
     /// <param name="values">The two-dimensional values.</param>
     /// <returns>The NaN-aware standard error for each column.</returns>
-    [SuppressMessage("Performance", "PSH1020", Justification = "The existing public API uses a rectangular double[,] and changing it would break callers.")]
-    public static double[] VerticalNanStandardError(double[, ] values)
+    public static double[] VerticalNanStandardError(RectangularGrid<double> values)
     {
         var result = new double[values.GetLength(1)];
         for (int column = 0; column < result.Length; column++)

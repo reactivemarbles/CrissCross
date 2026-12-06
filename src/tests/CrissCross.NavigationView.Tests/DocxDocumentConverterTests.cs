@@ -42,7 +42,7 @@ public sealed class DocxDocumentConverterTests
     {
         var bytes = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "WordNativeSample.docx"));
         var html = DocxDocumentConverter.ToHtml(bytes);
-        var document = new HtmlParser().ParseDocument(html);
+        var document = await new HtmlParser().ParseDocumentAsync(html);
         await Assert.That(document.Body!.TextContent).Contains("日本語");
         await Assert.That(html).Contains("Times New Roman");
         await Assert.That(html).Contains("Consolas");
@@ -70,7 +70,7 @@ public sealed class DocxDocumentConverterTests
         await Assert.That(CountElements(xml, Word + "drawing")).IsEqualTo(1);
         await Assert.That(CountElements(xml, Word + "pageBreakBefore")).IsEqualTo(1);
         await Assert.That(ReadPart(bytes, "word/_rels/document.xml.rels").ToString()).Contains("https://example.com");
-        var imported = new HtmlParser().ParseDocument(DocxDocumentConverter.ToHtml(bytes));
+        var imported = await new HtmlParser().ParseDocumentAsync(DocxDocumentConverter.ToHtml(bytes));
         await Assert.That(imported.Body!.TextContent).Contains("日本語 😀 café styledlink");
         await Assert.That(imported.QuerySelector("img")?.GetAttribute("src")).IsEqualTo(ImageData);
         await Assert.That(imported.QuerySelector("a")?.GetAttribute("href")).IsEqualTo("https://example.com");
@@ -89,7 +89,7 @@ public sealed class DocxDocumentConverterTests
         var xml = ReadPart(bytes, DocumentPart);
         await Assert.That(CountElements(xml, Word + "tbl")).IsEqualTo(TwoElements);
         await Assert.That(CountElements(xml, Word + "vMerge")).IsEqualTo(TwoElements);
-        var imported = new HtmlParser().ParseDocument(DocxDocumentConverter.ToHtml(bytes));
+        var imported = await new HtmlParser().ParseDocumentAsync(DocxDocumentConverter.ToHtml(bytes));
         await Assert.That(imported.QuerySelectorAll("table").Length).IsEqualTo(TwoElements);
         await Assert.That(imported.QuerySelector("td[rowspan]")?.GetAttribute("rowspan")).IsEqualTo("2");
         await Assert.That(imported.QuerySelector("td[colspan]")?.GetAttribute("colspan")).IsEqualTo("2");
@@ -108,7 +108,7 @@ public sealed class DocxDocumentConverterTests
         await Assert.That(CountElements(xml, Word + "numPr")).IsEqualTo(ThreeElements);
         var numbering = ReadPart(bytes, "word/numbering.xml");
         await Assert.That(HasAttributeValue(numbering, Word + "numFmt", Word + "val", "bullet")).IsTrue();
-        var imported = new HtmlParser().ParseDocument(DocxDocumentConverter.ToHtml(bytes));
+        var imported = await new HtmlParser().ParseDocumentAsync(DocxDocumentConverter.ToHtml(bytes));
         await Assert.That(imported.QuerySelector("ol ul li")?.TextContent).IsEqualTo("nested");
         await Assert.That(imported.Body!.TextContent).IsEqualTo("firstnestedsecond");
     }

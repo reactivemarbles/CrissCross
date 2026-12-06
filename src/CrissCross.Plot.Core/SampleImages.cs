@@ -65,10 +65,6 @@ public static class SampleImages
 
     /// <summary>Creates a colorized sample image of the Mona Lisa.</summary>
     /// <returns>The generated sample image.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "PerformanceSharp",
-        "PSH1020",
-        Justification = "SampleData.MonaLisa exposes a rectangular array as public API; preserving that shape avoids a breaking API change and an extra conversion allocation.")]
     public static Image MonaLisa()
     {
         var data = SampleData.MonaLisa();
@@ -166,15 +162,11 @@ public static class SampleImages
     /// <param name="height">The image height in pixels.</param>
     /// <param name="seed">The seed used to generate repeatable noise.</param>
     /// <returns>The generated noise image.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "PerformanceSharp",
-        "PSH1020",
-        Justification = "The Image API consumes rectangular pixel arrays; retaining this representation avoids a full-array conversion allocation.")]
     public static Image NoiseGrayscale(int width, int height, int seed)
     {
         RandomDataGenerator gen = new(seed);
 
-        var noise = new byte[height, width];
+        var noise = new RectangularGrid<byte>(height, width);
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)

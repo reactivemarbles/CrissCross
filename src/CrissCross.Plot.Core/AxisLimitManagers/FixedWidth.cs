@@ -10,8 +10,7 @@ namespace CrissCross.Plot.AxisLimitManagers;
 public class FixedWidth : IAxisLimitManager
 {
     /// <summary>Gets or sets the fraction of the data span used to expand the vertical axis.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is part of the existing API; changing it to a property would be binary-breaking.")]
-    public double ExpandFractionY = 0.5;
+    public double ExpandFractionY { get; set; } = 0.5;
 
     /// <summary>Gets the horizontal range occupied by the data.</summary>
     /// <param name="viewRangeX">The current horizontal view range.</param>

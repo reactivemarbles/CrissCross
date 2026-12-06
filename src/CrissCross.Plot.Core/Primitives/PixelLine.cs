@@ -9,22 +9,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("PixelLine: {XSpan}")]
 public readonly struct PixelLine : IEquatable<PixelLine>
 {
-    /// <summary>Gets the start X coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly float X1;
-
-    /// <summary>Gets the end X coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly float X2;
-
-    /// <summary>Gets the start Y coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly float Y1;
-
-    /// <summary>Gets the end Y coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly float Y2;
-
     /// <summary>The conversion factor from radians to degrees.</summary>
     private const float RadiansToDegrees = 180;
 
@@ -54,6 +38,18 @@ public readonly struct PixelLine : IEquatable<PixelLine>
         X2 = px2.X;
         Y2 = px2.Y;
     }
+
+    /// <summary>Gets the start X coordinate.</summary>
+    public float X1 { get; }
+
+    /// <summary>Gets the end X coordinate.</summary>
+    public float X2 { get; }
+
+    /// <summary>Gets the start Y coordinate.</summary>
+    public float Y1 { get; }
+
+    /// <summary>Gets the end Y coordinate.</summary>
+    public float Y2 { get; }
 
     /// <summary>Gets the horizontal span.</summary>
     public float XSpan => X2 - X1;

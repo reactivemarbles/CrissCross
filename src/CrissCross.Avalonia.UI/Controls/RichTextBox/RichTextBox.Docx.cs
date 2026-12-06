@@ -34,7 +34,7 @@ public partial class RichTextBox
         }
 
         RichDocumentStructure.ValidateGeometry(PageSize, PagePadding);
-        var padding = FormattableString.Invariant($"{PagePadding.Left},{PagePadding.Top},{PagePadding.Right},{PagePadding.Bottom}");
+        var padding = string.Create(CultureInfo.InvariantCulture, $"{PagePadding.Left},{PagePadding.Top},{PagePadding.Right},{PagePadding.Bottom}");
         var width = PageSize.Width.ToString(CultureInfo.InvariantCulture);
         var height = PageSize.Height.ToString(CultureInfo.InvariantCulture);
         var style = document.Body?.GetAttribute("style");

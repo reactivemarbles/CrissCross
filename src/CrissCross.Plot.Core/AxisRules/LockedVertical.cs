@@ -17,25 +17,13 @@ namespace CrissCross.Plot.AxisRules;
 public class LockedVertical(IYAxis yAxis, double yMin, double yMax) : IAxisRule
 {
     /// <summary>Gets the vertical axis constrained by this rule.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public readonly IYAxis YAxis = yAxis;
+    public IYAxis YAxis { get; } = yAxis;
 
     /// <summary>Gets or sets the fixed minimum coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public double YMin = yMin;
+    public double YMin { get; set; } = yMin;
 
     /// <summary>Gets or sets the fixed maximum coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public double Max = yMax;
+    public double Max { get; set; } = yMax;
 
     /// <summary>Applies this rule by setting the vertical axis range.</summary>
     /// <param name="rp">The render pack containing the plot state.</param>

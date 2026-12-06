@@ -129,7 +129,7 @@ public abstract class YAxisBase : AxisBase, IYAxis
     /// <param name="size">The axis panel width.</param>
     /// <param name="offset">The distance from the data rectangle.</param>
     /// <returns>The left axis panel rectangle.</returns>
-    private PixelRect GetPanelRectangleLeft(PixelRect dataRect, float size, float offset) => new(
+    private static PixelRect GetPanelRectangleLeft(PixelRect dataRect, float size, float offset) => new(
             left: dataRect.Left - offset - size,
             right: dataRect.Left - offset,
             bottom: dataRect.Bottom,
@@ -140,7 +140,7 @@ public abstract class YAxisBase : AxisBase, IYAxis
     /// <param name="size">The axis panel width.</param>
     /// <param name="offset">The distance from the data rectangle.</param>
     /// <returns>The right axis panel rectangle.</returns>
-    private PixelRect GetPanelRectangleRight(PixelRect dataRect, float size, float offset) => new(
+    private static PixelRect GetPanelRectangleRight(PixelRect dataRect, float size, float offset) => new(
             left: dataRect.Right + offset,
             right: dataRect.Right + offset + size,
             bottom: dataRect.Bottom,

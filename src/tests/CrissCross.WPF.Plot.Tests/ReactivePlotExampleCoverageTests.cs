@@ -91,7 +91,7 @@ public sealed class ReactivePlotExampleCoverageTests
     /// <exception cref="FileNotFoundException">Thrown when <c>!File.Exists(path)</c>.</exception>
     private static string ReadRepositoryFile(params string[] relativeSegments)
     {
-        var path = Path.GetFullPath(Path.Combine(SourceRoot, "..", Path.Combine(relativeSegments)));
+        var path = Path.GetFullPath(Path.Combine([SourceRoot, "..", .. relativeSegments]));
         if (!File.Exists(path))
         {
             throw new FileNotFoundException($"Expected repository file was not found: {path}", path);
@@ -106,7 +106,7 @@ public sealed class ReactivePlotExampleCoverageTests
     /// <exception cref="FileNotFoundException">Thrown when <c>!File.Exists(path)</c>.</exception>
     private static string ReadSource(params string[] relativeSegments)
     {
-        var path = Path.Combine(SourceRoot, Path.Combine(relativeSegments));
+        var path = Path.Combine([SourceRoot, .. relativeSegments]);
         if (!File.Exists(path))
         {
             throw new FileNotFoundException($"Expected source file was not found: {path}", path);

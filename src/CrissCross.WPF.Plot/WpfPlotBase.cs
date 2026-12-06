@@ -30,8 +30,7 @@ public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotContro
     static WpfPlotBase() => DefaultStyleKeyProperty.OverrideMetadata(typeof(WpfPlotBase), new FrameworkPropertyMetadata(typeof(WpfPlotBase)));
 
     /// <summary>Initializes a new instance of the <see cref="WpfPlotBase"/> class.</summary>
-    [SuppressMessage("Design", "SST1428:Use protected constructors in abstract classes", Justification = "Preserve the existing public constructor's accessibility.")]
-    public WpfPlotBase()
+    protected WpfPlotBase()
     {
         Plot = new() { PlotControl = this };
         Multiplot = new Multiplot(Plot);

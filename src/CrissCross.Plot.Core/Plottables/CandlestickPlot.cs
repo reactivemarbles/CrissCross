@@ -8,10 +8,6 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("CandlestickPlot: {IsVisible}")]
 public class CandlestickPlot(IOHLCSource data) : IPlottable
 {
-    /// <summary>Gets or sets the candle width as a fraction of its time span.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained public field for source and binary compatibility.")]
-    public double SymbolWidth = .8;
-
     /// <summary>The multiplier used to calculate half-widths.</summary>
     private const double Half = 0.5;
 
@@ -20,6 +16,9 @@ public class CandlestickPlot(IOHLCSource data) : IPlottable
 
     /// <summary>The tolerance for comparing candle positions in pixels.</summary>
     private const float PixelComparisonTolerance = 0.001F;
+
+    /// <summary>Gets or sets the candle width as a fraction of its time span.</summary>
+    public double SymbolWidth { get; set; } = .8;
 
     /// <summary>Gets or sets whether this plot is visible.</summary>
     public bool IsVisible { get; set; } = true;

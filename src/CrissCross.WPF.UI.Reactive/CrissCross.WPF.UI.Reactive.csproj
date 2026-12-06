@@ -23,7 +23,7 @@
     <_ReactiveMarkupSource Include="..\CrissCross.WPF.UI\**\*.xaml"
                            Exclude="..\CrissCross.WPF.UI\bin\**;..\CrissCross.WPF.UI\obj\**;..\CrissCross.WPF.UI\Controls\AppBarButton\Assets\AppBar\**"
                            Link="%(RecursiveDir)%(Filename)%(Extension)" />
-    <Page Include="@(_ReactiveMarkupSource->'$(IntermediateOutputPath)ReactiveMarkup\%(Link)')" />
+    <Page Include="@(_ReactiveMarkupSource->'$(IntermediateOutputPath)$(_ReactiveMarkupOutputSubdirectory)\%(Link)')" />
     <AdditionalFiles Include="..\CrissCross.WPF.UI\Controls\Symbols\*.symbols"
                      Link="Controls\Symbols\%(Filename)%(Extension)" />
   </ItemGroup>

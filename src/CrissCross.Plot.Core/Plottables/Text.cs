@@ -9,9 +9,8 @@ public class Text : LabelStyleProperties, IPlottable
 {
     /// <summary>Gets or sets the obsolete label-style field.</summary>
     [Obsolete("Interact properties in this class (e.g., LabelFontColor) or properties of LabelStyle", true)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as an obsolete public field for API compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "Retained as an obsolete public field for API compatibility.")]
-    public readonly LabelStyle Label = null!;
+    public LabelStyle Label { get; } = null!;
 
     /// <summary>Gets or sets the text location in plot coordinates.</summary>
     public Coordinates Location { get; set; }

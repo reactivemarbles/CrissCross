@@ -9,13 +9,6 @@ namespace CrissCross.Plot.Interactivity.UserActionResponses;
 [System.Diagnostics.DebuggerDisplay("DoubleClickResponse: {MouseButton}")]
 public class DoubleClickResponse(MouseButton button, Action<IPlotControl, Pixel> action) : IUserActionResponse
 {
-    /// <summary>
-    /// Consecutive clicks are only considered a double-click if the time between the first
-    /// click mouse down and second click mouse up does not exceed this value.
-    /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained as a public field for compatibility with existing callers.")]
-    public TimeSpan MaximumTimeBetweenClicks = TimeSpan.FromMilliseconds(DefaultMaximumTimeBetweenClicksMilliseconds);
-
     /// <summary>The default maximum interval between double-clicks, in milliseconds.</summary>
     private const int DefaultMaximumTimeBetweenClicksMilliseconds = 500;
 
@@ -24,6 +17,12 @@ public class DoubleClickResponse(MouseButton button, Action<IPlotControl, Pixel>
 
     /// <summary>The timestamp of the prior mouse-down event.</summary>
     private DateTime _previousMouseDownTime = DateTime.MinValue;
+
+    /// <summary>
+    /// Gets or sets consecutive clicks are only considered a double-click if the time between the first
+    /// click mouse down and second click mouse up does not exceed this value.
+    /// </summary>
+    public TimeSpan MaximumTimeBetweenClicks { get; set; } = TimeSpan.FromMilliseconds(DefaultMaximumTimeBetweenClicksMilliseconds);
 
     /// <summary>Gets the mouse button monitored for double-clicks.</summary>
     public MouseButton MouseButton { get; } = button;

@@ -12,12 +12,11 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("SubplotCollection: {Count}")]
 public class SubplotCollection
 {
-    /// <summary>Gets or sets the action invoked after a plot is added.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public Action<List<Plot>> PlotAddedAction = CopyStyleOntoLastPlot;
-
     /// <summary>The plots managed by this collection.</summary>
     private readonly List<Plot> _plots = [];
+
+    /// <summary>Gets or sets the action invoked after a plot is added.</summary>
+    public Action<List<Plot>> PlotAddedAction { get; set; } = CopyStyleOntoLastPlot;
 
     /// <summary>Gets the number of plots in the collection.</summary>
     public int Count => _plots.Count;

@@ -13,22 +13,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("PixelRect: {HorizontalCenter}")]
 public readonly struct PixelRect : IEquatable<PixelRect>
 {
-    /// <summary>Gets the left edge of the rectangle.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp.Maintainability", "SST1401", Justification = "Public readonly fields are retained for binary and source compatibility.")]
-    public readonly float Left;
-
-    /// <summary>Gets the right edge of the rectangle.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp.Maintainability", "SST1401", Justification = "Public readonly fields are retained for binary and source compatibility.")]
-    public readonly float Right;
-
-    /// <summary>Gets the bottom edge of the rectangle.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp.Maintainability", "SST1401", Justification = "Public readonly fields are retained for binary and source compatibility.")]
-    public readonly float Bottom;
-
-    /// <summary>Gets the top edge of the rectangle.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp.Maintainability", "SST1401", Justification = "Public readonly fields are retained for binary and source compatibility.")]
-    public readonly float Top;
-
     /// <summary>Divisor used to calculate rectangle midpoints.</summary>
     private const float CenterDivisor = 2F;
 
@@ -171,6 +155,18 @@ public readonly struct PixelRect : IEquatable<PixelRect>
 
     /// <summary>Gets the rectangle whose edges are all not-a-number values.</summary>
     public static PixelRect NaN => new(Pixel.NaN, PixelSize.NaN);
+
+    /// <summary>Gets the left edge of the rectangle.</summary>
+    public float Left { get; }
+
+    /// <summary>Gets the right edge of the rectangle.</summary>
+    public float Right { get; }
+
+    /// <summary>Gets the bottom edge of the rectangle.</summary>
+    public float Bottom { get; }
+
+    /// <summary>Gets the top edge of the rectangle.</summary>
+    public float Top { get; }
 
     /// <summary>Gets the horizontal coordinate of the rectangle's center.</summary>
     public float HorizontalCenter => (Left + Right) / CenterDivisor;

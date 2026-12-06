@@ -10,10 +10,6 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("Bracket: {IsVisible}")]
 public class Bracket : IPlottable
 {
-    /// <summary>Gets or sets the pixel size of the bracket edges and label stub.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained public field for source and binary compatibility.")]
-    public float EdgeLength = 5;
-
     /// <summary>The fraction used to find the midpoint of the bracket base.</summary>
     private const float Half = 0.5F;
 
@@ -28,6 +24,9 @@ public class Bracket : IPlottable
 
     /// <summary>The end angle of the upside-down text range.</summary>
     private const float UprightRangeEndDegrees = 270;
+
+    /// <summary>Gets or sets the pixel size of the bracket edges and label stub.</summary>
+    public float EdgeLength { get; set; } = 5;
 
     /// <summary>Gets or sets whether this bracket is visible.</summary>
     public bool IsVisible { get; set; } = true;

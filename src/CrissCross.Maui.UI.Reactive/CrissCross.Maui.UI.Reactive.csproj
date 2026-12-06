@@ -43,7 +43,7 @@
              LinkBase="CrissCross.Maui.UI" />
     <_ReactiveMarkupSource Include="..\CrissCross.Maui.UI\Resources\Styles\*.xaml"
                            Link="Resources\Styles\%(Filename)%(Extension)" />
-    <MauiXaml Include="@(_ReactiveMarkupSource->'$(IntermediateOutputPath)ReactiveMarkup\%(Link)')"
+    <MauiXaml Include="@(_ReactiveMarkupSource->'$(IntermediateOutputPath)$(_ReactiveMarkupOutputSubdirectory)\%(Link)')"
               Link="%(Link)" />
   </ItemGroup>
 

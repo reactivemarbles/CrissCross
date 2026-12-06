@@ -39,14 +39,10 @@ public static class RectangularGrid
     /// <param name="fixContourDirections">Whether to orient closed contours from the top and open contours from the left.</param>
     /// <returns>The contour lines, grouped by the order of the requested Z levels.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1020",
-        Justification = "The rectangular multidimensional array is part of the established public API; converting it to a jagged array would change the API and require callers to copy their data.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Style",
         "SST2309",
         Justification = "The optional default is part of the established public API and must remain for source compatibility.")]
-    public static List<ContourLine> GetContourLines(Coordinates3d[, ] coordinateGrid, double[] zs, bool fixContourDirections = true)
+    public static List<ContourLine> GetContourLines(RectangularGrid<Coordinates3d> coordinateGrid, double[] zs, bool fixContourDirections = true)
     {
         var gridWidth = coordinateGrid.GetLength(1);
         List<ContourLine> result = [];
@@ -101,11 +97,7 @@ public static class RectangularGrid
     /// <param name="coordinateGrid">The coordinates and Z values arranged by row and column.</param>
     /// <param name="z">The contour level.</param>
     /// <returns>The edge lines produced by the non-empty grid cells.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1020",
-        Justification = "The rectangular multidimensional array is passed through unchanged from the established public API; conversion would require copying the grid.")]
-    private static IEnumerable<EdgeLine> MarchingSquares(Coordinates3d[, ] coordinateGrid, double z)
+    private static IEnumerable<EdgeLine> MarchingSquares(RectangularGrid<Coordinates3d> coordinateGrid, double z)
     {
         var gridWidth = coordinateGrid.GetLength(1);
         for (var j = 0; j < coordinateGrid.GetLength(0) - 1; j++)
@@ -128,11 +120,7 @@ public static class RectangularGrid
     /// <param name="j">The row of the cell's lower-left vertex.</param>
     /// <returns>The cell's edge lines, or <see langword="null"/> for an empty cell.</returns>
     /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1020",
-        Justification = "Internal helpers preserve the established rectangular-grid API without allocating a jagged copy.")]
-    private static EdgeLine? CreateCellEdgeLine(Coordinates3d[, ] coordinateGrid, double z, int i, int j)
+    private static EdgeLine? CreateCellEdgeLine(RectangularGrid<Coordinates3d> coordinateGrid, double z, int i, int j)
     {
         Vertex lowerLeft = new(i, j);
         Vertex upperLeft = new(i, j + 1);
@@ -173,11 +161,7 @@ public static class RectangularGrid
     /// <param name="upperRight">The cell's upper-right vertex.</param>
     /// <param name="upperLeft">The cell's upper-left vertex.</param>
     /// <returns>The case index for the cell.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1020",
-        Justification = "Internal helpers preserve the established rectangular-grid API without allocating a jagged copy.")]
-    private static int GetCellIndex(Coordinates3d[, ] coordinateGrid, double z, Vertex lowerLeft, Vertex lowerRight, Vertex upperRight, Vertex upperLeft)
+    private static int GetCellIndex(RectangularGrid<Coordinates3d> coordinateGrid, double z, Vertex lowerLeft, Vertex lowerRight, Vertex upperRight, Vertex upperLeft)
     {
         var index = 0;
         if (coordinateGrid[lowerLeft.j, lowerLeft.i].Z > z)
@@ -214,11 +198,7 @@ public static class RectangularGrid
     /// <param name="upperRight">The cell's upper-right vertex.</param>
     /// <param name="upperLeft">The cell's upper-left vertex.</param>
     /// <returns>The resolved saddle-case index.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1020",
-        Justification = "Internal helpers preserve the established rectangular-grid API without allocating a jagged copy.")]
-    private static int ResolveSaddleCase(Coordinates3d[, ] coordinateGrid, double z, int index, Vertex lowerLeft, Vertex lowerRight, Vertex upperRight, Vertex upperLeft)
+    private static int ResolveSaddleCase(RectangularGrid<Coordinates3d> coordinateGrid, double z, int index, Vertex lowerLeft, Vertex lowerRight, Vertex upperRight, Vertex upperLeft)
     {
         var midpoint = coordinateGrid[lowerLeft.j, lowerLeft.i].Z
                        + coordinateGrid[lowerRight.j, lowerRight.i].Z

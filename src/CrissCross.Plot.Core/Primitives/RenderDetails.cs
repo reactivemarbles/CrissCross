@@ -5,116 +5,8 @@ namespace CrissCross.Plot;
 
 /// <summary>Details about a completed render.</summary>
 [System.Diagnostics.DebuggerDisplay("RenderDetails: {AxisLimitsChanged}")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage(
-    "PerformanceSharp",
-    "PSH1005",
-    Justification = "Field-by-field value equality would change existing ValueType.Equals semantics for reference-valued collections and caller-supplied arrays.")]
-public readonly struct RenderDetails
+public readonly record struct RenderDetails
 {
-    /// <summary>Size of the plot image in pixel units</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    public readonly PixelRect FigureRect;
-
-    /// <summary>Size of the data area of the plot in pixel units</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    public readonly PixelRect DataRect;
-
-    /// <summary>Distance between the data area and the edge of the figure</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1456",
-        Justification = "RenderDetails is a readonly struct, so C# requires its instance fields to be readonly.")]
-    public readonly PixelPadding Padding;
-
-    /// <summary>Total time required to render this image</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    public readonly TimeSpan Elapsed;
-
-    /// <summary>Time the render was completed</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST2016",
-        Justification = "Changing the public field type from DateTime to DateTimeOffset would break the existing API.")]
-    public readonly DateTime Timestamp;
-
-    /// <summary>Each step of the render and how long it took to execute</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST2322",
-        Justification = "Changing this public array to a read-only collection would alter the existing caller-visible API.")]
-    public readonly (string ActionName, TimeSpan Duration)[] TimedActions;
-
-    /// <summary>Axis limits of the primary axes for this render</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    public readonly AxisLimits AxisLimits;
-
-    /// <summary>Axis limits of the primary axes for the previous render</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    public readonly AxisLimits PreviousAxisLimits;
-
-    /// <summary>Axis limits for every axis</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST2322",
-        Justification = "Changing this public dictionary to a read-only collection would alter the existing caller-visible API.")]
-    public readonly Dictionary<IAxis, CoordinateRange> AxisLimitsByAxis;
-
-    /// <summary>Axis limits of all axes from the previous render</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST2322",
-        Justification = "Changing this public dictionary to a read-only collection would alter the existing caller-visible API.")]
-    public readonly Dictionary<IAxis, CoordinateRange> PreviousAxisLimitsByAxis;
-
-    /// <summary>Arrangement of all panels</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    public readonly Layout Layout;
-
-    /// <summary>The number of total renders including this one</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Replacing this public field with a property would break the existing binary API.")]
-    public readonly int Count;
-
     /// <summary>Initializes a new instance of the <see cref="RenderDetails"/> class.</summary>
     /// <param name="rp">The render pack containing the completed render data.</param>
     /// <param name="actionTimes">The render actions and their elapsed times.</param>
@@ -148,6 +40,58 @@ public readonly struct RenderDetails
         AxisLimitsChanged = AxisLimitsChangedChecker();
         SizeChanged = !DataRect.Equals(lastRender.DataRect);
     }
+
+    /// <summary>Gets size of the plot image in pixel units.</summary>
+    public PixelRect FigureRect { get; }
+
+    /// <summary>Gets size of the data area of the plot in pixel units.</summary>
+    public PixelRect DataRect { get; }
+
+    /// <summary>Gets the distance between the data area and the edge of the figure.</summary>
+    public PixelPadding Padding { get; }
+
+    /// <summary>Gets total time required to render this image.</summary>
+    public TimeSpan Elapsed { get; }
+
+    /// <summary>Gets the time the render was completed.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST2016",
+        Justification = "Changing the public field type from DateTime to DateTimeOffset would break the existing API.")]
+    public DateTime Timestamp { get; }
+
+    /// <summary>Gets each step of the render and how long it took to execute.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST2322",
+        Justification = "Changing this public array to a read-only collection would alter the existing caller-visible API.")]
+    public (string ActionName, TimeSpan Duration)[] TimedActions { get; }
+
+    /// <summary>Gets axis limits of the primary axes for this render.</summary>
+    public AxisLimits AxisLimits { get; }
+
+    /// <summary>Gets axis limits of the primary axes for the previous render.</summary>
+    public AxisLimits PreviousAxisLimits { get; }
+
+    /// <summary>Gets axis limits for every axis.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST2322",
+        Justification = "Changing this public dictionary to a read-only collection would alter the existing caller-visible API.")]
+    public Dictionary<IAxis, CoordinateRange> AxisLimitsByAxis { get; }
+
+    /// <summary>Gets axis limits of all axes from the previous render.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST2322",
+        Justification = "Changing this public dictionary to a read-only collection would alter the existing caller-visible API.")]
+    public Dictionary<IAxis, CoordinateRange> PreviousAxisLimitsByAxis { get; }
+
+    /// <summary>Gets arrangement of all panels.</summary>
+    public Layout Layout { get; }
+
+    /// <summary>Gets the number of total renders including this one.</summary>
+    public int Count { get; }
 
     /// <summary>Gets a value indicating whether axis limits changed since the preceding render.</summary>
     public bool AxisLimitsChanged { get; }
@@ -260,13 +204,12 @@ public readonly struct RenderDetails
                 continue;
             }
 
-            if (!PreviousAxisLimitsByAxis.ContainsKey(axis))
+            if (!PreviousAxisLimitsByAxis.TryGetValue(axis, out var rangeBefore))
             {
                 return true;
             }
 
             var rangeNow = AxisLimitsByAxis[axis];
-            var rangeBefore = PreviousAxisLimitsByAxis[axis];
             if (rangeNow != rangeBefore)
             {
                 return true;

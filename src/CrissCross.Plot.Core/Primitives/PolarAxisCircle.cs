@@ -12,7 +12,7 @@ public class PolarAxisCircle(double radius) : IHasLine
     public double Radius { get; set; } = radius;
 
     /// <summary>Gets or sets the center of the circle.</summary>
-    public Coordinates Origin { get; set; } = new();
+    public Coordinates Origin { get; set; }
 
     /// <summary>Gets or sets the starting angle of the circle arc.</summary>
     public Angle StartAngle { get; set; } = Angle.FromDegrees(0);

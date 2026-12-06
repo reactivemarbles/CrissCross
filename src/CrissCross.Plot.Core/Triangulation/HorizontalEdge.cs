@@ -5,7 +5,7 @@ namespace CrissCross.Plot.Triangulation;
 
 /// <summary>Represents a horizontal edge in a rectangular coordinate grid.</summary>
 [System.Diagnostics.DebuggerDisplay("HorizontalEdge: {First}")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1020", Justification = "The rectangular grid parameter is part of the established public interpolation API.")]
+
 public class HorizontalEdge : IEdge
 {
     /// <summary>Initializes a new instance of the <see cref="HorizontalEdge"/> class.</summary>
@@ -39,7 +39,7 @@ public class HorizontalEdge : IEdge
     }
 
     /// <inheritdoc/>
-    public Coordinates Interpolate(Coordinates3d[, ] coordinateGrid, double z)
+    public Coordinates Interpolate(RectangularGrid<Coordinates3d> coordinateGrid, double z)
     {
         var first = coordinateGrid[First.j, First.i];
         var second = coordinateGrid[First.j, First.i + 1];

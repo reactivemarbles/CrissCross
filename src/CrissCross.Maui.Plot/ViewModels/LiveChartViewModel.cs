@@ -4,9 +4,9 @@
 
 using System.Runtime.CompilerServices;
 #if REACTIVE_SHIM
-using CP.Reactive.Collections;
+using ReactiveList.Reactive.Collections;
 #else
-using CP.Primitives.Collections;
+using ReactiveList.Collections;
 #endif
 using CrissCross.Plot;
 using CrissCross.Plot.Palettes;

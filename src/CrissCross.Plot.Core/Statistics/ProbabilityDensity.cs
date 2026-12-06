@@ -7,14 +7,6 @@ namespace CrissCross.Plot.Statistics;
 [System.Diagnostics.DebuggerDisplay("ProbabilityDensity: {Mean}")]
 public class ProbabilityDensity
 {
-    /// <summary>Gets the mean of the distribution.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly double Mean;
-
-    /// <summary>Gets the standard deviation of the distribution.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly double StDev;
-
     /// <summary>The multiplier used by the Gaussian exponent.</summary>
     private const double GaussianExponentMultiplier = -0.5;
 
@@ -36,6 +28,12 @@ public class ProbabilityDensity
         Mean = mean;
         StDev = stDev;
     }
+
+    /// <summary>Gets the mean of the distribution.</summary>
+    public double Mean { get; }
+
+    /// <summary>Gets the standard deviation of the distribution.</summary>
+    public double StDev { get; }
 
     /// <summary>Calculates the density at an X coordinate.</summary>
     /// <param name="x">The coordinate at which to calculate the density.</param>

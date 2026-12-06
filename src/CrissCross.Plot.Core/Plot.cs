@@ -10,26 +10,8 @@ namespace CrissCross.Plot;
 
 /// <summary>Owns the plottables, axes, layout, and rendering state for a figure.</summary>
 [System.Diagnostics.DebuggerDisplay("Plot: {PlottableList}")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage(
-    "StyleSharp",
-    "SST2300",
-    Justification = "Adding a protected Dispose(bool) member could conflict with existing derived types; preserve the established IDisposable contract.")]
 public class Plot : IDisposable
 {
-    /// <summary>Style for the background of the entire figure.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp.Maintainability",
-        "SST1401",
-        Justification = "This public field is part of the established API; changing it to a property would be binary-breaking.")]
-    public BackgroundStyle FigureBackground = new() { Color = Colors.White };
-
-    /// <summary>Style for the data area within the axis frames.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp.Maintainability",
-        "SST1401",
-        Justification = "This public field is part of the established API; changing it to a property would be binary-breaking.")]
-    public BackgroundStyle DataBackground = new() { Color = Colors.Transparent };
-
     /// <summary>Initializes a new instance of the <see cref="Plot"/> class.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
@@ -45,6 +27,12 @@ public class Plot : IDisposable
         Layout = new(this);
         ZoomRectangle = new Plottables.ZoomRectangle(this);
     }
+
+    /// <summary>Gets or sets style for the background of the entire figure.</summary>
+    public BackgroundStyle FigureBackground { get; set; } = new() { Color = Colors.White };
+
+    /// <summary>Gets or sets style for the data area within the axis frames.</summary>
+    public BackgroundStyle DataBackground { get; set; } = new() { Color = Colors.Transparent };
 
     /// <summary>Gets the plottables in their rendering order.</summary>
     public List<IPlottable> PlottableList { get; } = [];
@@ -132,18 +120,7 @@ public class Plot : IDisposable
     /// <summary>Disposes the resources owned by this plot.</summary>
     public void Dispose()
     {
-        DataBackground?.Dispose();
-        FigureBackground?.Dispose();
-
-        foreach (var plottable in PlottableList)
-        {
-            if (plottable is IDisposable disposablePlottable)
-            {
-                disposablePlottable.Dispose();
-            }
-        }
-
-        PlottableList.Clear();
+        Dispose(true);
         GC.SuppressFinalize(this);
     }
 
@@ -978,4 +955,27 @@ public class Plot : IDisposable
     /// <summary>Gets the single-precision scale factor used by pixel-coordinate conversion.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1201", Justification = "This internal helper follows the public members to satisfy accessibility ordering.")]
     internal float ScaleFactorF { get; private set; } = 1.0F;
+
+    /// <summary>Disposes the managed resources owned by this plot.</summary>
+    /// <param name="disposing"><see langword="true"/> to dispose managed resources.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!disposing)
+        {
+            return;
+        }
+
+        DataBackground?.Dispose();
+        FigureBackground?.Dispose();
+
+        foreach (var plottable in PlottableList)
+        {
+            if (plottable is IDisposable disposablePlottable)
+            {
+                disposablePlottable.Dispose();
+            }
+        }
+
+        PlottableList.Clear();
+    }
 }

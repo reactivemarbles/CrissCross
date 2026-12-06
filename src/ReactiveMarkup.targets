@@ -1,6 +1,9 @@
 <Project>
   <PropertyGroup>
     <ReactiveMarkupPreserveIdentifiers Condition="'$(ReactiveMarkupPreserveIdentifiers)' == ''">false</ReactiveMarkupPreserveIdentifiers>
+    <!-- Design-time builds can generate markup concurrently with regular builds. -->
+    <_ReactiveMarkupOutputSubdirectory>ReactiveMarkup</_ReactiveMarkupOutputSubdirectory>
+    <_ReactiveMarkupOutputSubdirectory Condition="'$(DesignTimeBuild)' == 'true'">ReactiveMarkup.DesignTime</_ReactiveMarkupOutputSubdirectory>
   </PropertyGroup>
 
   <UsingTask TaskName="GenerateReactiveMarkupTask"
@@ -99,7 +102,7 @@
           BeforeTargets="$(ReactiveMarkupBeforeTargets)"
           Condition="'@(_ReactiveMarkupSource)' != ''">
     <GenerateReactiveMarkupTask SourceFiles="@(_ReactiveMarkupSource)"
-                                OutputDirectory="$(IntermediateOutputPath)ReactiveMarkup"
+                                OutputDirectory="$(IntermediateOutputPath)$(_ReactiveMarkupOutputSubdirectory)"
                                 Mappings="$(ReactiveMarkupMappings)"
                                 PreserveIdentifiers="$(ReactiveMarkupPreserveIdentifiers)">
       <Output TaskParameter="GeneratedFiles" ItemName="_GeneratedReactiveMarkup" />

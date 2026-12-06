@@ -53,7 +53,7 @@ public sealed class RtfTableExportTests
     [Test]
     public async Task RoundTrip_RectangularMerge_PreservesOriginAndSpans()
     {
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(RectangularTable)));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(RectangularTable)));
         var cells = document.QuerySelectorAll("td");
         await Assert.That(cells.Length).IsEqualTo(RectangularSourceCells);
         await Assert.That(cells[0].GetAttribute("colspan")).IsEqualTo("2");
@@ -93,7 +93,7 @@ public sealed class RtfTableExportTests
     [Test]
     public async Task RoundTrip_NestedTable_PreservesHierarchyAndFollowingText()
     {
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(NestedTable)));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(NestedTable)));
         await Assert.That(document.QuerySelectorAll("table").Length).IsEqualTo(NestedLevels);
         await Assert.That(document.QuerySelectorAll("tr").Length).IsEqualTo(NestedLevels);
         await Assert.That(document.QuerySelectorAll("td").Length).IsEqualTo(NestedCellCount);
@@ -129,7 +129,7 @@ public sealed class RtfTableExportTests
     public async Task RoundTrip_NestedRectangularMerge_PreservesInnerSpan()
     {
         const string html = $"<table><tr><td>outer{RectangularTable}tail</td></tr></table>";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(html)));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(html)));
         var inner = document.QuerySelector("td table td")!;
         await Assert.That(inner.GetAttribute("colspan")).IsEqualTo("2");
         await Assert.That(inner.GetAttribute(RowSpanAttribute)).IsEqualTo("2");
@@ -143,7 +143,7 @@ public sealed class RtfTableExportTests
     public async Task RoundTrip_RowSpanZero_PreservesRowGroupBoundary()
     {
         const string Html = "<table><tbody><tr><td rowspan='0'>span</td><td>A</td></tr><tr><td>B</td></tr></tbody><tbody><tr><td>C</td><td>D</td></tr></tbody></table>";
-        var document = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(Html)));
+        var document = await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(Html)));
         await Assert.That(document.QuerySelector("td")!.GetAttribute("rowspan")).IsEqualTo("2");
         await Assert.That(document.QuerySelectorAll("tr")[NestedLevels].QuerySelector("td")!.TextContent).IsEqualTo("C");
     }

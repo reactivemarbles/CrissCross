@@ -10,44 +10,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("LabelStyle: {IsVisible}")]
 public class LabelStyle
 {
-    /// <summary>Indicates whether the resolved font uses italic text when Font is null.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "Italic is an existing public field; replacing it with a property breaks compiled callers.")]
-    public bool Italic;
-
-    /// <summary>The obsolete antialias setting; rendering uses the background and text settings instead.</summary>
-    [Obsolete("use AntiAliasBackground and AntiAliasText", true)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "AntiAlias remains available to compiled consumers of the obsolete public member.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "AntiAlias is an existing public field; replacing it with a property breaks compiled callers.")]
-    public bool AntiAlias = true;
-
-    /// <summary>The point marker radius in pixels; nonpositive values hide the marker.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "PointSize is an existing public field; replacing it with a property breaks compiled callers.")]
-    public float PointSize;
-
-    /// <summary>Indicates whether the point marker is filled rather than outlined.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "PointFilled is an existing public field; replacing it with a property breaks compiled callers.")]
-    public bool PointFilled;
-
-    /// <summary>The color used for the point marker.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "PointColor is an existing public field; replacing it with a property breaks compiled callers.")]
-    public Color PointColor = Colors.Magenta;
-
-    /// <summary>The horizontal label offset in pixels.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "OffsetX is an existing public field; replacing it with a property breaks compiled callers.")]
-    public float OffsetX; // TODO: automatic padding support for arbitrary rotations
-
-    /// <summary>The vertical label offset in pixels.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "OffsetY is an existing public field; replacing it with a property breaks compiled callers.")]
-    public float OffsetY; // TODO: automatic padding support for arbitrary rotations
-
-    /// <summary>The horizontal radius of the background and border corners in pixels.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "BorderRadiusX is an existing public field; replacing it with a property breaks compiled callers.")]
-    public float BorderRadiusX;
-
-    /// <summary>The vertical radius of the background and border corners in pixels.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1401", Justification = "BorderRadiusY is an existing public field; replacing it with a property breaks compiled callers.")]
-    public float BorderRadiusY;
-
     /// <summary>The default shadow offset in pixels.</summary>
     private const float DefaultShadowOffset = 3;
 
@@ -71,6 +33,35 @@ public class LabelStyle
 
     /// <summary>Gets a new label style with the default foreground color.</summary>
     public static LabelStyle Default => new() { IsVisible = true, ForeColor = Colors.Black };
+
+    /// <summary>Gets or sets a value indicating whether the resolved font uses italic text when Font is null.</summary>
+    public bool Italic { get; set; }
+
+    /// <summary>Gets or sets the obsolete antialias setting; rendering uses the background and text settings instead.</summary>
+    [Obsolete("use AntiAliasBackground and AntiAliasText", true)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "AntiAlias remains available to compiled consumers of the obsolete public member.")]
+    public bool AntiAlias { get; set; } = true;
+
+    /// <summary>Gets or sets the point marker radius in pixels; nonpositive values hide the marker.</summary>
+    public float PointSize { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the point marker is filled rather than outlined.</summary>
+    public bool PointFilled { get; set; }
+
+    /// <summary>Gets or sets the color used for the point marker.</summary>
+    public Color PointColor { get; set; } = Colors.Magenta;
+
+    /// <summary>Gets or sets the horizontal label offset in pixels.</summary>
+    public float OffsetX { get; set; } // TODO: automatic padding support for arbitrary rotations
+
+    /// <summary>Gets or sets the vertical label offset in pixels.</summary>
+    public float OffsetY { get; set; } // TODO: automatic padding support for arbitrary rotations
+
+    /// <summary>Gets or sets the horizontal radius of the background and border corners in pixels.</summary>
+    public float BorderRadiusX { get; set; }
+
+    /// <summary>Gets or sets the vertical radius of the background and border corners in pixels.</summary>
+    public float BorderRadiusY { get; set; }
 
     /// <summary>Gets or sets a value indicating whether the label is visible.</summary>
     public bool IsVisible { get; set; } = true;

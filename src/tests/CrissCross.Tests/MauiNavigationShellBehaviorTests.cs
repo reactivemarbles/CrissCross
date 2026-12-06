@@ -88,8 +88,8 @@ public sealed class MauiNavigationShellBehaviorTests
 
         await Assert.That(() => shell.Navigate(nullResolution!)).Throws<ArgumentNullException>();
         await Assert.That(() => shell.NavigateAndReset(nullResolution!)).Throws<ArgumentNullException>();
-        await Assert.That(shell.ProjectPage(page)).IsSameReferenceAs(page);
-        await Assert.That(shell.ProjectPage(nonPage)).IsNull();
+        await Assert.That(NavigationShellProbe.ProjectPage(page)).IsSameReferenceAs(page);
+        await Assert.That(NavigationShellProbe.ProjectPage(nonPage)).IsNull();
     }
 
     /// <summary>Verifies disposal is safe when repeated.</summary>
@@ -125,6 +125,6 @@ public sealed class MauiNavigationShellBehaviorTests
         /// <param name="value">The value to project.</param>
         /// <returns>The page value, when applicable.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Page? ProjectPage(object value) => ToPage(value);
+        public static Page? ProjectPage(object value) => ToPage(value);
     }
 }

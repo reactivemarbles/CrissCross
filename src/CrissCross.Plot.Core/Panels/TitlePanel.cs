@@ -7,18 +7,14 @@ namespace CrissCross.Plot.Panels;
 [System.Diagnostics.DebuggerDisplay("TitlePanel: {IsVisible}")]
 public class TitlePanel : IPanel
 {
-    /// <summary>Gets or sets the extra space above the title text.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "The public field is retained to preserve the existing API for consumers.")]
-    public float VerticalPadding = 10;
-
     /// <summary>The default font size used for the title.</summary>
     private const float DefaultFontSize = 16;
 
     /// <summary>Initializes a new instance of the <see cref="TitlePanel"/> class.</summary>
     public TitlePanel() => Label.Rotation = 0;
+
+    /// <summary>Gets or sets the extra space above the title text.</summary>
+    public float VerticalPadding { get; set; } = 10;
 
     /// <summary>Gets or sets whether the title is visible.</summary>
     public bool IsVisible { get; set; } = true;

@@ -31,17 +31,14 @@ public class DefaultGrid(IXAxis xAxis, IYAxis yAxis) : IGrid
     /// <summary>Gets or sets the vertical-axis grid style.</summary>
     public GridStyle YAxisStyle { get; set; } = new();
 
-    /// <summary>Sets the major grid-line color for both axes.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1421", Justification = "Retained as a write-only compatibility alias for existing callers.")]
-    public Color LineColor { set => MajorLineColor = value; }
+    /// <summary>Gets or sets gets the X-axis major grid-line color or sets it for both axes.</summary>
+    public Color LineColor { get => MajorLineColor; set => MajorLineColor = value; }
 
-    /// <summary>Sets the major grid-line width for both axes.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1421", Justification = "Retained as a write-only compatibility alias for existing callers.")]
-    public float LineWidth { set => MajorLineWidth = value; }
+    /// <summary>Gets or sets gets the X-axis major grid-line width or sets it for both axes.</summary>
+    public float LineWidth { get => MajorLineWidth; set => MajorLineWidth = value; }
 
-    /// <summary>Sets the major grid-line pattern for both axes.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1421", Justification = "Retained as a write-only compatibility alias for existing callers.")]
-    public LinePattern LinePattern { set => MajorLinePattern = value; }
+    /// <summary>Gets or sets gets the X-axis major grid-line pattern or sets it for both axes.</summary>
+    public LinePattern LinePattern { get => MajorLinePattern; set => MajorLinePattern = value; }
 
     /// <summary>Gets or sets the major grid-line color for both axes.</summary>
     public Color MajorLineColor
@@ -54,10 +51,10 @@ public class DefaultGrid(IXAxis xAxis, IYAxis yAxis) : IGrid
         }
     }
 
-    /// <summary>Sets the minor grid-line color for both axes.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1421", Justification = "Retained as a write-only compatibility property for existing callers.")]
+    /// <summary>Gets or sets gets the X-axis minor grid-line color or sets it for both axes.</summary>
     public Color MinorLineColor
     {
+        get => XAxisStyle.MinorLineStyle.Color;
         set
         {
             XAxisStyle.MinorLineStyle.Color = value;
@@ -65,10 +62,10 @@ public class DefaultGrid(IXAxis xAxis, IYAxis yAxis) : IGrid
         }
     }
 
-    /// <summary>Sets the major grid-line width for both axes.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1421", Justification = "Retained as a write-only compatibility property for existing callers.")]
+    /// <summary>Gets or sets gets the X-axis major grid-line width or sets it for both axes.</summary>
     public float MajorLineWidth
     {
+        get => XAxisStyle.MajorLineStyle.Width;
         set
         {
             XAxisStyle.MajorLineStyle.Width = value;
@@ -76,10 +73,10 @@ public class DefaultGrid(IXAxis xAxis, IYAxis yAxis) : IGrid
         }
     }
 
-    /// <summary>Sets the minor grid-line width for both axes.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1421", Justification = "Retained as a write-only compatibility property for existing callers.")]
+    /// <summary>Gets or sets gets the X-axis minor grid-line width or sets it for both axes.</summary>
     public float MinorLineWidth
     {
+        get => XAxisStyle.MinorLineStyle.Width;
         set
         {
             XAxisStyle.MinorLineStyle.Width = value;
@@ -87,10 +84,10 @@ public class DefaultGrid(IXAxis xAxis, IYAxis yAxis) : IGrid
         }
     }
 
-    /// <summary>Sets the major grid-line pattern for both axes.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1421", Justification = "Retained as a write-only compatibility property for existing callers.")]
+    /// <summary>Gets or sets gets the X-axis major grid-line pattern or sets it for both axes.</summary>
     public LinePattern MajorLinePattern
     {
+        get => XAxisStyle.MajorLineStyle.Pattern;
         set
         {
             XAxisStyle.MajorLineStyle.Pattern = value;

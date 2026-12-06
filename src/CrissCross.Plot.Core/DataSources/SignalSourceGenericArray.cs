@@ -10,17 +10,6 @@ namespace CrissCross.Plot.DataSources;
 [System.Diagnostics.DebuggerDisplay("SignalSourceGenericArray: {Length}")]
 public class SignalSourceGenericArray<T> : SignalSourceBase, ISignalSource, IDataSource
 {
-    /// <summary>The underlying signal array exposed to derived source types.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "The protected field is retained for existing derived-source implementations.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST2322",
-        Justification = "The protected array is the established backing-storage contract for derived sources.")]
-    protected readonly T[] Ys;
-
     /// <summary>Initializes a new instance of the <see cref="SignalSourceGenericArray{T}"/> class.</summary>
     /// <param name="ys">The signal values.</param>
     /// <param name="period">The horizontal coordinate distance between values.</param>
@@ -36,6 +25,13 @@ public class SignalSourceGenericArray<T> : SignalSourceBase, ISignalSource, IDat
 
     /// <summary>Gets the number of signal values.</summary>
     public override int Length => Ys.Length;
+
+    /// <summary>Gets the underlying signal array exposed to derived source types.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST2322",
+        Justification = "The protected array is the established backing-storage contract for derived sources.")]
+    protected T[] Ys { get; }
 
     bool IDataSource.PreferCoordinates => false;
 

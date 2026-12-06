@@ -69,7 +69,7 @@ public sealed class RichTextBoxReviewTests
         editor.Select(FirstPageIndex, ReplacementLength);
         editor.ReplaceSelection("new");
         await Assert.That(editor.Document.PlainText).IsEqualTo("oldnew");
-        var revision = new HtmlParser().ParseDocument(editor.Document.Text).QuerySelector("ins[data-revision-id]");
+        var revision = (await new HtmlParser().ParseDocumentAsync(editor.Document.Text)).QuerySelector("ins[data-revision-id]");
         await Assert.That(revision?.GetAttribute("data-author")).IsEqualTo("Reviewer");
         var id = revision?.GetAttribute("data-revision-id") ?? string.Empty;
         editor.RejectRevision(id);
@@ -91,7 +91,7 @@ public sealed class RichTextBoxReviewTests
         editor.Select(DeletionStart, DeletionLength);
         editor.ReplaceSelection(string.Empty);
         await Assert.That(editor.Document.PlainText).IsEqualTo("Keep remove");
-        var revision = new HtmlParser().ParseDocument(editor.Document.Text).QuerySelector("del[data-revision-id]");
+        var revision = (await new HtmlParser().ParseDocumentAsync(editor.Document.Text)).QuerySelector("del[data-revision-id]");
         editor.AcceptRevision(revision?.GetAttribute("data-revision-id") ?? string.Empty);
         await Assert.That(editor.Document.PlainText).IsEqualTo("Keep ");
     }

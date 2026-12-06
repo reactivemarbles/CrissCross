@@ -10,14 +10,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("Pixel: {X}")]
 public struct Pixel : IEquatable<Pixel>
 {
-    /// <summary>Gets or sets the horizontal screen position; larger values are farther right.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public float X;
-
-    /// <summary>Gets or sets the vertical screen position; larger values are farther down.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public float Y;
-
     /// <summary>Initializes a new instance of the <see cref="Pixel"/> struct.</summary>
     /// <param name="x">The horizontal position.</param>
     /// <param name="y">The vertical position.</param>
@@ -41,6 +33,12 @@ public struct Pixel : IEquatable<Pixel>
 
     /// <summary>Gets the pixel at the origin.</summary>
     public static Pixel Zero => new(0, 0);
+
+    /// <summary>Gets or sets the horizontal screen position; larger values are farther right.</summary>
+    public float X { get; set; }
+
+    /// <summary>Gets or sets the vertical screen position; larger values are farther down.</summary>
+    public float Y { get; set; }
 
     /// <summary>Determines whether two pixels are equal.</summary>
     /// <param name="left">The first pixel.</param>

@@ -13,10 +13,6 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("RadialGaugePlot: {Axes}")]
 public class RadialGaugePlot : IPlottable
 {
-    /// <summary>Describes labels drawn on each gauge.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained as a public readonly field to preserve the existing binary API.")]
-    public readonly FontStyle Font = new();
-
     /// <summary>Initializes a new instance of the <see cref="RadialGaugePlot"/> class.</summary>
     /// <param name="levels">The initial level for each gauge.</param>
     /// <param name="colors">The color for each gauge.</param>
@@ -26,6 +22,9 @@ public class RadialGaugePlot : IPlottable
         Font.Bold = true;
         Update(levels, colors);
     }
+
+    /// <summary>Gets describes labels drawn on each gauge.</summary>
+    public FontStyle Font { get; } = new();
 
     /// <summary>Gets or sets the axes used to position and render this plot.</summary>
     public IAxes Axes { get; set; } = new Axes();

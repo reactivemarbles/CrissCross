@@ -44,7 +44,7 @@ public sealed class RtfDocumentConverterTests
             + "{\\b Bold} normal \\u937? "
             + "{\\field{\\*\\fldinst HYPERLINK \"https://example.com\"}{\\fldrslt Click}}\\par}";
         var html = RtfDocumentConverter.ToHtml(Rtf);
-        var document = new HtmlParser().ParseDocument(html);
+        var document = await new HtmlParser().ParseDocumentAsync(html);
         await Assert.That(document.Body!.TextContent).IsEqualTo("Bold normal Ω Click");
         await Assert.That(html).Contains("Times New Roman");
         await Assert.That(html).Contains("font-size:16pt");
@@ -63,7 +63,7 @@ public sealed class RtfDocumentConverterTests
         const string Text = "Greek Ω, Chinese 中文, emoji 😀, {braces} and \\slash";
         var rtf = RtfDocumentConverter.ToRtf($"<p>{Text}</p>");
         var html = RtfDocumentConverter.ToHtml(rtf);
-        await Assert.That(new HtmlParser().ParseDocument(html).Body!.TextContent).IsEqualTo(Text);
+        await Assert.That((await new HtmlParser().ParseDocumentAsync(html)).Body!.TextContent).IsEqualTo(Text);
         await Assert.That(rtf).Contains("\\u");
     }
 
@@ -77,7 +77,7 @@ public sealed class RtfDocumentConverterTests
             + "<table><tr><td>first</td><td><strong>second</strong></td></tr><tr><td>third</td><td>fourth</td></tr></table>"
             + "<div style='page-break-before:always'></div><p>next page</p>";
         var html = RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(Html));
-        var document = new HtmlParser().ParseDocument(html);
+        var document = await new HtmlParser().ParseDocumentAsync(html);
         var images = document.QuerySelectorAll("img");
         await Assert.That(images.Length).IsEqualTo(ImageAndRowCount);
         await Assert.That(images[0].GetAttribute("src")).IsEqualTo("data:image/png;base64,iVBORw0KGgo=");
@@ -95,7 +95,7 @@ public sealed class RtfDocumentConverterTests
     public async Task ToHtml_AnsiAndUnicodeFallback_ReadsCharactersOnce()
     {
         var html = RtfDocumentConverter.ToHtml("{\\rtf1\\ansi\\ansicpg1252 \\'80 {\\uc2\\u937??} \\u20013?\\u25991?}");
-        await Assert.That(new HtmlParser().ParseDocument(html).Body!.TextContent).IsEqualTo("€ Ω 中文");
+        await Assert.That((await new HtmlParser().ParseDocumentAsync(html)).Body!.TextContent).IsEqualTo("€ Ω 中文");
     }
 
     /// <summary>Reads binary pictures containing RTF delimiters.</summary>
@@ -104,7 +104,7 @@ public sealed class RtfDocumentConverterTests
     public async Task ToHtml_BinaryPicture_DoesNotParsePayloadAsMarkup()
     {
         var html = RtfDocumentConverter.ToHtml("{\\rtf1{\\pict\\pngblip\\bin4 {\\}x}}");
-        await Assert.That(new HtmlParser().ParseDocument(html).QuerySelector("img")!.GetAttribute("src")).IsEqualTo("data:image/png;base64,e1x9eA==");
+        await Assert.That((await new HtmlParser().ParseDocumentAsync(html)).QuerySelector("img")!.GetAttribute("src")).IsEqualTo("data:image/png;base64,e1x9eA==");
     }
 
     /// <summary>Rejects truncated RTF without returning a partial document.</summary>
@@ -147,7 +147,7 @@ public sealed class RtfDocumentConverterTests
             + "text-decoration:underline line-through\">Ω</span>"
             + "<a href='https://example.com/?a=1&amp;b=2'>Visit</a></p>";
         var html = RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf(Html));
-        var document = new HtmlParser().ParseDocument(html);
+        var document = await new HtmlParser().ParseDocumentAsync(html);
         var style = document.QuerySelector("span")!.GetAttribute(StyleAttributeName)!;
         await Assert.That(style).Contains("Times New Roman");
         await Assert.That(style).Contains("font-size:13.5pt");
@@ -166,7 +166,7 @@ public sealed class RtfDocumentConverterTests
     public async Task RoundTrip_EmptyParagraphs_PreservesParagraphCount()
     {
         var html = RtfDocumentConverter.ToHtml(RtfDocumentConverter.ToRtf("<p></p><p>text</p><p></p>"));
-        var paragraphs = new HtmlParser().ParseDocument(html).QuerySelectorAll("p");
+        var paragraphs = (await new HtmlParser().ParseDocumentAsync(html)).QuerySelectorAll("p");
         await Assert.That(paragraphs.Length).IsEqualTo(ParagraphFixtureCount);
         await Assert.That(paragraphs[0].TextContent).IsEqualTo(string.Empty);
         await Assert.That(paragraphs[1].TextContent).IsEqualTo("text");
@@ -180,7 +180,7 @@ public sealed class RtfDocumentConverterTests
     {
         const string Rtf = "{\\rtf1{\\field{\\*\\fldinst{HYPERLINK \"https://example.com/nested\"}}"
             + "{\\fldrslt Nested link}}}";
-        var link = new HtmlParser().ParseDocument(RtfDocumentConverter.ToHtml(Rtf)).QuerySelector("a")!;
+        var link = (await new HtmlParser().ParseDocumentAsync(RtfDocumentConverter.ToHtml(Rtf))).QuerySelector("a")!;
         await Assert.That(link.GetAttribute("href")).IsEqualTo("https://example.com/nested");
         await Assert.That(link.TextContent).IsEqualTo("Nested link");
     }

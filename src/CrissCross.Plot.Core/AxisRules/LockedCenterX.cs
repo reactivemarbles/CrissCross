@@ -15,15 +15,11 @@ namespace CrissCross.Plot.AxisRules;
     Justification = "The constructor parameter names are retained for existing named-argument callers.")]
 public class LockedCenterX(IXAxis xAxis, double xCenter) : IAxisRule
 {
-    /// <summary>Gets the horizontal axis constrained by this rule.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1401",
-        Justification = "Changing this public field to a property would break the existing binary API.")]
-    public readonly IXAxis XAxis = xAxis;
-
     /// <summary>The fixed center coordinate.</summary>
     private readonly double _centerCoordinate = xCenter;
+
+    /// <summary>Gets the horizontal axis constrained by this rule.</summary>
+    public IXAxis XAxis { get; } = xAxis;
 
     /// <summary>Applies this rule by panning the horizontal axis to the configured center.</summary>
     /// <param name="rp">The render pack containing the plot state.</param>

@@ -10,28 +10,22 @@ namespace CrissCross.Plot;
 public readonly struct AxisLimits3d : IEquatable<AxisLimits3d>
 {
     /// <summary>Gets the minimum X coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double XMin;
+    public double XMin { get; }
 
     /// <summary>Gets the maximum X coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double XMax;
+    public double XMax { get; }
 
     /// <summary>Gets the minimum Y coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double YMin;
+    public double YMin { get; }
 
     /// <summary>Gets the maximum Y coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double YMax;
+    public double YMax { get; }
 
     /// <summary>Gets the minimum Z coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double ZMin;
+    public double ZMin { get; }
 
     /// <summary>Gets the maximum Z coordinate.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double ZMax;
+    public double ZMax { get; }
 
     /// <summary>Gets the two-dimensional limits for the X and Y coordinates.</summary>
     public AxisLimits AxisLimits2d => new(XMin, XMax, YMin, YMax);

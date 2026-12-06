@@ -11,8 +11,7 @@ namespace CrissCross.Plot;
 public readonly struct PixelLength(float length) : IEquatable<PixelLength>
 {
     /// <summary>Gets the distance in pixels.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "This public field is retained for binary API compatibility.")]
-    public readonly float Length = length;
+    public float Length { get; } = length;
 
     /// <summary>Determines whether two distances are equal.</summary>
     /// <param name="left">The first distance.</param>

@@ -9,22 +9,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("CoordinateLine: {XMin}")]
 public readonly struct CoordinateLine : IEquatable<CoordinateLine>
 {
-    /// <summary>Gets the X coordinate of the line's first endpoint.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double X1;
-
-    /// <summary>Gets the X coordinate of the line's second endpoint.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double X2;
-
-    /// <summary>Gets the Y coordinate of the line's first endpoint.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double Y1;
-
-    /// <summary>Gets the Y coordinate of the line's second endpoint.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST1401", Justification = "Retained as a public field to preserve the existing struct API and binary compatibility.")]
-    public readonly double Y2;
-
     /// <summary>Initializes a new instance of the <see cref="CoordinateLine"/> struct from endpoint coordinates.</summary>
     /// <param name="x1">The first endpoint's X coordinate.</param>
     /// <param name="y1">The first endpoint's Y coordinate.</param>
@@ -71,6 +55,18 @@ public readonly struct CoordinateLine : IEquatable<CoordinateLine>
         X2 = point.X + 1;
         Y2 = point.Y + slope;
     }
+
+    /// <summary>Gets the X coordinate of the line's first endpoint.</summary>
+    public double X1 { get; }
+
+    /// <summary>Gets the X coordinate of the line's second endpoint.</summary>
+    public double X2 { get; }
+
+    /// <summary>Gets the Y coordinate of the line's first endpoint.</summary>
+    public double Y1 { get; }
+
+    /// <summary>Gets the Y coordinate of the line's second endpoint.</summary>
+    public double Y2 { get; }
 
     /// <summary>Gets the minimum X coordinate of the endpoints.</summary>
     public double XMin => Math.Min(X1, X2);

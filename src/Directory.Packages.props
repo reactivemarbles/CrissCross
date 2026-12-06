@@ -5,16 +5,16 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Shared Version Variables">
-    <AvaloniaVersion>12.2.0</AvaloniaVersion>
-    <ReactiveUIVersion>28.0.0</ReactiveUIVersion>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <ReactiveUIVersion>28.1.0</ReactiveUIVersion>
+    <ReactiveUIAvaloniaVersion>12.1.9</ReactiveUIAvaloniaVersion>
     <BindingVersion>12.2.0</BindingVersion>
     <PrimitivesVersion>10.4.0</PrimitivesVersion>
-    <ExtensionsHostingVersion>7.0.1</ExtensionsHostingVersion>
-    <ReactiveListVersion>6.1.0</ReactiveListVersion>
-    <SkiaSharpVersion>4.158.0</SkiaSharpVersion>
-    <!-- StyleSharp.Analyzers, PerformanceSharp.Analyzers and SecuritySharp.Analyzers ship from the
-         same release pipeline and always share a version. -->
-    <RoslynCommonAnalyzersVersion>5.2.0</RoslynCommonAnalyzersVersion>
+    <ExtensionsHostingVersion>7.1.0</ExtensionsHostingVersion>
+    <ReactiveListVersion>7.0.0</ReactiveListVersion>
+    <SkiaSharpVersion>4.159.0</SkiaSharpVersion>
+    <!-- Shared upstream version for StyleSharp, PerformanceSharp, and SecuritySharp. -->
+    <RoslynCommonAnalyzersVersion>5.4.0</RoslynCommonAnalyzersVersion>
     <XamarinAndroidXComposeVersion>1.12.1</XamarinAndroidXComposeVersion>
     <XamarinAndroidXLifecycleVersion>2.11.0.1</XamarinAndroidXLifecycleVersion>
   </PropertyGroup>
@@ -67,8 +67,8 @@
     <PackageVersion Include="ReactiveUI" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.Core" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.Reactive" Version="$(ReactiveUIVersion)" />
-    <PackageVersion Include="ReactiveUI.Avalonia" Version="12.1.9" />
-    <PackageVersion Include="ReactiveUI.Avalonia.Reactive" Version="12.1.9" />
+    <PackageVersion Include="ReactiveUI.Avalonia" Version="$(ReactiveUIAvaloniaVersion)" />
+    <PackageVersion Include="ReactiveUI.Avalonia.Reactive" Version="$(ReactiveUIAvaloniaVersion)" />
     <PackageVersion Include="ReactiveUI.Maui" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.Maui.Reactive" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.WinForms" Version="$(ReactiveUIVersion)" />
@@ -149,7 +149,7 @@
     <PackageVersion Include="SkiaSharp.NativeAssets.WebAssembly" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="SkiaSharp.Views.Maui.Controls" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="SkiaSharp.Views.WPF" Version="$(SkiaSharpVersion)" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100" />
     <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0" />
     <PackageVersion Include="OpenTK" Version="$(OpenTKVersion)" />
     <PackageVersion Include="OpenTK.GLWpfControl" Version="$(OpenTKGLWpfControlVersion)" />
@@ -160,7 +160,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Testing">
-    <PackageVersion Include="TUnit" Version="1.90.0" />
+    <PackageVersion Include="TUnit" Version="1.90.6" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="PublicApiGenerator" Version="11.5.4" />

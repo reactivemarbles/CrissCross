@@ -9,22 +9,23 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("ContourLines: {IsVisible}")]
 public class ContourLines : IPlottable, IHasLine
 {
-    /// <summary>Gets or sets the number of contour lines when explicit levels are not supplied.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained public field for source and binary compatibility.")]
-    public int ContourLineCount = 10;
-
-    /// <summary>Gets or sets the explicit contour levels, or <see langword="null"/> to calculate them.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1401", Justification = "Retained public field for source and binary compatibility.")]
-    public double[]? ContourLineLevels;
-
     /// <summary>The number of endpoint-inclusive levels added to the requested contour count.</summary>
     private const int EndpointLevelCount = 2;
+
+    /// <summary>The explicit contour levels, or null to calculate levels automatically.</summary>
+    private double[]? _contourLineLevels;
 
     /// <summary>The cached axis limits for the current contour lines.</summary>
     private AxisLimits _axisLimits = AxisLimits.NoLimits;
 
     /// <summary>Indicates whether the current data came from a rectangular grid.</summary>
     private bool _rectangularGrid;
+
+    /// <summary>Gets or sets the number of contour lines when explicit levels are not supplied.</summary>
+    public int ContourLineCount { get; set; } = 10;
+
+    /// <summary>Gets the explicit contour levels, or <see langword="null"/> when levels are calculated automatically.</summary>
+    public IReadOnlyList<double>? ContourLineLevels => _contourLineLevels;
 
     /// <summary>Gets or sets whether this plot is visible.</summary>
     public bool IsVisible { get; set; } = true;
@@ -67,6 +68,10 @@ public class ContourLines : IPlottable, IHasLine
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => _axisLimits;
 
+    /// <summary>Sets the explicit contour levels.</summary>
+    /// <param name="levels">The explicit levels, an empty sequence for no contours, or null to calculate levels automatically.</param>
+    public void SetContourLineLevels(IEnumerable<double>? levels) => _contourLineLevels = levels?.ToArray();
+
     /// <summary>Updates contour lines from arbitrarily placed data points.</summary>
     /// <param name="coordinates">The scattered three-dimensional coordinates.</param>
     public void Update(IEnumerable<Coordinates3d> coordinates)
@@ -75,7 +80,7 @@ public class ContourLines : IPlottable, IHasLine
         Triangulation.TriangulatedIrregularNetwork tin = new(coordinates);
         MinZ = tin.MinZ;
         MaxZ = tin.MaxZ;
-        var levels = ContourLineLevels ?? tin.GetZsByCount(ContourLineCount);
+        var levels = _contourLineLevels ?? tin.GetZsByCount(ContourLineCount);
         Lines.Clear();
         Lines.AddRange(tin.GetContourLines(levels));
         UpdateAxisLimits();
@@ -84,8 +89,7 @@ public class ContourLines : IPlottable, IHasLine
     /// <summary>Updates contour lines from a rectangular grid of coordinates.</summary>
     /// <param name="coordinateGrid">The rectangular grid of three-dimensional coordinates.</param>
     /// <exception cref="InvalidOperationException">Thrown when <c>!hasCoordinates</c>.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("PerformanceSharp", "PSH1020", Justification = "A rectangular grid is the natural input and existing public signature for this API.")]
-    public void Update(Coordinates3d[, ] coordinateGrid)
+    public void Update(RectangularGrid<Coordinates3d> coordinateGrid)
     {
         _rectangularGrid = true;
         var hasCoordinates = false;
@@ -113,7 +117,7 @@ public class ContourLines : IPlottable, IHasLine
 
         MinZ = minZ;
         MaxZ = maxZ;
-        var levels = ContourLineLevels ?? GetAutomaticLevels();
+        var levels = _contourLineLevels ?? GetAutomaticLevels();
         Lines = Triangulation.RectangularGrid.GetContourLines(coordinateGrid, levels);
         UpdateAxisLimits();
     }

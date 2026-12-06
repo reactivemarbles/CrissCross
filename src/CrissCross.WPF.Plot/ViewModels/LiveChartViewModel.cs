@@ -8,9 +8,9 @@ using System.Windows.Controls;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 #if REACTIVE_SHIM
-using CP.Reactive.Collections;
+using ReactiveList.Reactive.Collections;
 #else
-using CP.Primitives.Collections;
+using ReactiveList.Collections;
 #endif
 #if !REACTIVE_SHIM
 using ReactiveUI;
