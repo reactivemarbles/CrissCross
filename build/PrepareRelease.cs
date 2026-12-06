@@ -7,7 +7,7 @@ if (args is not [var bump, var channel] ||
     bump is not ("patch" or "minor" or "major") ||
     channel is not ("none" or "alpha" or "beta" or "rc"))
 {
-    Console.Error.WriteLine("Expected a release bump and a release channel.");
+    await Console.Error.WriteLineAsync("Expected a release bump and a release channel.");
     return 2;
 }
 
@@ -50,7 +50,7 @@ if (prerelease)
 var releaseTag = $"v{version}";
 if (tags.Contains(releaseTag, StringComparer.Ordinal))
 {
-    Console.Error.WriteLine($"The tag {releaseTag} already exists.");
+    await Console.Error.WriteLineAsync($"The tag {releaseTag} already exists.");
     return 1;
 }
 
