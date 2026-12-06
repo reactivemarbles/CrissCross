@@ -26,6 +26,13 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
+      - name: Check release version calculation
+        if: runner.os == 'Windows'
+        shell: bash
+        run: dotnet run --file build/PrepareRelease.cs -- minor none
+      - name: Build the release signing helper
+        if: runner.os == 'Linux'
+        run: dotnet build build/SignPackages.cs
       - name: Restore workloads
         working-directory: src
         run: dotnet workload restore CrissCross.slnx

@@ -6,14 +6,14 @@ if (args is not [var directory, var signer] ||
     Environment.GetEnvironmentVariable("CERTUM_USER_ID") is not { Length: > 0 } ||
     Environment.GetEnvironmentVariable("CERTUM_OTP_URI") is not { Length: > 0 })
 {
-    Console.Error.WriteLine("Expected the package directory, signer path, and Certum credentials.");
+    await Console.Error.WriteLineAsync("Expected the package directory, signer path, and Certum credentials.");
     return 2;
 }
 
 var packages = Directory.GetFiles(directory, "*.nupkg").Order(StringComparer.Ordinal).ToArray();
 if (packages.Length == 0)
 {
-    Console.Error.WriteLine("No NuGet packages to sign.");
+    await Console.Error.WriteLineAsync("No NuGet packages to sign.");
     return 1;
 }
 
