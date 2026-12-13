@@ -11,10 +11,13 @@ using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
-using ReactiveUI.Binding;
 using Splat;
 
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI;
+#else
 namespace CrissCross.WinUI;
+#endif
 
 /// <summary>Displays the WinUI view for the active route and preserves resolved views for back navigation.</summary>
 /// <remarks>Register the host with <c>SetMainNavigationHost</c> and use it on its UI thread.</remarks>

@@ -13,6 +13,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" />
     <PackageReference Include="ReactiveUI.WinUI" />
     <Using Include="ReactiveUI.Binding" />
+    <Using Include="ReactiveUI.ICanActivate" Alias="ICanActivate" />
   </ItemGroup>
 
   <ItemGroup>

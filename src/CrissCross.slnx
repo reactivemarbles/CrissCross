@@ -84,6 +84,7 @@
     <Project Path="CrissCross.Maui.UI.Reactive/CrissCross.Maui.UI.Reactive.csproj" />
     <Project Path="CrissCross.Reactive/CrissCross.Reactive.csproj" />
     <Project Path="CrissCross.WinForms.Reactive/CrissCross.WinForms.Reactive.csproj" />
+    <Project Path="CrissCross.WinUI.Reactive/CrissCross.WinUI.Reactive.csproj" />
     <Project Path="CrissCross.WPF.Plot.Reactive/CrissCross.WPF.Plot.Reactive.csproj" />
     <Project Path="CrissCross.WPF.Reactive/CrissCross.WPF.Reactive.csproj" />
     <Project Path="CrissCross.WPF.UI.Reactive/CrissCross.WPF.UI.Reactive.csproj" />
@@ -97,6 +98,7 @@
     <Project Path="tests/CrissCross.NavigationView.Tests/CrissCross.NavigationView.Tests.csproj" />
     <Project Path="tests/CrissCross.Reactive.Tests/CrissCross.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.Tests/CrissCross.Tests.csproj" />
+    <Project Path="tests/CrissCross.WinUI.Reactive.Tests/CrissCross.WinUI.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.WinUI.Tests/CrissCross.WinUI.Tests.csproj" />
     <Project Path="tests/CrissCross.WPF.Plot.Reactive.Tests/CrissCross.WPF.Plot.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.WPF.Plot.Tests/CrissCross.WPF.Plot.Tests.csproj" />

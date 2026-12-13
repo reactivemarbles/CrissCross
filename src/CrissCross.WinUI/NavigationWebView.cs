@@ -12,7 +12,11 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
 using Windows.UI;
 
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI;
+#else
 namespace CrissCross.WinUI;
+#endif
 
 /// <summary>Displays a native WebView2 browser beneath a routed XAML overlay.</summary>
 [System.Diagnostics.DebuggerDisplay("NavigationWebView: {Source}")]

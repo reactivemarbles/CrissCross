@@ -5,7 +5,11 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
+#if REACTIVE_SHIM
+namespace CrissCross.Reactive.WinUI.Tests;
+#else
 namespace CrissCross.WinUI.Tests;
+#endif
 
 /// <summary>Runs behavioral checks on the WinUI application thread.</summary>
 internal static class WinUiThread

@@ -17,7 +17,7 @@ if ($testProjects.Count -eq 0) {
 Push-Location $sourceDirectory
 try {
     foreach ($testProject in $testProjects) {
-        if (-not $IsWindows -and $testProject.BaseName -eq 'CrissCross.WinUI.Tests') {
+        if (-not $IsWindows -and $testProject.BaseName -in @('CrissCross.WinUI.Tests', 'CrissCross.WinUI.Reactive.Tests')) {
             Write-Host 'Skipping native WinUI tests: the Windows App SDK runtime requires Windows.'
             continue
         }

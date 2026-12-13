@@ -23,6 +23,7 @@ Choose a library or package by platform and feature:
 | `CrissCross.WinForms` | WinForms navigation forms and routed view hosts. |
 | `CrissCross.WinForms.Reactive` | The complete `CrissCross.WinForms` API compiled against Reactive WinForms dependencies. |
 | `CrissCross.WinUI` | WinUI 3 routed view host, navigation window and shell, and WebView2 overlay. |
+| `CrissCross.WinUI.Reactive` | The same WinUI host and controls compiled from shared source against System.Reactive dependencies. |
 | `CrissCross.WPF` | WPF navigation windows, routed view hosts, WebView navigation host, single-instance helper, and WPF integration. |
 | `CrissCross.WPF.Reactive` | The complete `CrissCross.WPF` API compiled against Reactive WPF dependencies. |
 | `CrissCross.WPF.Plot` | WPF live charting using `CrissCross.Plot.Core`, reactive plot binding, plot adapters, and plot view models. |
@@ -46,7 +47,7 @@ Choose a library or package by platform and feature:
 | `CrissCross.Maui.Plot`, `CrissCross.Maui.Plot.Reactive` | .NET 10 and 11: neutral, Android, iOS, Mac Catalyst, and Windows (`-windows10.0.19041.0`). |
 | `CrissCross.Maui.UI`, `CrissCross.Maui.UI.Reactive` | The same .NET 10 and 11 MAUI target family as `CrissCross.MAUI`. |
 | `CrissCross.WinForms`, `CrissCross.WinForms.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
-| `CrissCross.WinUI` | `net10.0-windows10.0.19041.0` and `net11.0-windows10.0.19041.0`. |
+| `CrissCross.WinUI`, `CrissCross.WinUI.Reactive` | `net10.0-windows10.0.19041.0` and `net11.0-windows10.0.19041.0`. |
 | `CrissCross.WPF`, `CrissCross.WPF.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
 | `CrissCross.WPF.Plot`, `CrissCross.WPF.Plot.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. Modern .NET targets require Windows 10 version 19041 or newer. |
 | `CrissCross.WPF.UI`, `CrissCross.WPF.UI.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
@@ -98,6 +99,7 @@ dotnet add package CrissCross.Avalonia.Plot
 dotnet add package CrissCross.MAUI
 dotnet add package CrissCross.Maui.Plot
 dotnet add package CrissCross.WinForms
+dotnet add package CrissCross.WinUI
 dotnet add package AICS.Windows.Controls.ColorPicker
 ```
 
@@ -115,6 +117,7 @@ dotnet add package CrissCross.Avalonia.Plot.Reactive
 dotnet add package CrissCross.MAUI.Reactive
 dotnet add package CrissCross.Maui.Plot.Reactive
 dotnet add package CrissCross.WinForms.Reactive
+dotnet add package CrissCross.WinUI.Reactive
 ```
 
 The public type/member surface, XAML controls, startup sequence, navigation contracts, and behavior are shared because each `.Reactive` project links the standard project source. Use the namespace and XAML assembly for the selected family:
@@ -132,6 +135,7 @@ The public type/member surface, XAML controls, startup sequence, navigation cont
 | `CrissCross.Maui.Plot` | `CrissCross.Reactive.Maui.Plot` |
 | `CrissCross.Maui.UI` | `CrissCross.Reactive.Maui.UI` |
 | `CrissCross.WinForms` | `CrissCross.Reactive.WinForms` |
+| `CrissCross.WinUI` | `CrissCross.Reactive.WinUI` |
 
 `CrissCross.WPF.WebView2.Reactive` also exposes its linked control source under `CrissCross.Reactive.WPF`. Substitute these namespaces and the `.Reactive` assembly name in the examples below when using the Reactive package family.
 
@@ -777,6 +781,8 @@ window.NavigationFrame.Navigate(new NavigationResolution(
 ```
 
 `HomePage` is a WinUI element implementing `IViewFor<HomeViewModel>`, for example through ReactiveUI's `ReactivePage<HomeViewModel>`. A `NavigationWindow<TViewModel>` also supports a window-level `ViewModel` and ReactiveUI activation.
+
+For a System.Reactive app, install `CrissCross.WinUI.Reactive`. Use `CrissCross.Reactive`, `CrissCross.Reactive.WinUI`, and `ReactiveUI.Reactive.Builder` in the startup example. Use `xmlns:cc="using:CrissCross.Reactive.WinUI"` for the Reactive controls in XAML.
 
 | Component | Use |
 | --- | --- |

@@ -19,6 +19,7 @@ CrissCross is a toolkit for building ReactiveUI apps on Avalonia, WPF, .NET MAUI
 | Host navigation in a WPF app | [CrissCross.WPF](https://www.nuget.org/packages/CrissCross.WPF/) |
 | Host navigation in a MAUI Shell app | [CrissCross.MAUI](https://www.nuget.org/packages/CrissCross.MAUI/) |
 | Host navigation in a WinUI 3 app | [CrissCross.WinUI](./docs/UsageGuide.md#crisscrosswinui) |
+| Host navigation in a System.Reactive WinUI 3 app | [CrissCross.WinUI.Reactive](./docs/UsageGuide.md#crisscrosswinui) |
 | Host navigation in a WinForms app | [CrissCross.WinForms](https://www.nuget.org/packages/CrissCross.WinForms/) |
 | Add themed controls or live charts | Choose a platform's `.UI` or `.Plot` package in the [package guide](https://github.com/reactivemarbles/CrissCross/blob/main/docs/UsageGuide.md#package-installation). |
 

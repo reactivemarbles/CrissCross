@@ -8,7 +8,11 @@ using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI;
+#else
 namespace CrissCross.WinUI;
+#endif
 
 /// <summary>A native WinUI navigation pane with a CrissCross content host and back button.</summary>
 [DebuggerDisplay("NavigationShell: {HostName}")]

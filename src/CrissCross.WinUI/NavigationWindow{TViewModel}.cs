@@ -3,10 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics;
-using ReactiveUI.Binding;
 using Splat;
 
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI;
+#else
 namespace CrissCross.WinUI;
+#endif
 
 /// <summary>A navigation window with a strongly typed ReactiveUI view model.</summary>
 /// <typeparam name="TViewModel">The type of the window's view model.</typeparam>

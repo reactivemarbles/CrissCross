@@ -4,7 +4,11 @@
 
 using System;
 
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI;
+#else
 namespace CrissCross.WinUI;
+#endif
 
 /// <summary>Disables the content transition when the annotated view is displayed by a routed host.</summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = true)]

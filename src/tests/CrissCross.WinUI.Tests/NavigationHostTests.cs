@@ -5,9 +5,11 @@
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using ReactiveUI.Binding;
-
+#if REACTIVE_SHIM
+namespace CrissCross.Reactive.WinUI.Tests;
+#else
 namespace CrissCross.WinUI.Tests;
+#endif
 
 /// <summary>Exercises navigation against real WinUI controls.</summary>
 public sealed class NavigationHostTests

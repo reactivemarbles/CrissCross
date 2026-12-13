@@ -7,7 +7,11 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using Microsoft.UI.Xaml;
 
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI;
+#else
 namespace CrissCross.WinUI;
+#endif
 
 /// <summary>Creates WinUI application services.</summary>
 public static class Make

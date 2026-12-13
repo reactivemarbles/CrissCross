@@ -6,10 +6,12 @@ using System;
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Animation;
-using ReactiveUI;
-using ReactiveUI.Binding;
 
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI;
+#else
 namespace CrissCross.WinUI;
+#endif
 
 /// <summary>A WinUI window whose content is supplied by a CrissCross routed view host.</summary>
 [DebuggerDisplay("NavigationWindow: {HostName}")]
