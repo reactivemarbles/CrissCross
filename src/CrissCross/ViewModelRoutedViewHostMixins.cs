@@ -25,6 +25,7 @@ using ReactiveUI;
 [assembly: InternalsVisibleTo("CrissCross.Avalonia")]
 [assembly: InternalsVisibleTo("CrissCross.MAUI")]
 [assembly: InternalsVisibleTo("CrissCross.WinForms")]
+[assembly: InternalsVisibleTo("CrissCross.WinUI")]
 [assembly: InternalsVisibleTo("CrissCross.WPF")]
 #endif
 [assembly: InternalsVisibleTo("CrissCross.XamForms")]

@@ -97,6 +97,7 @@
     <Project Path="tests/CrissCross.NavigationView.Tests/CrissCross.NavigationView.Tests.csproj" />
     <Project Path="tests/CrissCross.Reactive.Tests/CrissCross.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.Tests/CrissCross.Tests.csproj" />
+    <Project Path="tests/CrissCross.WinUI.Tests/CrissCross.WinUI.Tests.csproj" />
     <Project Path="tests/CrissCross.WPF.Plot.Reactive.Tests/CrissCross.WPF.Plot.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.WPF.Plot.Tests/CrissCross.WPF.Plot.Tests.csproj" />
     <Project Path="tests/CrissCross.WPF.UI.Gallery.Tests/CrissCross.WPF.UI.Gallery.Tests.csproj" />
@@ -106,6 +107,7 @@
   <Project Path="CrissCross.Maui.UI/CrissCross.Maui.UI.csproj" />
   <Project Path="CrissCross.MAUI/CrissCross.MAUI.csproj" />
   <Project Path="CrissCross.WinForms/CrissCross.WinForms.csproj" />
+  <Project Path="CrissCross.WinUI/CrissCross.WinUI.csproj" />
   <Project Path="CrissCross.WPF.UI.SymbolGenerator/CrissCross.WPF.UI.SymbolGenerator.csproj" />
   <Project Path="CrissCross.WPF.UI/CrissCross.WPF.UI.csproj" />
   <Project Path="CrissCross.WPF.WebView2/CrissCross.WPF.WebView2.csproj" />
