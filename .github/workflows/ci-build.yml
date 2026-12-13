@@ -20,6 +20,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+      - name: Configure Windows build storage
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # The runner temp directory is on the work drive, separate from the default Windows user caches.
+          $storage = Join-Path $env:RUNNER_TEMP 'crisscross'
+          $packages = Join-Path $storage 'nuget'
+          $httpCache = Join-Path $storage 'http'
+          $temporary = Join-Path $storage 'tmp'
+          New-Item -ItemType Directory -Path $packages, $httpCache, $temporary -Force | Out-Null
+          @(
+            "NUGET_PACKAGES=$packages"
+            "NUGET_HTTP_CACHE_PATH=$httpCache"
+            "TEMP=$temporary"
+            "TMP=$temporary"
+          ) | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           # .NET 10 is needed to run the net10.0 test hosts.
@@ -47,6 +63,13 @@ jobs:
         if: runner.os == 'Windows'
         working-directory: src
         run: dotnet build examples/CrissCross.Avalonia.Test.iOS/CrissCross.Avalonia.Example.iOS.csproj -c Release -warnaserror
+      - name: Check Windows disk space after restore
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-PSDrive -PSProvider FileSystem |
+            Select-Object Name, @{Name = 'FreeGiB'; Expression = { [Math]::Round($_.Free / 1GB, 1) }} |
+            Format-Table -AutoSize
       - name: Build solution
         working-directory: src
         run: dotnet build CrissCross.slnx -c Release --no-restore -warnaserror
