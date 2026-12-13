@@ -1,6 +1,6 @@
 # CrissCross usage guide
 
-CrissCross is a ReactiveUI-first application toolkit for .NET desktop and cross-platform apps. It provides a shared navigation model, lifecycle helpers, reusable state objects, themed UI controls, shell services, plot integration, and WebView2 hosting across WPF, Avalonia, MAUI, and WinForms.
+CrissCross is a ReactiveUI-first application toolkit for .NET desktop and cross-platform apps. It provides a shared navigation model, lifecycle helpers, reusable state objects, themed UI controls, shell services, plot integration, and WebView2 hosting across WPF, Avalonia, MAUI, WinUI 3, and WinForms.
 
 Choose a library or package by platform and feature:
 
@@ -22,6 +22,8 @@ Choose a library or package by platform and feature:
 | `CrissCross.Maui.UI.Reactive` | The complete MAUI UI controls and resources compiled from shared source against the Reactive dependency family. |
 | `CrissCross.WinForms` | WinForms navigation forms and routed view hosts. |
 | `CrissCross.WinForms.Reactive` | The complete `CrissCross.WinForms` API compiled against Reactive WinForms dependencies. |
+| `CrissCross.WinUI` | WinUI 3 routed view host, navigation window and shell, and WebView2 overlay. |
+| `CrissCross.WinUI.Reactive` | The same WinUI host and controls compiled from shared source against System.Reactive dependencies. |
 | `CrissCross.WPF` | WPF navigation windows, routed view hosts, WebView navigation host, single-instance helper, and WPF integration. |
 | `CrissCross.WPF.Reactive` | The complete `CrissCross.WPF` API compiled against Reactive WPF dependencies. |
 | `CrissCross.WPF.Plot` | WPF live charting using `CrissCross.Plot.Core`, reactive plot binding, plot adapters, and plot view models. |
@@ -45,6 +47,7 @@ Choose a library or package by platform and feature:
 | `CrissCross.Maui.Plot`, `CrissCross.Maui.Plot.Reactive` | .NET 10 and 11: neutral, Android, iOS, Mac Catalyst, and Windows (`-windows10.0.19041.0`). |
 | `CrissCross.Maui.UI`, `CrissCross.Maui.UI.Reactive` | The same .NET 10 and 11 MAUI target family as `CrissCross.MAUI`. |
 | `CrissCross.WinForms`, `CrissCross.WinForms.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
+| `CrissCross.WinUI`, `CrissCross.WinUI.Reactive` | `net10.0-windows10.0.19041.0` and `net11.0-windows10.0.19041.0`. |
 | `CrissCross.WPF`, `CrissCross.WPF.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
 | `CrissCross.WPF.Plot`, `CrissCross.WPF.Plot.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. Modern .NET targets require Windows 10 version 19041 or newer. |
 | `CrissCross.WPF.UI`, `CrissCross.WPF.UI.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
@@ -96,6 +99,7 @@ dotnet add package CrissCross.Avalonia.Plot
 dotnet add package CrissCross.MAUI
 dotnet add package CrissCross.Maui.Plot
 dotnet add package CrissCross.WinForms
+dotnet add package CrissCross.WinUI
 dotnet add package AICS.Windows.Controls.ColorPicker
 ```
 
@@ -113,6 +117,7 @@ dotnet add package CrissCross.Avalonia.Plot.Reactive
 dotnet add package CrissCross.MAUI.Reactive
 dotnet add package CrissCross.Maui.Plot.Reactive
 dotnet add package CrissCross.WinForms.Reactive
+dotnet add package CrissCross.WinUI.Reactive
 ```
 
 The public type/member surface, XAML controls, startup sequence, navigation contracts, and behavior are shared because each `.Reactive` project links the standard project source. Use the namespace and XAML assembly for the selected family:
@@ -130,6 +135,7 @@ The public type/member surface, XAML controls, startup sequence, navigation cont
 | `CrissCross.Maui.Plot` | `CrissCross.Reactive.Maui.Plot` |
 | `CrissCross.Maui.UI` | `CrissCross.Reactive.Maui.UI` |
 | `CrissCross.WinForms` | `CrissCross.Reactive.WinForms` |
+| `CrissCross.WinUI` | `CrissCross.Reactive.WinUI` |
 
 `CrissCross.WPF.WebView2.Reactive` also exposes its linked control source under `CrissCross.Reactive.WPF`. Substitute these namespaces and the `.Reactive` assembly name in the examples below when using the Reactive package family.
 
@@ -751,6 +757,43 @@ Key members:
 | `Refresh()` | Re-resolve current route. |
 | `Setup()` | Complete setup and register hosted navigation. |
 | `Dispose()` | Release subscriptions and host state. |
+
+## CrissCross.WinUI
+
+Install `CrissCross.WinUI` in a WinUI 3 desktop app. Configure the Windows App SDK runtime in the application project and initialize ReactiveUI on the UI thread before creating routed views.
+
+```csharp
+using CrissCross;
+using CrissCross.WinUI;
+using ReactiveUI.Builder;
+
+RxAppBuilder.CreateReactiveUIBuilder()
+    .WithWinUI()
+    .BuildApp();
+
+// Keep this window in a field on the WinUI Application.
+var window = new NavigationWindow { HostName = "Main" };
+window.Activate();
+
+// Supply a resolved view, or use the typed host API with a registered IViewLocator.
+window.NavigationFrame.Navigate(new NavigationResolution(
+    new HomeViewModel(), new HomePage(), null, null, NavigationType.New));
+```
+
+`HomePage` is a WinUI element implementing `IViewFor<HomeViewModel>`, for example through ReactiveUI's `ReactivePage<HomeViewModel>`. A `NavigationWindow<TViewModel>` also supports a window-level `ViewModel` and ReactiveUI activation.
+
+For a System.Reactive app, install `CrissCross.WinUI.Reactive`. Use `CrissCross.Reactive`, `CrissCross.Reactive.WinUI`, and `ReactiveUI.Reactive.Builder` in the startup example. Use `xmlns:cc="using:CrissCross.Reactive.WinUI"` for the Reactive controls in XAML.
+
+| Component | Use |
+| --- | --- |
+| `ViewModelRoutedViewHost` | Embed routed content in a page or panel. Register the host with `SetMainNavigationHost`. Use typed requests, a `NavigationRegistry` resolution, or view-locator lookup. |
+| `NavigationShell` | Use a native `NavigationView` with a routed content region. Define menu items through the WinUI `MenuItems` and `FooterMenuItems` collections. Route an `ItemInvoked` handler through `NavigationFrame`. The shell registers on load and handles the native back button. |
+| `NavigationWebView` | Host native WebView2 under a routed XAML overlay. The overlay registers on load. `GoBack()` moves browser history and `NavigationFrame.NavigateBack()` moves route history. `WebBrowser` and `CoreWebView2` expose the WinUI browser APIs. |
+| `Make.SingleInstance(appName, window)` | Use the supplied WinUI window as the activation target when another instance starts. |
+
+WinUI uses `xmlns:cc="using:CrissCross.WinUI"` for XAML controls. `NavigationStack` exposes the route history for display, and `NavigateAndReset` or `ClearHistory` updates it. The host retains the resolved view and view model for each back entry, including the result of contract-specific lookup. Routes support payloads, cancellation, and the existing CrissCross navigation notifications. Customize the host's `NavigationTransitions` or apply `[CrissCross.WinUI.DisableAnimation]` to a routed view.
+
+WinUI WebView2 exposes its own controller APIs. WPF-specific browser properties such as `ZoomFactor` and `AllowExternalDrop` have no corresponding property on the [WinUI WebView2 control](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/webview2).
 
 ## CrissCross.WinForms
 

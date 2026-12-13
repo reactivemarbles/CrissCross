@@ -8,7 +8,7 @@
 [![NuGet](https://img.shields.io/nuget/v/CrissCross.svg)](https://www.nuget.org/packages/CrissCross/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/reactivemarbles/CrissCross/blob/main/LICENSE)
 
-CrissCross is a toolkit for building ReactiveUI apps on Avalonia, WPF, .NET MAUI, and WinForms. It gives you a common way to register views, navigate between view models, and manage what happens when a view opens or closes. The UI and plot packages add themed controls and live charts.
+CrissCross is a toolkit for building ReactiveUI apps on Avalonia, WPF, .NET MAUI, WinUI 3, and WinForms. It gives you a common way to register views, navigate between view models, and manage what happens when a view opens or closes. The UI and plot packages add themed controls and live charts.
 
 ## Pick a package
 
@@ -18,6 +18,8 @@ CrissCross is a toolkit for building ReactiveUI apps on Avalonia, WPF, .NET MAUI
 | Host navigation in an Avalonia app | [CrissCross.Avalonia](https://www.nuget.org/packages/CrissCross.Avalonia/) |
 | Host navigation in a WPF app | [CrissCross.WPF](https://www.nuget.org/packages/CrissCross.WPF/) |
 | Host navigation in a MAUI Shell app | [CrissCross.MAUI](https://www.nuget.org/packages/CrissCross.MAUI/) |
+| Host navigation in a WinUI 3 app | [CrissCross.WinUI](./docs/UsageGuide.md#crisscrosswinui) |
+| Host navigation in a System.Reactive WinUI 3 app | [CrissCross.WinUI.Reactive](./docs/UsageGuide.md#crisscrosswinui) |
 | Host navigation in a WinForms app | [CrissCross.WinForms](https://www.nuget.org/packages/CrissCross.WinForms/) |
 | Add themed controls or live charts | Choose a platform's `.UI` or `.Plot` package in the [package guide](https://github.com/reactivemarbles/CrissCross/blob/main/docs/UsageGuide.md#package-installation). |
 

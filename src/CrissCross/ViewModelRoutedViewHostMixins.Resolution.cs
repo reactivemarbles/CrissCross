@@ -24,7 +24,7 @@ public static partial class ViewModelRoutedViewHostMixins
     /// <summary>Gets the active disposable collection for a navigation event.</summary>
     /// <param name="args">The navigation event args.</param>
     /// <returns>The active disposable collection.</returns>
-    private static CompositeDisposable GetCurrentViewDisposable(IViewModelNavigationEventArgs args)
+    internal static CompositeDisposable GetCurrentViewDisposable(IViewModelNavigationEventArgs args)
     {
 #if NET6_0_OR_GREATER
         ref var disposable = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(

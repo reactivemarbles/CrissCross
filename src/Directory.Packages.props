@@ -27,6 +27,7 @@
         <MauiVersion>11.0.10</MauiVersion>
         <MicrosoftExtensionsVersion>11.0.0</MicrosoftExtensionsVersion>
         <SystemDrawingCommonVersion>11.0.0</SystemDrawingCommonVersion>
+        <SystemTextJsonVersion>11.0.1</SystemTextJsonVersion>
         <OpenTKVersion>4.9.4</OpenTKVersion>
         <OpenTKGLWpfControlVersion>4.3.3</OpenTKGLWpfControlVersion>
       </PropertyGroup>
@@ -35,6 +36,7 @@
       <PropertyGroup Label="Framework-Aligned Versions">
         <MicrosoftExtensionsVersion>10.0.15</MicrosoftExtensionsVersion>
         <SystemDrawingCommonVersion>10.0.15</SystemDrawingCommonVersion>
+        <SystemTextJsonVersion>10.0.16</SystemTextJsonVersion>
         <OpenTKVersion>3.3.3</OpenTKVersion>
         <OpenTKGLWpfControlVersion>3.3.0</OpenTKGLWpfControlVersion>
       </PropertyGroup>
@@ -44,6 +46,7 @@
         <MauiVersion>10.0.130</MauiVersion>
         <MicrosoftExtensionsVersion>10.0.15</MicrosoftExtensionsVersion>
         <SystemDrawingCommonVersion>10.0.15</SystemDrawingCommonVersion>
+        <SystemTextJsonVersion>10.0.16</SystemTextJsonVersion>
         <OpenTKVersion>4.9.4</OpenTKVersion>
         <OpenTKGLWpfControlVersion>4.3.3</OpenTKGLWpfControlVersion>
       </PropertyGroup>
@@ -73,6 +76,8 @@
     <PackageVersion Include="ReactiveUI.Maui.Reactive" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.WinForms" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.WinForms.Reactive" Version="$(ReactiveUIVersion)" />
+    <PackageVersion Include="ReactiveUI.WinUI" Version="$(ReactiveUIVersion)" />
+    <PackageVersion Include="ReactiveUI.WinUI.Reactive" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.WPF" Version="$(ReactiveUIVersion)" />
     <PackageVersion Include="ReactiveUI.WPF.Reactive" Version="$(ReactiveUIVersion)" />
   </ItemGroup>
@@ -114,6 +119,8 @@
     <PackageVersion Include="System.Buffers" Version="4.6.1" />
     <PackageVersion Include="System.Memory" Version="4.6.3" />
     <PackageVersion Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
+    <!-- ReactiveUI 28.1.0 requests a version affected by CVE-2026-128145 and CVE-2026-136570. -->
+    <PackageVersion Include="System.Text.Json" Version="$(SystemTextJsonVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Platform - Windows / WPF">

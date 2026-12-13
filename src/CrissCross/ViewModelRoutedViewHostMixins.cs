@@ -20,11 +20,13 @@ using ReactiveUI;
 [assembly: InternalsVisibleTo("CrissCross.Avalonia.Reactive")]
 [assembly: InternalsVisibleTo("CrissCross.MAUI.Reactive")]
 [assembly: InternalsVisibleTo("CrissCross.WinForms.Reactive")]
+[assembly: InternalsVisibleTo("CrissCross.WinUI.Reactive")]
 [assembly: InternalsVisibleTo("CrissCross.WPF.Reactive")]
 #else
 [assembly: InternalsVisibleTo("CrissCross.Avalonia")]
 [assembly: InternalsVisibleTo("CrissCross.MAUI")]
 [assembly: InternalsVisibleTo("CrissCross.WinForms")]
+[assembly: InternalsVisibleTo("CrissCross.WinUI")]
 [assembly: InternalsVisibleTo("CrissCross.WPF")]
 #endif
 [assembly: InternalsVisibleTo("CrissCross.XamForms")]
