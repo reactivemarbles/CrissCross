@@ -168,7 +168,7 @@
 
   <ItemGroup Label="Testing">
     <PackageVersion Include="TUnit" Version="1.91.2" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="PublicApiGenerator" Version="11.5.4" />
     <!-- Schema validation for native Word document tests only. -->
