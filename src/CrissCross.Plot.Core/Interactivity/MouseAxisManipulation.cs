@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Interactivity;
 
@@ -18,37 +18,13 @@ public static class MouseAxisManipulation
     public static void MouseWheelZoom(Plot plot, double fracX, double fracY, Pixel pixel, bool changeOpposingAxesTogether)
     {
         pixel = pixel.Divide(plot.ScaleFactorF);
-        MultiAxisLimits originalLimits = new(plot);
         var dataRect = plot.RenderManager.LastRender.DataRect;
-
-        // restore MouseDown limits
-        originalLimits.Recall();
-
-        var axisUnderMouse = plot.GetAxis(pixel);
-
-        if (axisUnderMouse is not null)
-        {
-            if (changeOpposingAxesTogether && axisUnderMouse.IsHorizontal())
-            {
-                plot.Axes.XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomFrac(fracX, horizontalAxis.GetCoordinate(pixel.X, dataRect)));
-            }
-            else if (changeOpposingAxesTogether && axisUnderMouse.IsVertical())
-            {
-                plot.Axes.YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomFrac(fracY, verticalAxis.GetCoordinate(pixel.Y, dataRect)));
-            }
-            else
-            {
-                var frac = axisUnderMouse.IsHorizontal() ? fracX : fracY;
-                var scaledCoord = (axisUnderMouse.IsHorizontal() ? pixel.X : pixel.Y);
-                axisUnderMouse.Range.ZoomFrac(frac, axisUnderMouse.GetCoordinate(scaledCoord, dataRect));
-            }
-        }
-        else
-        {
-            // modify all axes
-            plot.Axes.XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomFrac(fracX, horizontalAxis.GetCoordinate(pixel.X, dataRect)));
-            plot.Axes.YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomFrac(fracY, verticalAxis.GetCoordinate(pixel.Y, dataRect)));
-        }
+        ChangeAxes(
+            plot,
+            plot.GetAxis(pixel),
+            changeOpposingAxesTogether,
+            axis => axis.Range.ZoomFrac(fracX, axis.GetCoordinate(pixel.X, dataRect)),
+            axis => axis.Range.ZoomFrac(fracY, axis.GetCoordinate(pixel.Y, dataRect)));
     }
 
     /// <summary>Pans the axes by the drag distance.</summary>
@@ -60,40 +36,13 @@ public static class MouseAxisManipulation
     {
         mouseDown = mouseDown.Divide(plot.ScaleFactorF);
         mouseNow = mouseNow.Divide(plot.ScaleFactorF);
-
-        var pixelDeltaX = -(mouseNow.X - mouseDown.X);
-        var pixelDeltaY = mouseNow.Y - mouseDown.Y;
-
-        var scaledDeltaX = pixelDeltaX / plot.ScaleFactorF;
-        var scaledDeltaY = pixelDeltaY / plot.ScaleFactorF;
-
-        var axisUnderMouse = plot.GetAxis(mouseDown);
-
         var dataRect = plot.RenderManager.LastRender.DataRect;
-
-        if (axisUnderMouse is not null)
-        {
-            if (changeOpposingAxesTogether && axisUnderMouse.IsHorizontal())
-            {
-                plot.Axes.XAxes.ForEach(horizontalAxis => horizontalAxis.Range.PanMouse(scaledDeltaX, dataRect.Width));
-            }
-            else if (changeOpposingAxesTogether && axisUnderMouse.IsVertical())
-            {
-                plot.Axes.YAxes.ForEach(verticalAxis => verticalAxis.Range.PanMouse(scaledDeltaY, dataRect.Height));
-            }
-            else
-            {
-                var scaledDelta = axisUnderMouse.IsHorizontal() ? scaledDeltaX : scaledDeltaY;
-                var dataSize = axisUnderMouse.IsHorizontal() ? dataRect.Width : dataRect.Height;
-                axisUnderMouse.Range.PanMouse(scaledDelta, dataSize);
-            }
-        }
-        else
-        {
-            // modify all axes
-            plot.Axes.XAxes.ForEach(horizontalAxis => horizontalAxis.Range.PanMouse(scaledDeltaX, dataRect.Width));
-            plot.Axes.YAxes.ForEach(verticalAxis => verticalAxis.Range.PanMouse(scaledDeltaY, dataRect.Height));
-        }
+        ChangeAxes(
+            plot,
+            plot.GetAxis(mouseDown),
+            changeOpposingAxesTogether,
+            axis => axis.Range.PanMouse(mouseDown.X - mouseNow.X, dataRect.Width),
+            axis => axis.Range.PanMouse(mouseNow.Y - mouseDown.Y, dataRect.Height));
     }
 
     /// <summary>Zooms the axes by the drag distance.</summary>
@@ -105,41 +54,16 @@ public static class MouseAxisManipulation
     {
         mouseDown = mouseDown.Divide(plot.ScaleFactorF);
         mouseNow = mouseNow.Divide(plot.ScaleFactorF);
-
-        var pixelDeltaX = mouseNow.X - mouseDown.X;
-        var pixelDeltaY = -(mouseNow.Y - mouseDown.Y);
-
-        var axisUnderMouse = plot.GetAxis(mouseDown);
-
-        var lastRenderDataRect = plot.RenderManager.LastRender.DataRect;
-
-        if (axisUnderMouse is not null)
-        {
-            if (changeOpposingAxesTogether && axisUnderMouse.IsHorizontal())
-            {
-                plot.Axes.XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomMouseDelta(pixelDeltaX, lastRenderDataRect.Width));
-            }
-            else if (changeOpposingAxesTogether && axisUnderMouse.IsVertical())
-            {
-                plot.Axes.YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomMouseDelta(pixelDeltaY, lastRenderDataRect.Height));
-            }
-            else
-            {
-                // modify a single axis
-                var pixelDelta = axisUnderMouse.IsHorizontal() ? pixelDeltaX : pixelDeltaY;
-                var dataSize = axisUnderMouse.IsHorizontal() ? lastRenderDataRect.Width : lastRenderDataRect.Height;
-                axisUnderMouse.Range.ZoomMouseDelta(pixelDelta, dataSize);
-            }
-        }
-        else
-        {
-            // modify all axes
-            plot.Axes.XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomMouseDelta(pixelDeltaX, lastRenderDataRect.Width));
-            plot.Axes.YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomMouseDelta(pixelDeltaY, lastRenderDataRect.Height));
-        }
+        var dataRect = plot.RenderManager.LastRender.DataRect;
+        ChangeAxes(
+            plot,
+            plot.GetAxis(mouseDown),
+            changeOpposingAxesTogether,
+            axis => axis.Range.ZoomMouseDelta(mouseNow.X - mouseDown.X, dataRect.Width),
+            axis => axis.Range.ZoomMouseDelta(mouseDown.Y - mouseNow.Y, dataRect.Height));
     }
 
-    /// <summary>Updates the zoom rectangle based on the mouse drag.</summary>
+    /// <summary>Updates the zoom rectangle based on the mouse drag. Hides it when the drag starts on an axis that nothing uses.</summary>
     /// <param name="plot">The plot whose zoom rectangle should be updated.</param>
     /// <param name="mouseDown">The initial mouse position.</param>
     /// <param name="mouseNow">The current mouse position.</param>
@@ -148,24 +72,11 @@ public static class MouseAxisManipulation
         mouseDown = mouseDown.Divide(plot.ScaleFactorF);
         mouseNow = mouseNow.Divide(plot.ScaleFactorF);
 
-        var axisUnderMouse = plot.GetAxis(mouseDown);
-        if (axisUnderMouse is not null)
+        if (plot.GetAxis(mouseDown) is { } axisUnderMouse)
         {
-            // Do not respond if the axis under the mouse has no data
-            var axisIsUsedByPlottables = false;
-            foreach (var plottable in plot.GetPlottables())
+            if (!plot.PlottableList.Exists(plottable => ReferenceEquals(axisUnderMouse, plottable.Axes.XAxis) || ReferenceEquals(axisUnderMouse, plottable.Axes.YAxis)))
             {
-                if (!EqualityComparer<IAxis>.Default.Equals(axisUnderMouse, plottable.Axes.XAxis) && !EqualityComparer<IAxis>.Default.Equals(axisUnderMouse, plottable.Axes.YAxis))
-                {
-                    continue;
-                }
-
-                axisIsUsedByPlottables = true;
-                break;
-            }
-
-            if (!axisIsUsedByPlottables)
-            {
+                plot.ZoomRectangle.IsVisible = false;
                 return;
             }
 
@@ -185,33 +96,47 @@ public static class MouseAxisManipulation
     /// <param name="allParallelAxes">Whether all parallel axes should be auto-scaled.</param>
     public static void AutoScale(Plot plot, Pixel pixel, bool allParallelAxes)
     {
-        pixel = pixel.Divide(plot.ScaleFactorF);
-        var axisUnderMouse = plot.GetAxis(pixel);
-
+        var axisUnderMouse = plot.GetAxis(pixel.Divide(plot.ScaleFactorF));
         if (axisUnderMouse is null)
         {
             plot.Axes.AutoScale();
             return;
         }
 
-        if (allParallelAxes)
+        ChangeAxes(plot, axisUnderMouse, allParallelAxes, plot.Axes.AutoScaleX, plot.Axes.AutoScaleY);
+    }
+
+    /// <summary>Changes the axis under the mouse, or every axis when the mouse is not over one.</summary>
+    /// <param name="plot">The plot.</param>
+    /// <param name="axisUnderMouse">The axis under the mouse.</param>
+    /// <param name="includeParallelAxes">Whether to change the axes parallel to it too.</param>
+    /// <param name="changeHorizontal">Changes a horizontal axis.</param>
+    /// <param name="changeVertical">Changes a vertical axis.</param>
+    private static void ChangeAxes(Plot plot, IAxis? axisUnderMouse, bool includeParallelAxes, Action<IXAxis> changeHorizontal, Action<IYAxis> changeVertical)
+    {
+        foreach (var axis in plot.Axes.XAxes)
         {
-            if (axisUnderMouse.IsHorizontal())
+            if (IsAffected(axis, axisUnderMouse, includeParallelAxes))
             {
-                plot.Axes.XAxes.ForEach(plot.Axes.AutoScaleX);
-            }
-            else if (axisUnderMouse.IsVertical())
-            {
-                plot.Axes.YAxes.ForEach(plot.Axes.AutoScaleY);
+                changeHorizontal(axis);
             }
         }
-        else if (axisUnderMouse is IYAxis verticalAxisUnderMouse)
+
+        foreach (var axis in plot.Axes.YAxes)
         {
-            plot.Axes.AutoScaleY(verticalAxisUnderMouse);
-        }
-        else if (axisUnderMouse is IXAxis horizontalAxisUnderMouse)
-        {
-            plot.Axes.AutoScaleX(horizontalAxisUnderMouse);
+            if (IsAffected(axis, axisUnderMouse, includeParallelAxes))
+            {
+                changeVertical(axis);
+            }
         }
     }
+
+    /// <summary>Checks whether the mouse acts on an axis.</summary>
+    /// <typeparam name="TAxis">The direction of the axis.</typeparam>
+    /// <param name="axis">The axis.</param>
+    /// <param name="axisUnderMouse">The axis under the mouse. The mouse acts on every axis when there is none.</param>
+    /// <param name="includeParallelAxes">Whether the mouse acts on the axes parallel to the one under it.</param>
+    /// <returns>Whether to change the axis.</returns>
+    private static bool IsAffected<TAxis>(TAxis axis, IAxis? axisUnderMouse, bool includeParallelAxes)
+        where TAxis : class, IAxis => axisUnderMouse is null || ReferenceEquals(axis, axisUnderMouse) || (includeParallelAxes && axisUnderMouse is TAxis);
 }

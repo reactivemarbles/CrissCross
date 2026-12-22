@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
@@ -94,7 +94,7 @@ public class AvaPlot : Controls.Control, IPlotControl
     /// <inheritdoc/>
     public void Reset(PlotModel plot)
     {
-        ArgumentNullException.ThrowIfNull(plot);
+        ArgumentExceptionHelper.ThrowIfNull(plot);
         if (ReferenceEquals(Plot, plot))
         {
             return;
@@ -102,9 +102,11 @@ public class AvaPlot : Controls.Control, IPlotControl
 
         var oldPlot = Plot;
         Plot = plot;
-        oldPlot.Dispose();
         Plot.PlotControl = this;
         Multiplot.Reset(plot);
+
+        // The render thread can still reach the old plot until the multiplot has let go of it.
+        oldPlot.Dispose();
     }
 
     /// <inheritdoc/>
@@ -191,7 +193,7 @@ public class AvaPlot : Controls.Control, IPlotControl
         /// <param name="multiplot">The plot renderer.</param>
         public CustomDrawOp(in Rect bounds, IMultiplot multiplot)
         {
-            ArgumentNullException.ThrowIfNull(multiplot);
+            ArgumentExceptionHelper.ThrowIfNull(multiplot);
             Bounds = bounds;
             _multiplot = multiplot;
         }

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -46,7 +46,7 @@ public static class IMultiplotExtensions
         public Image Render(int width, int height)
         {
             SKImageInfo imageInfo = new(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-            var surface = SKSurface.Create(imageInfo);
+            using var surface = SKSurface.Create(imageInfo);
             PixelRect rect = new(0, width, height, 0);
             multiplot.Render(surface.Canvas, rect);
             return new(surface);
@@ -62,9 +62,12 @@ public static class IMultiplotExtensions
         /// <param name="width">The image width in pixels.</param>
         /// <param name="height">The image height in pixels.</param>
         /// <returns>Information about the saved image.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "Existing optional dimensions are retained for source and binary compatibility.")]
-        public SavedImageInfo SavePng(string filename, int width = 800, int height = 600) => multiplot.Render(width, height).SavePng(filename);
+        public SavedImageInfo SavePng(string filename, int width = 800, int height = 600)
+        {
+            using var image = multiplot.Render(width, height);
+            return image.SavePng(filename);
+        }
 
         /// <summary>Creates a plot, adds it to the subplot collection, and returns it.</summary>
         /// <returns>The newly created plot.</returns>
@@ -109,8 +112,11 @@ public static class IMultiplotExtensions
 
         /// <summary>Removes a plot from the subplot collection.</summary>
         /// <param name="plot">The plot to remove.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void RemovePlot(Plot plot) => multiplot.Subplots.Remove(plot);
+        public void RemovePlot(Plot plot)
+        {
+            multiplot.Subplots.Remove(plot);
+            multiplot.LastRender.Forget(plot);
+        }
 
         /// <summary>Gets the plot at the specified index.</summary>
         /// <param name="index">The plot index.</param>

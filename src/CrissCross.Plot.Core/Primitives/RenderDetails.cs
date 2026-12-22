@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot;
 
@@ -150,12 +150,12 @@ public readonly record struct RenderDetails
         return false;
     }
 
-    /// <summary>Search the <see cref="AxisLimitsByAxis"/> for the specified <paramref name="axis"/> and calculate the pixels per unit.</summary>
+    /// <summary>Search the <see cref="AxisLimitsByAxis"/> for the specified <paramref name="axis"/> and calculate the units per pixel.</summary>
     /// <param name="axis">the X-Axis to search for</param>
-    /// <param name="value">the pxPerUnitX</param>
+    /// <param name="value">the units per pixel</param>
     /// <returns>
     /// <see langword="true"/> if the axis was in the collection and a result was calculated. Otherwise <see langword="false"/>
-    /// <br/> When false, the <paramref name="value"/> will be set to <see cref="PxPerUnitX"/>
+    /// <br/> When false, the <paramref name="value"/> will be set to <see cref="UnitsPerPxX"/>
     /// </returns>
     public bool TryGetUnitPerPixelX(IXAxis? axis, out double value)
     {
@@ -165,16 +165,16 @@ public readonly record struct RenderDetails
             return true;
         }
 
-        value = PxPerUnitX;
+        value = UnitsPerPxX;
         return false;
     }
 
-    /// <summary>Search the <see cref="AxisLimitsByAxis"/> for the specified <paramref name="axis"/> and calculate the pixels per unit.</summary>
+    /// <summary>Search the <see cref="AxisLimitsByAxis"/> for the specified <paramref name="axis"/> and calculate the units per pixel.</summary>
     /// <param name="axis">the Y-Axis to search for</param>
-    /// <param name="value">the pxPerUnitX</param>
+    /// <param name="value">the units per pixel</param>
     /// <returns>
     /// <see langword="true"/> if the axis was in the collection and a result was calculated. Otherwise <see langword="false"/>
-    /// <br/> When false, the <paramref name="value"/> will be set to <see cref="PxPerUnitY"/>
+    /// <br/> When false, the <paramref name="value"/> will be set to <see cref="UnitsPerPxY"/>
     /// </returns>
     public bool TryGetUnitPerPixelY(IYAxis? axis, out double value)
     {
@@ -184,7 +184,7 @@ public readonly record struct RenderDetails
             return true;
         }
 
-        value = PxPerUnitY;
+        value = UnitsPerPxY;
         return false;
     }
 

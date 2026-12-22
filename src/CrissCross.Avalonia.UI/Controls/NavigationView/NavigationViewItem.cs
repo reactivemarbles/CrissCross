@@ -1,12 +1,11 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Avalonia;
-using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 
 #if REACTIVELIST_REACTIVE
@@ -100,7 +99,7 @@ public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationV
 
     /// <summary>Initializes static members of the <see cref="NavigationViewItem"/> class.</summary>
     static NavigationViewItem() => _ = MenuItemsSourceProperty.Changed.AddClassHandler<NavigationViewItem>(
-            static (x, e) => x.OnMenuItemsSourceChanged(e));
+            static (x, e) => CopyItems(e.NewValue, x._menuItems));
 
     /// <summary>Initializes a new instance of the <see cref="NavigationViewItem"/> class. The item gets a new unique <see cref="Id"/>.</summary>
     public NavigationViewItem()
@@ -228,13 +227,6 @@ public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationV
     }
 
     /// <inheritdoc/>
-    public new IControlTemplate? Template
-    {
-        get => base.Template;
-        set => base.Template = value;
-    }
-
-    /// <inheritdoc/>
     public INavigationViewItem? NavigationViewItemParent { get; set; }
 
     /// <inheritdoc/>
@@ -283,22 +275,22 @@ public class NavigationViewItem : global::Avalonia.Controls.Button, INavigationV
         IsExpanded = false;
     }
 
-    /// <summary>Replaces the child menu items with the content of the new menu items source.</summary>
-    /// <param name="e">The property change data. A string or a single object becomes one child item.</param>
-    private void OnMenuItemsSourceChanged(AvaloniaPropertyChangedEventArgs e)
+    /// <summary>Replaces the items in a menu with the ones from a source.</summary>
+    /// <param name="source">A sequence of items, a single item, or <see langword="null"/> for none. Text is a single item.</param>
+    /// <param name="target">The menu's items.</param>
+    internal static void CopyItems(object? source, IList target)
     {
-        _menuItems.Clear();
-
-        if (e.NewValue is IEnumerable newItemsSource and not string)
+        target.Clear();
+        if (source is IEnumerable items and not string)
         {
-            foreach (var item in newItemsSource)
+            foreach (var item in items)
             {
-                _menuItems.Add(item);
+                _ = target.Add(item);
             }
         }
-        else if (e.NewValue is not null)
+        else if (source is not null)
         {
-            _menuItems.Add(e.NewValue);
+            _ = target.Add(source);
         }
     }
 

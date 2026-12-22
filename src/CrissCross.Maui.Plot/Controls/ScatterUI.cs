@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -220,8 +220,8 @@ public partial class ScatterUI : RxObject, IPlottableUI
     /// The method does not refresh the plot control.</remarks>
     public void InsertData(IList<double> x, IList<double> y)
     {
-        ThrowHelper.ThrowIfNull(x, nameof(x));
-        ThrowHelper.ThrowIfNull(y, nameof(y));
+        ArgumentExceptionHelper.ThrowIfNull(x);
+        ArgumentExceptionHelper.ThrowIfNull(y);
 
         var count = x.Count;
         Axes = PlotLine!.Axes;
@@ -265,7 +265,7 @@ public partial class ScatterUI : RxObject, IPlottableUI
     }
 
     /// <summary>Subscribes to data and replaces the scatter plot with each new set of points on the main thread.
-    /// With either scaling flag on, the axis limits become the data range plus a margin of 1. A paused plot is not refreshed.</summary>
+    /// With either scaling flag on, the axis limits become the data range plus a margin of 1. Items that arrive while paused are dropped.</summary>
     /// <param name="observable">The data source. Items need a name and non-empty X and Y lists of equal length; others are ignored.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void UpdateScatter(IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> observable) =>
@@ -280,6 +280,11 @@ public partial class ScatterUI : RxObject, IPlottableUI
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeSynchronized(Plot.Plot, data =>
             {
+                if (ChartSettings.IsPaused)
+                {
+                    return;
+                }
+
                 InsertData(data.X!, data.Y);
 
                 // UPDATE X AXIS
@@ -294,12 +299,6 @@ public partial class ScatterUI : RxObject, IPlottableUI
 
                     Plot.Plot.Axes.SetLimitsX(xMin - 1, xMax + 1, Plot!.Plot.Axes.Bottom);
                     Plot.Plot.Axes.SetLimitsY(yMin - 1, yMax + 1, Plot!.Plot.Axes.Left);
-                }
-
-                // UPDATE IF IS NOT PAUSED
-                if (ChartSettings.IsPaused)
-                {
-                    return;
                 }
 
                 Plot.Refresh();

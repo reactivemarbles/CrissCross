@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 #if NET6_0_OR_GREATER
@@ -55,7 +55,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
     /// <exception cref="ArgumentNullException"><paramref name="adapterFactory"/> is <see langword="null"/>.</exception>
     public ReactivePlotBinder(IReactivePlotAdapterFactory adapterFactory)
     {
-        ThrowHelper.ThrowIfNull(adapterFactory, nameof(adapterFactory));
+        ArgumentExceptionHelper.ThrowIfNull(adapterFactory);
         _adapterFactory = adapterFactory;
     }
 
@@ -70,7 +70,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         IEnumerable<IReactivePlotSource> sources,
         ReactivePlotBindingOptions? options)
     {
-        ThrowHelper.ThrowIfNull(chart, nameof(chart));
+        ArgumentExceptionHelper.ThrowIfNull(chart);
 
         return BindCore(sources, new PlatformReactivePlotAdapterFactory(chart), options);
     }
@@ -183,7 +183,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ValidateBindingArgument<T>(T value, string parameterName)
-        where T : class => ThrowHelper.ThrowIfNull(value, parameterName);
+        where T : class => ArgumentExceptionHelper.ThrowIfNull(value, parameterName);
 
     /// <summary>Groups updates by time window, or by count when no window is set, and combines the appends in each batch.</summary>
     /// <param name="updates">The stream of updates from one source.</param>
@@ -195,9 +195,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
     {
         if (options.BatchWindow is { } batchWindow && batchWindow > TimeSpan.Zero)
         {
-            return updates
-                .Buffer(batchWindow, options.SourceScheduler ?? RxSchedulers.TaskpoolScheduler)
-                .Where(static batch => batch.Count > 0)
+            return new TimedPlotUpdateBatches(updates, batchWindow, options.SourceScheduler ?? RxSchedulers.TaskpoolScheduler)
                 .SelectMany(AggregateBatch);
         }
 

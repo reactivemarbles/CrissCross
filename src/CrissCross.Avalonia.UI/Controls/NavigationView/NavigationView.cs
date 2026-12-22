@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections;
@@ -8,9 +8,9 @@ using System.Collections.Specialized;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.UI.Controls;
 #else
@@ -47,9 +47,6 @@ public partial class NavigationView : TemplatedControl, INavigationView
     /// <summary>The navigation history, held as navigation view item identifiers.</summary>
     private readonly List<string> _journal = [with(capacity: 50)];
 
-    /// <summary>The stack of navigation view items used to find the selected item.</summary>
-    private readonly ObservableCollection<INavigationViewItem> _navigationStack = [];
-
     /// <summary>Finds a navigation view item by its identifier or target page tag.</summary>
     private readonly Dictionary<
         string,
@@ -77,18 +74,23 @@ public partial class NavigationView : TemplatedControl, INavigationView
     /// <summary>The position of the current page in the navigation history. The value is -1 before the first navigation.</summary>
     private int _currentIndexInJournal = -1;
 
-    /// <summary>The template part that shows the current page.</summary>
-    private ContentPresenter? _navigationViewContentPresenter;
+    /// <summary>The item whose page is shown, or <see langword="null"/> before the first navigation.</summary>
+    private INavigationViewItem? _currentItem;
 
     /// <summary>The back button from the control template.</summary>
-    private Button? _backButton;
+    private global::Avalonia.Controls.Button? _backButton;
 
     /// <summary>The pane toggle button from the control template.</summary>
-    private ToggleButton? _toggleButton;
+    private global::Avalonia.Controls.Button? _toggleButton;
 
     /// <summary>Initializes static members of the <see cref="NavigationView"/> class.</summary>
-    static NavigationView() => _ = IsPaneOpenProperty.Changed.AddClassHandler<NavigationView>(
-            static (x, e) => x.OnIsPaneOpenChanged(e));
+    static NavigationView()
+    {
+        _ = IsPaneOpenProperty.Changed.AddClassHandler<NavigationView>(static (x, e) => x.OnIsPaneOpenChanged(e));
+        _ = MenuItemsSourceProperty.Changed.AddClassHandler<NavigationView>(static (x, e) => NavigationViewItem.CopyItems(e.NewValue, x._menuItems));
+        _ = FooterMenuItemsSourceProperty.Changed.AddClassHandler<NavigationView>(static (x, e) => NavigationViewItem.CopyItems(e.NewValue, x._footerMenuItems));
+        _ = global::Avalonia.Controls.Button.ClickEvent.AddClassHandler<NavigationView>(static (x, e) => x.OnItemClick(e));
+    }
 
     /// <summary>Initializes a new instance of the <see cref="NavigationView"/> class.</summary>
     public NavigationView()
@@ -197,13 +199,24 @@ public partial class NavigationView : TemplatedControl, INavigationView
     {
         NavigationJournal.Clear(_journal, ref _currentIndexInJournal);
         _cache.Clear();
+        IsBackEnabled = CanGoBack;
     }
 
-    /// <summary>Raises the item invoked event and navigates to the page of the clicked item.</summary>
+    /// <summary>Raises the item invoked event, opens or closes the item's children, and navigates to its page if it has one.</summary>
     /// <param name="navigationViewItem">The item that the user clicked.</param>
     internal void OnNavigationViewItemClick(NavigationViewItem navigationViewItem)
     {
         RaiseEvent(new(ItemInvokedEvent));
+        if (navigationViewItem.HasMenuItems)
+        {
+            navigationViewItem.SetCurrentValue(NavigationViewItem.IsExpandedProperty, !navigationViewItem.IsExpanded);
+        }
+
+        if (navigationViewItem.TargetPageType is null)
+        {
+            return;
+        }
+
         _ = NavigateInternal(navigationViewItem);
     }
 
@@ -211,22 +224,14 @@ public partial class NavigationView : TemplatedControl, INavigationView
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        ArgumentNullException.ThrowIfNull(e);
+        ArgumentExceptionHelper.ThrowIfNull(e);
 
-        _navigationViewContentPresenter = e.NameScope.Find<ContentPresenter>(
-            TemplateElementNavigationViewContentPresenter);
-        _backButton = e.NameScope.Find<Button>(TemplateElementBackButton);
-        _toggleButton = e.NameScope.Find<ToggleButton>(TemplateElementToggleButton);
-
-        if (_backButton is not null)
-        {
-            _backButton.Click += OnBackButtonClick;
-        }
-
-        if (_toggleButton is not null)
-        {
-            _toggleButton.Click += OnToggleButtonClick;
-        }
+        _backButton?.Click -= OnBackButtonClick;
+        _toggleButton?.Click -= OnToggleButtonClick;
+        _backButton = e.NameScope.Find<global::Avalonia.Controls.Button>(TemplateElementBackButton);
+        _toggleButton = e.NameScope.Find<global::Avalonia.Controls.Button>(TemplateElementToggleButton);
+        _backButton?.Click += OnBackButtonClick;
+        _toggleButton?.Click += OnToggleButtonClick;
 
         AddItemsToDictionaries();
     }
@@ -240,14 +245,14 @@ public partial class NavigationView : TemplatedControl, INavigationView
     /// <param name="sender">The button that raised the event.</param>
     /// <param name="e">The click event data.</param>
     protected virtual void OnToggleButtonClick(object? sender, RoutedEventArgs e) =>
-        IsPaneOpen = !IsPaneOpen;
+        SetCurrentValue(IsPaneOpenProperty, !IsPaneOpen);
 
     /// <summary>Raises the pane opened or pane closed event when <see cref="IsPaneOpen"/> changes.</summary>
     /// <param name="e">The property change data. The new value states whether the pane is open.</param>
     /// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
     protected virtual void OnIsPaneOpenChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        ArgumentNullException.ThrowIfNull(e);
+        ArgumentExceptionHelper.ThrowIfNull(e);
         var isOpen = (bool)e.NewValue!;
         RaiseEvent(new(isOpen ? PaneOpenedEvent : PaneClosedEvent));
     }
@@ -339,14 +344,8 @@ public partial class NavigationView : TemplatedControl, INavigationView
         bool isJournalNavigation = false,
         int journalIndex = -1)
     {
-        if (_navigationStack.Count > 0 && _navigationStack[^1] == viewItem)
+        if (_currentItem == viewItem)
         {
-            if (isJournalNavigation)
-            {
-                AddToJournal(viewItem, true, journalIndex);
-                return true;
-            }
-
             return false;
         }
 
@@ -367,18 +366,43 @@ public partial class NavigationView : TemplatedControl, INavigationView
 
         AddToJournal(viewItem, isJournalNavigation, journalIndex);
 
-        if (
-            _navigationStack.Count == 0
-            || SelectedItem == _navigationStack[0]
-            || !_navigationStack[0].IsMenuElement)
+        SetCurrentItem(viewItem);
+        return true;
+    }
+
+    /// <summary>Marks an item as current, and selects it if it is in the menu.</summary>
+    /// <param name="viewItem">The item whose page is shown.</param>
+    private void SetCurrentItem(INavigationViewItem viewItem)
+    {
+        _currentItem?.Deactivate(this);
+        _currentItem = viewItem;
+        viewItem.Activate(this);
+        if (!viewItem.IsMenuElement || SelectedItem == viewItem)
         {
-            return true;
+            return;
         }
 
-        SelectedItem = _navigationStack[0];
+        SelectedItem = viewItem;
         RaiseEvent(new(SelectionChangedEvent));
+    }
 
-        return true;
+    /// <summary>Handles a click on one of this control's menu items.</summary>
+    /// <param name="e">The click event data.</param>
+    private void OnItemClick(RoutedEventArgs e)
+    {
+        if (e.Source is not NavigationViewItem item || !ReferenceEquals(item.FindAncestorOfType<NavigationView>(), this))
+        {
+            return;
+        }
+
+        // Child items may have been added to an item after it joined the menu.
+        AddItemsToDictionaries();
+        if (!item.IsMenuElement)
+        {
+            return;
+        }
+
+        OnNavigationViewItemClick(item);
     }
 
     /// <summary>Updates the navigation history and <see cref="IsBackEnabled"/> after a navigation.</summary>
@@ -409,7 +433,7 @@ public partial class NavigationView : TemplatedControl, INavigationView
     /// <exception cref="InvalidOperationException">The service provider or page service returns <see langword="null"/>, or there is no way to create the page.</exception>
     private object GetNavigationItemInstance(INavigationViewItem viewItem)
     {
-        ArgumentNullException.ThrowIfNull(viewItem.TargetPageType);
+        ArgumentExceptionHelper.ThrowIfNull(viewItem.TargetPageType);
 
         if (_serviceProvider is not null)
         {
@@ -447,11 +471,6 @@ public partial class NavigationView : TemplatedControl, INavigationView
         if (dataContext is not null && content is Control control)
         {
             control.DataContext = dataContext;
-        }
-
-        if (_navigationViewContentPresenter is not null)
-        {
-            _navigationViewContentPresenter.Content = content;
         }
 
         Content = content;

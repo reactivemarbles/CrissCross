@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
@@ -91,8 +91,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     internal WpfReactivePlotAdapter(LiveChartViewModel chart, PlotSeriesKey key, PlotType plotType, string color)
     {
-        ThrowHelper.ThrowIfNull(chart, nameof(chart));
-        ThrowHelper.ThrowIfNull(color, nameof(color));
+        ArgumentExceptionHelper.ThrowIfNull(chart);
+        ArgumentExceptionHelper.ThrowIfNull(color);
 
         _chart = chart;
         _color = color;
@@ -279,7 +279,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void EnsureNotDisposed() =>
-        ThrowHelper.ThrowIfDisposed(Volatile.Read(ref _disposed) != 0, this);
+        ObjectDisposedExceptionHelper.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
 
     /// <summary>Clears the series for clear and replace updates.</summary>
     /// <param name="update">The update to inspect.</param>

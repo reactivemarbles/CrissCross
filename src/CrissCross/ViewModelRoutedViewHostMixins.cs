@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -17,20 +17,9 @@ using ReactiveUI;
 
 #if REACTIVE_SHIM
 [assembly: InternalsVisibleTo("CrissCross.Reactive.Tests")]
-[assembly: InternalsVisibleTo("CrissCross.Avalonia.Reactive")]
-[assembly: InternalsVisibleTo("CrissCross.MAUI.Reactive")]
-[assembly: InternalsVisibleTo("CrissCross.WinForms.Reactive")]
-[assembly: InternalsVisibleTo("CrissCross.WinUI.Reactive")]
-[assembly: InternalsVisibleTo("CrissCross.WPF.Reactive")]
 #else
-[assembly: InternalsVisibleTo("CrissCross.Avalonia")]
-[assembly: InternalsVisibleTo("CrissCross.MAUI")]
-[assembly: InternalsVisibleTo("CrissCross.WinForms")]
-[assembly: InternalsVisibleTo("CrissCross.WinUI")]
-[assembly: InternalsVisibleTo("CrissCross.WPF")]
-#endif
-[assembly: InternalsVisibleTo("CrissCross.XamForms")]
 [assembly: InternalsVisibleTo("CrissCross.Tests")]
+#endif
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive;
@@ -42,7 +31,7 @@ namespace CrissCross;
 public static partial class ViewModelRoutedViewHostMixins
 {
     /// <summary>Coordinates access to shared navigation host state.</summary>
-    private static readonly object _lockObject = new();
+    private static readonly Lock _gate = new();
 
     /// <summary>Gets the signal that at least one navigation host setup has completed.</summary>
     internal static UnitReplaySignal ASetupCompleted { get; } = new(1);
@@ -73,17 +62,17 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <param name="handler">The navigation handler.</param>
         public void WhenNavigatedFrom(Action<IViewModelNavigationEventArgs> handler)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(handler, nameof(handler));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(handler);
 
             navigation.ISetupNavigatedFrom = true;
-            var vm = (navigation as IViewFor)?.ViewModel as INotifiyRoutableViewModel;
+            var vm = GetRoutableViewModel(navigation);
             _ = SetWhenNavigated
-                .Where(x => x.From is not null && x.From.Name == vm?.Name)
+                .Where(x => x.From is not null && HasSameName(x.From, vm))
                 .Subscribe(args =>
                 {
                     handler(args);
-                    args.From?.WhenNavigatedFrom(args);
+                    args.From!.WhenNavigatedFrom(args);
                 })
                 .DisposeWith(navigation.CleanUp);
         }
@@ -92,13 +81,13 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <param name="handler">The navigation handler.</param>
         public void WhenNavigatedTo(Action<IViewModelNavigationEventArgs, CompositeDisposable> handler)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(handler, nameof(handler));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(handler);
 
             navigation.ISetupNavigatedTo = true;
-            var vm = (navigation as IViewFor)?.ViewModel as INotifiyRoutableViewModel;
+            var vm = GetRoutableViewModel(navigation);
             _ = SetWhenNavigated
-                .Where(x => x?.To?.Name == vm?.Name)
+                .Where(x => HasSameName(x.To, vm))
                 .Subscribe(args =>
                 {
                     var disposable = GetCurrentViewDisposable(args);
@@ -112,13 +101,13 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <param name="handler">The navigation handler.</param>
         public void WhenNavigating(Func<IViewModelNavigatingEventArgs, IViewModelNavigatingEventArgs> handler)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(handler, nameof(handler));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(handler);
 
             navigation.ISetupNavigating = true;
-            var vm = (navigation as IViewFor)?.ViewModel as INotifiyRoutableViewModel;
+            var vm = GetRoutableViewModel(navigation);
             _ = SetWhenNavigating
-                .Where(x => x?.From is null || x.From.Name == vm?.Name)
+                .Where(x => x?.From is null || HasSameName(x.From, vm))
                 .Subscribe(args =>
                 {
                     if (args is null)
@@ -132,7 +121,7 @@ public static partial class ViewModelRoutedViewHostMixins
                     }
 
                     args.From?.WhenNavigating(args);
-                    if (!ResultNavigating.TryGetValue(args.HostName!, out var resultNavigating))
+                    if (!TryGetResultNavigating(args.HostName!, out var resultNavigating))
                     {
                         return;
                     }
@@ -151,8 +140,8 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <param name="viewHost">The view host.</param>
         public void SetMainNavigationHost(IViewModelRoutedViewHost viewHost)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(viewHost, nameof(viewHost));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(viewHost);
 
             var hostKeys = CreateHostKeys(navigation, viewHost);
             var hostKey = hostKeys[0];
@@ -178,7 +167,7 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <returns>An observable back-navigation state.</returns>
         public IObservable<bool> CanNavigateBack(string hostName)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
             return Observable.Create<bool>(observer =>
             {
                 var disposable = new CompositeDisposable();
@@ -186,11 +175,7 @@ public static partial class ViewModelRoutedViewHostMixins
                     .WhenSetup(hostName)
                     .Subscribe(unused =>
                     {
-                        if (
-                            NavigationHost.Count == 0
-                            || hostName is null
-                            || !TryGetNavigationHost(hostName, out var host)
-                            || host is null)
+                        if (hostName is null || !TryGetNavigationHost(hostName, out var host))
                         {
                             return;
                         }
@@ -215,7 +200,7 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <param name="hostName">Name of the host.</param>
         public void ClearHistory(string hostName)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
             EnsureNavigationHostAvailable();
             GetRequiredNavigationHost(hostName).ClearHistory();
         }
@@ -237,7 +222,7 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <returns>The target view model.</returns>
         public IRxObject? NavigateBack(string? hostName, object? parameter)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
             EnsureNavigationHostAvailable();
             return GetRequiredNavigationHost(hostName).NavigateBack(parameter);
         }
@@ -248,8 +233,8 @@ public static partial class ViewModelRoutedViewHostMixins
         public void NavigateToView<T>(NavigationKeyRequest<T> request)
             where T : class, IRxObject
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(request, nameof(request));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             EnsureNavigationHostAvailable();
             GetRequiredNavigationHost(request.Options.HostName).Navigate(request);
         }
@@ -257,28 +242,24 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <summary>Navigates the named host to the requested view model type.</summary>
         /// <param name="rxObject">The view model type.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-#if NET8_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
             "Resolving a view from a runtime view model type requires runtime type inspection.")]
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
             "Resolving a view from a runtime view model type may require members removed by trimming.")]
-#endif
         public void NavigateToView(Type rxObject) =>
             navigation.NavigateToView(rxObject, new());
 
         /// <summary>Navigates the named host to the requested view model type.</summary>
         /// <param name="rxObject">The view model type.</param>
         /// <param name="options">The navigation request options.</param>
-#if NET8_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
             "Resolving a view from a runtime view model type requires runtime type inspection.")]
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
             "Resolving a view from a runtime view model type may require members removed by trimming.")]
-#endif
         public void NavigateToView(Type rxObject, NavigationRequestOptions options)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(options, nameof(options));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(options);
             EnsureNavigationHostAvailable();
             NavigateResolvedView(
                 GetRequiredNavigationHost(options.HostName),
@@ -293,8 +274,8 @@ public static partial class ViewModelRoutedViewHostMixins
         public void NavigateTo<TNavigationKey>(NavigationKeyRequest<TNavigationKey> request)
             where TNavigationKey : class
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(request, nameof(request));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             EnsureNavigationHostAvailable();
             NavigateResolvedNavigationKey(
                 GetRequiredNavigationHost(request.Options.HostName),
@@ -314,8 +295,8 @@ public static partial class ViewModelRoutedViewHostMixins
         /// <param name="options">The navigation request options.</param>
         public void NavigateTo(Type navigationKey, NavigationRequestOptions options)
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(options, nameof(options));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(options);
             EnsureNavigationHostAvailable();
             NavigateResolvedNavigationKey(
                 GetRequiredNavigationHost(options.HostName),
@@ -330,8 +311,8 @@ public static partial class ViewModelRoutedViewHostMixins
         public void NavigateToViewAndClearHistory<T>(NavigationKeyRequest<T> request)
             where T : class, IRxObject
         {
-            ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
-            ThrowHelper.ThrowIfNull(request, nameof(request));
+            ArgumentExceptionHelper.ThrowIfNull(navigation);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             EnsureNavigationHostAvailable();
             GetRequiredNavigationHost(request.Options.HostName).NavigateAndReset(request);
         }
@@ -348,12 +329,12 @@ public static partial class ViewModelRoutedViewHostMixins
         public IObservable<bool> WhenSetup(string? hostName) =>
             Observable.Create<bool>(observer =>
             {
-                ThrowHelper.ThrowIfNull(navigation, nameof(navigation));
+                ArgumentExceptionHelper.ThrowIfNull(navigation);
                 var disposable = new CompositeDisposable();
                 _ = ASetupCompleted
                     .Subscribe(unused =>
                     {
-                        if (!TryGetNavigationHost(hostName, out var host) || host is null)
+                        if (!TryGetNavigationHost(hostName, out var host))
                         {
                             return;
                         }
@@ -369,4 +350,16 @@ public static partial class ViewModelRoutedViewHostMixins
                 return disposable;
             });
     }
+
+    /// <summary>Gets the view model of an object that is also a view.</summary>
+    /// <param name="navigation">The object.</param>
+    /// <returns>The view model, or <see langword="null"/> if it is not a view or has no routable view model.</returns>
+    internal static INotifiyRoutableViewModel? GetRoutableViewModel(INotifiyNavigation navigation) =>
+        navigation is IViewFor { ViewModel: INotifiyRoutableViewModel viewModel } ? viewModel : null;
+
+    /// <summary>Checks whether two view models have the same name. Two missing view models match.</summary>
+    /// <param name="first">The first view model.</param>
+    /// <param name="second">The second view model.</param>
+    /// <returns>Whether the names are equal.</returns>
+    internal static bool HasSameName(INotifiyRoutableViewModel? first, INotifiyRoutableViewModel? second) => first?.Name == second?.Name;
 }

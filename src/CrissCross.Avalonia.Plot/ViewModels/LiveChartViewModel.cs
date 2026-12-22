@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia.Controls;
@@ -308,8 +308,8 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var (marker, text) in LabelCollection)
         {
-            _ = AvaPlot1vm!.Plot.PlottableList.Remove(marker!);
-            _ = AvaPlot1vm!.Plot.PlottableList.Remove(text!);
+            AvaPlot1vm!.Plot.Remove(marker!);
+            AvaPlot1vm!.Plot.Remove(text!);
         }
 
         LabelCollection.Clear();
@@ -335,10 +335,10 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var item in CrosshairCollection)
         {
-            _ = AvaPlot1vm!.Plot.PlottableList.Remove(item.PlotLine!);
-            _ = AvaPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.Crosshair!);
-            _ = AvaPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.Marker!);
-            _ = AvaPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.MarkerText!);
+            AvaPlot1vm!.Plot.Remove(item.PlotLine!);
+            AvaPlot1vm!.Plot.Remove(item.ChartSettings.Crosshair!);
+            AvaPlot1vm!.Plot.Remove(item.ChartSettings.Marker!);
+            AvaPlot1vm!.Plot.Remove(item.ChartSettings.MarkerText!);
             item.Dispose();
         }
 
@@ -364,7 +364,7 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var item in AxisLinesUI)
         {
-            _ = AvaPlot1vm!.Plot.PlottableList.Remove(item.AxisLine!);
+            AvaPlot1vm!.Plot.Remove(item.AxisLine!);
             item.Dispose();
         }
 
@@ -457,7 +457,7 @@ public partial class LiveChartViewModel : RxObject
     /// <exception cref="ArgumentNullException"><paramref name="theme"/> is <see langword="null"/>.</exception>
     public void ApplyTheme(ReactivePlotTheme theme)
     {
-        ThrowHelper.ThrowIfNull(theme, nameof(theme));
+        ArgumentExceptionHelper.ThrowIfNull(theme);
 
         CurrentTheme = theme;
         var figureBackground = Color.FromHex(theme.FigureBackground);

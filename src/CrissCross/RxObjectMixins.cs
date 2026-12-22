@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -43,8 +43,8 @@ public static class RxObjectMixins
         /// <param name="action">The action.</param>
         public void BuildComplete(Action action)
         {
-            ThrowHelper.ThrowIfNull(target, nameof(target));
-            ThrowHelper.ThrowIfNull(action, nameof(action));
+            ArgumentExceptionHelper.ThrowIfNull(target);
+            ArgumentExceptionHelper.ThrowIfNull(action);
             _ = _buildCompleteSubject.Subscribe(unused => action());
         }
 
@@ -53,8 +53,8 @@ public static class RxObjectMixins
         /// <returns>The subscription.</returns>
         public IDisposable BuildCompleteDisposable(Action action)
         {
-            ThrowHelper.ThrowIfNull(target, nameof(target));
-            ThrowHelper.ThrowIfNull(action, nameof(action));
+            ArgumentExceptionHelper.ThrowIfNull(target);
+            ArgumentExceptionHelper.ThrowIfNull(action);
             return _buildCompleteSubject.Subscribe(unused => action());
         }
     }
@@ -66,7 +66,7 @@ public static class RxObjectMixins
         /// <summary>Marks IOC registration as complete.</summary>
         public void SetupComplete()
         {
-            ThrowHelper.ThrowIfNull(resolver, nameof(resolver));
+            ArgumentExceptionHelper.ThrowIfNull(resolver);
             _buildCompleteSubject.OnNext(Unit.Default);
         }
     }
@@ -83,8 +83,8 @@ public static class RxObjectMixins
         public IObservable<bool> AnyMatch(Func<T, bool> predicate) =>
             Observable.Create<bool>(observer =>
             {
-                ThrowHelper.ThrowIfNull(sourceList, nameof(sourceList));
-                ThrowHelper.ThrowIfNull(predicate, nameof(predicate));
+                ArgumentExceptionHelper.ThrowIfNull(sourceList);
+                ArgumentExceptionHelper.ThrowIfNull(predicate);
 
                 var disposable = new CompositeDisposable();
                 var innerSubscriptions = new SerialDisposable();
@@ -162,16 +162,14 @@ public static class RxObjectMixins
         /// <param name="predicate">The property selector.</param>
         /// <returns>An observable of item property observables.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-#if NET8_0_OR_GREATER
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
             "Evaluates expression-based member chains via reflection; members may be trimmed.")]
-#endif
         public IObservable<IEnumerable<IObservable<TResult>>> ToListOfObservables<TResult>(
             Expression<Func<T, TResult>> predicate) =>
             Observable.Create<IEnumerable<IObservable<TResult>>>(observer =>
             {
-                ThrowHelper.ThrowIfNull(source, nameof(source));
-                ThrowHelper.ThrowIfNull(predicate, nameof(predicate));
+                ArgumentExceptionHelper.ThrowIfNull(source);
+                ArgumentExceptionHelper.ThrowIfNull(predicate);
 
                 var disposable = new CompositeDisposable();
                 var result = new List<IObservable<TResult>>();

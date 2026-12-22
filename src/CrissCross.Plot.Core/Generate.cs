@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataGenerators;
@@ -93,9 +93,9 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] Consecutive(int count, System.DateTime start, TimeSpan timeSpan)
+    public static DateTime[] Consecutive(int count, DateTime start, TimeSpan timeSpan)
     {
-        var dates = new System.DateTime[count];
+        var dates = new DateTime[count];
 
         for (int i = 0; i < count; i++)
         {
@@ -134,7 +134,7 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveDateTimes(int count, System.DateTime start, TimeSpan timeSpan) => Consecutive(count, start, timeSpan);
+    public static DateTime[] ConsecutiveDateTimes(int count, DateTime start, TimeSpan timeSpan) => Consecutive(count, start, timeSpan);
 
     /// <summary>Returns consecutive date/time values separated by the supplied interval.</summary>
     /// <param name="count">Number of values to generate.</param>
@@ -158,9 +158,9 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveDays(int count, int year = 2023, int month = 1, int day = 1)
+    public static DateTime[] ConsecutiveDays(int count, int year = 2023, int month = 1, int day = 1)
     {
-        System.DateTime start = new(year, month, day, 0, 0, 0, System.DateTimeKind.Unspecified);
+        DateTime start = new(year, month, day, 0, 0, 0, DateTimeKind.Unspecified);
         return Consecutive(count, start, TimeSpan.FromDays(1));
     }
 
@@ -173,7 +173,7 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveDays(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromDays(1));
+    public static DateTime[] ConsecutiveDays(int count, DateTime start) => Consecutive(count, start, TimeSpan.FromDays(1));
 
     /// <summary>Returns consecutive calendar days beginning at the supplied date.</summary>
     /// <param name="count">Number of values to generate.</param>
@@ -196,9 +196,9 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveWeekdays(int count, int year = 2023, int month = 1, int day = 1)
+    public static DateTime[] ConsecutiveWeekdays(int count, int year = 2023, int month = 1, int day = 1)
     {
-        System.DateTime start = new(year, month, day, 0, 0, 0, System.DateTimeKind.Unspecified);
+        DateTime start = new(year, month, day, 0, 0, 0, DateTimeKind.Unspecified);
         return ConsecutiveWeekdays(count, start);
     }
 
@@ -210,9 +210,9 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveWeekdays(int count, System.DateTime start)
+    public static DateTime[] ConsecutiveWeekdays(int count, DateTime start)
     {
-        var dates = new System.DateTime[count];
+        var dates = new DateTime[count];
         var step = TimeSpan.FromDays(1);
         var i = 0;
         while (i < count)
@@ -261,9 +261,9 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveHours(int count)
+    public static DateTime[] ConsecutiveHours(int count)
     {
-        var start = new System.DateTime(2023, 01, 01, 0, 0, 0, System.DateTimeKind.Unspecified);
+        var start = new DateTime(2023, 01, 01, 0, 0, 0, DateTimeKind.Unspecified);
         return ConsecutiveHours(count, start);
     }
 
@@ -276,7 +276,7 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveHours(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromHours(1));
+    public static DateTime[] ConsecutiveHours(int count, DateTime start) => Consecutive(count, start, TimeSpan.FromHours(1));
 
     /// <summary>Returns consecutive hourly date/time values.</summary>
     /// <param name="count">Number of values to generate.</param>
@@ -294,7 +294,7 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveQuarterHours(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromMinutes(QuarterHourMinutes));
+    public static DateTime[] ConsecutiveQuarterHours(int count, DateTime start) => Consecutive(count, start, TimeSpan.FromMinutes(QuarterHourMinutes));
 
     /// <summary>Returns consecutive date/time values at fifteen-minute intervals.</summary>
     /// <param name="count">Number of values to generate.</param>
@@ -312,7 +312,7 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveMinutes(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromMinutes(1));
+    public static DateTime[] ConsecutiveMinutes(int count, DateTime start) => Consecutive(count, start, TimeSpan.FromMinutes(1));
 
     /// <summary>Returns consecutive date/time values at one-minute intervals.</summary>
     /// <param name="count">Number of values to generate.</param>
@@ -330,7 +330,7 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static System.DateTime[] ConsecutiveSeconds(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromSeconds(1));
+    public static DateTime[] ConsecutiveSeconds(int count, DateTime start) => Consecutive(count, start, TimeSpan.FromSeconds(1));
 
     /// <summary>Returns consecutive date/time values at one-second intervals.</summary>
     /// <param name="count">Number of values to generate.</param>
@@ -352,7 +352,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] Sin(int count = 51, double mult = 1, double offset = 0, double oscillations = 1, double phase = 0)
     {
-        var sinScale = TwoPiFactor * Math.PI * oscillations / (count - 1);
+        var sinScale = TwoPiFactor * Math.PI * oscillations / GetIntervals(count);
         var ys = new double[count];
         for (int i = 0; i < ys.Length; i++)
         {
@@ -397,7 +397,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] Cos(int count = 51, double mult = 1, double offset = 0, double oscillations = 1, double phase = 0)
     {
-        var sinScale = TwoPiFactor * Math.PI * oscillations / (count - 1);
+        var sinScale = TwoPiFactor * Math.PI * oscillations / GetIntervals(count);
         var ys = new double[count];
         for (int i = 0; i < ys.Length; i++)
         {
@@ -446,7 +446,7 @@ public static class Generate
 
         for (int i = 0; i < values.Length; i++)
         {
-            var y = (Math.Exp(tau * ((double)i / (count - 1))) - 1) / Math.Exp(tau); // 0 to 1
+            var y = (Math.Exp(tau * ((double)i / GetIntervals(count))) - 1) / Math.Exp(tau); // 0 to 1
             y *= mult;
             y += Math.Abs(RandomData.RandomNormalNumber()) * noise * y;
             y += offset;
@@ -513,7 +513,7 @@ public static class Generate
     public static double[] SquareWaveFromSines(int pointCount = 1000, double oscillations = 2, int sineCount = 5)
     {
         var values = new double[pointCount];
-        var deltaX = Math.PI * TwoPiFactor * oscillations / (pointCount - 1);
+        var deltaX = Math.PI * TwoPiFactor * oscillations / GetIntervals(pointCount);
 
         for (int j = 0; j < sineCount; j++)
         {
@@ -705,7 +705,7 @@ public static class Generate
             for (int j = 0; j < ys.Length; j++)
             {
                 var x = (double)i / xs.Length * Math.PI * oscillations;
-                var y = (double)j / xs.Length * Math.PI * oscillations;
+                var y = (double)j / ys.Length * Math.PI * oscillations;
                 var deltaX = Math.Sin(x) + Math.Sin(y);
                 var deltaY = Math.Sin(x) - Math.Sin(y);
                 System.Numerics.Vector2 v = new((float)deltaX, (float)deltaY);
@@ -758,7 +758,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] RandomSample(int count, double min = 0, double max = 1)
     {
-        ThrowIfNegative(count, nameof(count));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(count);
         var values = new double[count];
         for (int i = 0; i < count; i++)
         {
@@ -800,7 +800,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] RandomNormal(int count, double mean = 0, double stdDev = 1)
     {
-        ThrowIfNegative(count, nameof(count));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(count);
         var values = new double[count];
         for (int i = 0; i < count; i++)
         {
@@ -829,7 +829,7 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     public static int[] RandomIntegers(int count, int max)
     {
-        ThrowIfNegative(count, nameof(count));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(count);
         var values = new int[count];
         for (int i = 0; i < count; i++)
         {
@@ -846,7 +846,7 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     public static int[] RandomIntegers(int count, int min, int max)
     {
-        ThrowIfNegative(count, nameof(count));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(count);
         var values = new int[count];
         for (int i = 0; i < count; i++)
         {
@@ -934,7 +934,7 @@ public static class Generate
         Justification = "Optional defaults are established API; removing them would break source compatibility and change call-site behavior.")]
     public static double[] AddSinInPlace(double[] values, double mult = 1, double offset = 0, double oscillations = 1, double phase = 0)
     {
-        var sinScale = TwoPiFactor * Math.PI * oscillations / (values.Length - 1);
+        var sinScale = TwoPiFactor * Math.PI * oscillations / GetIntervals(values.Length);
         for (int i = 0; i < values.Length; i++)
         {
             values[i] += (Math.Sin((i * sinScale) + (phase * Math.PI * TwoPiFactor)) * mult) + offset;
@@ -1002,8 +1002,8 @@ public static class Generate
         height *= RandomNumber(1, RandomScaleUpperBound);
         var x1 = center.X - (width / HalvingDivisor * xMult);
         var x2 = center.X + (width / HalvingDivisor * xMult);
-        var y1 = center.Y - (height / HalvingDivisor * xMult);
-        var y2 = center.Y + (height / HalvingDivisor * xMult);
+        var y1 = center.Y - (height / HalvingDivisor * yMult);
+        var y2 = center.Y + (height / HalvingDivisor * yMult);
         return new(x1, x2, y1, y2);
     }
 
@@ -1099,7 +1099,7 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     public static Coordinates[] RandomLocations(int count)
     {
-        ThrowIfNegative(count, nameof(count));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(count);
         var coordinates = new Coordinates[count];
         for (int i = 0; i < count; i++)
         {
@@ -1115,7 +1115,7 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     public static Coordinates[] RandomLocations(int count, AxisLimits limits)
     {
-        ThrowIfNegative(count, nameof(count));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(count);
         var coordinates = new Coordinates[count];
         for (int i = 0; i < count; i++)
         {
@@ -1140,7 +1140,7 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static OHLC RandomOHLC(System.DateTime date)
+    public static OHLC RandomOHLC(DateTime date)
     {
         var ohlc = RandomOHLC();
         ohlc.DateTime = date;
@@ -1162,7 +1162,7 @@ public static class Generate
         "RoslynCommonAnalyzers",
         "SST2016",
         Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-    public static List<OHLC> RandomOHLCs(int count, System.DateTime startDate) => RandomData.RandomOHLCs(count, startDate);
+    public static List<OHLC> RandomOHLCs(int count, DateTime startDate) => RandomData.RandomOHLCs(count, startDate);
 
     /// <summary>Returns a box plot summary of randomly sampled values at the supplied position.</summary>
     /// <param name="position">Horizontal position assigned to the generated box.</param>
@@ -1282,32 +1282,14 @@ public static class Generate
     /// <returns>The generated array of values.</returns>
     private static double[] Range(double start, double stop, int n)
     {
-        ThrowIfNegative(n, nameof(n));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(n);
         var values = new double[n];
         for (int i = 0; i < values.Length; i++)
         {
-            values[i] = ((stop - start) * i / (n - 1)) + start;
+            values[i] = ((stop - start) * i / GetIntervals(n)) + start;
         }
 
         return values;
-    }
-
-    /// <summary>Throws when a value is negative.</summary>
-    /// <param name="value">Value that must be non-negative.</param>
-    /// <param name="parameterName">Name of the argument to report.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
-    private static void ThrowIfNegative(int value, string parameterName)
-    {
-#if NET7_0_OR_GREATER
-        ArgumentOutOfRangeException.ThrowIfNegative(value, parameterName);
-#else
-        if ((uint)value <= int.MaxValue)
-        {
-            return;
-        }
-
-        throw new ArgumentOutOfRangeException(parameterName);
-#endif
     }
 
     /// <summary>Returns the marker values using the overload available on each target framework.</summary>
@@ -1325,169 +1307,9 @@ public static class Generate
 #endif
     }
 
-    /// <summary>Provides legacy date/time sequence generators.</summary>
-    [Obsolete("use ConsecutiveDays(), ConsecutiveHours(), ConsecutiveMinutes(), etc.", true)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2310",
-        Justification = "This obsolete nested type is retained for public API compatibility.")]
-    public static class DateTime
-    {
-        /// <summary>Gets the fixed example date used by the legacy date helpers.</summary>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "Legacy DateTime field retained for API compatibility.")]
-        public static readonly System.DateTime ExampleDate = new(2018, 01, 03, 0, 0, 0, System.DateTimeKind.Unspecified);
-
-        /// <summary>Returns evenly spaced values beginning at the supplied start value.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <param name="start">Starting value or date/time for the generated sequence.</param>
-        /// <param name="step">Increment between generated values.</param>
-        /// <returns>The generated array of values.</returns>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Consecutive(int count, System.DateTime start, TimeSpan step)
-        {
-            var dt = start;
-            var values = new System.DateTime[count];
-            for (int i = 0; i < count; i++)
-            {
-                values[i] = dt;
-                dt += step;
-            }
-
-            return values;
-        }
-
-        /// <summary>Returns consecutive weekdays beginning at or after the supplied date.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <param name="start">Starting value or date/time for the generated sequence.</param>
-        /// <returns>The generated array of values.</returns>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Weekdays(int count, System.DateTime start)
-        {
-            var dates = new System.DateTime[count];
-            var i = 0;
-            while (i < count)
-            {
-                if (start.DayOfWeek != DayOfWeek.Saturday && start.DayOfWeek != DayOfWeek.Sunday)
-                {
-                    dates[i] = start;
-                    i++;
-                }
-
-                start = start.AddDays(1);
-            }
-
-            return dates;
-        }
-
-        /// <summary>Returns consecutive weekdays beginning at or after the supplied date.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Weekdays(int count) => Weekdays(count, ExampleDate);
-
-        /// <summary>Returns consecutive daily date/time values.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <param name="start">Starting value or date/time for the generated sequence.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Days(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromDays(1));
-
-        /// <summary>Returns consecutive daily date/time values.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Days(int count) => Days(count, ExampleDate);
-
-        /// <summary>Returns consecutive hourly date/time values.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <param name="start">Starting value or date/time for the generated sequence.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Hours(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromHours(1));
-
-        /// <summary>Returns consecutive hourly date/time values.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Hours(int count) => Hours(count, ExampleDate);
-
-        /// <summary>Returns consecutive minute-spaced date/time values.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <param name="start">Starting value or date/time for the generated sequence.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Minutes(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromMinutes(1));
-
-        /// <summary>Returns consecutive minute-spaced date/time values.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2318",
-            Justification = "These legacy overloads retain their existing generated output for compatibility.")]
-        public static System.DateTime[] Minutes(int count) => Hours(count, ExampleDate);
-
-        /// <summary>Returns consecutive second-spaced date/time values.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <param name="start">Starting value or date/time for the generated sequence.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        public static System.DateTime[] Seconds(int count, System.DateTime start) => Consecutive(count, start, TimeSpan.FromSeconds(1));
-
-        /// <summary>Returns consecutive second-spaced date/time values.</summary>
-        /// <param name="count">Number of values to generate.</param>
-        /// <returns>The generated array of values.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2016",
-            Justification = "DateTime APIs remain for compatibility; DateTimeOffset would break callers and change values.")]
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "RoslynCommonAnalyzers",
-            "SST2318",
-            Justification = "These legacy overloads retain their existing generated output for compatibility.")]
-        public static System.DateTime[] Seconds(int count) => Hours(count, ExampleDate);
-    }
+    /// <summary>Counts the spaces between evenly spaced values.</summary>
+    /// <param name="count">The number of values.</param>
+    /// <returns>The number of spaces, or 1 for a single value so that it can be divided by.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int GetIntervals(int count) => Math.Max(1, count - 1);
 }

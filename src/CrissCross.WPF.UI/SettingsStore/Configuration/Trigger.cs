@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Expression = System.Linq.Expressions.Expression;
@@ -28,6 +28,9 @@ public class Trigger(string eventName, Func<object, object> sourceGetter)
     /// <summary>Gets the function that finds the event source for a tracked object.</summary>
     public Func<object, object> SourceGetter { get; } = sourceGetter;
 
+    /// <summary>Gets the generated accessor for the event, or <see langword="null"/> to find the event by reflection.</summary>
+    internal TrackedEventAccessor? Accessor { get; init; }
+
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
@@ -49,6 +52,13 @@ public class Trigger(string eventName, Func<object, object> sourceGetter)
         Unsubscribe(target);
 
         var source = SourceGetter(target);
+        if (Accessor is { } accessor)
+        {
+            var generatedHandler = accessor.CreateHandler(action);
+            accessor.AddHandler(source, generatedHandler);
+            _handlers.Add(target, generatedHandler);
+            return new ActionDisposable(() => Unsubscribe(target));
+        }
 
         var eventInfo =
             source.GetType().GetEvent(EventName)
@@ -85,8 +95,15 @@ public class Trigger(string eventName, Func<object, object> sourceGetter)
         }
 
         var source = SourceGetter(target);
-        var eventInfo = source.GetType().GetEvent(EventName);
-        eventInfo?.RemoveEventHandler(source, handler);
+        if (Accessor is { } accessor)
+        {
+            accessor.RemoveHandler(source, handler);
+        }
+        else
+        {
+            source.GetType().GetEvent(EventName)?.RemoveEventHandler(source, handler);
+        }
+
         _ = _handlers.Remove(target);
     }
 }

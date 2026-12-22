@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using CrissCross.Plot;
@@ -204,7 +204,7 @@ public partial class ChartObjects : RxObject, IAppearance
         where T : IHasLine, IHasMarker, IPlottable
     {
         _ = this.WhenAnyValue(static x => x.LineWidth, static x => x.Color, static x => x.Visibility, static (width, color, visibility) => (Value1: width, Value2: color, Value3: visibility))
-            .Subscribe(x =>
+            .SubscribeSynchronized(plot.Plot, x =>
             {
                 var color = ResolveColor(x.Value2);
                 plotable!.LineStyle.Width = (float)x.Value1;
@@ -223,7 +223,7 @@ public partial class ChartObjects : RxObject, IAppearance
             .DisposeWith(Disposables);
 
         _ = this.WhenAnyValue(static x => x.IsCrossHairVisible, static x => x.Visibility, static (visible, visibility) => (Value1: visible, Value2: visibility))
-            .Subscribe(x =>
+            .SubscribeSynchronized(plot.Plot, x =>
             {
                 var visibility = x.Value1 && x.Value2 != InvisibleState;
                 Marker.IsVisible = visibility;
@@ -241,7 +241,7 @@ public partial class ChartObjects : RxObject, IAppearance
     public void AppearanceSubsriptions(AvaPlot avaPlot)
     {
         _ = this.WhenAnyValue(static x => x.LineWidth, static x => x.Color, static x => x.Visibility, static (width, color, visibility) => (Value1: width, Value2: color, Value3: visibility))
-            .Subscribe(x =>
+            .SubscribeSynchronized(avaPlot.Plot, x =>
             {
                 var color = ResolveColor(x.Value2);
                 IsChecked = x.Value3 != InvisibleState;
@@ -257,7 +257,7 @@ public partial class ChartObjects : RxObject, IAppearance
             .DisposeWith(Disposables);
 
         _ = this.WhenAnyValue(static x => x.IsCrossHairVisible, static x => x.Visibility, static (visible, visibility) => (Value1: visible, Value2: visibility))
-            .Subscribe(x =>
+            .SubscribeSynchronized(avaPlot.Plot, x =>
             {
                 var visibility = x.Value1 && x.Value2 != InvisibleState;
                 Marker.IsVisible = visibility;

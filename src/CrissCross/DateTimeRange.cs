@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -16,20 +16,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("DateTimeRange: {Start}")]
 public sealed class DateTimeRange
 {
-    /// <summary>Formats a valid date/time range.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat ValidRangeFormat = System.Text.CompositeFormat.Parse("{0}: {1} - {2}");
-#else
-    private const string ValidRangeFormat = "{0}: {1} - {2}";
-#endif
-
-    /// <summary>Formats an invalid date/time range.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat InvalidRangeFormat = System.Text.CompositeFormat.Parse("{0}: invalid range");
-#else
-    private const string InvalidRangeFormat = "{0}: invalid range";
-#endif
-
     /// <inheritdoc />
     public DateTimeRange(DateTimeOffset? start, DateTimeOffset? end)
         : this(start, end, DateTimeRangePreset.Custom, null, true, null) { }
@@ -131,13 +117,8 @@ public sealed class DateTimeRange
     /// <summary>Gets compact user-facing range text.</summary>
     public string DisplayText =>
         IsValid
-            ? string.Format(
-                CultureInfo.InvariantCulture,
-                ValidRangeFormat,
-                Label,
-                FormatDateTime(Start!.Value),
-                FormatDateTime(End!.Value))
-            : string.Format(CultureInfo.InvariantCulture, InvalidRangeFormat, Label);
+            ? string.Create(CultureInfo.InvariantCulture, $"{Label}: {Start!.Value:yyyy-MM-dd HH:mm} - {End!.Value:yyyy-MM-dd HH:mm}")
+            : $"{Label}: invalid range";
 
     /// <summary>Determines whether the supplied value falls inside this range.</summary>
     /// <param name="value">The value to test.</param>
@@ -151,13 +132,6 @@ public sealed class DateTimeRange
 
         return value >= Start!.Value && (IsEndInclusive ? value <= End!.Value : value < End!.Value);
     }
-
-    /// <summary>Formats a date/time value for display.</summary>
-    /// <param name="value">The date/time value.</param>
-    /// <returns>The formatted value.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static string FormatDateTime(DateTimeOffset value) =>
-        value.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
     /// <summary>Resolves the display label for a range.</summary>
     /// <param name="label">The optional explicit label.</param>

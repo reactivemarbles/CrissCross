@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -24,10 +24,11 @@ public sealed class SegmentedSelectionState
     /// <param name="selectedKey">The selected segment key.</param>
     public SegmentedSelectionState(IEnumerable<SegmentItem> items, string? selectedKey)
     {
-        ThrowHelper.ThrowIfNull(items, nameof(items));
+        ArgumentExceptionHelper.ThrowIfNull(items);
 
-        var allItems = new List<SegmentItem>();
-        var enabledItems = new List<SegmentItem>();
+        var capacity = (items as ICollection<SegmentItem>)?.Count ?? 0;
+        var allItems = new List<SegmentItem>(capacity);
+        var enabledItems = new List<SegmentItem>(capacity);
         foreach (var item in items)
         {
             allItems.Add(item);

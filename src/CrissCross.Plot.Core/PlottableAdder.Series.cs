@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataSources;
@@ -18,7 +18,7 @@ public partial class PlottableAdder
     {
         OHLCSourceList dataSource = new(ohlcs);
         OhlcPlot ohlc = new(dataSource);
-        Plot.PlottableList.Add(ohlc);
+        Plot.Attach(ohlc);
         return ohlc;
     }
 
@@ -33,7 +33,7 @@ public partial class PlottableAdder
         phasor.ArrowLineColor = color;
         phasor.LabelStyle.ForeColor = phasor.ArrowFillColor;
 
-        Plot.PlottableList.Add(phasor);
+        Plot.Attach(phasor);
         return phasor;
     }
 
@@ -53,7 +53,7 @@ public partial class PlottableAdder
     public Pie Pie(IList<PieSlice> slices)
     {
         Pie pie = new(slices);
-        Plot.PlottableList.Add(pie);
+        Plot.Attach(pie);
         return pie;
     }
 
@@ -71,7 +71,7 @@ public partial class PlottableAdder
         }
 
         Pie pie = new(slices);
-        Plot.PlottableList.Add(pie);
+        Plot.Attach(pie);
         return pie;
     }
 
@@ -80,7 +80,7 @@ public partial class PlottableAdder
     /// <returns>The same plottable instance that was added.</returns>
     public IPlottable Plottable(IPlottable plottable)
     {
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -97,7 +97,7 @@ public partial class PlottableAdder
         polarAxis.SetCircles(radius, circleCount);
         polarAxis.SetSpokes(spokeCount, radius * spokeLength);
 
-        Plot.PlottableList.Add(polarAxis);
+        Plot.Attach(polarAxis);
         Plot.HideAxesAndGrid();
         return polarAxis;
     }
@@ -109,7 +109,7 @@ public partial class PlottableAdder
     {
         var color = GetNextColor();
         Polygon poly = new(coordinates) { LineColor = color, FillColor = color.WithAlpha(PlottableFillAlpha), };
-        Plot.PlottableList.Add(poly);
+        Plot.Attach(poly);
         return poly;
     }
 
@@ -140,7 +140,7 @@ public partial class PlottableAdder
         sym.Box.FillColor = Colors.Black.WithLightness(PopulationBoxLightness);
         sym.Marker.MarkerLineColor = color;
         sym.Marker.MarkerFillColor = color;
-        Plot.PlottableList.Add(sym);
+        Plot.Attach(sym);
         return sym;
     }
 
@@ -150,7 +150,7 @@ public partial class PlottableAdder
     {
         Radar radar = new();
 
-        Plot.PlottableList.Add(radar);
+        Plot.Attach(radar);
 
         Plot.HideAxesAndGrid();
         return radar;
@@ -198,7 +198,7 @@ public partial class PlottableAdder
         var maxValue = AddRadarSeries(radar, seriesValues);
         radar.PolarAxis.SetCircles(maxValue, RadarCircleCount);
         radar.PolarAxis.SetSpokes(spokeCount, maxValue * RadarSpokeMargin, degreeLabels: false);
-        Plot.PlottableList.Add(radar);
+        Plot.Attach(radar);
         Plot.HideAxesAndGrid();
         return radar;
     }
@@ -218,7 +218,7 @@ public partial class PlottableAdder
         }
 
         RadialGaugePlot radialGaugePlot = new(valuesList.ToArray(), colors);
-        Plot.PlottableList.Add(radialGaugePlot);
+        Plot.Attach(radialGaugePlot);
         Plot.HideGrid();
         Plot.Layout.Frameless();
         return radialGaugePlot;
@@ -282,7 +282,7 @@ public partial class PlottableAdder
         var color = GetNextColor();
         Rectangle rp = new() { X1 = left, X2 = right, Y1 = bottom, Y2 = top, LineColor = color, FillColor = color.WithAlpha(PlottableFillAlpha), };
 
-        Plot.PlottableList.Add(rp);
+        Plot.Attach(rp);
         return rp;
     }
 
@@ -294,7 +294,7 @@ public partial class PlottableAdder
     {
         ScaleBar scalebar = new() { Width = width, Height = height, };
 
-        Plot.PlottableList.Add(scalebar);
+        Plot.Attach(scalebar);
         return scalebar;
     }
 
@@ -307,7 +307,7 @@ public partial class PlottableAdder
     {
         var nextColor = color ?? GetNextColor();
         Scatter scatter = new(source) { LineColor = nextColor, MarkerFillColor = nextColor, MarkerLineColor = nextColor, };
-        Plot.PlottableList.Add(scatter);
+        Plot.Attach(scatter);
         return scatter;
     }
 
@@ -386,7 +386,7 @@ public partial class PlottableAdder
         Scatter scatter = new(source);
         scatter.LineStyle.Color = nextColor;
         scatter.MarkerStyle.FillColor = nextColor;
-        Plot.PlottableList.Add(scatter);
+        Plot.Attach(scatter);
         return scatter;
     }
 
@@ -405,7 +405,7 @@ public partial class PlottableAdder
         Scatter scatter = new(source);
         scatter.LineStyle.Color = nextColor;
         scatter.MarkerStyle.FillColor = nextColor;
-        Plot.PlottableList.Add(scatter);
+        Plot.Attach(scatter);
         return scatter;
     }
 
@@ -576,7 +576,7 @@ public partial class PlottableAdder
     {
         Signal sig = new(source) { Color = color ?? GetNextColor() };
 
-        Plot.PlottableList.Add(sig);
+        Plot.Attach(sig);
 
         return sig;
     }
@@ -642,7 +642,7 @@ public partial class PlottableAdder
     {
         SignalXY sig = new(source) { Color = color ?? GetNextColor() };
 
-        Plot.PlottableList.Add(sig);
+        Plot.Attach(sig);
 
         return sig;
     }
@@ -727,7 +727,7 @@ public partial class PlottableAdder
             }
         }
 
-        Plot.PlottableList.Add(smithChartAxis);
+        Plot.Attach(smithChartAxis);
 
         Plot.HideAxesAndGrid();
         return smithChartAxis;
@@ -789,7 +789,7 @@ public partial class PlottableAdder
     public Text Text(string text, double x, double y)
     {
         Text txt = new() { LabelText = text ?? string.Empty, LabelBackgroundColor = Colors.Transparent, LabelBorderColor = Colors.Transparent, Location = new(x, y) };
-        Plot.PlottableList.Add(txt);
+        Plot.Attach(txt);
 
         return txt;
     }
@@ -812,7 +812,7 @@ public partial class PlottableAdder
             LabelAlignment = Alignment.MiddleCenter,
         };
 
-        Plot.PlottableList.Add(tooltip);
+        Plot.Attach(tooltip);
         return tooltip;
     }
 
@@ -839,7 +839,7 @@ public partial class PlottableAdder
     public TriangularAxis TriangularAxis(bool clockwise = true, bool hideAxisAndGrid = true, bool useSquareAxisUnits = true)
     {
         TriangularAxis ta = new(clockwise);
-        Plot.PlottableList.Add(ta);
+        Plot.Attach(ta);
 
         if (hideAxisAndGrid)
         {
@@ -865,7 +865,7 @@ public partial class PlottableAdder
         VectorField field = new(vs);
         field.ArrowStyle.LineStyle.Color = color ?? GetNextColor();
         field.ArrowStyle.LineStyle.Width = VectorFieldLineWidth;
-        Plot.PlottableList.Add(field);
+        Plot.Attach(field);
         return field;
     }
 
@@ -880,7 +880,7 @@ public partial class PlottableAdder
     {
         var color2 = color ?? GetNextColor();
         VerticalLine line = new() { LineWidth = width, LineColor = color2, LabelBackgroundColor = color2, LinePattern = pattern, X = x };
-        Plot.PlottableList.Add(line);
+        Plot.Attach(line);
         return line;
     }
 
@@ -895,7 +895,7 @@ public partial class PlottableAdder
         VerticalSpan span = new() { Y1 = y1, Y2 = y2 };
         span.FillStyle.Color = color ?? GetNextColor().WithAlpha(SpanFillAlpha);
         span.LineStyle.Color = span.FillStyle.Color.WithAlpha(SpanBorderAlpha);
-        Plot.PlottableList.Add(span);
+        Plot.Attach(span);
         return span;
     }
 

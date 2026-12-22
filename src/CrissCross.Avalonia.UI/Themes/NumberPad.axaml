@@ -45,7 +45,7 @@
                         <Button x:Name="PART_ButtonDecimal" Grid.Row="3" Grid.Column="0" Content="."
                                 IsVisible="{TemplateBinding ShowDecimal}" />
                         <Button x:Name="PART_Button0" Grid.Row="3" Grid.Column="1" Content="0" />
-                        <Button x:Name="PART_ButtonBackspace" Grid.Row="3" Grid.Column="2" Content="?" />
+                        <Button x:Name="PART_ButtonBackspace" Grid.Row="3" Grid.Column="2" Content="&#x232B;" />
                     </Grid>
                 </Border>
             </ControlTemplate>

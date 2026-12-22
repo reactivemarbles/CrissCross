@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 #if REACTIVELIST_REACTIVE
@@ -83,6 +83,42 @@ public sealed partial class ReactivePlotBinderTests
         var adapter = GetSingle(factory.Adapters);
         await Assert.That(adapter.ApplyCallCount).IsLessThan(HighFrequencyUpdateCount);
         await Assert.That(adapter.Updates[^1].Sequence).IsEqualTo(LastHighFrequencySequence);
+    }
+
+    /// <summary>Checks a source that ends while a timed batch is being applied loses no points and keeps their order.</summary>
+    /// <param name="cancellationToken">Stops the test.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    [Test]
+    public async Task Bind_KeepsPointsWhenTheSourceEndsDuringATimedBatch(CancellationToken cancellationToken)
+    {
+        using var release = new ManualResetEventSlim();
+        var factory = new HeldAdapterFactory(release);
+        var timer = new ManualPumpScheduler();
+        var source = new Signal<ReactivePlotUpdate>();
+        var updates = CreateSequentialSignalUpdates("Held", "12".Length);
+        using var connection = new ReactivePlotBinder(factory).Bind(
+            [ReactivePlotSource.FromUpdates(updates[0].Key, PlotType.Signal, source)],
+            new() { UiScheduler = ImmediateScheduler.Instance, SourceScheduler = timer, BatchWindow = TimeSpan.FromMilliseconds(BatchWindowMilliseconds) });
+        timer.RunAll();
+        source.OnNext(updates[0]);
+
+        var window = Task.Run(timer.RunAll, cancellationToken);
+        await factory.Started.Task.WaitAsync(cancellationToken);
+        var end = Task.Run(
+            () =>
+            {
+                source.OnNext(updates[1]);
+                source.OnCompleted();
+            },
+            cancellationToken);
+
+        // The end has to wait for the batch. The delay gives it time to overtake if it does not.
+        _ = await Task.WhenAny(end, Task.Delay(BatchWindowMilliseconds, cancellationToken));
+        release.Set();
+        await Task.WhenAll(window, end);
+
+        await Assert.That(GetSingle(factory.Inner.Adapters).Updates.ConvertAll(static update => update.Sequence).SequenceEqual([0, 1])).IsTrue();
+        await Assert.That(connection.CurrentState).IsEqualTo(ReactivePlotConnectionState.Completed);
     }
 
     /// <summary>Verifies Bind DropOldestOverflowKeepsLatestVisiblePoints.</summary>
@@ -269,5 +305,27 @@ public sealed partial class ReactivePlotBinderTests
             new() { UiScheduler = ImmediateScheduler.Instance });
 
         await Assert.That(factory.Find(key).Updates[^1].Y).IsEquivalentTo([SecondSampleValue]);
+    }
+
+    /// <summary>Holds the first adapter back until the test releases it.</summary>
+    /// <param name="release">Lets the first adapter be created.</param>
+    private sealed class HeldAdapterFactory(ManualResetEventSlim release) : IReactivePlotAdapterFactory
+    {
+        /// <summary>Gets the factory that creates the adapters.</summary>
+        public RecordingReactivePlotAdapterFactory Inner { get; } = new();
+
+        /// <summary>Gets the signal that the first adapter was requested.</summary>
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <inheritdoc/>
+        public IReactivePlotAdapter Create(PlotSeriesKey key, PlotType plotType)
+        {
+            if (Started.TrySetResult())
+            {
+                release.Wait();
+            }
+
+            return Inner.Create(key, plotType);
+        }
     }
 }

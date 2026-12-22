@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -68,7 +68,7 @@ public class VisualStateGroupListener : FrameworkElement
     /// <exception cref="ArgumentNullException">The group is null.</exception>
     public static VisualStateGroupListener GetListener(VisualStateGroup group)
     {
-        ThrowHelper.ThrowIfNull(group, nameof(group));
+        ArgumentExceptionHelper.ThrowIfNull(group);
 
         return (VisualStateGroupListener)group.GetValue(ListenerProperty);
     }
@@ -79,7 +79,7 @@ public class VisualStateGroupListener : FrameworkElement
     /// <exception cref="ArgumentNullException">The group is null.</exception>
     public static void SetListener(VisualStateGroup group, VisualStateGroupListener value)
     {
-        ThrowHelper.ThrowIfNull(group, nameof(group));
+        ArgumentExceptionHelper.ThrowIfNull(group);
 
         group.SetValue(ListenerProperty, value);
     }

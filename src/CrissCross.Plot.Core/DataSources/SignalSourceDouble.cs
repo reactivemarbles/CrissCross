@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -81,34 +81,8 @@ public class SignalSourceDouble : SignalSourceBase, ISignalSource, IDataSource
         "StyleSharp",
         "SST1305",
         Justification = "The parameter name matches the implemented interface contract.")]
-    public PixelColumn GetPixelColumn(IAxes axes, int xPixelIndex)
-    {
-        const double pixelOverlapFraction = 0.01;
-        var pixelXCoordinate = axes.DataRect.Left + xPixelIndex;
-        var minimumHorizontalCoordinate = axes.GetCoordinateX(pixelXCoordinate);
-        var horizontalUnitsPerPixel = (float)(axes.XAxis.Width / axes.DataRect.Width);
-        var maximumHorizontalCoordinate = minimumHorizontalCoordinate + Math.Abs(horizontalUnitsPerPixel);
-
-        if (UsePixelOverlap)
-        {
-            maximumHorizontalCoordinate += horizontalUnitsPerPixel * pixelOverlapFraction;
-        }
-
-        if (!RangeContainsSignal(minimumHorizontalCoordinate, maximumHorizontalCoordinate))
-        {
-            return PixelColumn.WithoutData(pixelXCoordinate);
-        }
-
-        var firstIndex = GetIndex(minimumHorizontalCoordinate, true);
-        var lastIndex = GetIndex(maximumHorizontalCoordinate, true);
-        var entryPixelY = axes.GetPixelY((_ys[firstIndex] * YScale) + YOffset);
-        var exitPixelY = axes.GetPixelY((_ys[lastIndex] * YScale) + YOffset);
-        var verticalRange = GetLimitsY(firstIndex, lastIndex);
-        var bottomPixelY = axes.GetPixelY((verticalRange.Min * YScale) + YOffset);
-        var topPixelY = axes.GetPixelY((verticalRange.Max * YScale) + YOffset);
-
-        return new(pixelXCoordinate, entryPixelY, exitPixelY, bottomPixelY, topPixelY);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public PixelColumn GetPixelColumn(IAxes axes, int xPixelIndex) => CreatePixelColumn(this, axes, xPixelIndex);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     int IDataSource.GetXClosestIndex(Coordinates mouseLocation) => GetIndex(mouseLocation.X, true);

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -82,7 +82,7 @@ public sealed class FlowDocument
     /// <exception cref="ArgumentException"><paramref name="text"/> is empty.</exception>
     public void AppendText(string text)
     {
-        ArgumentException.ThrowIfNullOrEmpty(text);
+        ArgumentExceptionHelper.ThrowIfNullOrEmpty(text);
         UpdateDocument(() => _coreDocument.AppendText(text));
     }
 
@@ -94,7 +94,7 @@ public sealed class FlowDocument
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative or greater than <see cref="Length"/>.</exception>
     public void Insert(int offset, string text)
     {
-        ArgumentException.ThrowIfNullOrEmpty(text);
+        ArgumentExceptionHelper.ThrowIfNullOrEmpty(text);
         ValidateOffset(offset, allowEnd: true);
         UpdateDocument(() => _coreDocument.Insert(offset, text));
     }
@@ -343,11 +343,11 @@ public sealed class FlowDocument
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is outside the allowed range.</exception>
     private void ValidateOffset(int offset, bool allowEnd)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(offset);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(offset);
 
         if (allowEnd)
         {
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, Length);
+            ArgumentOutOfRangeExceptionHelper.ThrowIfGreaterThan(offset, Length);
 
             return;
         }
@@ -393,7 +393,7 @@ public sealed class FlowDocument
     /// <exception cref="ArgumentNullException"><paramref name="mutation"/> is <see langword="null"/>.</exception>
     private void UpdateDocument(Action mutation)
     {
-        ArgumentNullException.ThrowIfNull(mutation);
+        ArgumentExceptionHelper.ThrowIfNull(mutation);
         mutation();
         SyncBlocks();
         OnTextChanged();
@@ -458,7 +458,7 @@ public sealed class FlowDocument
     /// <exception cref="InvalidOperationException">The pointer belongs to a different document.</exception>
     private void ValidatePointer(TextPointer pointer)
     {
-        ArgumentNullException.ThrowIfNull(pointer);
+        ArgumentExceptionHelper.ThrowIfNull(pointer);
         if (ReferenceEquals(pointer.Document, this))
         {
             return;

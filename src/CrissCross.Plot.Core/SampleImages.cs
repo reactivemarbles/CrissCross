@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -84,7 +84,7 @@ public static class SampleImages
             }
         }
 
-        var bmp = Drawing.BitmapFromArgbs(argb, width, height);
+        using var bmp = Drawing.BitmapFromArgbs(argb, width, height);
         return new(bmp);
     }
 
@@ -190,7 +190,7 @@ public static class SampleImages
         using var canvas = surface.Canvas;
         using var paint = Paint.NewDisposablePaint();
 
-        var noiseImage = NoiseGrayscale(width, height);
+        using var noiseImage = NoiseGrayscale(width, height);
         noiseImage.Render(canvas, rect, paint, false);
 
         LineStyle ls = new(1, Colors.LightBlue.WithAlpha(HalfAlpha));

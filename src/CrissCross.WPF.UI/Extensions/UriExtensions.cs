@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Text;
@@ -24,7 +24,7 @@ public static class UriExtensions
         /// <remarks>Use a URI without a query or fragment when removing a path segment. The trim starts at the end of the full URI text.</remarks>
         public Uri TrimLastSegment()
         {
-            ThrowHelper.ThrowIfNull(uri, nameof(uri));
+            ArgumentExceptionHelper.ThrowIfNull(uri);
 
             if (uri.Segments.Length < 2)
             {
@@ -55,7 +55,7 @@ public static class UriExtensions
         /// <exception cref="InvalidOperationException">The base URI is relative.</exception>
         public Uri Append(params string[] segments)
         {
-            ThrowHelper.ThrowIfNull(uri, nameof(uri));
+            ArgumentExceptionHelper.ThrowIfNull(uri);
 
             StringBuilder path = new(uri.AbsoluteUri.TrimEnd('/', '\\'));
             foreach (var segment in segments)
@@ -72,9 +72,9 @@ public static class UriExtensions
         /// <exception cref="ArgumentNullException">Either URI is null.</exception>
         public Uri Append(Uri value)
         {
-            ThrowHelper.ThrowIfNull(uri, nameof(uri));
+            ArgumentExceptionHelper.ThrowIfNull(uri);
 
-            ThrowHelper.ThrowIfNull(value, nameof(value));
+            ArgumentExceptionHelper.ThrowIfNull(value);
 
             return new(
                 $"{uri.ToString().TrimEnd('/').TrimEnd('\\')}/{value.ToString().TrimStart('/').TrimStart('\\')}",

@@ -9,6 +9,7 @@
   </Configurations>
   <Folder Name="/Benchmarks/">
     <Project Path="benchmarks/CrissCross.Avalonia.Benchmarks/CrissCross.Avalonia.Benchmarks.csproj" />
+    <Project Path="benchmarks/CrissCross.Core.Benchmarks/CrissCross.Core.Benchmarks.csproj" />
     <Project Path="benchmarks/CrissCross.MAUI.Benchmarks/CrissCross.MAUI.Benchmarks.csproj" />
     <Project Path="benchmarks/CrissCross.Plot.Benchmarks/CrissCross.Plot.Benchmarks.csproj" />
     <Project Path="benchmarks/CrissCross.WinForms.Benchmarks/CrissCross.WinForms.Benchmarks.csproj" />
@@ -93,9 +94,11 @@
   <Folder Name="/Tests/">
     <Project Path="tests/CrissCross.Avalonia.Plot.Reactive.Tests/CrissCross.Avalonia.Plot.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.Avalonia.Plot.Tests/CrissCross.Avalonia.Plot.Tests.csproj" />
+    <Project Path="tests/CrissCross.Avalonia.UI.Tests/CrissCross.Avalonia.UI.Tests.csproj" />
     <Project Path="tests/CrissCross.Maui.Plot.Reactive.Tests/CrissCross.Maui.Plot.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.Maui.Plot.Tests/CrissCross.Maui.Plot.Tests.csproj" />
     <Project Path="tests/CrissCross.NavigationView.Tests/CrissCross.NavigationView.Tests.csproj" />
+    <Project Path="tests/CrissCross.Plot.Core.Tests/CrissCross.Plot.Core.Tests.csproj" />
     <Project Path="tests/CrissCross.Reactive.Tests/CrissCross.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.Tests/CrissCross.Tests.csproj" />
     <Project Path="tests/CrissCross.WinUI.Reactive.Tests/CrissCross.WinUI.Reactive.Tests.csproj" />
@@ -110,6 +113,7 @@
   <Project Path="CrissCross.MAUI/CrissCross.MAUI.csproj" />
   <Project Path="CrissCross.WinForms/CrissCross.WinForms.csproj" />
   <Project Path="CrissCross.WinUI/CrissCross.WinUI.csproj" />
+  <Project Path="CrissCross.SourceGenerators/CrissCross.SourceGenerators.csproj" />
   <Project Path="CrissCross.WPF.UI.SymbolGenerator/CrissCross.WPF.UI.SymbolGenerator.csproj" />
   <Project Path="CrissCross.WPF.UI/CrissCross.WPF.UI.csproj" />
   <Project Path="CrissCross.WPF.WebView2/CrissCross.WPF.WebView2.csproj" />

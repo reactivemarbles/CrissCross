@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Reflection;
@@ -24,8 +24,14 @@ public class JsonFileStore : IStore
     /// <summary>Name of the serialized type metadata property.</summary>
     private const string TypePropertyName = nameof(Type);
 
-    /// <summary>Options used to convert stored values to and from JSON.</summary>
-    private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true, PropertyNameCaseInsensitive = false, DefaultIgnoreCondition = JsonIgnoreCondition.Never, };
+    /// <summary>Options used to convert stored values to and from JSON. An automatic width or height is NaN, so NaN must be allowed.</summary>
+    private static readonly JsonSerializerOptions SerializerOptions = new()
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = false,
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
+        NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
+    };
 
     /// <summary>Options used to write indented JSON to disk.</summary>
     private static readonly JsonWriterOptions WriterOptions = new() { Indented = true };
@@ -45,9 +51,10 @@ public class JsonFileStore : IStore
     public JsonFileStore(bool perUser)
         : this(
             ConstructPath(
-                perUser
+                Environment.GetFolderPath(perUser
                     ? Environment.SpecialFolder.ApplicationData
-                    : Environment.SpecialFolder.CommonApplicationData)) { }
+                    : Environment.SpecialFolder.CommonApplicationData),
+                Assembly.GetEntryAssembly())) { }
 
     /// <summary>Initializes a new instance of the <see cref="JsonFileStore"/> class.</summary>
     /// <param name="storeFolderPath">The folder inside which the json files for tracked objects will be stored.</param>
@@ -91,17 +98,9 @@ public class JsonFileStore : IStore
                 }
             }
         }
-        catch (IOException)
+        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
-            // swallow errors to keep previous behaviour (ignore corrupted file)
-        }
-        catch (JsonException)
-        {
-            // swallow errors to keep previous behaviour (ignore corrupted file)
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // swallow errors to keep previous behaviour (ignore corrupted file)
+            // A file that cannot be read counts as having no saved data.
         }
 
         return result;
@@ -113,15 +112,11 @@ public class JsonFileStore : IStore
     /// <remarks>This method creates the folder if needed and replaces any existing file. It saves each value with its type name. File errors are not caught.</remarks>
     public void SetData(string id, IDictionary<string, object?> values)
     {
-        ArgumentNullException.ThrowIfNull(id);
-        ArgumentNullException.ThrowIfNull(values);
+        ArgumentExceptionHelper.ThrowIfNull(id);
+        ArgumentExceptionHelper.ThrowIfNull(values);
 
         var filePath = GetFilePath(id);
-        var directory = Path.GetDirectoryName(filePath);
-        if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-        {
-            _ = Directory.CreateDirectory(directory);
-        }
+        _ = Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(filePath))!);
 
         using var ms = new MemoryStream();
         using (var writer = new Utf8JsonWriter(ms, WriterOptions))
@@ -169,11 +164,7 @@ public class JsonFileStore : IStore
 
         foreach (var filePath in Directory.EnumerateFiles(FolderPath, "*.json"))
         {
-            var id = Path.GetFileNameWithoutExtension(filePath);
-            if (id is not null)
-            {
-                yield return id;
-            }
+            yield return Path.GetFileNameWithoutExtension(filePath);
         }
     }
 
@@ -198,6 +189,18 @@ public class JsonFileStore : IStore
         }
     }
 
+    /// <summary>Builds the store folder path from a system folder and an application's company and title.</summary>
+    /// <param name="baseFolder">The system folder to start from.</param>
+    /// <param name="application">The application's assembly, if there is one.</param>
+    /// <returns>The store folder path. A missing company or title is left out.</returns>
+    internal static string ConstructPath(string baseFolder, Assembly? application) =>
+        application is null
+            ? baseFolder
+            : Path.Combine(
+                baseFolder,
+                application.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? string.Empty,
+                application.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? string.Empty);
+
     /// <summary>Converts a JSON element to a plain .NET value when its saved type is not known.</summary>
     /// <param name="element">The JSON element.</param>
     /// <returns>A string, number, Boolean, list or dictionary, or <see langword="null"/> for JSON null and other kinds.</returns>
@@ -208,7 +211,6 @@ public class JsonFileStore : IStore
             JsonValueKind.Number => DeserializeNumber(element),
             JsonValueKind.True => true,
             JsonValueKind.False => false,
-            JsonValueKind.Null => null,
             JsonValueKind.Array => DeserializeArray(element),
             JsonValueKind.Object => DeserializeObject(element),
             _ => null,
@@ -251,8 +253,23 @@ public class JsonFileStore : IStore
             return false;
         }
 
-        name = nameProp.GetString() ?? string.Empty;
+        name = ReadText(nameProp) ?? string.Empty;
         return name.Length != 0;
+    }
+
+    /// <summary>Reads a JSON string.</summary>
+    /// <param name="element">The string element.</param>
+    /// <returns>The text, or <see langword="null"/> when it is damaged and is not valid Unicode.</returns>
+    private static string? ReadText(JsonElement element)
+    {
+        try
+        {
+            return element.GetString();
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Reads the stored value type when it can be resolved.</summary>
@@ -265,7 +282,7 @@ public class JsonFileStore : IStore
             return null;
         }
 
-        var typeName = typeProp.GetString();
+        var typeName = ReadText(typeProp);
         if (string.IsNullOrWhiteSpace(typeName))
         {
             return null;
@@ -275,7 +292,7 @@ public class JsonFileStore : IStore
         {
             return Type.GetType(typeName, throwOnError: false, ignoreCase: false);
         }
-        catch (TypeLoadException)
+        catch (Exception exception) when (exception is TypeLoadException or IOException or ArgumentException or BadImageFormatException)
         {
             return null;
         }
@@ -293,7 +310,7 @@ public class JsonFileStore : IStore
                 ? DeserializeUnknown(valueProp)
                 : JsonSerializer.Deserialize(valueProp.GetRawText(), valueType, SerializerOptions);
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or NotSupportedException or InvalidOperationException)
         {
             return null;
         }
@@ -330,44 +347,8 @@ public class JsonFileStore : IStore
     /// <summary>Converts a JSON number to a .NET number.</summary>
     /// <param name="element">The JSON number.</param>
     /// <returns>A <see cref="long"/> if the number fits, otherwise a <see cref="double"/>, or <see langword="null"/> if neither can hold it.</returns>
-    private static object? DeserializeNumber(JsonElement element)
-    {
-        if (element.TryGetInt64(out var longValue))
-        {
-            return longValue;
-        }
-
-        return element.TryGetDouble(out var doubleValue) ? doubleValue : null;
-    }
-
-    /// <summary>Builds the store folder path from a system folder and the entry assembly's company and title.</summary>
-    /// <param name="baseFolder">The system folder to start from.</param>
-    /// <returns>The store folder path. A missing company or title is left out.</returns>
-    private static string ConstructPath(Environment.SpecialFolder baseFolder)
-    {
-        var companyPart = string.Empty;
-        var appNamePart = string.Empty;
-
-        var entryAssembly = Assembly.GetEntryAssembly();
-        if (entryAssembly is not null)
-        {
-            var companyAttribute = (AssemblyCompanyAttribute?)
-                Attribute.GetCustomAttribute(entryAssembly, typeof(AssemblyCompanyAttribute));
-            if (!string.IsNullOrEmpty(companyAttribute?.Company))
-            {
-                companyPart = $"{companyAttribute.Company}{Path.DirectorySeparatorChar}";
-            }
-
-            var titleAttribute = (AssemblyTitleAttribute?)
-                Attribute.GetCustomAttribute(entryAssembly, typeof(AssemblyTitleAttribute));
-            if (!string.IsNullOrEmpty(titleAttribute?.Title))
-            {
-                appNamePart = $"{titleAttribute.Title}{Path.DirectorySeparatorChar}";
-            }
-        }
-
-        return Path.Combine(Environment.GetFolderPath(baseFolder), companyPart + appNamePart);
-    }
+    private static object DeserializeNumber(JsonElement element) =>
+        element.TryGetInt64(out var longValue) ? (object)longValue : element.GetDouble();
 
     /// <summary>Builds the path of the file that stores an ID.</summary>
     /// <param name="id">The store ID, used as the file name without extension.</param>

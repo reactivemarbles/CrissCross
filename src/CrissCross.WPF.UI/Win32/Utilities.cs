@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.InteropServices;
@@ -129,11 +129,11 @@ internal static class Utilities
     }
 
     /// <summary>Gets a registry version part with a fallback to the legacy CurrentVersion string.</summary>
-    /// <param name="key">The registry key.</param>
+    /// <param name="valueName">The name of the registry value.</param>
     /// <param name="fallbackIndex">The legacy CurrentVersion segment index.</param>
     /// <returns>The parsed version part, or 0.</returns>
-    private static int GetRegistryVersionPart(string key, int fallbackIndex) =>
-        TryGetRegistryKey(CurrentVersionRegistryPath, key, out var value) && value is int versionPart
+    private static int GetRegistryVersionPart(string valueName, int fallbackIndex) =>
+        TryGetRegistryValue(CurrentVersionRegistryPath, valueName, out var value) && value is int versionPart
             ? versionPart
             : GetCurrentVersionPart(fallbackIndex);
 
@@ -143,7 +143,7 @@ internal static class Utilities
     private static int GetCurrentVersionPart(int index)
     {
         if (
-            !TryGetRegistryKey(CurrentVersionRegistryPath, "CurrentVersion", out var value)
+            !TryGetRegistryValue(CurrentVersionRegistryPath, "CurrentVersion", out var value)
             || value is not string version)
         {
             return 0;
@@ -154,11 +154,11 @@ internal static class Utilities
     }
 
     /// <summary>Gets a registry string value as an integer.</summary>
-    /// <param name="key">The registry key.</param>
+    /// <param name="valueName">The name of the registry value.</param>
     /// <returns>The parsed integer value, or 0.</returns>
-    private static int GetRegistryStringValueAsInt(string key)
+    private static int GetRegistryStringValueAsInt(string valueName)
     {
-        if (!TryGetRegistryKey(CurrentVersionRegistryPath, key, out var value) || value is not string text)
+        if (!TryGetRegistryValue(CurrentVersionRegistryPath, valueName, out var value) || value is not string text)
         {
             return 0;
         }
@@ -166,12 +166,12 @@ internal static class Utilities
         return int.TryParse(text, out var result) ? result : 0;
     }
 
-    /// <summary>Tries to get a registry key value.</summary>
+    /// <summary>Tries to read a registry value.</summary>
     /// <param name="path">The registry path.</param>
-    /// <param name="key">The registry key.</param>
+    /// <param name="valueName">The name of the registry value.</param>
     /// <param name="value">Receives the registry entry's value on success, or null otherwise.</param>
     /// <returns><c>true</c> if the registry value was found; otherwise, <c>false</c>.</returns>
-    private static bool TryGetRegistryKey(string path, string key, out object? value)
+    private static bool TryGetRegistryValue(string path, string valueName, out object? value)
     {
         value = null;
 
@@ -184,7 +184,7 @@ internal static class Utilities
                 return false;
             }
 
-            value = rk.GetValue(key);
+            value = rk.GetValue(valueName);
 
             return value is not null;
         }

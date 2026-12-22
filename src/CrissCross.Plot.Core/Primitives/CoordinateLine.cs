@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -127,22 +127,18 @@ public readonly struct CoordinateLine : IEquatable<CoordinateLine>
     /// <returns><see langword="true"/> when the lines differ.</returns>
     public static bool operator !=(CoordinateLine left, CoordinateLine right) => !left.Equals(right);
 
-    /// <summary>Adjusts the line to fit within a rectangle without changing its slope or intercept.</summary>
+    /// <summary>Extends the line to the bottom and top of a rectangle without changing its slope or intercept.</summary>
     /// <param name="rect">The rectangle boundaries.</param>
-    /// <returns>The line segment clipped to the rectangle's top and bottom edges.</returns>
-    public CoordinateLine ExtendTo(CoordinateRect rect)
-    {
-        Coordinates bottom = new(X1 - ((Y1 - rect.Bottom) * Slope), rect.Bottom);
-        Coordinates top = new(X1 + ((rect.Top - Y1) * Slope), rect.Top);
+    /// <returns>The line from the rectangle's bottom edge to its top edge. A horizontal line goes from the left edge to the right edge.</returns>
+    public CoordinateLine ExtendTo(CoordinateRect rect) => Math.Abs(YSpan) > 0
+        ? new(X(rect.Bottom), rect.Bottom, X(rect.Top), rect.Top)
+        : new(rect.Left, Y1, rect.Right, Y1);
 
-        return new(bottom, top);
-    }
-
-    /// <summary>Gets the X position on the line at the given Y coordinate.</summary>
+    /// <summary>Gets the X position on the line at the given Y coordinate. A horizontal line has no single position, so the result is not a real number.</summary>
     /// <param name="y">The Y coordinate; defaults to zero.</param>
     /// <returns>The corresponding X coordinate.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "The optional default is retained for compatibility with the existing public API.")]
-    public double X(double y = 0) => X1 - ((Y1 - y) * Slope);
+    public double X(double y = 0) => X1 + ((y - Y1) * XSpan / YSpan);
 
     /// <summary>Gets the Y position on the line at the given X coordinate.</summary>
     /// <param name="x">The X coordinate; defaults to zero.</param>

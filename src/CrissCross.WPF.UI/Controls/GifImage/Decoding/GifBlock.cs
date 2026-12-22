@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 #if REACTIVELIST_REACTIVE
@@ -15,11 +15,7 @@ namespace CrissCross.WPF.UI.Controls.Decoding;
 #endif
 
 /// <summary>Represents a part of a GIF stream, such as an image, extension, or end marker.</summary>
-#if NETFRAMEWORK || NET11_0_OR_GREATER
 internal closed class GifBlock
-#else
-internal abstract class GifBlock
-#endif
 {
     /// <summary>Gets the block category that tells the decoder how to use it.</summary>
     internal abstract GifBlockKind Kind { get; }

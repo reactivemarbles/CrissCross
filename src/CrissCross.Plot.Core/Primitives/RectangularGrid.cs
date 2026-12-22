@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -24,8 +24,8 @@ public sealed class RectangularGrid<T>
     /// <exception cref="OverflowException">The number of cells exceeds the supported array size.</exception>
     public RectangularGrid(int rows, int columns)
     {
-        ArgumentChecks.ThrowIfNegative(rows, nameof(rows));
-        ArgumentChecks.ThrowIfNegative(columns, nameof(columns));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(rows);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(columns);
 
         RowCount = rows;
         ColumnCount = columns;
@@ -39,7 +39,7 @@ public sealed class RectangularGrid<T>
     /// <exception cref="OverflowException">The number of cells exceeds the supported array size.</exception>
     public RectangularGrid(T[][] rows)
     {
-        ArgumentChecks.ThrowIfNull(rows, nameof(rows));
+        ArgumentExceptionHelper.ThrowIfNull(rows);
 
         RowCount = rows.Length;
         ColumnCount = rows.Length == 0 ? 0 : (rows[0]?.Length ?? throw new ArgumentException("Rows cannot be null.", nameof(rows)));

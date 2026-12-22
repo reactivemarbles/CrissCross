@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -31,5 +31,5 @@ public class GridCell
     /// <param name="figureRect">The rectangle containing the entire grid.</param>
     /// <returns>The pixel rectangle occupied by this cell.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public PixelRect GetRect(PixelRect figureRect) => _fractionRect.GetPixelRect(figureRect.Width, figureRect.Height);
+    public PixelRect GetRect(PixelRect figureRect) => _fractionRect.GetPixelRect(figureRect);
 }

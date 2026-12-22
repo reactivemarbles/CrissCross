@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -17,13 +17,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("FilterDescriptor: {Key}")]
 public sealed class FilterDescriptor
 {
-    /// <summary>Formats filter display text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat DisplayTextFormat = System.Text.CompositeFormat.Parse("{0} {1} {2}");
-#else
-    private const string DisplayTextFormat = "{0} {1} {2}";
-#endif
-
     /// <summary>Initializes a new instance of the <see cref="FilterDescriptor"/> class.</summary>
     /// <param name="key">The stable field identifier.</param>
     /// <param name="displayName">The field label shown to the user.</param>
@@ -175,12 +168,7 @@ public sealed class FilterDescriptor
     /// <returns>A label that joins the field name, comparison phrase, and formatted value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string CreateDisplayText(FilterOperator @operator, object? value) =>
-        string.Format(
-            CultureInfo.InvariantCulture,
-            DisplayTextFormat,
-            DisplayName,
-            GetOperatorDisplayText(@operator),
-            FormatValue(value));
+        $"{DisplayName} {GetOperatorDisplayText(@operator)} {FormatValue(value)}";
 
     /// <summary>Gets the default operators for an editor kind.</summary>
     /// <param name="editorKind">The editor that sets the list of available comparisons.</param>

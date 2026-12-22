@@ -30,7 +30,7 @@
 
   <ItemGroup>
     <Using Include="ReactiveUI.Reactive" />
-    <PackageReference Include="CP.Extensions.Hosting.Wpf" />
+    <PackageReference Include="ReactiveUI.Hosting.Extensions.Wpf" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
@@ -46,9 +46,14 @@
 
   <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
     <Reference Include="System.Net.Http" />
-    <PackageReference Include="Polyfill" PrivateAssets="all" />
     <PackageReference Include="System.Buffers" />
     <PackageReference Include="System.Memory" />
+  </ItemGroup>
+
+  <!-- Ships the generator that replaces reflection for [Trackable] settings in the user's own types. -->
+  <ItemGroup>
+    <ProjectReference Include="..\CrissCross.SourceGenerators\CrissCross.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <None Include="..\CrissCross.SourceGenerators\bin\$(Configuration)\netstandard2.0\CrissCross.SourceGenerators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

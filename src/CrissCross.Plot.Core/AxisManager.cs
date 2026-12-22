@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.AxisPanels;
@@ -15,7 +15,7 @@ namespace CrissCross.Plot;
     "RoslynCommonAnalyzers",
     "SST1201",
     Justification = "Existing member layout is part of the established source shape; reordering would add churn without changing behavior.")]
-public class AxisManager
+public partial class AxisManager
 {
     /// <summary>The default horizontal margin fraction.</summary>
     private const double DefaultHorizontalMargin = 0.1;
@@ -48,10 +48,13 @@ public class AxisManager
     private const double NoMargin = 0;
 
     /// <summary>The validation message used for invalid zoom fractions.</summary>
-    private const string ZoomFractionErrorMessage = "zoom fraction must be >= 0";
+    private const string ZoomFractionErrorMessage = "A zoom fraction must be more than 0.";
 
     /// <summary>The plot managed by this instance.</summary>
     private readonly Plot _plot;
+
+    /// <summary>The lock of the plot, held while axes and panels are added or removed so that drawing never sees a half-made change.</summary>
+    private readonly object _plotSync;
 
     /// <summary>Rules for updating axes of other plots when this plot's axis limits change.</summary>
     private readonly List<LinkedAxisRule> _linkedAxisRules = [];
@@ -61,6 +64,7 @@ public class AxisManager
     public AxisManager(Plot plot)
     {
         _plot = plot;
+        _plotSync = plot.Sync;
 
         // setup the default primary X and Y axes
         IXAxis primaryHorizontalAxis = new BottomAxis();
@@ -82,39 +86,6 @@ public class AxisManager
     /// <param name="renderPack">The data for the current render, which holds the plot.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DefaultContinuousAutoscaleAction(RenderPack renderPack) => renderPack.Plot.Axes.AutoScale();
-
-    /// <summary>Determines whether the supplied sequence contains no plottables.</summary>
-    /// <param name="plottables">The plottables to inspect.</param>
-    /// <returns><see langword="true"/> if the sequence contains no plottables; otherwise, <see langword="false"/>.</returns>
-    private static bool HasNoPlottables(IEnumerable<IPlottable> plottables)
-    {
-        var enumerator = plottables.GetEnumerator();
-        try
-        {
-            return !enumerator.MoveNext();
-        }
-        finally
-        {
-            enumerator.Dispose();
-        }
-    }
-
-    /// <summary>Returns the supplied plottables that belong to this plot.</summary>
-    /// <param name="plottables">The plottables to filter.</param>
-    /// <returns>An array containing plottables owned by this plot.</returns>
-    private IPlottable[] GetPlottablesInPlot(IEnumerable<IPlottable> plottables)
-    {
-        List<IPlottable> result = [];
-        foreach (var plottable in plottables)
-        {
-            if (_plot.PlottableList.Contains(plottable))
-            {
-                result.Add(plottable);
-            }
-        }
-
-        return [.. result];
-    }
 
     /// <summary>
     /// Gets or sets the object that decides the axis limits, including the space around the data, when <see cref="AutoScale(bool?, bool?)"/> is called.
@@ -350,16 +321,11 @@ public class AxisManager
     /// <param name="edge">The side of the plot to clear.</param>
     public void Remove(Edge edge)
     {
-        foreach (var axis in GetAxes(edge))
+        lock (_plotSync)
         {
-            if (axis is IXAxis xAxis)
+            foreach (var axis in GetAxes(edge))
             {
-                _ = _plot.Axes.XAxes.Remove(xAxis);
-            }
-
-            if (axis is IYAxis yAxis)
-            {
-                _ = _plot.Axes.YAxes.Remove(yAxis);
+                Remove(axis);
             }
         }
     }
@@ -368,31 +334,45 @@ public class AxisManager
     /// <param name="axis">The axis to remove.</param>
     public void Remove(IAxis axis)
     {
-        for (int index = XAxes.Count - 1; index >= 0; index--)
+        lock (_plotSync)
         {
-            if (XAxes[index] == axis)
+            for (int index = XAxes.Count - 1; index >= 0; index--)
             {
-                XAxes.RemoveAt(index);
+                if (XAxes[index] == axis)
+                {
+                    XAxes.RemoveAt(index);
+                }
             }
-        }
 
-        for (int index = YAxes.Count - 1; index >= 0; index--)
-        {
-            if (YAxes[index] == axis)
+            for (int index = YAxes.Count - 1; index >= 0; index--)
             {
-                YAxes.RemoveAt(index);
+                if (YAxes[index] == axis)
+                {
+                    YAxes.RemoveAt(index);
+                }
             }
         }
     }
 
     /// <summary>Removes an added panel. Does nothing if the panel was not added.</summary>
     /// <param name="panel">The panel to remove.</param>
-    public void Remove(IPanel panel) => _ = Panels.Remove(panel);
+    public void Remove(IPanel panel)
+    {
+        lock (_plotSync)
+        {
+            _ = Panels.Remove(panel);
+        }
+    }
 
     /// <summary>Adds a panel to the plot.</summary>
     /// <param name="panel">The panel to add.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AddPanel(IPanel panel) => Panels.Add(panel);
+    public void AddPanel(IPanel panel)
+    {
+        lock (_plotSync)
+        {
+            Panels.Add(panel);
+        }
+    }
 
     /// <summary>
     /// Replaces all bottom axes with one new date and time axis. The default grid and every plottable with a horizontal axis move to the new axis.
@@ -401,29 +381,9 @@ public class AxisManager
     /// <returns>The new date and time axis.</returns>
     public DateTimeXAxis DateTimeTicksBottom()
     {
-        // remove all bottom axes
-        _plot.Axes.Remove(Edge.Bottom);
-
-        // create a new bottom axis and add it
-        DateTimeXAxis dateAxis = new();
-        _plot.Axes.XAxes.Add(dateAxis);
-
-        // setup the grid to use the new bottom axis
-        _plot.Axes.DefaultGrid.XAxis = dateAxis;
-
-        // update plottables to use the new axis
-        foreach (var plottable in _plot.GetPlottables())
-        {
-            if (plottable.Axes.XAxis is not null)
-            {
-                plottable.Axes.XAxis = dateAxis;
-            }
-        }
-
-        // autoscale the new axis to fit data already on the plot
-        AutoScale();
-
-        return dateAxis;
+        DateTimeXAxis axis = new();
+        ReplaceBottomAxes(axis);
+        return axis;
     }
 
     /// <summary>
@@ -433,29 +393,9 @@ public class AxisManager
     /// <returns>The new number axis.</returns>
     public BottomAxis NumericTicksBottom()
     {
-        // remove all bottom axes
-        _plot.Axes.Remove(Edge.Bottom);
-
-        // create a new bottom axis and add it
-        BottomAxis numericAxis = new();
-        _plot.Axes.XAxes.Add(numericAxis);
-
-        // setup the grid to use the new bottom axis
-        _plot.Axes.DefaultGrid.XAxis = numericAxis;
-
-        // update plottables to use the new axis
-        foreach (var plottable in _plot.GetPlottables())
-        {
-            if (plottable.Axes.XAxis is not null)
-            {
-                plottable.Axes.XAxis = numericAxis;
-            }
-        }
-
-        // autoscale the new axis to fit data already on the plot
-        AutoScale();
-
-        return numericAxis;
+        BottomAxis axis = new();
+        ReplaceBottomAxes(axis);
+        return axis;
     }
 
     /// <summary>
@@ -469,7 +409,7 @@ public class AxisManager
         // ignore multiple requests to setup multiplier notation on the same axis
         foreach (var existing in _plot.GetPlottables<Plottables.TickModifierLabel>())
         {
-            if (existing.Axes.XAxis == axis || existing.Axes.YAxis == axis)
+            if (existing.Axis == axis)
             {
                 return existing;
             }
@@ -498,20 +438,30 @@ public class AxisManager
 
     /// <summary>Adds a vertical axis to the plot.</summary>
     /// <param name="axis">The vertical axis to add.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AddYAxis(IYAxis axis) => YAxes.Add(axis);
+    public void AddYAxis(IYAxis axis)
+    {
+        lock (_plotSync)
+        {
+            YAxes.Add(axis);
+        }
+    }
 
     /// <summary>Adds a horizontal axis to the plot.</summary>
     /// <param name="axis">The horizontal axis to add.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AddXAxis(IXAxis axis) => XAxes.Add(axis);
+    public void AddXAxis(IXAxis axis)
+    {
+        lock (_plotSync)
+        {
+            XAxes.Add(axis);
+        }
+    }
 
     /// <summary>Creates a new left axis and adds it to the plot.</summary>
     /// <returns>The new left axis.</returns>
     public LeftAxis AddLeftAxis()
     {
         LeftAxis axis = new();
-        YAxes.Add(axis);
+        AddYAxis(axis);
         return axis;
     }
 
@@ -525,7 +475,7 @@ public class AxisManager
             throw new InvalidOperationException("The given axis is not a Left axis");
         }
 
-        YAxes.Add(axis);
+        AddYAxis(axis);
     }
 
     /// <summary>Creates a new right axis and adds it to the plot.</summary>
@@ -533,7 +483,7 @@ public class AxisManager
     public RightAxis AddRightAxis()
     {
         RightAxis axis = new();
-        YAxes.Add(axis);
+        AddYAxis(axis);
         return axis;
     }
 
@@ -547,7 +497,7 @@ public class AxisManager
             throw new InvalidOperationException("The given axis is not a Right axis");
         }
 
-        YAxes.Add(axis);
+        AddYAxis(axis);
     }
 
     /// <summary>Creates a new bottom axis and adds it to the plot.</summary>
@@ -555,7 +505,7 @@ public class AxisManager
     public BottomAxis AddBottomAxis()
     {
         BottomAxis axis = new();
-        XAxes.Add(axis);
+        AddXAxis(axis);
         return axis;
     }
 
@@ -569,7 +519,7 @@ public class AxisManager
             throw new InvalidOperationException("The given axis is not a Bottom axis");
         }
 
-        XAxes.Add(axis);
+        AddXAxis(axis);
     }
 
     /// <summary>Creates a new top axis and adds it to the plot.</summary>
@@ -577,7 +527,7 @@ public class AxisManager
     public TopAxis AddTopAxis()
     {
         TopAxis axis = new();
-        XAxes.Add(axis);
+        AddXAxis(axis);
         return axis;
     }
 
@@ -591,262 +541,7 @@ public class AxisManager
             throw new InvalidOperationException("The given axis is not a Top axis");
         }
 
-        XAxes.Add(axis);
-    }
-
-    /// <summary>Sets horizontal limits for an axis. A left value above the right value reverses the axis and sets the autoscaler to keep it reversed.</summary>
-    /// <param name="left">The minimum horizontal limit.</param>
-    /// <param name="right">The maximum horizontal limit.</param>
-    /// <param name="xAxis">The horizontal axis whose limits will be changed.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis is an established public parameter name and is retained for named-argument compatibility.")]
-    public void SetLimitsX(double left, double right, IXAxis xAxis)
-    {
-        xAxis.Min = left;
-        xAxis.Max = right;
-        if (!xAxis.Range.HasBeenSet)
-        {
-            return;
-        }
-
-        AutoScaler.InvertedX = left > right;
-    }
-
-    /// <summary>Sets horizontal limits for the default bottom axis.</summary>
-    /// <param name="left">The minimum horizontal limit.</param>
-    /// <param name="right">The maximum horizontal limit.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetLimitsX(double left, double right) => SetLimitsX(left, right, Bottom);
-
-    /// <summary>Sets horizontal limits from a rectangular coordinate range.</summary>
-    /// <param name="limits">The coordinate limits to apply.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetLimitsX(CoordinateRect limits) => SetLimitsX(limits.Left, limits.Right, Bottom);
-
-    /// <summary>Sets horizontal limits from an axis-limit value.</summary>
-    /// <param name="limits">The axis limits to apply.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetLimitsX(AxisLimits limits) => SetLimitsX(limits.Left, limits.Right);
-
-    /// <summary>Sets horizontal limits for the specified axis from an axis-limit value.</summary>
-    /// <param name="limits">The axis limits to apply.</param>
-    /// <param name="xAxis">The horizontal axis whose limits will be changed.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis is an established public parameter name and is retained for named-argument compatibility.")]
-    public void SetLimitsX(AxisLimits limits, IXAxis xAxis) => SetLimitsX(limits.Left, limits.Right, xAxis);
-
-    /// <summary>Sets vertical limits for an axis. A bottom value above the top value reverses the axis and sets the autoscaler to keep it reversed.</summary>
-    /// <param name="bottom">The minimum vertical limit.</param>
-    /// <param name="top">The maximum vertical limit.</param>
-    /// <param name="yAxis">The vertical axis whose limits will be changed.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "yAxis is an established public parameter name and is retained for named-argument compatibility.")]
-    public void SetLimitsY(double bottom, double top, IYAxis yAxis)
-    {
-        yAxis.Min = bottom;
-        yAxis.Max = top;
-
-        if (!yAxis.Range.HasBeenSet)
-        {
-            return;
-        }
-
-        AutoScaler.InvertedY = bottom > top;
-    }
-
-    /// <summary>Sets vertical limits for the default left axis.</summary>
-    /// <param name="bottom">The minimum vertical limit.</param>
-    /// <param name="top">The maximum vertical limit.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetLimitsY(double bottom, double top) => SetLimitsY(bottom, top, Left);
-
-    /// <summary>Sets vertical limits from a rectangular coordinate range.</summary>
-    /// <param name="limits">The coordinate limits to apply.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetLimitsY(CoordinateRect limits) => SetLimitsY(limits.Bottom, limits.Top, Left);
-
-    /// <summary>Sets vertical limits from an axis-limit value.</summary>
-    /// <param name="limits">The axis limits to apply.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetLimitsY(AxisLimits limits) => SetLimitsY(limits.Bottom, limits.Top);
-
-    /// <summary>Sets vertical limits for the specified axis from an axis-limit value.</summary>
-    /// <param name="limits">The axis limits to apply.</param>
-    /// <param name="yAxis">The vertical axis whose limits will be changed.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "yAxis is an established public parameter name and is retained for named-argument compatibility.")]
-    public void SetLimitsY(AxisLimits limits, IYAxis yAxis) => SetLimitsY(limits.Bottom, limits.Top, yAxis);
-
-    /// <summary>Sets all default axis limits.</summary>
-    /// <param name="left">The minimum horizontal limit.</param>
-    /// <param name="right">The maximum horizontal limit.</param>
-    /// <param name="bottom">The minimum vertical limit.</param>
-    /// <param name="top">The maximum vertical limit.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "Left, right, bottom, and top are established public parameter names retained for compatibility.")]
-    public void SetLimits(double left, double right, double bottom, double top)
-    {
-        SetLimitsX(left, right, Bottom);
-        SetLimitsY(bottom, top, Left);
-    }
-
-    /// <summary>Sets limits for the specified horizontal and vertical axes.</summary>
-    /// <param name="left">The minimum horizontal limit.</param>
-    /// <param name="right">The maximum horizontal limit.</param>
-    /// <param name="bottom">The minimum vertical limit.</param>
-    /// <param name="top">The maximum vertical limit.</param>
-    /// <param name="xAxis">The horizontal axis whose limits will be changed.</param>
-    /// <param name="yAxis">The vertical axis whose limits will be changed.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis and yAxis are established public parameter names retained for named-argument compatibility.")]
-    public void SetLimits(double left, double right, double bottom, double top, IXAxis xAxis, IYAxis yAxis)
-    {
-        SetLimitsX(left, right, xAxis);
-        SetLimitsY(bottom, top, yAxis);
-    }
-
-    /// <summary>Sets limits on the bottom and left axes. Each limit that you leave out keeps its current value.</summary>
-    /// <param name="left">The minimum horizontal limit, or <see langword="null"/> to keep the current value.</param>
-    /// <param name="right">The maximum horizontal limit, or <see langword="null"/> to keep the current value.</param>
-    /// <param name="bottom">The minimum vertical limit, or <see langword="null"/> to keep the current value.</param>
-    /// <param name="top">The maximum vertical limit, or <see langword="null"/> to keep the current value.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309",
-        Justification = "Optional nullable limits are part of the established public API; removing them would break source compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "Left, right, bottom, and top are established public named-argument identifiers.")]
-    public void SetLimits(double? left = null, double? right = null, double? bottom = null, double? top = null)
-    {
-        SetLimitsX(left ?? Bottom.Min, right ?? Bottom.Max);
-        SetLimitsY(bottom ?? Left.Min, top ?? Left.Max);
-    }
-
-    /// <summary>Sets all default axis limits from a rectangular coordinate range.</summary>
-    /// <param name="rect">The rectangular coordinate range.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetLimits(CoordinateRect rect) => SetLimits(rect.Left, rect.Right, rect.Bottom, rect.Top);
-
-    /// <summary>Sets the default axis limits.</summary>
-    /// <param name="limits">The limits to apply.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SetLimits(AxisLimits limits) => SetLimits(limits, Bottom, Left);
-
-    /// <summary>Sets limits for the specified horizontal and vertical axes.</summary>
-    /// <param name="limits">The axis limits to apply.</param>
-    /// <param name="xAxis">The horizontal axis whose limits will be changed.</param>
-    /// <param name="yAxis">The vertical axis whose limits will be changed.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis and yAxis are established public parameter names retained for named-argument compatibility.")]
-    public void SetLimits(AxisLimits limits, IXAxis xAxis, IYAxis yAxis)
-    {
-        SetLimitsX(limits.Left, limits.Right, xAxis);
-        SetLimitsY(limits.Bottom, limits.Top, yAxis);
-    }
-
-    /// <summary>Sets default axis limits from horizontal and vertical coordinate ranges.</summary>
-    /// <param name="xRange">The horizontal coordinate range.</param>
-    /// <param name="yRange">The vertical coordinate range.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xRange and yRange are established public parameter names retained for named-argument compatibility.")]
-    public void SetLimits(CoordinateRange xRange, CoordinateRange yRange)
-    {
-        AxisLimits limits = new(xRange.Min, xRange.Max, yRange.Min, yRange.Max);
-        SetLimits(limits);
-    }
-
-    /// <summary>Sets the bottom axis so that values go down from left to right. It autoscales first if the limits have not been set.</summary>
-    public void InvertX()
-    {
-        if (!LimitsHaveBeenSet)
-        {
-            AutoScale();
-        }
-
-        var limits = GetLimits();
-        var horizontalMin = Math.Min(limits.Left, limits.Right);
-        var horizontalMax = Math.Max(limits.Left, limits.Right);
-        SetLimitsX(horizontalMax, horizontalMin);
-    }
-
-    /// <summary>Sets the bottom axis so that values go up from left to right. It autoscales first if the limits have not been set.</summary>
-    public void RectifyX()
-    {
-        if (!LimitsHaveBeenSet)
-        {
-            AutoScale();
-        }
-
-        var limits = GetLimits();
-        var horizontalMin = Math.Min(limits.Left, limits.Right);
-        var horizontalMax = Math.Max(limits.Left, limits.Right);
-        SetLimitsX(horizontalMin, horizontalMax);
-    }
-
-    /// <summary>Sets the left axis so that values go down from bottom to top. It autoscales first if the limits have not been set.</summary>
-    public void InvertY()
-    {
-        if (!LimitsHaveBeenSet)
-        {
-            AutoScale();
-        }
-
-        var limits = GetLimits();
-        var verticalMin = Math.Min(limits.Bottom, limits.Top);
-        var verticalMax = Math.Max(limits.Bottom, limits.Top);
-        SetLimitsY(verticalMax, verticalMin);
-    }
-
-    /// <summary>Sets the left axis so that values go up from bottom to top. It autoscales first if the limits have not been set.</summary>
-    public void RectifyY()
-    {
-        if (!LimitsHaveBeenSet)
-        {
-            AutoScale();
-        }
-
-        var limits = GetLimits();
-        var verticalMin = Math.Min(limits.Bottom, limits.Top);
-        var verticalMax = Math.Max(limits.Bottom, limits.Top);
-        SetLimitsY(verticalMin, verticalMax);
-    }
-
-    /// <summary>Gets the current limits of the bottom and left axes.</summary>
-    /// <returns>The current limits.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public AxisLimits GetLimits() => GetLimits(Bottom, Left);
-
-    /// <summary>Returns the 2D axis limits for the given horizontal and vertical axes.</summary>
-    /// <param name="xAxis">The horizontal axis.</param>
-    /// <param name="yAxis">The vertical axis.</param>
-    /// <returns>The axis limits for the given axes.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis and yAxis are established public named-argument identifiers.")]
-    public AxisLimits GetLimits(IXAxis xAxis, IYAxis yAxis) => new(xAxis.Min, xAxis.Max, yAxis.Min, yAxis.Max);
-
-    /// <summary>Gets the current limits of a pair of horizontal and vertical axes.</summary>
-    /// <param name="axes">The object that holds the two axes.</param>
-    /// <returns>The current limits of the two axes.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public AxisLimits GetLimits(IAxes axes) => GetLimits(axes.XAxis, axes.YAxis);
-
-    /// <summary>Gets the limits of the data of all plottables that use both the bottom and left axes. No margins are added.</summary>
-    /// <returns>The combined data limits.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public AxisLimits GetDataLimits() => GetDataLimits(_plot.Axes.Bottom, _plot.Axes.Left);
-
-    /// <summary>Returns data limits for plottables using the given horizontal and vertical axes.</summary>
-    /// <param name="xAxis">The horizontal axis.</param>
-    /// <param name="yAxis">The vertical axis.</param>
-    /// <returns>The combined data limits for matching plottables.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis and yAxis are established public named-argument identifiers.")]
-    public AxisLimits GetDataLimits(IXAxis xAxis, IYAxis yAxis)
-    {
-        ExpandingAxisLimits expandingLimits = new();
-
-        foreach (var plottable in _plot.PlottableList)
-        {
-            if (plottable.Axes.XAxis != xAxis || plottable.Axes.YAxis != yAxis)
-            {
-                continue;
-            }
-
-            expandingLimits.Expand(plottable.GetAxisLimits());
-        }
-
-        return expandingLimits.AxisLimits;
+        AddXAxis(axis);
     }
 
     /// <summary>Gives the bottom axis to every plottable with no horizontal axis, and the left axis to every plottable with no vertical axis.</summary>
@@ -860,358 +555,9 @@ public class AxisManager
         }
     }
 
-    /// <summary>Automatically scales all axes to fit the data in all plottables.</summary>
-    /// <param name="invertX">Whether horizontal autoscaling should be inverted, or null to retain the current setting.</param>
-    /// <param name="invertY">Whether vertical autoscaling should be inverted, or null to retain the current setting.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309",
-        Justification = "Optional inversion arguments are part of the established public API; removing them would break source compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "InvertX and invertY are established public named-argument identifiers.")]
-    public void AutoScale(bool? invertX = null, bool? invertY = null)
-    {
-        ReplaceNullAxesWithDefaults();
-        AutoScaler.InvertedX = invertX ?? AutoScaler.InvertedX;
-        AutoScaler.InvertedY = invertY ?? AutoScaler.InvertedY;
-        AutoScaler.AutoScaleAll(_plot.PlottableList);
-    }
-
-    /// <summary>Autoscales the specified axes to accommodate their plottable data.</summary>
-    /// <param name="xAxis">The horizontal axis to scale.</param>
-    /// <param name="yAxis">The vertical axis to scale.</param>
-    /// <param name="horizontal">Whether to scale the horizontal axis.</param>
-    /// <param name="vertical">Whether to scale the vertical axis.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309",
-        Justification = "Optional horizontal and vertical switches are part of the established public API; removing them would break source compatibility.")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "Horizontal and vertical are established public named-argument identifiers.")]
-    public void AutoScale(IXAxis xAxis, IYAxis yAxis, bool horizontal = true, bool vertical = true)
-    {
-        ReplaceNullAxesWithDefaults();
-
-        var limits = AutoScaler.GetAxisLimits(_plot, xAxis, yAxis);
-
-        if (horizontal)
-        {
-            SetLimitsX(limits.Left, limits.Right, xAxis);
-        }
-
-        if (!vertical)
-        {
-            return;
-        }
-
-        SetLimitsY(limits.Bottom, limits.Top, yAxis);
-    }
-
-    /// <summary>Sets the bottom and left axis limits to fit tightly around the data of some plottables. No margins are added.</summary>
-    /// <param name="plottables">The plottables to fit. Those not on this plot are ignored. If the sequence is empty, nothing changes.</param>
-    public void AutoScale(IEnumerable<IPlottable> plottables)
-    {
-        if (HasNoPlottables(plottables))
-        {
-            return;
-        }
-
-        ReplaceNullAxesWithDefaults();
-
-        AxisLimits limits = new(GetPlottablesInPlot(plottables));
-        SetLimits(limits);
-    }
-
-    /// <summary>Widens the bottom and left axis limits where needed to fit the data. The limits never shrink.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AutoScaleExpand() => AutoScaleExpand(Bottom, Left);
-
-    /// <summary>
-    /// Calculates limits that fit the data on a pair of axes, and combines them with the current bottom and left axis limits.
-    /// The combined limits are applied to the bottom and left axes.
-    /// </summary>
-    /// <param name="xAxis">The horizontal axis whose data is measured.</param>
-    /// <param name="yAxis">The vertical axis whose data is measured.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis and yAxis are established public named-argument identifiers.")]
-    public void AutoScaleExpand(IXAxis xAxis, IYAxis yAxis)
-    {
-        ReplaceNullAxesWithDefaults();
-        var suggestedLimits = AutoScaler.GetAxisLimits(_plot, xAxis, yAxis);
-        var currentLimits = GetLimits();
-
-        ExpandingAxisLimits limits = new(currentLimits);
-        limits.Expand(suggestedLimits);
-        SetLimits(limits.AxisLimits);
-    }
-
-    /// <summary>
-    /// Calculates limits that fit the data on a horizontal axis and the left axis, and combines them with the current bottom and left axis limits.
-    /// Only the horizontal result is applied, to the bottom axis.
-    /// </summary>
-    /// <param name="xAxis">The horizontal axis whose data is measured.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis is an established public named-argument identifier.")]
-    public void AutoScaleExpandX(IXAxis xAxis)
-    {
-        ReplaceNullAxesWithDefaults();
-        var suggestedLimits = AutoScaler.GetAxisLimits(_plot, xAxis, Left);
-        var currentLimits = GetLimits();
-
-        ExpandingAxisLimits limits = new(currentLimits);
-        limits.Expand(suggestedLimits);
-        SetLimitsX(limits.AxisLimits);
-    }
-
-    /// <summary>Widens the bottom axis limits where needed to fit the data.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AutoScaleExpandX() => AutoScaleExpandX(Bottom);
-
-    /// <summary>
-    /// Calculates limits that fit the data on the bottom axis and a vertical axis, and combines them with the current bottom and left axis limits.
-    /// Only the vertical result is applied, to the left axis.
-    /// </summary>
-    /// <param name="yAxis">The vertical axis whose data is measured.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "yAxis is an established public named-argument identifier.")]
-    public void AutoScaleExpandY(IYAxis yAxis)
-    {
-        ReplaceNullAxesWithDefaults();
-        var suggestedLimits = AutoScaler.GetAxisLimits(_plot, Bottom, yAxis);
-        var currentLimits = GetLimits();
-
-        ExpandingAxisLimits limits = new(currentLimits);
-        limits.Expand(suggestedLimits);
-        SetLimitsY(limits.AxisLimits);
-    }
-
-    /// <summary>Widens the left axis limits where needed to fit the data.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AutoScaleExpandY() => AutoScaleExpandY(Left);
-
-    /// <summary>Autoscales the bottom axis to fit the data of the plottables that use the bottom and left axes.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AutoScaleX() => AutoScaleX(Bottom);
-
-    /// <summary>Autoscales a horizontal axis to fit the data of the plottables that use it together with the left axis.</summary>
-    /// <param name="xAxis">The horizontal axis to scale.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "xAxis is an established public named-argument identifier.")]
-    public void AutoScaleX(IXAxis xAxis)
-    {
-        ReplaceNullAxesWithDefaults();
-        var limits = AutoScaler.GetAxisLimits(_plot, xAxis, Left);
-        SetLimitsX(limits.Left, limits.Right, xAxis);
-    }
-
-    /// <summary>Sets the bottom axis limits to fit tightly around the data of some plottables. No margins are added.</summary>
-    /// <param name="plottables">The plottables to fit. Those not on this plot are ignored. If the sequence is empty, nothing changes.</param>
-    public void AutoScaleX(IEnumerable<IPlottable> plottables)
-    {
-        if (HasNoPlottables(plottables))
-        {
-            return;
-        }
-
-        ReplaceNullAxesWithDefaults();
-
-        AxisLimits limits = new(GetPlottablesInPlot(plottables));
-        SetLimitsX(limits);
-    }
-
-    /// <summary>Autoscales the left axis to fit the data of the plottables that use the bottom and left axes.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AutoScaleY() => AutoScaleY(Left);
-
-    /// <summary>Autoscales a vertical axis to fit the data of the plottables that use it together with the bottom axis.</summary>
-    /// <param name="yAxis">The vertical axis to scale.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "yAxis is an established public named-argument identifier.")]
-    public void AutoScaleY(IYAxis yAxis)
-    {
-        ReplaceNullAxesWithDefaults();
-        var limits = AutoScaler.GetAxisLimits(_plot, Bottom, yAxis);
-        SetLimitsY(limits.Bottom, limits.Top, yAxis);
-    }
-
-    /// <summary>Sets the left axis limits to fit tightly around the data of some plottables. No margins are added.</summary>
-    /// <param name="plottables">The plottables to fit. Those not on this plot are ignored. If the sequence is empty, nothing changes.</param>
-    public void AutoScaleY(IEnumerable<IPlottable> plottables)
-    {
-        if (HasNoPlottables(plottables))
-        {
-            return;
-        }
-
-        ReplaceNullAxesWithDefaults();
-
-        AxisLimits limits = new(GetPlottablesInPlot(plottables));
-        SetLimitsY(limits);
-    }
-
-    /// <summary>Pans (moves) all axis limits to follow a mouse drag between two pixel positions. Does nothing before the first render.</summary>
-    /// <param name="mouseDown">The starting pixel position.</param>
-    /// <param name="mouseUp">The ending pixel position.</param>
-    public void Pan(Pixel mouseDown, Pixel mouseUp)
-    {
-        // at least one render is required before pixel panning is possible
-        if (_plot.RenderManager.LastRender.Count == 0)
-        {
-            return;
-        }
-
-        // note that the plot axis limits move in the direction OPPOSITE to the mouse.
-        // this line also flips the vertical orientation.
-        PixelOffset offset = new(-(mouseUp.X - mouseDown.X), mouseUp.Y - mouseDown.Y);
-
-        Pan(offset);
-    }
-
-    /// <summary>Pans (moves) all axis limits by a distance in pixels. Does nothing before the first render.</summary>
-    /// <param name="offset">The horizontal and vertical distances in pixels.</param>
-    public void Pan(PixelOffset offset)
-    {
-        // at least one render is required before pixel panning is possible
-        if (_plot.RenderManager.LastRender.Count == 0)
-        {
-            return;
-        }
-
-        XAxes.ForEach(ax => ax.Range.Pan(ax.GetCoordinateDistance(offset.X, _plot.RenderManager.LastRender.DataRect)));
-        YAxes.ForEach(ax => ax.Range.Pan(ax.GetCoordinateDistance(offset.Y, _plot.RenderManager.LastRender.DataRect)));
-    }
-
-    /// <summary>Pans (moves) all axis limits by a distance in axis units.</summary>
-    /// <param name="distance">The amounts added to the limits of the horizontal and vertical axes.</param>
-    public void Pan(CoordinateOffset distance)
-    {
-        XAxes.ForEach(x => x.Range.Pan(distance.X));
-        YAxes.ForEach(x => x.Range.Pan(distance.Y));
-    }
-
-    /// <summary>Zooms all axes as if the user dragged with the right mouse button. Dragging right or up zooms in. Does nothing before the first render.</summary>
-    /// <param name="px1">The starting pixel position.</param>
-    /// <param name="px2">The ending pixel position.</param>
-    public void Zoom(Pixel px1, Pixel px2)
-    {
-        // at least one render is required before pixel panning is possible
-        if (_plot.RenderManager.LastRender.Count == 0)
-        {
-            return;
-        }
-
-        var pixelDeltaX = px2.X - px1.X;
-        var pixelDeltaY = -(px2.Y - px1.Y);
-
-        XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomMouseDelta(pixelDeltaX, _plot.LastRender.DataRect.Width));
-        YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomMouseDelta(pixelDeltaY, _plot.LastRender.DataRect.Height));
-    }
-
-    /// <summary>Zooms all axes around a pixel position. Does nothing before the first render.</summary>
-    /// <param name="px">The pixel position used as the zoom center.</param>
-    /// <param name="fracX">The horizontal zoom fraction. Values above 1 zoom in and values between 0 and 1 zoom out.</param>
-    /// <param name="fracY">The vertical zoom fraction. Values above 1 zoom in and values between 0 and 1 zoom out.</param>
-    public void Zoom(Pixel px, double fracX, double fracY)
-    {
-        // at least one render is required before pixel panning is possible
-        if (_plot.RenderManager.LastRender.Count == 0)
-        {
-            return;
-        }
-
-        XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomFrac(fracX, horizontalAxis.GetCoordinate(px.X, _plot.LastRender.DataRect)));
-        YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomFrac(fracY, verticalAxis.GetCoordinate(px.Y, _plot.LastRender.DataRect)));
-    }
-
-    /// <summary>Zooms all axes around their centers. Fractions greater than one zoom in, and fractions less than one zoom out.</summary>
-    /// <param name="fracX">The horizontal zoom fraction. The default is 1, which makes no change.</param>
-    /// <param name="fracY">The vertical zoom fraction. The default is 1, which makes no change.</param>
-    /// <exception cref="ArgumentException">A fraction is zero or less.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309",
-        Justification = "Optional zoom defaults are part of the established public API; removing them would break source compatibility.")]
-    public void Zoom(double fracX = DefaultZoom, double fracY = DefaultZoom)
-    {
-        if (fracX <= InvalidZoom || fracY <= InvalidZoom)
-        {
-            throw new ArgumentException(ZoomFractionErrorMessage);
-        }
-
-        XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomFrac(fracX));
-        YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomFrac(fracY));
-    }
-
-    /// <summary>Zooms all axes in around their centers. It works like <see cref="Zoom(double, double)"/>, so a fraction less than one zooms out.</summary>
-    /// <param name="fracX">The horizontal zoom fraction. The default is 1, which makes no change.</param>
-    /// <param name="fracY">The vertical zoom fraction. The default is 1, which makes no change.</param>
-    /// <exception cref="ArgumentException">A fraction is zero or less.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309",
-        Justification = "Optional zoom defaults are part of the established public API; removing them would break source compatibility.")]
-    public void ZoomIn(double fracX = DefaultZoom, double fracY = DefaultZoom)
-    {
-        if (fracX <= InvalidZoom || fracY <= InvalidZoom)
-        {
-            throw new ArgumentException(ZoomFractionErrorMessage);
-        }
-
-        Zoom(fracX, fracY);
-    }
-
-    /// <summary>Zooms all axes out around their centers by multiplying each axis span. A span is the distance between the two limits.</summary>
-    /// <param name="x">The horizontal span multiplier. Values above 1 zoom out. The default is 1.</param>
-    /// <param name="y">The vertical span multiplier. Values above 1 zoom out. The default is 1.</param>
-    /// <exception cref="ArgumentException">A multiplier is zero or less.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309",
-        Justification = "Optional zoom-out defaults are part of the established public API; removing them would break source compatibility.")]
-    public void ZoomOut(double x = DefaultZoom, double y = DefaultZoom)
-    {
-        if (x <= InvalidZoom || y <= InvalidZoom)
-        {
-            throw new ArgumentException(ZoomFractionErrorMessage);
-        }
-
-        XAxes.ForEach(horizontalAxis => horizontalAxis.Range.ZoomOut(x));
-        YAxes.ForEach(verticalAxis => verticalAxis.Range.ZoomOut(y));
-    }
-
-    /// <summary>Zooms the horizontal axes out around their centers by multiplying each span. Vertical axes keep their span.</summary>
-    /// <param name="x">The horizontal span multiplier. Values above 1 zoom out. The default is 1.</param>
-    /// <exception cref="ArgumentException">The multiplier is zero or less.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309",
-        Justification = "Optional zoom-out defaults are part of the established public API; removing them would break source compatibility.")]
-    public void ZoomOutX(double x = DefaultZoom)
-    {
-        if (x <= InvalidZoom)
-        {
-            throw new ArgumentException(ZoomFractionErrorMessage);
-        }
-
-        ZoomOut(x);
-    }
-
-    /// <summary>Zooms the vertical axes out around their centers by multiplying each span. Horizontal axes keep their span.</summary>
-    /// <param name="y">The vertical span multiplier. Values above 1 zoom out. The default is 1.</param>
-    /// <exception cref="ArgumentException">The multiplier is zero or less.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309",
-        Justification = "Optional zoom-out defaults are part of the established public API; removing them would break source compatibility.")]
-    public void ZoomOutY(double y = DefaultZoom)
-    {
-        if (y <= InvalidZoom)
-        {
-            throw new ArgumentException(ZoomFractionErrorMessage);
-        }
-
-        ZoomOut(DefaultZoom, y);
-    }
-
     /// <summary>Replaces <see cref="AutoScaler"/> with a default one, which restores the default margins, and then autoscales.</summary>
-    public void Margins()
-    {
-        AutoScaler = new AutoScalers.FractionalAutoScaler();
-        AutoScale();
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Margins() => ReplaceAutoScaler(new());
 
     /// <summary>
     /// Sets the empty space around the data used by <see cref="AutoScale(bool?, bool?)"/>, and then autoscales.
@@ -1228,11 +574,8 @@ public class AxisManager
         "SST2319",
         Justification = "Callers may omit horizontal while specifying vertical by name; removing this default would break source compatibility.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "The horizontal and vertical parameter names are established public named-argument identifiers.")]
-    public void Margins(double horizontal = DefaultHorizontalMargin, double vertical = DefaultVerticalMargin)
-    {
-        AutoScaler = new AutoScalers.FractionalAutoScaler(horizontal, vertical);
-        AutoScale();
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Margins(double horizontal = DefaultHorizontalMargin, double vertical = DefaultVerticalMargin) => ReplaceAutoScaler(new(horizontal, vertical));
 
     /// <summary>
     /// Sets the empty space on each side of the data used by <see cref="AutoScale(bool?, bool?)"/>, and then autoscales.
@@ -1250,11 +593,9 @@ public class AxisManager
         "RoslynCommonAnalyzers",
         "SST2319",
         Justification = "Callers may omit left while specifying another margin by name; removing this default would break source compatibility.")]
-    public void Margins(double left = DefaultLeftMargin, double right = DefaultRightMargin, double bottom = DefaultBottomMargin, double top = DefaultTopMargin)
-    {
-        AutoScaler = new AutoScalers.FractionalAutoScaler(left, right, bottom, top);
-        AutoScale();
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Margins(double left = DefaultLeftMargin, double right = DefaultRightMargin, double bottom = DefaultBottomMargin, double top = DefaultTopMargin) =>
+        ReplaceAutoScaler(new(left, right, bottom, top));
 
     /// <summary>
     /// Sets the left and right empty space used by <see cref="AutoScale(bool?, bool?)"/>, and then autoscales.
@@ -1269,14 +610,17 @@ public class AxisManager
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "The horizontal parameter name is an established public named-argument identifier.")]
     public void MarginsX(double horizontal = DefaultHorizontalMargin)
     {
-        if (AutoScaler is AutoScalers.FractionalAutoScaler scaler)
+        lock (_plotSync)
         {
-            scaler.SetMarginsX(horizontal);
-            AutoScale();
-        }
-        else
-        {
-            Margins(horizontal: horizontal);
+            if (AutoScaler is AutoScalers.FractionalAutoScaler scaler)
+            {
+                scaler.SetMarginsX(horizontal);
+                AutoScale();
+            }
+            else
+            {
+                Margins(horizontal: horizontal);
+            }
         }
     }
 
@@ -1293,14 +637,17 @@ public class AxisManager
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "The vertical parameter name is an established public named-argument identifier.")]
     public void MarginsY(double vertical = DefaultVerticalMargin)
     {
-        if (AutoScaler is AutoScalers.FractionalAutoScaler scaler)
+        lock (_plotSync)
         {
-            scaler.SetMarginsY(vertical);
-            AutoScale();
-        }
-        else
-        {
-            Margins(horizontal: DefaultHorizontalMargin, vertical: vertical);
+            if (AutoScaler is AutoScalers.FractionalAutoScaler scaler)
+            {
+                scaler.SetMarginsY(vertical);
+                AutoScale();
+            }
+            else
+            {
+                Margins(horizontal: DefaultHorizontalMargin, vertical: vertical);
+            }
         }
     }
 
@@ -1314,11 +661,14 @@ public class AxisManager
     /// </summary>
     public void SquareUnits()
     {
-        IAxisRule rule = _plot.PlotControl is null
-            ? new AxisRules.SquareZoomOut(Bottom, Left) // best for console apps
-            : new AxisRules.SquarePreserveX(Bottom, Left); // best for interactive apps
+        lock (_plotSync)
+        {
+            IAxisRule rule = _plot.PlotControl is null
+                ? new AxisRules.SquareZoomOut(Bottom, Left) // best for console apps
+                : new AxisRules.SquarePreserveX(Bottom, Left); // best for interactive apps
 
-        Rules.Add(rule);
+            Rules.Add(rule);
+        }
     }
 
     /// <summary>
@@ -1328,27 +678,30 @@ public class AxisManager
     /// <param name="enable"><see langword="true"/> to turn square units on; <see langword="false"/> to turn them off.</param>
     public void SquareUnits(bool enable)
     {
-        if (enable)
+        lock (_plotSync)
         {
-            SquareUnits();
-            return;
-        }
-
-        List<IAxisRule> rulesToRemove = [];
-        foreach (var rule in Rules)
-        {
-            if (rule is AxisRules.SquareZoomOut or AxisRules.SquarePreserveX or AxisRules.SquarePreserveY)
+            if (enable)
             {
-                rulesToRemove.Add(rule);
+                SquareUnits();
+                return;
             }
-        }
 
-        foreach (var rule in rulesToRemove)
-        {
-            _ = Rules.Remove(rule);
-        }
+            List<IAxisRule> rulesToRemove = [];
+            foreach (var rule in Rules)
+            {
+                if (rule is AxisRules.SquareZoomOut or AxisRules.SquarePreserveX or AxisRules.SquarePreserveY)
+                {
+                    rulesToRemove.Add(rule);
+                }
+            }
 
-        AutoScale();
+            foreach (var rule in rulesToRemove)
+            {
+                _ = Rules.Remove(rule);
+            }
+
+            AutoScale();
+        }
     }
 
     /// <summary>
@@ -1441,7 +794,10 @@ public class AxisManager
         }
 
         LinkedAxisRule rule = new(thisPlotAxis, otherPlotAxis, otherPlot);
-        _linkedAxisRules.Add(rule);
+        lock (_plotSync)
+        {
+            _linkedAxisRules.Add(rule);
+        }
     }
 
     /// <summary>Links the bottom and left axes to a plot control, so its axis limits update when this plot's axis limits change.</summary>
@@ -1481,8 +837,13 @@ public class AxisManager
     }
 
     /// <summary>Removes all axis links from this plot.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void UnlinkAll() => _linkedAxisRules.Clear();
+    public void UnlinkAll()
+    {
+        lock (_plotSync)
+        {
+            _linkedAxisRules.Clear();
+        }
+    }
 
     /// <summary>Removes all axis links that point to the plot of a plot control.</summary>
     /// <param name="target">The linked plot control.</param>
@@ -1491,11 +852,23 @@ public class AxisManager
 
     /// <summary>Removes all axis links that point to another plot.</summary>
     /// <param name="target">The linked plot.</param>
-    public void Unlink(Plot target) => _ = _linkedAxisRules.RemoveAll(rule => rule.TargetPlot == target);
+    public void Unlink(Plot target)
+    {
+        lock (_plotSync)
+        {
+            _ = _linkedAxisRules.RemoveAll(rule => rule.TargetPlot == target);
+        }
+    }
 
     /// <summary>Removes all axis links that use an axis, either as the source or as the target.</summary>
     /// <param name="axis">The axis whose links are removed.</param>
-    public void Unlink(IAxis axis) => _ = _linkedAxisRules.RemoveAll(rule => rule.SourceAxis == axis || rule.TargetAxis == axis);
+    public void Unlink(IAxis axis)
+    {
+        lock (_plotSync)
+        {
+            _ = _linkedAxisRules.RemoveAll(rule => rule.SourceAxis == axis || rule.TargetAxis == axis);
+        }
+    }
 
     /// <summary>
     /// Copies this plot's axis limits to the linked axes and redraws the plots that changed.
@@ -1532,6 +905,41 @@ public class AxisManager
             {
                 plot.PlotControl.Refresh();
             }
+        }
+    }
+
+    /// <summary>Changes the margins without turning reversed axes around, and autoscales.</summary>
+    /// <param name="autoScaler">The autoscaler with the new margins.</param>
+    private void ReplaceAutoScaler(AutoScalers.FractionalAutoScaler autoScaler)
+    {
+        lock (_plotSync)
+        {
+            autoScaler.InvertedX = AutoScaler?.InvertedX ?? false;
+            autoScaler.InvertedY = AutoScaler?.InvertedY ?? false;
+            AutoScaler = autoScaler;
+            AutoScale();
+        }
+    }
+
+    /// <summary>Replaces every bottom axis, moves the default grid and the plottables to the new one, and autoscales.</summary>
+    /// <param name="axis">The new axis.</param>
+    private void ReplaceBottomAxes(IXAxis axis)
+    {
+        // One lock for the whole swap, so nothing is drawn while the plot has no bottom axis.
+        lock (_plotSync)
+        {
+            Remove(Edge.Bottom);
+            XAxes.Add(axis);
+            DefaultGrid.XAxis = axis;
+            foreach (var plottable in _plot.PlottableList)
+            {
+                if (plottable.Axes.XAxis is not null)
+                {
+                    plottable.Axes.XAxis = axis;
+                }
+            }
+
+            AutoScale();
         }
     }
 }

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.TickGenerators;
 
@@ -48,17 +48,17 @@ public class NumericAutomatic : ITickGenerator
     {
         const int EstimatedTickLabelHeight = 12;
 
-        var generatedTicks = GenerateTicks(range, edge, size, new(EstimatedTickLabelHeight), paint, labelStyle);
-        List<Tick> visibleTicks = [];
-        foreach (var tick in generatedTicks)
-        {
-            if (range.Contains(tick.Position))
-            {
-                visibleTicks.Add(tick);
-            }
-        }
+        Ticks = GenerateTicks(range, edge, size, new(EstimatedTickLabelHeight), paint, labelStyle);
+    }
 
-        Ticks = [.. visibleTicks];
+    /// <summary>Determines whether a position is close enough to an integer to keep when only integers are wanted.</summary>
+    /// <param name="position">The tick position.</param>
+    /// <returns><see langword="true"/> when the position counts as an integer.</returns>
+    private static bool IsInteger(double position)
+    {
+        const double IntegerPositionTolerance = 0.01;
+
+        return Math.Abs(position - (int)position) < IntegerPositionTolerance;
     }
 
     /// <summary>Generates major tick positions and labels, retrying if labels exceed their estimated width.</summary>
@@ -102,34 +102,32 @@ public class NumericAutomatic : ITickGenerator
             : GenerateFinalTicks(majorTickPositions, majorTickLabels, range);
     }
 
-    /// <summary>Creates major and minor ticks from their positions and labels.</summary>
+    /// <summary>Creates the visible major and minor ticks from their positions and labels.</summary>
     /// <param name="positions">The major tick positions.</param>
     /// <param name="labels">The corresponding major tick labels.</param>
     /// <param name="visibleRange">The visible coordinate range.</param>
     /// <returns>The ordered major and minor ticks.</returns>
     private Tick[] GenerateFinalTicks(double[] positions, string[] labels, in CoordinateRange visibleRange)
     {
-        const double IntegerPositionTolerance = 0.01;
-
-        List<double> retainedPositions = [with(capacity: positions.Length)];
-        List<Tick> majorTicks = [with(capacity: positions.Length)];
+        var retainedPositions = IntegerTicksOnly ? Array.FindAll(positions, IsInteger) : positions;
+        var minorPositions = MinorTickGenerator.GetMinorTicks(retainedPositions, visibleRange);
+        var minorCount = minorPositions is ICollection<double> collection ? collection.Count : 0;
+        List<Tick> ticks = [with(capacity: positions.Length + minorCount)];
         for (int i = 0; i < positions.Length; i++)
         {
             var position = positions[i];
-            if (IntegerTicksOnly && Math.Abs(position - (int)position) >= IntegerPositionTolerance)
+            if (visibleRange.Contains(position) && (!IntegerTicksOnly || IsInteger(position)))
             {
-                continue;
+                ticks.Add(Tick.Major(position, labels[i]));
             }
-
-            retainedPositions.Add(position);
-            majorTicks.Add(Tick.Major(position, labels[i]));
         }
 
-        double[] minorSourcePositions = [.. retainedPositions];
-        var ticks = majorTicks;
-        foreach (var minorPosition in MinorTickGenerator.GetMinorTicks(minorSourcePositions, visibleRange))
+        foreach (var minorPosition in minorPositions)
         {
-            ticks.Add(Tick.Minor(minorPosition));
+            if (visibleRange.Contains(minorPosition))
+            {
+                ticks.Add(Tick.Minor(minorPosition));
+            }
         }
 
         return [.. ticks];

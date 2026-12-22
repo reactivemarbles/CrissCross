@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -103,5 +103,38 @@ public abstract class SignalSourceBase
             right: XOffset + (MaxRenderIndex * Period),
             bottom: (rangeY.Min * YScale) + YOffset,
             top: (rangeY.Max * YScale) + YOffset);
+    }
+
+    /// <summary>Gets the part of a signal inside a column of pixels, including the value that leads into it.</summary>
+    /// <typeparam name="TSource">The kind of source.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="axes">The axes, which may be reversed.</param>
+    /// <param name="pixelIndex">The number of pixels from the left of the data area.</param>
+    /// <returns>The column, without data when the signal is somewhere else.</returns>
+    internal static PixelColumn CreatePixelColumn<TSource>(TSource source, IAxes axes, int pixelIndex)
+        where TSource : SignalSourceBase, ISignalSource
+    {
+        var pixelX = axes.DataRect.Left + pixelIndex;
+        var left = axes.GetCoordinateX(pixelX);
+        var right = axes.GetCoordinateX(pixelX + 1);
+        var (low, high) = left <= right ? (left, right) : (right, left);
+        SignalSourceBase values = source;
+        if (!values.RangeContainsSignal(low, high))
+        {
+            return PixelColumn.WithoutData(pixelX);
+        }
+
+        var first = values.GetIndex(low, true);
+        var last = values.GetIndex(high, true);
+        var (entry, exit) = left <= right ? (first, last) : (last, first);
+        var range = values.GetLimitsY(first, last);
+        return new(
+            pixelX,
+            GetPixelY(source.GetY(entry)),
+            GetPixelY(source.GetY(exit)),
+            GetPixelY(range.Min),
+            GetPixelY(range.Max));
+
+        float GetPixelY(double value) => axes.GetPixelY((value * values.YScale) + values.YOffset);
     }
 }

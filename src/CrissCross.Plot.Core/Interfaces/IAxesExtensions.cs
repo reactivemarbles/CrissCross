@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot;
 
@@ -36,14 +36,13 @@ public static class IAxesExtensions
         /// <returns>The converted pixel path.</returns>
         public PixelPath GetPixelPath(CoordinatePath path)
         {
-            List<Pixel> pixels = [];
-            foreach (var point in path.Points)
+            var pixels = new Pixel[path.Points.Length];
+            for (var i = 0; i < pixels.Length; i++)
             {
-                pixels.Add(axes.GetPixel(point));
+                pixels[i] = axes.GetPixel(path.Points[i]);
             }
 
-            var pixelArray = pixels.ToArray();
-            return path.Close ? PixelPath.Closed(pixelArray) : PixelPath.Open(pixelArray);
+            return new(pixels, path.Close);
         }
 
         /// <summary>Converts coordinate paths to pixel paths.</summary>

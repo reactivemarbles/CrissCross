@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -330,7 +330,7 @@ public static class Descriptive
 
     /// <summary>Returns the mean of a row or column, ignoring NaN values.</summary>
     /// <param name="values">The two-dimensional values.</param>
-    /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
+    /// <param name="row">The row to use when <paramref name="column"/> is <see langword="null"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The mean, or NaN when no non-NaN values remain.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
@@ -358,14 +358,14 @@ public static class Descriptive
 
     /// <summary>Returns the sample variance of a row or column, ignoring NaN values.</summary>
     /// <param name="values">The two-dimensional values.</param>
-    /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
+    /// <param name="row">The row to use when <paramref name="column"/> is <see langword="null"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The sample variance, or NaN when fewer than two values remain.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanVariance(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
-        return Variance(RemoveNaN(vector));
+        return NanVariance(vector);
     }
 
     /// <summary>
@@ -386,14 +386,14 @@ public static class Descriptive
 
     /// <summary>Returns the population variance of a row or column, ignoring NaN values.</summary>
     /// <param name="values">The two-dimensional values.</param>
-    /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
+    /// <param name="row">The row to use when <paramref name="column"/> is <see langword="null"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The population variance, or NaN when fewer than two values remain.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanVarianceP(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
-        return VarianceP(RemoveNaN(vector));
+        return NanVarianceP(vector);
     }
 
     /// <summary>Return the sample standard deviation (the square root of the sample variance). NaN values are ignored.</summary>
@@ -409,14 +409,14 @@ public static class Descriptive
 
     /// <summary>Returns the sample standard deviation of a row or column, ignoring NaN values.</summary>
     /// <param name="values">The two-dimensional values.</param>
-    /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
+    /// <param name="row">The row to use when <paramref name="column"/> is <see langword="null"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The sample standard deviation.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanStandardDeviation(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
-        return StandardDeviation(RemoveNaN(vector));
+        return NanStandardDeviation(vector);
     }
 
     /// <summary>Return the population standard deviation (the square root of the sample variance). NaN values are ignored.</summary>
@@ -432,14 +432,14 @@ public static class Descriptive
 
     /// <summary>Returns the population standard deviation of a row or column, ignoring NaN values.</summary>
     /// <param name="values">The two-dimensional values.</param>
-    /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
+    /// <param name="row">The row to use when <paramref name="column"/> is <see langword="null"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The population standard deviation.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanStandardDeviationP(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
-        return StandardDeviationP(RemoveNaN(vector));
+        return NanStandardDeviationP(vector);
     }
 
     /// <summary>Standard error of the mean. NaN values are ignored.</summary>
@@ -455,14 +455,14 @@ public static class Descriptive
 
     /// <summary>Returns the NaN-aware standard error of a row or column.</summary>
     /// <param name="values">The two-dimensional values.</param>
-    /// <param name="row">The row to use, or <see langword="null"/> to use <paramref name="column"/>.</param>
+    /// <param name="row">The row to use when <paramref name="column"/> is <see langword="null"/>.</param>
     /// <param name="column">The column to use, or <see langword="null"/> to use <paramref name="row"/>.</param>
     /// <returns>The standard error, or NaN when no values remain.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2309", Justification = "Optional row and column defaults are part of the established public API; removing them would break source compatibility.")]
     public static double NanStandardError(RectangularGrid<double> values, uint row = 0, uint? column = null)
     {
         var vector = ArrayToVector(values, row, column);
-        return NanStandardError(RemoveNaN(vector));
+        return NanStandardError(vector);
     }
 
     /// <summary>Transpose a multidimensional (not jagged) array.</summary>
@@ -487,7 +487,7 @@ public static class Descriptive
 
     /// <summary>Extracts a row or column from a 2D array.</summary>
     /// <param name="values">The two-dimensional values.</param>
-    /// <param name="row">The row to extract, or <see langword="null"/> to extract <paramref name="column"/>.</param>
+    /// <param name="row">The row to extract when <paramref name="column"/> is <see langword="null"/>.</param>
     /// <param name="column">The column to extract, or <see langword="null"/> to extract <paramref name="row"/>.</param>
     /// <returns>The extracted row or column.</returns>
     /// <exception cref="ArgumentException">Thrown when <paramref name="values"/> is empty.</exception>
@@ -499,17 +499,18 @@ public static class Descriptive
             throw new ArgumentException($"Array {nameof(values)} cannot be empty");
         }
 
-        double[] vector = [];
-        if (row is not null)
+        if (column is not null)
         {
-            vector = new double[values.GetLength(One)];
-            values.CopyRowTo((int)row, vector);
-        }
-        else if (column is not null)
-        {
-            vector = ArrayToVector(ArrayTranspose(values), column);
+            return VerticalSlice(values, (int)column);
         }
 
+        if (row is null)
+        {
+            return [];
+        }
+
+        var vector = new double[values.GetLength(One)];
+        values.CopyRowTo((int)row, vector);
         return vector;
     }
 

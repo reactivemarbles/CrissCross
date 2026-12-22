@@ -1,7 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:CrissCross.Avalonia.UI.Controls;assembly=CrissCross.Avalonia.UI">
-    
+
     <!-- CrissCross NavigationView Style -->
     <Style Selector="controls|NavigationView">
         <Setter Property="Background" Value="{DynamicResource NavigationViewDefaultPaneBackground}" />
@@ -14,32 +14,61 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{DynamicResource NavigationViewItemSeparatorForeground}"
                             BorderThickness="0,0,1,0"
-                            Width="280"
+                            ClipToBounds="True"
                             IsVisible="{TemplateBinding IsPaneVisible}">
-                        <Grid RowDefinitions="Auto,*,Auto">
-                            <!-- Pane toggle button -->
-                            <Button Name="PART_PaneToggleButton"
-                                    IsVisible="{TemplateBinding IsPaneToggleVisible}"
-                                    Margin="4"
-                                    Padding="8"
-                                    Background="Transparent"
-                                    BorderThickness="0">
-                                <TextBlock Text="&#x2630;"
-                                           FontSize="16" />
-                            </Button>
-                            
+                        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+                            <!-- Back and pane toggle buttons -->
+                            <StackPanel>
+                                <Button Name="PART_BackButton"
+                                        AutomationProperties.Name="Back"
+                                        IsEnabled="{TemplateBinding IsBackEnabled}"
+                                        Margin="4,4,4,0"
+                                        Padding="12,8"
+                                        Background="Transparent"
+                                        BorderThickness="0">
+                                    <TextBlock Text="&#x2190;"
+                                               FontSize="16" />
+                                </Button>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Name="PART_ToggleButton"
+                                            AutomationProperties.Name="Menu"
+                                            IsVisible="{TemplateBinding IsPaneToggleVisible}"
+                                            Margin="4"
+                                            Padding="12,8"
+                                            Background="Transparent"
+                                            BorderThickness="0">
+                                        <TextBlock Text="&#x2630;"
+                                                   FontSize="16" />
+                                    </Button>
+                                    <TextBlock Text="{TemplateBinding PaneTitle}"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                            <ContentPresenter Grid.Row="1"
+                                              Content="{TemplateBinding PaneHeader}"
+                                              IsVisible="{Binding PaneHeader, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
                             <!-- Menu items -->
-                            <ItemsPresenter Name="PART_MenuItemsPresenter"
-                                            Grid.Row="1"
-                                            Margin="0,4" />
-                            
+                            <ScrollViewer Grid.Row="2"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ItemsControl Name="PART_MenuItemsItemsControl"
+                                              ItemsSource="{TemplateBinding MenuItems}"
+                                              Margin="0,4" />
+                            </ScrollViewer>
+
                             <!-- Footer menu items -->
-                            <ItemsPresenter Name="PART_FooterMenuItemsPresenter"
-                                            Grid.Row="2"
-                                            Margin="0,4" />
+                            <ItemsControl Name="PART_FooterMenuItemsItemsControl"
+                                          Grid.Row="3"
+                                          ItemsSource="{TemplateBinding FooterMenuItems}"
+                                          Margin="0,4" />
+                            <ContentPresenter Grid.Row="4"
+                                              Content="{TemplateBinding PaneFooter}"
+                                              IsVisible="{Binding PaneFooter, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Grid>
                     </Border>
-                    
+
                     <!-- Content area -->
                     <Grid Grid.Column="1" RowDefinitions="Auto,*">
                         <!-- Header -->
@@ -48,9 +77,10 @@
                                           IsVisible="{TemplateBinding HeaderVisibility}"
                                           Margin="16,8" />
                         <!-- Main content -->
-                        <ContentPresenter Name="PART_ContentPresenter"
+                        <ContentPresenter Name="PART_NavigationViewContentPresenter"
                                           Grid.Row="1"
-                                          Content="{TemplateBinding Content}" />
+                                          Content="{TemplateBinding Content}"
+                                          Margin="{TemplateBinding FrameMargin}" />
                         <!-- Content overlay -->
                         <ContentPresenter Name="PART_ContentOverlay"
                                           Grid.Row="0"
@@ -62,5 +92,111 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    
+
+    <!-- Open and compact pane -->
+    <Style Selector="controls|NavigationView /template/ Border#PaneBorder">
+        <Setter Property="Width" Value="{Binding OpenPaneLength, RelativeSource={RelativeSource TemplatedParent}}" />
+    </Style>
+    <Style Selector="controls|NavigationView[IsPaneOpen=False] /template/ Border#PaneBorder">
+        <Setter Property="Width" Value="{Binding CompactPaneLength, RelativeSource={RelativeSource TemplatedParent}}" />
+    </Style>
+
+    <!-- Back button -->
+    <Style Selector="controls|NavigationView[IsBackButtonVisible=Collapsed] /template/ Button#PART_BackButton">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="controls|NavigationView[IsBackButtonVisible=Auto][IsBackEnabled=False] /template/ Button#PART_BackButton">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- NavigationViewItem Style. The icon column keeps the icon visible in the compact pane. -->
+    <Style Selector="controls|NavigationViewItem">
+        <Setter Property="Background" Value="{DynamicResource NavigationViewItemBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource NavigationViewItemForeground}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel>
+                    <Border Name="ItemBorder"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="4"
+                            Margin="4,2"
+                            MinHeight="36">
+                        <Grid ColumnDefinitions="40,*,Auto,Auto">
+                            <ContentPresenter Name="IconPresenter"
+                                              Content="{TemplateBinding Icon}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Grid.Column="1"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              VerticalAlignment="Center" />
+                            <ContentPresenter Name="InfoBadgePresenter"
+                                              Grid.Column="2"
+                                              Content="{TemplateBinding InfoBadge}"
+                                              VerticalAlignment="Center" />
+                            <TextBlock Name="Chevron"
+                                       Grid.Column="3"
+                                       Text="&#x203A;"
+                                       FontSize="16"
+                                       IsVisible="{TemplateBinding HasMenuItems}"
+                                       Margin="8,0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ItemsControl Name="PART_ChildItemsControl"
+                                  ItemsSource="{TemplateBinding MenuItems}"
+                                  IsVisible="{TemplateBinding IsExpanded}"
+                                  Margin="16,0,0,0" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|NavigationViewItem[IsExpanded=True] /template/ TextBlock#Chevron">
+        <Setter Property="RenderTransform" Value="rotate(90deg)" />
+    </Style>
+    <Style Selector="controls|NavigationViewItem /template/ Border#ItemBorder:pointerover">
+        <Setter Property="Background" Value="{DynamicResource NavigationViewItemBackgroundPointerOver}" />
+    </Style>
+    <Style Selector="controls|NavigationViewItem[IsActive=True]">
+        <Setter Property="Background" Value="{DynamicResource NavigationViewItemBackgroundSelected}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="controls|NavigationViewItem:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <!-- NavigationViewItemHeader Style -->
+    <Style Selector="controls|NavigationViewItemHeader">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Horizontal" Margin="12,8" Spacing="8">
+                    <ContentPresenter Content="{TemplateBinding Icon}" VerticalAlignment="Center" />
+                    <TextBlock Text="{TemplateBinding Text}" FontWeight="SemiBold" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- NavigationViewItemSeparator Style -->
+    <Style Selector="controls|NavigationViewItemSeparator">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Line"
+                        Background="{DynamicResource NavigationViewItemSeparatorForeground}" />
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|NavigationViewItemSeparator /template/ Border#Line">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="0,4" />
+    </Style>
+    <Style Selector="controls|NavigationViewItemSeparator[Orientation=Vertical] /template/ Border#Line">
+        <Setter Property="Height" Value="NaN" />
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Margin" Value="4,0" />
+    </Style>
+
 </Styles>

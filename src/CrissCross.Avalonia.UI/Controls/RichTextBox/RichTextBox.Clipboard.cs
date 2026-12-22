@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -163,7 +163,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Save(Stream stream, Encoding? encoding)
     {
-        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentExceptionHelper.ThrowIfNull(stream);
         encoding ??= Encoding.UTF8;
         var bytes = encoding.GetBytes(Text ?? string.Empty);
         stream.Write(bytes, 0, bytes.Length);
@@ -183,7 +183,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Save(Stream stream, RichTextDataFormat format, Encoding? encoding)
     {
-        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentExceptionHelper.ThrowIfNull(stream);
         if (format == RichTextDataFormat.Docx)
         {
             var package = DocxDocumentConverter.ToDocx(GetDocxExportHtml());
@@ -216,7 +216,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Load(Stream stream, Encoding? encoding)
     {
-        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentExceptionHelper.ThrowIfNull(stream);
         encoding ??= Encoding.UTF8;
         using var reader = new StreamReader(stream, encoding);
         SetHtml(reader.ReadToEnd());
@@ -237,7 +237,7 @@ public partial class RichTextBox
     /// <remarks>The undo history is cleared. Text formats close the stream after reading.</remarks>
     public void Load(Stream stream, RichTextDataFormat format, Encoding? encoding)
     {
-        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentExceptionHelper.ThrowIfNull(stream);
         if (format == RichTextDataFormat.Docx)
         {
             SetHtml(DocxDocumentConverter.ToHtml(stream));

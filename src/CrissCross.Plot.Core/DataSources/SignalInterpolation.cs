@@ -1,153 +1,108 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
+using System.Runtime.CompilerServices;
 namespace CrissCross.Plot.DataSources;
 
-/// <summary>Interpolates signal segments that extend beyond the plot data rectangle.</summary>
+/// <summary>Moves points that are far outside the plot to its edge, because very distant points cause drawing faults.</summary>
 public static class SignalInterpolation
 {
-    /// <summary>The minimum number of points required for interpolation.</summary>
+    /// <summary>The fewest pixels that include a point inside the plot.</summary>
     private const int MinimumPixelCount = 3;
 
-    /// <summary>The negative index offset used to select the second-to-last point.</summary>
-    private const int SecondToLastIndex = 2;
+    /// <summary>Moves the first point to just left of the plot, without changing the line inside it.</summary>
+    /// <param name="rp">The render, which supplies the area to draw in.</param>
+    /// <param name="pixels">The pixels, including the outside point.</param>
+    /// <param name="connectStyle">How the points are joined.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The style is not known.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void InterpolateBeforeX(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle) =>
+        InterpolateOutside(rp.DataRect, pixels, connectStyle, rotated: false, hasBefore: true, hasAfter: false);
 
-    /// <summary>The exception message used for unsupported connection styles.</summary>
-    private const string UnsupportedConnectionStyleMessage = "Unsupported connection style.";
+    /// <summary>Moves the first point to just below the plot, without changing the line inside it.</summary>
+    /// <param name="rp">The render, which supplies the area to draw in.</param>
+    /// <param name="pixels">The pixels, including the outside point.</param>
+    /// <param name="connectStyle">How the points are joined.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The style is not known.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void InterpolateBeforeY(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle) =>
+        InterpolateOutside(rp.DataRect, pixels, connectStyle, rotated: true, hasBefore: true, hasAfter: false);
 
-    /// <summary>
-    /// If the point to the left of the graph is extremely far outside the data area,
-    /// modify it using interpolation so it is closer to the data area and avoids render artifacts.
-    /// </summary>
-    /// <param name="rp">The render pack containing the data rectangle.</param>
-    /// <param name="pixels">The rendered points, including outside points at either end.</param>
-    /// <param name="connectStyle">The style connecting consecutive points.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
-    public static void InterpolateBeforeX(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle)
+    /// <summary>Moves the last point to just right of the plot, without changing the line inside it.</summary>
+    /// <param name="rp">The render, which supplies the area to draw in.</param>
+    /// <param name="pixels">The pixels, including the outside point.</param>
+    /// <param name="connectStyle">How the points are joined.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The style is not known.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void InterpolateAfterX(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle) =>
+        InterpolateOutside(rp.DataRect, pixels, connectStyle, rotated: false, hasBefore: false, hasAfter: true);
+
+    /// <summary>Moves the last point to just above the plot, without changing the line inside it.</summary>
+    /// <param name="rp">The render, which supplies the area to draw in.</param>
+    /// <param name="pixels">The pixels, including the outside point.</param>
+    /// <param name="connectStyle">How the points are joined.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The style is not known.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void InterpolateAfterY(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle) =>
+        InterpolateOutside(rp.DataRect, pixels, connectStyle, rotated: true, hasBefore: false, hasAfter: true);
+
+    /// <summary>Moves the points outside the plot to one pixel past its edge.</summary>
+    /// <param name="dataRect">The area to draw in.</param>
+    /// <param name="pixels">The pixels, including any outside points.</param>
+    /// <param name="connectStyle">How the points are joined.</param>
+    /// <param name="rotated">Whether the line runs from bottom to top.</param>
+    /// <param name="hasBefore">Whether the first point is outside the plot.</param>
+    /// <param name="hasAfter">Whether the last point is outside the plot.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The style is not known.</exception>
+    internal static void InterpolateOutside(PixelRect dataRect, Pixel[] pixels, ConnectStyle connectStyle, bool rotated, bool hasBefore, bool hasAfter)
     {
         if (pixels.Length < MinimumPixelCount)
         {
             return;
         }
 
-        var lastOutsidePoint = pixels[0];
-        var firstInsidePoint = pixels[1];
-        if (Math.Abs(lastOutsidePoint.X - firstInsidePoint.X) <= float.Epsilon)
+        if (hasBefore)
+        {
+            pixels[0] = Cross(pixels[0], pixels[1], pixels[0], rotated ? dataRect.Bottom + 1 : dataRect.Left - 1, connectStyle, rotated);
+        }
+
+        if (!hasAfter)
         {
             return;
         }
 
-        var boundaryPixel = rp.DataRect.Left - 1;
-        var boundaryY = connectStyle switch
-        {
-            ConnectStyle.Straight => firstInsidePoint.Y + ((lastOutsidePoint.Y - firstInsidePoint.Y) * (boundaryPixel - firstInsidePoint.X) / (lastOutsidePoint.X - firstInsidePoint.X)),
-            ConnectStyle.StepHorizontal => lastOutsidePoint.Y,
-            ConnectStyle.StepVertical => firstInsidePoint.Y,
-            _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, UnsupportedConnectionStyleMessage),
-        };
-
-        pixels[0] = new(boundaryPixel, boundaryY);
+        var inside = pixels[^(MinimumPixelCount - 1)];
+        pixels[^1] = Cross(inside, pixels[^1], pixels[^1], rotated ? dataRect.Top - 1 : dataRect.Right + 1, connectStyle, rotated);
     }
 
-    /// <summary>
-    /// If the point below the graph is extremely far outside the data area,
-    /// modify it using interpolation so it is closer to the data area and avoids render artifacts.
-    /// </summary>
-    /// <param name="rp">The render pack containing the data rectangle.</param>
-    /// <param name="pixels">The rendered points, including outside points at either end.</param>
-    /// <param name="connectStyle">The style connecting consecutive points.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
-    public static void InterpolateBeforeY(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle)
+    /// <summary>Finds where the line between two points crosses an edge.</summary>
+    /// <param name="first">The first point.</param>
+    /// <param name="second">The second point.</param>
+    /// <param name="outside">Whichever of the two is outside the plot.</param>
+    /// <param name="edge">The position of the edge.</param>
+    /// <param name="connectStyle">How the points are joined.</param>
+    /// <param name="rotated">Whether the edge is horizontal.</param>
+    /// <returns>The crossing, or the outside point when the line runs along the edge.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The style is not known.</exception>
+    private static Pixel Cross(Pixel first, Pixel second, Pixel outside, float edge, ConnectStyle connectStyle, bool rotated)
     {
-        if (pixels.Length < MinimumPixelCount)
+        var length = rotated ? second.Y - first.Y : second.X - first.X;
+        if (Math.Abs(length) <= float.Epsilon)
         {
-            return;
+            return outside;
         }
 
-        var lastOutsidePoint = pixels[0];
-        var firstInsidePoint = pixels[1];
-        if (Math.Abs(lastOutsidePoint.Y - firstInsidePoint.Y) <= float.Epsilon)
+        // A step first moves along one direction, so it crosses a vertical edge level with one point and a horizontal edge level with the other.
+        var part = connectStyle switch
         {
-            return;
-        }
-
-        var boundaryPixel = rp.DataRect.Bottom + 1;
-        var boundaryX = connectStyle switch
-        {
-            ConnectStyle.Straight => firstInsidePoint.X + ((lastOutsidePoint.X - firstInsidePoint.X) * (boundaryPixel - firstInsidePoint.Y) / (lastOutsidePoint.Y - firstInsidePoint.Y)),
-            ConnectStyle.StepHorizontal => lastOutsidePoint.X,
-            ConnectStyle.StepVertical => firstInsidePoint.X,
-            _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, UnsupportedConnectionStyleMessage),
+            ConnectStyle.Straight => (edge - (rotated ? first.Y : first.X)) / length,
+            ConnectStyle.StepHorizontal => rotated ? 1 : 0,
+            ConnectStyle.StepVertical => rotated ? 0 : 1,
+            _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, "Unsupported connection style."),
         };
-
-        pixels[0] = new(boundaryX, boundaryPixel);
-    }
-
-    /// <summary>
-    /// If the point to the right of the graph is extremely far outside the data area,
-    /// modify it using interpolation so it is closer to the data area and avoids render artifacts.
-    /// </summary>
-    /// <param name="rp">The render pack containing the data rectangle.</param>
-    /// <param name="pixels">The rendered points, including outside points at either end.</param>
-    /// <param name="connectStyle">The style connecting consecutive points.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
-    public static void InterpolateAfterX(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle)
-    {
-        if (pixels.Length < MinimumPixelCount)
-        {
-            return;
-        }
-
-        var lastInsidePoint = pixels[^SecondToLastIndex];
-        var firstOutsidePoint = pixels[^1];
-        if (Math.Abs(firstOutsidePoint.X - lastInsidePoint.X) <= float.Epsilon)
-        {
-            return;
-        }
-
-        var boundaryPixel = rp.DataRect.Right + 1;
-        var boundaryY = connectStyle switch
-        {
-            ConnectStyle.Straight => lastInsidePoint.Y + ((firstOutsidePoint.Y - lastInsidePoint.Y) * (boundaryPixel - lastInsidePoint.X) / (firstOutsidePoint.X - lastInsidePoint.X)),
-            ConnectStyle.StepHorizontal => lastInsidePoint.Y,
-            ConnectStyle.StepVertical => firstOutsidePoint.Y,
-            _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, UnsupportedConnectionStyleMessage),
-        };
-
-        pixels[^1] = new(boundaryPixel, boundaryY);
-    }
-
-    /// <summary>
-    /// If the point above the graph is extremely far outside the data area,
-    /// modify it using interpolation so it is closer to the data area and avoids render artifacts.
-    /// </summary>
-    /// <param name="rp">The render pack containing the data rectangle.</param>
-    /// <param name="pixels">The rendered points, including outside points at either end.</param>
-    /// <param name="connectStyle">The style connecting consecutive points.</param>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
-    public static void InterpolateAfterY(RenderPack rp, Pixel[] pixels, ConnectStyle connectStyle)
-    {
-        if (pixels.Length < MinimumPixelCount)
-        {
-            return;
-        }
-
-        var lastInsidePoint = pixels[^SecondToLastIndex];
-        var firstOutsidePoint = pixels[^1];
-        if (Math.Abs(firstOutsidePoint.Y - lastInsidePoint.Y) <= float.Epsilon)
-        {
-            return;
-        }
-
-        var boundaryPixel = rp.DataRect.Top - 1;
-        var boundaryX = connectStyle switch
-        {
-            ConnectStyle.Straight => lastInsidePoint.X + ((firstOutsidePoint.X - lastInsidePoint.X) * (boundaryPixel - lastInsidePoint.Y) / (firstOutsidePoint.Y - lastInsidePoint.Y)),
-            ConnectStyle.StepHorizontal => firstOutsidePoint.X,
-            ConnectStyle.StepVertical => lastInsidePoint.X,
-            _ => throw new ArgumentOutOfRangeException(nameof(connectStyle), connectStyle, UnsupportedConnectionStyleMessage),
-        };
-
-        pixels[^1] = new(boundaryX, boundaryPixel);
+        return rotated
+            ? new(first.X + ((second.X - first.X) * part), edge)
+            : new(edge, first.Y + ((second.Y - first.Y) * part));
     }
 }

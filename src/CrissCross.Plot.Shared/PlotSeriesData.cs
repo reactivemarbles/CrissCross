@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -37,8 +37,8 @@ public sealed record PlotSeriesData
     /// <exception cref="ArgumentException">Thrown when <c>x.Count != y.Count</c>.</exception>
     public PlotSeriesData(PlotSeriesKey key, IReadOnlyList<double> x, IReadOnlyList<double> y, PlotXAxisKind axisKind)
     {
-        ThrowHelper.ThrowIfNull(x, nameof(x));
-        ThrowHelper.ThrowIfNull(y, nameof(y));
+        ArgumentExceptionHelper.ThrowIfNull(x);
+        ArgumentExceptionHelper.ThrowIfNull(y);
 
         if (x.Count != y.Count)
         {
@@ -86,7 +86,7 @@ public sealed record PlotSeriesData
         IReadOnlyList<DateTime> timestamps,
         IReadOnlyList<double> y)
     {
-        ThrowHelper.ThrowIfNull(timestamps, nameof(timestamps));
+        ArgumentExceptionHelper.ThrowIfNull(timestamps);
 
         var x = new double[timestamps.Count];
         for (var i = 0; i < timestamps.Count; i++)

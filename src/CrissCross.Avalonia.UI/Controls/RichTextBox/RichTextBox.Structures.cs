@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Net;
@@ -27,7 +27,7 @@ public partial class RichTextBox
     /// <param name="name">The unique bookmark name.</param>
     public void AddBookmark(string name)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(name);
         EnsureUniqueStructure("data-bookmark", name);
         if (!HasSelection && IsFormattingEnabled && !IsReadOnlyInternal)
         {
@@ -48,7 +48,7 @@ public partial class RichTextBox
     /// <returns>Whether the bookmark exists.</returns>
     public bool NavigateToBookmark(string name)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(name);
         var parsed = ParseStructures();
         var first = int.MaxValue;
         var last = 0;
@@ -80,9 +80,9 @@ public partial class RichTextBox
     /// <param name="text">The comment text shown in the annotation title.</param>
     public void AddComment(string id, string author, string text)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        ArgumentNullException.ThrowIfNull(author);
-        ArgumentNullException.ThrowIfNull(text);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(id);
+        ArgumentExceptionHelper.ThrowIfNull(author);
+        ArgumentExceptionHelper.ThrowIfNull(text);
         EnsureUniqueStructure("data-comment-id", id);
         var attributes = $"data-comment-id=\"{WebUtility.HtmlEncode(id)}\" data-author=\"{WebUtility.HtmlEncode(author)}\" title=\"{WebUtility.HtmlEncode(text)}\"";
         WrapStructureSelection($"<mark {attributes} style=\"background-color:#fff2a8\">", "</mark>");
@@ -99,9 +99,9 @@ public partial class RichTextBox
     /// <param name="replacement">The replacement plain text.</param>
     public void ReplaceSelectionWithRevision(string id, string author, string replacement)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        ArgumentNullException.ThrowIfNull(author);
-        ArgumentNullException.ThrowIfNull(replacement);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(id);
+        ArgumentExceptionHelper.ThrowIfNull(author);
+        ArgumentExceptionHelper.ThrowIfNull(replacement);
         EnsureUniqueStructure("data-revision-id", id);
         CommitRevision(id, author, WebUtility.HtmlEncode(replacement));
     }
@@ -128,8 +128,8 @@ public partial class RichTextBox
     /// <param name="isEndnote">Whether the note is an endnote rather than a footnote.</param>
     public void InsertNote(string id, string text, bool isEndnote)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        ArgumentNullException.ThrowIfNull(text);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(id);
+        ArgumentExceptionHelper.ThrowIfNull(text);
         EnsureUniqueStructure("id", $"note-{id}");
         if (IsReadOnlyInternal)
         {
@@ -152,8 +152,8 @@ public partial class RichTextBox
     /// <param name="text">The replacement plain text.</param>
     public void SetNoteText(string id, string text)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        ArgumentNullException.ThrowIfNull(text);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(id);
+        ArgumentExceptionHelper.ThrowIfNull(text);
         MutateStructures(document =>
         {
             var note = FindStructure(document, "id", $"note-{id}") ?? throw new ArgumentException("The note does not exist.", nameof(id));

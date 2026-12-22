@@ -26,9 +26,9 @@
                         <!-- Placeholder Watermark -->
                         <TextBlock Name="PART_Watermark"
                                    Grid.Column="1"
-                                   Text="{TemplateBinding Watermark}"
+                                   Text="{TemplateBinding PlaceholderText}"
                                    Foreground="{DynamicResource TextControlPlaceholderForeground}"
-                                   IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                   IsVisible="{TemplateBinding CurrentPlaceholderEnabled}"
                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                    Margin="{TemplateBinding Padding}"
                                    IsHitTestVisible="False" />

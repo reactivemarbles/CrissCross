@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -65,7 +65,7 @@ internal static partial class DocxDocumentConverter
     /// <exception cref="InvalidDataException">Thrown when <c>package.Length + read &gt; MaximumPackageBytes</c>.</exception>
     internal static string ToHtml(Stream source)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        ArgumentExceptionHelper.ThrowIfNull(source);
         using var package = new MemoryStream();
         var buffer = new byte[PackageCopyBufferBytes];
         var read = source.Read(buffer);
@@ -89,7 +89,7 @@ internal static partial class DocxDocumentConverter
     /// <exception cref="InvalidDataException">Thrown when <c>document.Root?.Element(Word + "body")</c> is <see langword="null"/>.</exception>
     internal static string ToHtml(byte[] data)
     {
-        ArgumentNullException.ThrowIfNull(data);
+        ArgumentExceptionHelper.ThrowIfNull(data);
         var parts = ReadPackage(data);
         var path = MainPart(parts);
         var document = ReadXml(parts[path]);
@@ -110,7 +110,7 @@ internal static partial class DocxDocumentConverter
     /// <exception cref="InvalidDataException">Thrown when <c>ReadXml(original).Root</c> is <see langword="null"/>.</exception>
     internal static byte[] ToDocx(string html)
     {
-        ArgumentNullException.ThrowIfNull(html);
+        ArgumentExceptionHelper.ThrowIfNull(html);
         var document = new HtmlParser().ParseDocument(HtmlDocumentNormalizer.Normalize(html));
         var metadata = document.QuerySelector("template[data-docx-package]")?.GetAttribute("data-docx-package");
         var parts = metadata is null ? new Dictionary<string, byte[]>(StringComparer.Ordinal) : ReadPackage(Convert.FromBase64String(metadata));

@@ -32,8 +32,6 @@ Choose a library or package by platform and feature:
 | `CrissCross.WPF.UI.Reactive` | The complete `CrissCross.WPF.UI` API compiled against the Reactive dependency family. |
 | `CrissCross.WPF.WebView2` | WPF WebView2 wrapper with overlay window hosting support. |
 | `CrissCross.WPF.WebView2.Reactive` | The complete `CrissCross.WPF.WebView2` API compiled against the Reactive dependency family. |
-| `AICS.Windows.Controls.ColorPicker` | Independently packable WPF color-picker controls whose public namespace is `CrissCross.WPF.UI`. |
-
 
 ## Target Frameworks
 
@@ -100,7 +98,6 @@ dotnet add package CrissCross.MAUI
 dotnet add package CrissCross.Maui.Plot
 dotnet add package CrissCross.WinForms
 dotnet add package CrissCross.WinUI
-dotnet add package AICS.Windows.Controls.ColorPicker
 ```
 
 Reactive package family:
@@ -1003,6 +1000,34 @@ NavigationView example:
 </ui:FluentNavigationWindow>
 ```
 
+### Saved Settings
+
+`Tracker` saves and restores properties marked with `[Trackable]`. The attributes are in `CrissCross.WPF.UI.Configuration.Attributes`:
+
+```csharp
+public class EditorSettings
+{
+    [TrackingId]
+    public string Name { get; set; } = "editor";
+
+    [Trackable, DefaultValue(14.0)]
+    public double FontSize { get; set; }
+
+    [PersistOn]
+    public event EventHandler? Changed;
+}
+```
+
+The package includes a source generator that writes direct property and event access for these types when your project builds, so the tracker does not use reflection for them. You do not need to change your code.
+
+The tracker still reads a type by reflection when the generator cannot cover it:
+
+- the type is generic, a struct, or not visible to the rest of its assembly
+- a marked property has no setter that your assembly can use, is init-only, is static, or overrides another
+- a default value needs a type converter
+- a derived type has no marked members of its own
+- the project uses a C# version before 9, or targets .NET Framework without a `ModuleInitializerAttribute`
+
 ### Primitive, Layout, And Text Controls
 
 | Control | Use |
@@ -1174,9 +1199,9 @@ message.ExternalLinkRequested +=
     (_, eventArgs) => Trace.WriteLine(eventArgs);
 ```
 
-## AICS.Windows.Controls.ColorPicker
+### WPF color pickers
 
-This independently packable WPF project is maintained under `CrissCross.WPF.UI/Controls/ColorSelector`. Despite the package ID, its public types use `CrissCross.WPF.UI` (or `CrissCross.Reactive.WPF.UI` when linked into the Reactive WPF UI package).
+The color pickers ship in `CrissCross.WPF.UI`, in the `CrissCross.WPF.UI` namespace. `CrissCross.WPF.UI.Reactive` has the same controls in `CrissCross.Reactive.WPF.UI`.
 
 | API family | Public types and members |
 | --- | --- |
@@ -1637,7 +1662,15 @@ dotnet run --project src/examples/CrissCross.Avalonia.Plot.Example/CrissCross.Av
 
 It provides the same **All chart types**, **Live streams**, **Historic DateTime**, **Indicators**, theme toggle, and fixed-point controls as the WPF example. The two Avalonia plot test projects exercise both dependency families, including binding policies, study calculations, retained data, settings, rendering, and chart lifecycle behavior.
 
-The Avalonia, WPF, and MAUI adapters synchronize series creation, updates, settings-driven replacements, and disposal with `Plot.Sync`. Deferred streaming callbacks acquire the same lock when they execute, so rendering cannot observe partially constructed cursor overlays or data replacements. Custom code that changes plottables or their data while rendering must also use `lock (plot.Sync)` around the complete synchronous edit; never hold that lock across an `await`.
+The Avalonia, WPF, and MAUI adapters synchronize series creation, updates, settings-driven replacements, and disposal with `Plot.Sync`. Deferred streaming callbacks acquire the same lock when they execute, so rendering cannot observe partially constructed cursor overlays or data replacements.
+
+`plot.Add`, `plot.Remove`, `plot.Clear`, the `Move` methods, and the methods on `plot.Axes` that add, remove, scale, pan or zoom axes take this lock themselves, so you can call them from any thread. Use `lock (plot.Sync)` yourself in these cases:
+
+- You change the data or style of an item that is already on the plot.
+- You change `plot.PlottableList` directly.
+- You want several edits to appear in one drawing.
+
+Never hold the lock across an `await` or while you wait for another thread. Create, reset and navigate controls on the UI thread as usual.
 
 ## CrissCross.Maui.Plot
 
@@ -2133,7 +2166,6 @@ Use this checklist when adding or verifying package parity:
 | `CrissCross.Maui.UI` (project reference only) | MAUI feature controls, theme resources, and state-model bindings. |
 | `CrissCross.WPF.Plot`, `CrissCross.WPF.Plot.Reactive` | Live chart, reactive plot binding, adapters, sources, plot UI models, and right properties view. |
 | `CrissCross.WPF.WebView2`, `CrissCross.WPF.WebView2.Reactive` | `WebView2Wpf`, `WindowHost<TWindow>`, WebView2 events, browser commands, and overlay content. |
-| `AICS.Windows.Controls.ColorPicker` | Picker bases, complete/portable/square pickers, color-state models, storage contracts, and RGB/HSL/HSV sliders. |
 
 
 ---
@@ -2142,10 +2174,10 @@ Use this checklist when adding or verifying package parity:
 
 Issues and PRs are welcome. Please include platform, .NET version, and a minimal repro where applicable.
 
-On Windows with the required SDK and workloads installed, run `pwsh ./build/Test.ps1 -Configuration Release` from the repository root to build and execute every test project with coverage. The runner selects projects under `src/tests` so device example apps do not participate in test discovery. Results are written under `src/TestResults/<project-name>`.
+Run each test project from `src`, for example `dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -c Release`. Tests that load WPF, WinForms or WinUI run only on Windows. Results are written under `src/TestResults`.
 
 ---
 
 ## License
 
-MIT © ReactiveUI Association Incorporated
+MIT © ReactiveUI and Contributors

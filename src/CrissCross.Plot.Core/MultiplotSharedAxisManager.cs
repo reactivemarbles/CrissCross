@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -10,21 +10,21 @@ namespace CrissCross.Plot;
 public class MultiplotSharedAxisManager : IMultiplotPreRenderAction
 {
     // TODO: improve support for plots with non-standard axis limits
-    /// <summary>The plots whose horizontal limits are synchronized.</summary>
-    private readonly List<Plot> _plotsWithSharedX = [];
+    /// <summary>The plots whose horizontal limits are synchronized. A change replaces the array, because drawing can be reading it.</summary>
+    private volatile Plot[] _plotsWithSharedX = [];
 
-    /// <summary>The plots whose vertical limits are synchronized.</summary>
-    private readonly List<Plot> _plotsWithSharedY = [];
+    /// <summary>The plots whose vertical limits are synchronized. A change replaces the array, because drawing can be reading it.</summary>
+    private volatile Plot[] _plotsWithSharedY = [];
 
     /// <summary>Links horizontal axis limits across the given plots.</summary>
     /// <param name="plots">The plots to synchronize horizontally.</param>
     public void ShareX(IEnumerable<Plot> plots)
     {
-        _plotsWithSharedX.Clear();
-        _plotsWithSharedX.AddRange(plots);
+        Plot[] linked = [.. plots];
+        _plotsWithSharedX = linked;
 
         // reset remembered axis limits to force realignment on the next render
-        foreach (var plot in plots)
+        foreach (var plot in linked)
         {
             plot.RenderManager.ForgetLastRender();
         }
@@ -34,11 +34,11 @@ public class MultiplotSharedAxisManager : IMultiplotPreRenderAction
     /// <param name="plots">The plots to synchronize vertically.</param>
     public void ShareY(IEnumerable<Plot> plots)
     {
-        _plotsWithSharedY.Clear();
-        _plotsWithSharedY.AddRange(plots);
+        Plot[] linked = [.. plots];
+        _plotsWithSharedY = linked;
 
         // reset remembered axis limits to force realignment on the next render
-        foreach (var plot in plots)
+        foreach (var plot in linked)
         {
             plot.RenderManager.ForgetLastRender();
         }
@@ -51,14 +51,22 @@ public class MultiplotSharedAxisManager : IMultiplotPreRenderAction
         if (parentPlotX is not null)
         {
             var parentLimits = parentPlotX.Axes.GetLimits();
-            _plotsWithSharedX.ForEach(x => x.Axes.SetLimitsX(parentLimits));
+            foreach (var plot in _plotsWithSharedX)
+            {
+                plot.Axes.SetLimitsX(parentLimits);
+            }
         }
 
         var parentPlotY = GetFirstPlotWithChangedLimitsY();
-        if (parentPlotY is not null)
+        if (parentPlotY is null)
         {
-            var parentLimits = parentPlotY.Axes.GetLimits();
-            _plotsWithSharedY.ForEach(x => x.Axes.SetLimitsY(parentLimits));
+            return;
+        }
+
+        var verticalLimits = parentPlotY.Axes.GetLimits();
+        foreach (var plot in _plotsWithSharedY)
+        {
+            plot.Axes.SetLimitsY(verticalLimits);
         }
     }
 

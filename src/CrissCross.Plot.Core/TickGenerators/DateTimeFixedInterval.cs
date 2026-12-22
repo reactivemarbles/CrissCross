@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using CrissCross.Plot.TickGenerators.TimeUnits;
 
@@ -88,7 +88,7 @@ public class DateTimeFixedInterval(
         var start = GetIntervalStartFunc?.Invoke(rangeMin) ?? Interval.Next(rangeMin, -1 * IntervalsPerTick);
 
         var end = Interval.Next(NumericConversion.ToDateTime(range.Max));
-        for (DateTime dt = start; dt <= end; dt = Interval.Next(dt, IntervalsPerTick))
+        for (DateTime dt = start; dt <= end && ticks.Count < MaxTickCount; dt = Interval.Next(dt, IntervalsPerTick))
         {
             var tickLabel = LabelFormatter is null
                 ? dt.ToString(Interval.GetDateTimeFormatString())
@@ -100,15 +100,7 @@ public class DateTimeFixedInterval(
 
         if (MinorInterval is not null)
         {
-            for (DateTime dt = start; dt <= end; dt = MinorInterval.Next(dt, MinorIntervalsPerTick))
-            {
-                if (timesWithTicks.Contains(dt))
-                {
-                    continue;
-                }
-
-                ticks.Add(new(NumericConversion.ToNumber(dt), dt.ToString(Interval.GetDateTimeFormatString()), false));
-            }
+            AddMinorTicks(ticks, timesWithTicks, MinorInterval, start, end);
         }
 
         List<Tick> filteredTicks = [with(capacity: ticks.Count)];
@@ -121,5 +113,22 @@ public class DateTimeFixedInterval(
         }
 
         Ticks = filteredTicks.ToArray();
+    }
+
+    /// <summary>Adds the minor ticks at times without a major tick, up to the tick limit.</summary>
+    /// <param name="ticks">The ticks so far.</param>
+    /// <param name="majorTimes">The times of the major ticks.</param>
+    /// <param name="unit">The time unit of the minor ticks.</param>
+    /// <param name="start">The time of the first tick.</param>
+    /// <param name="end">The last time that can have a tick.</param>
+    private void AddMinorTicks(List<Tick> ticks, HashSet<DateTime> majorTimes, ITimeUnit unit, DateTime start, DateTime end)
+    {
+        for (DateTime dt = start; dt <= end && ticks.Count < MaxTickCount; dt = unit.Next(dt, MinorIntervalsPerTick))
+        {
+            if (!majorTimes.Contains(dt))
+            {
+                ticks.Add(new(NumericConversion.ToNumber(dt), dt.ToString(Interval.GetDateTimeFormatString()), false));
+            }
+        }
     }
 }

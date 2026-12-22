@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.Versioning;
@@ -293,8 +293,8 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var (marker, text) in LabelCollection)
         {
-            _ = WpfPlot1vm!.Plot.PlottableList.Remove(marker!);
-            _ = WpfPlot1vm!.Plot.PlottableList.Remove(text!);
+            WpfPlot1vm!.Plot.Remove(marker!);
+            WpfPlot1vm!.Plot.Remove(text!);
         }
 
         LabelCollection.Clear();
@@ -320,10 +320,10 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var item in CrosshairCollection)
         {
-            _ = WpfPlot1vm!.Plot.PlottableList.Remove(item.PlotLine!);
-            _ = WpfPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.Crosshair!);
-            _ = WpfPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.Marker!);
-            _ = WpfPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.MarkerText!);
+            WpfPlot1vm!.Plot.Remove(item.PlotLine!);
+            WpfPlot1vm!.Plot.Remove(item.ChartSettings.Crosshair!);
+            WpfPlot1vm!.Plot.Remove(item.ChartSettings.Marker!);
+            WpfPlot1vm!.Plot.Remove(item.ChartSettings.MarkerText!);
             item.Dispose();
         }
 
@@ -349,7 +349,7 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var item in AxisLinesUI)
         {
-            _ = WpfPlot1vm!.Plot.PlottableList.Remove(item.AxisLine!);
+            WpfPlot1vm!.Plot.Remove(item.AxisLine!);
             item.Dispose();
         }
 
@@ -439,7 +439,7 @@ public partial class LiveChartViewModel : RxObject
     /// <exception cref="ArgumentNullException"><paramref name="theme"/> is null.</exception>
     public void ApplyTheme(ReactivePlotTheme theme)
     {
-        ThrowHelper.ThrowIfNull(theme, nameof(theme));
+        ArgumentExceptionHelper.ThrowIfNull(theme);
 
         CurrentTheme = theme;
         var figureBackground = Color.FromHex(theme.FigureBackground);

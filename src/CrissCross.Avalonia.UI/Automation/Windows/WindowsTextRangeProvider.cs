@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
@@ -104,7 +104,7 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetText(int maxLength) => Invoke(() =>
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, -1);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfLessThan(maxLength, -1);
         var length = End - Start;
         return Editor.Document.PlainText.Substring(Start, maxLength < 0 ? length : Math.Min(length, maxLength));
     });
@@ -241,7 +241,7 @@ internal sealed partial class WindowsTextRangeProvider : IWindowsTextRangeProvid
     /// <exception cref="ArgumentException"><paramref name="text"/> is empty.</exception>
     private WindowsTextRangeProvider? FindTextCore(string text, bool backward, bool ignoreCase)
     {
-        ArgumentException.ThrowIfNullOrEmpty(text);
+        ArgumentExceptionHelper.ThrowIfNullOrEmpty(text);
         var source = Editor.Document.PlainText.Substring(Start, End - Start);
         var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         var index = backward ? source.LastIndexOf(text, comparison) : source.IndexOf(text, comparison);

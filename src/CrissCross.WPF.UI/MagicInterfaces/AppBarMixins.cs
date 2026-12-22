@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
@@ -49,7 +49,7 @@ public static class AppBarMixins
         /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? AppBarLeft()
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             return _getAppBarLeftFunc.Value?.Invoke();
         }
@@ -58,7 +58,7 @@ public static class AppBarMixins
         /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? MainMenu()
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             return _getMainMenuFunc.Value?.Invoke();
         }
@@ -67,7 +67,7 @@ public static class AppBarMixins
         /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? NavBarLeft()
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             return _getNavBarLeftFunc.Value?.Invoke();
         }
@@ -76,7 +76,7 @@ public static class AppBarMixins
         /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? AppBarRight()
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             return _getAppBarRightFunc.Value?.Invoke();
         }
@@ -85,7 +85,7 @@ public static class AppBarMixins
         /// <returns>The host's control collection, or <see langword="null"/> if no provider is registered.</returns>
         public ObservableCollection<FrameworkElement>? NavBar()
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             return _getNavBarFunc.Value?.Invoke();
         }
@@ -98,7 +98,7 @@ public static class AppBarMixins
         /// <param name="isSticky"><see langword="true"/> to keep the bar open; otherwise, <see langword="false"/>.</param>
         public void ShowAppBar(bool isSticky)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _showAppBarFunc.Value?.Invoke(isSticky);
         }
@@ -106,7 +106,7 @@ public static class AppBarMixins
         /// <summary>Hides the application bar.</summary>
         public void HideAppBar()
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _hideAppBarFunc.Value?.Invoke();
         }
@@ -115,7 +115,7 @@ public static class AppBarMixins
         /// <param name="value"><see langword="true"/> to keep the bar open; otherwise, <see langword="false"/>.</param>
         public void AppBarIsSticky(bool value)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _setAppBarIsStickyFunc.Value?.Invoke(value);
         }
@@ -124,7 +124,7 @@ public static class AppBarMixins
         /// <returns>The host's setting, or <see langword="null"/> if no provider is registered.</returns>
         public bool? AppBarIsSticky()
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             return _getAppBarIsStickyFunc.Value?.Invoke();
         }
@@ -139,7 +139,7 @@ public static class AppBarMixins
         /// <param name="setValue">Changes whether the bar stays open.</param>
         public void AppBarIsStickyListener(Func<bool> getValue, Action<bool> setValue)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _setAppBarIsStickyFunc.Assign(setValue);
             _getAppBarIsStickyFunc.Assign(getValue);
@@ -149,7 +149,7 @@ public static class AppBarMixins
         /// <param name="getValue">Returns the host's navigation bar controls.</param>
         public void NavBarListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _getNavBarFunc.Assign(getValue);
         }
@@ -158,7 +158,7 @@ public static class AppBarMixins
         /// <param name="getValue">Returns the host's main menu controls.</param>
         public void MainMenuListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _getMainMenuFunc.Assign(getValue);
         }
@@ -167,7 +167,7 @@ public static class AppBarMixins
         /// <param name="getValue">Returns the controls on that side.</param>
         public void NavBarLeftListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _getNavBarLeftFunc.Assign(getValue);
         }
@@ -176,7 +176,7 @@ public static class AppBarMixins
         /// <param name="getValue">Returns the controls on that side.</param>
         public void AppBarLeftListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _getAppBarLeftFunc.Assign(getValue);
         }
@@ -185,7 +185,7 @@ public static class AppBarMixins
         /// <param name="getValue">Returns the controls on that side.</param>
         public void AppBarRightListener(Func<ObservableCollection<FrameworkElement>> getValue)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _getAppBarRightFunc.Assign(getValue);
         }
@@ -194,7 +194,7 @@ public static class AppBarMixins
         /// <param name="e">Opens the bar. Its argument indicates whether the bar should stay open.</param>
         public void ShowAppBarListener(Action<bool> e)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _showAppBarFunc.Assign(e);
         }
@@ -203,7 +203,7 @@ public static class AppBarMixins
         /// <param name="e">Closes the bar when called.</param>
         public void HideAppBarListener(Action e)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             _hideAppBarFunc.Assign(e);
         }

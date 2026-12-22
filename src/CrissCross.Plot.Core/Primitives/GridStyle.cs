@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot;
 
@@ -59,7 +59,7 @@ public class GridStyle
         }
 
         var maximumGridLines = Math.Max(0, MaximumNumberOfGridLines);
-        List<Tick> tickValues = maximumGridLines > 0 ? new(ticks) : [];
+        var tickValues = maximumGridLines > 0 ? ticks : [];
         var maximumMajorTicks = Math.Min(MaximumMajorTicksForFill, maximumGridLines);
         List<float> minorTickPixels = [];
         List<float> majorTickPixels = [];

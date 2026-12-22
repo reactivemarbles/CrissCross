@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -42,7 +42,7 @@ public partial class RichTextBox
     /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     public void SetSelectionFontFamily(string fontFamily)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(fontFamily);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(fontFamily);
         ApplySpanStyleToSelection($"font-family:{fontFamily};");
     }
 
@@ -52,7 +52,7 @@ public partial class RichTextBox
     /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     public void SetSelectionFontSize(double fontSize)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fontSize);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegativeOrZero(fontSize);
         if (!double.IsFinite(fontSize))
         {
             throw new ArgumentOutOfRangeException(nameof(fontSize));
@@ -100,8 +100,8 @@ public partial class RichTextBox
     /// <exception cref="InvalidOperationException">A pointer belongs to a different document.</exception>
     public void Select(TextPointer start, TextPointer end)
     {
-        ArgumentNullException.ThrowIfNull(start);
-        ArgumentNullException.ThrowIfNull(end);
+        ArgumentExceptionHelper.ThrowIfNull(start);
+        ArgumentExceptionHelper.ThrowIfNull(end);
         if (!ReferenceEquals(start.Document, Document) || !ReferenceEquals(end.Document, Document))
         {
             throw new InvalidOperationException("Selection pointers must belong to this document.");
@@ -141,7 +141,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentException"><paramref name="text"/> is empty.</exception>
     public void AppendText(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        ArgumentExceptionHelper.ThrowIfNull(text);
         var encoded = HtmlClipboardUtilities.EncodePlainText(text);
         Document.AppendText(encoded);
         SyncTextFromDocument();
@@ -153,7 +153,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentException"><paramref name="html"/> is empty.</exception>
     public void AppendHtml(string html)
     {
-        ArgumentNullException.ThrowIfNull(html);
+        ArgumentExceptionHelper.ThrowIfNull(html);
         Document.AppendText(html);
         SyncTextFromDocument();
     }
@@ -178,7 +178,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public void ReplaceSelection(string text)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        ArgumentExceptionHelper.ThrowIfNull(text);
         if (IsReadOnlyInternal)
         {
             return;
@@ -193,7 +193,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentNullException"><paramref name="html"/> is <see langword="null"/>.</exception>
     public void ReplaceSelectionWithHtml(string html)
     {
-        ArgumentNullException.ThrowIfNull(html);
+        ArgumentExceptionHelper.ThrowIfNull(html);
 
         if (IsReadOnlyInternal)
         {

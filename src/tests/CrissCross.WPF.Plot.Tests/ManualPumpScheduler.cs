@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 namespace CrissCross.WPF.Plot.Tests;
@@ -10,10 +10,10 @@ public sealed class ManualPumpScheduler : IScheduler
 {
 #if REACTIVELIST_REACTIVE
     /// <summary>Stores queued work items.</summary>
-    private readonly Queue<Action> _actions = new();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Action> _actions = new();
 #else
     /// <summary>Stores queued work items.</summary>
-    private readonly Queue<IWorkItem> _actions = new();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<IWorkItem> _actions = new();
 #endif
 
     /// <inheritdoc />
@@ -60,12 +60,12 @@ public sealed class ManualPumpScheduler : IScheduler
     /// <summary>Runs all queued work items.</summary>
     internal void RunAll()
     {
-        while (_actions.Count > 0)
+        while (_actions.TryDequeue(out var action))
         {
 #if REACTIVELIST_REACTIVE
-            _actions.Dequeue()();
+            action();
 #else
-            _actions.Dequeue().Execute();
+            action.Execute();
 #endif
         }
     }

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Remove="Microsoft.SourceLink.GitHub" />
+    <PackageReference Remove="ReactiveUI.Disposables" />
+    <PackageReference Remove="ReactiveUI.Primitives" />
+    <PackageReference Remove="ReactiveUI.Primitives.Core" />
+    <!-- The compiler in the first .NET 10 SDK, the oldest that can build a project using CrissCross. A newer one would not load there. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="5.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="ReactiveUI.Primitives" />
+    <Using Remove="ReactiveUI.Primitives.Concurrency" />
+    <Using Remove="ReactiveUI.Primitives.Core" />
+    <Using Remove="ReactiveUI.Primitives.Disposables" />
+    <Using Remove="ReactiveUI.Primitives.Extensions" />
+    <Using Remove="ReactiveUI.Primitives.Signals" />
+    <Using Remove="ReactiveUI.Primitives.Concurrency.ISequencer" />
+    <Using Remove="ReactiveUI.Primitives.Concurrency.ImmediateSequencer" />
+    <Using Remove="ReactiveUI.Primitives.Disposables.MultipleDisposable" />
+    <Using Remove="ReactiveUI.Primitives.Disposables.SwapDisposable" />
+    <Using Remove="ReactiveUI.Primitives.Disposables.Scope" />
+    <Using Remove="ReactiveUI.Primitives.Signals.Signal" />
+    <Using Remove="ReactiveUI.Primitives.RxVoid" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Polyfills\IsExternalInit.cs" Link="Polyfills\IsExternalInit.cs" />
+  </ItemGroup>
+</Project>

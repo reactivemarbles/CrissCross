@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using SkiaSharp.HarfBuzz;
@@ -326,7 +326,7 @@ public class LabelStyle
 
         for (int i = 0; i < strings.Length; i++)
         {
-            var size = Measure(strings[i], paint).Size;
+            var size = MeasureSize(strings[i], paint);
             if (!(size.Height > maxHeight))
             {
                 continue;
@@ -350,7 +350,7 @@ public class LabelStyle
 
         for (int i = 0; i < strings.Length; i++)
         {
-            var size = Measure(strings[i], paint).Size;
+            var size = MeasureSize(strings[i], paint);
             if (!(size.Width > maxWidth))
             {
                 continue;
@@ -361,6 +361,21 @@ public class LabelStyle
         }
 
         return (maxText, maxWidth);
+    }
+
+    /// <summary>Measures only the size of the text, which needs no arrays when the text has one line.</summary>
+    /// <param name="text">The text to measure.</param>
+    /// <param name="paint">The paint used to measure the text.</param>
+    /// <returns>The same size as <see cref="Measure(string, Paint)"/>.</returns>
+    private PixelSize MeasureSize(string text, Paint paint)
+    {
+        if (Image is not null || string.IsNullOrEmpty(text) || text.AsSpan().IndexOf('\n') >= 0)
+        {
+            return Measure(text, paint).Size;
+        }
+
+        ApplyToPaint(paint);
+        return new(Math.Max(0, paint.MeasureText(text).Width), paint.GetFontMetrics().LineHeight);
     }
 
     /// <summary>Configures paint for the border.</summary>

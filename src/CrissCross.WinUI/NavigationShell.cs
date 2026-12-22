@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -99,7 +99,7 @@ public partial class NavigationShell : NavigationView, ISetNavigation, IUseNavig
     /// <summary>Registers the navigation host. Called automatically when the shell loads.</summary>
     public void Setup()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedExceptionHelper.ThrowIf(_disposed, this);
         var routeName = RouteName;
         if (_registered && string.Equals(NavigationFrame.HostName, routeName, StringComparison.Ordinal))
         {

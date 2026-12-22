@@ -1,0 +1,24 @@
+<Project>
+  <!-- .NET Framework compiles the polyfills; call sites use the helper names on every target. -->
+  <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Polyfills\%(Filename)%(Extension)" />
+    <Using Include="System.FrameworkPolyfillExtensions" Static="true" />
+    <Using Include="CrissCross.Polyfills.ArgumentExceptionHelper" Alias="ArgumentExceptionHelper" />
+    <Using Include="CrissCross.Polyfills.ArgumentOutOfRangeExceptionHelper" Alias="ArgumentOutOfRangeExceptionHelper" />
+    <Using Include="CrissCross.Polyfills.ObjectDisposedExceptionHelper" Alias="ObjectDisposedExceptionHelper" />
+    <Using Include="CrissCross.Polyfills.ExcludeFromCodeCoverageAttribute" Alias="ExcludeFromCodeCoverageAttribute" />
+  </ItemGroup>
+
+  <!-- Only .NET 11 has the type behind closed classes. WPF.UI is the one library that declares them. -->
+  <ItemGroup Condition="$(TargetFramework.StartsWith('net10.0')) and $(MSBuildProjectName.StartsWith('CrissCross.WPF.UI'))">
+    <Compile Include="$(MSBuildThisFileDirectory)IsClosedTypeAttribute.cs" Link="Polyfills\IsClosedTypeAttribute.cs" />
+  </ItemGroup>
+
+  <!-- Modern targets bind the same helper names straight to the base class library. -->
+  <ItemGroup Condition="!$(TargetFramework.StartsWith('net4'))">
+    <Using Include="System.ArgumentNullException" Alias="ArgumentExceptionHelper" />
+    <Using Include="System.ArgumentOutOfRangeException" Alias="ArgumentOutOfRangeExceptionHelper" />
+    <Using Include="System.ObjectDisposedException" Alias="ObjectDisposedExceptionHelper" />
+    <Using Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" Alias="ExcludeFromCodeCoverageAttribute" />
+  </ItemGroup>
+</Project>

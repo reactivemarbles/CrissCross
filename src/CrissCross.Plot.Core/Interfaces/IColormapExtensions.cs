@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.Colormaps;
@@ -121,7 +121,7 @@ public static class IColormapExtensions
 
             for (int x = 0; x < width; x++)
             {
-                paint.Color = colormap.GetColor((double)x / (width - 1));
+                paint.Color = colormap.GetColor((double)x / Math.Max(1, width - 1));
                 PixelLine line = new(x, 0, x, height);
                 Drawing.DrawLine(canvas, paint, line);
             }
@@ -145,7 +145,7 @@ public static class IColormapExtensions
 
             for (int y = 0; y < height; y++)
             {
-                paint.Color = colormap.GetColor(1.0 - ((double)y / (height - 1)));
+                paint.Color = colormap.GetColor(1.0 - ((double)y / Math.Max(1, height - 1)));
                 PixelLine line = new(0, y, width, y);
                 Drawing.DrawLine(canvas, paint, line);
             }

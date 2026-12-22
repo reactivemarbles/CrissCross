@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
@@ -70,6 +70,9 @@ public static class Fonts
         const FontSpacing width = FontSpacing.Normal;
         FileFontResolver resolver = new(name, path, weight, slant, width);
         FontResolvers.Add(resolver);
+
+        // The name may already have been asked for and given the default typeface.
+        TypefaceCache.Clear();
     }
 
     /// <summary>Legacy API that is unavailable; use <see cref="GetTypeface(string, FontWeight, FontSlant, FontSpacing)"/> instead.</summary>
@@ -165,7 +168,6 @@ public static class Fonts
     /// <returns>The best matching font family, or the default font when no ideal match is found.</returns>
     public static string Detect(string text)
     {
-        // TODO: Use the CrissCross.Plot default font. Maybe give as an input parameter?
         // TODO: Replace unrenderable characters with "�"
         //         Should replace characters consisting of multiple code points, as well as missing glyphs.
         // We ignore Unicode characters that are made up of multiple code points since it looks like they
@@ -178,39 +180,11 @@ public static class Fonts
             return Fonts.Default;
         }
 
-        var defaultFontFamily = GetDefaultFontFamily(); // Should use the CrissCross.Plot default font instead
         var standaloneCodePoints = GetStandaloneCodePoints(text);
-
-        var candidateFontNames = GetCandidateFontsForString(standaloneCodePoints);
-
-        if (candidateFontNames.Count == 0)
-        {
-            return string.Empty; // TODO: Signal an error somehow? Could return default font name.
-        }
-
-        // We prefer the default font if it can render the string without missing glyphs.
-        if (candidateFontNames.Contains(defaultFontFamily)
-            && CountMissingGlyphs(defaultFontFamily, standaloneCodePoints) == 0)
-        {
-            return defaultFontFamily;
-        }
-
-        var bestFontName = candidateFontNames[0];
-        var fewestMissingGlyphs = CountMissingGlyphs(bestFontName, standaloneCodePoints);
-        for (int i = 1; i < candidateFontNames.Count; i++)
-        {
-            var candidateFontName = candidateFontNames[i];
-            var missingGlyphCount = CountMissingGlyphs(candidateFontName, standaloneCodePoints);
-            if (missingGlyphCount >= fewestMissingGlyphs)
-            {
-                continue;
-            }
-
-            bestFontName = candidateFontName;
-            fewestMissingGlyphs = missingGlyphCount;
-        }
-
-        return bestFontName;
+        var missingGlyphs = CountMissingGlyphs(Default, standaloneCodePoints);
+        return missingGlyphs == 0
+            ? Default
+            : ChooseFont(Default, missingGlyphs, GetCandidateFontsForString(standaloneCodePoints), name => CountMissingGlyphs(name, standaloneCodePoints));
     }
 
     /// <summary>Gets the family name of the system's default typeface.</summary>
@@ -377,5 +351,30 @@ public static class Fonts
         Sans = SystemFontFamilyResolver.InstalledSansFont();
         Serif = SystemFontFamilyResolver.InstalledSerifFont();
         Monospace = SystemFontFamilyResolver.InstalledMonospaceFont();
+    }
+
+    /// <summary>Chooses the font that is missing the fewest characters. The first font wins a tie.</summary>
+    /// <param name="defaultName">The font to use unless another is better.</param>
+    /// <param name="defaultMissing">The number of characters the default font is missing.</param>
+    /// <param name="candidates">The other fonts.</param>
+    /// <param name="countMissing">Counts the characters a font is missing.</param>
+    /// <returns>The name of the chosen font.</returns>
+    internal static string ChooseFont(string defaultName, int defaultMissing, List<string> candidates, Func<string, int> countMissing)
+    {
+        var bestName = defaultName;
+        var fewestMissing = defaultMissing;
+        foreach (var candidate in candidates)
+        {
+            var missing = countMissing(candidate);
+            if (missing >= fewestMissing)
+            {
+                continue;
+            }
+
+            bestName = candidate;
+            fewestMissing = missing;
+        }
+
+        return bestName;
     }
 }

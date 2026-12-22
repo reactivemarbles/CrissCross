@@ -1,4 +1,21 @@
 <Project>
+  <!-- WPF and WinUI tests need the Windows runtime. Off Windows they still compile through EnableWindowsTargeting;
+       building them as libraries keeps dotnet test from starting them. -->
+  <PropertyGroup Condition="'$(IsWindowsOnlyTestProject)' == 'true' and !$([MSBuild]::IsOSPlatform('Windows'))">
+    <IsTestProject>false</IsTestProject>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <TestingPlatformDotnetTestSupport>false</TestingPlatformDotnetTestSupport>
+    <OutputType>Library</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- These packages are only referenced by test projects, so the libraries above add them back to compile. -->
+  <ItemGroup Condition="'$(IsWindowsOnlyTestProject)' == 'true' and !$([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="TUnit"/>
+    <PackageReference Include="CsCheck"/>
+    <PackageReference Include="PublicApiGenerator"/>
+  </ItemGroup>
+
   <!-- Off-Windows, neutralize the Windows-desktop MSIX PRI generation: MakePri.exe and cswinrt.exe are native
        Windows tools that crash under Wine. Windows builds still run the real generation. -->
   <Import Project="$(MSBuildThisFileDirectory)build\SkipMakePriOnNonWindows.targets"

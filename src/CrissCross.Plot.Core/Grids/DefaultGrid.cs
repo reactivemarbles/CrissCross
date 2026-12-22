@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Grids;
 
@@ -106,34 +106,50 @@ public class DefaultGrid(IXAxis xAxis, IYAxis yAxis) : IGrid
 
         if (XAxisStyle.IsVisible)
         {
-            var minimumHorizontalCoordinate = Math.Min(XAxis.Min, XAxis.Max);
-            var maximumHorizontalCoordinate = Math.Max(XAxis.Min, XAxis.Max);
-            List<Tick> horizontalTicks = [];
-            foreach (var tick in XAxis.TickGenerator.Ticks)
-            {
-                if (tick.Position >= minimumHorizontalCoordinate && tick.Position <= maximumHorizontalCoordinate)
-                {
-                    horizontalTicks.Add(tick);
-                }
-            }
-
-            XAxisStyle.Render(rp, XAxis, horizontalTicks);
+            XAxisStyle.Render(rp, XAxis, GetVisibleTicks(XAxis));
         }
 
         if (YAxisStyle.IsVisible)
         {
-            var minimumVerticalCoordinate = Math.Min(YAxis.Min, YAxis.Max);
-            var maximumVerticalCoordinate = Math.Max(YAxis.Min, YAxis.Max);
-            List<Tick> verticalTicks = [];
-            foreach (var tick in YAxis.TickGenerator.Ticks)
+            YAxisStyle.Render(rp, YAxis, GetVisibleTicks(YAxis));
+        }
+    }
+
+    /// <summary>Gets the ticks between the ends of an axis.</summary>
+    /// <param name="axis">The axis, which may be reversed.</param>
+    /// <returns>The visible ticks. This is the generator's own array when all of its ticks are visible.</returns>
+    private static Tick[] GetVisibleTicks(IAxis axis)
+    {
+        var ticks = axis.TickGenerator.Ticks;
+        var minimum = Math.Min(axis.Min, axis.Max);
+        var maximum = Math.Max(axis.Min, axis.Max);
+        var count = 0;
+        foreach (var tick in ticks)
+        {
+            if (tick.Position >= minimum && tick.Position <= maximum)
             {
-                if (tick.Position >= minimumVerticalCoordinate && tick.Position <= maximumVerticalCoordinate)
-                {
-                    verticalTicks.Add(tick);
-                }
+                count++;
+            }
+        }
+
+        if (count == ticks.Length)
+        {
+            return ticks;
+        }
+
+        var visibleTicks = new Tick[count];
+        var next = 0;
+        foreach (var tick in ticks)
+        {
+            if (!(tick.Position >= minimum && tick.Position <= maximum))
+            {
+                continue;
             }
 
-            YAxisStyle.Render(rp, YAxis, verticalTicks);
+            visibleTicks[next] = tick;
+            next++;
         }
+
+        return visibleTicks;
     }
 }

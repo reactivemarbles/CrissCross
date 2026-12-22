@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Plottables;
 
@@ -9,20 +9,11 @@ namespace CrissCross.Plot.Plottables;
 
 public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColorAxis
 {
-    /// <summary>The divisor used to calculate half-cell offsets.</summary>
-    private const double HalfCellDivisor = 2;
-
     /// <summary>The generated color for each intensity value, refreshed by <see cref="Update"/>.</summary>
     private uint[] _cellColors = null!;
 
     /// <summary>The bitmap generated during rendering and disposed when the heatmap is updated.</summary>
     private SKBitmap? _bitmap;
-
-    /// <summary>Finalizes an instance of the <see cref="Heatmap"/> class.</summary>
-    ~Heatmap()
-    {
-        _bitmap?.Dispose();
-    }
 
     /// <summary>Gets the data values displayed by the heatmap. Call <see cref="Update"/> after editing the array.</summary>
     public RectangularGrid<double> Intensities { get; } = intensities;
@@ -50,10 +41,11 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
         get => GetExtentOrDefault().Width / Intensities.GetLength(1);
         set
         {
-            var rect = GetExtentOrDefault();
-            var left = rect.Left;
-            var right = rect.Left + (value * Intensities.GetLength(1));
-            Extent = new(left, right, rect.Bottom, rect.Top);
+            var columns = Intensities.GetLength(1);
+            var start = GetExtentOrDefault().Left;
+            var (left, right) = GetCellPositions(start, start + (value * columns), columns);
+            var (bottom, top) = GetVerticalPositions();
+            Extent = new(left, right, bottom, top);
         }
     }
 
@@ -93,13 +85,13 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
             }
 
             var rect = value.Value;
-            var cellWidth = rect.Width / Intensities.GetLength(1);
-            var cellHeight = rect.Height / Intensities.GetLength(0);
-            Extent = new(
-                rect.Left + (cellWidth / HalfCellDivisor),
-                rect.Right - (cellWidth / HalfCellDivisor),
-                rect.Bottom + (cellHeight / HalfCellDivisor),
-                rect.Top - (cellHeight / HalfCellDivisor));
+            var columns = Intensities.GetLength(1);
+            var rows = Intensities.GetLength(0);
+            var offsetX = Math.Abs(rect.Width / columns) * CellAlignment.HorizontalFraction();
+            var offsetY = Math.Abs(rect.Height / rows) * CellAlignment.VerticalFraction();
+            var (left, right) = GetCellPositions(rect.Left + offsetX, rect.Right + offsetX, columns);
+            var (bottom, top) = GetCellPositions(rect.Bottom + offsetY, rect.Top + offsetY, rows);
+            Extent = new(left, right, bottom, top);
         }
     }
 
@@ -164,7 +156,15 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
         "StyleSharp",
         "SST2305",
         Justification = "Callers rely on replacing the complete alpha map through this established public setter.")]
-    public RectangularGrid<byte>? AlphaMap { get; set; }
+    public RectangularGrid<byte>? AlphaMap
+    {
+        get => field;
+        set
+        {
+            field = value;
+            Update();
+        }
+    }
 
     /// <summary>Gets or sets the opacity of the entire heatmap from 0 (transparent) to 1 (opaque).</summary>
     public double Opacity
@@ -203,11 +203,10 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
         get => GetExtentOrDefault().Height / Intensities.GetLength(0);
         set
         {
-            var rect = GetExtentOrDefault();
-            var left = rect.Left;
-            var right = rect.Right;
-            var bottom = rect.Bottom;
-            var top = rect.Bottom + (value * Intensities.GetLength(0));
+            var rows = Intensities.GetLength(0);
+            var start = GetExtentOrDefault().Bottom;
+            var (bottom, top) = GetCellPositions(start, start + (value * rows), rows);
+            var (left, right) = GetHorizontalPositions();
             Extent = new(left, right, bottom, top);
         }
     }
@@ -229,7 +228,7 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
     /// <summary>Regenerates the image using the current settings and data in <see cref="Intensities"/>.</summary>
     public void Update()
     {
-        DataRange = Range.GetRange(Intensities);
+        DataRange = GetDataRange(Intensities);
         _cellColors = GetArgbValues();
         _bitmap?.Dispose();
         _bitmap = null;
@@ -241,9 +240,11 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
     public (int X, int Y) GetIndexes(Coordinates coordinates)
     {
         var rect = GetAlignedExtent();
-        var columnIndex = (int)((coordinates.X - rect.Left) / CellWidth);
-
-        return (columnIndex, (int)((rect.Top - coordinates.Y) / CellHeight));
+        var column = (int)Math.Floor((coordinates.X - Math.Min(rect.Left, rect.Right)) / Math.Abs(CellWidth));
+        var row = (int)Math.Floor((Math.Max(rect.Top, rect.Bottom) - coordinates.Y) / Math.Abs(CellHeight));
+        return (
+            FlipHorizontally ^ rect.IsInvertedX ? Intensities.GetLength(1) - 1 - column : column,
+            FlipVertically ^ rect.IsInvertedY ? Intensities.GetLength(0) - 1 - row : row);
     }
 
     /// <summary>Gets the axis limits occupied by the heatmap.</summary>
@@ -264,13 +265,21 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
 
         (int columnIndex, int rowIndex) = GetIndexes(coordinates);
 
-        return Intensities[rowIndex, columnIndex];
+        // A coordinate on the far edge belongs to the last cell.
+        return Intensities[
+            NumericConversion.Clamp(rowIndex, 0, Intensities.GetLength(0) - 1),
+            NumericConversion.Clamp(columnIndex, 0, Intensities.GetLength(1) - 1)];
     }
 
     /// <summary>Renders the heatmap using its configured render strategy.</summary>
     /// <param name="rp">The render pack containing the canvas and paint.</param>
     public virtual void Render(RenderPack rp)
     {
+        if (Intensities.Length == 0)
+        {
+            return;
+        }
+
         if (_cellColors is null)
         {
             // Updating is required before rendering to update colors, generate bitmap, etc.
@@ -281,45 +290,85 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
         RenderStrategy.Render(rp, this);
     }
 
-    /// <summary>Gets the render extent, using a unit-cell extent centered at the origin when none is specified.</summary>
-    /// <returns>The extent used to render the heatmap.</returns>
-    private CoordinateRect GetExtentOrDefault()
+    /// <summary>Gets the outer edges of a line of cells.</summary>
+    /// <param name="first">The position of the first cell.</param>
+    /// <param name="last">The position of the last cell, which is smaller than the first when the line is reversed.</param>
+    /// <param name="count">The number of cells. A single cell uses the two positions as its edges, or is one unit long when they are the same.</param>
+    /// <returns>The two edges, in the same direction.</returns>
+    internal static (double Start, double End) GetEdges(double first, double last, int count)
     {
-        if (Extent.HasValue)
+        if (count <= 1)
         {
-            var extent = Extent.Value;
-
-            // The user-supplied extent describes data boundaries, so include one cell beyond each boundary.
-            var cellWidth = extent.Width / (Intensities.GetLength(1) - 1);
-            var cellHeight = extent.Height / (Intensities.GetLength(0) - 1);
-            if (extent.Left < extent.Right)
-            {
-                extent.Right += cellWidth;
-            }
-
-            if (extent.Left > extent.Right)
-            {
-                extent.Left -= cellWidth; // cellWidth will be negative if the extent is flipped
-            }
-
-            if (extent.Bottom < extent.Top)
-            {
-                extent.Top += cellHeight;
-            }
-
-            if (extent.Bottom > extent.Top)
-            {
-                extent.Bottom -= cellHeight; // cellHeight will be negative if the extent is inverted
-            }
-
-            return extent;
+            return Math.Abs(last - first) > 0 ? (first, last) : (first, first + 1);
         }
 
-        return new(
-            left: 0,
-            right: Intensities.GetLength(1),
-            bottom: 0,
-            top: Intensities.GetLength(0));
+        // The cells need one more length than the distance between the first and last positions.
+        var length = (last - first) / (count - 1);
+        return first > last ? (first - length, last) : (first, last + length);
+    }
+
+    /// <summary>Gets the positions of the first and last cells from the edges of a line of cells. This undoes <see cref="GetEdges"/>.</summary>
+    /// <param name="start">The first edge.</param>
+    /// <param name="end">The last edge, which is smaller than the first when the line is reversed.</param>
+    /// <param name="count">The number of cells.</param>
+    /// <returns>The two positions, in the same direction.</returns>
+    internal static (double First, double Last) GetCellPositions(double start, double end, int count)
+    {
+        if (count <= 1)
+        {
+            return (start, end);
+        }
+
+        var length = (end - start) / count;
+        return start > end ? (start + length, end) : (start, end - length);
+    }
+
+    /// <summary>Gets the range of the values that are real numbers.</summary>
+    /// <param name="values">The values.</param>
+    /// <returns>The range, or zero to zero when there is no real number.</returns>
+    internal static Range GetDataRange(RectangularGrid<double> values)
+    {
+        var minimum = double.PositiveInfinity;
+        var maximum = double.NegativeInfinity;
+        for (int row = 0; row < values.GetLength(0); row++)
+        {
+            for (int column = 0; column < values.GetLength(1); column++)
+            {
+                var value = values[row, column];
+                if (!NumericConversion.IsReal(value))
+                {
+                    continue;
+                }
+
+                minimum = Math.Min(minimum, value);
+                maximum = Math.Max(maximum, value);
+            }
+        }
+
+        return minimum <= maximum ? new(minimum, maximum) : default;
+    }
+
+    /// <summary>Gets the horizontal positions of the first and last columns.</summary>
+    /// <returns>The two positions.</returns>
+    private (double First, double Last) GetHorizontalPositions() => Extent is { } extent
+        ? (extent.Left, extent.Right)
+        : GetCellPositions(0, Intensities.GetLength(1), Intensities.GetLength(1));
+
+    /// <summary>Gets the vertical positions of the bottom and top rows.</summary>
+    /// <returns>The two positions.</returns>
+    private (double First, double Last) GetVerticalPositions() => Extent is { } extent
+        ? (extent.Bottom, extent.Top)
+        : GetCellPositions(0, Intensities.GetLength(0), Intensities.GetLength(0));
+
+    /// <summary>Gets the area of every cell before alignment. Cells are one unit in size when no extent is specified.</summary>
+    /// <returns>The area.</returns>
+    private CoordinateRect GetExtentOrDefault()
+    {
+        var (firstColumn, lastColumn) = GetHorizontalPositions();
+        var (firstRow, lastRow) = GetVerticalPositions();
+        var (left, right) = GetEdges(firstColumn, lastColumn, Intensities.GetLength(1));
+        var (bottom, top) = GetEdges(firstRow, lastRow, Intensities.GetLength(0));
+        return new(left, right, bottom, top);
     }
 
     /// <summary>Gets the heatmap cell colors as premultiplied ARGB values in bitmap order.</summary>
@@ -411,7 +460,16 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
                 rp.Paint.SetResizeFilter(hm.Smooth ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor);
 
                 var rect = hm.Axes.GetPixelRect(hm.GetAlignedExtent());
+
+                // The bitmap is drawn for axes that rise to the right and upwards, so a reversed axis needs its mirror image.
+                rp.CanvasState.Save();
+                rp.Canvas.Scale(
+                    hm.Axes.XAxis.IsInverted() ? -1 : 1,
+                    hm.Axes.YAxis.IsInverted() ? -1 : 1,
+                    rect.HorizontalCenter,
+                    rect.VerticalCenter);
                 Drawing.DrawImage(rp.Canvas, hm._bitmap, rect, rp.Paint);
+                rp.CanvasState.Restore();
             }
         }
 
@@ -430,19 +488,23 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
             public void Render(RenderPack rp, Heatmap hm)
             {
                 var rect = hm.GetAlignedExtent();
+                var left = Math.Min(rect.Left, rect.Right);
+                var top = Math.Max(rect.Bottom, rect.Top);
+                var cellWidth = Math.Abs(hm.CellWidth);
+                var cellHeight = Math.Abs(hm.CellHeight);
                 var height = hm.Intensities.GetLength(0);
                 var width = hm.Intensities.GetLength(1);
                 for (int h = 0; h < height; h++)
                 {
-                    var offsetY = (height - 1 - h) * hm.CellHeight;
+                    var cellTop = top - (h * cellHeight);
                     for (int w = 0; w < width; w++)
                     {
-                        var offsetX = w * hm.CellWidth;
+                        var cellLeft = left + (w * cellWidth);
                         var cellRect = hm.Axes.GetPixelRect(new(
-                            rect.Left + offsetX,
-                            rect.Left + offsetX + hm.CellWidth,
-                            rect.Bottom + offsetY,
-                            rect.Bottom + offsetY + hm.CellHeight));
+                            cellLeft,
+                            cellLeft + cellWidth,
+                            cellTop - cellHeight,
+                            cellTop));
                         _fillStyle.Color = Color.FromARGB(hm._cellColors[(h * width) + w]);
                         Drawing.FillRectangle(rp.Canvas, cellRect, rp.Paint, _fillStyle);
                     }

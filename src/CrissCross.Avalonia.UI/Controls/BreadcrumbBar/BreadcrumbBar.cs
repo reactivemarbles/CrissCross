@@ -1,12 +1,14 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using ReactiveUI;
 
 #if REACTIVELIST_REACTIVE
@@ -47,7 +49,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     /// <summary>Initializes a new instance of the <see cref="BreadcrumbBar"/> class.</summary>
     public BreadcrumbBar() => _ = SetValue(
             TemplateButtonCommandProperty,
-            ReactiveCommand.Create<object>(static content => ArgumentNullException.ThrowIfNull(content)));
+            ReactiveCommand.Create<object>(static content => ArgumentExceptionHelper.ThrowIfNull(content)));
 
     /// <summary>Occurs when an item is clicked in the <see cref="BreadcrumbBar"/>. <see cref="OnItemClicked"/> raises this event.</summary>
     public event EventHandler<BreadcrumbBarItemClickedEventArgs> ItemClicked
@@ -129,7 +131,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
             throw new InvalidOperationException(MissingHostNameMessage);
         }
 
-        ArgumentNullException.ThrowIfNull(type);
+        ArgumentExceptionHelper.ThrowIfNull(type);
 
         UpdateItems(type, breadcrumbItemContent);
 
@@ -169,25 +171,25 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
         return vm;
     }
 
-    /// <summary>Raises <see cref="ItemClicked"/> and then runs <see cref="Command"/> with the item and with null, where the command allows each.</summary>
+    /// <summary>Raises <see cref="ItemClicked"/> and then runs <see cref="Command"/> once, with the item, or with null if the command does not accept the item.</summary>
     /// <param name="item">The item that was clicked.</param>
     /// <param name="index">The position of the clicked item, starting at zero.</param>
     protected virtual void OnItemClicked(object item, int index)
     {
-        var args = new BreadcrumbBarItemClickedEventArgs(ItemClickedEvent, this, item, index);
-        RaiseEvent(args);
-
-        if (Command?.CanExecute(item) ?? false)
-        {
-            Command.Execute(item);
-        }
-
-        if (Command?.CanExecute(null) != true)
+        RaiseEvent(new BreadcrumbBarItemClickedEventArgs(ItemClickedEvent, this, item, index));
+        if (Command is not { } command)
         {
             return;
         }
 
-        Command.Execute(null);
+        if (command.CanExecute(item))
+        {
+            command.Execute(item);
+        }
+        else if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
     }
 
     /// <summary>Creates the element that is used to display the given item.</summary>
@@ -199,6 +201,21 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     /// </returns>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) =>
         new BreadcrumbBarItem();
+
+    /// <inheritdoc />
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        ArgumentExceptionHelper.ThrowIfNull(e);
+        base.OnPointerReleased(e);
+        if (e.InitialPressMouseButton != MouseButton.Left
+            || (e.Source as Visual)?.FindAncestorOfType<BreadcrumbBarItem>(includeSelf: true) is not { } container)
+        {
+            return;
+        }
+
+        var index = IndexFromContainer(container);
+        OnItemClicked(Items[index]!, index);
+    }
 
     /// <summary>Called when the <see cref="BreadcrumbBar"/> is loaded. This override does nothing and does not call the base method.</summary>
     /// <param name="e">The routed event arguments.</param>
@@ -243,7 +260,4 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
             _ = Items.Add(new BreadcrumbBarItem { NavigationType = typeName, Content = content ?? typeName.Name });
         }
     }
-
-    //// private void InteractWithItemContainer(int offsetFromEnd, Action<BreadcrumbBarItem> action)
-    ////     if (ItemContainerGenerator.Items.Count == 0)
 }

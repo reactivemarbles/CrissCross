@@ -1,9 +1,8 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using System.Windows.Data;
 
 #if REACTIVELIST_REACTIVE
@@ -15,11 +14,7 @@ namespace CrissCross.WPF.UI.Converters;
 /// <summary>Converts between a Color and its hexadecimal string representation, with optional alpha support.</summary>
 [ValueConversion(typeof(Color), typeof(string))]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-#if NET7_0_OR_GREATER
-public partial class ColorToHexConverter : DependencyObject, IValueConverter
-#else
 public class ColorToHexConverter : DependencyObject, IValueConverter
-#endif
 {
     /// <summary>DependencyProperty to control whether alpha should be included.</summary>
     public static readonly DependencyProperty ShowAlphaProperty = DependencyProperty.Register(
@@ -83,7 +78,7 @@ public class ColorToHexConverter : DependencyObject, IValueConverter
     /// <exception cref="System.ArgumentNullException">value.</exception>
     public static object ConvertNoAlpha(object value)
     {
-        ThrowHelper.ThrowIfNull(value, nameof(value));
+        ArgumentExceptionHelper.ThrowIfNull(value);
 
         var colorText = ((Color)value).ToString();
 #if NET8_0_OR_GREATER
@@ -101,10 +96,10 @@ public class ColorToHexConverter : DependencyObject, IValueConverter
     /// <exception cref="System.ArgumentNullException">value.</exception>
     public static object ConvertBackNoAlpha(object value)
     {
-        ThrowHelper.ThrowIfNull(value, nameof(value));
+        ArgumentExceptionHelper.ThrowIfNull(value);
 
         var text = (string)value;
-        text = HexCharacterRegex().Replace(text.ToUpperInvariant(), string.Empty);
+        text = KeepHexDigits(text);
         var final = new StringBuilder();
 
         // short hex
@@ -170,7 +165,7 @@ public class ColorToHexConverter : DependencyObject, IValueConverter
         }
 
         var text = (string)value;
-        text = HexCharacterRegex().Replace(text.ToUpperInvariant(), string.Empty);
+        text = KeepHexDigits(text);
         var final = new StringBuilder();
         if (text.Length == ShortRgbLength)
         {
@@ -218,14 +213,21 @@ public class ColorToHexConverter : DependencyObject, IValueConverter
         }
     }
 
-#if NET7_0_OR_GREATER
-    /// <summary>Gets a regex that matches non-hexadecimal characters.</summary>
-    /// <returns>The hexadecimal character regex.</returns>
-    [GeneratedRegex("[^0-9A-F]")]
-    private static partial Regex HexCharacterRegex();
-#else
-    /// <summary>Gets a regex that matches non-hexadecimal characters.</summary>
-    /// <returns>The hexadecimal character regex.</returns>
-    private static Regex HexCharacterRegex() => new("[^0-9A-F]", RegexOptions.Compiled);
-#endif
+    /// <summary>Removes everything except hexadecimal digits, and makes the digits upper case.</summary>
+    /// <param name="text">The text a user typed.</param>
+    /// <returns>The digits, in order.</returns>
+    internal static string KeepHexDigits(string text)
+    {
+        var digits = new StringBuilder(text.Length);
+        foreach (var character in text)
+        {
+            var upper = char.ToUpperInvariant(character);
+            if (upper is (>= '0' and <= '9') or (>= 'A' and <= 'F'))
+            {
+                _ = digits.Append(upper);
+            }
+        }
+
+        return digits.ToString();
+    }
 }

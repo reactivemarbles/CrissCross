@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -359,7 +359,8 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
     int IDataSource.GetXClosestIndex(Coordinates mouseLocation)
     {
-        if (OffsetX is 0 && ScaleX is 1 && Data is IDataSource ds)
+        // A source finds the index with a binary search, which only works on sorted points.
+        if (OffsetX is 0 && ScaleX is 1 && Data is IDataSource ds && ds.IsSorted())
         {
             return ds.GetXClosestIndex(mouseLocation);
         }
@@ -379,7 +380,7 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
         for (int i = 0; i < points.Count; i++)
         {
-            var dx = mouseLocation.X - points[i].X;
+            var dx = Math.Abs(mouseLocation.X - points[i].X);
 
             if (!(dx < closestDistance))
             {

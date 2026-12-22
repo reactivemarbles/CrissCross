@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Specialized;
@@ -168,7 +168,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     /// <param name="theme">The theme.</param>
     public void ApplyTheme(ReactivePlotTheme theme)
     {
-        ArgumentNullException.ThrowIfNull(theme);
+        ArgumentExceptionHelper.ThrowIfNull(theme);
         ViewModel.ApplyTheme(theme);
         BackgroundColor = Microsoft.Maui.Graphics.Color.FromArgb(theme.FigureBackground);
         _title.TextColor = Microsoft.Maui.Graphics.Color.FromArgb(theme.LegendForeground);

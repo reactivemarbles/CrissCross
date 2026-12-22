@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 #if REACTIVELIST_REACTIVE
@@ -22,8 +22,8 @@ public static class NavigationServiceExtensions
         public bool Navigate<T>(PageNavigationRequest<T> request)
             where T : class
         {
-            ArgumentNullException.ThrowIfNull(navigationService);
-            ArgumentNullException.ThrowIfNull(request);
+            ArgumentExceptionHelper.ThrowIfNull(navigationService);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             return navigationService.Navigate(request.PageType, request.DataContext);
         }
 
@@ -35,8 +35,8 @@ public static class NavigationServiceExtensions
         public bool NavigateWithHierarchy<T>(PageNavigationRequest<T> request)
             where T : class
         {
-            ArgumentNullException.ThrowIfNull(navigationService);
-            ArgumentNullException.ThrowIfNull(request);
+            ArgumentExceptionHelper.ThrowIfNull(navigationService);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             return navigationService.NavigateWithHierarchy(request.PageType, request.DataContext);
         }
     }

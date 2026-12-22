@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -50,7 +50,7 @@ public static class Make
     /// <exception cref="InvalidOperationException">Another application instance is already running.</exception>
     public static void SingleInstance(string appName, Window window, bool uniquePerUser)
     {
-        ArgumentNullException.ThrowIfNull(window);
+        ArgumentExceptionHelper.ThrowIfNull(window);
         RegisterInstance(appName, uniquePerUser, window);
     }
 
@@ -61,7 +61,7 @@ public static class Make
     /// <exception cref="InvalidOperationException">Another application instance is running.</exception>
     private static void RegisterInstance(string appName, bool uniquePerUser, Window? window)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(appName);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(appName);
         lock (InstanceGate)
         {
             if (_activationEvent is not null)

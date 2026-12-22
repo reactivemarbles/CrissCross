@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataSources;
@@ -19,7 +19,7 @@ public partial class PlottableAdder
     {
         OHLCSourceArray dataSource = new(ohlcs);
         CandlestickPlot candlestickPlot = new(dataSource);
-        Plot.PlottableList.Add(candlestickPlot);
+        Plot.Attach(candlestickPlot);
         return candlestickPlot;
     }
 
@@ -30,7 +30,7 @@ public partial class PlottableAdder
     {
         OHLCSourceList dataSource = new(ohlcs);
         CandlestickPlot candlestickPlot = new(dataSource);
-        Plot.PlottableList.Add(candlestickPlot);
+        Plot.Attach(candlestickPlot);
         return candlestickPlot;
     }
 
@@ -93,7 +93,7 @@ public partial class PlottableAdder
     {
         ContourLines contour = new() { ContourLineCount = count };
         contour.Update(coordinates);
-        Plot.PlottableList.Add(contour);
+        Plot.Attach(contour);
         return contour;
     }
 
@@ -106,7 +106,7 @@ public partial class PlottableAdder
     {
         ContourLines contour = new() { ContourLineCount = count };
         contour.Update(coordinates);
-        Plot.PlottableList.Add(contour);
+        Plot.Attach(contour);
         return contour;
     }
 
@@ -116,7 +116,7 @@ public partial class PlottableAdder
     public Coxcomb Coxcomb(IList<PieSlice> slices)
     {
         Coxcomb coxcomb = new(slices);
-        Plot.PlottableList.Add(coxcomb);
+        Plot.Attach(coxcomb);
         return coxcomb;
     }
 
@@ -134,7 +134,7 @@ public partial class PlottableAdder
         }
 
         Coxcomb coxcomb = new(slices);
-        Plot.PlottableList.Add(coxcomb);
+        Plot.Attach(coxcomb);
         return coxcomb;
     }
 
@@ -148,7 +148,7 @@ public partial class PlottableAdder
         var color = GetNextColor();
         ch.LineColor = color;
         ch.TextColor = color;
-        Plot.PlottableList.Add(ch);
+        Plot.Attach(ch);
         return ch;
     }
 
@@ -167,7 +167,7 @@ public partial class PlottableAdder
     {
         DataLogger logger = new(coordinates) { Color = GetNextColor(), };
 
-        Plot.PlottableList.Add(logger);
+        Plot.Attach(logger);
 
         return logger;
     }
@@ -183,7 +183,7 @@ public partial class PlottableAdder
 
         DataStreamer streamer = new(Plot, data) { Color = GetNextColor(), Period = period, };
 
-        Plot.PlottableList.Add(streamer);
+        Plot.Attach(streamer);
 
         return streamer;
     }
@@ -195,7 +195,7 @@ public partial class PlottableAdder
     {
         DataStreamerXY streamer = new(capacity) { Color = GetNextColor(), };
 
-        Plot.PlottableList.Add(streamer);
+        Plot.Attach(streamer);
 
         return streamer;
     }
@@ -213,7 +213,7 @@ public partial class PlottableAdder
 
         Ellipse ellipse = new() { Center = center, RadiusX = radiusX, RadiusY = radiusY, Rotation = rotation ?? Angle.FromDegrees(0), LineColor = color, };
 
-        Plot.PlottableList.Add(ellipse);
+        Plot.Attach(ellipse);
         return ellipse;
     }
 
@@ -254,7 +254,7 @@ public partial class PlottableAdder
             IsSector = false,
         };
 
-        Plot.PlottableList.Add(ellipticalSector);
+        Plot.Attach(ellipticalSector);
         return ellipticalSector;
     }
 
@@ -298,7 +298,7 @@ public partial class PlottableAdder
             IsSector = true,
         };
 
-        Plot.PlottableList.Add(ellipticalSector);
+        Plot.Attach(ellipticalSector);
         return ellipticalSector;
     }
 
@@ -327,7 +327,7 @@ public partial class PlottableAdder
     {
         ErrorBar eb = new(xs, ys, null, null, yErrors, yErrors) { Color = GetNextColor(), };
 
-        Plot.PlottableList.Add(eb);
+        Plot.Attach(eb);
         return eb;
     }
 
@@ -356,7 +356,7 @@ public partial class PlottableAdder
     {
         FillY rangePlot = new(scatter1, scatter2);
         rangePlot.FillStyle.Color = GetNextColor();
-        Plot.PlottableList.Add(rangePlot);
+        Plot.Attach(rangePlot);
         return rangePlot;
     }
 
@@ -368,7 +368,7 @@ public partial class PlottableAdder
         FillY rangePlot = new();
         rangePlot.FillStyle.Color = GetNextColor();
         rangePlot.SetDataSource(data);
-        Plot.PlottableList.Add(rangePlot);
+        Plot.Attach(rangePlot);
         return rangePlot;
     }
 
@@ -385,7 +385,7 @@ public partial class PlottableAdder
         var rangePlot = new FillY();
         rangePlot.FillStyle.Color = GetNextColor();
         rangePlot.SetDataSource(data, function);
-        Plot.PlottableList.Add(rangePlot);
+        Plot.Attach(rangePlot);
         return rangePlot;
     }
 
@@ -397,7 +397,7 @@ public partial class PlottableAdder
         FunctionPlot functionPlot = new(functionSource);
         functionPlot.LineStyle.Color = GetNextColor();
 
-        Plot.PlottableList.Add(functionPlot);
+        Plot.Attach(functionPlot);
         return functionPlot;
     }
 
@@ -416,7 +416,7 @@ public partial class PlottableAdder
     public Heatmap Heatmap(RectangularGrid<double> intensities)
     {
         Heatmap heatmap = new(intensities);
-        Plot.PlottableList.Add(heatmap);
+        Plot.Attach(heatmap);
         return heatmap;
     }
 
@@ -448,7 +448,7 @@ public partial class PlottableAdder
     public HistogramBars Histogram(Histogram histogram, Color? color = null, bool disableBottomPadding = true)
     {
         HistogramBars hb = new(histogram);
-        Plot.PlottableList.Add(hb);
+        Plot.Attach(hb);
 
         foreach (var bar in hb.Bars)
         {
@@ -476,7 +476,7 @@ public partial class PlottableAdder
     {
         var color2 = color ?? GetNextColor();
         HorizontalLine line = new() { LineWidth = width, LineColor = color2, LabelBackgroundColor = color2, LabelFontColor = Colors.White, LinePattern = pattern, Y = y };
-        Plot.PlottableList.Add(line);
+        Plot.Attach(line);
         return line;
     }
 
@@ -491,7 +491,7 @@ public partial class PlottableAdder
         HorizontalSpan span = new() { X1 = x1, X2 = x2 };
         span.FillStyle.Color = color ?? GetNextColor().WithAlpha(SpanFillAlpha);
         span.LineStyle.Color = span.FillStyle.Color.WithAlpha(SpanBorderAlpha);
-        Plot.PlottableList.Add(span);
+        Plot.Attach(span);
         return span;
     }
 
@@ -505,7 +505,7 @@ public partial class PlottableAdder
     {
         ImageMarker marker = new() { Location = location, Image = image, Scale = scale, };
 
-        Plot.PlottableList.Add(marker);
+        Plot.Attach(marker);
 
         return marker;
     }
@@ -518,7 +518,7 @@ public partial class PlottableAdder
     {
         ImageRect marker = new() { Image = image, Rect = rect, };
 
-        Plot.PlottableList.Add(marker);
+        Plot.Attach(marker);
 
         return marker;
     }

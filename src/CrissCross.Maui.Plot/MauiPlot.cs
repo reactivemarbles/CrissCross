@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
@@ -101,8 +101,8 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     /// <inheritdoc/>
     public void Reset(PlotModel plot)
     {
-        ArgumentNullException.ThrowIfNull(plot);
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        ArgumentExceptionHelper.ThrowIfNull(plot);
+        ObjectDisposedExceptionHelper.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
 
         if (ReferenceEquals(Plot, plot))
         {
@@ -111,14 +111,22 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
 
         var previous = Plot;
         Plot = plot;
-        previous.Dispose();
         Plot.PlotControl = this;
         Multiplot.Reset(plot);
+        previous.Dispose();
     }
 
     /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Refresh() => InvalidateSurface();
+    public void Refresh()
+    {
+        if (Dispatcher.IsDispatchRequired)
+        {
+            _ = Dispatcher.Dispatch(InvalidateSurface);
+            return;
+        }
+
+        InvalidateSurface();
+    }
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -1,12 +1,11 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Interactivity;
-using Avalonia.VisualTree;
+using Avalonia.Data;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.UI.Controls;
@@ -45,9 +44,6 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
     /// <summary>The popup that holds the calendar, or <see langword="null"/> before it is created.</summary>
     private Popup? _popup;
 
-    /// <summary>The calendar shown in the popup, or <see langword="null"/> before it is created.</summary>
-    private global::Avalonia.Controls.Calendar? _calendar;
-
     /// <summary>Gets or sets a value indicating whether the calendar highlights today's date. The default is <see langword="true"/>.</summary>
     public bool IsTodayHighlighted
     {
@@ -76,172 +72,59 @@ public class CalendarDatePicker : global::Avalonia.Controls.Button
         set => SetValue(DateProperty, value);
     }
 
-    /// <inheritdoc />
+    /// <summary>Opens or closes the calendar.</summary>
     protected override void OnClick()
     {
         base.OnClick();
-
-        InitializePopup();
-
         SetCurrentValue(IsCalendarOpenProperty, !IsCalendarOpen);
     }
 
     /// <inheritdoc />
-    protected override void OnLoaded(RoutedEventArgs e)
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        base.OnLoaded(e);
-
-        // Initialize popup after the control is loaded to ensure visual tree is ready
-        InitializePopup();
-    }
-
-    /// <summary>Copies the date chosen in the calendar to <see cref="Date"/>, using the local time zone offset, and then closes the calendar.</summary>
-    /// <param name="sender">The calendar that raised the event.</param>
-    /// <param name="e">The <see cref="SelectionChangedEventArgs"/> instance containing the event data.</param>
-    protected virtual void OnSelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (_calendar?.SelectedDate is not null)
-        {
-            var selectedDate = DateTime.SpecifyKind(_calendar.SelectedDate.Value, DateTimeKind.Unspecified);
-            SetCurrentValue(
-                DateProperty,
-                new DateTimeOffset(selectedDate, TimeZoneInfo.Local.GetUtcOffset(selectedDate)));
-        }
-
-        if (!IsCalendarOpen)
+        ArgumentExceptionHelper.ThrowIfNull(change);
+        base.OnPropertyChanged(change);
+        if (change.Property != IsCalendarOpenProperty || !IsCalendarOpen || _popup is not null)
         {
             return;
+        }
+
+        CreatePopup();
+    }
+
+    /// <summary>Copies the day picked in the calendar to <see cref="Date"/>, in the local time zone, and closes the calendar.</summary>
+    /// <param name="sender">The calendar.</param>
+    /// <param name="e">The selection change data.</param>
+    protected virtual void OnSelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        // A date set from code also selects its day here, and must keep its own time and offset.
+        if (sender is global::Avalonia.Controls.Calendar { SelectedDate: { } selected } && DateOnly.FromDateTime(selected) != (Date is { } date ? DateOnly.FromDateTime(date.DateTime) : null))
+        {
+            var selectedDate = DateTime.SpecifyKind(selected, DateTimeKind.Unspecified);
+            SetCurrentValue(DateProperty, new DateTimeOffset(selectedDate, TimeZoneInfo.Local.GetUtcOffset(selectedDate)));
         }
 
         SetCurrentValue(IsCalendarOpenProperty, false);
     }
 
-    /// <summary>Creates the calendar and popup once, keeps their settings in step with this control, and adds the popup to the visual tree.</summary>
-    private void InitializePopup()
+    /// <summary>Creates the calendar and the popup that holds it, and keeps both in step with this control.</summary>
+    private void CreatePopup()
     {
-        if (_popup is not null)
-        {
-            return;
-        }
+        var calendar = new global::Avalonia.Controls.Calendar { SelectedDate = Date?.DateTime };
+        KeepInStep(calendar, global::Avalonia.Controls.Calendar.IsTodayHighlightedProperty, IsTodayHighlightedProperty);
+        KeepInStep(calendar, global::Avalonia.Controls.Calendar.FirstDayOfWeekProperty, FirstDayOfWeekProperty);
+        _ = this.GetObservable(DateProperty).Subscribe(date => calendar.SelectedDate = date?.DateTime);
+        calendar.SelectedDatesChanged += OnSelectedDatesChanged;
 
-        var isTodayHighlighted = IsTodayHighlighted;
-        var firstDayOfWeek = FirstDayOfWeek;
-
-        _calendar = new global::Avalonia.Controls.Calendar { IsTodayHighlighted = isTodayHighlighted, FirstDayOfWeek = firstDayOfWeek, SelectedDate = Date?.DateTime, };
-
-        var calendar = _calendar;
-        _ = this.GetObservable(DateProperty).Subscribe(SyncCalendarDate);
-        _ = this.GetObservable(IsTodayHighlightedProperty).Subscribe(SyncCalendarTodayHighlight);
-        _ = calendar
-            .GetObservable(global::Avalonia.Controls.Calendar.IsTodayHighlightedProperty)
-            .Subscribe(SyncPickerTodayHighlight);
-        _ = this.GetObservable(FirstDayOfWeekProperty).Subscribe(SyncCalendarFirstDayOfWeek);
-        _ = calendar
-            .GetObservable(global::Avalonia.Controls.Calendar.FirstDayOfWeekProperty)
-            .Subscribe(SyncPickerFirstDayOfWeek);
-
-        _calendar.SelectedDatesChanged += OnSelectedDatesChanged;
-
-        _popup = new Popup { PlacementTarget = this, Placement = PlacementMode.Bottom, Child = _calendar, IsLightDismissEnabled = true, IsOpen = false, VerticalOffset = 1D, };
-
-        var popup = _popup;
-        _ = this.GetObservable(IsCalendarOpenProperty).Subscribe(SyncPopupOpenState);
-        _ = popup.GetObservable(Popup.IsOpenProperty).Subscribe(SyncPickerOpenState);
-
-        // Add popup to visual tree
-        var adornerLayer = AdornerLayer.GetAdornerLayer(this);
-        if (adornerLayer is not null)
-        {
-            adornerLayer.Children.Add(_popup);
-        }
-        else if (this.GetVisualParent() is Panel parent)
-        {
-            // Fallback: add to parent panel
-            parent.Children.Add(_popup);
-        }
+        _popup = new() { PlacementTarget = this, Placement = PlacementMode.Bottom, Child = calendar, IsLightDismissEnabled = true, VerticalOffset = 1D, };
+        LogicalChildren.Add(_popup);
+        KeepInStep(_popup, Popup.IsOpenProperty, IsCalendarOpenProperty);
     }
 
-    /// <summary>Copies a new date from this control to the calendar.</summary>
-    /// <param name="value">The new date, or <see langword="null"/> to clear the selection.</param>
-    private void SyncCalendarDate(DateTimeOffset? value)
-    {
-        if (_calendar?.SelectedDate == value?.DateTime)
-        {
-            return;
-        }
-
-        _calendar!.SelectedDate = value?.DateTime;
-    }
-
-    /// <summary>Copies the today highlight setting from this control to the calendar.</summary>
-    /// <param name="value"><see langword="true"/> to highlight today's date.</param>
-    private void SyncCalendarTodayHighlight(bool value)
-    {
-        if (_calendar?.IsTodayHighlighted == value)
-        {
-            return;
-        }
-
-        _calendar!.IsTodayHighlighted = value;
-    }
-
-    /// <summary>Copies the today highlight setting from the calendar to this control.</summary>
-    /// <param name="value"><see langword="true"/> when the calendar highlights today's date.</param>
-    private void SyncPickerTodayHighlight(bool value)
-    {
-        if (IsTodayHighlighted == value)
-        {
-            return;
-        }
-
-        SetCurrentValue(IsTodayHighlightedProperty, value);
-    }
-
-    /// <summary>Copies the first day of the week from this control to the calendar.</summary>
-    /// <param name="value">The new first day of the week.</param>
-    private void SyncCalendarFirstDayOfWeek(DayOfWeek value)
-    {
-        if (_calendar?.FirstDayOfWeek == value)
-        {
-            return;
-        }
-
-        _calendar!.FirstDayOfWeek = value;
-    }
-
-    /// <summary>Copies the first day of the week from the calendar to this control.</summary>
-    /// <param name="value">The first day of the week set on the calendar.</param>
-    private void SyncPickerFirstDayOfWeek(DayOfWeek value)
-    {
-        if (FirstDayOfWeek == value)
-        {
-            return;
-        }
-
-        SetCurrentValue(FirstDayOfWeekProperty, value);
-    }
-
-    /// <summary>Opens or closes the popup to match this control.</summary>
-    /// <param name="value"><see langword="true"/> to open the popup.</param>
-    private void SyncPopupOpenState(bool value)
-    {
-        if (_popup?.IsOpen == value)
-        {
-            return;
-        }
-
-        _popup!.IsOpen = value;
-    }
-
-    /// <summary>Updates <see cref="IsCalendarOpen"/> when the popup opens or closes, for example after a click outside it.</summary>
-    /// <param name="value"><see langword="true"/> when the popup is open.</param>
-    private void SyncPickerOpenState(bool value)
-    {
-        if (IsCalendarOpen == value)
-        {
-            return;
-        }
-
-        SetCurrentValue(IsCalendarOpenProperty, value);
-    }
+    /// <summary>Binds a property of a part to a property of this control, in both directions.</summary>
+    /// <param name="part">The part.</param>
+    /// <param name="partProperty">The part's property.</param>
+    /// <param name="property">This control's property.</param>
+    private void KeepInStep(AvaloniaObject part, AvaloniaProperty partProperty, AvaloniaProperty property) =>
+        part[partProperty.Bind().WithMode(BindingMode.TwoWay)] = this[property.Bind().WithMode(BindingMode.TwoWay)];
 }

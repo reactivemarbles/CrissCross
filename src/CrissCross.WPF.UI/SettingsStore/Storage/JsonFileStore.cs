@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
@@ -27,6 +27,7 @@ public class JsonFileStore(string storeFolderPath) : IStore
         WriteIndented = true,
         PropertyNameCaseInsensitive = false,
         DefaultIgnoreCondition = JsonIgnoreCondition.Never,
+        NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
         Converters = { new IPAddressJsonConverter(), },
     };
 
@@ -103,9 +104,9 @@ public class JsonFileStore(string storeFolderPath) : IStore
     /// <exception cref="ArgumentNullException"><paramref name="id"/> or <paramref name="values"/> is null.</exception>
     public void SetData(string id, IDictionary<string, object?> values)
     {
-        ThrowHelper.ThrowIfNull(id, nameof(id));
+        ArgumentExceptionHelper.ThrowIfNull(id);
 
-        ThrowHelper.ThrowIfNull(values, nameof(values));
+        ArgumentExceptionHelper.ThrowIfNull(values);
 
         var filePath = GetfilePath(id);
         var directory = Path.GetDirectoryName(filePath);
@@ -272,6 +273,21 @@ public class JsonFileStore(string storeFolderPath) : IStore
         }
     }
 
+    /// <summary>Reads a JSON string.</summary>
+    /// <param name="element">The string element.</param>
+    /// <returns>The text, or <see langword="null"/> when it is damaged and is not valid Unicode.</returns>
+    private static string? ReadText(JsonElement element)
+    {
+        try
+        {
+            return element.GetString();
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Gets the entry value type from the JSON element.</summary>
     /// <param name="element">The JSON element.</param>
     /// <returns>The value type, or <see langword="null"/>.</returns>
@@ -282,7 +298,7 @@ public class JsonFileStore(string storeFolderPath) : IStore
             return null;
         }
 
-        var typeName = typeProp.GetString();
+        var typeName = ReadText(typeProp);
         if (string.IsNullOrWhiteSpace(typeName))
         {
             return null;
@@ -314,7 +330,7 @@ public class JsonFileStore(string storeFolderPath) : IStore
             return false;
         }
 
-        name = nameProp.GetString();
+        name = ReadText(nameProp);
         return !string.IsNullOrEmpty(name);
     }
 

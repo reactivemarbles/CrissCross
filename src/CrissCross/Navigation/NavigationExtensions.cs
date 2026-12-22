@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -27,8 +27,8 @@ public static class NavigationExtensions
             NavigationKeyRequest<TViewModelKey> request)
             where TViewModelKey : class
         {
-            ThrowHelper.ThrowIfNull(navigator, nameof(navigator));
-            ThrowHelper.ThrowIfNull(request, nameof(request));
+            ArgumentExceptionHelper.ThrowIfNull(navigator);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             return navigator.NavigateViewModel(typeof(TViewModelKey), request.Options);
         }
 
@@ -39,8 +39,8 @@ public static class NavigationExtensions
         public IObservable<NavigationResolution> NavigateView<TViewKey>(NavigationKeyRequest<TViewKey> request)
             where TViewKey : class
         {
-            ThrowHelper.ThrowIfNull(navigator, nameof(navigator));
-            ThrowHelper.ThrowIfNull(request, nameof(request));
+            ArgumentExceptionHelper.ThrowIfNull(navigator);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             return navigator.NavigateView(typeof(TViewKey), request.Options);
         }
     }
@@ -91,8 +91,8 @@ public static class NavigationExtensions
         public void Navigate<TViewModel>(NavigationKeyRequest<TViewModel> request)
             where TViewModel : class, IRxObject
         {
-            ThrowHelper.ThrowIfNull(viewHost, nameof(viewHost));
-            ThrowHelper.ThrowIfNull(request, nameof(request));
+            ArgumentExceptionHelper.ThrowIfNull(viewHost);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             var options = request.Options;
             var viewModel =
                 AppLocator.Current.GetService<TViewModel>(options.Contract)
@@ -108,8 +108,8 @@ public static class NavigationExtensions
         public void NavigateAndReset<TViewModel>(NavigationKeyRequest<TViewModel> request)
             where TViewModel : class, IRxObject
         {
-            ThrowHelper.ThrowIfNull(viewHost, nameof(viewHost));
-            ThrowHelper.ThrowIfNull(request, nameof(request));
+            ArgumentExceptionHelper.ThrowIfNull(viewHost);
+            ArgumentExceptionHelper.ThrowIfNull(request);
             var options = request.Options;
             var viewModel =
                 AppLocator.Current.GetService<TViewModel>(options.Contract)

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.Plottables;
@@ -29,7 +29,7 @@ public partial class PlottableAdder
             LabelPadding = AnnotationLabelPadding,
         };
 
-        Plot.PlottableList.Add(an);
+        Plot.Attach(an);
 
         return an;
     }
@@ -72,7 +72,7 @@ public partial class PlottableAdder
             IsSector = true,
         };
 
-        Plot.PlottableList.Add(ellipticalSector);
+        Plot.Attach(ellipticalSector);
         return ellipticalSector;
     }
 
@@ -171,7 +171,7 @@ public partial class PlottableAdder
 
         Arrow arrow = new() { Base = arrowBase, Tip = arrowTip, ArrowLineColor = color, ArrowFillColor = color.WithAlpha(ArrowFillAlpha), };
 
-        Plot.PlottableList.Add(arrow);
+        Plot.Attach(arrow);
 
         return arrow;
     }
@@ -217,7 +217,7 @@ public partial class PlottableAdder
             OffsetY = 0,
         };
 
-        Plot.PlottableList.Insert(0, an);
+        Plot.AttachBehind(an);
 
         return an;
     }
@@ -344,7 +344,7 @@ public partial class PlottableAdder
         BoxPlot bp = new();
         bp.Boxes.Add(box);
         bp.FillColor = GetNextColor();
-        Plot.PlottableList.Add(bp);
+        Plot.Attach(bp);
         return bp;
     }
 
@@ -356,7 +356,7 @@ public partial class PlottableAdder
         BoxPlot bp = new();
         bp.Boxes.AddRange(boxes);
         bp.FillColor = GetNextColor();
-        Plot.PlottableList.Add(bp);
+        Plot.Attach(bp);
         return bp;
     }
 
@@ -370,7 +370,7 @@ public partial class PlottableAdder
     {
         Bracket bracket = new() { Point1 = point1, Point2 = point2, Text = label ?? string.Empty, };
 
-        Plot.PlottableList.Add(bracket);
+        Plot.Attach(bracket);
 
         return bracket;
     }
@@ -435,7 +435,7 @@ public partial class PlottableAdder
             FontSize = CalloutFontSize,
         };
 
-        Plot.PlottableList.Add(callout);
+        Plot.Attach(callout);
 
         return callout;
     }

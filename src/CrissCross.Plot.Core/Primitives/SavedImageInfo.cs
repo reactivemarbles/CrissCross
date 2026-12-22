@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -19,7 +19,7 @@ public class SavedImageInfo(string path, int fileSize)
     private const int MillisecondsPerSecond = 1000;
 
     /// <summary>The HTML template used to display the image in a browser.</summary>
-    private readonly string _imageHtmlTemplate = """
+    private const string ImageHtmlTemplate = """
         <!doctype html>
         <html lang="en">
 
@@ -74,7 +74,7 @@ public class SavedImageInfo(string path, int fileSize)
             <div style='line-height: 150%;'>
                 <div>{{ FILENAME }} ({{ WIDTH }}x{{ HEIGHT }}) <script>document.write(new Date().toLocaleTimeString());</script></div>
                 <div><input id="liveCheckbox" type="checkbox" onclick="toggle();"> auto-refresh</div>
-                <div style='opacity: .5;'><a href='https://github.com/reactivemarbles/CrissCross'>{{ VERSION }}</a></div>
+                <div style='opacity: .5;'><a href='https://github.com/reactiveui/CrissCross'>{{ VERSION }}</a></div>
             </div>
         </body>
 
@@ -131,16 +131,20 @@ public class SavedImageInfo(string path, int fileSize)
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional parameter default is retained for source and binary compatibility.")]
     public void LaunchInBrowser(double refresh = 3)
     {
-        var html = _imageHtmlTemplate;
-        html = html.Replace("{{ REFRESH_MSEC }}", $"{refresh * MillisecondsPerSecond}")
-            .Replace("{{ WIDTH }}", $"{_renderDetails.FigureRect.Width}")
-            .Replace("{{ HEIGHT }}", $"{_renderDetails.FigureRect.Height}")
-            .Replace("{{ VERSION }}", Version.LongString)
-            .Replace("{{ FILE }}", Path)
-            .Replace("{{ FILENAME }}", System.IO.Path.GetFileName(Path));
-
         var htmlFilePath = $"{Path}-viewer.html"; // TODO: use a temporary file
-        File.WriteAllText(htmlFilePath, html);
+        File.WriteAllText(htmlFilePath, GetViewerHtml(refresh));
         Platform.LaunchFile(htmlFilePath);
     }
+
+    /// <summary>Creates a web page that shows the image.</summary>
+    /// <param name="refresh">The number of seconds between refreshes.</param>
+    /// <returns>The page.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal string GetViewerHtml(double refresh) => ImageHtmlTemplate
+        .Replace("{{ REFRESH_MSEC }}", (refresh * MillisecondsPerSecond).ToString(CultureInfo.InvariantCulture))
+        .Replace("{{ WIDTH }}", _renderDetails.FigureRect.Width.ToString(CultureInfo.InvariantCulture))
+        .Replace("{{ HEIGHT }}", _renderDetails.FigureRect.Height.ToString(CultureInfo.InvariantCulture))
+        .Replace("{{ VERSION }}", Version.LongString)
+        .Replace("{{ FILE }}", Path)
+        .Replace("{{ FILENAME }}", System.IO.Path.GetFileName(Path));
 }

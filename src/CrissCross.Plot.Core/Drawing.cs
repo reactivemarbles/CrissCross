@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -34,11 +34,8 @@ public static class Drawing
     /// <summary>The number of degrees in a full circle.</summary>
     private const double FullCircleDegrees = 360D;
 
-    /// <summary>The number of degrees in a half circle.</summary>
-    private const double HalfCircleDegrees = 180D;
-
-    /// <summary>The number of degrees in a negative half circle.</summary>
-    private const double NegativeHalfCircleDegrees = -180D;
+    /// <summary>The number of radii across an ellipse.</summary>
+    private const double RadiusDivisor = 2D;
 
     /// <summary>The divisor used to center text on a path.</summary>
     private const float PathTextCenterDivisor = 4F;
@@ -216,22 +213,8 @@ public static class Drawing
             return;
         }
 
-        var pixelArray = CopyPixels(pixels);
         using SKPathBuilder builder = new();
-        builder.MoveTo(pixelArray[0].ToSKPoint());
-        for (int i = 1; i < pixelArray.Length; i++)
-        {
-            var px = pixelArray[i];
-            builder.LineTo(px.ToSKPoint());
-        }
-
-        if (close)
-        {
-            builder.LineTo(pixelArray[0].ToSKPoint());
-        }
-
-        using var path = builder.Detach();
-        DrawPath(canvas, paint, path, lineStyle);
+        StrokePixels(canvas, paint, CopyPixels(pixels), lineStyle, builder, close);
     }
 
     /// <summary>Strokes ordered points and positions a visible label along the path.</summary>
@@ -938,7 +921,7 @@ public static class Drawing
         // We need to specify a colour type for platforms where BGRA is not the default
         // BGRA is the SKia name for ARGB, the ambiguity in naming comes from endianness
         var imageInfo = new SKImageInfo(width, height, SKColorType.Bgra8888);
-        var bmp = new SKBitmap(imageInfo);
+        var bmp = new SKBitmap();
         _ = bmp.InstallPixels(
             info: imageInfo,
             pixels: handle.AddrOfPinnedObject(),
@@ -1001,7 +984,11 @@ public static class Drawing
     /// <summary>Encodes the surface as a PNG file at the specified path.</summary>
     /// <param name="surface">The surface used by the drawing operation.</param>
     /// <param name="filename">The destination file path.</param>
-    public static void SavePng(SKSurface surface, string filename) => _ = new Image(surface).SavePng(filename);
+    public static void SavePng(SKSurface surface, string filename)
+    {
+        using Image image = new(surface);
+        _ = image.SavePng(filename);
+    }
 
     /// <summary>Draws the bitmap into the target rectangle using the paint sampling and alpha settings.</summary>
     /// <param name="canvas">The canvas that receives the drawing operation.</param>
@@ -1011,7 +998,7 @@ public static class Drawing
     public static void DrawImage(SKCanvas canvas, SKBitmap image, PixelRect target, Paint paint)
     {
         paint.Color = Colors.Black; // must be solid or image is semitransparent
-        Image img = new(image);
+        using Image img = new(image);
         DrawImage(canvas, img, target, paint);
     }
 
@@ -1056,6 +1043,35 @@ public static class Drawing
     public static void DrawShapedText(SKCanvas canvas, SKShaper shaper, string text, Pixel px, Paint paint) =>
         canvas.DrawShapedText(shaper, text, px.X, px.Y, paint.SKTextAlign, paint.SKFont, paint.SKPaint);
 
+    /// <summary>Strokes ordered points with a path builder that the caller can use again for its next line.</summary>
+    /// <param name="canvas">The canvas that receives the drawing operation.</param>
+    /// <param name="paint">The mutable paint whose Skia settings are used for rendering.</param>
+    /// <param name="pixels">The ordered points that define the connected geometry.</param>
+    /// <param name="lineStyle">The stroke configuration; rendering is skipped when it cannot be rendered.</param>
+    /// <param name="builder">The empty path builder, which is empty again afterwards.</param>
+    /// <param name="close">true to connect the final point to the first point; otherwise, false.</param>
+    internal static void StrokePixels(SKCanvas canvas, Paint paint, Pixel[] pixels, LineStyle lineStyle, SKPathBuilder builder, bool close)
+    {
+        if (!lineStyle.CanBeRendered)
+        {
+            return;
+        }
+
+        builder.MoveTo(pixels[0].ToSKPoint());
+        for (int i = 1; i < pixels.Length; i++)
+        {
+            builder.LineTo(pixels[i].ToSKPoint());
+        }
+
+        if (close)
+        {
+            builder.LineTo(pixels[0].ToSKPoint());
+        }
+
+        using var path = builder.Detach();
+        DrawPath(canvas, paint, path, lineStyle);
+    }
+
     /// <summary>Corrects ellipse angles for the supplied rectangle.</summary>
     /// <param name="startAngle">The starting angle.</param>
     /// <param name="sweepAngle">The sweep angle.</param>
@@ -1071,22 +1087,11 @@ public static class Drawing
 
             // Map back to the ellipse and use atan2 to calculate the corrected angle
             var correctAngle =
-                Angle.FromRadians(Math.Atan2(y * rect.Right, x * rect.Bottom));
+                Angle.FromRadians(Math.Atan2(y * rect.Width, x * rect.Height));
 
-            // Map back to the original range
-            var absAngleDegrees = (int)Math.Abs(angle.Degrees);
-            var scalar = absAngleDegrees switch
-            {
-                < (int)HalfCircleDegrees => 0,
-                < (int)FullCircleDegrees => 1,
-                _ => absAngleDegrees / (int)FullCircleDegrees,
-            };
-            return angle.Degrees switch
-            {
-                < (float)NegativeHalfCircleDegrees => correctAngle - (scalar * Angle.FromDegrees((float)FullCircleDegrees)),
-                > (float)HalfCircleDegrees => correctAngle + (scalar * Angle.FromDegrees((float)FullCircleDegrees)),
-                _ => correctAngle,
-            };
+            // Atan2 drops full turns. The correction is less than a quarter turn, so the nearest number of turns is the right one.
+            var turns = Math.Round((angle.Degrees - correctAngle.Degrees) / FullCircleDegrees);
+            return Angle.FromDegrees(correctAngle.Degrees + (turns * FullCircleDegrees));
         }
 
         var start = startAngle;
@@ -1104,6 +1109,15 @@ public static class Drawing
     /// <returns>The sector path.</returns>
     private static SKPath GetEllipticalAnnularSector(PixelRect outerRect, PixelRect innerRect, float startAngle, float sweepAngle)
     {
+        // An arc of a full turn is empty, so a whole ring is made from two ovals.
+        if (Math.Abs(sweepAngle) >= FullCircleDegrees)
+        {
+            using SKPathBuilder ring = new() { FillType = SKPathFillType.EvenOdd };
+            ring.AddOval(outerRect.ToSKRect());
+            ring.AddOval(innerRect.ToSKRect());
+            return ring.Detach();
+        }
+
         (Angle correctedStart, Angle correctedSweep) =
             CorrectEllipseAngle(Angle.FromDegrees(startAngle), Angle.FromDegrees(sweepAngle), outerRect);
         var start = (float)correctedStart.Degrees;
@@ -1119,15 +1133,15 @@ public static class Drawing
         var innerArcEndPoint = GetPointOnEllipse(
             innerRect.Center.X,
             innerRect.Center.Y,
-            innerRect.Right,
-            innerRect.Bottom,
+            innerRect.Width / RadiusDivisor,
+            innerRect.Height / RadiusDivisor,
             correctedStart + correctedSweep);
 
         var outerArcStartPoint = GetPointOnEllipse(
             outerRect.Center.X,
             outerRect.Center.Y,
-            outerRect.Right,
-            outerRect.Bottom,
+            outerRect.Width / RadiusDivisor,
+            outerRect.Height / RadiusDivisor,
             correctedStart);
 
         using SKPathBuilder builder = new();

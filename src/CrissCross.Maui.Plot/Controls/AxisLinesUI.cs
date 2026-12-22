@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -263,6 +263,7 @@ public partial class AxisLinesUI : RxObject
         var color = CrissCross.Plot.Color.FromColor(System.Drawing.Color.FromName(ChartSettings.Color!));
         AxisLine = Plot.Plot.Add.VerticalLine(x: position, width: (float)ChartSettings.LineWidth, color: color);
         AxisLine.LabelText = LabelText;
+        AxisLine.LinePattern = LinePattern1;
     }
 
     /// <summary>Adds a horizontal line to the plot at y-coordinate 0.</summary>
@@ -291,7 +292,7 @@ public partial class AxisLinesUI : RxObject
         observable
             .SubscribeOn(RxSchedulers.TaskpoolScheduler) // Procesa en un hilo de fondo
             .ObserveOn(RxSchedulers.MainThreadScheduler) // Actualiza la UI en el hilo principal
-            .Subscribe(data =>
+            .SubscribeSynchronized(Plot.Plot, data =>
             {
                 // CHECKS
                 if (string.IsNullOrEmpty(data.Name) || data.Position is null)

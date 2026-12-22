@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
@@ -42,8 +42,8 @@ public class MauiPlotMenu : IPlotMenu
     /// <param name="timeProvider">The time provider used for default image names.</param>
     public MauiPlotMenu(MauiPlot plot, TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(plot);
-        ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentExceptionHelper.ThrowIfNull(plot);
+        ArgumentExceptionHelper.ThrowIfNull(timeProvider);
         _control = plot;
         _timeProvider = timeProvider;
         Reset();
@@ -66,7 +66,7 @@ public class MauiPlotMenu : IPlotMenu
     /// <inheritdoc/>
     public void Add(string label, Action<PlotModel> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
+        ArgumentExceptionHelper.ThrowIfNull(action);
         ContextMenuItems.Add(new() { Label = label, OnInvoke = action });
     }
 

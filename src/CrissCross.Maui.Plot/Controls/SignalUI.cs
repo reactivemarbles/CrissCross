@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -43,6 +43,9 @@ public partial class SignalUI : RxObject, IPlottableUI
 
     /// <summary>The X values of the new points in the current batch.</summary>
     private readonly List<double> _uniqueTimeBuffer = [];
+
+    /// <summary>The render lock of the plot.</summary>
+    private readonly object _plotSync;
 
     /// <summary>The appearance settings of the series, such as name, color, line width and paused state.</summary>
     [Reactive]
@@ -155,16 +158,17 @@ public partial class SignalUI : RxObject, IPlottableUI
         string color,
         SignalUIOptions options)
     {
-        ThrowHelper.ThrowIfNull(options, nameof(options));
+        ArgumentExceptionHelper.ThrowIfNull(options);
 
         ChartSettings = new("---", color);
         ManualScale = options.ManualScale;
         AutoScale = options.AutoScale;
-        options.FixedPoints?.Subscribe(x => UseFixedNumberOfPoints = x).DisposeWith(Disposables);
-        options.NumberPointsPlotted?.Subscribe(x => NumberPointsPlotted = x).DisposeWith(Disposables);
+        options.FixedPoints?.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(x => UseFixedNumberOfPoints = x).DisposeWith(Disposables);
+        options.NumberPointsPlotted?.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(x => NumberPointsPlotted = x).DisposeWith(Disposables);
 
         _ticks = options.Ticks;
         Plot = plot;
+        _plotSync = plot.Plot.Sync;
         CreateDataLogger(color);
 
         // Set name from first emission of the observable
@@ -181,7 +185,7 @@ public partial class SignalUI : RxObject, IPlottableUI
 
         MouseCoordinatesObs = coordinatesObs
             .Retry(int.MaxValue)
-            .Subscribe(x =>
+            .SubscribeSynchronized(Plot.Plot, x =>
             {
                 var coordinates = PlotLine?.Data?.Coordinates;
                 if (coordinates is null || coordinates.Count == 0)
@@ -220,10 +224,13 @@ public partial class SignalUI : RxObject, IPlottableUI
     /// <summary>Removes all plotted points and forgets the X values seen so far. It does not refresh the plot.</summary>
     public void ClearData()
     {
-        PlotLine!.Data.Coordinates.Clear();
-        _timeSet.Clear();
-        _uniqueDataBuffer.Clear();
-        _uniqueTimeBuffer.Clear();
+        lock (_plotSync)
+        {
+            PlotLine!.Data.Coordinates.Clear();
+            _timeSet.Clear();
+            _uniqueDataBuffer.Clear();
+            _uniqueTimeBuffer.Clear();
+        }
     }
 
     /// <summary>Adds a new data logger to the plot, with a sliding view and a line width of 1, and stores it in <c>PlotLine</c>.</summary>
@@ -335,7 +342,7 @@ public partial class SignalUI : RxObject, IPlottableUI
         for (var i = 0; i < source.Count; i++)
         {
             result[i] = _ticks
-                ? new DateTime(Convert.ToInt64(source[i]), DateTimeKind.Local).ToOADate()
+                ? ClockTicks.ToAxisPosition(source[i])
                 : source[i];
         }
 
@@ -358,7 +365,7 @@ public partial class SignalUI : RxObject, IPlottableUI
         for (var i = 0; i < timeValues.Length; i++)
         {
             var timeValue = timeValues[i];
-            if (!_timeSet.Add(timeValue))
+            if (double.IsNaN(timeValue) || !_timeSet.Add(timeValue))
             {
                 continue;
             }

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -23,8 +23,8 @@ public partial class RichTextBox
     /// <param name="css">The paragraph CSS declarations.</param>
     public void ApplyParagraphStyle(string name, string css)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentNullException.ThrowIfNull(css);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(name);
+        ArgumentExceptionHelper.ThrowIfNull(css);
         TransformSelectedParagraphs((document, paragraphs) =>
         {
             foreach (var paragraph in paragraphs)
@@ -39,7 +39,7 @@ public partial class RichTextBox
     /// <param name="start">The first displayed number.</param>
     public void RestartNumbering(int start)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(start, 1);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfLessThan(start, 1);
         TransformSelectedParagraphs((document, paragraphs) =>
         {
             foreach (var paragraph in paragraphs)
@@ -61,7 +61,7 @@ public partial class RichTextBox
     /// <param name="padding">The content margins in pixels.</param>
     public void CreateSection(string id, Size size, Thickness padding)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(id);
         RichDocumentStructure.ValidateGeometry(size, padding);
         EnsureUniqueStructure(SectionIdentifierAttribute, id);
         TransformSelectedParagraphs((document, paragraphs) =>
@@ -110,7 +110,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentException">Thrown when <c>variant is not (DefaultPageVariant or "first" or "even" or "odd")</c>.</exception>
     public void SetPageRegion(string html, bool isFooter, string? sectionId, string variant)
     {
-        ArgumentNullException.ThrowIfNull(html);
+        ArgumentExceptionHelper.ThrowIfNull(html);
         if (variant is not (DefaultPageVariant or "first" or "even" or "odd"))
         {
             throw new ArgumentException("The page variant must be default, first, even, or odd.", nameof(variant));

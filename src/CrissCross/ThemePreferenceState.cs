@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -15,20 +15,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("ThemePreferenceState: {SelectedChoice}")]
 public sealed class ThemePreferenceState
 {
-    /// <summary>Formats the system theme display text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat SystemDisplayFormat = System.Text.CompositeFormat.Parse("System ({0})");
-#else
-    private const string SystemDisplayFormat = "System ({0})";
-#endif
-
-    /// <summary>Formats the fallback high-contrast display text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat HighContrastDisplayFormat = System.Text.CompositeFormat.Parse("High contrast (using {0})");
-#else
-    private const string HighContrastDisplayFormat = "High contrast (using {0})";
-#endif
-
     /// <summary>Gets the theme choices available when high contrast is supported.</summary>
     private static readonly IReadOnlyList<ThemeChoice> ChoicesWithHighContrast = Array.AsReadOnly([
         ThemeChoice.System,
@@ -90,14 +76,8 @@ public sealed class ThemePreferenceState
     public string DisplayText =>
         (IsSystemSelected, SelectedChoice == ThemeChoice.HighContrast && !SupportsHighContrast) switch
         {
-            (true, _) => string.Format(
-                System.Globalization.CultureInfo.InvariantCulture,
-                SystemDisplayFormat,
-                FormatChoice(EffectiveChoice)),
-            (_, true) => string.Format(
-                System.Globalization.CultureInfo.InvariantCulture,
-                HighContrastDisplayFormat,
-                FormatChoice(EffectiveChoice)),
+            (true, _) => $"System ({FormatChoice(EffectiveChoice)})",
+            (_, true) => $"High contrast (using {FormatChoice(EffectiveChoice)})",
             _ => FormatChoice(SelectedChoice),
         };
 

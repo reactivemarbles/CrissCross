@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.LegendLayouts;
 
@@ -17,7 +17,8 @@ public class Wrapping : ILegendLayout
         (PixelSize[] labelSizes, float maxLabelWidth, float maxLabelHeight, float maxMarkerSize) = MeasureItems(items, paint);
         var maxItemWidth = Math.Max(legend.SymbolWidth, maxMarkerSize) + legend.SymbolPadding + maxLabelWidth;
         var maxItemHeight = Math.Max(maxLabelHeight, Math.Max(legend.SymbolHeight, maxMarkerSize));
-        var maxSizeAfterPadding = maxSize.Contracted(legend.Padding);
+        var contractedSize = maxSize.Contracted(legend.Padding);
+        PixelSize maxSizeAfterPadding = new(Math.Max(0, contractedSize.Width), Math.Max(0, contractedSize.Height));
         PixelRect maxRectAfterPadding = new(0, maxSizeAfterPadding.Width, maxSizeAfterPadding.Height, 0);
         (PixelRect[] labelRects, PixelRect[] symbolRects) = CreateItemRectangles(
             legend,
@@ -32,6 +33,12 @@ public class Wrapping : ILegendLayout
         float tightHeight = 0;
         for (int i = 0; i < labelRects.Length; i++)
         {
+            // An item with no room has no rectangle, so it cannot make the legend larger.
+            if (float.IsNaN(labelRects[i].Right))
+            {
+                continue;
+            }
+
             tightWidth = Math.Max(tightWidth, labelRects[i].Right);
             tightHeight = Math.Max(tightHeight, labelRects[i].Bottom);
         }
@@ -92,26 +99,30 @@ public class Wrapping : ILegendLayout
         var labelRects = new PixelRect[items.Length];
         var symbolRects = new PixelRect[items.Length];
         Pixel nextPixel = new(0, 0);
+        float columnWidth = 0;
         for (int i = 0; i < items.Length; i++)
         {
+            var symbolWidth = Math.Max(legend.SymbolWidth, items[i].MarkerStyle.Size);
             var itemWidth = legend.TightHorizontalWrapping
-                ? legend.SymbolWidth + legend.SymbolPadding + labelSizes[i].Width
+                ? symbolWidth + legend.SymbolPadding + labelSizes[i].Width
                 : maxItemWidth;
 
             if (legend.Orientation == Orientation.Horizontal)
             {
-                if (nextPixel.X + itemWidth > maxSizeAfterPadding.Width)
+                if (nextPixel.X > 0 && nextPixel.X + itemWidth > maxSizeAfterPadding.Width)
                 {
                     nextPixel = new(0, nextPixel.Y + maxItemHeight + legend.InterItemPadding.Bottom);
                 }
             }
-            else if (nextPixel.Y + maxItemHeight > maxSizeAfterPadding.Height)
+            else if (nextPixel.Y > 0 && nextPixel.Y + maxItemHeight > maxSizeAfterPadding.Height)
             {
-                nextPixel = new(nextPixel.X + itemWidth + legend.InterItemPadding.Right, 0);
+                nextPixel = new(nextPixel.X + columnWidth + legend.InterItemPadding.Right, 0);
+                columnWidth = 0;
             }
 
+            columnWidth = Math.Max(columnWidth, itemWidth);
+
             var itemRect = new PixelRect(nextPixel, new PixelSize(itemWidth, maxItemHeight)).Intersect(maxRectAfterPadding);
-            var symbolWidth = Math.Max(legend.SymbolWidth, items[i].MarkerStyle.Size);
             symbolRects[i] = new(itemRect.Left, itemRect.Left + symbolWidth, itemRect.Bottom, itemRect.Top);
             labelRects[i] = new(
                 left: itemRect.Left + symbolWidth + legend.SymbolPadding,

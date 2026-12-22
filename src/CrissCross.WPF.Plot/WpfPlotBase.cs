@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -89,7 +89,7 @@ public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotContro
     [SuppressMessage("Naming", "SST1318:Match base member parameter names", Justification = "Preserve the existing parameter name for named arguments.")]
     public void Reset(PlotModel newPlot)
     {
-        ThrowHelper.ThrowIfNull(newPlot, nameof(newPlot));
+        ArgumentExceptionHelper.ThrowIfNull(newPlot);
 
         if (ReferenceEquals(Plot, newPlot))
         {
@@ -98,9 +98,9 @@ public abstract class WpfPlotBase : System.Windows.Controls.Control, IPlotContro
 
         var previous = Plot;
         Plot = newPlot;
-        previous.Dispose();
         Plot.PlotControl = this;
         Multiplot.Reset(newPlot);
+        previous.Dispose();
     }
 
     /// <inheritdoc/>

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -114,18 +114,18 @@ internal static partial class DocxDocumentConverter
     /// <param name="styles">The current declarations.</param>
     private static void ApplyTableSnapshotChanges(IElement source, Dictionary<string, string> styles)
     {
-        foreach (var declaration in ParseTableSnapshot(source.GetAttribute(TableCssSnapshotAttribute)))
+        foreach (var (property, original) in ParseTableSnapshot(source.GetAttribute(TableCssSnapshotAttribute)))
         {
-            if (styles.TryGetValue(declaration.Key, out var value))
+            if (styles.TryGetValue(property, out var value))
             {
-                if (value == declaration.Value)
+                if (value == original)
                 {
-                    _ = styles.Remove(declaration.Key);
+                    _ = styles.Remove(property);
                 }
             }
-            else if (!TableCssReplaced(styles, declaration.Key))
+            else if (!TableCssReplaced(styles, property))
             {
-                styles[declaration.Key] = TableCssReset(declaration.Key);
+                styles[property] = TableCssReset(property);
             }
         }
     }
