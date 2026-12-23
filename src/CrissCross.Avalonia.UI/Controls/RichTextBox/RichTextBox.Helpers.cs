@@ -29,7 +29,7 @@ public partial class RichTextBox
         int CaretIndex);
 
     /// <summary>Checks clipboard, drag and drop, file and image content for the editor.</summary>
-    private static class RichTextHelpers
+    internal static class RichTextHelpers
     {
         /// <summary>The file extensions that are accepted as text files.</summary>
         private static readonly string[] SupportedTextFileExtensions =
@@ -54,7 +54,7 @@ public partial class RichTextBox
         /// <summary>Sets drag and drop availability on a control when it exists.</summary>
         /// <param name="control">The target control.</param>
         /// <param name="allowDrop">Whether drag and drop is allowed.</param>
-        public static void SetAllowDrop(Control? control, bool allowDrop)
+        internal static void SetAllowDrop(Control? control, bool allowDrop)
         {
             if (control is null)
             {
@@ -67,7 +67,7 @@ public partial class RichTextBox
         /// <summary>Determines whether a context menu header controls formatting.</summary>
         /// <param name="header">The menu header.</param>
         /// <returns><see langword="true"/> when the header represents a formatting command.</returns>
-        public static bool IsFormattingMenuHeader(string? header) =>
+        internal static bool IsFormattingMenuHeader(string? header) =>
             header
                 is "Bold"
                     or "Italic"
@@ -81,7 +81,7 @@ public partial class RichTextBox
         /// <summary>Determines whether one segment contains formatting.</summary>
         /// <param name="segment">The segment to inspect.</param>
         /// <returns><see langword="true"/> when formatting is present.</returns>
-        public static bool HasFormatting(TextSegment segment) =>
+        internal static bool HasFormatting(TextSegment segment) =>
             HasCharacterFormatting(segment)
             || HasObjectFormatting(segment)
             || segment.ParagraphAlignment.HasValue;
@@ -89,7 +89,7 @@ public partial class RichTextBox
         /// <summary>Gets the path of a storage item.</summary>
         /// <param name="file">The storage item.</param>
         /// <returns>The local path when there is one. Otherwise the path part of the item URI.</returns>
-        public static string? GetStorageItemPath(IStorageItem file)
+        internal static string? GetStorageItemPath(IStorageItem file)
         {
             var localPath = file.TryGetLocalPath();
             if (!string.IsNullOrWhiteSpace(localPath))
@@ -106,7 +106,7 @@ public partial class RichTextBox
         /// A file URI for a valid local image, a data URI for a valid image with no local path, or the web address of an HTTP or HTTPS file that cannot be checked.
         /// Otherwise <see langword="null"/>.
         /// </returns>
-        public static async Task<string?> TryCreateImageSourceAsync(IStorageFile file)
+        internal static async Task<string?> TryCreateImageSourceAsync(IStorageFile file)
         {
             var path = GetStorageItemPath(file);
             if (!IsSupportedImagePath(path))
@@ -114,7 +114,7 @@ public partial class RichTextBox
                 return null;
             }
 
-            var dataUri = await TryCreateImageDataUriAsync(file, path).ConfigureAwait(true);
+            var dataUri = await TryCreateImageDataUriAsync(file.OpenReadAsync, path).ConfigureAwait(true);
             if (!string.IsNullOrWhiteSpace(dataUri))
             {
                 var localPath = file.TryGetLocalPath();
@@ -129,14 +129,14 @@ public partial class RichTextBox
         /// <summary>Makes a simple guess whether text is HTML.</summary>
         /// <param name="text">The text to test.</param>
         /// <returns><see langword="true"/> when the text contains both angle bracket characters.</returns>
-        public static bool LooksLikeHtml(string text) =>
+        internal static bool LooksLikeHtml(string text) =>
             text.Contains('<', StringComparison.Ordinal)
             && text.Contains('>', StringComparison.Ordinal);
 
         /// <summary>Removes any clipboard wrapper from text.</summary>
         /// <param name="textPayload">The clipboard or dropped text. May be <see langword="null"/>.</param>
         /// <returns>The extracted fragment, or the original text when the fragment is blank. Blank input gives an empty string.</returns>
-        public static string NormalizeClipboardText(string? textPayload)
+        internal static string NormalizeClipboardText(string? textPayload)
         {
             if (string.IsNullOrWhiteSpace(textPayload))
             {
@@ -150,7 +150,7 @@ public partial class RichTextBox
         /// <summary>Determines whether the editor accepts an image source.</summary>
         /// <param name="source">A data URI, URI or file path. May be <see langword="null"/>.</param>
         /// <returns><see langword="true"/> for an image data URI that has data, or a URI or path with a supported image extension.</returns>
-        public static bool IsSupportedImageSource(string? source)
+        internal static bool IsSupportedImageSource(string? source)
         {
             if (string.IsNullOrWhiteSpace(source))
             {
@@ -175,7 +175,7 @@ public partial class RichTextBox
         /// <summary>Determines whether a path has a supported image extension, ignoring case.</summary>
         /// <param name="path">The path to test. May be <see langword="null"/>.</param>
         /// <returns><see langword="true"/> for .png, .jpg, .jpeg, .gif, .bmp or .webp.</returns>
-        public static bool IsSupportedImagePath(string? path)
+        internal static bool IsSupportedImagePath(string? path)
         {
             if (string.IsNullOrWhiteSpace(path))
             {
@@ -194,7 +194,7 @@ public partial class RichTextBox
         /// <summary>Determines whether a path has a supported text file extension, ignoring case.</summary>
         /// <param name="path">The path to test. May be <see langword="null"/>.</param>
         /// <returns><see langword="true"/> for .txt, .md, .markdown, .csv, .log, .json, .xml, .html, .htm or .rtf.</returns>
-        public static bool IsSupportedTextFilePath(string? path)
+        internal static bool IsSupportedTextFilePath(string? path)
         {
             if (string.IsNullOrWhiteSpace(path))
             {
@@ -216,8 +216,40 @@ public partial class RichTextBox
         /// <summary>Creates an HTML image element.</summary>
         /// <param name="imageSource">The image source. Double quote characters in it are encoded.</param>
         /// <returns>The image element.</returns>
-        public static string CreateImageHtml(string imageSource) =>
+        internal static string CreateImageHtml(string imageSource) =>
             $"<img src=\"{imageSource.Replace("\"", "%22", StringComparison.Ordinal)}\" />";
+
+        /// <summary>Gets the media type of an image from its file extension.</summary>
+        /// <param name="path">The image path.</param>
+        /// <returns>The media type, or <c>image/png</c> for any unknown extension.</returns>
+        internal static string GetImageMimeType(string? path) => Path.GetExtension(path)?.ToUpperInvariant() switch
+        {
+            ".JPG" or ".JPEG" => "image/jpeg",
+            ".GIF" => "image/gif",
+            ".BMP" => "image/bmp",
+            ".WEBP" => "image/webp",
+            _ => "image/png",
+        };
+
+        /// <summary>Reads an image file into a Base64 data URI.</summary>
+        /// <param name="open">Opens the image file.</param>
+        /// <param name="path">The image path, which gives the expected image type.</param>
+        /// <returns>The data URI, or <see langword="null"/> when the file cannot be read or its content does not match its extension.</returns>
+        internal static async Task<string?> TryCreateImageDataUriAsync(Func<Task<Stream>> open, string? path)
+        {
+            try
+            {
+                await using var stream = await open().ConfigureAwait(true);
+                await using var buffer = new MemoryStream();
+                await stream.CopyToAsync(buffer).ConfigureAwait(true);
+                var bytes = buffer.ToArray();
+                return HasExpectedImageSignature(bytes, path) ? $"data:{GetImageMimeType(path)};base64,{Convert.ToBase64String(bytes)}" : null;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or ArgumentException)
+            {
+                return null;
+            }
+        }
 
         /// <summary>Determines whether one segment contains character formatting.</summary>
         /// <param name="segment">The segment to inspect.</param>
@@ -237,78 +269,6 @@ public partial class RichTextBox
         /// <returns><see langword="true"/> when object formatting is present.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static bool HasObjectFormatting(TextSegment segment) => segment.IsImage;
-
-        /// <summary>Gets the media type of an image from its file extension.</summary>
-        /// <param name="path">The image path.</param>
-        /// <returns>The media type, or <c>image/png</c> for any unknown extension.</returns>
-        private static string GetImageMimeType(string? path)
-        {
-            var extension = Path.GetExtension(path) ?? string.Empty;
-            if (
-                extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
-                || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))
-            {
-                return "image/jpeg";
-            }
-
-            if (extension.Equals(".gif", StringComparison.OrdinalIgnoreCase))
-            {
-                return "image/gif";
-            }
-
-            if (extension.Equals(".bmp", StringComparison.OrdinalIgnoreCase))
-            {
-                return "image/bmp";
-            }
-
-            return extension.Equals(".webp", StringComparison.OrdinalIgnoreCase)
-                ? "image/webp"
-                : "image/png";
-        }
-
-        /// <summary>Reads an image file into a Base64 data URI.</summary>
-        /// <param name="file">The image file.</param>
-        /// <param name="path">The image path, which gives the expected image type.</param>
-        /// <returns>The data URI, or <see langword="null"/> when the file cannot be read or its content does not match its extension.</returns>
-        private static async Task<string?> TryCreateImageDataUriAsync(
-            IStorageFile file,
-            string? path)
-        {
-            try
-            {
-                await using var stream = await file.OpenReadAsync().ConfigureAwait(true);
-                await using var buffer = new MemoryStream();
-                await stream.CopyToAsync(buffer).ConfigureAwait(true);
-                var bytes = buffer.ToArray();
-                if (!HasExpectedImageSignature(bytes, path))
-                {
-                    return null;
-                }
-
-                var mimeType = GetImageMimeType(path);
-                return $"data:{mimeType};base64,{Convert.ToBase64String(bytes)}";
-            }
-            catch (IOException)
-            {
-                return null;
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return null;
-            }
-            catch (InvalidOperationException)
-            {
-                return null;
-            }
-            catch (NotSupportedException)
-            {
-                return null;
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-        }
 
         /// <summary>Checks that file content starts with the signature expected for its image extension.</summary>
         /// <param name="bytes">The image file bytes.</param>

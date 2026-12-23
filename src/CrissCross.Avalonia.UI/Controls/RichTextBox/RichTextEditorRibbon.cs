@@ -99,7 +99,7 @@ public sealed class RichTextEditorRibbon : UserControl
 
             _ = editor.Focus();
             editor.Select(selection.Start, selection.Length);
-            editor.ReplaceSelectionWithHtml($"<img src=\"data:{GetImageMime(name)};base64,{Convert.ToBase64String(bytes.ToArray())}\" />");
+            editor.ReplaceSelectionWithHtml($"<img src=\"data:{RichTextBox.RichTextHelpers.GetImageMimeType(name)};base64,{Convert.ToBase64String(bytes.ToArray())}\" />");
             _status.Text = string.Empty;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -136,18 +136,6 @@ public sealed class RichTextEditorRibbon : UserControl
         ObserveEditor();
         base.OnDetachedFromVisualTree(e);
     }
-
-    /// <summary>Gets the type of an image from its extension.</summary>
-    /// <param name="name">The name of the file.</param>
-    /// <returns>The MIME type, or PNG for an unknown extension.</returns>
-    private static string GetImageMime(string name) => Path.GetExtension(name).ToLowerInvariant() switch
-    {
-        ".jpg" or ".jpeg" => "image/jpeg",
-        ".gif" => "image/gif",
-        ".webp" => "image/webp",
-        ".bmp" => "image/bmp",
-        _ => "image/png",
-    };
 
     /// <summary>Adds a command button that preserves editor focus.</summary>
     /// <param name="panel">The command group.</param>
