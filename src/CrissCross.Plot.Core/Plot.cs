@@ -543,15 +543,13 @@ public class Plot : IDisposable
     public string GetSvgXml(int width, int height)
     {
         RenderInMemory(width, height);
-        using SvgImage svgImage = new(width, height);
         lock (_sync)
         {
             var originalClearState = RenderManager.ClearCanvasBeforeEachRender;
             try
             {
                 RenderManager.ClearCanvasBeforeEachRender = false;
-                Render(svgImage.Canvas, width, height);
-                return svgImage.GetXml();
+                return SvgImage.Draw(width, height, canvas => Render(canvas, width, height));
             }
             finally
             {

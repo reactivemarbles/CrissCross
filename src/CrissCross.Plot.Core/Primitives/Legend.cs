@@ -275,9 +275,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
 
         var width = (int)Math.Ceiling(lp.LegendRect.Width);
         var height = (int)Math.Ceiling(lp.LegendRect.Height);
-        using SvgImage svg = new(width, height);
-        RenderLayout(svg.Canvas, paint, lp);
-        return svg.GetXml();
+        return SvgImage.Draw(width, height, canvas => RenderLayout(canvas, paint, lp));
     }
 
     /// <summary>Renders this legend as part of a plot.</summary>

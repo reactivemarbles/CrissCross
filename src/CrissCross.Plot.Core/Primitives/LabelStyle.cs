@@ -498,6 +498,11 @@ public class LabelStyle
     /// <param name="paint">The paint used for drawing.</param>
     private void DrawTextLine(SKCanvas canvas, string text, Pixel location, Paint paint)
     {
+        if (!RenderUnderline && string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
         float textWidth;
         if (LabelStyle.RTLSupport)
         {
