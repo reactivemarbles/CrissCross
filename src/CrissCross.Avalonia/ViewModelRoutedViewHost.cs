@@ -171,7 +171,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
     [RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
     public void Navigate(IRxObject viewModel, string? contract, object? parameter) =>
-        NavigateCore(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter, resetHistory: false);
+        NavigateCore(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: false);
 
     /// <summary>Navigates to a view model and view pair that has already been resolved.</summary>
     /// <param name="resolution">The resolved view model, view and navigation parameter.</param>
@@ -205,7 +205,7 @@ public class ViewModelRoutedViewHost : ReactiveTransitioningContentControl, IRes
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter) =>
-        NavigateCore(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter, resetHistory: true);
+        NavigateCore(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: true);
 
     /// <summary>Navigates to a view model and view pair that has already been resolved, and resets history.</summary>
     /// <param name="resolution">The resolved view model, view and navigation parameter.</param>

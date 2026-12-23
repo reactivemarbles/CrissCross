@@ -124,7 +124,7 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Navigate(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter, resetHistory: false);
+    public void Navigate(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: false);
 
     /// <summary>Requests navigation using an already resolved view and view model.</summary>
     /// <param name="resolution">The destination view, view model, and navigation data.</param>
@@ -154,7 +154,8 @@ public partial class ViewModelRoutedViewHost : UserControl, IResolvedViewModelRo
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter, resetHistory: true);
+    public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter) =>
+        Engine.Navigate(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: true);
 
     /// <summary>Requests navigation to a resolved view and clears history if the navigation proceeds.</summary>
     /// <param name="resolution">The destination view, view model, and navigation data.</param>

@@ -235,7 +235,7 @@ public partial class ViewModelRoutedViewHost : ContentControl, IResolvedViewMode
     private void NavigateUntyped(IRxObject viewModel, string? contract, object? parameter, bool resetHistory)
     {
         ArgumentExceptionHelper.ThrowIfNull(viewModel);
-        NavigateCore(viewModel, ViewLocator?.ResolveView((object)viewModel, contract), parameter, resetHistory);
+        NavigateCore(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory);
     }
 
     /// <summary>Starts a request that already contains a resolved WinUI view.</summary>

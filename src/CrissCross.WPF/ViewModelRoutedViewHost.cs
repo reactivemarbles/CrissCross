@@ -171,7 +171,7 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Navigate(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter, resetHistory: false);
+    public void Navigate(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: false);
 
     /// <summary>Navigates the resolved ViewModel/View pair.</summary>
     /// <param name="resolution">The resolved navigation pair.</param>
@@ -240,7 +240,8 @@ public class ViewModelRoutedViewHost : TransitioningContentControl, IResolvedVie
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter, resetHistory: true);
+    public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter) =>
+        Engine.Navigate(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: true);
 
     /// <summary>Navigates the resolved ViewModel/View pair and resets history.</summary>
     /// <param name="resolution">The resolved navigation pair.</param>

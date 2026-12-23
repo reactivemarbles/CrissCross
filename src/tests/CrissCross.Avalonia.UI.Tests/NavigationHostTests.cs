@@ -5,11 +5,15 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Splat;
+using TextBlock = Avalonia.Controls.TextBlock;
+using Window = Avalonia.Controls.Window;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.Avalonia;
+using CrissCross.Reactive.Avalonia.UI.Controls;
 using ReactiveUI.Binding.Reactive;
 #else
 using CrissCross.Avalonia;
+using CrissCross.Avalonia.UI.Controls;
 using ReactiveUI;
 using ReactiveUI.Binding;
 #endif
@@ -131,6 +135,54 @@ public sealed class NavigationHostTests
         }
     }
 
+    /// <summary>Checks breadcrumbs follow the host: each view adds one, and going back or to an earlier view removes the later ones.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Breadcrumbs_FollowTheHost()
+    {
+        const string BreadcrumbHost = "breadcrumb-host";
+        const string Title = "Details";
+        var window = CreateWindow(BreadcrumbHost, BreadcrumbHost);
+        var bar = new BreadcrumbBar();
+        var previousScheduler = RxSchedulers.MainThreadScheduler;
+        RxSchedulers.MainThreadScheduler = ImmediateScheduler.Instance;
+        try
+        {
+            AppLocator.CurrentMutable.UnregisterAll<PageViewModel>();
+            AppLocator.CurrentMutable.RegisterConstant(new PageViewModel());
+            AppLocator.CurrentMutable.RegisterConstant(new DetailsViewModel());
+            AppLocator.CurrentMutable.Register<IViewFor<PageViewModel>>(static () => new PageView());
+            AppLocator.CurrentMutable.Register<IViewFor<DetailsViewModel>>(static () => new DetailsView());
+            window.NavigationFrame!.ViewLocator = new DefaultViewLocator();
+            window.SetMainNavigationHost(window.NavigationFrame!);
+            await Assert.That(() => bar.NavigateTo(typeof(PageViewModel))).Throws<InvalidOperationException>();
+            bar.SetupNavigation(BreadcrumbHost);
+
+            bar.NavigateTo(typeof(PageViewModel));
+            bar.NavigateTo(typeof(DetailsViewModel), null, null, Title);
+            await Assert.That(GetTitles(bar)).IsEqualTo($"{nameof(PageViewModel)}/{Title}");
+            await Assert.That(window.NavigationFrame!.NavigationStack.Count).IsEqualTo(TwoViews);
+            await Assert.That(window.NavigationFrame!.Content).IsTypeOf<DetailsView>();
+
+            await Assert.That(bar.NavigateBack()).IsTypeOf<PageViewModel>();
+            await Assert.That(window.NavigationFrame!.Content).IsTypeOf<PageView>();
+            await Assert.That(GetTitles(bar)).IsEqualTo(nameof(PageViewModel));
+
+            bar.NavigateTo(typeof(DetailsViewModel), null, "parameter");
+            bar.NavigateTo(typeof(PageViewModel), null);
+            await Assert.That(GetTitles(bar)).IsEqualTo(nameof(PageViewModel));
+        }
+        finally
+        {
+            window.CloseForTest();
+            RxSchedulers.MainThreadScheduler = previousScheduler;
+            AppLocator.CurrentMutable.UnregisterAll<PageViewModel>();
+            AppLocator.CurrentMutable.UnregisterAll<DetailsViewModel>();
+            AppLocator.CurrentMutable.UnregisterAll<IViewFor<PageViewModel>>();
+            AppLocator.CurrentMutable.UnregisterAll<IViewFor<DetailsViewModel>>();
+        }
+    }
+
     /// <summary>Checks a host that cannot go back keeps only the newest view.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -158,6 +210,20 @@ public sealed class NavigationHostTests
         await Assert.That(host.NavigationStack).IsEmpty();
     }
 
+    /// <summary>Joins the titles of the breadcrumbs.</summary>
+    /// <param name="bar">The breadcrumb bar.</param>
+    /// <returns>The titles, separated by slashes.</returns>
+    private static string GetTitles(BreadcrumbBar bar)
+    {
+        var titles = new List<object?>();
+        foreach (var item in bar.Items)
+        {
+            titles.Add(((BreadcrumbBarItem)item!).Content);
+        }
+
+        return string.Join('/', titles);
+    }
+
     /// <summary>Creates a window whose frame has a visual name of its own.</summary>
     /// <param name="hostName">The host name.</param>
     /// <param name="visualName">The name of the frame.</param>
@@ -176,6 +242,9 @@ public sealed class NavigationHostTests
     /// <summary>The view model navigated to.</summary>
     private sealed class PageViewModel : RxObject;
 
+    /// <summary>A second view model to navigate to.</summary>
+    private sealed class DetailsViewModel : RxObject;
+
     /// <summary>The view of <see cref="PageViewModel"/>.</summary>
     private sealed class PageView : Control, IViewFor<PageViewModel>
     {
@@ -187,6 +256,20 @@ public sealed class NavigationHostTests
         {
             get => ViewModel;
             set => ViewModel = (PageViewModel?)value;
+        }
+    }
+
+    /// <summary>The view of <see cref="DetailsViewModel"/>.</summary>
+    private sealed class DetailsView : Control, IViewFor<DetailsViewModel>
+    {
+        /// <summary>Gets or sets the view model.</summary>
+        public DetailsViewModel? ViewModel { get; set; }
+
+        /// <inheritdoc/>
+        object? IViewFor.ViewModel
+        {
+            get => ViewModel;
+            set => ViewModel = (DetailsViewModel?)value;
         }
     }
 

@@ -61,7 +61,7 @@ public class BreadcrumbBar : ItemsControl, IUseHostedNavigation
     /// <summary>Gets the <see cref="ReactiveCommand{Tin, Tout}"/> for item buttons in the control template. The built-in command only rejects null content.</summary>
     public IReactiveCommand TemplateButtonCommand => GetValue(TemplateButtonCommandProperty);
 
-    /// <summary>Gets or sets your own command to run when an item is clicked. It can run twice: with the item and with null, if it allows each.</summary>
+    /// <summary>Gets or sets your own command to run when an item is clicked. It gets the item, or null when it does not accept the item.</summary>
     public ICommand Command
     {
         get => GetValue(CommandProperty);

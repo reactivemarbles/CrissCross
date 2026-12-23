@@ -176,7 +176,7 @@ public partial class NavigationShell
     [RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Navigate(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter, resetHistory: false);
+    public void Navigate(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: false);
 
     /// <summary>Navigates to a view model and view that are already resolved. The view receives the view model.</summary>
     /// <param name="resolution">The view model, view and navigation parameter to use.</param>
@@ -209,7 +209,8 @@ public partial class NavigationShell
     [RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveView(viewModel, contract), parameter, resetHistory: true);
+    public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter) =>
+        Engine.Navigate(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: true);
 
     /// <summary>Navigates to a view model and view that are already resolved, and asks for a history reset.</summary>
     /// <param name="resolution">The view model, view and navigation parameter to use.</param>

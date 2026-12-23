@@ -50,16 +50,17 @@ public class NavigationService(IServiceProvider serviceProvider) : INavigationSe
     /// <inheritdoc />
     public void SetPageService(IPageService pageService)
     {
+        ArgumentExceptionHelper.ThrowIfNull(pageService);
+        _pageService = pageService;
         if (_navigationControl is null)
         {
-            _pageService = pageService;
-
             return;
         }
 
-        ThrowIfPageServiceIsNull();
+        _navigationControl.SetPageService(pageService);
 
-        _navigationControl.SetPageService(_pageService!);
+        // The control asks a service provider first, and it may have one already.
+        _navigationControl.SetServiceProvider(new PageServiceProvider(pageService));
     }
 
     /// <inheritdoc />
@@ -148,5 +149,14 @@ public class NavigationService(IServiceProvider serviceProvider) : INavigationSe
         }
 
         throw new ArgumentNullException(nameof(_pageService));
+    }
+
+    /// <summary>Supplies the pages of a page service to a control that asks for a service provider.</summary>
+    /// <param name="pageService">The page service.</param>
+    private sealed class PageServiceProvider(IPageService pageService) : IServiceProvider
+    {
+        /// <inheritdoc/>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public object? GetService(Type serviceType) => pageService.GetPage(serviceType);
     }
 }
