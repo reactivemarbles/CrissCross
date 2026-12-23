@@ -158,12 +158,6 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
             return;
         }
 
-        if (change.Property == NameProperty)
-        {
-            HandleNameChanged();
-            return;
-        }
-
         if (change.Property != ContentProperty)
         {
             return;
@@ -276,23 +270,6 @@ public class NavigationUserControl : UserControl, ISetNavigation, IUseNavigation
         {
             _isUpdatingContent = false;
         }
-    }
-
-    /// <summary>Handles updates to the Avalonia control name.</summary>
-    private void HandleNameChanged()
-    {
-        if (string.IsNullOrWhiteSpace(Name) || !string.IsNullOrWhiteSpace(_navigationHostName))
-        {
-            return;
-        }
-
-        _navigationHostName = Name;
-        if (NavigationFrame is not { } host)
-        {
-            return;
-        }
-
-        ConfigureNavigationHost(host, nameof(NavigationUserControl));
     }
 
     /// <summary>Configures and registers the composed navigation host.</summary>

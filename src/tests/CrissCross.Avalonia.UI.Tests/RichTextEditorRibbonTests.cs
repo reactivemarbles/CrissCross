@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.Avalonia.UI.Controls;
@@ -292,6 +293,55 @@ public sealed class RichTextEditorRibbonTests
         await ribbon.InsertImageAsync(editor, (0, 0), "a.png", () => Task.FromException<Stream>(problem));
         await Assert.That(GetStatus(ribbon)).IsEqualTo("The image could not be read: No.");
         await Assert.That(editor.PlainText).IsEqualTo(BeforeText);
+    }
+
+    /// <summary>Checks the picture button does nothing when the platform cannot ask for a file.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ImageButton_NeedsAFilePicker()
+    {
+        var (editor, ribbon) = CreateRibbon();
+        using var host = new ControlHost(ribbon);
+        Press(ribbon, "Image…");
+        await Assert.That(editor.PlainText).IsEqualTo(BeforeText);
+        await Assert.That(GetStatus(ribbon)).IsEmpty();
+    }
+
+    /// <summary>Checks a picked file replaces the text that was selected when the picker was opened.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PickedImage_ReplacesTheOldSelection()
+    {
+        var (editor, ribbon) = CreateRibbon();
+        using var host = new ControlHost(ribbon);
+        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.png");
+        await File.WriteAllBytesAsync(path, [1]);
+        try
+        {
+            var file = (await host.Window.StorageProvider.TryGetFileFromPathAsync(path))!;
+            await ribbon.InsertPickedImageAsync(editor, static () => Task.FromResult<IReadOnlyList<IStorageFile>>([]));
+            await Assert.That(editor.PlainText).IsEqualTo(BeforeText);
+
+            await ribbon.InsertPickedImageAsync(editor, () =>
+            {
+                editor.Select(0, 0);
+                return Task.FromResult<IReadOnlyList<IStorageFile>>([file]);
+            });
+            await Assert.That(editor.Html).Contains("data:image/png;base64,AQ==");
+            await Assert.That(editor.PlainText).DoesNotContain(BeforeText);
+
+            var before = editor.Html;
+            await ribbon.InsertPickedImageAsync(editor, () =>
+            {
+                ribbon.Editor = null;
+                return Task.FromResult<IReadOnlyList<IStorageFile>>([file]);
+            });
+            await Assert.That(editor.Html).IsEqualTo(before);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>Checks an image is left out when the ribbon moves to another editor while the file is read.</summary>

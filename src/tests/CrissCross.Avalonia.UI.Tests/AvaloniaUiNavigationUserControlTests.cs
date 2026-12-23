@@ -62,6 +62,23 @@ public sealed class AvaloniaUiNavigationUserControlTests
         await Assert.That(consumerContent.Parent).IsSameReferenceAs(control.NavigationFrame);
     }
 
+    /// <summary>Checks a disposed control has no frame, and does not make another one.</summary>
+    /// <returns>The asynchronous test operation.</returns>
+    [Test]
+    public async Task DisposedControl_StaysEmpty()
+    {
+        var control = new TestNavigationUserControl { Name = HostName };
+        control.InitializeForTest();
+        var frame = control.NavigationFrame!;
+        await Assert.That(frame.HostName).IsEqualTo(HostName);
+        control.Dispose();
+        control.Dispose();
+        await Assert.That(frame.IsDisposed).IsTrue();
+        control.InitializeForTest();
+        await Assert.That(control.NavigationFrame).IsNull();
+        await Assert.That(control.Content).IsNull();
+    }
+
     /// <summary>Verifies default host names are unique for multiple control instances.</summary>
     /// <returns>The asynchronous test operation.</returns>
     [Test]

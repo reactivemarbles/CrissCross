@@ -79,6 +79,23 @@ public sealed class RichTextEditorRibbon : UserControl
         set => SetValue(EditorProperty, value);
     }
 
+    /// <summary>Puts the image file that the user picks in place of the text that was selected before picking.</summary>
+    /// <param name="editor">The editor. Nothing is inserted when the ribbon has moved to another one by the time a file is picked.</param>
+    /// <param name="pick">Asks the user for a file.</param>
+    /// <returns>A task that completes when the image is inserted or refused.</returns>
+    internal async Task InsertPickedImageAsync(RichTextBox editor, Func<Task<IReadOnlyList<IStorageFile>>> pick)
+    {
+        var start = editor.SelectionStart;
+        var end = editor.SelectionEnd;
+        var files = await pick().ConfigureAwait(true);
+        if (files.Count == 0 || !ReferenceEquals(Editor, editor))
+        {
+            return;
+        }
+
+        await InsertImageAsync(editor, (start, end - start), files[0].Name, files[0].OpenReadAsync).ConfigureAwait(true);
+    }
+
     /// <summary>Puts an image file in place of a selection. A file that cannot be read is reported in the ribbon.</summary>
     /// <param name="editor">The editor. Nothing is inserted when the ribbon has moved to another one by the time the file is read.</param>
     /// <param name="selection">The text to replace.</param>
@@ -311,15 +328,7 @@ public sealed class RichTextEditorRibbon : UserControl
             return;
         }
 
-        var start = editor.SelectionStart;
-        var end = editor.SelectionEnd;
         var options = new FilePickerOpenOptions { Title = "Insert image", AllowMultiple = false, FileTypeFilter = [FilePickerFileTypes.ImageAll] };
-        var files = await storage.OpenFilePickerAsync(options).ConfigureAwait(true);
-        if (files.Count == 0 || !ReferenceEquals(Editor, editor))
-        {
-            return;
-        }
-
-        await InsertImageAsync(editor, (start, end - start), files[0].Name, files[0].OpenReadAsync).ConfigureAwait(true);
+        await InsertPickedImageAsync(editor, () => storage.OpenFilePickerAsync(options)).ConfigureAwait(true);
     }
 }
