@@ -97,7 +97,7 @@ public sealed class TextPointer : IComparable<TextPointer>, IComparable
     /// <summary>Creates a new pointer offset by the specified number of characters.</summary>
     /// <param name="offset">The relative offset.</param>
     /// <returns>A pointer constrained to the document bounds.</returns>
-    public TextPointer GetPositionAtOffset(int offset) => new(Document, Offset + offset);
+    public TextPointer GetPositionAtOffset(int offset) => new(Document, (int)Math.Clamp((long)Offset + offset, 0, Document.Length));
 
     /// <inheritdoc />
     public int CompareTo(TextPointer? other)

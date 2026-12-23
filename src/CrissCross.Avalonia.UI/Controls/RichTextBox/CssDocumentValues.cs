@@ -48,8 +48,13 @@ internal static class CssDocumentValues
     {
         var text = value.Trim().ToLowerInvariant();
         var multiplier = GetUnitMultiplier(ref text, inherited);
-        return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
-            && double.IsFinite(number) && number > 0 ? number * multiplier : null;
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+        {
+            return null;
+        }
+
+        var length = number * multiplier;
+        return double.IsFinite(length) && length > 0 ? length : null;
     }
 
     /// <summary>Parses named, hexadecimal and RGB CSS colors.</summary>
