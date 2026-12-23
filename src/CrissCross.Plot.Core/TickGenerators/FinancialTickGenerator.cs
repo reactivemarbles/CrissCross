@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.TickGenerators;
 
@@ -74,25 +74,25 @@ public class FinancialTickGenerator(DateTime[] dates) : ITickGenerator
         }
     }
 
+    /// <summary>Checks whether two dates are in the same month of the same year.</summary>
+    /// <param name="first">The first date.</param>
+    /// <param name="second">The second date.</param>
+    /// <returns><see langword="true"/> when they are; otherwise, <see langword="false"/>.</returns>
+    private static bool IsSameMonth(DateTime first, DateTime second) => first.Month == second.Month && first.Year == second.Year;
+
     /// <summary>Creates ticks at month boundaries.</summary>
     /// <returns>The generated month ticks.</returns>
     private Tick[] GetMonthTicks()
     {
         List<Tick> ticks = [];
 
-        var lastMonth = Dates[0].Month;
-
-        for (int i = 0; i < Dates.Length; i++)
+        for (int i = 1; i < Dates.Length; i++)
         {
             var date = Dates[i];
-            if (date.Month == lastMonth)
+            if (!IsSameMonth(date, Dates[i - 1]))
             {
-                continue;
+                ticks.Add(Tick.Major(i, date.ToString("MMM")));
             }
-
-            var label = date.ToString("MMM");
-            ticks.Add(Tick.Major(i, label));
-            lastMonth = date.Month;
         }
 
         return [.. ticks];
@@ -104,26 +104,15 @@ public class FinancialTickGenerator(DateTime[] dates) : ITickGenerator
     {
         List<Tick> ticks = [];
 
-        var lastDay = Dates[0].Day;
-        var lastMonth = Dates[0].Month;
-
-        for (int i = 0; i < Dates.Length; i++)
+        for (int i = 1; i < Dates.Length; i++)
         {
             var date = Dates[i];
-            if (date.Day == lastDay)
+            var previous = Dates[i - 1];
+            var isSameMonth = IsSameMonth(date, previous);
+            if (!isSameMonth || date.Day != previous.Day)
             {
-                continue;
+                ticks.Add(Tick.Major(i, isSameMonth ? date.Day.ToString() : date.ToString("MMM")));
             }
-
-            var label = date.Day.ToString();
-            if (date.Month != lastMonth)
-            {
-                lastMonth = date.Month;
-                label = date.ToString("MMM");
-            }
-
-            ticks.Add(Tick.Major(i, label));
-            lastDay = date.Day;
         }
 
         return [.. ticks];

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -196,25 +196,14 @@ public struct CoordinateRect : IEquatable<CoordinateRect>
     /// <returns><see langword="true"/> if the coordinate is contained; otherwise, <see langword="false"/>.</returns>
     public readonly bool ContainsY(double y) => IsInvertedY ? y >= Top && y <= Bottom : y >= Bottom && y <= Top;
 
-    /// <summary>Returns a rectangle expanded to include the specified point.</summary>
+    /// <summary>Returns a rectangle expanded to include the specified point. A reversed side stays reversed.</summary>
     /// <param name="point">The point to include.</param>
     /// <returns>The expanded rectangle.</returns>
     public readonly CoordinateRect Expanded(Coordinates point)
     {
-        var expandedLeft = Left;
-        var expandedRight = Right;
-        var expandedBottom = Bottom;
-        var expandedTop = Top;
-
-        if (!Contains(point))
-        {
-            expandedLeft = Math.Min(expandedLeft, point.X);
-            expandedRight = Math.Max(expandedRight, point.X);
-            expandedBottom = Math.Min(expandedBottom, point.Y);
-            expandedTop = Math.Max(expandedTop, point.Y);
-        }
-
-        return new(expandedLeft, expandedRight, expandedBottom, expandedTop);
+        var (left, right) = Include(Left, Right, point.X);
+        var (bottom, top) = Include(Bottom, Top, point.Y);
+        return new(left, right, bottom, top);
     }
 
     /// <summary>Returns a translated copy of this rectangle.</summary>
@@ -230,7 +219,7 @@ public struct CoordinateRect : IEquatable<CoordinateRect>
 
     /// <summary>Returns a string representation of this rectangle.</summary>
     /// <returns>A string representation of the rectangle's bounds.</returns>
-    public override readonly string ToString() => $"PixelRect: Left={Left} Right={Right} Bottom={Bottom} Top={Top}";
+    public override readonly string ToString() => $"CoordinateRect: Left={Left} Right={Right} Bottom={Bottom} Top={Top}";
 
     /// <summary>Determines whether this rectangle is equal to another rectangle.</summary>
     /// <param name="other">The rectangle to compare with this instance.</param>
@@ -255,4 +244,13 @@ public struct CoordinateRect : IEquatable<CoordinateRect>
             ^ Right.GetHashCode()
             ^ Bottom.GetHashCode()
             ^ Top.GetHashCode();
+
+    /// <summary>Moves the nearest end of a side so that the side includes a value.</summary>
+    /// <param name="start">The first end.</param>
+    /// <param name="end">The second end, which is smaller than the first when the side is reversed.</param>
+    /// <param name="value">The value to include.</param>
+    /// <returns>The two ends, in the same direction.</returns>
+    private static (double Start, double End) Include(double start, double end, double value) => start > end
+        ? (Math.Max(start, value), Math.Min(end, value))
+        : (Math.Min(start, value), Math.Max(end, value));
 }

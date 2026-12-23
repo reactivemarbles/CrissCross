@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
@@ -8,6 +8,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.UI.Controls;
@@ -47,8 +49,8 @@ public class AppBar : TemplatedControl
     public static readonly StyledProperty<bool> IsOpenProperty = AvaloniaProperty.Register<AppBar, bool>(
         nameof(IsOpen));
 
-    /// <summary>Records whether the pointer is currently over the application bar.</summary>
-    private bool _isPointerOver;
+    /// <summary>The window that reports clicks outside the bar, while the bar is in one.</summary>
+    private TopLevel? _topLevel;
 
     /// <summary>Initializes a new instance of the <see cref="AppBar"/> class. The left and right content collections start empty.</summary>
     public AppBar()
@@ -64,7 +66,7 @@ public class AppBar : TemplatedControl
         set => SetValue(AppBarEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the application bar stays open until your code closes it. The default is <see langword="false"/>.</summary>
+    /// <summary>Gets or sets a value indicating whether only your code closes the application bar. Otherwise a click outside the bar closes it too. The default is <see langword="false"/>.</summary>
     public bool AppBarIsSticky
     {
         get => GetValue(AppBarIsStickyProperty);
@@ -119,29 +121,36 @@ public class AppBar : TemplatedControl
     public void HideAppBar() => IsOpen = false;
 
     /// <inheritdoc/>
-    protected override void OnPointerEntered(PointerEventArgs e)
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        base.OnPointerEntered(e);
-        _isPointerOver = true;
+        base.OnAttachedToVisualTree(e);
+        _topLevel = TopLevel.GetTopLevel(this);
+        _topLevel?.AddHandler(PointerPressedEvent, OnWindowPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     /// <inheritdoc/>
-    protected override void OnPointerExited(PointerEventArgs e)
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        base.OnPointerExited(e);
-        _isPointerOver = false;
+        _topLevel?.RemoveHandler(PointerPressedEvent, OnWindowPressed);
+        _topLevel = null;
+        base.OnDetachedFromVisualTree(e);
     }
 
-    /// <inheritdoc/>
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    /// <summary>Closes a bar that is not sticky when the user clicks outside it. A right click does not close it.</summary>
+    /// <param name="sender">The window.</param>
+    /// <param name="e">The event data.</param>
+    private void OnWindowPressed(object? sender, PointerPressedEventArgs e)
     {
-        base.OnPointerPressed(e);
-
-        if (_isPointerOver || !IsOpen || AppBarIsSticky)
+        if (!IsOpen || AppBarIsSticky || e.GetCurrentPoint(null).Properties.IsRightButtonPressed || Owns(e.Source as ILogical))
         {
             return;
         }
 
-        HideAppBar();
+        SetCurrentValue(IsOpenProperty, false);
     }
+
+    /// <summary>Checks whether an element is the bar or is inside it, including in a popup that the bar opened.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> when the element belongs to the bar.</returns>
+    private bool Owns(ILogical? element) => ReferenceEquals(element, this) || (element is not null && this.IsLogicalAncestorOf(element));
 }

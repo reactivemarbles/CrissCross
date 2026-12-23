@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 /*
@@ -122,7 +122,7 @@ public class Delaunator
     /// <exception cref="ArgumentException">Fewer than three points are supplied.</exception>
     public Delaunator(Coordinates3d[] points)
     {
-        ValidateNotNull(points, nameof(points));
+        ArgumentExceptionHelper.ThrowIfNull(points);
 
         if (points.Length < 3)
         {
@@ -216,7 +216,7 @@ public class Delaunator
     /// <returns>The closed hull edges.</returns>
     public static IEnumerable<Edge3D> CreateHull(IEnumerable<Coordinates3d> points)
     {
-        ValidateNotNull(points, nameof(points));
+        ArgumentExceptionHelper.ThrowIfNull(points);
 
         return EnumerateHullEdges(points);
     }
@@ -234,7 +234,7 @@ public class Delaunator
     /// <returns>The polygon centroid, or the default coordinate for a degenerate polygon.</returns>
     public static Coordinates3d GetCentroid(Coordinates3d[] points)
     {
-        ValidateNotNull(points, nameof(points));
+        ArgumentExceptionHelper.ThrowIfNull(points);
 
         var accumulatedArea = 0.0;
         var centerX = 0.0;
@@ -732,56 +732,26 @@ public class Delaunator
         throw new Exception("No Delaunay triangulation exists for this input.");
     }
 
-    /// <summary>Enumerates adjacent pairs, closing the hull with a fresh first-point enumeration.</summary>
+    /// <summary>Joins each point to the next, and the last to the first.</summary>
     /// <param name="points">The points in hull order.</param>
     /// <returns>The lazily evaluated closed hull edges.</returns>
     private static IEnumerable<Edge3D> EnumerateHullEdges(IEnumerable<Coordinates3d> points)
     {
-        using var left = points.GetEnumerator();
-        var hasLeft = left.MoveNext();
-        if (!hasLeft)
+        using var remaining = points.GetEnumerator();
+        if (!remaining.MoveNext())
         {
             yield break;
         }
 
-        using (var tail = points.GetEnumerator())
+        var first = remaining.Current;
+        var previous = first;
+        while (remaining.MoveNext())
         {
-            var skipped = tail.MoveNext();
-            while (hasLeft && skipped && tail.MoveNext())
-            {
-                yield return new Edge3D(0, left.Current, tail.Current);
-                hasLeft = left.MoveNext();
-            }
+            yield return new Edge3D(0, previous, remaining.Current);
+            previous = remaining.Current;
         }
 
-        if (!hasLeft)
-        {
-            yield break;
-        }
-
-        using var first = points.GetEnumerator();
-        if (!first.MoveNext())
-        {
-            yield break;
-        }
-
-        yield return new Edge3D(0, left.Current, first.Current);
-        _ = left.MoveNext();
-    }
-
-    /// <summary>Throws when a public method receives a null reference.</summary>
-    /// <typeparam name="T">The validated reference type.</typeparam>
-    /// <param name="value">The value to validate.</param>
-    /// <param name="parameterName">The public parameter name.</param>
-    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
-    private static void ValidateNotNull<T>(T value, string parameterName)
-    {
-        if (value is not null)
-        {
-            return;
-        }
-
-        throw new ArgumentNullException(parameterName);
+        yield return new Edge3D(0, previous, first);
     }
 
     /// <summary>Copies the linked hull into traversal order.</summary>
@@ -1145,7 +1115,7 @@ public class Delaunator
     {
         foreach (var edge in edges)
         {
-            yield return Points[edge];
+            yield return Points[Triangles[edge]];
         }
     }
 

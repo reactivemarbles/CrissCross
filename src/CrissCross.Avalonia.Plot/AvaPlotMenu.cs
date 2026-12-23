@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -19,7 +19,6 @@ using CrissCross.Plot.IO;
 using AvaPixelFormat = Avalonia.Platform.PixelFormat;
 using PlotImage = CrissCross.Plot.Image;
 using PlotModel = CrissCross.Plot.Plot;
-using PlotPixelFormat = CrissCross.Plot.PixelFormat;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.Plot;
@@ -52,7 +51,7 @@ public class AvaPlotMenu : IPlotMenu
     /// <param name="avaPlot">The control that owns the menu.</param>
     public AvaPlotMenu(AvaPlot avaPlot)
     {
-        ArgumentNullException.ThrowIfNull(avaPlot);
+        ArgumentExceptionHelper.ThrowIfNull(avaPlot);
         _control = avaPlot;
         Reset();
     }
@@ -139,7 +138,7 @@ public class AvaPlotMenu : IPlotMenu
     /// <inheritdoc/>
     public void Add(string label, Action<PlotModel> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
+        ArgumentExceptionHelper.ThrowIfNull(action);
         ContextMenuItems.Add(new() { Label = label, OnInvoke = action });
     }
 
@@ -192,29 +191,22 @@ public class AvaPlotMenu : IPlotMenu
         var renderSize = plot.RenderManager.LastRender.FigureRect.Size;
         using var image = plot.GetImage((int)renderSize.Width, (int)renderSize.Height);
         var bytes = image.GetImageBytes(ImageFormat.Bmp);
-        var pixelFormat = image.PixelFormat == PlotPixelFormat.Bgra8888
-            ? AvaPixelFormat.Bgra8888
-            : AvaPixelFormat.Rgba8888;
-        var alphaFormat = image.AlphaType switch
-        {
-            AlphaType.Opaque => AlphaFormat.Opaque,
-            AlphaType.Premultiplied => AlphaFormat.Premul,
-            _ => AlphaFormat.Unpremul,
-        };
 
         var pixels = Marshal.AllocHGlobal(bytes.Length - BitmapHeader.FileHeaderSize);
         try
         {
             Marshal.Copy(bytes, BitmapHeader.FileHeaderSize, pixels, bytes.Length - BitmapHeader.FileHeaderSize);
+
+            // Plot bitmaps are always blue first with premultiplied alpha, whatever the image itself uses.
+            // The clipboard reads the picture when something is pasted, so it must not be disposed here.
             Bitmap bitmap = new(
-                pixelFormat,
-                alphaFormat,
+                AvaPixelFormat.Bgra8888,
+                AlphaFormat.Premul,
                 pixels,
                 new((int)renderSize.Width, (int)renderSize.Height),
                 global::Avalonia.Vector.Zero,
                 image.Width * BytesPerPixel);
             await clipboard.SetValueAsync(DataFormat.Bitmap, bitmap);
-            bitmap.Dispose();
         }
         finally
         {

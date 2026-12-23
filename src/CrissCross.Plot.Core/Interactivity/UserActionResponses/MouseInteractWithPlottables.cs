@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Interactivity.UserActionResponses;
 
@@ -54,6 +54,13 @@ public class MouseInteractWithPlottables(MouseButton button) : IUserActionRespon
         UpdateHoveredHandle(plotControl, userActions);
         return ResponseInfo.NoActionRequired;
     }
+
+    /// <summary>Compares two handles by the part they hold, because an item can make a new handle each time it is asked.</summary>
+    /// <param name="first">The first handle.</param>
+    /// <param name="second">The second handle.</param>
+    /// <returns>Whether they hold the same part, or both hold nothing.</returns>
+    private static bool IsSameHandle(InteractiveHandle? first, InteractiveHandle? second) =>
+        first?.Parent == second?.Parent && first?.Index == second?.Index;
 
     /// <summary>Releases the active handle when its initiating button is released.</summary>
     /// <param name="userActions">The current user action.</param>
@@ -152,7 +159,7 @@ public class MouseInteractWithPlottables(MouseButton button) : IUserActionRespon
         }
 
         var hoveredHandle = plot.GetInteractiveHandle(mouseAction.Pixel.X, mouseAction.Pixel.Y);
-        if (hoveredHandle == _hoveredHandle)
+        if (IsSameHandle(hoveredHandle, _hoveredHandle))
         {
             return;
         }

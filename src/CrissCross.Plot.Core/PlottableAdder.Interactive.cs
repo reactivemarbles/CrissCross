@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.DataSources;
@@ -18,7 +18,7 @@ public partial class PlottableAdder
     {
         InteractiveHorizontalLine plottable = new() { Y = y };
         plottable.LineStyle.Color = GetNextColor();
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -31,7 +31,7 @@ public partial class PlottableAdder
     {
         InteractiveHorizontalLineSegment plottable = new() { X1 = x1, X2 = x2, Y = y, };
         plottable.LineStyle.Color = GetNextColor();
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -44,7 +44,7 @@ public partial class PlottableAdder
         InteractiveHorizontalSpan plottable = new() { X1 = x1, X2 = x2 };
         plottable.LineStyle.Color = GetNextColor();
         plottable.FillStyle.Color = plottable.LineStyle.Color.WithOpacity(InteractiveFillOpacity);
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -54,7 +54,7 @@ public partial class PlottableAdder
     public InteractiveLineSegment InteractiveLineSegment(CoordinateLine line)
     {
         InteractiveLineSegment plottable = new() { Line = line, Color = GetNextColor(), };
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -65,7 +65,7 @@ public partial class PlottableAdder
     {
         InteractiveMarker plottable = new() { Point = point };
         plottable.MarkerStyle.MarkerColor = GetNextColor();
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -77,7 +77,7 @@ public partial class PlottableAdder
         InteractiveRectangle plottable = new() { Rect = rect };
         plottable.LineStyle.Color = GetNextColor();
         plottable.FillStyle.Color = plottable.LineStyle.Color.WithAlpha(InteractiveFillOpacity);
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -87,7 +87,7 @@ public partial class PlottableAdder
     public InteractiveTrendLine InteractiveTrendLine(CoordinateLine line)
     {
         InteractiveTrendLine plottable = new() { Line = line, Color = GetNextColor(), };
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -100,7 +100,7 @@ public partial class PlottableAdder
         plottable.LineStyle.Color = GetNextColor();
         plottable.LabelBackgroundColor = plottable.LineStyle.Color;
         plottable.LabelFontColor = Colors.White;
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -113,7 +113,7 @@ public partial class PlottableAdder
     {
         InteractiveVerticalLineSegment plottable = new() { X = x, Y1 = y1, Y2 = y2, };
         plottable.LineStyle.Color = GetNextColor();
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -126,7 +126,7 @@ public partial class PlottableAdder
         InteractiveVerticalSpan plottable = new() { Y1 = y1, Y2 = y2 };
         plottable.LineStyle.Color = GetNextColor();
         plottable.FillStyle.Color = plottable.LineStyle.Color.WithOpacity(InteractiveFillOpacity);
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -135,7 +135,7 @@ public partial class PlottableAdder
     public Legend Legend()
     {
         Legend legend = new(Plot) { IsVisible = true };
-        Plot.PlottableList.Add(legend);
+        Plot.Attach(legend);
         return legend;
     }
 
@@ -150,7 +150,7 @@ public partial class PlottableAdder
         lp.LineStyle.Color = GetNextColor();
         lp.MarkerStyle.FillColor = lp.LineStyle.Color;
 
-        Plot.PlottableList.Add(lp);
+        Plot.Attach(lp);
 
         return lp;
     }
@@ -204,7 +204,7 @@ public partial class PlottableAdder
     public LollipopPlot Lollipop(IEnumerable<Coordinates> coordinates)
     {
         LollipopPlot plottable = new(coordinates) { Color = GetNextColor() };
-        Plot.PlottableList.Add(plottable);
+        Plot.Attach(plottable);
         return plottable;
     }
 
@@ -220,7 +220,7 @@ public partial class PlottableAdder
     {
         Marker mp = new() { MarkerShape = shape, MarkerSize = size, Color = color ?? GetNextColor(), Location = new(x, y), };
 
-        Plot.PlottableList.Add(mp);
+        Plot.Attach(mp);
 
         return mp;
     }
@@ -249,7 +249,7 @@ public partial class PlottableAdder
 
         Plottables.Markers mp = new(ss) { MarkerShape = shape, MarkerSize = size, Color = color ?? GetNextColor() };
 
-        Plot.PlottableList.Add(mp);
+        Plot.Attach(mp);
 
         return mp;
     }
@@ -267,7 +267,7 @@ public partial class PlottableAdder
 
         Plottables.Markers mp = new(ss) { MarkerShape = shape, MarkerSize = size, Color = color ?? GetNextColor() };
 
-        Plot.PlottableList.Add(mp);
+        Plot.Attach(mp);
 
         return mp;
     }
@@ -285,7 +285,7 @@ public partial class PlottableAdder
 
         Plottables.Markers mp = new(ss) { MarkerShape = shape, MarkerSize = size, Color = color ?? GetNextColor() };
 
-        Plot.PlottableList.Add(mp);
+        Plot.Attach(mp);
 
         return mp;
     }
@@ -306,7 +306,7 @@ public partial class PlottableAdder
 
         Plottables.Markers mp = new(ss) { MarkerShape = shape, MarkerSize = size, Color = color ?? GetNextColor() };
 
-        Plot.PlottableList.Add(mp);
+        Plot.Attach(mp);
 
         return mp;
     }
@@ -327,7 +327,7 @@ public partial class PlottableAdder
 
         Plottables.Markers mp = new(ss) { MarkerShape = shape, MarkerSize = size, Color = color ?? GetNextColor() };
 
-        Plot.PlottableList.Add(mp);
+        Plot.Attach(mp);
 
         return mp;
     }

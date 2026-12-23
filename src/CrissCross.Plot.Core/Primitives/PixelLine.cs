@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -111,14 +111,15 @@ public readonly struct PixelLine : IEquatable<PixelLine>
     /// <returns>A textual representation of the line.</returns>
     public override string ToString() => $"PixelLine from ({X1}, {Y1}) to ({X2}, {Y2})";
 
-    /// <summary>Moves the line backward along its direction.</summary>
+    /// <summary>Moves the line backward, from its second point towards its first. A line with no length does not move.</summary>
     /// <param name="distance">The distance to move.</param>
     /// <returns>The translated line.</returns>
     public PixelLine BackedUpBy(float distance)
     {
-        var deltaX = distance * (float)Math.Cos(SlopeRadians);
-        var deltaY = distance * (float)Math.Sin(SlopeRadians);
-        return WithDelta(deltaX, deltaY);
+        var length = Length;
+        return length > 0
+            ? WithDelta(-distance * XSpan / length, -distance * YSpan / length)
+            : this;
     }
 
     /// <summary>Creates a translated copy of this line.</summary>
@@ -127,11 +128,11 @@ public readonly struct PixelLine : IEquatable<PixelLine>
     /// <returns>The translated line.</returns>
     public PixelLine WithDelta(float dx, float dy) => new(X1 + dx, Y1 + dy, X2 + dx, Y2 + dy);
 
-    /// <summary>Returns the X position on the line at the given Y.</summary>
+    /// <summary>Returns the X position on the line at the given Y. A horizontal line has no single position, so the result is not a real number.</summary>
     /// <param name="y">The Y coordinate at which to evaluate the line.</param>
     /// <returns>The corresponding X coordinate.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional default is part of the existing public API.")]
-    public float X(float y = 0) => X1 - ((Y1 - y) * Slope);
+    public float X(float y = 0) => X1 + ((y - Y1) * XSpan / YSpan);
 
     /// <summary>Returns the Y position on the line at the given X.</summary>
     /// <param name="x">The X coordinate at which to evaluate the line.</param>

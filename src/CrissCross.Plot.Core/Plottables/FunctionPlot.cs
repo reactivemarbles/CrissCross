@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -40,7 +40,7 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
     public double MinX
     {
         get => double.IsInfinity(Source.RangeX.Min)
-            ? Axes.XAxis.Min
+            ? Math.Min(Axes.XAxis.Min, Axes.XAxis.Max)
             : Source.RangeX.Min;
         set => Source.RangeX = new(value, Source.RangeX.Max);
     }
@@ -49,7 +49,7 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
     public double MaxX
     {
         get => double.IsInfinity(Source.RangeX.Max)
-            ? Axes.XAxis.Max
+            ? Math.Max(Axes.XAxis.Min, Axes.XAxis.Max)
             : Source.RangeX.Max;
         set => Source.RangeX = new(Source.RangeX.Min, value);
     }
@@ -90,17 +90,42 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        var unitsPerPixel = Axes.XAxis.GetCoordinateDistance(1, rp.DataRect);
-        var max = double.MinValue;
-        var min = double.MaxValue;
+        LastRenderHorizontalSpan = Axes.XAxis.Range.ToCoordinateRange;
+        var unitsPerPixel = Math.Abs(Axes.XAxis.GetCoordinateDistance(1, rp.DataRect));
+        var minX = Math.Max(MinX, Math.Min(Axes.XAxis.Min, Axes.XAxis.Max));
+        var maxX = Math.Min(MaxX, Math.Max(Axes.XAxis.Min, Axes.XAxis.Max));
+        if (minX > maxX || !(unitsPerPixel > 0))
+        {
+            return;
+        }
 
         using SKPathBuilder builder = new();
-        var penIsDown = false;
-        var minX = Math.Max(MinX, Axes.XAxis.Min);
-        var maxX = Math.Min(MaxX, Axes.XAxis.Max);
+        AddVisiblePart(builder, minX, maxX, unitsPerPixel);
+        using var path = builder.Detach();
+        Drawing.DrawPath(rp.Canvas, rp.Paint, path, LineStyle);
+    }
 
-        for (double x = minX; x <= maxX; x += unitsPerPixel)
+    /// <summary>Determines whether the specified value is finite.</summary>
+    /// <param name="x">The value to inspect.</param>
+    /// <returns><see langword="true"/> when finite; otherwise, <see langword="false"/>.</returns>
+    private static bool IsFinite(double x) => !(double.IsInfinity(x) || double.IsNaN(x));
+
+    /// <summary>Adds the visible part of the function to a path, and widens the observed range to fit it.</summary>
+    /// <param name="builder">The path.</param>
+    /// <param name="minX">The first x-coordinate.</param>
+    /// <param name="maxX">The last x-coordinate.</param>
+    /// <param name="unitsPerPixel">The distance between samples.</param>
+    private void AddVisiblePart(SKPathBuilder builder, double minX, double maxX, double unitsPerPixel)
+    {
+        var max = double.NegativeInfinity;
+        var min = double.PositiveInfinity;
+        var penIsDown = false;
+
+        // Counting the steps ends the loop even when one step is too small to change a large coordinate.
+        var steps = (int)Math.Ceiling((maxX - minX) / unitsPerPixel);
+        for (var i = 0; i <= steps; i++)
         {
+            var x = Math.Min(minX + (i * unitsPerPixel), maxX);
             var y = Source.Get(x);
             if (!IsFinite(y))
             {
@@ -123,29 +148,15 @@ public class FunctionPlot(IFunctionSource source) : IPlottable, IHasLine, IHasLe
             }
         }
 
-        using var path = builder.Detach();
-        Drawing.DrawPath(rp.Canvas, rp.Paint, path, LineStyle);
-
-        if (min <= max)
+        if (min > max)
         {
-            if (min < MaxObservedRangeY.Min)
-            {
-                MaxObservedRangeY = MaxObservedRangeY.Expanded(min);
-            }
-
-            if (max > MaxObservedRangeY.Max)
-            {
-                MaxObservedRangeY = MaxObservedRangeY.Expanded(max);
-            }
+            return;
         }
 
-        LastRenderHorizontalSpan = Axes.XAxis.Range.ToCoordinateRange;
+        MaxObservedRangeY = MaxObservedRangeY == CoordinateRange.NotSet
+            ? new(min, max)
+            : MaxObservedRangeY.Expanded(min).Expanded(max);
     }
-
-    /// <summary>Determines whether the specified value is finite.</summary>
-    /// <param name="x">The value to inspect.</param>
-    /// <returns><see langword="true"/> when finite; otherwise, <see langword="false"/>.</returns>
-    private static bool IsFinite(double x) => !(double.IsInfinity(x) || double.IsNaN(x));
 
     /// <summary>Contains default values for an unobserved function range.</summary>
     private static class Constants

@@ -24,7 +24,7 @@
         <Setter Property="Padding" Value="8,4" />
         <Setter Property="Template">
             <ControlTemplate>
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Background="Transparent">
                     <ContentPresenter Name="PART_ContentPresenter"
                                       Content="{TemplateBinding Content}"
                                       Padding="{TemplateBinding Padding}"

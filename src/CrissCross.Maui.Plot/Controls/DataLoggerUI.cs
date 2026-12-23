@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -231,7 +231,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     }
 
     /// <summary>Subscribes to data and appends each batch of values to the data logger, removing the oldest points above the limit.
-    /// Values are still added while the chart settings are paused, but the plot is not refreshed.</summary>
+    /// Batches that arrive while the chart settings are paused are dropped.</summary>
     /// <param name="observable">
     /// The data source. Items need a name, at least one value and an <c>NPoints</c> above 0. The limit is capped at 100,000,000 points.
     /// </param>
@@ -245,6 +245,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeSynchronized(Plot.Plot, d =>
             {
+                if (ChartSettings.IsPaused)
+                {
+                    return;
+                }
+
                 var (valueList, nPoints) = d;
                 var count = valueList.Count;
 
@@ -278,12 +283,6 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
                 }
 
                 PlotLine.ManageAxisLimits = false;
-
-                if (ChartSettings.IsPaused)
-                {
-                    return;
-                }
-
                 Plot.Refresh();
             })
             .DisposeWith(Disposables);

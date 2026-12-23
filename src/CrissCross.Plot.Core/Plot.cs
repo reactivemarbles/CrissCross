@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.Grids;
@@ -12,6 +12,9 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("Plot: {PlottableList}")]
 public class Plot : IDisposable
 {
+    /// <summary>The lock shared by drawing, user input and edits. It is public through <see cref="Sync"/>.</summary>
+    private readonly object _sync = new();
+
     /// <summary>Initializes a new instance of the <see cref="Plot"/> class.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
@@ -35,6 +38,8 @@ public class Plot : IDisposable
     public BackgroundStyle DataBackground { get; set; } = new() { Color = Colors.Transparent };
 
     /// <summary>Gets the plottables in their rendering order.</summary>
+    /// <remarks>Lock <see cref="Sync"/> before changing this list directly. <see cref="Add"/>, <c>Remove</c>, <c>Clear</c> and the
+    /// <c>Move</c> methods take that lock themselves.</remarks>
     public List<IPlottable> PlottableList { get; } = [];
 
     /// <summary>Gets the helper used to add plottables to this plot.</summary>
@@ -70,6 +75,7 @@ public class Plot : IDisposable
         "SST2310",
         Justification = "This obsolete member is retained to preserve the published public API.")]
     [Obsolete("This class is deprecated. Use SetStyle() and GetStyle(). See the ScottPlot Cookbook for details.", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public PlotStyler Style { get; } = new();
 
     /// <summary>Gets the font styler for this plot.</summary>
@@ -85,8 +91,9 @@ public class Plot : IDisposable
     public IPlottable Benchmark { get; set; } = new Plottables.Benchmark();
 
     /// <summary>Gets the synchronization object used by rendering operations.</summary>
-    /// <remarks>Code that edits plot state can lock this object to avoid rendering inconsistent state.</remarks>
-    public object Sync { get; } = new();
+    /// <remarks>Lock this object to make several edits appear in one drawing, or to edit a plot from another thread.
+    /// A thread that already holds the lock can take it again. Do not wait for another thread while holding it.</remarks>
+    public object Sync => _sync;
 
     /// <summary>Gets or sets the interactive control associated with this plot, if any.</summary>
     public IPlotControl? PlotControl { get; set; }
@@ -115,6 +122,7 @@ public class Plot : IDisposable
         Justification = "This obsolete public method is retained to preserve the published API; changing it to a property would break compatibility.")]
     [Obsolete("This method is deprecated. Access Plot.Grid instead.", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1204", Justification = "This obsolete static method is kept with the method group after construction and properties.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public static DefaultGrid GetDefaultGrid() => null!;
 
     /// <summary>Disposes the resources owned by this plot.</summary>
@@ -282,7 +290,13 @@ public class Plot : IDisposable
     /// <returns>The panel at the pixel, or <see langword="null"/> when no matching panel contains it.</returns>
     public IPanel? GetPanel(Pixel pixel, bool axesOnly)
     {
-        var dataRect = RenderManager.LastRender.Layout.DataRect;
+        var layout = RenderManager.LastRender.Layout;
+        if (layout.PanelSizes is null)
+        {
+            // Nothing has been drawn yet, so nothing has a place.
+            return null;
+        }
+
         using var paint = Paint.NewDisposablePaint();
         var panels = Axes.GetPanels();
 
@@ -290,14 +304,14 @@ public class Plot : IDisposable
         for (int panelIndex = panels.Length - 1; panelIndex >= 0; panelIndex--)
         {
             var panel = panels[panelIndex];
-            if (axesOnly && panel is not IAxis)
+
+            // A panel added since the last drawing has no size.
+            if ((axesOnly && panel is not IAxis) || !layout.PanelSizes.TryGetValue(panel, out var axisPanelSize))
             {
                 continue;
             }
 
-            var axisPanelSize = RenderManager.LastRender.Layout.PanelSizes[panel];
-            var axisPanelOffset = RenderManager.LastRender.Layout.PanelOffsets[panel];
-            var axisRect = panel.GetPanelRect(dataRect, axisPanelSize, axisPanelOffset, paint);
+            var axisRect = panel.GetPanelRect(layout.DataRect, axisPanelSize, layout.PanelOffsets[panel], paint);
             if (axisRect.Contains(pixel))
             {
                 return panel;
@@ -354,6 +368,7 @@ public class Plot : IDisposable
         "SST2309",
         Justification = "This obsolete signature retains its optional defaults for source compatibility.")]
     [Obsolete("Call GetImage() to create a new image, RenderInMemory() to force a render for layout purposes, or Render() to render onto an existing SkiaSharp surface or canvas.", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public void Render(int width = 400, int height = 300) { }
 
     /// <summary>Renders the plot onto an existing canvas with the specified dimensions.</summary>
@@ -369,13 +384,9 @@ public class Plot : IDisposable
     /// <summary>Renders the plot onto an existing canvas inside the specified rectangle.</summary>
     /// <param name="canvas">The destination canvas.</param>
     /// <param name="rect">The area of the canvas to render into.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1901",
-        Justification = "Locking this public synchronization object preserves the documented contract for callers that coordinate plot edits with rendering.")]
     public void Render(SKCanvas canvas, PixelRect rect)
     {
-        lock (Sync)
+        lock (_sync)
         {
             RenderManager.Render(canvas, rect);
         }
@@ -432,6 +443,7 @@ public class Plot : IDisposable
         "SST2310",
         Justification = "This obsolete member is retained to preserve the published public API.")]
     [Obsolete("This method is deprecated. Use GetPngHtml() or GetSvgHtml()", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public string GetImageHtml(int width, int height) => GetPngHtml(width, height);
 
     /// <summary>Renders the plot as a PNG and returns an HTML <c>img</c> element containing its Base64 data.</summary>
@@ -521,29 +533,23 @@ public class Plot : IDisposable
     {
         var xml = GetSvgXml(width, height);
         File.WriteAllText(filePath, xml);
-        return new SavedImageInfo(filePath, xml.Length).WithRenderDetails(RenderManager.LastRender);
+        return new SavedImageInfo(filePath, Encoding.UTF8.GetByteCount(xml)).WithRenderDetails(RenderManager.LastRender);
     }
 
     /// <summary>Renders the plot and returns its SVG markup.</summary>
     /// <param name="width">The SVG width in pixels.</param>
     /// <param name="height">The SVG height in pixels.</param>
     /// <returns>The rendered SVG document.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1901",
-        Justification = "Locking this public synchronization object preserves the documented contract for callers that coordinate plot edits with rendering.")]
     public string GetSvgXml(int width, int height)
     {
         RenderInMemory(width, height);
-        using SvgImage svgImage = new(width, height);
-        lock (Sync)
+        lock (_sync)
         {
             var originalClearState = RenderManager.ClearCanvasBeforeEachRender;
             try
             {
                 RenderManager.ClearCanvasBeforeEachRender = false;
-                Render(svgImage.Canvas, width, height);
-                return svgImage.GetXml();
+                return SvgImage.Draw(width, height, canvas => Render(canvas, width, height));
             }
             finally
             {
@@ -654,9 +660,12 @@ public class Plot : IDisposable
     /// <param name="plottable">The plottable to remove.</param>
     public void Remove(IPlottable plottable)
     {
-        while (PlottableList.Contains(plottable))
+        lock (_sync)
         {
-            _ = PlottableList.Remove(plottable);
+            while (PlottableList.Contains(plottable))
+            {
+                _ = PlottableList.Remove(plottable);
+            }
         }
     }
 
@@ -674,11 +683,14 @@ public class Plot : IDisposable
     /// <param name="plotType">The exact runtime type to remove.</param>
     public void Remove(Type plotType)
     {
-        for (int index = PlottableList.Count - 1; index >= 0; index--)
+        lock (_sync)
         {
-            if (PlottableList[index].GetType() == plotType)
+            for (int index = PlottableList.Count - 1; index >= 0; index--)
             {
-                PlottableList.RemoveAt(index);
+                if (PlottableList[index].GetType() == plotType)
+                {
+                    PlottableList.RemoveAt(index);
+                }
             }
         }
     }
@@ -690,7 +702,13 @@ public class Plot : IDisposable
         "SST2307",
         Justification = "This generic API is retained for existing callers and provides the established type-filtering call shape.")]
     public void Remove<T>()
-        where T : IPlottable => _ = PlottableList.RemoveAll(static x => x is T);
+        where T : IPlottable
+    {
+        lock (_sync)
+        {
+            _ = PlottableList.RemoveAll(static x => x is T);
+        }
+    }
 
     /// <summary>Removes plottables of the specified type that satisfy a predicate.</summary>
     /// <typeparam name="T">The plottable type to examine.</typeparam>
@@ -699,17 +717,20 @@ public class Plot : IDisposable
         where T : IPlottable
     {
         List<T> toRemove = [];
-        foreach (var plottable in PlottableList)
+        lock (_sync)
         {
-            if (plottable is T typedPlottable && predicate(typedPlottable))
+            foreach (var plottable in PlottableList)
             {
-                toRemove.Add(typedPlottable);
+                if (plottable is T typedPlottable && predicate(typedPlottable))
+                {
+                    toRemove.Add(typedPlottable);
+                }
             }
-        }
 
-        foreach (var plottable in toRemove)
-        {
-            _ = PlottableList.Remove(plottable);
+            foreach (var plottable in toRemove)
+            {
+                _ = PlottableList.Remove(plottable);
+            }
         }
     }
 
@@ -727,30 +748,34 @@ public class Plot : IDisposable
     /// <param name="plottable">The plottable to move.</param>
     public void MoveToFront(IPlottable plottable)
     {
-        var index = PlottableList.IndexOf(plottable);
-
-        if (index < 0)
+        lock (_sync)
         {
-            return;
-        }
+            var index = PlottableList.IndexOf(plottable);
+            if (index < 0)
+            {
+                return;
+            }
 
-        PlottableList.RemoveAt(index);
-        PlottableList.Add(plottable);
+            PlottableList.RemoveAt(index);
+            PlottableList.Add(plottable);
+        }
     }
 
     /// <summary>Moves the specified plottable to the start of the list so it renders first.</summary>
     /// <param name="plottable">The plottable to move.</param>
     public void MoveToBack(IPlottable plottable)
     {
-        var index = PlottableList.IndexOf(plottable);
-
-        if (index < 0)
+        lock (_sync)
         {
-            return;
-        }
+            var index = PlottableList.IndexOf(plottable);
+            if (index < 0)
+            {
+                return;
+            }
 
-        PlottableList.RemoveAt(index);
-        PlottableList.Insert(0, plottable);
+            PlottableList.RemoveAt(index);
+            PlottableList.Insert(0, plottable);
+        }
     }
 
     /// <summary>Disable visibility for all axes and grids.</summary>
@@ -851,8 +876,13 @@ public class Plot : IDisposable
     }
 
     /// <summary>Removes all plottables from the plot.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Clear() => PlottableList.Clear();
+    public void Clear()
+    {
+        lock (_sync)
+        {
+            PlottableList.Clear();
+        }
+    }
 
     /// <summary>Removes all plottables assignable to the specified type.</summary>
     /// <typeparam name="T">The plottable type to remove.</typeparam>
@@ -956,6 +986,26 @@ public class Plot : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1201", Justification = "This internal helper follows the public members to satisfy accessibility ordering.")]
     internal float ScaleFactorF { get; private set; } = 1.0F;
 
+    /// <summary>Adds a plottable to the end of the rendering order, without overlapping a drawing in progress.</summary>
+    /// <param name="plottable">The plottable to add.</param>
+    internal void Attach(IPlottable plottable)
+    {
+        lock (_sync)
+        {
+            PlottableList.Add(plottable);
+        }
+    }
+
+    /// <summary>Adds a plottable to the start of the rendering order, so it is drawn behind the others.</summary>
+    /// <param name="plottable">The plottable to add.</param>
+    internal void AttachBehind(IPlottable plottable)
+    {
+        lock (_sync)
+        {
+            PlottableList.Insert(0, plottable);
+        }
+    }
+
     /// <summary>Disposes the managed resources owned by this plot.</summary>
     /// <param name="disposing"><see langword="true"/> to dispose managed resources.</param>
     protected virtual void Dispose(bool disposing)
@@ -965,17 +1015,20 @@ public class Plot : IDisposable
             return;
         }
 
-        DataBackground?.Dispose();
-        FigureBackground?.Dispose();
-
-        foreach (var plottable in PlottableList)
+        lock (_sync)
         {
-            if (plottable is IDisposable disposablePlottable)
-            {
-                disposablePlottable.Dispose();
-            }
-        }
+            DataBackground?.Dispose();
+            FigureBackground?.Dispose();
 
-        PlottableList.Clear();
+            foreach (var plottable in PlottableList)
+            {
+                if (plottable is IDisposable disposablePlottable)
+                {
+                    disposablePlottable.Dispose();
+                }
+            }
+
+            PlottableList.Clear();
+        }
     }
 }

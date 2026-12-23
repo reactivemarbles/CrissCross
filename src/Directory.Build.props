@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Authors>Chris Pulman</Authors>
-    <Description>A Reactive Navigation Framework for ReactiveUI</Description>
-    <Copyright>Copyright © https://github.com/ChrisPulman $([System.DateTime]::Now.ToString(yyyy))</Copyright>
+    <Authors>ReactiveUI and Contributors</Authors>
+    <Owners>glennawatson;chrispulman</Owners>
+    <Description>View model navigation, themed controls and live charts for ReactiveUI apps on WPF, WinForms, WinUI, Avalonia and MAUI.</Description>
+    <Copyright>Copyright (c) ReactiveUI and Contributors</Copyright>
     <IsTestProject>$(MSBuildProjectName.EndsWith('.Tests'))</IsTestProject>
+    <IsBenchmarkProject>$(MSBuildProjectName.Contains('Benchmark'))</IsBenchmarkProject>
+    <IsShippingProject Condition="!$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)tests')) and !$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)benchmarks')) and !$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)examples'))">true</IsShippingProject>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <LangVersion>preview</LangVersion>
-    <Configuration>$(TargetFramework)</Configuration>
-    <Company>ChrisPulman</Company>
+    <LangVersion>latest</LangVersion>
+    <Company>ReactiveUI and Contributors</Company>
     <Nullable>enable</Nullable>
     <PackageIcon>CrissCrossLogo_500.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Compatability with Net 10 / 11 and net472 / net48 / net481</PackageReleaseNotes>
-    <PackageTags>ReactiveUI;Navigation;wpf;avalonia;winforms;maui;xamforms;webview2;rx;reactive;extensions;observable;LINQ;net;netstandard</PackageTags>
+    <PackageReleaseNotes>https://github.com/reactiveui/CrissCross/releases</PackageReleaseNotes>
+    <PackageTags>reactiveui;navigation;mvvm;wpf;winforms;winui;avalonia;maui;webview2;rx;reactive;charts;controls</PackageTags>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisLevel>latest</AnalysisLevel>
-    <PackageProjectUrl>https://github.com/reactivemarbles/CrissCross</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/reactivemarbles/CrissCross</RepositoryUrl>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <RunAnalyzers>true</RunAnalyzers>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);nullable;CS4014</WarningsAsErrors>
+    <PackageProjectUrl>https://github.com/reactiveui/CrissCross</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/reactiveui/CrissCross</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <!--https://devblogs.microsoft.com/dotnet/producing-packages-with-source-link/-->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
@@ -84,6 +90,8 @@
 
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <!-- The packages for every target framework do not fit on the C: drive of GitHub's Windows runners, which holds the default folder. -->
+    <RestorePackagesPath Condition="'$(RUNNER_TEMP)' != ''">$([System.IO.Path]::Combine('$(RUNNER_TEMP)', 'nuget-packages'))</RestorePackagesPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
     <IsPackable>false</IsPackable>
@@ -93,9 +101,23 @@
     <EnableVSTestReferences>false</EnableVSTestReferences>
   </PropertyGroup>
 
-  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+  <!-- The compact names hold control characters, which the Cobertura coverage report cannot store. -->
+  <PropertyGroup>
+    <AvaloniaXamlIlCompactHelperNames>false</AvaloniaXamlIlCompactHelperNames>
+  </PropertyGroup>
+
+  <!-- Runtime async is runtime-native on CoreCLR. Mono-based Android and Apple targets keep the compiler state machine. -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0')) and ('$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == '' or '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'windows')">
     <Features>$(Features);runtime-async=on</Features>
   </PropertyGroup>
+
+  <!-- Lock binds to System.Threading.Lock on modern .NET and to a plain object on .NET Framework, where lock falls back to Monitor. -->
+  <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <Using Include="System.Threading.Lock" Alias="Lock" />
+  </ItemGroup>
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <Using Include="System.Object" Alias="Lock" />
+  </ItemGroup>
   
   <!-- AOT Compatibility Settings for non-test, non-WPF projects on modern .NET -->
   <PropertyGroup Condition="$(MSBuildProjectName.Contains('WPF')) != 'true' and '$(IsTestProject)' != 'true' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
@@ -110,18 +132,17 @@
     <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
   </PropertyGroup>
 
-  <!-- MinVer (versioning) — replaces Nerdbank.GitVersioning. Floor at 3.4
-       so untagged builds produce 3.4.x-alpha.0.<height> until a v3.4.x
-       (or later) tag is reachable. -->
+  <!-- The version comes from the latest git tag. The floor only applies to a clone without tags. -->
   <PropertyGroup>
     <MinVerAutoIncrement>minor</MinVerAutoIncrement>
     <MinVerDefaultPreReleaseIdentifiers>alpha.0</MinVerDefaultPreReleaseIdentifiers>
     <MinVerTagPrefix>v</MinVerTagPrefix>
-    <MinVerMinimumMajorMinor>3.4</MinVerMinimumMajorMinor>
+    <MinVerMinimumMajorMinor>6.1</MinVerMinimumMajorMinor>
   </PropertyGroup>
   
   <ItemGroup Condition="$(IsTestProject)">
     <PackageReference Include="TUnit"/>
+    <PackageReference Include="CsCheck"/>
     <PackageReference Include="Microsoft.NET.Test.Sdk"/>
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/>
     <PackageReference Include="PublicApiGenerator"/>
@@ -171,4 +192,7 @@
     <Using Include="ReactiveUI.Primitives.Signals.Signal" Alias="Observable" />
     <Using Include="ReactiveUI.Primitives.Disposables.Scope" Alias="Disposable" />
   </ItemGroup>
+
+  <!-- Shipping libraries compile the .NET Framework polyfills and bind the throw-helper names on every target. -->
+  <Import Project="$(MSBuildThisFileDirectory)Polyfills\Polyfills.props" Condition="'$(IsShippingProject)' == 'true' and '$(MSBuildProjectName)' != 'CrissCross.WPF.UI.SymbolGenerator' and '$(MSBuildProjectName)' != 'CrissCross.SourceGenerators'" />
 </Project>

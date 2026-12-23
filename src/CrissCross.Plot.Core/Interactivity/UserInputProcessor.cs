@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -71,6 +71,7 @@ public class UserInputProcessor
         }
 
         plotControl.UserInputProcessor.KeyState.Reset();
+        plotControl.UserInputProcessor._primaryResponse = null;
     }
 
     /// <summary>Creates the default user action responses used at construction or reset.</summary>
@@ -245,6 +246,7 @@ public class UserInputProcessor
         // lock onto the sync object to prevent actions from being applied while a render is in progress
         lock (PlotControl.Plot.Sync)
         {
+            ForgetRemovedResponse();
             foreach (var response in UserActionResponses)
             {
                 if (_primaryResponse is not null && _primaryResponse != response)
@@ -271,5 +273,14 @@ public class UserInputProcessor
         }
 
         return refreshNeeded;
+    }
+
+    /// <summary>Lets the other responses run again after the active one is removed, as it can no longer give up its turn.</summary>
+    private void ForgetRemovedResponse()
+    {
+        if (_primaryResponse is not null && !UserActionResponses.Contains(_primaryResponse))
+        {
+            _primaryResponse = null;
+        }
     }
 }

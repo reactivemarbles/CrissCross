@@ -10,6 +10,57 @@
         <Setter Property="MinWidth" Value="400" />
         <Setter Property="MaxWidth" Value="600" />
         <Setter Property="WindowStartupLocation" Value="CenterOwner" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_TransparencyFallback" IsHitTestVisible="False" />
+                    <Border Background="{TemplateBinding Background}">
+                        <VisualLayerManager>
+                            <Grid RowDefinitions="Auto,*,Auto">
+                                <TextBlock Name="TitleText"
+                                           Margin="24,18,24,0"
+                                           FontSize="20"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           Text="{TemplateBinding Title}"
+                                           IsVisible="{TemplateBinding ShowTitle}" />
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  Grid.Row="1"
+                                                  Margin="24,12"
+                                                  TextWrapping="Wrap"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                <Border Grid.Row="2"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefault}"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="24,16">
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Right"
+                                                Spacing="8">
+                                        <Button Name="PART_PrimaryButton"
+                                                Content="{TemplateBinding PrimaryButtonText}"
+                                                IsDefault="True"
+                                                IsEnabled="{TemplateBinding IsPrimaryButtonEnabled}"
+                                                IsVisible="{Binding PrimaryButtonText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                MinWidth="100" />
+                                        <Button Name="PART_SecondaryButton"
+                                                Content="{TemplateBinding SecondaryButtonText}"
+                                                IsEnabled="{TemplateBinding IsSecondaryButtonEnabled}"
+                                                IsVisible="{Binding SecondaryButtonText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                MinWidth="100" />
+                                        <Button Name="PART_CloseButton"
+                                                Content="{TemplateBinding CloseButtonText}"
+                                                IsCancel="True"
+                                                IsVisible="{Binding CloseButtonText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                MinWidth="100" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </VisualLayerManager>
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
     </Style>
     
 </Styles>

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -82,12 +82,10 @@ public interface IViewModelRoutedViewHost : IActivatableView, IEnableLogger
     /// <param name="viewModel">The view model to navigate to.</param>
     /// <param name="contract">The navigation contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
-#if NET8_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires runtime type inspection.")]
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
-#endif
     void Navigate(IRxObject viewModel, string? contract, object? parameter);
 
     /// <summary>Navigates to a view model type known at compile time and clears history.</summary>
@@ -102,12 +100,10 @@ public interface IViewModelRoutedViewHost : IActivatableView, IEnableLogger
     /// <param name="viewModel">The view model to navigate to.</param>
     /// <param name="contract">The navigation contract.</param>
     /// <param name="parameter">The navigation parameter.</param>
-#if NET8_0_OR_GREATER
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires runtime type inspection.")]
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
-#endif
     void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter);
 
     /// <summary>Navigates the back.</summary>

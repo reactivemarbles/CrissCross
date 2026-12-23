@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 #if REACTIVELIST_REACTIVE
@@ -108,7 +108,7 @@ internal static class StreamExtensions
         /// <param name="count">The maximum number of bytes to read.</param>
         /// <param name="cancellationToken">Cancels a pending read.</param>
         /// <returns>A task that yields the number of bytes read. A read can return less than requested.</returns>
-#if NET472 || NET48 || NET481
+#if NETFRAMEWORK
         internal Task<int> ReadBufferAsync(
             byte[] buffer,
             int offset,
@@ -128,7 +128,7 @@ internal static class StreamExtensions
         /// <param name="count">The number of bytes to write.</param>
         /// <param name="cancellationToken">Cancels a pending write.</param>
         /// <returns>A task that completes when the range has been written.</returns>
-#if NET472 || NET48 || NET481
+#if NETFRAMEWORK
         internal Task WriteBufferAsync(
             byte[] buffer,
             int offset,

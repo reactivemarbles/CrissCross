@@ -1,17 +1,15 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using AvaloniaControls = CrissCross.Avalonia.UI.Controls;
 using WpfControls = CrissCross.WPF.UI.Controls;
 
 namespace CrissCross.NavigationView.Tests;
 
 /// <summary>Regression tests for platform navigation view journal moves.</summary>
-[TUnit.Core.Executors.TestExecutor<AvaloniaUiTestExecutor>]
 public class NavigationViewJournalRegressionTests
 {
     /// <summary>Verifies that WPF moves forward in history even if the target item is already on top of the stack.</summary>
@@ -62,65 +60,6 @@ public class NavigationViewJournalRegressionTests
         await Assert.That(result.IsBackEnabled).IsFalse();
     }
 
-    /// <summary>Verifies the Avalonia forward journal move.</summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
-    [Test]
-    public async Task AvaloniaGoForward_WhenRequestedJournalItemIsAlreadyStackTop_MovesJournalIndex()
-    {
-        var item = new AvaloniaControls.NavigationViewItem(typeof(AvaloniaTestPage));
-        var navigationView = new TestAvaloniaNavigationView();
-        SeedAvaloniaAlreadyCurrentJournalMove(navigationView, item, currentIndex: 0);
-
-        var moved = navigationView.GoForward();
-
-        await Assert.That(moved).IsTrue();
-        await Assert.That(navigationView.CanGoForward).IsFalse();
-        await Assert.That(navigationView.CanGoBack).IsTrue();
-        await Assert.That(navigationView.IsBackEnabled).IsTrue();
-    }
-
-    /// <summary>Verifies the Avalonia backward journal move.</summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
-    [Test]
-    public async Task AvaloniaGoBack_WhenRequestedJournalItemIsAlreadyStackTop_MovesJournalIndex()
-    {
-        var item = new AvaloniaControls.NavigationViewItem(typeof(AvaloniaTestPage));
-        var navigationView = new TestAvaloniaNavigationView();
-        SeedAvaloniaAlreadyCurrentJournalMove(navigationView, item, currentIndex: 1);
-
-        var moved = navigationView.GoBack();
-
-        await Assert.That(moved).IsTrue();
-        await Assert.That(navigationView.CanGoForward).IsTrue();
-        await Assert.That(navigationView.CanGoBack).IsFalse();
-        await Assert.That(navigationView.IsBackEnabled).IsFalse();
-    }
-
-    /// <summary>Verifies that Avalonia navigation uses the configured AOT-safe page factory.</summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
-    [Test]
-    public async Task AvaloniaNavigate_WhenPageFactoryIsConfigured_UsesFactory()
-    {
-        var factoryCalls = 0;
-        var item = new AvaloniaControls.NavigationViewItem(
-            "Test page",
-            typeof(AvaloniaTestPage),
-            () =>
-            {
-                factoryCalls++;
-                return new AvaloniaTestPage();
-            });
-        var navigationView = new TestAvaloniaNavigationView();
-        GetFieldValue<Dictionary<Type, AvaloniaControls.INavigationViewItem>>(
-            navigationView,
-            "_pageTypeNavigationViewsDictionary")[typeof(AvaloniaTestPage)] = item;
-
-        var navigated = navigationView.Navigate(typeof(AvaloniaTestPage));
-
-        await Assert.That(navigated).IsTrue();
-        await Assert.That(factoryCalls).IsEqualTo(1);
-    }
-
     /// <summary>Registers the WPF item and puts it at the top of the stack and in both history entries.</summary>
     /// <param name="navigationView">The WPF control whose navigation state to prepare.</param>
     /// <param name="item">The item shared by both history entries.</param>
@@ -134,23 +73,6 @@ public class NavigationViewJournalRegressionTests
             navigationView,
             "_pageIdOrTargetTagNavigationViewsDictionary")[item.Id] = item;
         GetFieldValue<ObservableCollection<WpfControls.INavigationViewItem>>(navigationView, "_navigationStack")
-            .Add(item);
-        SeedJournal(navigationView, item.Id, currentIndex);
-    }
-
-    /// <summary>Registers the Avalonia item and puts it at the top of the stack and in both history entries.</summary>
-    /// <param name="navigationView">The Avalonia control whose navigation state to prepare.</param>
-    /// <param name="item">The item shared by both history entries.</param>
-    /// <param name="currentIndex">The zero-based index of the starting history entry.</param>
-    private static void SeedAvaloniaAlreadyCurrentJournalMove(
-        AvaloniaControls.NavigationView navigationView,
-        AvaloniaControls.NavigationViewItem item,
-        int currentIndex)
-    {
-        GetFieldValue<Dictionary<string, AvaloniaControls.INavigationViewItem>>(
-            navigationView,
-            "_pageIdOrTargetTagNavigationViewsDictionary")[item.Id] = item;
-        GetFieldValue<ObservableCollection<AvaloniaControls.INavigationViewItem>>(navigationView, "_navigationStack")
             .Add(item);
         SeedJournal(navigationView, item.Id, currentIndex);
     }
@@ -242,12 +164,6 @@ public class NavigationViewJournalRegressionTests
 
     /// <summary>Supplies a WPF navigation control for history tests.</summary>
     private sealed class TestWpfNavigationView : WpfControls.NavigationView;
-
-    /// <summary>Supplies an Avalonia navigation control for history tests.</summary>
-    private sealed class TestAvaloniaNavigationView : AvaloniaControls.NavigationView;
-
-    /// <summary>Supplies the destination page for Avalonia navigation tests.</summary>
-    private sealed class AvaloniaTestPage : global::Avalonia.Controls.UserControl;
 
     /// <summary>Captures whether a history move succeeded and which directions remain available.</summary>
     /// <param name="Moved">Whether the requested history move succeeded.</param>

@@ -1,11 +1,10 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using CrissCross.Plot;
 using CrissCross.Plot.NamedColors;
 using CrissCross.Plot.Statistics;
-using SkiaSharp;
 
 namespace CrissCross.Avalonia.Plot.Tests;
 
@@ -95,7 +94,7 @@ public sealed class RectangularGridTests
         await Assert.That(Descriptive.NanVariance(source)).IsEqualTo(1);
     }
 
-    /// <summary>Checks nonsquare image shape and the existing RGB channel ordering.</summary>
+    /// <summary>Checks an image keeps its shape, and gives back its colors whatever byte order the platform uses.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
     public async Task ImagePixelsKeepTheirShapeAndChannelOrder()
@@ -112,18 +111,10 @@ public sealed class RectangularGridTests
         var color = WebColors.CornflowerBlue;
         colors[0, 1] = color;
         using var colorImage = new Image(colors);
-        using var bitmap = new SKBitmap(new SKImageInfo(SampleColumns, 1, SKColorType.Rgba8888, SKAlphaType.Premul));
-        bitmap.SetPixel(1, 0, color.ToSKColor());
-        using var nativeImage = SKImage.FromBitmap(bitmap);
-        using var nativeBitmap = SKBitmap.FromImage(nativeImage);
-        var secondPixel = nativeBitmap.GetPixelSpan()[nativeBitmap.BytesPerPixel..];
-
-        // The previous array API returned the native bitmap's bytes in reverse channel order.
-        var expected = new Color(secondPixel[2], secondPixel[1], secondPixel[0]);
         var channels = colorImage.GetArrayRGB();
         await Assert.That(channels.RowCount).IsEqualTo(1);
         await Assert.That(channels.ColumnCount).IsEqualTo(SampleColumns);
-        await Assert.That(channels[0, 1]).IsEqualTo(expected);
+        await Assert.That(channels[0, 1]).IsEqualTo(color);
     }
 
     /// <summary>Checks that jagged input is copied and ragged rows are rejected.</summary>

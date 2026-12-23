@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -226,8 +226,8 @@ public sealed partial class PagedDocumentPresenter : Panel
     /// <returns>Rectangles clipped and translated to each containing sheet.</returns>
     public IReadOnlyList<Rect> GetDocumentRangeRectangles(int start, int length)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(start);
-        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(start);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(length);
         var rectangles = new List<Rect>();
         var end = (long)start + length;
         foreach (var page in _pages)
@@ -328,7 +328,7 @@ public sealed partial class PagedDocumentPresenter : Panel
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        ArgumentNullException.ThrowIfNull(change);
+        ArgumentExceptionHelper.ThrowIfNull(change);
         UpdateDocumentSubscription(change);
 
         if (IsAdornmentProperty(change.Property))
@@ -642,7 +642,7 @@ public sealed partial class PagedDocumentPresenter : Panel
         /// <inheritdoc/>
         public override void Render(DrawingContext context)
         {
-            ArgumentNullException.ThrowIfNull(context);
+            ArgumentExceptionHelper.ThrowIfNull(context);
             base.Render(context);
             if (!string.IsNullOrEmpty(owner._preeditText))
             {

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 #if REACTIVELIST_REACTIVE
@@ -220,6 +220,12 @@ internal static class ColorSpaceHelper
     /// <returns>Red, green, and blue intensities from 0 to 1, in that order.</returns>
     internal static Tuple<double, double, double> HslToRgb(double h, double s, double l)
     {
+        const double hueDegrees = 360.0;
+        if (h >= hueDegrees)
+        {
+            h = 0;
+        }
+
         var hueCircleSegment = (int)(h / DegreesPerHueSector);
         var circleSegmentFraction = (h - (DegreesPerHueSector * hueCircleSegment)) / DegreesPerHueSector;
 

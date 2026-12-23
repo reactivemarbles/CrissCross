@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -168,7 +168,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
         string color,
         CrosshairUIOptions options)
     {
-        ThrowHelper.ThrowIfNull(options, nameof(options));
+        ArgumentExceptionHelper.ThrowIfNull(options);
 
         _timeProvider = options.TimeProvider ?? TimeProvider.System;
         ChartSettings = new(itemName: data.Name!, color: color);
@@ -184,7 +184,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
         if (coordinatesObs is not null && !options.IsXAxisDateTime)
         {
             MouseCoordinatesObs = coordinatesObs
-                .Subscribe(x =>
+                .SubscribeSynchronized(Plot.Plot, x =>
                 {
                     ChartSettings.MarkerText.LabelText = $"{x.Y:0.##}\n{x.X:0.##}";
                     Plot?.Refresh();
@@ -195,9 +195,9 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
         else if (coordinatesObs is not null && options.IsXAxisDateTime)
         {
             MouseCoordinatesObs = coordinatesObs
-                .Subscribe(x =>
+                .SubscribeSynchronized(Plot.Plot, x =>
                 {
-                    var xtext = DateTime.FromOADate(x.X).ToLongTimeString();
+                    var xtext = AxisDates.ToText(x.X, "T");
                     ChartSettings.MarkerText.LabelText = $"{x.Y:0.##}\n{xtext}";
                     Plot?.Refresh();
                 })

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using CrissCross.Plot;
@@ -174,7 +174,7 @@ public partial class ChartObjects : RxObject, IAppearance
         // Create a crosshair to highlight the point under the cursor
         Crosshair = avaPlot.Plot.Add.Crosshair(0, 0);
         Crosshair.IsVisible = false;
-        Crosshair!.LineColor = ResolveColor(colorName);
+        Crosshair!.LineColor = ColorNames.Resolve(colorName);
 
         // Create a marker to highlight the point under the cursor
         Marker = avaPlot!.Plot.Add.Marker(0, 0);
@@ -182,7 +182,7 @@ public partial class ChartObjects : RxObject, IAppearance
         Marker.Size = CursorMarkerSize;
         Marker.LineWidth = CursorMarkerLineWidth;
         Marker.IsVisible = false;
-        Marker!.Color = ResolveColor(colorName);
+        Marker!.Color = ColorNames.Resolve(colorName);
 
         // Create a text label to place near the highlighted value
         MarkerText = avaPlot!.Plot.Add.Text(" ", 0, 0);
@@ -191,7 +191,7 @@ public partial class ChartObjects : RxObject, IAppearance
         MarkerText.OffsetX = CursorMarkerTextOffset;
         MarkerText.OffsetY = -CursorMarkerTextOffset;
         MarkerText.IsVisible = false;
-        MarkerText!.LabelFontColor = ResolveColor(colorName);
+        MarkerText!.LabelFontColor = ColorNames.Resolve(colorName);
         MarkerText.LabelStyle.BackgroundColor = Colors.White;
     }
 
@@ -204,9 +204,9 @@ public partial class ChartObjects : RxObject, IAppearance
         where T : IHasLine, IHasMarker, IPlottable
     {
         _ = this.WhenAnyValue(static x => x.LineWidth, static x => x.Color, static x => x.Visibility, static (width, color, visibility) => (Value1: width, Value2: color, Value3: visibility))
-            .Subscribe(x =>
+            .SubscribeSynchronized(plot.Plot, x =>
             {
-                var color = ResolveColor(x.Value2);
+                var color = ColorNames.Resolve(x.Value2);
                 plotable!.LineStyle.Width = (float)x.Value1;
                 plotable!.LineStyle.Color = color;
                 IsChecked = x.Value3 != InvisibleState;
@@ -223,7 +223,7 @@ public partial class ChartObjects : RxObject, IAppearance
             .DisposeWith(Disposables);
 
         _ = this.WhenAnyValue(static x => x.IsCrossHairVisible, static x => x.Visibility, static (visible, visibility) => (Value1: visible, Value2: visibility))
-            .Subscribe(x =>
+            .SubscribeSynchronized(plot.Plot, x =>
             {
                 var visibility = x.Value1 && x.Value2 != InvisibleState;
                 Marker.IsVisible = visibility;
@@ -241,9 +241,9 @@ public partial class ChartObjects : RxObject, IAppearance
     public void AppearanceSubsriptions(AvaPlot avaPlot)
     {
         _ = this.WhenAnyValue(static x => x.LineWidth, static x => x.Color, static x => x.Visibility, static (width, color, visibility) => (Value1: width, Value2: color, Value3: visibility))
-            .Subscribe(x =>
+            .SubscribeSynchronized(avaPlot.Plot, x =>
             {
-                var color = ResolveColor(x.Value2);
+                var color = ColorNames.Resolve(x.Value2);
                 IsChecked = x.Value3 != InvisibleState;
                 Crosshair!.LineColor = color;
                 Marker!.Color = color;
@@ -257,7 +257,7 @@ public partial class ChartObjects : RxObject, IAppearance
             .DisposeWith(Disposables);
 
         _ = this.WhenAnyValue(static x => x.IsCrossHairVisible, static x => x.Visibility, static (visible, visibility) => (Value1: visible, Value2: visibility))
-            .Subscribe(x =>
+            .SubscribeSynchronized(avaPlot.Plot, x =>
             {
                 var visibility = x.Value1 && x.Value2 != InvisibleState;
                 Marker.IsVisible = visibility;
@@ -276,37 +276,5 @@ public partial class ChartObjects : RxObject, IAppearance
     {
         IsCheckedCmd?.Dispose();
         base.Dispose(disposing);
-    }
-
-    /// <summary>Converts a color name or hexadecimal color code to a plot color.</summary>
-    /// <param name="colorName">A system color name, or a hexadecimal color code that starts with <c>#</c>.</param>
-    /// <returns>The matching color, or white when the value is empty, unknown or badly formed.</returns>
-    private static PlotColor ResolveColor(string? colorName)
-    {
-        if (string.IsNullOrWhiteSpace(colorName))
-        {
-            return Colors.White;
-        }
-
-        if (colorName!.StartsWith('#'))
-        {
-            try
-            {
-                return PlotColor.FromHex(colorName!);
-            }
-            catch (FormatException)
-            {
-                return Colors.White;
-            }
-        }
-
-        var systemColor = System.Drawing.Color.FromName(colorName);
-        return systemColor.A == 0
-               && !string.Equals(
-                   colorName,
-                   nameof(System.Drawing.Color.Transparent),
-                   StringComparison.OrdinalIgnoreCase)
-            ? Colors.White
-            : PlotColor.FromColor(systemColor);
     }
 }

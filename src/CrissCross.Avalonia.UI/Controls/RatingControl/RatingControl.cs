@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia;
@@ -21,7 +21,7 @@ public class RatingControl : TemplatedControl
     /// <summary>Property for <see cref="Value"/>.</summary>
     public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<RatingControl, double>(
         nameof(Value),
-        0.0);
+        coerce: static (control, value) => CoerceRating(value, ((RatingControl)control).MaxRating));
 
     /// <summary>Property for <see cref="MaxRating"/>.</summary>
     public static readonly StyledProperty<int> MaxRatingProperty = AvaloniaProperty.Register<RatingControl, int>(
@@ -62,8 +62,8 @@ public class RatingControl : TemplatedControl
         nameof(IsReadOnly),
         false);
 
-    /// <summary>Increment used for half-star ratings.</summary>
-    private const double HalfStarIncrement = 0.5D;
+    /// <summary>The outline of a star, shared by every star.</summary>
+    private static readonly Geometry Star = Geometry.Parse("M 12,0 L 15,9 L 24,9 L 17,15 L 20,24 L 12,18 L 4,24 L 7,15 L 0,9 L 9,9 Z");
 
     /// <summary>The template panel that holds the stars.</summary>
     private global::Avalonia.Controls.StackPanel? _starsPanel;
@@ -72,7 +72,7 @@ public class RatingControl : TemplatedControl
     public double Value
     {
         get => GetValue(ValueProperty);
-        set => SetValue(ValueProperty, Math.Clamp(value, 0, MaxRating));
+        set => SetValue(ValueProperty, value);
     }
 
     /// <summary>Gets or sets the highest rating, which is also the number of stars. The default is 5.</summary>
@@ -124,42 +124,65 @@ public class RatingControl : TemplatedControl
         set => SetValue(IsReadOnlyProperty, value);
     }
 
+    /// <summary>Works out the rating at a position. Whole ratings and halves both round up, so the star under the pointer is included.</summary>
+    /// <param name="position">The distance from the left edge of the first star.</param>
+    /// <param name="starWidth">The width of a star and the space after it.</param>
+    /// <param name="allowHalves">Whether half stars can be chosen.</param>
+    /// <returns>The rating, which may be out of range.</returns>
+    internal static double GetRating(double position, double starWidth, bool allowHalves)
+    {
+        const double halvesPerStar = 2;
+        var stars = position / starWidth;
+        return allowHalves ? Math.Ceiling(stars * halvesPerStar) / halvesPerStar : Math.Ceiling(stars);
+    }
+
+    /// <summary>Keeps a rating between zero and the largest one.</summary>
+    /// <param name="value">The requested rating.</param>
+    /// <param name="largest">The largest rating.</param>
+    /// <returns>The rating to use.</returns>
+    internal static double CoerceRating(double value, int largest) => double.IsNaN(value) ? 0 : Math.Clamp(value, 0, Math.Max(0, largest));
+
     /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ArgumentNullException.ThrowIfNull(e);
+        ArgumentExceptionHelper.ThrowIfNull(e);
 
         base.OnApplyTemplate(e);
 
         _starsPanel = e.NameScope.Find<global::Avalonia.Controls.StackPanel>("PART_StarsPanel");
-        UpdateStars();
+        CreateStars();
     }
 
     /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        ArgumentNullException.ThrowIfNull(change);
+        ArgumentExceptionHelper.ThrowIfNull(change);
 
         base.OnPropertyChanged(change);
 
-        if (
-            change.Property != ValueProperty
-            && change.Property != MaxRatingProperty
-            && change.Property != FilledBrushProperty
-            && change.Property != UnfilledBrushProperty
-            && change.Property != StarSizeProperty
-            && change.Property != StarSpacingProperty)
+        if (change.Property == MaxRatingProperty)
         {
-            return;
+            CoerceValue(ValueProperty);
         }
 
-        UpdateStars();
+        if (change.Property == ValueProperty)
+        {
+            UpdateFill();
+        }
+        else if (change.Property == MaxRatingProperty
+            || change.Property == FilledBrushProperty
+            || change.Property == UnfilledBrushProperty
+            || change.Property == StarSizeProperty
+            || change.Property == StarSpacingProperty)
+        {
+            CreateStars();
+        }
     }
 
     /// <inheritdoc/>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        ArgumentNullException.ThrowIfNull(e);
+        ArgumentExceptionHelper.ThrowIfNull(e);
 
         base.OnPointerPressed(e);
 
@@ -168,14 +191,13 @@ public class RatingControl : TemplatedControl
             return;
         }
 
-        var position = e.GetPosition(_starsPanel);
-        UpdateValueFromPosition(position);
+        SetCurrentValue(ValueProperty, GetRating(e.GetPosition(_starsPanel).X, StarSize + StarSpacing, HalfStarEnabled));
     }
 
     /// <inheritdoc/>
     protected override void OnPointerMoved(PointerEventArgs e)
     {
-        ArgumentNullException.ThrowIfNull(e);
+        ArgumentExceptionHelper.ThrowIfNull(e);
 
         base.OnPointerMoved(e);
 
@@ -184,39 +206,11 @@ public class RatingControl : TemplatedControl
             return;
         }
 
-        var position = e.GetPosition(_starsPanel);
-        UpdateValueFromPosition(position);
+        SetCurrentValue(ValueProperty, GetRating(e.GetPosition(_starsPanel).X, StarSize + StarSpacing, HalfStarEnabled));
     }
 
-    /// <summary>Sets the rating from a pointer position. Does nothing if the star panel is missing or has no width.</summary>
-    /// <param name="position">The pointer position relative to the star panel.</param>
-    private void UpdateValueFromPosition(Point position)
-    {
-        if (_starsPanel is null || _starsPanel.Bounds.Width == 0)
-        {
-            return;
-        }
-
-        var starIndex = position.X / (StarSize + StarSpacing);
-
-        if (HalfStarEnabled)
-        {
-            var fractionalPart = starIndex - Math.Floor(starIndex);
-            Value =
-                fractionalPart < HalfStarIncrement
-                    ? Math.Floor(starIndex) + HalfStarIncrement
-                    : Math.Ceiling(starIndex);
-        }
-        else
-        {
-            Value = Math.Ceiling(starIndex);
-        }
-
-        Value = Math.Clamp(Value, 0, MaxRating);
-    }
-
-    /// <summary>Draws the stars again to match the current rating, count, size, spacing and brushes.</summary>
-    private void UpdateStars()
+    /// <summary>Creates every star again, after a change to their number, size or colors.</summary>
+    private void CreateStars()
     {
         if (_starsPanel is null)
         {
@@ -224,42 +218,40 @@ public class RatingControl : TemplatedControl
         }
 
         _starsPanel.Children.Clear();
-
         for (var i = 0; i < MaxRating; i++)
         {
-            var fillPercentage = Math.Clamp(Value - i, 0, 1);
-
-            var starContainer = new global::Avalonia.Controls.Grid { Width = StarSize, Height = StarSize, Margin = new(0, 0, StarSpacing, 0), };
-
-            // Background (unfilled) star
-            var unfilledStar = CreateStarPath(UnfilledBrush);
-            starContainer.Children.Add(unfilledStar);
-
-            // Foreground (filled) star with clip
-            if (fillPercentage > 0)
+            _starsPanel.Children.Add(new global::Avalonia.Controls.Grid
             {
-                var filledStar = CreateStarPath(FilledBrush);
-                filledStar.Clip = new RectangleGeometry(new Rect(0, 0, StarSize * fillPercentage, StarSize));
-                starContainer.Children.Add(filledStar);
-            }
+                Width = StarSize,
+                Height = StarSize,
+                Margin = new(0, 0, StarSpacing, 0),
+                Children = { CreateStar(UnfilledBrush), CreateStar(FilledBrush) },
+            });
+        }
 
-            _starsPanel.Children.Add(starContainer);
+        UpdateFill();
+    }
+
+    /// <summary>Shows as much of each filled star as the rating covers.</summary>
+    private void UpdateFill()
+    {
+        if (_starsPanel is null)
+        {
+            return;
+        }
+
+        for (var i = 0; i < _starsPanel.Children.Count; i++)
+        {
+            var filled = ((global::Avalonia.Controls.Grid)_starsPanel.Children[i]).Children[^1];
+            var fraction = Math.Clamp(Value - i, 0, 1);
+            filled.IsVisible = fraction > 0;
+            filled.Clip = fraction < 1 ? new RectangleGeometry(new(0, 0, StarSize * fraction, StarSize)) : null;
         }
     }
 
-    /// <summary>Creates a five-pointed star shape at the current star size.</summary>
-    /// <param name="fill">The brush that fills the star.</param>
-    /// <returns>The new star shape.</returns>
-    private global::Avalonia.Controls.Shapes.Path CreateStarPath(IBrush fill)
-    {
-        // Five-pointed star path
-        return new global::Avalonia.Controls.Shapes.Path
-        {
-            Data = Geometry.Parse("M 12,0 L 15,9 L 24,9 L 17,15 L 20,24 L 12,18 L 4,24 L 7,15 L 0,9 L 9,9 Z"),
-            Fill = fill,
-            Stretch = Stretch.Uniform,
-            Width = StarSize,
-            Height = StarSize,
-        };
-    }
+    /// <summary>Creates a five-pointed star.</summary>
+    /// <param name="fill">The color of the star.</param>
+    /// <returns>The star.</returns>
+    private global::Avalonia.Controls.Shapes.Path CreateStar(IBrush fill) =>
+        new() { Data = Star, Fill = fill, Stretch = Stretch.Uniform, Width = StarSize, Height = StarSize };
 }

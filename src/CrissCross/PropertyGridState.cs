@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Generic;
@@ -15,27 +15,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("PropertyGridState: {Descriptors}")]
 public sealed class PropertyGridState
 {
-    /// <summary>Formats the invalid-property summary text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat InvalidSummaryFormat = System.Text.CompositeFormat.Parse("{0} properties, {1} invalid");
-#else
-    private const string InvalidSummaryFormat = "{0} properties, {1} invalid";
-#endif
-
-    /// <summary>Formats the modified-property summary text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat ModifiedSummaryFormat = System.Text.CompositeFormat.Parse("{0} properties, {1} modified");
-#else
-    private const string ModifiedSummaryFormat = "{0} properties, {1} modified";
-#endif
-
-    /// <summary>Formats the property summary text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat PropertySummaryFormat = System.Text.CompositeFormat.Parse("{0} properties");
-#else
-    private const string PropertySummaryFormat = "{0} properties";
-#endif
-
     /// <inheritdoc />
     public PropertyGridState()
         : this(null, null, false) { }
@@ -145,20 +124,12 @@ public sealed class PropertyGridState
 
             if (HasValidationErrors)
             {
-                return string.Format(
-                    CultureInfo.InvariantCulture,
-                    InvalidSummaryFormat,
-                    DescriptorCount,
-                    InvalidDescriptorCount);
+                return string.Create(CultureInfo.InvariantCulture, $"{DescriptorCount} properties, {InvalidDescriptorCount} invalid");
             }
 
             return HasModifications
-                ? string.Format(
-                    CultureInfo.InvariantCulture,
-                    ModifiedSummaryFormat,
-                    DescriptorCount,
-                    ModifiedDescriptorCount)
-                : string.Format(CultureInfo.InvariantCulture, PropertySummaryFormat, DescriptorCount);
+                ? string.Create(CultureInfo.InvariantCulture, $"{DescriptorCount} properties, {ModifiedDescriptorCount} modified")
+                : string.Create(CultureInfo.InvariantCulture, $"{DescriptorCount} properties");
         }
     }
 

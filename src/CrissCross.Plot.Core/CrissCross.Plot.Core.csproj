@@ -1,7 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net47;net471;net472;net48;net481;net10.0;net11.0</TargetFrameworks>
+        <TargetFrameworks>$(CrissCrossFrameworkTargets);$(CrissCrossModernTargets)</TargetFrameworks>
         <RootNamespace>CrissCross.Plot</RootNamespace>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
@@ -34,6 +34,15 @@
         <Using Include="System.Linq.Expressions" />
         <Using Include="System.Text" />
         <Using Include="SkiaSharp" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="CrissCross.Plot.Core.Tests" />
+        <InternalsVisibleTo Include="CrissCross.Plot.Benchmarks" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\CrissCross.SourceGenerators\CrissCross.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
 
     <!-- NuGet package dependencies -->

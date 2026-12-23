@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Colormaps;
 
@@ -7,6 +7,9 @@ namespace CrissCross.Plot.Colormaps;
 [System.Diagnostics.DebuggerDisplay("CustomInterpolated: {Name}")]
 public class CustomInterpolated : IColormap
 {
+    /// <summary>The number of colors that each position lies between.</summary>
+    private const int LastPair = 2;
+
     /// <summary>The colors used to interpolate the palette.</summary>
     private readonly Color[] _colors;
 
@@ -38,6 +41,11 @@ public class CustomInterpolated : IColormap
     /// <returns>The color at the requested position.</returns>
     public Color GetColor(double position)
     {
+        if (double.IsNaN(position))
+        {
+            return CrissCross.Plot.Colors.Transparent;
+        }
+
         if (position <= 0)
         {
             return _colors[0];
@@ -50,7 +58,8 @@ public class CustomInterpolated : IColormap
 
         var rangeSize = 1.0 / (_colors.Length - 1);
 
-        var firstColorIndex = (int)(position / rangeSize);
+        // Rounding can carry a position just below 1 onto the last color, which has no color after it.
+        var firstColorIndex = Math.Min((int)(position / rangeSize), _colors.Length - LastPair);
         var positionInRange = (position - (rangeSize * firstColorIndex)) / rangeSize;
 
         var color1 = _colors[firstColorIndex];

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using AngleSharp.Html.Parser;
@@ -25,7 +25,7 @@ internal static class RichTextClipboardImages
     /// <returns>The HTML with accessible local images embedded.</returns>
     internal static async Task<string> EmbedLocalImagesAsync(string html, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(html);
+        ArgumentExceptionHelper.ThrowIfNull(html);
         cancellationToken.ThrowIfCancellationRequested();
         if (!html.Contains("<img", StringComparison.OrdinalIgnoreCase))
         {
@@ -44,9 +44,9 @@ internal static class RichTextClipboardImages
         {
             cancellationToken.ThrowIfCancellationRequested();
             var source = image.GetAttribute("src");
-            var path = GetLocalPath(source);
+            var path = LocalImagePath.Get(source);
             var mimeType = GetMimeType(path);
-            if (path is null || mimeType is null)
+            if (mimeType is null || !Path.IsPathRooted(path))
             {
                 continue;
             }
@@ -62,24 +62,6 @@ internal static class RichTextClipboardImages
         }
 
         return changed ? document.DocumentElement?.OuterHtml ?? html : html;
-    }
-
-    /// <summary>Resolves a file URI or rooted local path.</summary>
-    /// <param name="source">The image source attribute.</param>
-    /// <returns>A local file path, or null for non-local sources.</returns>
-    private static string? GetLocalPath(string? source)
-    {
-        if (string.IsNullOrWhiteSpace(source))
-        {
-            return null;
-        }
-
-        if (Uri.TryCreate(source, UriKind.Absolute, out var uri))
-        {
-            return uri.IsFile ? uri.LocalPath : null;
-        }
-
-        return Path.IsPathRooted(source) ? source : null;
     }
 
     /// <summary>Gets the supported MIME type from the local file extension.</summary>
@@ -110,20 +92,9 @@ internal static class RichTextClipboardImages
                 return null;
             }
 
-            await using var buffer = new MemoryStream((int)stream.Length);
-            var chunk = new byte[ReadBufferSize];
-            int read;
-            while ((read = await stream.ReadAsync(chunk, cancellationToken).ConfigureAwait(false)) > 0)
-            {
-                if (buffer.Length + read > MaximumImageBytes)
-                {
-                    return null;
-                }
-
-                await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
-            }
-
-            return $"data:{mimeType};base64,{Convert.ToBase64String(buffer.ToArray())}";
+            var bytes = new byte[stream.Length];
+            await stream.ReadExactlyAsync(bytes, cancellationToken).ConfigureAwait(false);
+            return $"data:{mimeType};base64,{Convert.ToBase64String(bytes)}";
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

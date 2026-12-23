@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Generic;
@@ -15,13 +15,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("DataFilterPanelState: {Descriptors}")]
 public sealed class DataFilterPanelState
 {
-    /// <summary>Formats the active-filter summary text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat SummaryFormat = System.Text.CompositeFormat.Parse("{0} active filters");
-#else
-    private const string SummaryFormat = "{0} active filters";
-#endif
-
     /// <inheritdoc />
     public DataFilterPanelState()
         : this(null, null, false, false) { }
@@ -58,8 +51,8 @@ public sealed class DataFilterPanelState
         Expressions = expressions ?? [];
         IsDirty = isDirty;
         IsApplying = isApplying;
-        var activeExpressions = new List<FilterExpression>();
-        var activeTokens = new List<FilterToken>();
+        var activeExpressions = new List<FilterExpression>(Expressions.Count);
+        var activeTokens = new List<FilterToken>(Expressions.Count);
         foreach (var expression in Expressions)
         {
             if (!expression.IsActive)
@@ -111,7 +104,7 @@ public sealed class DataFilterPanelState
         {
             0 => "No filters",
             1 => "1 active filter",
-            var count => string.Format(System.Globalization.CultureInfo.InvariantCulture, SummaryFormat, count),
+            var count => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{count} active filters"),
         };
 
     /// <summary>Finds a descriptor by stable key.</summary>

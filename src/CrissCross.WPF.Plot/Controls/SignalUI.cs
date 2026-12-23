@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.Versioning;
@@ -39,6 +39,9 @@ public partial class SignalUI : RxObject, IPlottableUI
 
     /// <summary>The X values of the new points in the current batch.</summary>
     private readonly List<double> _uniqueTimeBuffer = [];
+
+    /// <summary>The render lock of the plot.</summary>
+    private readonly object _plotSync;
 
     /// <summary>The appearance and state settings of the series.</summary>
     [Reactive]
@@ -151,16 +154,17 @@ public partial class SignalUI : RxObject, IPlottableUI
         string color,
         SignalUIOptions options)
     {
-        ThrowHelper.ThrowIfNull(options, nameof(options));
+        ArgumentExceptionHelper.ThrowIfNull(options);
 
         ChartSettings = new("---", color);
         ManualScale = options.ManualScale;
         AutoScale = options.AutoScale;
-        options.FixedPoints?.Subscribe(x => UseFixedNumberOfPoints = x).DisposeWith(Disposables);
-        options.NumberPointsPlotted?.Subscribe(x => NumberPointsPlotted = x).DisposeWith(Disposables);
+        options.FixedPoints?.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(x => UseFixedNumberOfPoints = x).DisposeWith(Disposables);
+        options.NumberPointsPlotted?.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(x => NumberPointsPlotted = x).DisposeWith(Disposables);
 
         _ticks = options.Ticks;
         Plot = plot;
+        _plotSync = plot.Plot.Sync;
         CreateDataLogger(color);
 
         // Set name from first emission of the observable
@@ -177,7 +181,7 @@ public partial class SignalUI : RxObject, IPlottableUI
 
         MouseCoordinatesObs = coordinatesObs
             .Retry(int.MaxValue)
-            .Subscribe(x =>
+            .SubscribeSynchronized(Plot.Plot, x =>
             {
                 var coordinates = PlotLine?.Data?.Coordinates;
                 if (coordinates is null || coordinates.Count == 0)
@@ -192,7 +196,7 @@ public partial class SignalUI : RxObject, IPlottableUI
                 ChartSettings.Marker!.Position = closestCoordinate;
                 ChartSettings.MarkerText!.Location = closestCoordinate;
                 ChartSettings.MarkerText!.LabelText = _ticks
-                    ? $"{closestCoordinate.Y:0.##}\n{DateTime.FromOADate(closestCoordinate.X)}"
+                    ? $"{closestCoordinate.Y:0.##}\n{AxisDates.ToText(closestCoordinate.X, "G")}"
                     : $"{closestCoordinate.Y:0.##}\n{closestCoordinate.X:0.##}";
 
                 Plot?.Refresh();
@@ -214,10 +218,13 @@ public partial class SignalUI : RxObject, IPlottableUI
     /// <summary>Removes all points and forgets the recorded X values, so the same X values can be added again. It does not refresh the plot.</summary>
     public void ClearData()
     {
-        PlotLine!.Data.Coordinates.Clear();
-        _timeSet.Clear();
-        _uniqueDataBuffer.Clear();
-        _uniqueTimeBuffer.Clear();
+        lock (_plotSync)
+        {
+            PlotLine!.Data.Coordinates.Clear();
+            _timeSet.Clear();
+            _uniqueDataBuffer.Clear();
+            _uniqueTimeBuffer.Clear();
+        }
     }
 
     /// <summary>Adds a new data logger to the plot and stores it in <see cref="PlotLine"/>. The line is 1 wide, and the view slides to show a width of 100.</summary>
@@ -328,7 +335,7 @@ public partial class SignalUI : RxObject, IPlottableUI
         for (var i = 0; i < source.Count; i++)
         {
             result[i] = _ticks
-                ? new DateTime(Convert.ToInt64(source[i]), DateTimeKind.Local).ToOADate()
+                ? ClockTicks.ToAxisPosition(source[i])
                 : source[i];
         }
 
@@ -351,7 +358,7 @@ public partial class SignalUI : RxObject, IPlottableUI
         for (var i = 0; i < timeValues.Length; i++)
         {
             var timeValue = timeValues[i];
-            if (!_timeSet.Add(timeValue))
+            if (double.IsNaN(timeValue) || !_timeSet.Add(timeValue))
             {
                 continue;
             }

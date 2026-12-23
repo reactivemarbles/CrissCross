@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using CrissCross.Plot.Statistics;
 
@@ -21,8 +21,8 @@ public class SimpleMovingAverage
         }
 
         Means = Series.MovingAverage(prices, n);
-        var skippedCount = Math.Max(0, n);
-        DateTimes = new DateTime[Math.Max(0, ohlcs.Count - skippedCount)];
+        var skippedCount = n - 1;
+        DateTimes = new DateTime[Means.Length];
         Dates = new double[DateTimes.Length];
         for (int i = 0; i < DateTimes.Length; i++)
         {

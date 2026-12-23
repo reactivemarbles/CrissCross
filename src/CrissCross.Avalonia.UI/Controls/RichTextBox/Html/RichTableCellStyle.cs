@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using AngleSharp.Dom;
@@ -24,6 +24,9 @@ internal sealed class RichTableCellStyle
 
     /// <summary>The index of the CSS left side.</summary>
     private const int LeftIndex = 3;
+
+    /// <summary>The characters that CSS units are made of.</summary>
+    private const string UnitLetters = "%ceimnprtx";
 
     /// <summary>Gets the cell border thickness, or <see langword="null"/> when the cell style does not set it.</summary>
     internal Thickness? BorderThickness { get; private set; }
@@ -78,6 +81,14 @@ internal sealed class RichTableCellStyle
     /// <returns>The length, or 0 when it cannot be read.</returns>
     private static double ReadLength(string value) => CssDocumentValues.ParseLength(value, null) ?? 0;
 
+    /// <summary>Determines whether one value of a border means that the border is not drawn.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns><see langword="true"/> for a hidden line style, and for a width of zero in any unit.</returns>
+    private static bool IsHidden(string value) =>
+        value.Equals("none", StringComparison.OrdinalIgnoreCase)
+        || value.Equals("hidden", StringComparison.OrdinalIgnoreCase)
+        || (double.TryParse(value.AsSpan().TrimEnd(UnitLetters), NumberStyles.Float, CultureInfo.InvariantCulture, out var width) && width is 0);
+
     /// <summary>Reads a vertical content alignment value.</summary>
     /// <param name="value">The CSS alignment.</param>
     /// <returns>Center for <c>middle</c>, bottom for <c>bottom</c>, and top for any other value.</returns>
@@ -128,7 +139,7 @@ internal sealed class RichTableCellStyle
         BorderThickness = name switch
         {
             "border-width" => ReadBox(value),
-            "border-style" when value is "none" or "hidden" => default(Thickness),
+            "border-style" when IsHidden(value) => default(Thickness),
             _ => BorderThickness,
         };
         if (name != "border-color" || !CssDocumentValues.TryParseColor(value, out var color))
@@ -166,14 +177,14 @@ internal sealed class RichTableCellStyle
     /// <param name="value">The shorthand declaration.</param>
     private void ApplyBorder(string value)
     {
-        if (value is "none" or "hidden" or "0")
-        {
-            BorderThickness = default(Thickness);
-            return;
-        }
-
         foreach (var token in value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
+            if (IsHidden(token))
+            {
+                BorderThickness = default(Thickness);
+                return;
+            }
+
             if (CssDocumentValues.ParseLength(token, null) is { } width)
             {
                 BorderThickness = new(width);

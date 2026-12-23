@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using CrissCross.Plot;
@@ -128,8 +128,8 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
         bool manualscale,
         IObservable<Coordinates>? coordinatesObs)
     {
-        ThrowHelper.ThrowIfNull(data.Value, nameof(data));
-        ThrowHelper.ThrowIfNull(data.DateTime, nameof(data));
+        ArgumentExceptionHelper.ThrowIfNull(data.Value, nameof(data));
+        ArgumentExceptionHelper.ThrowIfNull(data.DateTime, nameof(data));
 
         ChartSettings = new(itemName: data.Name!, color: color);
         _ = ChartSettings.DisposeWith(Disposables);
@@ -148,14 +148,14 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
         }
 
         MouseCoordinatesObs = coordinatesObs
-            .Subscribe(x =>
+            .SubscribeSynchronized(Plot.Plot, x =>
             {
                 if (PlotLine!.Data.Count <= 0)
                 {
                     return;
                 }
 
-                var closestCoordinate = PlotLine.GetNearestX(x, Plot.Plot.LastRender);
+                var closestCoordinate = PlotLine.GetNearestX(x, Plot.Plot.LastRender, float.MaxValue);
 
                 ChartSettings.Crosshair!.Position = closestCoordinate.Coordinates;
                 ChartSettings.Marker!.Position = closestCoordinate.Coordinates;

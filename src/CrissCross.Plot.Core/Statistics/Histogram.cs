@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -67,10 +67,11 @@ public sealed class Histogram
     /// <param name="binSize">The size of each bin.</param>
     /// <param name="values">The values whose range determines the histogram bounds.</param>
     /// <returns>The populated histogram.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when <c>valueArray.Length == 0</c>.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when <paramref name="values"/> is empty.</exception>
+    /// <exception cref="ArgumentException">Thrown when every value is the same.</exception>
     public static Histogram WithBinSize(double binSize, IEnumerable<double> values)
     {
-        ArgumentChecks.ThrowIfNull(values, nameof(values));
+        ArgumentExceptionHelper.ThrowIfNull(values);
         double[] valueArray = [.. values];
         if (valueArray.Length == 0)
         {
@@ -85,7 +86,12 @@ public sealed class Histogram
             max = Math.Max(max, valueArray[i]);
         }
 
-        var hist = WithBinSize(binSize, min, max);
+        if (max <= min)
+        {
+            throw new ArgumentException($"{nameof(values)} must contain at least two different values");
+        }
+
+        Histogram hist = new(CreateCoveringEdges(binSize, min, max));
         hist.AddRange(valueArray);
         return hist;
     }
@@ -122,7 +128,7 @@ public sealed class Histogram
     /// <exception cref="InvalidOperationException">Thrown when <c>valueArray.Length == 0</c>.</exception>
     public static Histogram WithBinCount(int count, IEnumerable<double> values)
     {
-        ArgumentChecks.ThrowIfNull(values, nameof(values));
+        ArgumentExceptionHelper.ThrowIfNull(values);
         double[] valueArray = [.. values];
         if (valueArray.Length == 0)
         {
@@ -153,12 +159,13 @@ public sealed class Histogram
 
     /// <summary>Adds a value to the corresponding bin.</summary>
     /// <param name="value">The value to add.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST1473",
-        Justification = "Exact equality assigns the final edge to the last inclusive bin; a tolerance would misclassify nearby values.")]
     public void Add(double value)
     {
+        if (double.IsNaN(value))
+        {
+            return;
+        }
+
         if (value < Edges[0])
         {
             if (IncludeOutliers)
@@ -182,13 +189,9 @@ public sealed class Histogram
         // NOTE: This works, but requires that this class only uses evenly sized and spaced bins.
         var min = Edges[0];
         var binWidth = (Edges[^1] - min) / Counts.Length;
-        var index = (int)((value - min) / binWidth);
 
-        if (value == Edges[^1])
-        {
-            index = Counts.Length - 1;
-        }
-
+        // The last bin includes its upper edge, and rounding can push a value just below that edge past the last bin.
+        var index = Math.Min((int)((value - min) / binWidth), Counts.Length - 1);
         Counts[index]++;
     }
 
@@ -292,5 +295,29 @@ public sealed class Histogram
         }
 
         return probabilities;
+    }
+
+    /// <summary>Creates bin edges that reach the highest value, so the last bin can extend past it.</summary>
+    /// <param name="binSize">The size of each bin.</param>
+    /// <param name="lowest">The lower edge of the first bin.</param>
+    /// <param name="highest">The value the last bin must include.</param>
+    /// <returns>The edges.</returns>
+    private static double[] CreateCoveringEdges(double binSize, double lowest, double highest)
+    {
+        var bins = (int)Math.Ceiling((highest - lowest) / binSize);
+
+        // Rounding can leave the last edge a fraction below the highest value.
+        if (lowest + (bins * binSize) < highest)
+        {
+            bins++;
+        }
+
+        var edges = new double[bins + 1];
+        for (int i = 0; i < edges.Length; i++)
+        {
+            edges[i] = lowest + (i * binSize);
+        }
+
+        return edges;
     }
 }

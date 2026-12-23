@@ -1,8 +1,7 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Data;
@@ -45,11 +44,17 @@ public class Stepper : ItemsControl
         ICommand?
     >(nameof(CancelCommand));
 
+    /// <summary>The command behind <see cref="PreviousStepCommand"/>.</summary>
+    private readonly StateCommand _previousStepCommand;
+
+    /// <summary>The command behind <see cref="NextStepCommand"/>.</summary>
+    private readonly StateCommand _nextStepCommand;
+
     /// <summary>Initializes a new instance of the <see cref="Stepper"/> class.</summary>
     public Stepper()
     {
-        PreviousStepCommand = new StepNavigationCommand(RequestPreviousStep, () => State?.CanGoPrevious == true);
-        NextStepCommand = new StepNavigationCommand(RequestNextStep, () => State?.CanGoNext == true);
+        _previousStepCommand = new(() => RequestNeighbor(-1), () => State is { CanGoPrevious: true });
+        _nextStepCommand = new(() => RequestNeighbor(1), () => State is { CanGoNext: true });
         JumpToStepCommand = new StepParameterCommand(RequestStep);
     }
 
@@ -90,10 +95,10 @@ public class Stepper : ItemsControl
     }
 
     /// <summary>Gets the command that requests the previous step. It can run only when the state allows a move back.</summary>
-    public ICommand PreviousStepCommand { get; }
+    public ICommand PreviousStepCommand => _previousStepCommand;
 
     /// <summary>Gets the command that requests the next step. It can run only when the state allows a move forward.</summary>
-    public ICommand NextStepCommand { get; }
+    public ICommand NextStepCommand => _nextStepCommand;
 
     /// <summary>Gets the command that requests a specific step key or descriptor. The parameter is a step key or a <see cref="StepDescriptor"/>.</summary>
     public ICommand JumpToStepCommand { get; }
@@ -142,7 +147,7 @@ public class Stepper : ItemsControl
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        ArgumentNullException.ThrowIfNull(change);
+        ArgumentExceptionHelper.ThrowIfNull(change);
 
         base.OnPropertyChanged(change);
 
@@ -154,62 +159,16 @@ public class Stepper : ItemsControl
         var state = change.GetNewValue<StepperState?>();
         CurrentKey = state?.CurrentKey;
         ItemsSource = state?.Steps;
+        _previousStepCommand.RaiseCanExecuteChanged();
+        _nextStepCommand.RaiseCanExecuteChanged();
     }
 
-    /// <summary>Requests the step before the current one, if the state allows a move back.</summary>
-    private void RequestPreviousStep()
+    /// <summary>Requests a step next to the current one. The state must allow the move.</summary>
+    /// <param name="offset">How many steps to move. Negative values move back.</param>
+    private void RequestNeighbor(int offset)
     {
-        if (State is not { CanGoPrevious: true } state)
-        {
-            return;
-        }
-
-        RequestStep(state.Steps[state.CurrentIndex - 1].Key);
-    }
-
-    /// <summary>Requests the step after the current one, if the state allows a move forward.</summary>
-    private void RequestNextStep()
-    {
-        if (State is not { CanGoNext: true } state)
-        {
-            return;
-        }
-
-        RequestStep(state.Steps[state.CurrentIndex + 1].Key);
-    }
-
-    /// <summary>A command that moves to an adjacent step.</summary>
-    /// <param name="execute">The action that performs the move.</param>
-    /// <param name="canExecute">The check that reports whether the move is allowed.</param>
-    private sealed class StepNavigationCommand(Action execute, Func<bool> canExecute) : ICommand
-    {
-        /// <summary>The action that performs the move.</summary>
-        private readonly Action _execute = execute;
-
-        /// <summary>The check that reports whether the move is allowed.</summary>
-        private readonly Func<bool> _canExecute = canExecute;
-
-        /// <summary>Occurs after the command runs, so that callers check <see cref="CanExecute"/> again.</summary>
-        public event EventHandler? CanExecuteChanged;
-
-        /// <summary>Reports whether the move is allowed.</summary>
-        /// <param name="parameter">Not used.</param>
-        /// <returns><c>true</c> if the move is allowed; otherwise, <c>false</c>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool CanExecute(object? parameter) => _canExecute();
-
-        /// <summary>Performs the move if it is allowed, then raises <see cref="CanExecuteChanged"/>.</summary>
-        /// <param name="parameter">Not used.</param>
-        public void Execute(object? parameter)
-        {
-            if (!CanExecute(parameter))
-            {
-                return;
-            }
-
-            _execute();
-            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-        }
+        var state = State!;
+        RequestStep(state.Steps[state.CurrentIndex + offset].Key);
     }
 
     /// <summary>A command that requests the step named by its parameter.</summary>

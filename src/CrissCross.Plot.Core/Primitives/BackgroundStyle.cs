@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot;
 
@@ -7,9 +7,6 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("BackgroundStyle: {Color}")]
 public class BackgroundStyle : IDisposable
 {
-    /// <summary>Holds the decoded bitmap used to manage the background image resources.</summary>
-    private SKBitmap? _bitmap;
-
     /// <summary>Gets or sets whether to antialias the background image.</summary>
     public bool AntiAlias { get; set; } = true;
 
@@ -22,27 +19,10 @@ public class BackgroundStyle : IDisposable
     /// <summary>Gets or sets how the background image is sized and positioned.</summary>
     public ImagePosition ImagePosition { get; set; } = ImagePosition.Stretch;
 
-    /// <summary>Gets or sets the background image.</summary>
-    public Image? Image
-    {
-        get;
-        set
-        {
-            _bitmap?.Dispose();
-            _bitmap = null;
-            field = value;
+    /// <summary>Gets or sets the background image. The caller owns the image and disposes it.</summary>
+    public Image? Image { get; set; }
 
-            if (value is null)
-            {
-                return;
-            }
-
-            var bytes = value.GetImageBytes();
-            _bitmap = SKBitmap.Decode(bytes); // TODO: SKImage instead?
-        }
-    }
-
-    /// <summary>Releases the bitmap owned by this background style.</summary>
+    /// <summary>Releases the resources of a derived style. The image belongs to the caller.</summary>
     public void Dispose()
     {
         Dispose(true);
@@ -72,16 +52,10 @@ public class BackgroundStyle : IDisposable
         Image.Render(rp.Canvas, imgRect, rp.Paint, AntiAlias);
     }
 
-    /// <summary>Releases resources owned by this background style.</summary>
+    /// <summary>Releases the resources of a derived style.</summary>
     /// <param name="disposing">Whether managed resources should be released.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (!disposing)
-        {
-            return;
-        }
-
-        _bitmap?.Dispose();
-        _bitmap = null;
+        // This class holds nothing to release.
     }
 }

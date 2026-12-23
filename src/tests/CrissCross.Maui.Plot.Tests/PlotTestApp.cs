@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Concurrent;
@@ -17,6 +17,9 @@ internal static class PlotTestApp
 {
     /// <summary>Limits how long the test waits for collection notifications to update the control.</summary>
     private static readonly TimeSpan NotificationTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary>Gets the number of callbacks that wait for the test dispatcher.</summary>
+    internal static int PendingCount => ((TestDispatcherProvider)DispatcherProvider.Current).Count;
 
     /// <summary>Runs queued dispatch callbacks until the test dispatcher queue is empty.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -85,6 +88,9 @@ internal static class PlotTestApp
         /// <summary>Shares one queue-backed dispatcher across requests made during the test.</summary>
         private readonly QueuedDispatcher _dispatcher = new();
 
+        /// <summary>Gets the number of callbacks in the queue.</summary>
+        internal int Count => _dispatcher.Count;
+
         /// <inheritdoc />
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public IDispatcher GetForCurrentThread() => _dispatcher;
@@ -105,6 +111,9 @@ internal static class PlotTestApp
 
         /// <inheritdoc />
         public bool IsDispatchRequired => Environment.CurrentManagedThreadId != _ownerThread;
+
+        /// <summary>Gets the number of callbacks in the queue.</summary>
+        internal int Count => _pending.Count;
 
         /// <inheritdoc />
         public bool Dispatch(Action action)

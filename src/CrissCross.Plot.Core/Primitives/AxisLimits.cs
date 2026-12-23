@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -201,18 +201,11 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1305", Justification = "Parameter names are part of the public API for named-argument callers.")]
     public static AxisLimits HorizontalOnly(double xMin, double xMax) => new(xMin, xMax, double.NaN, double.NaN);
 
-    /// <summary>Creates limits expanded to include a point. A limit that is NaN takes the point's value. Left and bottom are treated as the minimum values.</summary>
-    /// <param name="x">The horizontal coordinate to include.</param>
-    /// <param name="y">The vertical coordinate to include.</param>
+    /// <summary>Creates limits expanded to include a point. Left and bottom are treated as the minimum values, and a limit that is NaN takes the point's value.</summary>
+    /// <param name="x">The horizontal coordinate to include. NaN is ignored.</param>
+    /// <param name="y">The vertical coordinate to include. NaN is ignored.</param>
     /// <returns>A copy of these limits expanded to include the point.</returns>
-    public AxisLimits Expanded(double x, double y)
-    {
-        var minX = !double.IsNaN(Left) ? Math.Min(Left, x) : x;
-        var maxX = !double.IsNaN(Right) ? Math.Max(Right, x) : x;
-        var minY = !double.IsNaN(Bottom) ? Math.Min(Bottom, y) : y;
-        var maxY = !double.IsNaN(Top) ? Math.Max(Top, y) : y;
-        return new(minX, maxX, minY, maxY);
-    }
+    public AxisLimits Expanded(double x, double y) => new(Smaller(Left, x), Larger(Right, x), Smaller(Bottom, y), Larger(Top, y));
 
     /// <summary>Creates limits expanded to include the specified coordinate.</summary>
     /// <param name="coordinates">The coordinate to include.</param>
@@ -337,4 +330,16 @@ public readonly struct AxisLimits : IEquatable<AxisLimits>
             ? first + ((second - first) * Half)
             : sum * Half;
     }
+
+    /// <summary>Gets the smaller of a limit and a coordinate, ignoring one that is NaN.</summary>
+    /// <param name="limit">The limit.</param>
+    /// <param name="value">The coordinate.</param>
+    /// <returns>The smaller number, or NaN when both are NaN.</returns>
+    private static double Smaller(double limit, double value) => double.IsNaN(limit) || value < limit ? value : limit;
+
+    /// <summary>Gets the larger of a limit and a coordinate, ignoring one that is NaN.</summary>
+    /// <param name="limit">The limit.</param>
+    /// <param name="value">The coordinate.</param>
+    /// <returns>The larger number, or NaN when both are NaN.</returns>
+    private static double Larger(double limit, double value) => double.IsNaN(limit) || value > limit ? value : limit;
 }

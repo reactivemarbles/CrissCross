@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -196,18 +196,16 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
     /// <returns>The axis limits after scaling and offset are applied.</returns>
     public AxisLimits GetAxisLimits()
     {
-        ExpandingAxisLimits limits = new(Data.GetLimits());
-
+        var data = Data.GetLimits();
+        ExpandingAxisLimits limits = new();
+        limits.Expand((data.Left * ScaleX) + OffsetX, (data.Bottom * ScaleY) + OffsetY);
+        limits.Expand((data.Right * ScaleX) + OffsetX, (data.Top * ScaleY) + OffsetY);
         if (FillY)
         {
-            limits.ExpandY(FillYValue);
+            limits.ExpandY(FillYValue + OffsetY);
         }
 
-        return new(
-            left: (limits.Left * ScaleX) + OffsetX,
-            right: (limits.Right * ScaleX) + OffsetX,
-            bottom: (limits.Bottom * ScaleY) + OffsetY,
-            top: (limits.Top * ScaleY) + OffsetY);
+        return limits.AxisLimits;
     }
 
     /// <summary>Gets the data point nearest to the specified location.</summary>
@@ -262,124 +260,115 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
         if (FillY)
         {
-            RenderFill(rp, path, markerPixels, linePixels);
+            RenderFill(rp, linePixels);
         }
 
         Drawing.DrawLines(rp.Canvas, rp.Paint, path, LineStyle);
         Drawing.DrawMarkers(rp.Canvas, rp.Paint, markerPixels, MarkerStyle);
     }
 
-    /// <summary>Clips and renders a section of the scatter fill.</summary>
+    /// <summary>Fills between the line and <see cref="FillYValue"/>, on the sides that are turned on.</summary>
     /// <param name="rp">The render context.</param>
-    /// <param name="fillPath">The path defining the fill area.</param>
-    /// <param name="fillStyle">The fill style to use.</param>
-    /// <param name="clipRect">The rectangle used to clip the fill.</param>
-    /// <param name="color">The fill color.</param>
-    private static void RenderFillSection(RenderPack rp, SKPath fillPath, FillStyle fillStyle, PixelRect clipRect, Color color)
-    {
-        rp.CanvasState.Save();
-        rp.CanvasState.Clip(clipRect);
-        fillStyle.Color = color;
-        Drawing.FillPath(rp.Canvas, rp.Paint, fillPath, fillStyle, clipRect);
-        rp.CanvasState.Restore();
-    }
-
-    /// <summary>Renders the optional fill beneath the scatter plot.</summary>
-    /// <param name="rp">The render context.</param>
-    /// <param name="path">The scatter line path.</param>
-    /// <param name="markerPixels">The marker positions in pixels.</param>
     /// <param name="linePixels">The line positions in pixels.</param>
-    private void RenderFill(RenderPack rp, SKPath path, IReadOnlyList<Pixel> markerPixels, IReadOnlyList<Pixel> linePixels)
+    private void RenderFill(RenderPack rp, IReadOnlyList<Pixel> linePixels)
     {
         FillStyle fillStyle = new() { IsVisible = true };
-
+        var gradientRect = rp.DataRect;
+        var (aboveColor, belowColor) = (FillYAboveColor, FillYBelowColor);
         if (ColorPositions.Count > 0)
         {
-            fillStyle.Hatch = Gradient.FromAxisLimits(rp, Data.GetLimits(), AxisGradientDirection, Axes, ColorPositions);
+            var limits = GetAxisLimits();
+            fillStyle.Hatch = Gradient.FromAxisLimits(rp, limits, AxisGradientDirection, Axes, ColorPositions);
+            (aboveColor, belowColor) = (Colors.Black, Colors.Black);
+            if (AxisGradientDirection == AxisGradientDirection.Vertical)
+            {
+                gradientRect = new(gradientRect.Left, gradientRect.Right, Axes.GetPixelY(limits.Bottom), Axes.GetPixelY(limits.Top));
+            }
         }
 
-        PixelRect dataPixelRect = new(markerPixels);
-        PixelRect linePixelRect = new(linePixels);
-        var fillYValuePixel = Axes.YAxis.GetPixel(FillYValue + OffsetY, rp.DataRect);
+        var baseline = Axes.GetPixelY(FillYValue + OffsetY);
+        using var fillPath = CreateFillPath(linePixels, baseline);
+        RenderSide(FillYAbove, aboveColor, Axes.YAxis.IsInverted());
+        RenderSide(FillYBelow, belowColor, !Axes.YAxis.IsInverted());
 
-        using SKPathBuilder builder = new(path);
-        builder.LineTo(linePixelRect.Right, fillYValuePixel);
-        builder.LineTo(linePixelRect.Left, fillYValuePixel);
-        using var fillPath = builder.Detach();
+        void RenderSide(bool isFilled, Color color, bool isUnderBaseline)
+        {
+            var (top, bottom) = isUnderBaseline
+                ? (Math.Max(baseline, rp.DataRect.Top), rp.DataRect.Bottom)
+                : (rp.DataRect.Top, Math.Min(baseline, rp.DataRect.Bottom));
+            if (!isFilled || !(top < bottom))
+            {
+                return;
+            }
 
-        if (AxisGradientDirection == AxisGradientDirection.Horizontal)
-        {
-            RenderHorizontalFill(rp, fillPath, fillStyle, dataPixelRect, linePixelRect, fillYValuePixel);
-        }
-        else if (AxisGradientDirection == AxisGradientDirection.Vertical)
-        {
-            RenderVerticalFill(rp, fillPath, fillStyle, linePixelRect);
+            rp.CanvasState.Save();
+            rp.CanvasState.Clip(new(rp.DataRect.Left, rp.DataRect.Right, bottom, top));
+            fillStyle.Color = color;
+            Drawing.FillPath(rp.Canvas, rp.Paint, fillPath, fillStyle, gradientRect);
+            rp.CanvasState.Restore();
         }
     }
 
-    /// <summary>Renders a horizontal gradient or solid fill section.</summary>
-    /// <param name="rp">The render context.</param>
-    /// <param name="fillPath">The path defining the fill area.</param>
-    /// <param name="fillStyle">The fill style to use.</param>
-    /// <param name="dataPixelRect">The data bounds in pixels.</param>
-    /// <param name="linePixelRect">The scatter line bounds in pixels.</param>
-    /// <param name="fillYValuePixel">The pixel coordinate of the fill baseline.</param>
-    private void RenderHorizontalFill(RenderPack rp, SKPath fillPath, FillStyle fillStyle, PixelRect dataPixelRect, PixelRect linePixelRect, float fillYValuePixel)
+    /// <summary>Closes each unbroken part of the line along the base of the fill.</summary>
+    /// <param name="linePixels">The line positions in pixels.</param>
+    /// <param name="baseline">The vertical position of the base.</param>
+    /// <returns>The area to fill.</returns>
+    private SKPath CreateFillPath(IReadOnlyList<Pixel> linePixels, float baseline)
     {
-        var fillBothSides = fillYValuePixel < dataPixelRect.Bottom && fillYValuePixel > dataPixelRect.Top;
-        var fillBelowOnly = fillYValuePixel <= dataPixelRect.Top;
-
-        if (fillBothSides || (fillYValuePixel >= dataPixelRect.Bottom))
+        using SKPathBuilder builder = new();
+        List<Pixel> part = [];
+        for (var index = 0; index <= linePixels.Count; index++)
         {
-            PixelRect aboveRect = new(rp.DataRect.Left, rp.DataRect.Right, fillYValuePixel, linePixelRect.Top);
-            RenderFillSection(rp, fillPath, fillStyle, aboveRect, ColorPositions.Count > 0 ? Colors.Black : FillYAboveColor);
+            var pixel = index < linePixels.Count ? linePixels[index] : Pixel.NaN;
+            if (!float.IsNaN(pixel.X) && !float.IsNaN(pixel.Y))
+            {
+                part.Add(pixel);
+                continue;
+            }
+
+            if (part.Count > 1)
+            {
+                using var line = PathStrategy.GetPath(part);
+                using SKPathBuilder area = new(line);
+                area.LineTo(part[^1].X, baseline);
+                area.LineTo(part[0].X, baseline);
+                area.Close();
+                using var closed = area.Detach();
+                builder.AddPath(closed);
+            }
+
+            part.Clear();
         }
 
-        if (!fillBothSides && !fillBelowOnly)
-        {
-            return;
-        }
-
-        PixelRect belowRect = new(rp.DataRect.Left, rp.DataRect.Right, linePixelRect.Bottom, fillYValuePixel);
-        RenderFillSection(rp, fillPath, fillStyle, belowRect, ColorPositions.Count > 0 ? Colors.Black : FillYBelowColor);
-    }
-
-    /// <summary>Renders a vertical gradient or solid fill section.</summary>
-    /// <param name="rp">The render context.</param>
-    /// <param name="fillPath">The path defining the fill area.</param>
-    /// <param name="fillStyle">The fill style to use.</param>
-    /// <param name="linePixelRect">The scatter line bounds in pixels.</param>
-    private void RenderVerticalFill(RenderPack rp, SKPath fillPath, FillStyle fillStyle, PixelRect linePixelRect)
-    {
-        PixelRect fullRect = new(rp.DataRect.Left, rp.DataRect.Right, linePixelRect.Bottom, linePixelRect.Top);
-        RenderFillSection(rp, fillPath, fillStyle, fullRect, ColorPositions.Count > 0 ? Colors.Black : FillYColor);
+        return builder.Detach();
     }
 
     bool IDataSource.IsSorted() => _dataSource?.IsSorted() ?? false;
 
     int IDataSource.GetXClosestIndex(Coordinates mouseLocation)
     {
-        if (OffsetX is 0 && ScaleX is 1 && Data is IDataSource ds)
+        mouseLocation = DataSourceUtilities.UnScaleCoordinate(mouseLocation, ScaleX, OffsetX, ScaleY, OffsetY);
+
+        // A source finds the index with a binary search, which only works on sorted points.
+        if (Data is IDataSource ds && ds.IsSorted())
         {
             return ds.GetXClosestIndex(mouseLocation);
         }
 
+        // Points start at the first one shown, and the index of a source counts from its first point.
         var points = Data.GetScatterPoints();
+        var firstIndex = Data is IDataSource ? Math.Max(0, Data.MinRenderIndex) : 0;
         if (points.IsAscending(BinarySearchComparer.Instance))
         {
-            return points.GetClosestIndex(
-                DataSourceUtilities.UnScaleCoordinate(mouseLocation, ScaleX, OffsetX, ScaleY, OffsetY),
-                new(0, points.Count - 1),
-                BinarySearchComparer.Instance);
+            return firstIndex + points.GetClosestIndex(mouseLocation, new(0, points.Count - 1), BinarySearchComparer.Instance);
         }
 
         var closestIndex = -1;
         var closestDistance = double.PositiveInfinity;
-        mouseLocation = DataSourceUtilities.UnScaleCoordinate(mouseLocation, ScaleX, OffsetX, ScaleY, OffsetY);
 
         for (int i = 0; i < points.Count; i++)
         {
-            var dx = mouseLocation.X - points[i].X;
+            var dx = Math.Abs(mouseLocation.X - points[i].X);
 
             if (!(dx < closestDistance))
             {
@@ -388,11 +377,11 @@ public class Scatter(IScatterSource data) : IPlottable, IHasLine, IHasMarker, IH
 
             if (dx is 0)
             {
-                return i;
+                return firstIndex + i;
             }
 
             closestDistance = dx;
-            closestIndex = i;
+            closestIndex = firstIndex + i;
         }
 
         return closestIndex;

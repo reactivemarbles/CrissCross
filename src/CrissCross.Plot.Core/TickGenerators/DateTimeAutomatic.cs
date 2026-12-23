@@ -1,6 +1,8 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using CrissCross.Plot.TickGenerators.TimeUnits;
+
 namespace CrissCross.Plot.TickGenerators;
 
 /// <summary>Generates date-time ticks using automatically selected time units.</summary>
@@ -10,15 +12,15 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
     /// <summary>The supported time units in increasing order of duration.</summary>
     private static readonly List<ITimeUnit> TheseTimeUnits =
     [
-        new TimeUnits.Millisecond(),
-        new TimeUnits.Centisecond(),
-        new TimeUnits.Decisecond(),
-        new TimeUnits.Second(),
-        new TimeUnits.Minute(),
-        new TimeUnits.Hour(),
-        new TimeUnits.Day(),
-        new TimeUnits.Month(),
-        new TimeUnits.Year(),
+        new Millisecond(),
+        new Centisecond(),
+        new Decisecond(),
+        new Second(),
+        new Minute(),
+        new Hour(),
+        new Day(),
+        new Month(),
+        new Year(),
     ];
 
     /// <summary>Gets or sets if assigned, this function will be used to create tick labels.</summary>
@@ -50,7 +52,6 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
     /// <param name="size">The axis size.</param>
     /// <param name="paint">The paint settings.</param>
     /// <param name="labelStyle">The tick-label style.</param>
-    /// <exception cref="InvalidOperationException">The operation is not valid in the current state.</exception>
     public void Regenerate(CoordinateRange range, Edge edge, PixelLength size, Paint paint, LabelStyle labelStyle)
     {
         const int MinimumTickLabelWidth = 16;
@@ -79,38 +80,27 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
             var niceIncrement = LeastMemberGreaterThan(increment, timeUnit.Divisors);
             if (niceIncrement is null)
             {
-                timeUnit = TheseTimeUnits.Find(t => t.MinSize > timeUnit.MinSize);
-                if (timeUnit is not null)
+                var largerUnit = GetLargerTimeUnit(timeUnit);
+                if (largerUnit != timeUnit)
                 {
+                    timeUnit = largerUnit;
                     continue;
                 }
 
-                timeUnit = TheseTimeUnits[TheseTimeUnits.Count - 1];
                 niceIncrement = (int)Math.Ceiling(increment);
             }
 
             TimeUnit = timeUnit;
-
-            // attempt to generate the ticks given these conditions
-            (List<Tick>? ticks, PixelSize? largestTickLabelSize) = GenerateTicks(range, timeUnit, niceIncrement.Value, tickLabelBounds, paint, labelStyle);
-
-            // if ticks were returned, use them
-            if (ticks is not null)
+            var (ticks, tooLarge) = GenerateTicks(range, timeUnit, niceIncrement.Value, tickLabelBounds, paint, labelStyle);
+            if (tooLarge is null)
             {
-                Ticks = [.. ticks];
+                Ticks = ticks.ToArray();
                 return;
             }
 
-            // if no ticks were returned it means the conditions were too dense and tick labels
-            // overlapped, so expand the tick label bounds and try again.
-            if (largestTickLabelSize is not null)
-            {
-                tickLabelBounds = tickLabelBounds.Max(largestTickLabelSize.Value);
-                tickLabelBounds = new(tickLabelBounds.Width + TickLabelPadding, tickLabelBounds.Height + TickLabelPadding);
-                continue;
-            }
-
-            throw new InvalidOperationException($"{nameof(ticks)} and {nameof(largestTickLabelSize)} are both null");
+            // The labels would overlap, so leave more room for them and try again.
+            tickLabelBounds = tickLabelBounds.Max(tooLarge.Value);
+            tickLabelBounds = new(tickLabelBounds.Width + TickLabelPadding, tickLabelBounds.Height + TickLabelPadding);
         }
     }
 
@@ -178,59 +168,36 @@ public class DateTimeAutomatic : IDateTimeTickGenerator
     /// <param name="tickLabelBounds">The maximum label size.</param>
     /// <param name="paint">The paint settings used for measuring labels.</param>
     /// <param name="labelStyle">The tick-label style.</param>
-    /// <returns>The ticks and the largest label size if the labels do not fit.</returns>
-    private (List<Tick>? Positions, PixelSize? PixelSize) GenerateTicks(in CoordinateRange range, ITimeUnit unit, int increment, PixelSize tickLabelBounds, Paint paint, LabelStyle labelStyle)
+    /// <returns>The ticks, or the size of the first label that does not fit.</returns>
+    private (List<Tick> Ticks, PixelSize? TooLarge) GenerateTicks(in CoordinateRange range, ITimeUnit unit, int increment, PixelSize tickLabelBounds, Paint paint, LabelStyle labelStyle)
     {
+        const int MaximumTicks = 1_000;
         var rangeMin = NumericConversion.ToDateTime(range.Min);
         var rangeMax = NumericConversion.ToDateTime(range.Max);
 
-        // range.Min could be anything, but when calculating start it must be "snapped" to the best tick
-        var start = GetLargerTimeUnit(unit).Snap(rangeMin);
-
-        start = unit.Next(start, -increment);
-
+        // Starting on a larger unit keeps the ticks on the same dates while the axis moves.
+        var start = unit.Next(GetLargerTimeUnit(unit).Snap(rangeMin), -increment);
         List<Tick> ticks = [];
-
-        // if the increment is 0 or negative, something has gone wrong further up but bail out now.
-        // Also check that unit.Next is actually going to move us forward... otherwise we could loop forever
-        if (increment <= 0 || (unit.Next(start, increment) <= start))
+        for (DateTime? next = start; next is { } date && date <= rangeMax && ticks.Count < MaximumTicks; next = unit.Advance(date, increment))
         {
-            return (ticks, null);
-        }
-
-        const int maxTickCount = 1000;
-        for (DateTime dt = start; dt <= rangeMax; dt = unit.Next(dt, increment))
-        {
-            // this test is dangerous because it can cause an infinite loop if dt is not
-            // advancing.  It might be better to initialize dt to Max(start,rangeMin) but I'm guessing the#
-            // intentions of having this here is to allow the "pre-roll" to advance so that the first
-            // tick is beyond rangeMin ?
-            if (dt < rangeMin)
+            // A range outside the calendar is moved to its closest date, which is not in view.
+            var position = NumericConversion.ToNumber(date);
+            if (date < rangeMin || !range.Contains(position))
             {
                 continue;
             }
 
             var tickLabel = LabelFormatter is null
-                ? dt.ToString(unit.GetDateTimeFormatString())
-                : LabelFormatter(dt);
+                ? date.ToString(unit.GetDateTimeFormatString())
+                : LabelFormatter(date);
 
             var tickLabelSize = labelStyle.Measure(tickLabel, paint).Size;
-
-            var tickLabelIsTooLarge = !tickLabelBounds.Contains(tickLabelSize);
-            if (tickLabelIsTooLarge)
+            if (!tickLabelBounds.Contains(tickLabelSize))
             {
-                return (null, tickLabelSize);
+                return (ticks, tickLabelSize);
             }
 
-            var tickPosition = NumericConversion.ToNumber(dt);
-            Tick tick = new(tickPosition, tickLabel, isMajor: true);
-            ticks.Add(tick);
-
-            // this prevents infinite loops with weird axis limits or small delta (e.g., DateTime)
-            if (ticks.Count >= maxTickCount)
-            {
-                break;
-            }
+            ticks.Add(new(position, tickLabel, isMajor: true));
         }
 
         return (ticks, null);

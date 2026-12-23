@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -41,6 +41,15 @@ internal static partial class DocxDocumentConverter
     /// <summary>The CSS foreground color property name.</summary>
     private const string ColorElementName = "color";
 
+    /// <summary>The Word property for a line through the text.</summary>
+    private const string StrikeElementName = "strike";
+
+    /// <summary>The Word property for two lines through the text.</summary>
+    private const string DoubleStrikeElementName = "dstrike";
+
+    /// <summary>The CSS property that holds font names.</summary>
+    private const string FontFamilyProperty = "font-family";
+
     /// <summary>The number of half-points per CSS pixel.</summary>
     private const double HalfPointsPerPixel = 1.5;
 
@@ -78,7 +87,10 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>Reads the CSS (Cascading Style Sheets) declarations in the style attribute of an element.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <returns>The values keyed by property name, ignoring case. The dictionary is empty when there are none. A later duplicate replaces an earlier one.</returns>
+    /// <returns>
+    /// The values keyed by property name, ignoring case. The dictionary is empty when there are none. A later duplicate replaces an earlier one.
+    /// Values are in lower case, except for font names.
+    /// </returns>
     private static Dictionary<string, string> Styles(IElement element)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -87,13 +99,36 @@ internal static partial class DocxDocumentConverter
         foreach (var declaration in declarations)
         {
             var colon = declaration.IndexOf(':');
-            if (colon > 0)
+            if (colon <= 0)
             {
-                result[declaration[..colon].Trim()] = declaration[(colon + 1)..].Trim();
+                continue;
             }
+
+            var name = declaration[..colon].Trim();
+            var value = declaration[(colon + 1)..].Trim();
+            result[name] = name.Equals(FontFamilyProperty, StringComparison.OrdinalIgnoreCase) ? value : value.ToLowerInvariant();
         }
 
         return result;
+    }
+
+    /// <summary>Applies the CSS text alignment to paragraph properties. An alignment that Word does not have leaves them unchanged.</summary>
+    /// <param name="alignment">The CSS text alignment.</param>
+    /// <param name="properties">The paragraph properties.</param>
+    private static void ApplyTextAlignment(string alignment, XElement properties)
+    {
+        var justification = alignment switch
+        {
+            "left" or "right" or "center" or "start" or "end" => alignment,
+            "justify" => "both",
+            _ => string.Empty,
+        };
+        if (justification.Length == 0)
+        {
+            return;
+        }
+
+        Set(properties, "jc", justification);
     }
 
     /// <summary>Sets the list numbering of a paragraph, replacing any existing numbering property.</summary>
@@ -154,7 +189,7 @@ internal static partial class DocxDocumentConverter
             "b" or "strong" => (Property: "b", Value: "1"),
             "i" or "em" => (Property: "i", Value: "1"),
             "u" => (Property: "u", Value: "single"),
-            "s" or "strike" or "del" => (Property: "strike", Value: "1"),
+            "s" or "strike" or "del" => (Property: StrikeElementName, Value: "1"),
             "sup" => (Property: VerticalAlignmentProperty, Value: "superscript"),
             "sub" => (Property: VerticalAlignmentProperty, Value: "subscript"),
             _ => (Property: string.Empty, Value: string.Empty),
@@ -202,7 +237,19 @@ internal static partial class DocxDocumentConverter
         }
 
         Set(properties, "u", decoration.Contains("underline", StringComparison.Ordinal) ? "single" : "none");
-        Set(properties, "strike", decoration.Contains("line-through", StringComparison.Ordinal) ? "1" : "0");
+        if (decoration.Contains("line-through", StringComparison.Ordinal))
+        {
+            // Double strikethrough is the same CSS. Word allows only one of the two.
+            if (!Enabled(properties.Element(Word + DoubleStrikeElementName)))
+            {
+                Set(properties, StrikeElementName, "1");
+            }
+
+            return;
+        }
+
+        Set(properties, StrikeElementName, "0");
+        properties.Element(Word + DoubleStrikeElementName)?.Remove();
     }
 
     /// <summary>Applies the first font in the CSS font family list, if present.</summary>
@@ -210,12 +257,17 @@ internal static partial class DocxDocumentConverter
     /// <param name="properties">The run properties.</param>
     private static void ApplyFontFamily(Dictionary<string, string> styles, XElement properties)
     {
-        if (!styles.TryGetValue("font-family", out var font))
+        if (!styles.TryGetValue(FontFamilyProperty, out var font))
         {
             return;
         }
 
         font = font.Split(',')[0].Trim().Trim('"', '\'');
+        if (string.IsNullOrWhiteSpace(font))
+        {
+            return;
+        }
+
         Replace(properties, new(
             Word + "rFonts",
             new XAttribute(Word + "ascii", font),

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Threading.Tasks;
 
@@ -34,15 +34,8 @@ public class MinMaxCache
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="cachePeriod"/> is not positive.</exception>
     public MinMaxCache(IReadOnlyList<double> data, int cachePeriod)
     {
-        data = ThrowIfNull(data, nameof(data));
-#if NET7_0_OR_GREATER
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cachePeriod);
-#else
-        if (cachePeriod <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(cachePeriod), "The cache period must be greater than zero.");
-        }
-#endif
+        ArgumentExceptionHelper.ThrowIfNull(data);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegativeOrZero(cachePeriod);
 
         _data = data;
         CachePeriod = cachePeriod;
@@ -107,24 +100,6 @@ public class MinMaxCache
     {
         min = sample < min ? sample : min;
         max = max < sample ? sample : max;
-    }
-
-    /// <summary>Throws when a required reference parameter is null.</summary>
-    /// <typeparam name="T">The reference type to validate.</typeparam>
-    /// <param name="value">The value to validate.</param>
-    /// <param name="parameterName">The name of the parameter.</param>
-    /// <returns>The validated non-null value.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when <c>value</c> is <see langword="null"/>.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1409", Justification = "ArgumentNullException.ThrowIfNull is unavailable for the supported .NET Framework targets.")]
-    private static T ThrowIfNull<T>(T value, string parameterName)
-        where T : class
-    {
-#if NET6_0_OR_GREATER
-        ArgumentNullException.ThrowIfNull(value, parameterName);
-        return value;
-#else
-        return value ?? throw new ArgumentNullException(parameterName, "The data collection must not be null.");
-#endif
     }
 
     /// <summary>Adds source values in the half-open range to the accumulated bounds.</summary>

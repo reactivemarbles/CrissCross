@@ -37,7 +37,7 @@
                         </Border>
                         
                         <!-- Canvas for thumb positioning -->
-                        <Canvas x:Name="PART_Canvas" ClipToBounds="True">
+                        <Canvas x:Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
                             <!-- Thumb indicator -->
                             <Border x:Name="PART_Thumb"
                                     Width="{TemplateBinding ThumbSize}"

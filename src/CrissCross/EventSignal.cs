@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -60,7 +60,7 @@ public static class EventSignal
     /// <typeparam name="TEventHandler">The event handler delegate type.</typeparam>
     /// <param name="removeHandler">The event unsubscription callback.</param>
     /// <param name="handler">The subscribed event handler.</param>
-    private sealed class EventSubscription<TEventHandler>(Action<TEventHandler> removeHandler, TEventHandler handler) : IDisposable
+    internal sealed class EventSubscription<TEventHandler>(Action<TEventHandler> removeHandler, TEventHandler handler) : IDisposable
         where TEventHandler : Delegate
     {
         /// <summary>The idempotent event unsubscription action.</summary>

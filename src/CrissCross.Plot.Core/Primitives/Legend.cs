@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -114,6 +114,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("Assign FontSize, FontName, or FontColor to control appearance of all legend items", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public FillStyle Font { get; set; } = new();
 
     /// <summary>Gets or sets the obsolete multiline setting.</summary>
@@ -122,6 +123,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("Multiline is now enabled by default.", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public bool AllowMultiline { get; set; }
 
     /// <summary>Gets or sets the layout used to arrange legend items.</summary>
@@ -273,9 +275,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
 
         var width = (int)Math.Ceiling(lp.LegendRect.Width);
         var height = (int)Math.Ceiling(lp.LegendRect.Height);
-        using SvgImage svg = new(width, height);
-        RenderLayout(svg.Canvas, paint, lp);
-        return svg.GetXml();
+        return SvgImage.Draw(width, height, canvas => RenderLayout(canvas, paint, lp));
     }
 
     /// <summary>Renders this legend as part of a plot.</summary>
@@ -333,6 +333,27 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
         };
 
         RenderLayout(canvas, paint, layout);
+    }
+
+    /// <summary>Creates a marker for a legend item with a different shape. The item often shares its own marker style with the plot, so that style is not changed.</summary>
+    /// <param name="item">The legend item.</param>
+    /// <param name="shape">The shape to show.</param>
+    /// <returns>The marker, which is at least as large as the text because some plots make very small markers.</returns>
+    private static MarkerStyle CreateMarkerWithShape(LegendItem item, MarkerShape shape)
+    {
+        var size = Math.Max(item.LabelFontSize, item.MarkerSize);
+        return item.MarkerColor == Colors.Transparent
+            ? new(shape, size, item.FillColor)
+            : new()
+            {
+                Shape = shape,
+                Size = size,
+                IsVisible = item.MarkerStyle.IsVisible,
+                LineStyle = item.MarkerStyle.LineStyle,
+                FillStyle = item.MarkerStyle.FillStyle,
+                OutlineStyle = item.MarkerStyle.OutlineStyle,
+                CustomRenderer = item.MarkerStyle.CustomRenderer,
+            };
     }
 
     /// <summary>Returns the supplied rectangles translated by an offset.</summary>
@@ -469,13 +490,18 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
             var item = layout.LegendItems[i];
             var labelRect = layout.LabelRects[i];
             var symbolRect = layout.SymbolRects[i];
+            if (float.IsNaN(labelRect.Right))
+            {
+                continue;
+            }
+
             var symbolFillRect = symbolRect.Contract(0, symbolRect.Height * SymbolFillInsetRatio);
             var symbolFillOutlineRect = symbolFillRect.Expand(1 - item.OutlineWidth);
             PixelLine symbolLine = new(symbolRect.RightCenter, symbolRect.LeftCenter);
 
             if (ShowItemRectangles_DEBUG)
             {
-                LineStyle ls = new() { Color = Colors.Magenta.WithAlpha(DebugRectangleOpacity) };
+                LineStyle ls = new() { Width = 1, Color = Colors.Magenta.WithAlpha(DebugRectangleOpacity) };
                 Drawing.DrawRectangle(canvas, symbolRect, paint, ls);
                 Drawing.DrawRectangle(canvas, labelRect, paint, ls);
             }
@@ -483,19 +509,9 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
             // draw symbol components
             if (MarkerShapeOverride.HasValue)
             {
-                item.MarkerShape = MarkerShapeOverride.Value;
-
-                if (item.MarkerColor == Colors.Transparent)
-                {
-                    item.MarkerColor = item.FillColor;
-                }
-
-                // NOTE: Some plottables like signal plots have dynamically sized markers that can get very small
-                item.MarkerSize = Math.Max(item.LabelFontSize, item.MarkerSize);
-
                 // when custom marker shape is in use, only render that and the label
                 item.LabelStyle.Render(canvas, labelRect.LeftCenter, paint);
-                item.MarkerStyle.Render(canvas, symbolRect.Center, paint);
+                CreateMarkerWithShape(item, MarkerShapeOverride.Value).Render(canvas, symbolRect.Center, paint);
             }
             else
             {

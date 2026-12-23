@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System;
 using System.Collections.Generic;
@@ -64,7 +64,7 @@ public static class KernelDensity
         Func<double, double> kernel,
         double bandwidth)
     {
-        ThrowIfNull(xs, nameof(xs));
+        ArgumentExceptionHelper.ThrowIfNull(xs);
         return EstimateEach(xs, values, kernel, bandwidth);
     }
 
@@ -120,27 +120,6 @@ public static class KernelDensity
         {
             yield return Estimate(x, values, kernel, bandwidth);
         }
-    }
-
-    /// <summary>Throws when a required reference parameter is null.</summary>
-    /// <typeparam name="T">The reference type to validate.</typeparam>
-    /// <param name="value">The value to validate.</param>
-    /// <param name="parameterName">The name of the parameter.</param>
-    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1409", Justification = "ArgumentNullException.ThrowIfNull is unavailable for the supported .NET Framework targets.")]
-    private static void ThrowIfNull<T>(T value, string parameterName)
-        where T : class
-    {
-#if NET6_0_OR_GREATER
-        ArgumentNullException.ThrowIfNull(value, parameterName);
-#else
-        if (value is not null)
-        {
-            return;
-        }
-
-        throw new ArgumentNullException(parameterName);
-#endif
     }
 
     /// <summary>Gets the function associated with a kernel selection.</summary>

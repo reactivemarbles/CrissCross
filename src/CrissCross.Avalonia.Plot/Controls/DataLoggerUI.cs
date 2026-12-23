@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using CrissCross.Plot.Plottables;
@@ -232,7 +232,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
 
     /// <summary>
     /// Subscribes to a stream and appends each batch of values to the data logger. The oldest points are removed above the batch limit.
-    /// The chart refreshes unless the series is paused. A logger must exist before values arrive.
+    /// Batches are ignored while the series is paused. A logger must exist before values arrive.
     /// </summary>
     /// <param name="observable">
     /// The stream of series name, values, Y axis index and the maximum number of points to keep, capped at 100,000,000.
@@ -248,6 +248,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeSynchronized(Plot.Plot, d =>
             {
+                if (ChartSettings.IsPaused)
+                {
+                    return;
+                }
+
                 var (valueList, nPoints) = d;
                 var count = valueList.Count;
 
@@ -281,12 +286,6 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
                 }
 
                 PlotLine.ManageAxisLimits = false;
-
-                if (ChartSettings.IsPaused)
-                {
-                    return;
-                }
-
                 Plot.Refresh();
             })
             .DisposeWith(Disposables);

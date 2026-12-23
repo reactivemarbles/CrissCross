@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
@@ -91,8 +91,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="plotType"/> is not a supported plot type.</exception>
     internal WpfReactivePlotAdapter(LiveChartViewModel chart, PlotSeriesKey key, PlotType plotType, string color)
     {
-        ThrowHelper.ThrowIfNull(chart, nameof(chart));
-        ThrowHelper.ThrowIfNull(color, nameof(color));
+        ArgumentExceptionHelper.ThrowIfNull(chart);
+        ArgumentExceptionHelper.ThrowIfNull(color);
 
         _chart = chart;
         _color = color;
@@ -102,11 +102,11 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         _plotSync = chart.WpfPlot1vm!.Plot.Sync;
         lock (_plotSync)
         {
+            var initialization = CreateInitialization(plotType);
             _chart.SeriesSettings.Add(_settings);
             _settings.PropertyChanged += SettingsChanged;
             _chart.PropertyChanged += ChartSettingsChanged;
 
-            var initialization = CreateInitialization(plotType);
             _signalSubject = initialization.SignalSubject;
             _scatterSubject = initialization.ScatterSubject;
             _dataLoggerSubject = initialization.DataLoggerSubject;
@@ -168,6 +168,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         {
             return;
         }
+
+        ApplyStreamerSettings();
 
         ApplyPlotUpdate(update);
         TrimUiPoints();
@@ -279,7 +281,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     /// <exception cref="ObjectDisposedException">The adapter has been disposed.</exception>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private void EnsureNotDisposed() =>
-        ThrowHelper.ThrowIfDisposed(Volatile.Read(ref _disposed) != 0, this);
+        ObjectDisposedExceptionHelper.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
 
     /// <summary>Clears the series for clear and replace updates.</summary>
     /// <param name="update">The update to inspect.</param>
@@ -340,8 +342,8 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
             PlotType.Line => plot.Add.ScatterLine(x, y),
             PlotType.StepLine => CreateStepLine(plot, x, y),
             PlotType.Area => CreateArea(plot, x, y, snapshot.Style),
-            PlotType.Bar => plot.Add.Bars(y, x),
-            PlotType.Stem => plot.Add.Lollipop(x, y),
+            PlotType.Bar => plot.Add.Bars(x, y),
+            PlotType.Stem => plot.Add.Lollipop(y, x),
             PlotType.Points => plot.Add.ScatterPoints(x, y),
             _ => throw new InvalidOperationException($"Plot type '{PlotType}' is not a snapshot chart type."),
         };
@@ -365,7 +367,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
             return;
         }
 
-        var color = ResolveColor(style.Color ?? _color);
+        var color = ColorNames.Resolve(style.Color ?? _color);
         SetLegendText(_snapshotPlottable, _settings.SeriesLabel, style.ShowInLegend);
         _snapshotPlottable.IsVisible = style.LineMode != PlotLineMode.Hidden;
         if (PlotType == PlotType.Area && _snapshotPlottable is Scatter area)
@@ -550,6 +552,10 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         ? Math.Min(_settings.MaxPoints ?? int.MaxValue, Math.Max(1, _chart.NumberPointsPlotted))
         : _settings.MaxPoints ?? int.MaxValue;
 
+    /// <summary>Gets the number of samples that a streamer series shows.</summary>
+    /// <returns>The limit of the series, or the chart's number of points when it has none. It is at least one.</returns>
+    private int GetStreamerCapacity() => _settings.MaxPoints ?? Math.Max(1, _chart.NumberPointsPlotted);
+
     /// <summary>Applies line, marker, and legend settings to existing UI series.</summary>
     /// <param name="style">The effective series style.</param>
     private void ApplyUiStyle(ReactivePlotSeriesStyle style)
@@ -562,7 +568,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         }
 
         plottable.IsVisible = style.LineMode != PlotLineMode.Hidden;
-        var color = ResolveColor(style.Color ?? _color);
+        var color = ColorNames.Resolve(style.Color ?? _color);
         var line = (IHasLine)plottable;
         line.LineStyle.Width = style.LineMode == PlotLineMode.MarkersOnly ? 0 : style.LineWidth;
         line.LineStyle.Color = color;
@@ -586,12 +592,13 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
             return;
         }
 
-        streamer.Period = _settings.SamplePeriod;
-        var capacity = _settings.MaxPoints ?? Math.Max(1, _chart.NumberPointsPlotted);
+        var capacity = GetStreamerCapacity();
         if (streamer.Data.Length != capacity)
         {
             streamer.Data = new(new double[capacity]);
         }
+
+        streamer.Period = _settings.SamplePeriod;
 
         var apply = _settings.StreamerViewMode switch
         {
@@ -618,7 +625,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
     {
         var scatterUpdate = PrepareSnapshotUpdate(update);
         _scatterSubject?.OnNext(
-            (scatterUpdate.Key.Name, CopyToList(scatterUpdate.X), CopyToList(scatterUpdate.Y), scatterUpdate.Key.Axis));
+            (scatterUpdate.Key.Name, ConvertXValues(scatterUpdate.X, scatterUpdate.XAxisKind), CopyToList(scatterUpdate.Y), scatterUpdate.Key.Axis));
     }
 
     /// <summary>Applies a data logger update.</summary>
@@ -723,14 +730,14 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
         {
             _ui = new SignalXY_UI(
                 _chart.WpfPlot1vm!,
-                (update.Key.Name, CopyToList(update.Y), CopyToList(update.X), update.Key.Axis),
+                (update.Key.Name, CopyToList(update.Y), ConvertXValues(update.X, update.XAxisKind), update.Key.Axis),
                 _color,
                 coordinatesObs: _chart.MouseCoordinatesObservable);
             AddUi();
             return;
         }
 
-        signalXy.PlotLine!.Data = new SignalXYSourceDoubleArray(CopyToArray(update.X), CopyToArray(update.Y));
+        signalXy.PlotLine!.Data = new SignalXYSourceDoubleArray(ConvertXValues(update.X, update.XAxisKind), CopyToArray(update.Y));
     }
 
     /// <summary>Removes the retained history and the drawn data, then redraws the plot.</summary>
@@ -786,7 +793,7 @@ internal sealed partial class WpfReactivePlotAdapter : IReactivePlotAdapter
             return;
         }
 
-        streamer.PlotLine.Data = new(new double[Math.Max(1, _chart.NumberPointsPlotted)]);
+        streamer.PlotLine.Data = new(new double[GetStreamerCapacity()]);
     }
 
     /// <summary>Attaches the series and its markers to a Y axis and shows that axis on first use.</summary>

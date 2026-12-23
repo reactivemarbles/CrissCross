@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -17,7 +17,7 @@ public static class IPaletteExtensions
         /// <returns>The colors in palette order, wrapping when necessary.</returns>
         public Color[] GetColors(int count)
         {
-            ArgumentChecks.ThrowIfNegative(count, nameof(count));
+            ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(count);
             var colors = new Color[count];
             for (int i = 0; i < count; i++)
             {

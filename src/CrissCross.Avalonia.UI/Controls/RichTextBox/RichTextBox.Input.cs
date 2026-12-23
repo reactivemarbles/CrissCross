@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -98,18 +98,26 @@ public partial class RichTextBox
             return;
         }
 
-        Volatile.Write(ref _isUpdating, 1);
         var before = CaptureHistory();
+        if (!RichTextEditingShim.ApplyPlainTextChange(Document, newText, EncodeTypedText))
+        {
+            return;
+        }
 
-        if (RichTextEditingShim.ApplyPlainTextChange(Document, newText, EncodeTypedText))
+        Volatile.Write(ref _isUpdating, 1);
+        try
         {
             Text = Document.Text;
             UpdateFormattedPresenter();
-            CommitHistory(before);
-            RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
+        }
+        finally
+        {
+            Volatile.Write(ref _isUpdating, 0);
         }
 
-        Volatile.Write(ref _isUpdating, 0);
+        // A handler may change the text again, so the update must be over before the event.
+        CommitHistory(before);
+        RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
     }
 
     /// <summary>Copies selection and caret changes from the editing text box to the control. It is ignored when page layout is enabled.</summary>
@@ -117,7 +125,7 @@ public partial class RichTextBox
     /// <param name="e">The property change data.</param>
     private void OnTextBoxPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (IsPageLayoutEnabled || Volatile.Read(ref _isUpdating) != 0)
+        if (IsPageLayoutEnabled || _isCopyingSelection || Volatile.Read(ref _isUpdating) != 0)
         {
             return;
         }
@@ -127,9 +135,10 @@ public partial class RichTextBox
             && _editingTextBox is not null)
         {
             var max = Document.Length;
-            SelectionStart = Math.Clamp(_editingTextBox.SelectionStart, 0, max);
-            SelectionEnd = Math.Clamp(_editingTextBox.SelectionEnd, 0, max);
-            CaretIndex = Math.Clamp(_editingTextBox.CaretIndex, 0, max);
+            SetSelectionIndexes(
+                Math.Clamp(_editingTextBox.SelectionStart, 0, max),
+                Math.Clamp(_editingTextBox.SelectionEnd, 0, max),
+                Math.Clamp(_editingTextBox.CaretIndex, 0, max));
             SynchronizeSelectionFromIndexes(raiseEvent: true);
             UpdateContextMenuState();
         }
@@ -161,11 +170,9 @@ public partial class RichTextBox
     /// <summary>Selects the whole document.</summary>
     private void SelectAllCore()
     {
-        SelectionStart = 0;
-        SelectionEnd = Document.Length;
-        CaretIndex = SelectionEnd;
+        SetSelectionIndexes(0, Document.Length, Document.Length);
+        ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
-        _editingTextBox?.SelectAll();
         NotifyCommandStateChanged();
     }
 
@@ -318,6 +325,11 @@ public partial class RichTextBox
     /// <summary>Handles selection index property updates.</summary>
     private void OnSelectionIndexPropertyChanged()
     {
+        if (_isCopyingSelection)
+        {
+            return;
+        }
+
         ClampSelectionToDocument();
         ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
@@ -326,6 +338,11 @@ public partial class RichTextBox
     /// <summary>Handles caret index property updates.</summary>
     private void OnCaretIndexPropertyChanged()
     {
+        if (_isCopyingSelection)
+        {
+            return;
+        }
+
         var boundedCaret = Math.Clamp(CaretIndex, 0, Document.Length);
         if (CaretIndex != boundedCaret)
         {

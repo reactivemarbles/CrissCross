@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -26,6 +26,9 @@ public readonly struct Color : IEquatable<Color>
 
     /// <summary>The two-thirds fraction used in color conversions.</summary>
     private const float FractionTwoThirds = 2F / 3F;
+
+    /// <summary>The one-sixth fraction used in color conversions.</summary>
+    private const float FractionSixth = 1F / 6F;
 
     /// <summary>The value two used in HSL conversions.</summary>
     private const float FractionTwo = 2F;
@@ -225,62 +228,21 @@ public readonly struct Color : IEquatable<Color>
     public static Color FromSDColor(System.Drawing.Color sdColor) => new(sdColor.R, sdColor.G, sdColor.B, sdColor.A);
 
     /// <summary>Creates a color given hue, saturation, and luminance.</summary>
-    /// <param name="hue">Hue from 0 to 1.</param>
+    /// <param name="hue">Hue from 0 to 1. Other values wrap around the color circle.</param>
     /// <param name="saturation">Saturation from 0 to 1.</param>
     /// <param name="luminosity">Luminance from 0 to 1.</param>
     /// <param name="alpha">Alpha from 0 to 1.</param>
     /// <returns>The converted color.</returns>
     [SuppressMessage("Usage", "SST2309", Justification = "The optional alpha parameter is retained for compatibility with the existing public API.")]
-    [SuppressMessage("Style", "SST1471", Justification = "Named constants would obscure this adapted HSL conversion algorithm without changing behavior.")]
     public static Color FromHSL(float hue, float saturation, float luminosity, float alpha = 1)
     {
-        // adapted from Microsoft.Maui.Graphics/Color.cs
-        if (luminosity == 0)
-        {
-            return new(0, 0, 0);
-        }
-
-        if (saturation == 0)
-        {
-            return new(luminosity, luminosity, luminosity);
-        }
-
-        var temp2 = luminosity <= FractionHalf ? luminosity * (1F + saturation) : luminosity + saturation - (luminosity * saturation);
-        var temp1 = (2F * luminosity) - temp2;
-
-        var t3 = new[] { hue + FractionThird, hue, hue - FractionThird };
-        var clr = new float[] { 0, 0, 0 };
-        for (var i = 0; i < 3; i++)
-        {
-            if (t3[i] < 0)
-            {
-                t3[i]++;
-            }
-
-            if (t3[i] > 1)
-            {
-                t3[i]--;
-            }
-
-            if (6F * t3[i] < 1F)
-            {
-                clr[i] = temp1 + ((temp2 - temp1) * t3[i] * 6F);
-            }
-            else if (2F * t3[i] < 1F)
-            {
-                clr[i] = temp2;
-            }
-            else if (3F * t3[i] < FractionTwoThirds)
-            {
-                clr[i] = temp1 + ((temp2 - temp1) * (FractionTwoThirds - t3[i]) * 6F);
-            }
-            else
-            {
-                clr[i] = temp1;
-            }
-        }
-
-        return new(clr[0], clr[1], clr[2], alpha);
+        var upper = luminosity <= FractionHalf ? luminosity * (1F + saturation) : luminosity + saturation - (luminosity * saturation);
+        var lower = (FractionTwo * luminosity) - upper;
+        return new(
+            ToChannel(GetHueShare(hue + FractionThird, lower, upper)),
+            ToChannel(GetHueShare(hue, lower, upper)),
+            ToChannel(GetHueShare(hue - FractionThird, lower, upper)),
+            ToChannel(alpha));
     }
 
     /// <summary>Creates a random fully saturated middle-luminance color.</summary>
@@ -311,11 +273,16 @@ public readonly struct Color : IEquatable<Color>
     /// <returns>The interpolated colors.</returns>
     public static Color[] InterpolateRgbArray(Color c1, Color c2, int steps)
     {
-        var stepFactor = 1.0 / (steps - 1);
+        if (steps == 1)
+        {
+            return [c1];
+        }
+
+        double lastIndex = steps - 1;
         var array = new Color[steps];
         for (var i = 0; i < steps; ++i)
         {
-            array[i] = InterpolateRgb(c1, c2, stepFactor * i);
+            array[i] = InterpolateRgb(c1, c2, i / lastIndex);
         }
 
         return array;
@@ -444,12 +411,13 @@ public readonly struct Color : IEquatable<Color>
     public Color Inverted() => new(
         (byte)(ByteMaximum - R),
         (byte)(ByteMaximum - G),
-        (byte)(ByteMaximum - B));
+        (byte)(ByteMaximum - B),
+        Alpha);
 
     /// <summary>Creates a copy with the hue rotated by half a cycle.</summary>
     /// <returns>The hue-inverted color.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Color InvertedHue() => FromHSL(Hue + FractionHalf, Saturation, Luminance);
+    public Color InvertedHue() => FromHSL(Hue + FractionHalf, Saturation, Luminance).WithAlpha(Alpha);
 
     /// <summary>Mixes this color with another color.</summary>
     /// <param name="otherColor">The color to mix.</param>
@@ -511,7 +479,7 @@ public readonly struct Color : IEquatable<Color>
             return (0F, 0F, l);
         }
 
-        s = l > FractionHalf ? delta / (FractionTwo - delta) : delta / (max + min);
+        s = l > FractionHalf ? delta / (FractionTwo - max - min) : delta / (max + min);
 
         h = (r > g && r > b, g > b) switch
         {
@@ -559,6 +527,34 @@ public readonly struct Color : IEquatable<Color>
     /// <param name="fraction">The interpolation fraction.</param>
     /// <returns>The interpolated channel value.</returns>
     private static byte InterpolateRgb(byte b1, byte b2, double fraction) => b1 < b2
-        ? Math.Min(Math.Max((byte)(b1 + ((b2 - b1) * fraction)), (byte)0), (byte)ByteMaximum)
-        : Math.Min(Math.Max((byte)(b2 + ((b1 - b2) * (1D - fraction))), (byte)0), (byte)ByteMaximum);
+        ? (byte)NumericConversion.Clamp(b1 + ((b2 - b1) * fraction), 0, ByteMaximum)
+        : (byte)NumericConversion.Clamp(b2 + ((b1 - b2) * (1D - fraction)), 0, ByteMaximum);
+
+    /// <summary>Gets how much of one color channel a hue has.</summary>
+    /// <param name="hue">The hue, moved round the color circle by the channel's position.</param>
+    /// <param name="lower">The smallest share a channel can have.</param>
+    /// <param name="upper">The largest share a channel can have.</param>
+    /// <returns>The channel's share, from 0 to 1.</returns>
+    private static float GetHueShare(float hue, float lower, float upper)
+    {
+        var position = hue - (float)Math.Floor(hue);
+        if (position < FractionSixth)
+        {
+            return lower + ((upper - lower) * position * FractionSix);
+        }
+
+        if (position < FractionHalf)
+        {
+            return upper;
+        }
+
+        return position < FractionTwoThirds
+            ? lower + ((upper - lower) * (FractionTwoThirds - position) * FractionSix)
+            : lower;
+    }
+
+    /// <summary>Changes a share of a color channel to the nearest channel value.</summary>
+    /// <param name="share">The share, from 0 to 1.</param>
+    /// <returns>The channel value.</returns>
+    private static byte ToChannel(float share) => (byte)Math.Round(NumericConversion.Clamp(share, 0F, 1F) * ByteMaximum);
 }

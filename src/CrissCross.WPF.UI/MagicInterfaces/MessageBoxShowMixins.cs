@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -108,7 +108,7 @@ public static class MessageBoxShowMixins
         /// <param name="message">The status message to send to the handler.</param>
         public void IsBusy(string call, bool busy, string message)
         {
-            ThrowHelper.ThrowIfNull(requester, nameof(requester));
+            ArgumentExceptionHelper.ThrowIfNull(requester);
 
             busyFunc.Value?.Invoke(call, busy, message);
         }
@@ -122,7 +122,7 @@ public static class MessageBoxShowMixins
         /// <param name="e">Receives the operation name, busy flag and status message.</param>
         public void ListenForBusy(Action<string, bool, string> e)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             busyFunc.Assign(e);
         }
@@ -132,7 +132,7 @@ public static class MessageBoxShowMixins
         /// <remarks>The listener must be a WPF object attached to a window. Other listener types are ignored.</remarks>
         public void ListenForMessages(Func<Tuple<string, string, MessageBoxButton>, Task<MessageBoxResult>> e)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             if (dummy is not DependencyObject owner)
             {
@@ -156,7 +156,7 @@ public static class MessageBoxShowMixins
         /// <remarks>The listener must be a WPF object attached to a window. Other listener types are ignored.</remarks>
         public void ListenForCustomMessages(Func<CustomMessageBoxRequest, Task<CustomMessageBoxResult>> e)
         {
-            ThrowHelper.ThrowIfNull(dummy, nameof(dummy));
+            ArgumentExceptionHelper.ThrowIfNull(dummy);
 
             if (dummy is not DependencyObject owner)
             {
@@ -182,16 +182,7 @@ public static class MessageBoxShowMixins
     /// <exception cref="ArgumentException">The owner name is null, empty or whitespace.</exception>
     private static string GetValidatedOwner(ICanShowMessages requester)
     {
-#if NET8_0_OR_GREATER
-        ThrowHelper.ThrowIfNullOrWhiteSpace(requester.Owner, "requester.Owner");
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(requester.Owner);
         return requester.Owner;
-#else
-        if (string.IsNullOrWhiteSpace(requester.Owner))
-        {
-            throw new ArgumentException("The message requester owner cannot be null or whitespace.", nameof(requester));
-        }
-
-        return requester.Owner;
-#endif
     }
 }

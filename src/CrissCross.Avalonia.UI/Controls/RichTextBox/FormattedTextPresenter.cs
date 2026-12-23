@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -74,11 +74,11 @@ public partial class FormattedTextPresenter : TextBlock
     /// <summary>Raised when a hyperlink is activated.</summary>
     public event EventHandler<RichTextHyperlinkEventArgs>? HyperlinkActivated;
 
-    /// <summary>Gets or sets a value indicating whether <see cref="RemoteImageLoader"/> may load HTTP and HTTPS image sources. The default is <see langword="false"/>.</summary>
+    /// <summary>Gets or sets a value indicating whether <see cref="RemoteImageLoader"/> may load images from the web and from file servers. The default is <see langword="false"/>.</summary>
     public bool IsRemoteImageLoadingEnabled { get; set; }
 
     /// <summary>
-    /// Gets or sets your loader for HTTP and HTTPS image sources. It is used only when <see cref="IsRemoteImageLoadingEnabled"/> is <see langword="true"/>.
+    /// Gets or sets your loader for images on the web and on file servers. It is used only when <see cref="IsRemoteImageLoadingEnabled"/> is <see langword="true"/>.
     /// An image is treated as unavailable if the loader returns <see langword="null"/> or throws.
     /// </summary>
     public Func<Uri, IImage?>? RemoteImageLoader { get; set; }
@@ -902,17 +902,17 @@ public partial class FormattedTextPresenter : TextBlock
             return dataImage;
         }
 
+        if (LocalImagePath.Get(source) is { } path)
+        {
+            return LoadImageFile(path);
+        }
+
         if (!Uri.TryCreate(source, UriKind.Absolute, out var absolute))
         {
-            return LoadImageFile(source);
+            return null;
         }
 
-        if (absolute.IsFile)
-        {
-            return LoadImageFile(absolute.LocalPath);
-        }
-
-        if (absolute.Scheme is "http" or "https")
+        if (absolute.IsFile || absolute.Scheme is "http" or "https")
         {
             return TryLoadRemoteImage(absolute, out var remoteImage) ? remoteImage : null;
         }
@@ -922,7 +922,7 @@ public partial class FormattedTextPresenter : TextBlock
     }
 
     /// <summary>Loads a remote image with <see cref="RemoteImageLoader"/>, if remote loading is enabled.</summary>
-    /// <param name="uri">The HTTP or HTTPS address of the image.</param>
+    /// <param name="uri">The web or file server address of the image.</param>
     /// <param name="bitmap">The loaded image, or <see langword="null"/> if loading is disabled or fails.</param>
     /// <returns><see langword="true"/> if the image loads; otherwise, <see langword="false"/>.</returns>
     private bool TryLoadRemoteImage(Uri uri, out IImage? bitmap)

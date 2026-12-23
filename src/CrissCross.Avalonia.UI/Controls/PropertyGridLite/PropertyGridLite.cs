@@ -1,9 +1,7 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Primitives;
@@ -41,11 +39,17 @@ public class PropertyGridLite : TemplatedControl
         ICommand?
     >(nameof(ResetChangesCommand));
 
+    /// <summary>The command behind <see cref="CommitCommand"/>.</summary>
+    private readonly StateCommand _commitCommand;
+
+    /// <summary>The command behind <see cref="ResetCommand"/>.</summary>
+    private readonly StateCommand _resetCommand;
+
     /// <summary>Initializes a new instance of the <see cref="PropertyGridLite"/> class.</summary>
     public PropertyGridLite()
     {
-        CommitCommand = new InspectorCommand(CommitChanges, () => InspectorState?.CanCommit == true);
-        ResetCommand = new InspectorCommand(ResetChanges, () => InspectorState?.CanReset == true);
+        _commitCommand = new(CommitChanges, () => InspectorState is { CanCommit: true });
+        _resetCommand = new(ResetChanges, () => InspectorState is { CanReset: true });
     }
 
     /// <summary>Gets or sets the inspector state that the control shows. The value may be <see langword="null"/>.</summary>
@@ -77,10 +81,10 @@ public class PropertyGridLite : TemplatedControl
     }
 
     /// <summary>Gets the command that calls <see cref="CommitChanges"/>. It can run only when the inspector state allows a commit.</summary>
-    public ICommand CommitCommand { get; }
+    public ICommand CommitCommand => _commitCommand;
 
     /// <summary>Gets the command that calls <see cref="ResetChanges"/>. It can run only when the inspector state allows a reset.</summary>
-    public ICommand ResetCommand { get; }
+    public ICommand ResetCommand => _resetCommand;
 
     /// <summary>Creates a filtered state snapshot using the current search text.</summary>
     /// <returns>A new state filtered by <see cref="SearchText"/>. It has no descriptors if <see cref="InspectorState"/> is <see langword="null"/>.</returns>
@@ -113,37 +117,19 @@ public class PropertyGridLite : TemplatedControl
         ResetChangesCommand.Execute(state);
     }
 
-    /// <summary>A command that runs an action only when a condition allows it.</summary>
-    /// <param name="execute">The action to run.</param>
-    /// <param name="canExecute">The function that states whether the action may run.</param>
-    private sealed class InspectorCommand(Action execute, Func<bool> canExecute) : ICommand
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        /// <summary>The action to run.</summary>
-        private readonly Action _execute = execute;
+        ArgumentExceptionHelper.ThrowIfNull(change);
 
-        /// <summary>The function that states whether the action may run.</summary>
-        private readonly Func<bool> _canExecute = canExecute;
+        base.OnPropertyChanged(change);
 
-        /// <summary>Occurs after the command runs its action.</summary>
-        public event EventHandler? CanExecuteChanged;
-
-        /// <summary>Checks whether the command may run.</summary>
-        /// <param name="parameter">The command parameter. The command ignores it.</param>
-        /// <returns><see langword="true"/> if the command may run; otherwise, <see langword="false"/>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool CanExecute(object? parameter) => _canExecute();
-
-        /// <summary>Runs the action and raises <see cref="CanExecuteChanged"/>, if the command may run.</summary>
-        /// <param name="parameter">The command parameter. The command ignores it.</param>
-        public void Execute(object? parameter)
+        if (change.Property != InspectorStateProperty)
         {
-            if (!CanExecute(parameter))
-            {
-                return;
-            }
-
-            _execute();
-            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+            return;
         }
+
+        _commitCommand.RaiseCanExecuteChanged();
+        _resetCommand.RaiseCanExecuteChanged();
     }
 }

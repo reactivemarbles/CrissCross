@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.MultiplotLayouts;
 
@@ -7,8 +7,17 @@ namespace CrissCross.Plot.MultiplotLayouts;
 [System.Diagnostics.DebuggerDisplay("DraggableRows: {ExpandingPlotIndex}")]
 public class DraggableRows() : IMultiplotLayout
 {
+    /// <summary>The part of two rows that each gets when they share their space.</summary>
+    private const float EqualShare = 0.5F;
+
+    /// <summary>Guards the heights, which dragging changes while another thread draws.</summary>
+    private readonly Lock _gate = new();
+
     /// <summary>Stores the height of each plot, except where the expanding plot overrides it.</summary>
     private readonly List<float> _plotHeights = [];
+
+    /// <summary>Where the figure starts, in pixels from the top of the canvas.</summary>
+    private float _figureTop;
 
     /// <summary>Gets or sets the plot resized automatically to occupy the remaining space.</summary>
     public int ExpandingPlotIndex { get; set; }
@@ -23,8 +32,11 @@ public class DraggableRows() : IMultiplotLayout
     /// <param name="heights">The initial plot heights, in order.</param>
     public void SetHeights(IEnumerable<float> heights)
     {
-        _plotHeights.Clear();
-        _plotHeights.AddRange(heights);
+        lock (_gate)
+        {
+            _plotHeights.Clear();
+            _plotHeights.AddRange(heights);
+        }
     }
 
     /// <summary>Resizes the plots to place a divider at the specified vertical pixel.</summary>
@@ -33,23 +45,24 @@ public class DraggableRows() : IMultiplotLayout
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "The parameter name is retained for existing named-argument callers.")]
     public void SetDivider(int index, float yPixel)
     {
-        ArgumentChecks.ThrowIfNegative(index, nameof(index));
-        ArgumentChecks.ThrowIfGreaterThanOrEqual(index, _plotHeights.Count - 1, nameof(index));
-
-        float heightBeforeDivider = 0;
-        for (int i = 0; i < index; i++)
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(index);
+        lock (_gate)
         {
-            heightBeforeDivider += _plotHeights[i];
+            ArgumentOutOfRangeExceptionHelper.ThrowIfGreaterThanOrEqual(index, _plotHeights.Count - 1);
+
+            var top = _figureTop;
+            for (int i = 0; i < index; i++)
+            {
+                top += _plotHeights[i];
+            }
+
+            // Two rows that are too short for the minimum height share their space equally.
+            var combinedHeight = _plotHeights[index] + _plotHeights[index + 1];
+            var minimumHeight = Math.Min(MinimumHeight, combinedHeight * EqualShare);
+            var heightAbove = NumericConversion.Clamp(yPixel - top, minimumHeight, combinedHeight - minimumHeight);
+            _plotHeights[index] = heightAbove;
+            _plotHeights[index + 1] = combinedHeight - heightAbove;
         }
-
-        var plotHeightAbove = index;
-        var plotHeightBelow = index + 1;
-        var combinedHeight = heightBeforeDivider + _plotHeights[plotHeightAbove] + _plotHeights[plotHeightBelow];
-        yPixel = NumericConversion.Clamp(yPixel, heightBeforeDivider + MinimumHeight, combinedHeight - MinimumHeight) - heightBeforeDivider;
-
-        var doubleHeight = _plotHeights[plotHeightAbove] + _plotHeights[plotHeightBelow];
-        _plotHeights[plotHeightAbove] = yPixel;
-        _plotHeights[plotHeightBelow] = doubleHeight - yPixel;
     }
 
     /// <summary>Returns the index of a divider near the specified vertical pixel.</summary>
@@ -58,12 +71,17 @@ public class DraggableRows() : IMultiplotLayout
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1305", Justification = "The parameter name is retained for existing named-argument callers.")]
     public int? GetDivider(float yPixel)
     {
-        if (_plotHeights.Count < 2)
+        float[] dividerPositions;
+        lock (_gate)
         {
-            return null;
+            if (_plotHeights.Count < 2)
+            {
+                return null;
+            }
+
+            dividerPositions = GetDividerPositions();
         }
 
-        var dividerPositions = GetDividerPositions();
         for (int i = 0; i < dividerPositions.Length; i++)
         {
             var distance = Math.Abs(dividerPositions[i] - yPixel);
@@ -82,21 +100,32 @@ public class DraggableRows() : IMultiplotLayout
     /// <returns>The rectangle for each subplot.</returns>
     public PixelRect[] GetSubplotRectangles(SubplotCollection subplots, PixelRect figureRect)
     {
-        if (_plotHeights.Count != subplots.Count)
+        if (subplots.Count == 0)
         {
-            ResetLayout(figureRect, subplots.Count);
+            return [];
+        }
+
+        float[] dividers;
+        lock (_gate)
+        {
+            _figureTop = figureRect.Top;
+            if (_plotHeights.Count != subplots.Count)
+            {
+                ResetLayout(figureRect, subplots.Count);
+            }
+
+            ResizeExpandingPlot(figureRect.Height);
+            dividers = GetDividerPositions();
         }
 
         var rectangles = new PixelRect[subplots.Count];
-        ResizeExpandingPlot(figureRect.Height);
-        var dividers = GetDividerPositions();
         for (int i = 0; i < subplots.Count; i++)
         {
             rectangles[i] = new(
                 left: figureRect.Left,
                 right: figureRect.Right,
-                bottom: (i == subplots.Count - 1) ? figureRect.Bottom : dividers[i],
-                top: (i == 0) ? figureRect.Top : dividers[i - 1]);
+                bottom: (i == subplots.Count - 1) ? figureRect.Bottom : Math.Min(dividers[i], figureRect.Bottom),
+                top: (i == 0) ? figureRect.Top : Math.Min(dividers[i - 1], figureRect.Bottom));
         }
 
         return rectangles;
@@ -106,16 +135,12 @@ public class DraggableRows() : IMultiplotLayout
     /// <returns>The divider positions in plot order.</returns>
     private float[] GetDividerPositions()
     {
-        if (_plotHeights.Count <= 1)
-        {
-            return _plotHeights.ToArray();
-        }
-
         var positions = new float[_plotHeights.Count - 1];
-        positions[0] = _plotHeights[0];
-        for (int i = 1; i < positions.Length; i++)
+        var position = _figureTop;
+        for (int i = 0; i < positions.Length; i++)
         {
-            positions[i] = positions[i - 1] + _plotHeights[i];
+            position += _plotHeights[i];
+            positions[i] = position;
         }
 
         return positions;
@@ -125,14 +150,15 @@ public class DraggableRows() : IMultiplotLayout
     /// <param name="totalHeight">The total vertical space available.</param>
     private void ResizeExpandingPlot(float totalHeight)
     {
-        _plotHeights[ExpandingPlotIndex] = 0;
+        var expandingIndex = NumericConversion.Clamp(ExpandingPlotIndex, 0, _plotHeights.Count - 1);
+        _plotHeights[expandingIndex] = 0;
         float heightOfOtherPlots = 0;
         foreach (var height in _plotHeights)
         {
             heightOfOtherPlots += height;
         }
 
-        _plotHeights[ExpandingPlotIndex] = totalHeight - heightOfOtherPlots;
+        _plotHeights[expandingIndex] = Math.Max(0, totalHeight - heightOfOtherPlots);
     }
 
     /// <summary>Initializes equal heights for the requested number of plots.</summary>

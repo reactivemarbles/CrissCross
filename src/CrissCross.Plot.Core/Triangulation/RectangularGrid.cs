@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Triangulation;
 
@@ -29,9 +29,6 @@ public static class RectangularGrid
 
     /// <summary>The number of vertices used to compute a cell's average Z value.</summary>
     private const int CornerCount = 4;
-
-    /// <summary>The tolerance used to recognize a contour whose endpoints coincide.</summary>
-    private const double ClosedPathTolerance = 1e-10;
 
     /// <summary>Creates contour lines for the requested Z levels on a rectangular grid.</summary>
     /// <param name="coordinateGrid">The coordinates and Z values arranged by row and column.</param>
@@ -78,7 +75,7 @@ public static class RectangularGrid
         for (var i = 0; i < contours.Count; i++)
         {
             var points = contours[i].Path.Points;
-            if (IsClosed(points))
+            if (points[0] == points[^1])
             {
                 FixClosedContourDirection(contours, i, points);
                 continue;
@@ -212,111 +209,99 @@ public static class RectangularGrid
     /// <param name="edgeLines">The edge lines keyed by their source cell IDs.</param>
     /// <param name="gridWidth">The number of columns in the coordinate grid.</param>
     /// <returns>The merged contour paths.</returns>
-    private static IEnumerable<IEnumerable<IEdge>> MergeContourParts(Dictionary<int, EdgeLine> edgeLines, int gridWidth)
+    private static List<List<IEdge>> MergeContourParts(Dictionary<int, EdgeLine> edgeLines, int gridWidth)
     {
-        while (edgeLines.Count > 0)
+        List<List<IEdge>> paths = [];
+        int[] cells = [.. edgeLines.Keys];
+        foreach (var cell in cells)
         {
-            using var enumerator = edgeLines.GetEnumerator();
-            _ = enumerator.MoveNext();
-            var startEntry = enumerator.Current;
-
-            var startLine = startEntry.Value;
-            _ = edgeLines.Remove(startEntry.Key);
-
-            var rightSearch = FindNeighborsChain(startLine.Second, startLine.CellID, edgeLines, gridWidth);
-            var leftSearch = FindNeighborsChain(startLine.First, startLine.CellID, edgeLines, gridWidth);
-            yield return JoinContourPath(leftSearch, startLine.First, startLine.Second, rightSearch);
-        }
-    }
-
-    /// <summary>Joins the reversed left chain, source edge line, and right chain into one path.</summary>
-    /// <param name="leftSearch">The chain extending from the first source edge.</param>
-    /// <param name="first">The first source edge.</param>
-    /// <param name="second">The second source edge.</param>
-    /// <param name="rightSearch">The chain extending from the second source edge.</param>
-    /// <returns>The edges in contour path order.</returns>
-    private static IEnumerable<IEdge> JoinContourPath(IEnumerable<IEdge> leftSearch, IEdge first, IEdge second, IEnumerable<IEdge> rightSearch)
-    {
-        List<IEdge> leftEdges = [];
-        leftEdges.AddRange(leftSearch);
-
-        for (var i = leftEdges.Count - 1; i >= 0; i--)
-        {
-            yield return leftEdges[i];
-        }
-
-        yield return first;
-        yield return second;
-
-        foreach (var edge in rightSearch)
-        {
-            yield return edge;
-        }
-    }
-
-    /// <summary>Follows neighboring cells until the edge chain reaches a boundary.</summary>
-    /// <param name="startEdge">The edge from which to begin following the chain.</param>
-    /// <param name="startCellId">The ID of the cell containing the starting edge.</param>
-    /// <param name="edgeLineLookup">The remaining edge lines keyed by cell ID.</param>
-    /// <param name="gridWidth">The number of columns in the coordinate grid.</param>
-    /// <returns>The edges found along the chain.</returns>
-    private static IEnumerable<IEdge> FindNeighborsChain(IEdge startEdge, int startCellId, Dictionary<int, EdgeLine> edgeLineLookup, int gridWidth)
-    {
-        var current = startEdge;
-        var currentCellId = startCellId;
-        while (true)
-        {
-            var key = GetNeighborCell(current, currentCellId, gridWidth);
-            if (!edgeLineLookup.TryGetValue(key, out var candidate))
+            // A saddle cell holds two lines, so it can start two paths.
+            while (edgeLines.TryGetValue(cell, out var line))
             {
-                yield break;
+                RemoveFirstLine(edgeLines, line);
+                List<IEdge> path = [line.First];
+                FollowNeighbors(path, cell, edgeLines, gridWidth);
+                path.Reverse();
+                path.Add(line.Second);
+                FollowNeighbors(path, cell, edgeLines, gridWidth);
+                paths.Add(path);
             }
+        }
 
-            _ = edgeLineLookup.Remove(key);
-            current = GetNextEdge(candidate, current, key, edgeLineLookup);
-            yield return current;
-            currentCellId = candidate.CellID;
+        return paths;
+    }
+
+    /// <summary>Follows neighboring cells from the end of a path until it reaches a boundary or its own start.</summary>
+    /// <param name="path">The path to extend.</param>
+    /// <param name="startCellId">The ID of the cell containing the last edge of the path.</param>
+    /// <param name="edgeLines">The remaining edge lines keyed by cell ID.</param>
+    /// <param name="gridWidth">The number of columns in the coordinate grid.</param>
+    private static void FollowNeighbors(List<IEdge> path, int startCellId, Dictionary<int, EdgeLine> edgeLines, int gridWidth)
+    {
+        var current = path[^1];
+        var cell = GetNeighborCell(current, startCellId, gridWidth);
+        while (TakeNextEdge(edgeLines, cell, current) is { } next)
+        {
+            path.Add(next);
+            current = next;
+            cell = GetNeighborCell(current, cell, gridWidth);
         }
     }
 
-    /// <summary>Chooses the edge continuing the contour and restores the unused half of a saddle cell.</summary>
-    /// <param name="candidate">The neighboring cell's edge line.</param>
-    /// <param name="current">The edge shared with the current cell.</param>
-    /// <param name="key">The neighboring cell ID.</param>
-    /// <param name="edgeLineLookup">The remaining edge lines keyed by cell ID.</param>
-    /// <returns>The edge continuing the chain.</returns>
-    private static IEdge GetNextEdge(EdgeLine candidate, IEdge current, int key, Dictionary<int, EdgeLine> edgeLineLookup)
+    /// <summary>Removes the line that continues a contour through a cell. The other line of a saddle cell stays.</summary>
+    /// <param name="edgeLines">The remaining edge lines keyed by cell ID.</param>
+    /// <param name="cell">The ID of the cell.</param>
+    /// <param name="current">The edge where the contour enters the cell.</param>
+    /// <returns>The edge where the contour leaves the cell, or <see langword="null"/> when no line there continues it.</returns>
+    private static IEdge? TakeNextEdge(Dictionary<int, EdgeLine> edgeLines, int cell, IEdge current)
     {
-        if (candidate is not EdgeLinePair pair)
+        if (!edgeLines.TryGetValue(cell, out var line))
         {
-            return candidate.First.Equals(current) ? candidate.Second : candidate.First;
+            return null;
         }
 
-        if (pair.First.Equals(current))
+        if (GetOtherEnd(line.First, line.Second, current) is { } end)
         {
-            edgeLineLookup.Add(key, new(pair.First1, pair.Second1, pair.CellID));
-            return pair.Second;
+            RemoveFirstLine(edgeLines, line);
+            return end;
         }
 
-        if (pair.Second.Equals(current))
+        if (line is not EdgeLinePair pair || GetOtherEnd(pair.First1, pair.Second1, current) is not { } otherEnd)
         {
-            edgeLineLookup.Add(key, new(pair.First1, pair.Second1, pair.CellID));
-            return pair.First;
+            return null;
         }
 
-        if (pair.First1.Equals(current))
+        edgeLines[cell] = new(pair.First, pair.Second, cell);
+        return otherEnd;
+    }
+
+    /// <summary>Removes the first line of a cell. The second line of a saddle cell stays.</summary>
+    /// <param name="edgeLines">The remaining edge lines keyed by cell ID.</param>
+    /// <param name="line">The lines of the cell.</param>
+    private static void RemoveFirstLine(Dictionary<int, EdgeLine> edgeLines, EdgeLine line)
+    {
+        if (line is EdgeLinePair pair)
         {
-            edgeLineLookup.Add(key, new(pair.First, pair.Second, pair.CellID));
-            return pair.Second1;
+            edgeLines[line.CellID] = new(pair.First1, pair.Second1, line.CellID);
+            return;
         }
 
-        if (pair.Second1.Equals(current))
+        _ = edgeLines.Remove(line.CellID);
+    }
+
+    /// <summary>Gets the end of a line that is not the given one.</summary>
+    /// <param name="first">One end of the line.</param>
+    /// <param name="second">The other end of the line.</param>
+    /// <param name="current">The known end.</param>
+    /// <returns>The other end, or <see langword="null"/> when the line does not reach the known end.</returns>
+    private static IEdge? GetOtherEnd(IEdge first, IEdge second, IEdge current)
+    {
+        if (first.Equals(current))
         {
-            edgeLineLookup.Add(key, new(pair.First, pair.Second, pair.CellID));
-            return pair.First1;
+            return second;
         }
 
-        return current;
+        return second.Equals(current) ? first : null;
     }
 
     /// <summary>Gets the neighboring cell across an edge.</summary>
@@ -326,27 +311,9 @@ public static class RectangularGrid
     /// <returns>The neighboring cell ID.</returns>
     private static int GetNeighborCell(IEdge edge, int edgeCell, int gridWidth)
     {
-        if (edge is VerticalEdge)
-        {
-            var edgeInCell = (edge.First.j * gridWidth) + edge.First.i;
-            return edgeInCell == edgeCell ? edgeCell - 1 : edgeCell + 1;
-        }
-
-        if (edge is HorizontalEdge)
-        {
-            var edgeInCell = (edge.First.j * gridWidth) + edge.First.i;
-            return edgeInCell == edgeCell ? edgeCell - gridWidth : edgeCell + gridWidth;
-        }
-
-        return 0;
+        var step = edge is VerticalEdge ? 1 : gridWidth;
+        return (edge.First.j * gridWidth) + edge.First.i == edgeCell ? edgeCell - step : edgeCell + step;
     }
-
-    /// <summary>Determines whether the first and last points are within the closed-path tolerance.</summary>
-    /// <param name="points">The points in the contour path.</param>
-    /// <returns><see langword="true"/> when the path endpoints coincide within tolerance.</returns>
-    private static bool IsClosed(Coordinates[] points) =>
-        Math.Abs(points[0].X - points[^1].X) < ClosedPathTolerance
-        && Math.Abs(points[0].Y - points[^1].Y) < ClosedPathTolerance;
 
     /// <summary>Rotates a closed contour so its highest point is first.</summary>
     /// <param name="contours">The contours to update.</param>
@@ -367,7 +334,12 @@ public static class RectangularGrid
             maximumIndex = i;
         }
 
-        var rotatedPoints = new Coordinates[points.Length + (maximumIndex == 0 ? 1 : 0)];
+        if (maximumIndex == 0)
+        {
+            return;
+        }
+
+        var rotatedPoints = new Coordinates[points.Length];
         var destinationIndex = 0;
         for (var i = maximumIndex; i < points.Length; i++)
         {

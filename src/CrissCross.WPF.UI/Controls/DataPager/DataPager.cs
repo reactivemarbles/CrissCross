@@ -1,8 +1,7 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 #if REACTIVELIST_REACTIVE
@@ -60,19 +59,25 @@ public class DataPager : Control
     /// <summary>The fallback page size used when no pagination state is available.</summary>
     private const int DefaultPageSize = 20;
 
+    /// <summary>The command behind <see cref="FirstPageCommand"/>.</summary>
+    private readonly StateCommand _firstPageCommand;
+
+    /// <summary>The command behind <see cref="PreviousPageCommand"/>.</summary>
+    private readonly StateCommand _previousPageCommand;
+
+    /// <summary>The command behind <see cref="NextPageCommand"/>.</summary>
+    private readonly StateCommand _nextPageCommand;
+
+    /// <summary>The command behind <see cref="LastPageCommand"/>.</summary>
+    private readonly StateCommand _lastPageCommand;
+
     /// <summary>Initializes a new instance of the <see cref="DataPager"/> class.</summary>
     public DataPager()
     {
-        FirstPageCommand = new PageNavigationCommand(() => MoveToPage(0), () => PaginationState?.CanGoFirst == true);
-        PreviousPageCommand = new PageNavigationCommand(
-            () => MoveToPage((PaginationState?.PageIndex ?? 0) - 1),
-            () => PaginationState?.CanGoPrevious == true);
-        NextPageCommand = new PageNavigationCommand(
-            () => MoveToPage((PaginationState?.PageIndex ?? 0) + 1),
-            () => PaginationState?.CanGoNext == true);
-        LastPageCommand = new PageNavigationCommand(
-            () => MoveToPage((PaginationState?.TotalPages ?? 1) - 1),
-            () => PaginationState?.CanGoLast == true);
+        _firstPageCommand = new(() => MoveToPage(0), () => PaginationState is { CanGoFirst: true });
+        _previousPageCommand = new(() => MoveToPage(PaginationState!.PageIndex - 1), () => PaginationState is { CanGoPrevious: true });
+        _nextPageCommand = new(() => MoveToPage(PaginationState!.PageIndex + 1), () => PaginationState is { CanGoNext: true });
+        _lastPageCommand = new(() => MoveToPage(PaginationState!.TotalPages - 1), () => PaginationState is { CanGoLast: true });
     }
 
     /// <summary>Gets or sets the shared pagination state projected by the control.</summary>
@@ -118,16 +123,16 @@ public class DataPager : Control
     }
 
     /// <summary>Gets the command that requests the first page.</summary>
-    public ICommand FirstPageCommand { get; }
+    public ICommand FirstPageCommand => _firstPageCommand;
 
     /// <summary>Gets the command that requests the previous page.</summary>
-    public ICommand PreviousPageCommand { get; }
+    public ICommand PreviousPageCommand => _previousPageCommand;
 
     /// <summary>Gets the command that requests the next page.</summary>
-    public ICommand NextPageCommand { get; }
+    public ICommand NextPageCommand => _nextPageCommand;
 
     /// <summary>Gets the command that requests the last page.</summary>
-    public ICommand LastPageCommand { get; }
+    public ICommand LastPageCommand => _lastPageCommand;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
@@ -159,37 +164,19 @@ public class DataPager : Control
         PageRequestCommand.Execute(request);
     }
 
-    /// <summary>Wraps a page navigation action and a check for whether it can run.</summary>
-    /// <param name="execute">The action to execute when the command runs.</param>
-    /// <param name="canExecute">The predicate used to determine whether the command can run.</param>
-    private sealed class PageNavigationCommand(Action execute, Func<bool> canExecute) : ICommand
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        /// <summary>The action that submits the page request.</summary>
-        private readonly Action _execute = execute;
+        base.OnPropertyChanged(e);
 
-        /// <summary>The check for whether the requested move is available.</summary>
-        private readonly Func<bool> _canExecute = canExecute;
-
-        /// <summary>Occurs after the navigation action runs.</summary>
-        public event EventHandler? CanExecuteChanged;
-
-        /// <summary>Checks whether the navigation action is available.</summary>
-        /// <param name="parameter">The command argument. The check ignores it.</param>
-        /// <returns><c>true</c> when the availability check passes; otherwise, <c>false</c>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool CanExecute(object? parameter) => _canExecute();
-
-        /// <summary>Requests the page and raises the command availability event.</summary>
-        /// <param name="parameter">The command argument. The action ignores it.</param>
-        public void Execute(object? parameter)
+        if (e.Property != PaginationStateProperty)
         {
-            if (!CanExecute(parameter))
-            {
-                return;
-            }
-
-            _execute();
-            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+            return;
         }
+
+        _firstPageCommand.RaiseCanExecuteChanged();
+        _previousPageCommand.RaiseCanExecuteChanged();
+        _nextPageCommand.RaiseCanExecuteChanged();
+        _lastPageCommand.RaiseCanExecuteChanged();
     }
 }

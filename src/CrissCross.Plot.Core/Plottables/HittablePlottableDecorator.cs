@@ -1,31 +1,29 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace CrissCross.Plot.Plottables;
 
-/// <summary>Wraps a plottable with a pixel-based hit detection map for mouse interaction.</summary>
+/// <summary>Wraps a plottable so that mouse actions can find it by the pixels it draws.</summary>
+/// <param name="plottable">The plottable to wrap.</param>
 [System.Diagnostics.DebuggerDisplay("HittablePlottableDecorator: {Source}")]
-public class HittablePlottableDecorator : IPlottable, IDisposable
+public class HittablePlottableDecorator(IPlottable plottable) : IPlottable, IDisposable
 {
-    /// <summary>The monitor protecting the hit bitmap and disposal state.</summary>
-    private readonly object _lock = new();
+    /// <summary>The number of bytes in a pixel.</summary>
+    private const int BytesPerPixel = 4;
 
-    /// <summary>The bitmap used for pixel-based hit testing.</summary>
-    private SKBitmap? _bitmap;
+    /// <summary>The position of the alpha value in a pixel.</summary>
+    private const int AlphaOffset = 3;
 
-    /// <summary>Indicates whether this decorator has been disposed.</summary>
-    private int _disposed;
+    /// <summary>The most recent render, which gives the size and layout to test against.</summary>
+    private RenderPack? _lastRender;
 
-    /// <summary>Initializes a new instance of the <see cref="HittablePlottableDecorator"/> class.</summary>
-    /// <param name="plottable">The plottable to wrap.</param>
-    public HittablePlottableDecorator(IPlottable plottable) => Source = plottable;
+    /// <summary>Whether this decorator has been disposed.</summary>
+    private bool _isDisposed;
 
     /// <summary>Gets the wrapped plottable.</summary>
-    public IPlottable Source { get; }
+    public IPlottable Source { get; } = plottable;
 
     /// <summary>Gets or sets whether the wrapped plottable is visible.</summary>
     public bool IsVisible { get => Source.IsVisible; set => Source.IsVisible = value; }
@@ -41,116 +39,88 @@ public class HittablePlottableDecorator : IPlottable, IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public AxisLimits GetAxisLimits() => Source.GetAxisLimits();
 
-    /// <summary>Determines whether the rendered plottable is within <paramref name="radius"/> pixels of <paramref name="pixel"/>.</summary>
+    /// <summary>Determines whether the plottable draws anything within <paramref name="radius"/> pixels of <paramref name="pixel"/>.</summary>
     /// <param name="pixel">The pixel coordinate to test.</param>
     /// <param name="radius">The radius of the hit-test area in pixels.</param>
-    /// <returns><see langword="true"/> when the point intersects rendered content; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> when the area holds drawn content; otherwise, <see langword="false"/>. Nothing is hit before the first render.</returns>
     public bool IsHit(Pixel pixel, float radius)
     {
-        Monitor.Enter(_lock);
-        try
+        if (_lastRender is null || !IsVisible)
         {
-            if (_bitmap is null)
-            {
-                return false;
-            }
-
-            var radiusHalf = radius / Constants.RadiusDivisor;
-            var fromX = Math.Max(0, (int)(pixel.X - radiusHalf));
-            var toX = Math.Min(_bitmap.Width, (int)(pixel.X + radiusHalf));
-            var fromY = Math.Max(0, (int)(pixel.Y - radiusHalf));
-            var toY = Math.Min(_bitmap.Height, (int)(pixel.Y + radiusHalf));
-            for (int i = fromX; i < toX; i++)
-            {
-                for (int j = fromY; j < toY; j++)
-                {
-                    if (_bitmap.GetPixel(i, j).Alpha != 0)
-                    {
-                        return true;
-                    }
-                }
-            }
-
             return false;
         }
-        finally
+
+        var area = new PixelRect(pixel, radius).Intersect(_lastRender.FigureRect);
+        if (!area.HasArea)
         {
-            Monitor.Exit(_lock);
+            return false;
         }
+
+        // Only the pixels in reach are drawn, so a test costs the same on a figure of any size.
+        var left = (int)Math.Floor(area.Left);
+        var top = (int)Math.Floor(area.Top);
+        using SKBitmap bitmap = new((int)Math.Ceiling(area.Right) - left, (int)Math.Ceiling(area.Bottom) - top, SKColorType.Rgba8888, SKAlphaType.Premul);
+        using SKCanvas canvas = new(bitmap);
+        canvas.Clear(SKColors.Transparent);
+        canvas.Translate(-left, -top);
+        canvas.Scale(_lastRender.Plot.ScaleFactorF);
+        using var pack = _lastRender.CopyTo(canvas);
+        pack.CanvasState.Save();
+        pack.CanvasState.Clip(pack.DataRect);
+        Source.Render(pack);
+        pack.CanvasState.Restore();
+        canvas.Flush();
+        return HasContent(bitmap, new(pixel.X - left, pixel.Y - top), radius);
     }
 
-    /// <summary>Renders the wrapped plottable and updates the hit-test bitmap asynchronously.</summary>
+    /// <summary>Renders the wrapped plottable.</summary>
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
         Source.Render(rp);
-        _ = Task.Run(() =>
-        {
-            SKBitmap bitmapBuf = new((int)rp.FigureRect.Width, (int)rp.FigureRect.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
-            using SKCanvas hitCanvas = new(bitmapBuf);
-            hitCanvas.Clear(new(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0));
-            using RenderPack hitRenderPack = new(rp.Plot, rp.FigureRect, hitCanvas);
-            hitRenderPack.CalculateLayout();
-            hitRenderPack.CanvasState.Clip(hitRenderPack.DataRect);
-            Source.Render(hitRenderPack);
-            hitRenderPack.CanvasState.DisableClipping();
-
-            Monitor.Enter(_lock);
-            try
-            {
-                if (Volatile.Read(ref _disposed) != 0)
-                {
-                    bitmapBuf.Dispose();
-                    return;
-                }
-
-                _bitmap?.Dispose();
-                _bitmap = bitmapBuf;
-            }
-            finally
-            {
-                Monitor.Exit(_lock);
-            }
-        });
+        _lastRender = _isDisposed ? null : rp;
     }
 
-    /// <summary>Releases the hit-test bitmap.</summary>
+    /// <inheritdoc/>
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Releases resources owned by this decorator.</summary>
-    /// <param name="disposing"><see langword="true"/> to release managed and unmanaged resources.</param>
+    /// <summary>Stops hit testing.</summary>
+    /// <param name="disposing">Whether the method was called from <see cref="Dispose()"/>.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (!disposing)
-        {
-            return;
-        }
-
-        Monitor.Enter(_lock);
-        try
-        {
-            if (Interlocked.Exchange(ref _disposed, 1) != 0)
-            {
-                return;
-            }
-
-            _bitmap?.Dispose();
-            _bitmap = null;
-        }
-        finally
-        {
-            Monitor.Exit(_lock);
-        }
+        _isDisposed = true;
+        _lastRender = null;
     }
 
-    /// <summary>Contains constants used for hit testing.</summary>
-    private static class Constants
+    /// <summary>Looks for a drawn pixel that a circle touches.</summary>
+    /// <param name="bitmap">The bitmap.</param>
+    /// <param name="center">The center of the circle.</param>
+    /// <param name="radius">The radius of the circle.</param>
+    /// <returns>Whether there is one.</returns>
+    private static bool HasContent(SKBitmap bitmap, Pixel center, float radius)
     {
-        /// <summary>The divisor used to calculate half of the hit radius.</summary>
-        public const float RadiusDivisor = 2;
+        var bytes = bitmap.GetPixelSpan();
+        for (int row = 0; row < bitmap.Height; row++)
+        {
+            for (int column = 0; column < bitmap.Width; column++)
+            {
+                if (bytes[(row * bitmap.RowBytes) + (column * BytesPerPixel) + AlphaOffset] == 0)
+                {
+                    continue;
+                }
+
+                Pixel nearest = new(NumericConversion.Clamp(center.X, column, column + 1F), NumericConversion.Clamp(center.Y, row, row + 1F));
+                if (nearest.DistanceFrom(center) <= radius)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

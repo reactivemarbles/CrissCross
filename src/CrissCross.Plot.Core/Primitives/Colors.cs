@@ -1,15 +1,16 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Generic;
-using System.Reflection;
+using CrissCross.Plot.NamedColors;
 using CrissCross.Plot.Palettes;
 
 namespace CrissCross.Plot;
 
 /// <summary>Provides named colors and palette helpers for plots.</summary>
-public static class Colors
+[NamedColorTable]
+public static partial class Colors
 {
     /// <summary>Contains the Category10 colors; array elements are mutable.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1499", Justification = "Array mutability is part of the existing public API.")]
@@ -697,33 +698,17 @@ public static class Colors
     public static List<(string Name, Color Value)> GetNamedColors()
     {
         List<(string Name, Color Value)> colors = [];
-        AddNamedColors(colors, typeof(Colors).GetProperties(), "Colors.");
-        AddNamedColors(colors, typeof(NamedColors.WindowsStandardColors).GetProperties(), "Colors.Windows.");
-        AddNamedColors(colors, typeof(NamedColors.XkcdColors).GetProperties(), "Colors.Xkcd.");
+        AddNamedColors(colors, "Colors.");
+        WindowsStandardColors.AddNamedColors(colors, "Colors.Windows.");
+        XkcdColors.AddNamedColors(colors, "Colors.Xkcd.");
         return colors;
     }
 
-    /// <summary>Adds named colors from a public color type.</summary>
-    /// <param name="colors">The list to populate.</param>
-    /// <param name="properties">The public properties to examine.</param>
-    /// <param name="prefix">The name prefix to apply.</param>
-    private static void AddNamedColors(
-        List<(string Name, Color Value)> colors,
-        PropertyInfo[] properties,
-        string prefix)
-    {
-        foreach (var property in properties)
-        {
-            if (property.PropertyType == typeof(Color))
-            {
-                colors.Add(($"{prefix}{property.Name}", (Color)property.GetValue(null)!));
-            }
-        }
-    }
-
     /// <summary>Default Windows Colors.</summary>
-    public class Windows : NamedColors.WindowsStandardColors;
+    [NamedColorTable]
+    public partial class Windows : WindowsStandardColors;
 
     /// <summary>Colors from the xkcd color name survey https://xkcd.com/color/rgb/.</summary>
-    public class Xkcd : NamedColors.XkcdColors;
+    [NamedColorTable]
+    public partial class Xkcd : XkcdColors;
 }

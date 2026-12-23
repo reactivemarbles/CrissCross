@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.AxisRules;
 
@@ -13,9 +13,6 @@ namespace CrissCross.Plot.AxisRules;
     Justification = "The constructor parameter names are retained for existing named-argument callers.")]
 public class SquarePreserveY(IXAxis xAxis, IYAxis yAxis) : IAxisRule
 {
-    /// <summary>Divisor used to calculate half of the plot width.</summary>
-    private const double HalfSpanDivisor = 2;
-
     /// <summary>The horizontal axis whose range is adjusted.</summary>
     private readonly IXAxis _horizontalAxis = xAxis;
 
@@ -32,8 +29,6 @@ public class SquarePreserveY(IXAxis xAxis, IYAxis yAxis) : IAxisRule
             return;
         }
 
-        var coordinateUnitsPerPixelY = _verticalAxis.Height / rp.DataRect.Height;
-        var halfWidth = rp.DataRect.Width / HalfSpanDivisor * coordinateUnitsPerPixelY;
-        _horizontalAxis.Range.Set(_horizontalAxis.Range.Center - halfWidth, _horizontalAxis.Range.Center + halfWidth);
+        AxisRangeResizer.SetLength(_horizontalAxis.Range, Math.Abs(_verticalAxis.Height) / rp.DataRect.Height * rp.DataRect.Width);
     }
 }

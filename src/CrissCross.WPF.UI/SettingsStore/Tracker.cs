@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 #if NET6_0_OR_GREATER
@@ -87,7 +87,7 @@ public class Tracker(IStore store)
     /// <returns>Tracking Configuration.</returns>
     public TrackingConfiguration Configure(object target)
     {
-        ThrowHelper.ThrowIfNull(target, nameof(target));
+        ArgumentExceptionHelper.ThrowIfNull(target);
 
         TrackingConfiguration config;
         if (_configurationsDict.TryGetValue(target, out var cfg))
@@ -136,7 +136,7 @@ public class Tracker(IStore store)
     /// <returns>Tracking Configuration.</returns>
     public TrackingConfiguration Configure(Type type)
     {
-        ThrowHelper.ThrowIfNull(type, nameof(type));
+        ArgumentExceptionHelper.ThrowIfNull(type);
 
 #if NET6_0_OR_GREATER
         ref var configuration = ref CollectionsMarshal.GetValueRefOrAddDefault(_typeConfigurations, type, out var exists);
@@ -208,7 +208,7 @@ public class Tracker(IStore store)
     /// <param name="config">The configuration that restores state and subscribes to save events.</param>
     internal void Track(object target, TrackingConfiguration config)
     {
-        ThrowHelper.ThrowIfNull(target, nameof(target));
+        ArgumentExceptionHelper.ThrowIfNull(target);
 
         // apply any previously stored data
         config.Apply(target);

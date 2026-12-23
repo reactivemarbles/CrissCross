@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Plottables;
 
@@ -17,6 +17,9 @@ internal sealed class RadialGauge
 
     /// <summary>The tolerance used when comparing a label position to an endpoint.</summary>
     private const double EndpointTolerance = 1e-10;
+
+    /// <summary>The length of the line that carries a cap, in pixels.</summary>
+    private const double CapLength = 0.5;
 
     /// <summary>Converts radians to degrees.</summary>
     private const double DegreesPerRadian = HalfTurnDegrees / Math.PI;
@@ -98,33 +101,63 @@ internal sealed class RadialGauge
 
     /// <summary>Renders the gauge background, foreground, and label.</summary>
     /// <param name="rp">The render context.</param>
+    /// <param name="center">The center of the gauge.</param>
     /// <param name="radius">The gauge radius in pixels.</param>
-    internal void Render(RenderPack rp, float radius)
+    internal void Render(RenderPack rp, Pixel center, float radius)
     {
-        RenderBackground(rp, radius);
-        RenderGaugeForeground(rp, radius);
-        RenderGaugeLabels(rp, radius);
+        RenderBackground(rp, center, radius);
+        RenderGaugeForeground(rp, center, radius);
+        RenderGaugeLabels(rp, center, radius);
+    }
+
+    /// <summary>Makes a part of a circle.</summary>
+    /// <param name="center">The center of the circle.</param>
+    /// <param name="radius">The radius in pixels.</param>
+    /// <param name="start">The angle to start from, in degrees.</param>
+    /// <param name="sweep">The angle to cover, in degrees.</param>
+    /// <returns>The path. The caller disposes it.</returns>
+    private static SKPath CreateArc(Pixel center, float radius, double start, double sweep)
+    {
+        using SKPathBuilder builder = new();
+        builder.AddArc(new(center.X - radius, center.Y - radius, center.X + radius, center.Y + radius), (float)start, (float)sweep);
+        return builder.Detach();
     }
 
     /// <summary>Renders the foreground arc of the gauge.</summary>
     /// <param name="rp">The render context.</param>
+    /// <param name="center">The center of the gauge.</param>
     /// <param name="radius">The gauge radius in pixels.</param>
-    internal void RenderGaugeForeground(RenderPack rp, float radius)
+    private void RenderGaugeForeground(RenderPack rp, Pixel center, float radius)
     {
         using SKPaint paint = new() { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = (float)Width, StrokeCap = StartCap, Color = new(Color.ARGB) };
-        using SKPathBuilder builder = new();
-        builder.AddArc(
-            new(rp.FigureRect.BottomCenter.X - radius, rp.FigureRect.LeftCenter.Y - radius, rp.FigureRect.BottomCenter.X + radius, rp.FigureRect.LeftCenter.Y + radius),
-            (float)StartAngle,
-            (float)SweepAngle);
-        using var path = builder.Detach();
+        using var path = CreateArc(center, radius, StartAngle, SweepAngle);
+        if (StartCap == EndCap)
+        {
+            rp.Canvas.DrawPath(path, paint);
+            return;
+        }
+
+        // A line has the same cap at both ends, so each cap is a very short line of its own.
+        // The layer applies the color once, or the overlaps would show through a transparent gauge.
+        using SKPaint layerPaint = new() { Color = paint.Color };
+        var capSweep = Math.Sign(SweepAngle) * Math.Min(Math.Abs(SweepAngle), CapLength * DegreesPerRadian / radius);
+        using var startPath = CreateArc(center, radius, StartAngle, capSweep);
+        using var endPath = CreateArc(center, radius, StartAngle + SweepAngle - capSweep, capSweep);
+        paint.Color = paint.Color.WithAlpha(byte.MaxValue);
+        _ = rp.Canvas.SaveLayer(layerPaint);
+        rp.Canvas.DrawPath(startPath, paint);
+        paint.StrokeCap = EndCap;
+        rp.Canvas.DrawPath(endPath, paint);
+        paint.StrokeCap = SKStrokeCap.Butt;
         rp.Canvas.DrawPath(path, paint);
+        rp.Canvas.Restore();
     }
 
     /// <summary>Renders the background arc unless the gauge is standalone.</summary>
     /// <param name="rp">The render context.</param>
+    /// <param name="center">The center of the gauge.</param>
     /// <param name="radius">The gauge radius in pixels.</param>
-    private void RenderBackground(RenderPack rp, float radius)
+    private void RenderBackground(RenderPack rp, Pixel center, float radius)
     {
         if (Mode == RadialGaugeMode.SingleGauge)
         {
@@ -132,19 +165,15 @@ internal sealed class RadialGauge
         }
 
         using SKPaint paint = new() { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = (float)Width, StrokeCap = StartCap, Color = new(BackgroundColor.ARGB) };
-        using SKPathBuilder builder = new();
-        builder.AddArc(
-            new(rp.FigureRect.BottomCenter.X - radius, rp.FigureRect.LeftCenter.Y - radius, rp.FigureRect.BottomCenter.X + radius, rp.FigureRect.LeftCenter.Y + radius),
-            (float)BackStartAngle,
-            (float)BackAngleSweep);
-        using var path = builder.Detach();
+        using var path = CreateArc(center, radius, BackStartAngle, BackAngleSweep);
         rp.Canvas.DrawPath(path, paint);
     }
 
     /// <summary>Renders the label along the gauge arc when enabled.</summary>
     /// <param name="rp">The render context.</param>
+    /// <param name="center">The center of the gauge.</param>
     /// <param name="radius">The gauge radius in pixels.</param>
-    private void RenderGaugeLabels(RenderPack rp, float radius)
+    private void RenderGaugeLabels(RenderPack rp, Pixel center, float radius)
     {
         if (!ShowLabels || Label.Length == 0)
         {
@@ -171,12 +200,7 @@ internal sealed class RadialGauge
             ReversePath();
         }
 
-        using SKPathBuilder builder = new();
-        builder.AddArc(
-            new(rp.FigureRect.BottomCenter.X - radius, rp.FigureRect.LeftCenter.Y - radius, rp.FigureRect.BottomCenter.X + radius, rp.FigureRect.LeftCenter.Y + radius),
-            (float)StartAngle,
-            (float)SweepAngle);
-        using var path = builder.Detach();
+        using var path = CreateArc(center, radius, StartAngle, SweepAngle);
         using SKPathMeasure pathMeasure = new(path);
         var verticalTextOffset = textBounds.VerticalCenter;
         var horizontalTextOffset = ((float)(LabelPositionFraction / HalfTurnDivisor) * (pathMeasure.Length - textBounds.Width)) + additionalSpace;

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -19,15 +19,6 @@ namespace CrissCross.WPF.Plot;
 /// <summary>The mouse and axis handling of the live chart control.</summary>
 public partial class LiveChart
 {
-    /// <summary>The exclusive lower bound accepted by OLE Automation date conversion.</summary>
-    private const double MinimumOADate = -657_435;
-
-    /// <summary>Checks whether an X coordinate can be shown as a date.</summary>
-    /// <param name="coordinate">The X coordinate as an OLE Automation date, which is a day count stored as a number.</param>
-    /// <returns><see langword="true"/> if the coordinate is in the supported date range; otherwise, <see langword="false"/>.</returns>
-    private static bool IsSupportedOADate(double coordinate) =>
-        coordinate > MinimumOADate && coordinate <= DateTime.MaxValue.ToOADate();
-
     /// <summary>Chooses a date and time X axis or a numeric X axis for the reactive sources.</summary>
     /// <param name="sources">The sources to inspect. The date and time axis is used only if all declared axis kinds are the same date kind.</param>
     private void ConfigureReactivePlotXAxis(IEnumerable<IReactivePlotSource> sources)
@@ -92,13 +83,13 @@ public partial class LiveChart
             ViewModel.YAxisList[0]);
         var horizontalCoordinate = mouseLocation.X;
         var verticalCoordinate = mouseLocation.Y;
-        if (ViewModel.IsXAxisDateTime && !IsSupportedOADate(horizontalCoordinate))
+        if (ViewModel.IsXAxisDateTime && !AxisDates.IsSupported(horizontalCoordinate))
         {
             return;
         }
 
         var text = ViewModel.IsXAxisDateTime
-            ? $"X : {DateTime.FromOADate(horizontalCoordinate).ToLongTimeString()}\nY : {verticalCoordinate:F2}"
+            ? $"X : {AxisDates.ToText(horizontalCoordinate, "T")}\nY : {verticalCoordinate:F2}"
             : $"X : {horizontalCoordinate:F2}\nY : {verticalCoordinate:F2}";
 
         var marker = ViewModel.WpfPlot1vm.Plot.Add.Marker(mouseLocation);
@@ -168,14 +159,14 @@ public partial class LiveChart
         }
         else if (_plottableBeingDragged is VerticalLine verticalLine)
         {
-            if (ViewModel.IsXAxisDateTime && !IsSupportedOADate(rect.HorizontalCenter))
+            if (ViewModel.IsXAxisDateTime && !AxisDates.IsSupported(rect.HorizontalCenter))
             {
                 return;
             }
 
             verticalLine.X = rect.HorizontalCenter;
             verticalLine.Text = ViewModel.IsXAxisDateTime
-                ? DateTime.FromOADate(Convert.ToDouble(verticalLine.X)).ToLongTimeString()
+                ? AxisDates.ToText(verticalLine.X, "T")
                 : $"{verticalLine.X:0.00}";
         }
 
@@ -192,14 +183,14 @@ public partial class LiveChart
             mousePixel,
             ViewModel.XAxis1,
             ViewModel.YAxisList[0]);
-        if (ViewModel.IsXAxisDateTime && !IsSupportedOADate(coordinates.X))
+        if (ViewModel.IsXAxisDateTime && !AxisDates.IsSupported(coordinates.X))
         {
             ViewModel.WpfPlot1vm.SetCurrentValue(FrameworkElement.ToolTipProperty, null);
             return;
         }
 
         var horizontalText = ViewModel.IsXAxisDateTime
-            ? DateTime.FromOADate(coordinates.X).ToString("G", CultureInfo.CurrentCulture)
+            ? AxisDates.ToText(coordinates.X, "G")
             : coordinates.X.ToString("F3", CultureInfo.CurrentCulture);
         var tooltip = $"X: {horizontalText}{Environment.NewLine}Y: {coordinates.Y:F3}";
         ViewModel.WpfPlot1vm.SetCurrentValue(FrameworkElement.ToolTipProperty, tooltip);

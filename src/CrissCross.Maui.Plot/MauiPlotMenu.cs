@@ -1,12 +1,11 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
 using System.Runtime.CompilerServices;
 using CrissCross.Plot;
 using Microsoft.Maui.Controls;
-using PlotImageFormat = CrissCross.Plot.ImageFormat;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Maui.Plot;
@@ -42,8 +41,8 @@ public class MauiPlotMenu : IPlotMenu
     /// <param name="timeProvider">The time provider used for default image names.</param>
     public MauiPlotMenu(MauiPlot plot, TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(plot);
-        ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentExceptionHelper.ThrowIfNull(plot);
+        ArgumentExceptionHelper.ThrowIfNull(timeProvider);
         _control = plot;
         _timeProvider = timeProvider;
         Reset();
@@ -66,7 +65,7 @@ public class MauiPlotMenu : IPlotMenu
     /// <inheritdoc/>
     public void Add(string label, Action<PlotModel> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
+        ArgumentExceptionHelper.ThrowIfNull(action);
         ContextMenuItems.Add(new() { Label = label, OnInvoke = action });
     }
 
@@ -148,81 +147,79 @@ public class MauiPlotMenu : IPlotMenu
 
     /// <summary>Starts the asynchronous image-save dialog for a menu action.</summary>
     /// <param name="plot">The plot to save.</param>
-    public void SaveImageDialog(PlotModel plot) => _ = SaveImageDialogAsync(plot);
-
-    /// <summary>Prompts for an image format and file name, then saves the plot.</summary>
-    /// <param name="plot">The plot to save.</param>
-    /// <returns>A task that completes after the dialog and save operation finish.</returns>
-    private async Task SaveImageDialogAsync(PlotModel plot)
+    public void SaveImageDialog(PlotModel plot)
     {
-        var page = Application.Current is { Windows.Count: > 0 } application ? application.Windows[0].Page : null;
-        if (page is null)
+        if (Application.Current is not { Windows.Count: > 0 } application || application.Windows[0].Page is not { } page)
         {
             return;
         }
 
-        var selection = await SelectImageFormatAsync(page);
-        if (selection is null)
-        {
-            return;
-        }
-
-        await PromptForImageNameAndSaveAsync(plot, page, selection.Value.Extension, selection.Value.Format);
-
-        static async Task<(string Extension, PlotImageFormat Format)?> SelectImageFormatAsync(Page currentPage)
-        {
-            string[] formats = ["PNG Files .png", "JPEG Files .jpg", "BMP Files .bmp", "WebP Files .webp", "SVG Files .svg"];
-            var selectedFormat = await currentPage.DisplayActionSheetAsync("Select a format", null, null, formats);
-            if (string.IsNullOrWhiteSpace(selectedFormat))
-            {
-                return null;
-            }
-
-            var extension = Path.GetExtension(selectedFormat);
-            try
-            {
-                return (extension, ImageFormats.FromFilename(extension));
-            }
-            catch (ArgumentException exception)
-            {
-                await currentPage.DisplayAlertAsync("Error", exception.Message, "OK");
-                return null;
-            }
-        }
+        _ = ShowSaveDialogsAsync(plot, page, $"Plot_{_timeProvider.GetLocalNow():yyyyMMdd_HHmmss}");
     }
 
-    /// <summary>Prompts for a file name and saves the selected plot image.</summary>
-    /// <param name="plot">The plot to save.</param>
-    /// <param name="page">The page that displays dialogs.</param>
-    /// <param name="extension">The selected filename extension.</param>
-    /// <param name="imageFormat">The selected image format.</param>
-    /// <returns>A task that completes after the prompt and save operation finish.</returns>
-    private async Task PromptForImageNameAndSaveAsync(PlotModel plot, Page page, string extension, PlotImageFormat imageFormat)
+    /// <summary>Gets the file name for a picture.</summary>
+    /// <param name="requestedName">The name that the user typed.</param>
+    /// <param name="defaultName">The name to use when the user typed none.</param>
+    /// <param name="extension">The extension of the chosen format, with its dot.</param>
+    /// <returns>The file name.</returns>
+    internal static string GetFileName(string? requestedName, string defaultName, string extension)
     {
-        var defaultName = $"Plot_{_timeProvider.GetLocalNow():yyyyMMdd_HHmmss}";
-        var requestedName = await page.DisplayPromptAsync("File name", "Enter the file name", placeholder: defaultName);
-        if (requestedName is null or "Cancel")
+        var name = Path.GetFileName(requestedName);
+        if (string.IsNullOrWhiteSpace(name))
         {
-            return;
+            return defaultName + extension;
         }
 
-        var requestedFileName = string.IsNullOrWhiteSpace(requestedName) ? defaultName : Path.GetFileName(requestedName);
-        var fileName = Path.ChangeExtension(requestedFileName, extension);
-        var folder = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        // Only the extension of a picture is replaced, because a name such as "Results 1.5" has a dot of its own.
+        return Path.GetExtension(name).ToUpperInvariant() is ".PNG" or ".JPG" or ".JPEG" or ".BMP" or ".WEBP" or ".SVG"
+            ? Path.ChangeExtension(name, extension)
+            : name + extension;
+    }
+
+    /// <summary>Saves a picture of a plot, at the size it was last drawn, in the format of the file's extension.</summary>
+    /// <param name="plot">The plot to save.</param>
+    /// <param name="folder">The folder, which is created when it is missing.</param>
+    /// <param name="fileName">The file name.</param>
+    /// <returns>The title and text of the message to show.</returns>
+    internal static (string Title, string Message) SaveImage(PlotModel plot, string folder, string fileName)
+    {
         var filePath = Path.Combine(folder, fileName);
         var renderSize = plot.RenderManager.LastRender.FigureRect.Size;
-
         try
         {
             _ = Directory.CreateDirectory(folder);
-            _ = plot.Save(filePath, (int)renderSize.Width, (int)renderSize.Height, imageFormat);
+            _ = plot.Save(filePath, (int)renderSize.Width, (int)renderSize.Height);
+            return ("Success", $"Image saved to {filePath}");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
-            await page.DisplayAlertAsync("Error", $"Image save failed: {exception.Message}", "OK");
+            return ("Error", $"Image save failed: {exception.Message}");
+        }
+    }
+
+    /// <summary>Asks for an image format and file name, then saves the plot.</summary>
+    /// <param name="plot">The plot to save.</param>
+    /// <param name="page">The page that displays dialogs.</param>
+    /// <param name="defaultName">The file name to use when the user types none.</param>
+    /// <returns>A task that completes after the dialogs are closed.</returns>
+    [ExcludeFromCodeCoverage(Justification = "MAUI only answers these dialogs when a real platform window shows them.")]
+    private static async Task ShowSaveDialogsAsync(PlotModel plot, Page page, string defaultName)
+    {
+        string[] formats = ["PNG Files .png", "JPEG Files .jpg", "BMP Files .bmp", "WebP Files .webp", "SVG Files .svg"];
+        var selectedFormat = await page.DisplayActionSheetAsync("Select a format", null, null, formats);
+        if (string.IsNullOrWhiteSpace(selectedFormat))
+        {
             return;
         }
 
-        await page.DisplayAlertAsync("Success", $"Image saved to {filePath}", "OK");
+        var requestedName = await page.DisplayPromptAsync("File name", "Enter the file name", placeholder: defaultName);
+        if (requestedName is null)
+        {
+            return;
+        }
+
+        var folder = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        var (title, message) = SaveImage(plot, folder, GetFileName(requestedName, defaultName, Path.GetExtension(selectedFormat)));
+        await page.DisplayAlertAsync(title, message, "OK");
     }
 }

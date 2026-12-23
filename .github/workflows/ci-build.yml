@@ -2,95 +2,55 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
+    branches: [ main ]
+  merge_group:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: Configure Windows build storage
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          # The runner temp directory is on the work drive, separate from the default Windows user caches.
-          $storage = Join-Path $env:RUNNER_TEMP 'crisscross'
-          $packages = Join-Path $storage 'nuget'
-          $httpCache = Join-Path $storage 'http'
-          $temporary = Join-Path $storage 'tmp'
-          New-Item -ItemType Directory -Path $packages, $httpCache, $temporary -Force | Out-Null
-          @(
-            "NUGET_PACKAGES=$packages"
-            "NUGET_HTTP_CACHE_PATH=$httpCache"
-            "TEMP=$temporary"
-            "TMP=$temporary"
-          ) | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
-        with:
-          # .NET 10 is needed to run the net10.0 test hosts.
-          dotnet-version: |
-            10.0.x
-            11.0.x
-      - name: Check release version calculation
-        if: runner.os == 'Windows'
-        shell: bash
-        run: dotnet run --file build/PrepareRelease.cs -- minor none
-      - name: Build the release signing helper
-        if: runner.os == 'Linux'
-        run: dotnet build build/SignPackages.cs
-      - name: Restore workloads
-        working-directory: src
-        run: dotnet workload restore CrissCross.slnx
-      - name: Restore packages
-        working-directory: src
-        run: dotnet restore CrissCross.slnx -p:Configuration=Release
-      - name: Restore the iOS workload
-        if: runner.os == 'Windows'
-        working-directory: src
-        run: dotnet workload restore examples/CrissCross.Avalonia.Test.iOS/CrissCross.Avalonia.Example.iOS.csproj
-      - name: Build the Avalonia iOS example
-        if: runner.os == 'Windows'
-        working-directory: src
-        run: dotnet build examples/CrissCross.Avalonia.Test.iOS/CrissCross.Avalonia.Example.iOS.csproj -c Release -warnaserror
-      - name: Check Windows disk space after restore
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Get-PSDrive -PSProvider FileSystem |
-            Select-Object Name, @{Name = 'FreeGiB'; Expression = { [Math]::Round($_.Free / 1GB, 1) }} |
-            Format-Table -AutoSize
-      - name: Build solution
-        working-directory: src
-        run: dotnet build CrissCross.slnx -c Release --no-restore -warnaserror
-      - name: Test and collect coverage
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ./build/Test.ps1 -Configuration Release
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: runner.os == 'Windows'
-        with:
-          name: coverage
-          path: src/TestResults/**/*.cobertura.xml
-          if-no-files-found: error
+    permissions:
+      contents: read # check out the code to build, test and analyse
+      actions: write # delete the per-OS coverage artifacts after the merge
+      pull-requests: write # post the Snyk summary comment
+      security-events: write # upload the CodeQL results
+    uses: reactiveui/actions-common/.github/workflows/workflow-common-setup-and-build.yml@1ed66b4d0553ad3821bbf09fc12fc4fe02b3923b # main
+    with:
+      configuration: Release
+      solutionFile: CrissCross.slnx
+      # MAUI targets Android, iOS, Mac Catalyst, macOS and tvOS; their workloads are restored on every OS.
+      installWorkloads: true
+      # WinUI and MAUI Windows test hosts need the Windows App SDK runtime.
+      installWindowsAppRuntime: true
+      # The example apps include device targets, so only the test projects are run.
+      testProjects: tests/**/*.Tests.csproj
+      minverMinimumMajorMinor: '6.1'
+      testTimeout: '20m'
+      sonarProjectKey: reactiveui_CrissCross
+      sonarOrganization: reactiveui
+      sonarExclusions: '**/tests/**,**/benchmarks/**,**/examples/**,**/TestResults/**'
+      sonarCoverageExclusions: '**/tests/**,**/benchmarks/**,**/examples/**,**/*Tests/**,**/*Tests.cs'
+      sonarCpdExclusions: '**/tests/**,**/benchmarks/**,**/examples/**'
+      sonarTestExclusions: '**/tests/**,**/benchmarks/**,**/examples/**'
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      SNYK_ORG_ID: ${{ secrets.SNYK_ORG_ID }}
 
+  # The branch ruleset requires only this check. It waits for every other job and fails when any of them
+  # failed or was cancelled, so skipped jobs and matrix legs count correctly and a new job needs no ruleset change.
   ci-result:
     name: ci-result
     if: always()
-    needs: build
+    needs: [build]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Fail when a build failed or was cancelled
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: exit 1
+      - name: Require every job
+        uses: reactiveui/actions-common/.github/actions/ci-result@1ed66b4d0553ad3821bbf09fc12fc4fe02b3923b # main
+        with:
+          needs: ${{ toJSON(needs) }}

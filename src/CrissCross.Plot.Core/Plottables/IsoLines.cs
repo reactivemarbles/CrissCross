@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -28,17 +28,11 @@ public class IsoLines : IPlottable, IHasLine
     /// <summary>The bottom margin for isoline labels.</summary>
     private const float BottomLabelMargin = 40;
 
-    /// <summary>The offset used to generate automatic isolines.</summary>
-    private const int AutomaticIsoLineOffset = 5;
-
-    /// <summary>The number of automatically generated isolines.</summary>
-    private const int AutomaticIsoLineCount = 50;
+    /// <summary>The most automatic isolines to draw, which protects against ticks that are very close together.</summary>
+    private const int MaximumAutomaticLines = 500;
 
     /// <summary>The decimal places used for automatic tick labels.</summary>
     private const int DefaultTickLabelDecimalPlaces = 3;
-
-    /// <summary>The slope used to calculate diagonal grid lines.</summary>
-    private const double GridLineSlope = 1.0;
 
     /// <summary>Gets the mutable list of manually specified isoline positions and labels.</summary>
     [SuppressMessage("Design", "SST1414", Justification = "Naming the tuple elements changes the existing public tuple type.")]
@@ -82,7 +76,7 @@ public class IsoLines : IPlottable, IHasLine
     /// <param name="interceptY">The Y-intercept to format.</param>
     /// <returns>The rounded intercept using the current culture.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static string DefaultTickFormatter(double interceptY) => Math.Round(interceptY, DefaultTickLabelDecimalPlaces).ToString();
+    public static string DefaultTickFormatter(double interceptY) => (Math.Round(interceptY, DefaultTickLabelDecimalPlaces) + 0D).ToString(); // Adding zero turns "-0" into "0".
 
     /// <summary>Gets the axis limits required by this plottable. Isolines do not impose limits.</summary>
     /// <returns>No axis limits.</returns>
@@ -93,9 +87,11 @@ public class IsoLines : IPlottable, IHasLine
     /// <param name="rp">The render context.</param>
     public virtual void Render(RenderPack rp)
     {
-        var lines = ManualPositions.Count > 0
-            ? GetLinesManual(rp)
-            : GetLinesAutomatic(rp);
+        var lines = GetLines();
+        if (lines.Count == 0)
+        {
+            return;
+        }
 
         RenderLines(rp, rp.Paint, lines);
 
@@ -110,16 +106,40 @@ public class IsoLines : IPlottable, IHasLine
         }
     }
 
+    /// <summary>Finds every evenly spaced line that crosses a view. A line rises by one for each step to the right.</summary>
+    /// <param name="rangeX">The horizontal view.</param>
+    /// <param name="rangeY">The vertical view.</param>
+    /// <param name="anchor">Where one of the lines crosses the vertical axis.</param>
+    /// <param name="spacing">The distance between lines. There are no lines unless it is positive.</param>
+    /// <returns>Where each line crosses the vertical axis, from the lowest up.</returns>
+    internal static List<double> GetIntercepts(in CoordinateRange rangeX, in CoordinateRange rangeY, double anchor, double spacing)
+    {
+        List<double> intercepts = [];
+        if (!(spacing > 0))
+        {
+            return intercepts;
+        }
+
+        var highest = rangeY.Max - rangeX.Min;
+        var first = anchor + (Math.Ceiling((rangeY.Min - rangeX.Max - anchor) / spacing) * spacing);
+        for (var i = 0; i < MaximumAutomaticLines && first + (i * spacing) <= highest; i++)
+        {
+            intercepts.Add(first + (i * spacing));
+        }
+
+        return intercepts;
+    }
+
     /// <summary>Renders each isoline using the configured line style.</summary>
     /// <param name="rp">The render context.</param>
     /// <param name="paint">The paint used for drawing.</param>
     /// <param name="lines">The isolines to render.</param>
-    private void RenderLines(RenderPack rp, Paint paint, List<PixelLine> lines)
+    private void RenderLines(RenderPack rp, Paint paint, List<IsoLine> lines)
     {
         LineStyle.ApplyToPaint(paint);
-        foreach (var line in lines)
+        foreach (var isoLine in lines)
         {
-            LineStyle.Render(rp.Canvas, line, paint);
+            LineStyle.Render(rp.Canvas, isoLine.Line, paint);
         }
     }
 
@@ -127,15 +147,13 @@ public class IsoLines : IPlottable, IHasLine
     /// <param name="rp">The render context.</param>
     /// <param name="paint">The paint used for drawing.</param>
     /// <param name="lines">The isolines to label.</param>
-    private void RenderLabelsFixed(RenderPack rp, Paint paint, List<PixelLine> lines)
+    private void RenderLabelsFixed(RenderPack rp, Paint paint, List<IsoLine> lines)
     {
-        for (int i = 0; i < lines.Count; i++)
+        foreach (var isoLine in lines)
         {
-            var line = lines[i];
-            var topEdge = line.Pixel2.X < rp.DataRect.Right;
-            var position = GetFixedLabelPosition(rp, line, topEdge);
+            var topEdge = isoLine.Line.Pixel2.X < rp.DataRect.Right;
             SetFixedLabelAlignment(topEdge);
-            RenderLabel(rp, paint, line, position, i, rotate: false);
+            RenderLabel(rp, paint, isoLine, GetFixedLabelPosition(rp, isoLine.Line, topEdge), rotate: false);
         }
     }
 
@@ -175,17 +193,14 @@ public class IsoLines : IPlottable, IHasLine
     /// <param name="rp">The render context.</param>
     /// <param name="paint">The paint used for drawing.</param>
     /// <param name="lines">The isolines to label.</param>
-    private void RenderLabelsRotated(RenderPack rp, Paint paint, List<PixelLine> lines)
+    private void RenderLabelsRotated(RenderPack rp, Paint paint, List<IsoLine> lines)
     {
-        for (int i = 0; i < lines.Count; i++)
+        foreach (var isoLine in lines)
         {
-            var line = lines[i];
-            if (!TryGetRotatedLabelPosition(rp, line, line.Pixel2.X < rp.DataRect.Right, out Pixel position))
+            if (TryGetRotatedLabelPosition(rp, isoLine.Line, isoLine.Line.Pixel2.X < rp.DataRect.Right, out var position))
             {
-                continue;
+                RenderLabel(rp, paint, isoLine, position, rotate: true);
             }
-
-            RenderLabel(rp, paint, line, position, i, rotate: true);
         }
     }
 
@@ -224,158 +239,86 @@ public class IsoLines : IPlottable, IHasLine
     /// <summary>Sets up and renders a label for one isoline.</summary>
     /// <param name="rp">The render context.</param>
     /// <param name="paint">The paint used for drawing.</param>
-    /// <param name="line">The isoline to label.</param>
+    /// <param name="isoLine">The isoline to label.</param>
     /// <param name="position">The label position.</param>
-    /// <param name="index">The isoline index.</param>
     /// <param name="rotate">Whether the label should follow the isoline angle.</param>
-    private void RenderLabel(RenderPack rp, Paint paint, PixelLine line, Pixel position, int index, bool rotate)
+    private void RenderLabel(RenderPack rp, Paint paint, in IsoLine isoLine, Pixel position, bool rotate)
     {
-        // TODO: pass a CoordinateLine instead of a PixelLine
-        var firstCoordinate = Axes.GetCoordinates(line.Pixel1);
-        var secondCoordinate = Axes.GetCoordinates(line.Pixel2);
-        CoordinateLine coordinateLine = new(firstCoordinate, secondCoordinate);
-
-        TickLabelStyle.Text = ManualPositions.Count == 0
-            ? TickLabelFormatter(coordinateLine.YIntercept)
-            : ManualPositions[index].Item2;
+        TickLabelStyle.Text = isoLine.Label ?? TickLabelFormatter(isoLine.Intercept);
         if (rotate)
         {
-            TickLabelStyle.Rotation = line.SlopeDegrees;
+            TickLabelStyle.Rotation = isoLine.Line.SlopeDegrees;
         }
 
         TickLabelStyle.Render(rp.Canvas, position, paint);
     }
 
-    /// <summary>Selects the automatic isoline direction based on the plot aspect ratio.</summary>
-    /// <param name="rp">The render context.</param>
-    /// <returns>The automatic pixel-space isolines.</returns>
-    private List<PixelLine> GetLinesAutomatic(RenderPack rp)
+    /// <summary>Creates the lines that cross the view.</summary>
+    /// <returns>The manual lines, or automatic ones when there are none.</returns>
+    private List<IsoLine> GetLines()
     {
-        var limits = rp.Plot.Axes.GetLimits();
-        var isWider = limits.HorizontalSpan > limits.VerticalSpan;
-        return isWider ? GetLinesByX(rp) : GetLinesByY(rp);
-    }
-
-    /// <summary>Creates automatic isolines based on the horizontal-axis tick spacing.</summary>
-    /// <param name="rp">The render context.</param>
-    /// <returns>The pixel-space isolines to render.</returns>
-    private List<PixelLine> GetLinesByX(RenderPack rp)
-    {
-        List<PixelLine> lines = [];
-        List<double> tickPositions = [];
-
-        foreach (var tick in Axes.XAxis.TickGenerator.Ticks)
+        List<IsoLine> lines = [];
+        var rangeX = Axes.XAxis.GetRange().Rectified();
+        var rangeY = Axes.YAxis.GetRange().Rectified();
+        foreach (var (intercept, label) in ManualPositions)
         {
-            if (tick.IsMajor)
-            {
-                tickPositions.Add(tick.Position);
-            }
+            AddLine(lines, rangeX, rangeY, intercept, label);
         }
 
-        tickPositions.Reverse();
-        if (tickPositions.Count < 2)
+        if (ManualPositions.Count > 0)
         {
             return lines;
         }
 
-        var lastTickPosition = tickPositions[0];
-        var tickSpacing = tickPositions[0] - tickPositions[1];
-        lastTickPosition += tickSpacing * AutomaticIsoLineOffset;
-
-        var limits = rp.Plot.Axes.GetLimits();
-        var isoLineXs = new double[AutomaticIsoLineCount];
-        for (int i = 0; i < isoLineXs.Length; i++)
+        foreach (var intercept in GetAutomaticIntercepts(rangeX, rangeY))
         {
-            isoLineXs[i] = lastTickPosition - (i * tickSpacing);
-        }
-
-        foreach (var x in isoLineXs)
-        {
-            Coordinates firstPoint = new(x, 0);
-            Coordinates secondPoint = new(x + 1, GridLineSlope);
-            var line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
-            if (line.End.X < limits.Left)
-            {
-                return lines;
-            }
-
-            lines.Add(Axes.GetPixelLine(line));
+            AddLine(lines, rangeX, rangeY, intercept, label: null);
         }
 
         return lines;
     }
 
-    /// <summary>Creates automatic isolines based on the vertical-axis tick spacing.</summary>
-    /// <param name="rp">The render context.</param>
-    /// <returns>The pixel-space isolines to render.</returns>
-    private List<PixelLine> GetLinesByY(RenderPack rp)
+    /// <summary>Spaces lines like the major ticks of the longer axis.</summary>
+    /// <param name="rangeX">The horizontal view.</param>
+    /// <param name="rangeY">The vertical view.</param>
+    /// <returns>Where each line crosses the vertical axis.</returns>
+    private List<double> GetAutomaticIntercepts(in CoordinateRange rangeX, in CoordinateRange rangeY)
     {
-        List<PixelLine> lines = [];
-        List<double> tickPositions = [];
-
-        foreach (var tick in Axes.YAxis.TickGenerator.Ticks)
+        var isWider = rangeX.Span > rangeY.Span;
+        IAxis axis = isWider ? Axes.XAxis : Axes.YAxis;
+        var previous = double.NaN;
+        var last = double.NaN;
+        foreach (var tick in axis.TickGenerator.Ticks)
         {
             if (tick.IsMajor)
             {
-                tickPositions.Add(tick.Position);
+                (previous, last) = (last, tick.Position);
             }
         }
 
-        tickPositions.Reverse();
-        if (tickPositions.Count < 2)
-        {
-            return lines;
-        }
-
-        var lastTickPosition = tickPositions[0];
-        var tickSpacing = tickPositions[0] - tickPositions[1];
-        lastTickPosition += lastTickPosition * AutomaticIsoLineOffset;
-
-        var limits = rp.Plot.Axes.GetLimits();
-        var isoLineYs = new double[AutomaticIsoLineCount];
-        for (int i = 0; i < isoLineYs.Length; i++)
-        {
-            isoLineYs[i] = lastTickPosition - (i * tickSpacing);
-        }
-
-        foreach (var y in isoLineYs)
-        {
-            Coordinates firstPoint = new(0, y);
-            Coordinates secondPoint = new(1, y + GridLineSlope);
-            var line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
-            if (line.Start.X > limits.Right)
-            {
-                return lines;
-            }
-
-            lines.Add(Axes.GetPixelLine(line));
-        }
-
-        return lines;
+        // A line that crosses the horizontal axis at a tick crosses the vertical axis at its opposite.
+        return GetIntercepts(rangeX, rangeY, isWider ? -last : last, Math.Abs(last - previous));
     }
 
-    /// <summary>Creates isolines from the configured manual positions.</summary>
-    /// <param name="rp">The render context.</param>
-    /// <returns>The pixel-space isolines to render.</returns>
-    private List<PixelLine> GetLinesManual(RenderPack rp)
+    /// <summary>Adds a line, unless it misses the view.</summary>
+    /// <param name="lines">The lines.</param>
+    /// <param name="rangeX">The horizontal view.</param>
+    /// <param name="rangeY">The vertical view.</param>
+    /// <param name="intercept">Where the line crosses the vertical axis.</param>
+    /// <param name="label">The label, or <see langword="null"/> to format the intercept.</param>
+    private void AddLine(List<IsoLine> lines, in CoordinateRange rangeX, in CoordinateRange rangeY, double intercept, string? label)
     {
-        List<PixelLine> lines = [];
-        var limits = rp.Plot.Axes.GetLimits();
-
-        for (int i = 0; i < ManualPositions.Count; i++)
+        var start = Math.Max(rangeX.Min, rangeY.Min - intercept);
+        var end = Math.Min(rangeX.Max, rangeY.Max - intercept);
+        if (start < end)
         {
-            (double y, _) = ManualPositions[i];
-            Coordinates firstPoint = new(0, y);
-            Coordinates secondPoint = new(1, y + GridLineSlope);
-            var line = new CoordinateLine(firstPoint, secondPoint).ExtendTo(limits.Rect);
-            if (line.Start.X > limits.Right)
-            {
-                return lines;
-            }
-
-            lines.Add(Axes.GetPixelLine(line));
+            lines.Add(new(Axes.GetPixelLine(new(start, start + intercept, end, end + intercept)), intercept, label));
         }
-
-        return lines;
     }
+
+    /// <summary>A line and its label.</summary>
+    /// <param name="Line">The line, which ends at the right.</param>
+    /// <param name="Intercept">Where the line crosses the vertical axis.</param>
+    /// <param name="Label">The label, or <see langword="null"/> to format the intercept.</param>
+    private readonly record struct IsoLine(PixelLine Line, double Intercept, string? Label);
 }

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -577,18 +577,27 @@ public partial class LiveChart
     {
         var content = new StackPanel();
         AddDescription(content, "Manual axis ranges", "Apply a fixed range and enable exploration. Date/time X limits use OLE Automation day values, matching the plot coordinates.");
-        var limits = ViewModel!.AvaPlot1vm!.Plot.Axes.GetLimits();
-        var left = AddValueInput(content, "X minimum", limits.Left);
-        var right = AddValueInput(content, "X maximum", limits.Right);
+        var left = AddValueInput(content, "X minimum", ViewModel!.XAxis1.Min);
+        var right = AddValueInput(content, "X maximum", ViewModel.XAxis1.Max);
         var axis = new ComboBox
         {
             ItemsSource = ViewModel.YAxisList,
-            SelectedIndex = 0,
             ItemTemplate = new global::Avalonia.Controls.Templates.FuncDataTemplate<CrissCross.Plot.IYAxis>(static (item, _) => new TextBlock { Text = item?.Label.Text }),
         };
         content.Children.Add(axis);
-        var bottom = AddValueInput(content, "Y minimum", limits.Bottom);
-        var top = AddValueInput(content, "Y maximum", limits.Top);
+        var bottom = AddValueInput(content, "Y minimum", 0);
+        var top = AddValueInput(content, "Y maximum", 0);
+        axis.SelectionChanged += (_, _) =>
+        {
+            if (axis.SelectedItem is not CrissCross.Plot.IYAxis selected)
+            {
+                return;
+            }
+
+            bottom.Text = selected.Min.ToString(CultureInfo.CurrentCulture);
+            top.Text = selected.Max.ToString(CultureInfo.CurrentCulture);
+        };
+        axis.SelectedIndex = 0;
         var error = new TextBlock { Foreground = Brushes.OrangeRed, TextWrapping = TextWrapping.Wrap };
         AddAction(content, "Apply fixed ranges", "Set the X range and selected Y-axis range. Automatic following stops until Follow data is selected.", () =>
         {
@@ -603,7 +612,7 @@ public partial class LiveChart
             error.Text = string.Empty;
             _needLock = false;
             ExecuteLockUnlock();
-            ViewModel.AvaPlot1vm.Plot.Axes.SetLimitsX(xMinimum, xMaximum, ViewModel.XAxis1);
+            ViewModel.AvaPlot1vm!.Plot.Axes.SetLimitsX(xMinimum, xMaximum, ViewModel.XAxis1);
             ViewModel.AvaPlot1vm.Plot.Axes.SetLimitsY(yMinimum, yMaximum, selected);
             ViewModel.AvaPlot1vm.Refresh();
         });

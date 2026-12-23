@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Plottables;
 
@@ -10,6 +10,7 @@ public class Text : LabelStyleProperties, IPlottable
     /// <summary>Gets or sets the obsolete label-style field.</summary>
     [Obsolete("Interact properties in this class (e.g., LabelFontColor) or properties of LabelStyle", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "Retained as an obsolete public field for API compatibility.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public LabelStyle Label { get; } = null!;
 
     /// <summary>Gets or sets the text location in plot coordinates.</summary>

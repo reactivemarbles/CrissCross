@@ -1,9 +1,10 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot.AutoScalers;
 
@@ -169,6 +170,12 @@ public class FractionalAutoScaler : IAutoScaler
         return newLimits;
     }
 
+    /// <summary>Makes room around a range that holds only one value.</summary>
+    /// <param name="range">The range.</param>
+    /// <returns>The padded range, or the same range when it already has a size.</returns>
+    internal static CoordinateRange PadSingleValue(in CoordinateRange range) =>
+        AreEqual(range.Min, range.Max) ? new(PadDown(range.Min), PadUp(range.Max)) : range;
+
     /// <summary>Creates finite limits and expands any range that contains only one value.</summary>
     /// <param name="dataLimits">The original data limits.</param>
     /// <returns>Finite limits with non-zero spans.</returns>
@@ -186,55 +193,30 @@ public class FractionalAutoScaler : IAutoScaler
             limits.SetY(DefaultMinimum, DefaultMaximum);
         }
 
-        ExpandDegenerateRanges(limits);
+        if (AreEqual(limits.Left, limits.Right))
+        {
+            limits.SetX(PadDown(limits.Left), PadUp(limits.Right));
+        }
+
+        if (AreEqual(limits.Bottom, limits.Top))
+        {
+            limits.SetY(PadDown(limits.Bottom), PadUp(limits.Top));
+        }
+
         return limits;
     }
 
-    /// <summary>Expands zero-width horizontal and vertical ranges.</summary>
-    /// <param name="limits">The limits to expand.</param>
-    private static void ExpandDegenerateRanges(ExpandingAxisLimits limits)
-    {
-        ExpandDegenerateHorizontalRange(limits);
-        ExpandDegenerateVerticalRange(limits);
-    }
+    /// <summary>Makes a limit below a single value.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The padded value, or the closest smaller number when the value is too large for the padding to change it.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double PadDown(double value) => Math.Min(value - SingleValuePadding, NumericConversion.DecrementLargeDouble(value));
 
-    /// <summary>Expands a horizontal range that contains only one value.</summary>
-    /// <param name="limits">The limits to expand.</param>
-    private static void ExpandDegenerateHorizontalRange(ExpandingAxisLimits limits)
-    {
-        if (!AreEqual(limits.Left, limits.Right))
-        {
-            return;
-        }
-
-        limits.SetX(limits.Left - SingleValuePadding, limits.Right + SingleValuePadding);
-        if (!AreEqual(limits.Left, limits.Right))
-        {
-            return;
-        }
-
-        limits.Left = NumericConversion.DecrementLargeDouble(limits.Left);
-        limits.Right = NumericConversion.IncrementLargeDouble(limits.Right);
-    }
-
-    /// <summary>Expands a vertical range that contains only one value.</summary>
-    /// <param name="limits">The limits to expand.</param>
-    private static void ExpandDegenerateVerticalRange(ExpandingAxisLimits limits)
-    {
-        if (!AreEqual(limits.Bottom, limits.Top))
-        {
-            return;
-        }
-
-        limits.SetY(limits.Bottom - SingleValuePadding, limits.Top + SingleValuePadding);
-        if (!AreEqual(limits.Bottom, limits.Top))
-        {
-            return;
-        }
-
-        limits.Bottom = NumericConversion.DecrementLargeDouble(limits.Bottom);
-        limits.Top = NumericConversion.IncrementLargeDouble(limits.Top);
-    }
+    /// <summary>Makes a limit above a single value.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The padded value, or the closest larger number when the value is too large for the padding to change it.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double PadUp(double value) => Math.Max(value + SingleValuePadding, NumericConversion.IncrementLargeDouble(value));
 
     /// <summary>Compares finite values for exact equality without applying a range tolerance.</summary>
     /// <param name="left">The first value.</param>
@@ -284,8 +266,8 @@ public class FractionalAutoScaler : IAutoScaler
 
         if (AreEqual(left, right))
         {
-            left--;
-            right++;
+            left = PadDown(left);
+            right = PadUp(right);
         }
 
         if (InvertedX)
@@ -311,8 +293,8 @@ public class FractionalAutoScaler : IAutoScaler
 
         if (AreEqual(bottom, top))
         {
-            bottom--;
-            top++;
+            bottom = PadDown(bottom);
+            top = PadUp(top);
         }
 
         if (InvertedY)

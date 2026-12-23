@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -18,7 +18,7 @@ public class Image : IDisposable
     private const int GreenChannelShift = 8;
 
     /// <summary>Bit shift for the blue channel in packed pixels.</summary>
-    private const int BlueChannelShift = 16;
+    private const int RedChannelShift = 16;
 
     /// <summary>Bit shift for the alpha channel in packed pixels.</summary>
     private const int AlphaChannelShift = 24;
@@ -39,7 +39,7 @@ public class Image : IDisposable
     /// <param name="surface">The surface to snapshot.</param>
     public Image(SKSurface surface)
     {
-        ThrowIfNull(surface, nameof(surface));
+        ArgumentExceptionHelper.ThrowIfNull(surface);
         SKImage = surface.Snapshot();
     }
 
@@ -54,22 +54,22 @@ public class Image : IDisposable
         }
 
         var bytes = File.ReadAllBytes(filename);
-        SKImage = SKImage.FromEncodedData(bytes);
+        SKImage = Decode(bytes);
     }
 
     /// <summary>Initializes a new instance of the <see cref="Image"/> class.</summary>
     /// <param name="bytes">The encoded image data.</param>
     public Image(byte[] bytes)
     {
-        ThrowIfNull(bytes, nameof(bytes));
-        SKImage = SKImage.FromEncodedData(bytes);
+        ArgumentExceptionHelper.ThrowIfNull(bytes);
+        SKImage = Decode(bytes);
     }
 
     /// <summary>Initializes a new instance of the <see cref="Image"/> class.</summary>
     /// <param name="bmp">The bitmap to copy.</param>
     public Image(SKBitmap bmp)
     {
-        ThrowIfNull(bmp, nameof(bmp));
+        ArgumentExceptionHelper.ThrowIfNull(bmp);
         SKImage = SKImage.FromBitmap(bmp);
     }
 
@@ -103,61 +103,40 @@ public class Image : IDisposable
     /// <param name="pixelArray">The grayscale value for each pixel.</param>
     public Image(RectangularGrid<byte> pixelArray)
     {
-        ThrowIfNull(pixelArray, nameof(pixelArray));
-
-        var width = pixelArray.GetLength(1);
-        var height = pixelArray.GetLength(0);
-        var pixelValues = new uint[width * height];
-
+        ArgumentExceptionHelper.ThrowIfNull(pixelArray);
+        var (height, width) = (pixelArray.GetLength(0), pixelArray.GetLength(1));
+        using var bitmap = CreateBitmap(width, height);
+        var pixels = MemoryMarshal.Cast<byte, uint>(bitmap.GetPixelSpan());
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
                 var value = pixelArray[y, x];
-                var alpha = byte.MaxValue;
-                pixelValues[(y * width) + x] = value
-                    | ((uint)value << GreenChannelShift)
-                    | ((uint)value << BlueChannelShift)
-                    | ((uint)alpha << AlphaChannelShift);
+                pixels[(y * width) + x] = PackOpaque(value, value, value);
             }
         }
 
-        using SKBitmap bitmap = new();
-        SKImageInfo info = new(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-        InstallPixelData(bitmap, info, pixelValues);
-        SKImage = SKImage.FromBitmap(bitmap);
+        SKImage = Share(bitmap);
     }
 
     /// <summary>Initializes a new instance of the <see cref="Image"/> class.</summary>
     /// <param name="pixelArray">The color channel values for each pixel.</param>
     public Image(RectangularGrid<Color> pixelArray)
     {
-        ThrowIfNull(pixelArray, nameof(pixelArray));
-
-        var width = pixelArray.GetLength(1);
-        var height = pixelArray.GetLength(0);
-
-        var pixelValues = new uint[width * height];
+        ArgumentExceptionHelper.ThrowIfNull(pixelArray);
+        var (height, width) = (pixelArray.GetLength(0), pixelArray.GetLength(1));
+        using var bitmap = CreateBitmap(width, height);
+        var pixels = MemoryMarshal.Cast<byte, uint>(bitmap.GetPixelSpan());
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
-                var red = pixelArray[y, x].Red;
-                var green = pixelArray[y, x].Green;
-                var blue = pixelArray[y, x].Blue;
-                var alpha = byte.MaxValue;
-
-                pixelValues[(y * width) + x] = red
-                    | ((uint)green << GreenChannelShift)
-                    | ((uint)blue << BlueChannelShift)
-                    | ((uint)alpha << AlphaChannelShift);
+                var color = pixelArray[y, x];
+                pixels[(y * width) + x] = PackOpaque(color.Red, color.Green, color.Blue);
             }
         }
 
-        using SKBitmap bitmap = new();
-        SKImageInfo info = new(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-        InstallPixelData(bitmap, info, pixelValues);
-        SKImage = SKImage.FromBitmap(bitmap);
+        SKImage = Share(bitmap);
     }
 
     /// <summary>Gets the width of the image in pixels.</summary>
@@ -180,7 +159,7 @@ public class Image : IDisposable
         };
 
     /// <summary>Gets the image alpha representation.</summary>
-    public AlphaType AlphaType => SKImage.ColorType.GetAlphaType() switch
+    public AlphaType AlphaType => SKImage.AlphaType switch
     {
         SKAlphaType.Unknown => AlphaType.Unknown,
         SKAlphaType.Opaque => AlphaType.Opaque,
@@ -294,7 +273,7 @@ public class Image : IDisposable
     /// <returns>A grayscale value for each pixel, indexed by row then column.</returns>
     public RectangularGrid<byte> GetArrayGrayscale()
     {
-        using var bmp = SKBitmap.FromImage(SKImage);
+        using var bmp = ReadPixels(SKImage);
 
         ReadOnlySpan<byte> pixelBytes = bmp.GetPixelSpan();
         var grayscaleBytes = new RectangularGrid<byte>(bmp.Height, bmp.Width);
@@ -317,7 +296,7 @@ public class Image : IDisposable
     /// <returns>Color channel values for each pixel, indexed by row then column.</returns>
     public RectangularGrid<Color> GetArrayRGB()
     {
-        using var bmp = SKBitmap.FromImage(SKImage);
+        using var bmp = ReadPixels(SKImage);
 
         ReadOnlySpan<byte> pixelBytes = bmp.GetPixelSpan();
         var rgbBytes = new RectangularGrid<Color>(bmp.Height, bmp.Width);
@@ -397,18 +376,16 @@ public class Image : IDisposable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional antialiasing default is part of the established public API.")]
     public Image Resized(int newWidth, int newHeight, bool antiAlias = true)
     {
-        PixelRect newRect = new(0, newWidth, 0, newHeight);
+        PixelRect newRect = new(0, newWidth, newHeight, 0);
 
         using var paint = Paint.NewDisposablePaint();
         paint.SetResizeFilter(antiAlias ? ResizeFilter.Bicubic : ResizeFilter.NearestNeighbor);
-        using SKBitmap targetBitmap = new(newWidth, newHeight);
+        using var targetBitmap = CreateBitmap(newWidth, newHeight);
         using SKCanvas targetCanvas = new(targetBitmap);
-        using var sourceBitmap = SKBitmap.FromImage(SKImage);
-        Drawing.DrawImage(targetCanvas, sourceBitmap, newRect, paint);
+        Drawing.DrawImage(targetCanvas, SKImage, newRect, paint);
 
-        using var newImage = SKImage.FromBitmap(targetBitmap);
-        var bytes = GetBitmapBytes(newImage);
-        return new(bytes);
+        targetCanvas.Flush();
+        return new(targetBitmap);
     }
 
     /// <summary>Releases managed image resources.</summary>
@@ -424,83 +401,71 @@ public class Image : IDisposable
         _isDisposed = true;
     }
 
-    /// <summary>Throws when a required reference parameter is null.</summary>
-    /// <typeparam name="T">The reference type to validate.</typeparam>
-    /// <param name="value">The value to validate.</param>
-    /// <param name="parameterName">The name of the parameter.</param>
-    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1409", Justification = "ArgumentNullException.ThrowIfNull is unavailable for the supported .NET Framework targets.")]
-    private static void ThrowIfNull<T>(T value, string parameterName)
-        where T : class
-    {
-#if NET6_0_OR_GREATER
-        ArgumentNullException.ThrowIfNull(value, parameterName);
-#else
-        if (value is not null)
-        {
-            return;
-        }
-
-        throw new ArgumentNullException(parameterName);
-#endif
-    }
-
     /// <summary>Creates bitmap-encoded bytes from a Skia image.</summary>
     /// <param name="image">The image to encode.</param>
     /// <returns>The BMP file bytes.</returns>
     private static byte[] GetBitmapBytes(SKImage image)
     {
-        using var bitmap = SKBitmap.FromImage(image);
-        BitmapHeader header = new(image.Width, image.Height);
-        var bitmapBytes = new byte[bitmap.Bytes.Length + BitmapHeader.FileHeaderSize];
-        var headerPointer = IntPtr.Zero;
-
-        try
-        {
-            headerPointer = Marshal.AllocHGlobal(BitmapHeader.FileHeaderSize);
-            Marshal.StructureToPtr(header, headerPointer, false);
-            Marshal.Copy(headerPointer, bitmapBytes, 0, BitmapHeader.FileHeaderSize);
-            Array.Copy(bitmap.Bytes, 0, bitmapBytes, BitmapHeader.FileHeaderSize, bitmap.Bytes.Length);
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(headerPointer);
-        }
-
+        using var bitmap = ReadPixels(image);
+        ReadOnlySpan<byte> pixels = bitmap.GetPixelSpan();
+        var bitmapBytes = new byte[BitmapHeader.FileHeaderSize + pixels.Length];
+        MemoryMarshal.Cast<byte, BitmapHeader>(bitmapBytes.AsSpan(0, BitmapHeader.FileHeaderSize))[0] = new(image.Width, image.Height);
+        pixels.CopyTo(bitmapBytes.AsSpan(BitmapHeader.FileHeaderSize));
         return bitmapBytes;
     }
 
-    /// <summary>Installs pixel data backed by a pinned array.</summary>
-    /// <param name="bitmap">The bitmap receiving the pixel data.</param>
-    /// <param name="info">The bitmap dimensions and color information.</param>
-    /// <param name="pixelValues">The packed pixel data.</param>
-    /// <exception cref="InvalidOperationException">SkiaSharp rejects the pixel data.</exception>
-    private static void InstallPixelData(SKBitmap bitmap, SKImageInfo info, uint[] pixelValues)
+    /// <summary>Copies the pixels of an image in blue, green, red, alpha order, whatever order this platform prefers.</summary>
+    /// <param name="image">The image.</param>
+    /// <returns>A bitmap that the caller disposes.</returns>
+    private static SKBitmap ReadPixels(SKImage image)
     {
-        var pixelHandle = GCHandle.Alloc(pixelValues, GCHandleType.Pinned);
+        SKBitmap bitmap = new(new SKImageInfo(image.Width, image.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        RequireSuccess(image.ReadPixels(bitmap.Info, bitmap.GetPixels(), bitmap.RowBytes, 0, 0));
+        return bitmap;
+    }
 
-        try
-        {
-            var pixelPointer = pixelHandle.AddrOfPinnedObject();
-            if (!bitmap.InstallPixels(
-                info,
-                pixelPointer,
-                info.RowBytes,
-                static (_, state) => ((GCHandle)state).Free(),
-                pixelHandle))
-            {
-                throw new InvalidOperationException("SkiaSharp could not install the pixel data.");
-            }
-        }
-        catch
-        {
-            if (pixelHandle.IsAllocated)
-            {
-                pixelHandle.Free();
-            }
+    /// <summary>Creates an empty bitmap that holds blue, green, red and alpha.</summary>
+    /// <param name="width">The width, in pixels.</param>
+    /// <param name="height">The height, in pixels.</param>
+    /// <returns>The bitmap.</returns>
+    private static SKBitmap CreateBitmap(int width, int height) => new(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
 
-            throw;
+    /// <summary>Makes an image from a finished bitmap without copying its pixels.</summary>
+    /// <param name="bitmap">The bitmap, which can no longer change.</param>
+    /// <returns>The image.</returns>
+    private static SKImage Share(SKBitmap bitmap)
+    {
+        bitmap.SetImmutable();
+        return SKImage.FromBitmap(bitmap);
+    }
+
+    /// <summary>Packs an opaque color in blue, green, red, alpha order.</summary>
+    /// <param name="red">The red channel.</param>
+    /// <param name="green">The green channel.</param>
+    /// <param name="blue">The blue channel.</param>
+    /// <returns>The packed color.</returns>
+    private static uint PackOpaque(byte red, byte green, byte blue) =>
+        blue | ((uint)green << GreenChannelShift) | ((uint)red << RedChannelShift) | ((uint)byte.MaxValue << AlphaChannelShift);
+
+    /// <summary>Decodes a picture file.</summary>
+    /// <param name="bytes">The contents of the file.</param>
+    /// <returns>The image.</returns>
+    /// <exception cref="ArgumentException">The bytes are not a picture that can be read.</exception>
+    private static SKImage Decode(byte[] bytes) =>
+        SKImage.FromEncodedData(bytes) ?? throw new ArgumentException("The data is not a picture that can be read.", nameof(bytes));
+
+    /// <summary>Reports that SkiaSharp could not copy pixels.</summary>
+    /// <param name="succeeded">Whether it could.</param>
+    /// <exception cref="InvalidOperationException">SkiaSharp could not copy the pixels.</exception>
+    [ExcludeFromCodeCoverage(Justification = "SkiaSharp only fails to copy pixels when its graphics device is lost, which a test cannot cause.")]
+    private static void RequireSuccess(bool succeeded)
+    {
+        if (succeeded)
+        {
+            return;
         }
+
+        throw new InvalidOperationException("SkiaSharp could not copy the pixels.");
     }
 
     /// <summary>Returns the image as BMP-encoded bytes.</summary>

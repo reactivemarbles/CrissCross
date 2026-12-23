@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -67,7 +67,7 @@ public class TriangulatedIrregularNetwork
     public double[] GetZsByInterval(double interval)
     {
         var count = (int)((MaxZ - MinZ) / interval) + 1;
-        ArgumentChecks.ThrowIfNegative(count, nameof(count));
+        ArgumentOutOfRangeExceptionHelper.ThrowIfNegative(count);
 
         var zs = new double[count];
         for (int i = 0; i < count; i++)
@@ -164,6 +164,12 @@ public class TriangulatedIrregularNetwork
         if (bothValuesOnSameSideOfContour)
         {
             return null;
+        }
+
+        // A flat edge at this height lies on the contour, and has no single crossing point to calculate.
+        if (startPoint.Z >= endPoint.Z && startPoint.Z <= endPoint.Z)
+        {
+            return startPoint;
         }
 
         var t = (z - startPoint.Z) / (endPoint.Z - startPoint.Z);

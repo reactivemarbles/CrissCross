@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -42,7 +42,7 @@ public class RadialGaugePlot : IPlottable
     public bool CircularBackground { get; set; } = true;
 
     /// <summary>Gets the legend labels for each gauge, or null when the gauges have no legend labels.</summary>
-    public string[]? Labels { get; }
+    public string[]? Labels { get; private set; }
 
     /// <summary>Gets or sets the colors for each gauge.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2305", Justification = "Retained replaceable array property for source and binary compatibility.")]
@@ -133,6 +133,10 @@ public class RadialGaugePlot : IPlottable
     /// <returns>A description of this radial gauge plot.</returns>
     public override string ToString() => $"RadialGaugePlot with {GaugeCount} gauges.";
 
+    /// <summary>Replaces the legend labels.</summary>
+    /// <param name="labels">The label for each gauge, or <see langword="null"/> to show no legend items.</param>
+    public void SetLabels(string[]? labels) => Labels = labels;
+
     /// <summary>Replaces the gauge levels while retaining the current colors.</summary>
     /// <param name="levels">The new level for each gauge.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -140,8 +144,8 @@ public class RadialGaugePlot : IPlottable
 
     /// <summary>Replaces the gauge levels and optionally assigns new colors.</summary>
     /// <param name="levels">The new level for each gauge.</param>
-    /// <param name="colors">The colors to assign when the gauge count changes.</param>
-    /// <exception cref="ArgumentException">Thrown when <c>levels is null || levels.Length == 0</c>.</exception>
+    /// <param name="colors">The color for each gauge, or <see langword="null"/> to keep the current ones. It is needed when the gauge count changes.</param>
+    /// <exception cref="ArgumentException">There are no levels, or the number of colors is different from the number of levels.</exception>
     public void Update(double[] levels, Color[]? colors)
     {
         if (levels is null || levels.Length == 0)
@@ -149,16 +153,14 @@ public class RadialGaugePlot : IPlottable
             throw new ArgumentException("Values must not be null or empty");
         }
 
-        var numberOfGroupsChanged = (Levels is null) || (levels.Length != Levels.Length);
-        if (numberOfGroupsChanged)
+        if ((colors?.Length ?? Levels.Length) != levels.Length)
         {
-            if (colors is null || colors.Length != levels.Length)
-            {
-                throw new ArgumentException("When changing the number of values a new colors array must be provided");
-            }
+            throw new ArgumentException("When changing the number of values a new colors array must be provided");
+        }
 
-            Colors = new Color[colors.Length];
-            Array.Copy(colors, 0, Colors, 0, colors.Length);
+        if (colors is not null)
+        {
+            Colors = [.. colors];
         }
 
         Levels = levels;
@@ -267,7 +269,7 @@ public class RadialGaugePlot : IPlottable
                 LabelPositionFraction = LabelPositionFraction,
                 ShowLabels = ShowLevels,
             };
-            gauge.Render(rp, position * radius);
+            gauge.Render(rp, origin, position * radius);
         }
     }
 

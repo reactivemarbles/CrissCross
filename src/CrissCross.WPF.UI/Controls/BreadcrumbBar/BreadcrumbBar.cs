@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Specialized;
@@ -166,7 +166,7 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
             throw new InvalidOperationException(HostNotConfiguredMessage);
         }
 
-        ThrowHelper.ThrowIfNull(type, nameof(type));
+        ArgumentExceptionHelper.ThrowIfNull(type);
 
         UpdateItems(type, breadcrumbItemContent);
 
@@ -206,25 +206,25 @@ public class BreadcrumbBar : System.Windows.Controls.ItemsControl, IUseHostedNav
         return vm;
     }
 
-    /// <summary>Raises <see cref="ItemClicked"/> and invokes the configured command for the clicked item.</summary>
-    /// <param name="item">The item that the user clicked.</param>
-    /// <param name="index">The zero-based position of the item, or -1 if the position is unknown.</param>
+    /// <summary>Raises <see cref="ItemClicked"/> and then runs <see cref="Command"/> once, with the item, or with null if the command does not accept the item.</summary>
+    /// <param name="item">The item that was clicked.</param>
+    /// <param name="index">The position of the clicked item, starting at zero.</param>
     protected virtual void OnItemClicked(object item, int index)
     {
-        var args = new BreadcrumbBarItemClickedEventArgs(ItemClickedRoutedEvent, this, item, index);
-        RaiseEvent(args);
-
-        if (Command?.CanExecute(item) ?? false)
-        {
-            Command.Execute(item);
-        }
-
-        if (Command?.CanExecute(null) != true)
+        RaiseEvent(new BreadcrumbBarItemClickedEventArgs(ItemClickedRoutedEvent, this, item, index));
+        if (Command is not { } command)
         {
             return;
         }
 
-        Command.Execute(null);
+        if (command.CanExecute(item))
+        {
+            command.Execute(item);
+        }
+        else if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
     }
 
     /// <summary>Checks whether the item can be displayed without creating a container.</summary>

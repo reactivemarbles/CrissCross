@@ -1,9 +1,10 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
 using System.Text;
+using AngleSharp.Css.Parser;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 
@@ -113,9 +114,10 @@ internal static class HtmlDocumentNormalizer
     /// <param name="rules">The destination rules.</param>
     private static void AddSelectors(string selectors, string declarations, List<(string Selector, string Declarations, int Specificity, int Order)> rules)
     {
+        var parser = new CssSelectorParser();
         foreach (var selector in selectors.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
-            if (!IsSimpleSelector(selector))
+            if (!IsSimpleSelector(selector) || parser.ParseSelector(selector) is null)
             {
                 continue;
             }

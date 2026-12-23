@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 global using System.Windows.Input;
@@ -28,7 +28,7 @@ public static class MauiUiAppBuilderExtensions
         /// <exception cref="ArgumentNullException">The builder is <see langword="null"/>.</exception>
         public MauiAppBuilder UseCrissCrossMauiUi()
         {
-            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentExceptionHelper.ThrowIfNull(builder);
             return builder.ConfigureFonts(static fonts => fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"));
         }
     }
@@ -45,7 +45,7 @@ public static class MauiUiAppBuilderExtensions
         /// <exception cref="ArgumentNullException">The resource dictionary is <see langword="null"/>.</exception>
         public ResourceDictionary UseCrissCrossMauiUiResources()
         {
-            ArgumentNullException.ThrowIfNull(resources);
+            ArgumentExceptionHelper.ThrowIfNull(resources);
             EnsureBaseResources(resources);
             UseSystemThemeResources(resources, ThemeChoice.Light, useApplicationTheme: true);
             return resources;
@@ -68,7 +68,7 @@ public static class MauiUiAppBuilderExtensions
 
             if (themeState.SelectedChoice == ThemeChoice.System)
             {
-                ArgumentNullException.ThrowIfNull(resources);
+                ArgumentExceptionHelper.ThrowIfNull(resources);
                 EnsureBaseResources(resources);
                 UseSystemThemeResources(resources, themeState.EffectiveChoice, useApplicationTheme: false);
                 return resources;
@@ -86,7 +86,7 @@ public static class MauiUiAppBuilderExtensions
         /// <exception cref="ArgumentNullException">The resource dictionary is <see langword="null"/>.</exception>
         public ResourceDictionary UseCrissCrossMauiUiResources(ThemeChoice themeChoice)
         {
-            ArgumentNullException.ThrowIfNull(resources);
+            ArgumentExceptionHelper.ThrowIfNull(resources);
             EnsureBaseResources(resources);
             if (themeChoice == ThemeChoice.System)
             {

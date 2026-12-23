@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -9,6 +9,9 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("FractionRect: {Left}")]
 public readonly struct FractionRect : IEquatable<FractionRect>
 {
+    /// <summary>How far past the end the last of many equal parts may reach because of rounding.</summary>
+    private const double RoundingError = 1e-9;
+
     /// <summary>Initializes a new instance of the <see cref="FractionRect"/> struct from its position and dimensions.</summary>
     /// <param name="left">The left edge as a fraction of the parent width.</param>
     /// <param name="top">The top edge as a fraction of the parent height.</param>
@@ -33,12 +36,12 @@ public readonly struct FractionRect : IEquatable<FractionRect>
         Width = width;
         Height = height;
 
-        if (Bottom > 1)
+        if (Bottom > 1 + RoundingError)
         {
             throw new ArgumentException($"{nameof(top)} + {nameof(height)} must not exceed 1");
         }
 
-        if (Right <= 1)
+        if (Right <= 1 + RoundingError)
         {
             return;
         }
@@ -119,7 +122,7 @@ public readonly struct FractionRect : IEquatable<FractionRect>
     /// <returns>The pixel rectangle corresponding to this fractional rectangle.</returns>
     public PixelRect GetPixelRect(PixelRect fullRect)
     {
-        Pixel topLeft = new(Left * fullRect.Width, Top * fullRect.Height);
+        Pixel topLeft = new(fullRect.Left + (Left * fullRect.Width), fullRect.Top + (Top * fullRect.Height));
         PixelSize size = new(Width * fullRect.Width, Height * fullRect.Height);
         return new(topLeft, size);
     }

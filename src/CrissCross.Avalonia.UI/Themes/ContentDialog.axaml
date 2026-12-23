@@ -62,18 +62,22 @@
                                     <Button Name="PART_PrimaryButton"
                                             Content="{TemplateBinding PrimaryButtonText}"
                                             Command="{TemplateBinding PrimaryButtonCommand}"
+                                            IsDefault="{Binding DefaultButton, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static controls:ContentDialogButton.Primary}}"
                                             IsEnabled="{TemplateBinding IsPrimaryButtonEnabled}"
                                             IsVisible="{Binding PrimaryButtonText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                             MinWidth="120" />
                                     <Button Name="PART_SecondaryButton"
                                             Content="{TemplateBinding SecondaryButtonText}"
                                             Command="{TemplateBinding SecondaryButtonCommand}"
+                                            IsDefault="{Binding DefaultButton, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static controls:ContentDialogButton.Secondary}}"
                                             IsEnabled="{TemplateBinding IsSecondaryButtonEnabled}"
                                             IsVisible="{Binding SecondaryButtonText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                             MinWidth="120" />
                                     <Button Name="PART_CloseButton"
                                             Content="{TemplateBinding CloseButtonText}"
                                             Command="{TemplateBinding CloseButtonCommand}"
+                                            IsCancel="True"
+                                            IsDefault="{Binding DefaultButton, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static controls:ContentDialogButton.Close}}"
                                             IsVisible="{Binding CloseButtonText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                             MinWidth="120" />
                                 </StackPanel>

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Threading;
 namespace CrissCross.Plot;
@@ -69,6 +69,11 @@ public class RenderPack(Plot plot, PixelRect figureRect, SKCanvas canvas) : IDis
         Layout = Plot.Layout.LayoutEngine.GetLayout(ScaledFigureRect, Plot, Paint);
         DataRect = Layout.DataRect;
     }
+
+    /// <summary>Creates a render pack with the same layout that draws on another canvas.</summary>
+    /// <param name="canvas">The canvas to draw on.</param>
+    /// <returns>The new render pack.</returns>
+    internal RenderPack CopyTo(SKCanvas canvas) => new(Plot, FigureRect, canvas) { ScaledFigureRect = ScaledFigureRect, Layout = Layout, DataRect = DataRect };
 
     /// <summary>Disposes managed resources when requested and marks this render pack disposed.</summary>
     /// <param name="disposing"><see langword="true"/> to dispose managed resources.</param>

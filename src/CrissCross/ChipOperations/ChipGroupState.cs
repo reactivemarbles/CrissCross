@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -24,9 +24,9 @@ public sealed class ChipGroupState
     /// <param name="selectionMode">The selection mode used by the group.</param>
     public ChipGroupState(IEnumerable<ChipModel> chips, ChipGroupSelectionMode selectionMode)
     {
-        ThrowHelper.ThrowIfNull(chips, nameof(chips));
+        ArgumentExceptionHelper.ThrowIfNull(chips);
 
-        var allChips = new List<ChipModel>();
+        var allChips = new List<ChipModel>((chips as ICollection<ChipModel>)?.Count ?? 0);
         var selectedChips = new List<ChipModel>();
         var removableChips = new List<ChipModel>();
         foreach (var chip in chips)

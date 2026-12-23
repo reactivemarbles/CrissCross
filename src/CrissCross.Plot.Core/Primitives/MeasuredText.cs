@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -25,7 +25,7 @@ public readonly struct MeasuredText : IEquatable<MeasuredText>
     /// <summary>Gets recommended vertical offset when calling SKCanvas.DrawText().</summary>
     public required float VerticalOffset { get; init; }
 
-    /// <summary>Gets distance below the baseline the rendered font may occupy.</summary>
+    /// <summary>Gets the distance from the baseline to the bottom of the line. A few unusual letters can reach further down.</summary>
     public required float Bottom { get; init; }
 
     /// <summary>Gets width of the entire text. Equals the length of the widest line.</summary>

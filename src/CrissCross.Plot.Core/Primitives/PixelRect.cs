@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -118,7 +118,7 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <exception cref="ArgumentNullException"><paramref name="pixels"/> is <see langword="null"/>.</exception>
     public PixelRect(IEnumerable<Pixel> pixels)
     {
-        ArgumentChecks.ThrowIfNull(pixels, nameof(pixels));
+        ArgumentExceptionHelper.ThrowIfNull(pixels);
 
         var hasPixel = false;
         float left = 0;
@@ -180,8 +180,8 @@ public readonly struct PixelRect : IEquatable<PixelRect>
     /// <summary>Gets the rectangle height.</summary>
     public float Height => Bottom - Top;
 
-    /// <summary>Gets whether the product of the rectangle's width and height is nonzero.</summary>
-    public bool HasArea => Width * Height != 0;
+    /// <summary>Gets whether the rectangle covers any pixels. A rectangle with a side that is NaN does not.</summary>
+    public bool HasArea => Width * Height > 0;
 
     /// <summary>Gets the top-left corner.</summary>
     public Pixel TopLeft => new(Left, Top);

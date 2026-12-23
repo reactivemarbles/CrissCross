@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -75,10 +75,8 @@ public class RandomDataGenerator
     /// <summary>The default start date for generated OHLC samples.</summary>
     private static readonly DateTime DefaultOhlcStartDate = new(DefaultOhlcYear, DefaultOhlcMonth, DefaultOhlcDay, 0, 0, 0, DateTimeKind.Unspecified);
 
-#if !NET5_0_OR_GREATER
-    /// <summary>The thread-local random generator used on older target frameworks.</summary>
-    private static readonly System.Threading.ThreadLocal<Random> GlobalRandomThread = new(static () => new Random(GetCryptoRandomInt()));
-#endif
+    /// <summary>Protects the generator, which can get stuck returning zeros after two threads use it at the same time.</summary>
+    private readonly Lock _gate = new();
 
     /// <summary>The current pseudo-random generator.</summary>
     private Random _rand;
@@ -93,32 +91,43 @@ public class RandomDataGenerator
 #if NET5_0_OR_GREATER
             : Random.Shared;
 #else
-            : GlobalRandomThread.Value!;
+            : new Random(GetCryptoRandomInt());
 #endif
     }
 
-    /// <summary>Gets a shared generator that starts with seed 0. All callers share its sequence, and it is not safe to use from several threads at once.</summary>
+    /// <summary>Gets a shared generator that starts with seed 0. All callers share its sequence.</summary>
     public static RandomDataGenerator Generate { get; } = new(0);
 
     /// <summary>Resets the pseudo-random generator to the specified seed.</summary>
     /// <param name="seed">The seed used for subsequent generated values.</param>
-    public void Seed(int seed) => _rand = new(seed);
+    public void Seed(int seed)
+    {
+        lock (_gate)
+        {
+            _rand = new(seed);
+        }
+    }
 
     /// <summary>Returns a uniformly distributed value from zero (inclusive) to one (exclusive).</summary>
     /// <returns>A pseudo-random value in the unit interval.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public double RandomNumber() => _rand.NextDouble();
+    public double RandomNumber()
+    {
+        lock (_gate)
+        {
+            return _rand.NextDouble();
+        }
+    }
 
     /// <summary>Returns a uniformly distributed number from zero (inclusive) to the specified maximum (exclusive).</summary>
     /// <param name="max">The exclusive upper bound.</param>
     /// <returns>A pseudo-random value in the requested interval.</returns>
-    public double RandomNumber(double max) => _rand.NextDouble() * max;
+    public double RandomNumber(double max) => RandomNumber() * max;
 
     /// <summary>Returns a uniformly distributed number from the specified minimum (inclusive) to maximum (exclusive).</summary>
     /// <param name="min">The inclusive lower bound.</param>
     /// <param name="max">The exclusive upper bound.</param>
     /// <returns>A pseudo-random value in the requested interval.</returns>
-    public double RandomNumber(double min, double max) => (_rand.NextDouble() * (max - min)) + min;
+    public double RandomNumber(double min, double max) => (RandomNumber() * (max - min)) + min;
 
     /// <summary>Returns a random number that is not zero. If a draw is zero, it draws again from the range 0 to 1.</summary>
     /// <param name="max">The exclusive upper bound of the first draw. The default is 1.</param>
@@ -127,41 +136,59 @@ public class RandomDataGenerator
     public double RandomNonZeroNumber(double max = UnitIntervalUpperBound)
     {
         var randomValue = RandomNumber(max);
-        return randomValue != 0
-            ? randomValue
-            : RandomNonZeroNumber();
+        while (randomValue == 0)
+        {
+            randomValue = RandomNumber();
+        }
+
+        return randomValue;
     }
 
     /// <summary>Returns a pseudo-random non-negative integer.</summary>
     /// <returns>A non-negative integer.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int RandomInteger() => _rand.Next();
+    public int RandomInteger()
+    {
+        lock (_gate)
+        {
+            return _rand.Next();
+        }
+    }
 
     /// <summary>Returns a random integer from zero (inclusive) to the specified maximum (exclusive).</summary>
     /// <param name="max">The exclusive upper bound.</param>
     /// <returns>A non-negative integer below the maximum, or zero when the maximum is zero.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="max"/> is negative.</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int RandomInteger(int max) => _rand.Next(max);
+    public int RandomInteger(int max)
+    {
+        lock (_gate)
+        {
+            return _rand.Next(max);
+        }
+    }
 
     /// <summary>Returns a random integer in the specified half-open interval.</summary>
     /// <param name="min">The inclusive lower bound.</param>
     /// <param name="max">The exclusive upper bound.</param>
     /// <returns>An integer from <paramref name="min"/> up to, but not including, <paramref name="max"/>. If the two are equal, that value.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="min"/> is greater than <paramref name="max"/>.</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int RandomInteger(int min, int max) => _rand.Next(min, max);
+    public int RandomInteger(int min, int max)
+    {
+        lock (_gate)
+        {
+            return _rand.Next(min, max);
+        }
+    }
 
     /// <summary>Returns a uniformly distributed random byte.</summary>
     /// <returns>A byte in the range from zero through 255.</returns>
-    public byte RandomByte() => (byte)_rand.Next(ByteUpperBoundExclusive);
+    public byte RandomByte() => (byte)RandomInteger(ByteUpperBoundExclusive);
 
     /// <summary>Returns a uniformly distributed random byte in the inclusive range.</summary>
     /// <param name="min">The inclusive lower bound.</param>
     /// <param name="max">The inclusive upper bound.</param>
     /// <returns>A byte within the specified range.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="min"/> is more than one greater than <paramref name="max"/>.</exception>
-    public byte RandomByte(byte min, byte max) => (byte)_rand.Next(min, max + InclusiveUpperBoundOffset);
+    public byte RandomByte(byte min, byte max) => (byte)RandomInteger(min, max + InclusiveUpperBoundOffset);
 
     /// <summary>Returns a random number from a normal (bell curve) distribution.</summary>
     /// <param name="mean">The average of the distribution. The default is 0.</param>
@@ -212,7 +239,7 @@ public class RandomDataGenerator
         var values = new double[count];
         for (int i = 0; i < count; i++)
         {
-            values[i] = (_rand.NextDouble() * mult) + offset;
+            values[i] = (RandomNumber() * mult) + offset;
         }
 
         return values;
@@ -241,10 +268,10 @@ public class RandomDataGenerator
     /// <returns>An array containing the generated sine wave.</returns>
     public double[] RandomSin(int count)
     {
-        var mult = Math.Pow(RandomSinFrequencyBase, RandomSinFrequencyBaseExponent + (_rand.NextDouble() * RandomSinFrequencyExponentRange));
-        var offset = mult * (_rand.NextDouble() - RandomSinCenteringOffset);
-        var oscillations = RandomSinOscillationBase + (_rand.NextDouble() * RandomSinOscillationRange);
-        var phase = _rand.NextDouble() * Math.PI * SymmetricRangeScale;
+        var mult = Math.Pow(RandomSinFrequencyBase, RandomSinFrequencyBaseExponent + (RandomNumber() * RandomSinFrequencyExponentRange));
+        var offset = mult * (RandomNumber() - RandomSinCenteringOffset);
+        var oscillations = RandomSinOscillationBase + (RandomNumber() * RandomSinOscillationRange);
+        var phase = RandomNumber() * Math.PI * SymmetricRangeScale;
         return CrissCross.Plot.Generate.Sin(count, mult, offset, oscillations, phase);
     }
 
@@ -259,11 +286,16 @@ public class RandomDataGenerator
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2309", Justification = "The optional scale, offset, and slope are part of the established public API.")]
     public double[] RandomWalk(int count, double mult = UnitIntervalUpperBound, double offset = 0, double slope = 0)
     {
+        if (count == 0)
+        {
+            return [];
+        }
+
         var data = new double[count];
         data[0] = offset;
         for (int i = FirstSampleIndex; i < data.Length; i++)
         {
-            var randomStep = (_rand.NextDouble() * SymmetricRangeScale) - UnitIntervalOffset;
+            var randomStep = (RandomNumber() * SymmetricRangeScale) - UnitIntervalOffset;
 
             // Using linear equation y_2 = m * x + y_1 where x = 1,
             // then adding a scaled random step simplifies to:

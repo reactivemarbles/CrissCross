@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -15,13 +15,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("PaginationState: {PageIndex}")]
 public sealed class PaginationState
 {
-    /// <summary>Formats the paged item range text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat SummaryFormat = System.Text.CompositeFormat.Parse("{0}-{1} of {2}");
-#else
-    private const string SummaryFormat = "{0}-{1} of {2}";
-#endif
-
     /// <summary>Initializes a new instance of the <see cref="PaginationState"/> class.</summary>
     /// <param name="pageIndex">The zero-based requested index. Values outside the page range use the nearest valid index.</param>
     /// <param name="pageSize">The number of items requested per page. Values below one become one.</param>
@@ -72,7 +65,7 @@ public sealed class PaginationState
 
     /// <summary>Gets the displayed range, such as "11-20 of 24", or "No items" for an empty source.</summary>
     public string SummaryText => HasItems
-        ? string.Format(CultureInfo.InvariantCulture, SummaryFormat, FirstItemNumber, LastItemNumber, TotalItemCount)
+        ? string.Create(CultureInfo.InvariantCulture, $"{FirstItemNumber}-{LastItemNumber} of {TotalItemCount}")
         : "No items";
 
     /// <summary>Creates a request for the specified page using the current page size.</summary>

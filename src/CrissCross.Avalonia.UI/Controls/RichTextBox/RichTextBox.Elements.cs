@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Net;
@@ -59,7 +59,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentException">Thrown when <c>!IsSupportedHyperlink(address)</c>.</exception>
     public void InsertHyperlink(Uri address, string? text)
     {
-        ArgumentNullException.ThrowIfNull(address);
+        ArgumentExceptionHelper.ThrowIfNull(address);
         if (!IsSupportedHyperlink(address))
         {
             throw new ArgumentException("An absolute HTTP, HTTPS, or mail address is required.", nameof(address));
@@ -74,10 +74,10 @@ public partial class RichTextBox
     /// <param name="columns">The number of columns, between one and ten.</param>
     public void InsertTable(int rows, int columns)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(rows, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(rows, MaximumInsertedTableRows);
-        ArgumentOutOfRangeException.ThrowIfLessThan(columns, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(columns, MaximumInsertedTableColumns);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfLessThan(rows, 1);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfGreaterThan(rows, MaximumInsertedTableRows);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfLessThan(columns, 1);
+        ArgumentOutOfRangeExceptionHelper.ThrowIfGreaterThan(columns, MaximumInsertedTableColumns);
         var html = new StringBuilder("<table style=\"border-collapse:collapse;width:100%\">");
         for (var row = 0; row < rows; row++)
         {

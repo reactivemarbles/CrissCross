@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
 using System.Net;
@@ -213,7 +213,7 @@ internal sealed class RtfContentParser(string source)
 
             if (token.Word == "uc")
             {
-                uc = token.Number ?? 1;
+                uc = Math.Max(0, token.Number ?? 1);
             }
             else if (token.Word == "u")
             {
@@ -527,20 +527,40 @@ internal sealed class RtfContentParser(string source)
         throw new NotSupportedException("Only Windows-1252 RTF byte escapes are supported; use Unicode RTF for other scripts.");
     }
 
-    /// <summary>Indexes font names from the RTF font table.</summary>
+    /// <summary>Indexes font names from the RTF font table. Each font is a group of its own, or runs up to a semicolon.</summary>
     /// <param name = "tokens">The tokens input.</param>
     private void ReadFonts(List<Token> tokens)
     {
+        var font = new List<Token>();
         foreach (var token in tokens)
         {
-            if (token.Children is not { } fontTokens)
+            if (token.Children is { } group)
+            {
+                ReadFont(group);
+                continue;
+            }
+
+            font.Add(token);
+            if (token.Text is not { } text || !text.AsSpan().TrimEnd().EndsWith(";"))
             {
                 continue;
             }
 
-            var id = fontTokens.Find(static t => t.Word == "f")?.Number ?? 0;
-            _fonts[id] = ReadDestinationText(fontTokens).Trim().TrimEnd(';');
+            ReadFont(font);
+            font.Clear();
         }
+    }
+
+    /// <summary>Indexes the name of one font. Tokens without a font number are ignored.</summary>
+    /// <param name = "tokens">The tokens of the font.</param>
+    private void ReadFont(List<Token> tokens)
+    {
+        if (tokens.Find(static t => t.Word == "f") is not { } number)
+        {
+            return;
+        }
+
+        _fonts[number.Number ?? 0] = ReadDestinationText(tokens).Trim().TrimEnd(';');
     }
 
     /// <summary>Reads automatic and explicit colors in table order.</summary>
@@ -730,7 +750,8 @@ internal sealed class RtfContentParser(string source)
             return;
         }
 
-        if (token.Word == "par")
+        // A backslash before a line break means the same as \par.
+        if (token.Word is "par" or "\r" or "\n")
         {
             FlushParagraph(true);
             return;

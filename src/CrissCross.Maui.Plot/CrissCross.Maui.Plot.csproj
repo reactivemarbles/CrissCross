@@ -24,5 +24,8 @@
     <ProjectReference Include="..\CrissCross.Maui.UI\CrissCross.Maui.UI.csproj" />
     <ProjectReference Include="..\CrissCross.Plot.Core\CrissCross.Plot.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CrissCross.Maui.Plot.Tests" />
+  </ItemGroup>
   <Import Project="..\CrissCross.Plot.Shared\CrissCross.Plot.Shared.projitems" Label="Shared" />
 </Project>

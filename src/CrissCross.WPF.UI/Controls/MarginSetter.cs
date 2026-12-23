@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Windows.Controls;
@@ -26,7 +26,7 @@ public static class MarginSetter
     /// <exception cref="ArgumentNullException">The object is null.</exception>
     public static Thickness GetMargin(DependencyObject obj)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         return (Thickness)obj.GetValue(MarginProperty);
     }
@@ -51,7 +51,7 @@ public static class MarginSetter
     /// <exception cref="ArgumentNullException">The object is null.</exception>
     public static void SetMargin(DependencyObject obj, Thickness value)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         obj.SetValue(MarginProperty, value);
     }

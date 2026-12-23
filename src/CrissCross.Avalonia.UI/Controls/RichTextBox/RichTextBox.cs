@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -229,6 +229,9 @@ public partial class RichTextBox : TemplatedControl
     /// <summary>Set to 1 while the control updates its own content, so that change handlers ignore the update.</summary>
     private int _isUpdating;
 
+    /// <summary>Whether the selection is being copied to or from the editing text box, so that the copy is not sent back.</summary>
+    private bool _isCopyingSelection;
+
     /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>
     public RichTextBox()
     {
@@ -285,6 +288,7 @@ public partial class RichTextBox : TemplatedControl
             RoutingStrategies.Tunnel | RoutingStrategies.Bubble,
             true);
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel, true);
+        AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
         _ = SetValue(DragDrop.AllowDropProperty, true);
 
         Text = string.Empty;

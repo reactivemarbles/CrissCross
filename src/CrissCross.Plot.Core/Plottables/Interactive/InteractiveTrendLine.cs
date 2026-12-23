@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -184,43 +184,10 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
     /// <summary>Contains static geometry calculations for trend-line rendering.</summary>
     internal static class GeometryHelpers
     {
-        /// <summary>Finds the intersections of the line with the rectangle edges.</summary>
-        /// <param name="dataRect">The rectangle to intersect.</param>
-        /// <param name="leftEdgeY">The y-coordinate where the line meets the left edge.</param>
-        /// <param name="rightEdgeY">The y-coordinate where the line meets the right edge.</param>
-        /// <param name="topEdgeX">The x-coordinate where the line meets the top edge.</param>
-        /// <param name="bottomEdgeX">The x-coordinate where the line meets the bottom edge.</param>
-        /// <returns>The intersection points contained by the rectangle.</returns>
-        internal static List<Pixel> GetIntersections(PixelRect dataRect, float leftEdgeY, float rightEdgeY, float topEdgeX, float bottomEdgeX)
-        {
-            List<Pixel> intersections = new();
-            if (leftEdgeY >= dataRect.Top && leftEdgeY <= dataRect.Bottom)
-            {
-                intersections.Add(new(dataRect.Left, leftEdgeY));
-            }
-
-            if (rightEdgeY >= dataRect.Top && rightEdgeY <= dataRect.Bottom)
-            {
-                intersections.Add(new(dataRect.Right, rightEdgeY));
-            }
-
-            if (topEdgeX >= dataRect.Left && topEdgeX <= dataRect.Right)
-            {
-                intersections.Add(new(topEdgeX, dataRect.Top));
-            }
-
-            if (bottomEdgeX >= dataRect.Left && bottomEdgeX <= dataRect.Right)
-            {
-                intersections.Add(new(bottomEdgeX, dataRect.Bottom));
-            }
-
-            return intersections;
-        }
-
         /// <summary>Extends a line segment to the edges of a pixel rectangle.</summary>
         /// <param name="line">The line to extend.</param>
         /// <param name="dataRect">The rectangle whose edges constrain the extended line.</param>
-        /// <returns>The line segment extended to the rectangle edges.</returns>
+        /// <returns>The line segment extended to the rectangle edges, or the same line when it misses the rectangle.</returns>
         internal static PixelLine ExtendLineToEdges(PixelLine line, PixelRect dataRect)
         {
             var deltaX = line.X2 - line.X1;
@@ -236,17 +203,15 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
                 return new(dataRect.Left, line.Y1, dataRect.Right, line.Y1);
             }
 
-            var slope = deltaY / deltaX;
+            // Steep lines need the precision of a double.
+            var slope = (double)deltaY / deltaX;
             var interceptY = line.Y1 - (slope * line.X1);
-            var intersections = GetIntersections(
-                dataRect,
-                (slope * dataRect.Left) + interceptY,
-                (slope * dataRect.Right) + interceptY,
-                (dataRect.Top - interceptY) / slope,
-                (dataRect.Bottom - interceptY) / slope);
-
-            return intersections.Count >= Constants.MinimumIntersectionCount
-                ? new PixelLine(intersections[0], intersections[1])
+            var topX = (dataRect.Top - interceptY) / slope;
+            var bottomX = (dataRect.Bottom - interceptY) / slope;
+            var startX = Math.Max(dataRect.Left, Math.Min(topX, bottomX));
+            var endX = Math.Min(dataRect.Right, Math.Max(topX, bottomX));
+            return startX < endX
+                ? new((float)startX, (float)((slope * startX) + interceptY), (float)endX, (float)((slope * endX) + interceptY))
                 : line;
         }
     }
@@ -259,9 +224,6 @@ public class InteractiveTrendLine : IPlottable, IHasInteractiveHandles
 
         /// <summary>The default endpoint marker size in pixels.</summary>
         public const float MarkerSize = 8;
-
-        /// <summary>The minimum number of intersections required to extend the line.</summary>
-        public const int MinimumIntersectionCount = 2;
 
         /// <summary>The tolerance used to detect a vertical or horizontal pixel line.</summary>
         public const float PixelTolerance = 0.001F;

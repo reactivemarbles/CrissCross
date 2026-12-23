@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Plottables;
 
@@ -70,6 +70,7 @@ public class BoxPlot : IPlottable, IHasLegendText
     /// <summary>Gets or sets the obsolete stroke color alias.</summary>
     [Obsolete("use LineColor", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete alias for source and binary compatibility.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public Color StrokeColor
     {
         get => LineColor;
@@ -79,6 +80,7 @@ public class BoxPlot : IPlottable, IHasLegendText
     /// <summary>Gets or sets the obsolete stroke width alias.</summary>
     [Obsolete("use LineWidth", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete alias for source and binary compatibility.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public float StrokeWidth
     {
         get => LineWidth;

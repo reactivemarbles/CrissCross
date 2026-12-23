@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -92,15 +92,14 @@ public static partial class ViewModelRoutedViewHostMixins
     /// <param name="viewHost">The view host.</param>
     private static void RegisterNavigationHostAliases(List<string> hostKeys, IViewModelRoutedViewHost viewHost)
     {
-        lock (_lockObject)
+        List<IDisposable> released = [];
+        lock (_gate)
         {
             foreach (var key in hostKeys)
             {
                 if (NavigationHost.TryGetValue(key, out var existingHost) && !ReferenceEquals(existingHost, viewHost))
                 {
-                    DisposeAndRemove(CurrentViewDisposable, key);
-                    DisposeAndRemove(ResultNavigating, key);
-                    DisposeAndRemove(WhenSetupSubjects, key);
+                    TakeHostState(key, released);
                 }
 
                 NavigationHost[key] = viewHost;
@@ -109,6 +108,8 @@ public static partial class ViewModelRoutedViewHostMixins
                 AddIfMissing(ResultNavigating, key, new());
             }
         }
+
+        DisposeAll(released);
     }
 
     /// <summary>Runs setup on the host when required.</summary>
@@ -125,17 +126,24 @@ public static partial class ViewModelRoutedViewHostMixins
 
     /// <summary>Publishes setup completion for every registered host key.</summary>
     /// <param name="hostKeys">The host keys.</param>
-    private static void PublishHostSetup(IEnumerable<string> hostKeys)
+    private static void PublishHostSetup(List<string> hostKeys)
     {
-        lock (_lockObject)
+        List<IObserver<bool>> setups = [with(hostKeys.Count)];
+        lock (_gate)
         {
             foreach (var hostKey in hostKeys)
             {
                 if (WhenSetupSubjects.TryGetValue(hostKey, out var hostSetup))
                 {
-                    hostSetup.OnNext(true);
+                    setups.Add(hostSetup);
                 }
             }
+        }
+
+        // Subscribers navigate from here, so the lock must be free.
+        foreach (var setup in setups)
+        {
+            setup.OnNext(true);
         }
     }
 }

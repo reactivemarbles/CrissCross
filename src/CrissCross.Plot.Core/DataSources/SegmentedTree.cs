@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -98,7 +98,9 @@ public class SegmentedTree<T>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="data"/> is empty or too large. The returned task reports this error.</exception>
     public async Task SetSourceAsync(T[] data)
     {
-        _sourceArray = data ?? throw new ArgumentNullException(nameof(data));
+        ArgumentExceptionHelper.ThrowIfNull(data);
+        TreesReady = false;
+        _sourceArray = data;
         await Task.Run(UpdateTrees);
     }
 
@@ -116,7 +118,7 @@ public class SegmentedTree<T>
         _sourceArray[index] = newValue;
         var nodeIndex = (_n / TreeBranchingFactor) + (index / TreeBranchingFactor);
 
-        if (index == _sourceArray.Length - 1)
+        if (index == _sourceArray.Length - 1 && index % TreeBranchingFactor == 0)
         {
             _treeMin[nodeIndex] = _sourceArray[index];
             _treeMax[nodeIndex] = _sourceArray[index];
@@ -146,7 +148,11 @@ public class SegmentedTree<T>
     [SuppressMessage("StyleSharp", "SST2309", Justification = "The optional parameter default is part of the existing public API and is retained for source compatibility.")]
     public void UpdateRange(int from, int to, T[] newData, int fromData = 0)
     {
-        newData = newData ?? throw new ArgumentNullException(nameof(newData));
+        ArgumentExceptionHelper.ThrowIfNull(newData);
+        if (to <= from)
+        {
+            return;
+        }
 
         for (int i = from; i < to; i++)
         {
@@ -159,33 +165,29 @@ public class SegmentedTree<T>
             _treeMax[i] = _maxExp(_sourceArray[(i * TreeBranchingFactor) - _n], _sourceArray[(i * TreeBranchingFactor) + 1 - _n]);
         }
 
-        if (to == _sourceArray.Length)
+        if (to % TreeBranchingFactor != 0)
         {
-            _treeMin[(_n / TreeBranchingFactor) + (to / TreeBranchingFactor)] = _sourceArray[to - 1];
-            _treeMax[(_n / TreeBranchingFactor) + (to / TreeBranchingFactor)] = _sourceArray[to - 1];
-        }
-        else if (to % TreeBranchingFactor != 0)
-        {
-            _treeMin[(_n / TreeBranchingFactor) + (to / TreeBranchingFactor)] = _minExp(_sourceArray[to - 1], _sourceArray[to]);
-            _treeMax[(_n / TreeBranchingFactor) + (to / TreeBranchingFactor)] = _maxExp(_sourceArray[to - 1], _sourceArray[to]);
+            // The last value of an odd-length array has no partner, so it is paired with itself.
+            var partner = _sourceArray[to == _sourceArray.Length ? to - 1 : to];
+            _treeMin[(_n / TreeBranchingFactor) + (to / TreeBranchingFactor)] = _minExp(_sourceArray[to - 1], partner);
+            _treeMax[(_n / TreeBranchingFactor) + (to / TreeBranchingFactor)] = _maxExp(_sourceArray[to - 1], partner);
         }
 
         var firstAncestor = ((_n / TreeBranchingFactor) + (from / TreeBranchingFactor)) / TreeBranchingFactor;
-        var lastAncestor = ((_n / TreeBranchingFactor) + (to / TreeBranchingFactor)) / TreeBranchingFactor;
+        var lastAncestor = ((_n / TreeBranchingFactor) + ((to - 1) / TreeBranchingFactor)) / TreeBranchingFactor;
         UpdateRangeAncestors(firstAncestor, lastAncestor);
     }
 
-    /// <summary>
-    /// Replaces source values from index <paramref name="from"/> up to, but not including, the index equal to the length of <paramref name="newData"/>.
-    /// Values are read from the start of <paramref name="newData"/>.
-    /// </summary>
+    /// <summary>Copies all of <paramref name="newData"/> over the source array, starting at index <paramref name="from"/>, and updates the tree.</summary>
     /// <param name="from">The first source index to replace.</param>
-    /// <param name="newData">The new values. Its length also sets where replacement stops.</param>
+    /// <param name="newData">The new values.</param>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
     /// <exception cref="IndexOutOfRangeException">The range does not fit in the source array or the tree.</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void UpdateData(int from, T[] newData) =>
-        UpdateRange(from, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
+    public void UpdateData(int from, T[] newData)
+    {
+        ArgumentExceptionHelper.ThrowIfNull(newData);
+        UpdateRange(from, from + newData.Length, newData);
+    }
 
     /// <summary>
     /// Copies <paramref name="newData"/> over the source array, starting at index 0, and updates the tree.
@@ -195,8 +197,7 @@ public class SegmentedTree<T>
     /// <exception cref="ArgumentNullException"><paramref name="newData"/> is <see langword="null"/>.</exception>
     /// <exception cref="IndexOutOfRangeException">The new values do not fit in the source array or the tree.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void UpdateData(T[] newData) =>
-        UpdateRange(0, newData?.Length ?? throw new ArgumentNullException(nameof(newData)), newData);
+    public void UpdateData(T[] newData) => UpdateData(0, newData);
 
     /// <summary>Starts a rebuild of the segment tree on a thread pool thread and returns without waiting. Errors from the rebuild are not reported to the caller.</summary>
     public void UpdateTreesInBackground() => _ = Task.Run(UpdateTrees);
@@ -262,13 +263,9 @@ public class SegmentedTree<T>
         TreesReady = true;
     }
 
-    /// <summary>
-    /// Finds the lowest and highest values in a range of the source array.
-    /// When <see cref="TreesReady"/> is <see langword="true"/>, the value at index <paramref name="r"/> is included.
-    /// Otherwise the array is read directly and that value is left out, unless <paramref name="r"/> equals <paramref name="l"/>.
-    /// </summary>
+    /// <summary>Finds the lowest and highest values in a range of the source array. The array is read directly until the tree is ready.</summary>
     /// <param name="l">The first source index in the range.</param>
-    /// <param name="r">The last source index of the range. See the summary for whether this index is included.</param>
+    /// <param name="r">The last source index in the range. This index is included.</param>
     /// <param name="lowestValue">Receives the lowest value, converted to a double.</param>
     /// <param name="highestValue">Receives the highest value, converted to a double.</param>
     /// <exception cref="IndexOutOfRangeException">An index that is read is outside the source array.</exception>
@@ -293,7 +290,7 @@ public class SegmentedTree<T>
         var lowestValueT = _sourceArray[l];
         var highestValueT = lowestValueT;
 
-        for (int i = l; i < r; i++)
+        for (int i = l; i <= r; i++)
         {
             if (_lessThanExp(_sourceArray[i], lowestValueT))
             {

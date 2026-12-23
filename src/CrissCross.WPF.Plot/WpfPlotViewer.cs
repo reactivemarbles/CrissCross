@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 
@@ -20,7 +20,7 @@ public static class WpfPlotViewer
     [SuppressMessage("Design", "SST2309:Avoid optional parameters on public APIs", Justification = "Retain the existing public signature and its optional arguments.")]
     public static void Launch(CrissCross.Plot.Plot plot, string title = "", int width = 600, int height = 400)
     {
-        ThrowHelper.ThrowIfNull(plot, nameof(plot));
+        ArgumentExceptionHelper.ThrowIfNull(plot);
         var originalControl = plot.PlotControl;
         WpfPlot wpfPlot = new();
         try

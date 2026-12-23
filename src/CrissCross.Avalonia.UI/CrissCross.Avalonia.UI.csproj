@@ -5,7 +5,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <LangVersion>preview</LangVersion>
     <UseAvalonia>true</UseAvalonia>
     <!-- Build quality / reproducibility -->
     <Deterministic>true</Deterministic>
@@ -14,14 +13,11 @@
     <DebugType>portable</DebugType>
     <DebugSymbols>true</DebugSymbols>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <RepositoryUrl>https://github.com/reactivemarbles/CrissCross</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/reactivemarbles/CrissCross</PackageProjectUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EnablePackageValidation>true</EnablePackageValidation>
-    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
   <!-- Release specific optimizations -->
@@ -36,7 +32,7 @@
 
   <ItemGroup>
     <!-- Core dependencies -->
-    <PackageReference Include="CP.Extensions.Hosting.ReactiveUI.Avalonia" />
+    <PackageReference Include="ReactiveUI.Hosting.Extensions.ReactiveUI.Avalonia" />
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="ReactiveUI" />

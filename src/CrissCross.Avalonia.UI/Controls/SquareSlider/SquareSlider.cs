@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia;
@@ -25,11 +25,11 @@ public class SquareSlider : TemplatedControl
 {
     /// <summary>Identifies the <see cref="ValueX"/> styled property. The default is 0.5.</summary>
     public static readonly StyledProperty<double> ValueXProperty =
-        AvaloniaProperty.Register<SquareSlider, double>(nameof(ValueX), 0.5);
+        AvaloniaProperty.Register<SquareSlider, double>(nameof(ValueX), 0.5, coerce: static (control, value) => Limit(value, ((SquareSlider)control).MinimumX, ((SquareSlider)control).MaximumX));
 
     /// <summary>Identifies the <see cref="ValueY"/> styled property. The default is 0.5.</summary>
     public static readonly StyledProperty<double> ValueYProperty =
-        AvaloniaProperty.Register<SquareSlider, double>(nameof(ValueY), 0.5);
+        AvaloniaProperty.Register<SquareSlider, double>(nameof(ValueY), 0.5, coerce: static (control, value) => Limit(value, ((SquareSlider)control).MinimumY, ((SquareSlider)control).MaximumY));
 
     /// <summary>Identifies the <see cref="MinimumX"/> styled property. The default is 0.0.</summary>
     public static readonly StyledProperty<double> MinimumXProperty =
@@ -64,16 +64,13 @@ public class SquareSlider : TemplatedControl
     /// <summary>The template element that marks the selected point, or <see langword="null"/> when the template has none.</summary>
     private global::Avalonia.Controls.Border? _thumb;
 
-    /// <summary>Whether a drag that started on the canvas is in progress.</summary>
-    private bool _isDragging;
-
     /// <summary>Gets or sets the X value (0.0 to 1.0 by default). The default value is 0.5.</summary>
     /// <exception cref="ArgumentException">The value is set while <see cref="MinimumX"/> is greater than <see cref="MaximumX"/>.</exception>
     /// <remarks>The setter limits the value to the range from <see cref="MinimumX"/> to <see cref="MaximumX"/>.</remarks>
     public double ValueX
     {
         get => GetValue(ValueXProperty);
-        set => SetValue(ValueXProperty, Math.Clamp(value, MinimumX, MaximumX));
+        set => SetValue(ValueXProperty, value);
     }
 
     /// <summary>Gets or sets the Y value (0.0 to 1.0 by default). The default value is 0.5.</summary>
@@ -82,7 +79,7 @@ public class SquareSlider : TemplatedControl
     public double ValueY
     {
         get => GetValue(ValueYProperty);
-        set => SetValue(ValueYProperty, Math.Clamp(value, MinimumY, MaximumY));
+        set => SetValue(ValueYProperty, value);
     }
 
     /// <summary>Gets or sets the minimum X value, found at the left edge of the square. The default is 0.0.</summary>
@@ -127,10 +124,24 @@ public class SquareSlider : TemplatedControl
         set => SetValue(ThumbBrushProperty, value);
     }
 
+    /// <summary>Keeps a value inside a range. The minimum wins when the range is the wrong way round.</summary>
+    /// <param name="value">The requested value.</param>
+    /// <param name="minimum">The smallest value.</param>
+    /// <param name="maximum">The largest value.</param>
+    /// <returns>The value to use.</returns>
+    internal static double Limit(double value, double minimum, double maximum) => double.IsNaN(value) ? minimum : Math.Max(minimum, Math.Min(value, maximum));
+
+    /// <summary>Works out how far along a range a value is.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="minimum">The smallest value.</param>
+    /// <param name="maximum">The largest value.</param>
+    /// <returns>A fraction from 0 to 1, or 0 when the range is empty.</returns>
+    internal static double GetFraction(double value, double minimum, double maximum) => maximum > minimum ? (value - minimum) / (maximum - minimum) : 0;
+
     /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ArgumentNullException.ThrowIfNull(e);
+        ArgumentExceptionHelper.ThrowIfNull(e);
 
         base.OnApplyTemplate(e);
 
@@ -141,7 +152,6 @@ public class SquareSlider : TemplatedControl
         {
             _canvas.PointerPressed += OnCanvasPointerPressed;
             _canvas.PointerMoved += OnCanvasPointerMoved;
-            _canvas.PointerReleased += OnCanvasPointerReleased;
         }
 
         UpdateThumbPosition();
@@ -150,11 +160,21 @@ public class SquareSlider : TemplatedControl
     /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        ArgumentNullException.ThrowIfNull(change);
+        ArgumentExceptionHelper.ThrowIfNull(change);
 
         base.OnPropertyChanged(change);
 
-        if (change.Property != ValueXProperty && change.Property != ValueYProperty
+        if (change.Property == MinimumXProperty || change.Property == MaximumXProperty)
+        {
+            CoerceValue(ValueXProperty);
+        }
+        else if (change.Property == MinimumYProperty || change.Property == MaximumYProperty)
+        {
+            CoerceValue(ValueYProperty);
+        }
+        else if (change.Property != ValueXProperty
+            && change.Property != ValueYProperty
+            && change.Property != ThumbSizeProperty
             && change.Property != BoundsProperty)
         {
             return;
@@ -163,78 +183,49 @@ public class SquareSlider : TemplatedControl
         UpdateThumbPosition();
     }
 
-    /// <summary>Starts a drag, captures the pointer, and selects the pressed point.</summary>
-    /// <param name="sender">The object that raised the event.</param>
-    /// <param name="e">The pointer press data.</param>
+    /// <summary>Starts dragging the thumb. The pointer is released from the canvas when its button goes up.</summary>
+    /// <param name="sender">The canvas.</param>
+    /// <param name="e">The pointer data.</param>
     private void OnCanvasPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (_canvas is null)
-        {
-            return;
-        }
-
-        _isDragging = true;
-        e.Pointer.Capture(_canvas);
-        UpdateValueFromPointer(e.GetPosition(_canvas));
+        var canvas = (Canvas)sender!;
+        e.Pointer.Capture(canvas);
+        UpdateValueFromPointer(e.GetPosition(canvas), canvas.Bounds.Size);
     }
 
-    /// <summary>Updates the selected point while a drag is in progress.</summary>
-    /// <param name="sender">The object that raised the event.</param>
-    /// <param name="e">The pointer movement data.</param>
+    /// <summary>Moves the thumb while it is dragged.</summary>
+    /// <param name="sender">The canvas.</param>
+    /// <param name="e">The pointer data.</param>
     private void OnCanvasPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (!_isDragging || _canvas is null)
+        var canvas = (Canvas)sender!;
+        if (e.Pointer.Captured != canvas)
         {
             return;
         }
 
-        UpdateValueFromPointer(e.GetPosition(_canvas));
+        UpdateValueFromPointer(e.GetPosition(canvas), canvas.Bounds.Size);
     }
 
-    /// <summary>Ends the drag and releases the pointer capture.</summary>
-    /// <param name="sender">The object that raised the event.</param>
-    /// <param name="e">The pointer release data.</param>
-    private void OnCanvasPointerReleased(object? sender, PointerReleasedEventArgs e)
+    /// <summary>Sets both values from a position on the canvas. The vertical value grows upwards.</summary>
+    /// <param name="position">The position.</param>
+    /// <param name="size">The size of the canvas.</param>
+    private void UpdateValueFromPointer(Point position, Size size)
     {
-        _isDragging = false;
-        e.Pointer.Capture(null);
+        SetCurrentValue(ValueXProperty, MinimumX + (position.X / size.Width * (MaximumX - MinimumX)));
+        SetCurrentValue(ValueYProperty, MinimumY + ((1 - (position.Y / size.Height)) * (MaximumY - MinimumY)));
     }
 
-    /// <summary>Sets both values from a pointer position, limiting positions outside the canvas to its edges.</summary>
-    /// <param name="position">The pointer position relative to the canvas.</param>
-    private void UpdateValueFromPointer(Point position)
-    {
-        if (_canvas is null || _canvas.Bounds.Width == 0 || _canvas.Bounds.Height == 0)
-        {
-            return;
-        }
-
-        var normalizedX = Math.Clamp(position.X / _canvas.Bounds.Width, 0, 1);
-        var normalizedY = Math.Clamp(1 - (position.Y / _canvas.Bounds.Height), 0, 1);
-
-        ValueX = MinimumX + (normalizedX * (MaximumX - MinimumX));
-        ValueY = MinimumY + (normalizedY * (MaximumY - MinimumY));
-    }
-
-    /// <summary>Moves the thumb to match the current values. Nothing happens until the template parts exist and the canvas has a size.</summary>
+    /// <summary>Moves the thumb to the current values.</summary>
     private void UpdateThumbPosition()
     {
-        if (_canvas is null || _thumb is null || _canvas.Bounds.Width == 0 || _canvas.Bounds.Height == 0)
+        if (_canvas is null || _thumb is null)
         {
             return;
         }
 
-        var rangeX = MaximumX - MinimumX;
-        var rangeY = MaximumY - MinimumY;
-
-        var normalizedX = rangeX > 0 ? (ValueX - MinimumX) / rangeX : 0;
-        var normalizedY = rangeY > 0 ? (ValueY - MinimumY) / rangeY : 0;
-
         var thumbHalfSize = ThumbSize / HalfSizeDivisor;
-        var x = (normalizedX * _canvas.Bounds.Width) - thumbHalfSize;
-        var y = ((1 - normalizedY) * _canvas.Bounds.Height) - thumbHalfSize;
-
-        Canvas.SetLeft(_thumb, x);
-        Canvas.SetTop(_thumb, y);
+        Canvas.SetLeft(_thumb, (GetFraction(ValueX, MinimumX, MaximumX) * _canvas.Bounds.Width) - thumbHalfSize);
+        Canvas.SetTop(_thumb, ((1 - GetFraction(ValueY, MinimumY, MaximumY)) * _canvas.Bounds.Height) - thumbHalfSize);
     }
 }

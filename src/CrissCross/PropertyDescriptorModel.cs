@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -17,13 +17,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("PropertyDescriptorModel: {Key}")]
 public sealed class PropertyDescriptorModel
 {
-    /// <summary>Formats a combined category and property key.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat CategoryKeyFormat = System.Text.CompositeFormat.Parse("{0}:{1}");
-#else
-    private const string CategoryKeyFormat = "{0}:{1}";
-#endif
-
     /// <summary>Initializes a new instance of the <see cref="PropertyDescriptorModel"/> class.</summary>
     /// <param name="key">The nonblank identifier of the property.</param>
     /// <param name="displayName">The nonblank label the inspector shows.</param>
@@ -41,9 +34,9 @@ public sealed class PropertyDescriptorModel
         string displayName,
         PropertyDescriptorOptions options)
     {
-        ThrowHelper.ThrowIfNullOrWhiteSpace(key, nameof(key));
-        ThrowHelper.ThrowIfNullOrWhiteSpace(displayName, nameof(displayName));
-        ThrowHelper.ThrowIfNull(options, nameof(options));
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(key);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(displayName);
+        ArgumentExceptionHelper.ThrowIfNull(options);
 
         Key = key.Trim();
         DisplayName = displayName.Trim();
@@ -123,7 +116,7 @@ public sealed class PropertyDescriptorModel
     public string ValueDisplayText => FormatValue(Value);
 
     /// <summary>Gets a stable key that combines category and property key.</summary>
-    public string CategoryKey => string.Format(CultureInfo.InvariantCulture, CategoryKeyFormat, Category, Key);
+    public string CategoryKey => $"{Category}:{Key}";
 
     /// <summary>Creates a descriptor snapshot with an updated value.</summary>
     /// <param name="value">The current property value for the new snapshot.</param>

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Windows.Input;
@@ -36,10 +36,7 @@ public class TextBox : global::Avalonia.Controls.TextBox
     >(nameof(IconPlacement), ElementPlacement.Left);
 
     /// <summary>Property for <see cref="PlaceholderText"/>.</summary>
-    public static new readonly StyledProperty<string> PlaceholderTextProperty = AvaloniaProperty.Register<
-        TextBox,
-        string
-    >(nameof(PlaceholderText), string.Empty);
+    public static new readonly StyledProperty<string?> PlaceholderTextProperty = global::Avalonia.Controls.TextBox.PlaceholderTextProperty;
 
     /// <summary>Property for <see cref="PlaceholderEnabled"/>.</summary>
     public static readonly StyledProperty<bool> PlaceholderEnabledProperty = AvaloniaProperty.Register<TextBox, bool>(
@@ -95,10 +92,10 @@ public class TextBox : global::Avalonia.Controls.TextBox
         set => SetValue(IconPlacementProperty, value);
     }
 
-    /// <summary>Gets or sets the value.</summary>
+    /// <summary>Gets or sets the text shown while the box is empty. The default is an empty string.</summary>
     public new string PlaceholderText
     {
-        get => GetValue(PlaceholderTextProperty);
+        get => GetValue(PlaceholderTextProperty) ?? string.Empty;
         set => SetValue(PlaceholderTextProperty, value);
     }
 

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using CrissCross.Plot;
@@ -166,23 +166,5 @@ internal sealed partial class WpfReactivePlotAdapter
             nameof(plottable),
             plottable,
             "The plottable does not support legend text.");
-    }
-
-    /// <summary>Resolves a named or hexadecimal series color.</summary>
-    /// <param name="colorName">A color name, or a hexadecimal color that starts with #.</param>
-    /// <returns>The CrissCross.Plot color. An unknown color name gives white.</returns>
-    /// <exception cref="FormatException">The hexadecimal color is not valid.</exception>
-    private static Color ResolveColor(string colorName)
-    {
-        if (colorName.StartsWith('#'))
-        {
-            return Color.FromHex(colorName);
-        }
-
-        var drawingColor = System.Drawing.Color.FromName(colorName);
-        var isUnknownColor =
-            drawingColor.A == 0
-            && !string.Equals(colorName, nameof(System.Drawing.Color.Transparent), StringComparison.OrdinalIgnoreCase);
-        return isUnknownColor ? Colors.White : Color.FromColor(drawingColor);
     }
 }

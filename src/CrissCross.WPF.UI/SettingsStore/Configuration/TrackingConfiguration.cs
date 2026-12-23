@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -196,7 +196,7 @@ public class TrackingConfiguration : ITrackingConfiguration
     /// <inheritdoc/>
     public ITrackingConfiguration PersistOn(params string[] eventNames)
     {
-        ThrowHelper.ThrowIfNull(eventNames, nameof(eventNames));
+        ArgumentExceptionHelper.ThrowIfNull(eventNames);
 
         foreach (var eventName in eventNames)
         {
@@ -256,7 +256,7 @@ public class TrackingConfiguration : ITrackingConfiguration
         Expression<Func<T, TProperty?>> propertyAccessExpression,
         string? name)
     {
-        ThrowHelper.ThrowIfNull(propertyAccessExpression, nameof(propertyAccessExpression));
+        ArgumentExceptionHelper.ThrowIfNull(propertyAccessExpression);
 
         return Property(name, propertyAccessExpression, false, default);
     }
@@ -284,7 +284,7 @@ public class TrackingConfiguration : ITrackingConfiguration
         TProperty defaultValue,
         string? name)
     {
-        ThrowHelper.ThrowIfNull(propertyAccessExpression, nameof(propertyAccessExpression));
+        ArgumentExceptionHelper.ThrowIfNull(propertyAccessExpression);
 
         if (name is null && propertyAccessExpression.Body is MemberExpression me)
         {
@@ -628,10 +628,45 @@ public class TrackingConfiguration : ITrackingConfiguration
             return;
         }
 
+        if (TrackedTypeRegistry.TryGet(TargetType, out var accessors))
+        {
+            UseAccessors(accessors);
+            return;
+        }
+
         var properties = TargetType.GetProperties();
         ConfigureTrackingId(properties);
         ConfigureTrackedProperties(properties);
         ConfigureTrackedEvents(TargetType);
+    }
+
+    /// <summary>Configures tracking from the accessors that the source generator wrote for the target type.</summary>
+    /// <param name="accessors">The generated accessors.</param>
+    private void UseAccessors(TrackedTypeAccessors accessors)
+    {
+        if (accessors.ReadId is { } readId)
+        {
+            _idFunc = target => readId(target)!;
+        }
+
+        foreach (var property in accessors.Properties)
+        {
+            TrackedProperties[property.Name] = new(
+                property.Getter,
+                (target, value) => property.Setter(target, Convert(value, property.Name, property.Type)),
+                property.HasDefault,
+                property.DefaultValue);
+        }
+
+        foreach (var persistEvent in accessors.PersistEvents)
+        {
+            PersistTriggers.Add(new(persistEvent.Name, static target => target) { Accessor = persistEvent });
+        }
+
+        foreach (var stopEvent in accessors.StopEvents)
+        {
+            StopTrackingTrigger = new(stopEvent.Name, static target => target) { Accessor = stopEvent };
+        }
     }
 
     /// <summary>Configures the property that determines each tracked object identity.</summary>

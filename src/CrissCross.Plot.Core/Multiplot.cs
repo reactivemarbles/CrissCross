@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot;
 
@@ -45,10 +45,12 @@ public class Multiplot : IMultiplot
         }
 
         canvas.Clear();
-        var subplotRectangles = Layout.GetSubplotRectangles(Subplots, figureRect);
-        for (int i = 0; i < Subplots.Count; i++)
+        var subplots = Subplots.Freeze();
+        var subplotRectangles = Layout.GetSubplotRectangles(subplots, figureRect);
+        LastRender.Reset();
+        for (int i = 0; i < subplots.Count; i++)
         {
-            var plot = Subplots.GetPlot(i);
+            var plot = subplots.GetPlot(i);
             plot.RenderManager.ClearCanvasBeforeEachRender = false;
             plot.Render(canvas, subplotRectangles[i]);
             LastRender.Remember(plot, subplotRectangles[i]);

@@ -1,9 +1,11 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.UI.Controls;
@@ -53,8 +55,15 @@ public class MessageBox : Window
     /// <summary>Completes the task returned by <c>ShowDialogAsync</c> with the chosen result.</summary>
     private TaskCompletionSource<MessageBoxResult>? _tcs;
 
+    /// <summary>The result to give when the window has closed.</summary>
+    private MessageBoxResult _result;
+
     /// <summary>Initializes a new instance of the <see cref="MessageBox"/> class. The window is set to stay on top.</summary>
-    public MessageBox() => Topmost = true;
+    public MessageBox()
+    {
+        Topmost = true;
+        AddHandler(global::Avalonia.Controls.Button.ClickEvent, OnTemplateButtonClick);
+    }
 
     /// <summary>Gets or sets a value indicating whether the message box shows its title. The default is true.</summary>
     public bool ShowTitle
@@ -99,56 +108,58 @@ public class MessageBox : Window
     }
 
     /// <summary>Shows the message box with no owner window and waits for a result.</summary>
-    /// <returns>A task that gives the result passed to <see cref="Close(MessageBoxResult)"/>.</returns>
-    /// <remarks>Closing the window in any other way does not complete the task.</remarks>
+    /// <returns>A task that gives the chosen result, or <see cref="MessageBoxResult.None"/> if the window is closed without a choice.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync() => ShowDialogAsync(null, CancellationToken.None);
 
     /// <summary>Shows the message box and waits for a result. With an owner, it opens as a modal dialog, which blocks input to the owner.</summary>
     /// <param name="owner">The owner window, or null to show the message box without an owner.</param>
-    /// <returns>A task that gives the result passed to <see cref="Close(MessageBoxResult)"/>.</returns>
-    /// <remarks>Closing the window in any other way does not complete the task.</remarks>
+    /// <returns>A task that gives the chosen result, or <see cref="MessageBoxResult.None"/> if the window is closed without a choice.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync(Window? owner) => ShowDialogAsync(owner, CancellationToken.None);
 
     /// <summary>Shows the message box with no owner window and waits for a result.</summary>
-    /// <param name="cancellationToken">A token that cancels the wait. Cancelling does not close the window.</param>
-    /// <returns>A task that gives the result passed to <see cref="Close(MessageBoxResult)"/>.</returns>
-    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is cancelled before a result is set.</exception>
-    /// <remarks>Closing the window in any other way does not complete the task.</remarks>
+    /// <param name="cancellationToken">A token that closes the message box.</param>
+    /// <returns>A task that gives the chosen result, or <see cref="MessageBoxResult.None"/> if the window is closed without a choice.</returns>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is cancelled before the window closes.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task<MessageBoxResult> ShowDialogAsync(CancellationToken cancellationToken) =>
         ShowDialogAsync(null, cancellationToken);
 
     /// <summary>Shows the message box and waits for a result. With an owner, it opens as a modal dialog, which blocks input to the owner.</summary>
     /// <param name="owner">The owner window, or null to show the message box without an owner.</param>
-    /// <param name="cancellationToken">
-    /// A token that cancels the wait. Cancelling does not close the window.
-    /// With an owner, the task sees the cancellation only after the window closes.
-    /// </param>
-    /// <returns>A task that gives the result passed to <see cref="Close(MessageBoxResult)"/>.</returns>
-    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is cancelled before a result is set.</exception>
-    /// <remarks>Closing the window in any other way does not complete the task.</remarks>
+    /// <param name="cancellationToken">A token that closes the message box.</param>
+    /// <returns>A task that gives the chosen result, or <see cref="MessageBoxResult.None"/> if the window is closed without a choice.</returns>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is cancelled before the window closes.</exception>
     public async Task<MessageBoxResult> ShowDialogAsync(Window? owner, CancellationToken cancellationToken)
     {
-        _tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var completion = new TaskCompletionSource<MessageBoxResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _tcs = completion;
 
         var tokenRegistration = cancellationToken.UnsafeRegister(
-            o => _tcs.TrySetCanceled((CancellationToken)o!),
+            o => completion.TrySetCanceled((CancellationToken)o!),
             cancellationToken);
 
         try
         {
             if (owner is not null)
             {
-                await ShowDialog(owner);
+                // The returned task only ends when the window closes, which OnClosed also reports.
+                _ = ShowDialog(owner);
             }
             else
             {
                 Show();
             }
 
-            return await _tcs.Task;
+            return await completion.Task;
+        }
+        catch (OperationCanceledException)
+        {
+            Close();
+            throw;
         }
         finally
         {
@@ -160,8 +171,30 @@ public class MessageBox : Window
     /// <param name="result">The result that the waiting <c>ShowDialogAsync</c> task returns.</param>
     public void Close(MessageBoxResult result)
     {
-        _tcs?.TrySetResult(result);
+        _result = result;
         Close();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        ArgumentExceptionHelper.ThrowIfNull(e);
+
+        base.OnClosing(e);
+
+        if (!e.Cancel)
+        {
+            return;
+        }
+
+        _result = MessageBoxResult.None;
+    }
+
+    /// <inheritdoc/>
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        _tcs?.TrySetResult(_result);
     }
 
     /// <summary>Handles a button click by closing the message box with the matching result.</summary>
@@ -176,5 +209,37 @@ public class MessageBox : Window
         };
 
         Close(result);
+    }
+
+    /// <summary>Passes a click on one of the template's own buttons to <see cref="OnButtonClick"/>. Buttons in the content are ignored.</summary>
+    /// <param name="sender">The message box.</param>
+    /// <param name="e">The click.</param>
+    private void OnTemplateButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (e.Source is not Control source || !ReferenceEquals(source.TemplatedParent, this))
+        {
+            return;
+        }
+
+        switch (source.Name)
+        {
+            case "PART_PrimaryButton":
+                {
+                    OnButtonClick(MessageBoxButton.Primary);
+                    break;
+                }
+
+            case "PART_SecondaryButton":
+                {
+                    OnButtonClick(MessageBoxButton.Secondary);
+                    break;
+                }
+
+            case "PART_CloseButton":
+                {
+                    OnButtonClick(MessageBoxButton.Close);
+                    break;
+                }
+        }
     }
 }

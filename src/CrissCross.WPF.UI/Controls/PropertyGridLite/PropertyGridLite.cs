@@ -1,9 +1,7 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System;
-using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 #if REACTIVELIST_REACTIVE
@@ -44,11 +42,17 @@ public class PropertyGridLite : Control
         typeof(PropertyGridLite),
         new(null));
 
+    /// <summary>The command behind <see cref="CommitCommand"/>.</summary>
+    private readonly StateCommand _commitCommand;
+
+    /// <summary>The command behind <see cref="ResetCommand"/>.</summary>
+    private readonly StateCommand _resetCommand;
+
     /// <summary>Initializes a new instance of the <see cref="PropertyGridLite"/> class.</summary>
     public PropertyGridLite()
     {
-        CommitCommand = new InspectorCommand(CommitChanges, () => InspectorState?.CanCommit == true);
-        ResetCommand = new InspectorCommand(ResetChanges, () => InspectorState?.CanReset == true);
+        _commitCommand = new(CommitChanges, () => InspectorState is { CanCommit: true });
+        _resetCommand = new(ResetChanges, () => InspectorState is { CanReset: true });
     }
 
     /// <summary>Gets or sets the shared inspector state projected by the control.</summary>
@@ -80,10 +84,10 @@ public class PropertyGridLite : Control
     }
 
     /// <summary>Gets the command that commits modified properties.</summary>
-    public ICommand CommitCommand { get; }
+    public ICommand CommitCommand => _commitCommand;
 
     /// <summary>Gets the command that resets modified properties.</summary>
-    public ICommand ResetCommand { get; }
+    public ICommand ResetCommand => _resetCommand;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
@@ -120,37 +124,17 @@ public class PropertyGridLite : Control
         ResetChangesCommand.Execute(state);
     }
 
-    /// <summary>Wraps a property inspector action with an availability check.</summary>
-    /// <param name="execute">The command action.</param>
-    /// <param name="canExecute">The command guard.</param>
-    private sealed class InspectorCommand(Action execute, Func<bool> canExecute) : ICommand
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        /// <summary>The inspector action to run on accepted requests.</summary>
-        private readonly Action _execute = execute;
+        base.OnPropertyChanged(e);
 
-        /// <summary>The check that allows or rejects execution.</summary>
-        private readonly Func<bool> _canExecute = canExecute;
-
-        /// <summary>Occurs after the inspector action runs.</summary>
-        public event EventHandler? CanExecuteChanged;
-
-        /// <summary>Checks whether the action may run.</summary>
-        /// <param name="parameter">The command argument. The check ignores it.</param>
-        /// <returns><c>true</c> if the check allows execution; otherwise, <c>false</c>.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool CanExecute(object? parameter) => _canExecute();
-
-        /// <summary>Runs the inspector action only when its availability check passes.</summary>
-        /// <param name="parameter">The command argument. The action ignores it.</param>
-        public void Execute(object? parameter)
+        if (e.Property != InspectorStateProperty)
         {
-            if (!CanExecute(parameter))
-            {
-                return;
-            }
-
-            _execute();
-            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+            return;
         }
+
+        _commitCommand.RaiseCanExecuteChanged();
+        _resetCommand.RaiseCanExecuteChanged();
     }
 }

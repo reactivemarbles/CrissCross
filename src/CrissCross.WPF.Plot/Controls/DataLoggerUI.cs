@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.Versioning;
@@ -232,7 +232,7 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
     /// <summary>Subscribes to a data stream and adds its values to the data logger.</summary>
     /// <param name="observable">The data stream. Items with an empty name, no values or an NPoints of 0 or less are ignored.</param>
     /// <remarks>Old points are removed so that no more than NPoints remain, with an upper limit of 100,000,000.
-    /// The plot is not refreshed while the chart settings are paused, but data is still added.
+    /// Batches that arrive while the chart settings are paused are discarded.
     /// The stream is subscribed to again after an error. Disposing this object ends the subscription.</remarks>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void UpdateDataLogger(IObservable<(string? Name, IList<double>? Value, int Axis, int NPoints)> observable) =>
@@ -244,6 +244,11 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeSynchronized(Plot.Plot, d =>
             {
+                if (ChartSettings.IsPaused)
+                {
+                    return;
+                }
+
                 var (valueList, nPoints) = d;
                 var count = valueList.Count;
 
@@ -277,12 +282,6 @@ public partial class DataLoggerUI : RxObject, IPlottableUI
                 }
 
                 PlotLine.ManageAxisLimits = false;
-
-                if (ChartSettings.IsPaused)
-                {
-                    return;
-                }
-
                 Plot.Refresh();
             })
             .DisposeWith(Disposables);

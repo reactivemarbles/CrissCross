@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -75,7 +75,7 @@ public abstract partial class ReactiveTreeItem : RxObject
     /// <exception cref="ArgumentNullException">The child is null.</exception>
     public void AddChild(ReactiveTreeItem child)
     {
-        ThrowHelper.ThrowIfNull(child, nameof(child));
+        ArgumentExceptionHelper.ThrowIfNull(child);
 
         child._parent = this;
         Children.Add(child);

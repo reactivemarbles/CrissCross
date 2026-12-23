@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.MultiplotLayouts;
 
@@ -7,6 +7,9 @@ namespace CrissCross.Plot.MultiplotLayouts;
 [System.Diagnostics.DebuggerDisplay("CustomGrid: {_plotCells}")]
 public class CustomGrid : IMultiplotLayout
 {
+    /// <summary>Guards the cells, which can be assigned while another thread draws.</summary>
+    private readonly Lock _gate = new();
+
     /// <summary>The grid cell assigned to each plot.</summary>
     private readonly Dictionary<Plot, GridCell> _plotCells = [];
 
@@ -16,19 +19,13 @@ public class CustomGrid : IMultiplotLayout
     /// <returns>The subplot rectangles.</returns>
     public PixelRect[] GetSubplotRectangles(SubplotCollection subplots, PixelRect figureRect)
     {
-        var rectangles = new PixelRect[subplots.Count];
-
         var plots = subplots.GetPlots();
-
-        for (int i = 0; i < plots.Length; i++)
+        var rectangles = new PixelRect[plots.Length];
+        lock (_gate)
         {
-            if (_plotCells.TryGetValue(plots[i], out GridCell? cell))
+            for (int i = 0; i < plots.Length; i++)
             {
-                rectangles[i] = cell.GetRect(figureRect);
-            }
-            else
-            {
-                rectangles[i] = PixelRect.NaN;
+                rectangles[i] = _plotCells.TryGetValue(plots[i], out GridCell? cell) ? cell.GetRect(figureRect) : PixelRect.NaN;
             }
         }
 
@@ -38,5 +35,11 @@ public class CustomGrid : IMultiplotLayout
     /// <summary>Assigns a plot to a grid cell.</summary>
     /// <param name="plot">The plot to arrange.</param>
     /// <param name="gridCell">The cell assigned to the plot.</param>
-    public void Set(Plot plot, GridCell gridCell) => _plotCells[plot] = gridCell;
+    public void Set(Plot plot, GridCell gridCell)
+    {
+        lock (_gate)
+        {
+            _plotCells[plot] = gridCell;
+        }
+    }
 }

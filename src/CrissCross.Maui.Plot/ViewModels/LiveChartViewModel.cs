@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -334,11 +334,6 @@ public partial class LiveChartViewModel : RxObject
     /// <remarks>The method redraws the plot after it removes the labels. It does nothing when there are no labels.</remarks>
     public void ClearLabels()
     {
-        if (LabelCollection is null)
-        {
-            return;
-        }
-
         if (LabelCollection.Count == 0)
         {
             return;
@@ -346,8 +341,8 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var (marker, text) in LabelCollection)
         {
-            _ = MauiPlot1vm!.Plot.PlottableList.Remove(marker!);
-            _ = MauiPlot1vm!.Plot.PlottableList.Remove(text!);
+            MauiPlot1vm!.Plot.Remove(marker!);
+            MauiPlot1vm!.Plot.Remove(text!);
         }
 
         LabelCollection.Clear();
@@ -360,11 +355,6 @@ public partial class LiveChartViewModel : RxObject
     /// plot. It does nothing when there are no crosshairs.</remarks>
     public void ClearAxisCrosshairs()
     {
-        if (CrosshairCollection is null)
-        {
-            return;
-        }
-
         if (CrosshairCollection.Count == 0)
         {
             return;
@@ -372,10 +362,10 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var item in CrosshairCollection)
         {
-            _ = MauiPlot1vm!.Plot.PlottableList.Remove(item.PlotLine!);
-            _ = MauiPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.Crosshair!);
-            _ = MauiPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.Marker!);
-            _ = MauiPlot1vm!.Plot.PlottableList.Remove(item.ChartSettings.MarkerText!);
+            MauiPlot1vm!.Plot.Remove(item.PlotLine!);
+            MauiPlot1vm!.Plot.Remove(item.ChartSettings.Crosshair!);
+            MauiPlot1vm!.Plot.Remove(item.ChartSettings.Marker!);
+            MauiPlot1vm!.Plot.Remove(item.ChartSettings.MarkerText!);
             item.Dispose();
         }
 
@@ -389,11 +379,6 @@ public partial class LiveChartViewModel : RxObject
     /// <see cref="AxisLinesUI"/>. It does not redraw the plot. It does nothing when there are no axis lines.</remarks>
     public void ClearAxisLines()
     {
-        if (AxisLinesUI is null)
-        {
-            return;
-        }
-
         if (AxisLinesUI.Count == 0)
         {
             return;
@@ -401,7 +386,7 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var item in AxisLinesUI)
         {
-            _ = MauiPlot1vm!.Plot.PlottableList.Remove(item.AxisLine!);
+            MauiPlot1vm!.Plot.Remove(item.AxisLine!);
             item.Dispose();
         }
 
@@ -493,7 +478,7 @@ public partial class LiveChartViewModel : RxObject
     /// <exception cref="ArgumentNullException"><paramref name="theme"/> is null.</exception>
     public void ApplyTheme(ReactivePlotTheme theme)
     {
-        ThrowHelper.ThrowIfNull(theme, nameof(theme));
+        ArgumentExceptionHelper.ThrowIfNull(theme);
 
         CurrentTheme = theme;
         var figureBackground = Color.FromHex(theme.FigureBackground);

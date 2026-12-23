@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -168,7 +168,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <returns>This configuration.</returns>
     public TrackingConfiguration<T> PersistOn(Func<T, string> eventName, object eventSourceObject)
     {
-        ThrowHelper.ThrowIfNull(eventName, nameof(eventName));
+        ArgumentExceptionHelper.ThrowIfNull(eventName);
 
         _ = _inner.PersistOn(eventName(default!), eventSourceObject);
         return this;
@@ -180,7 +180,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <returns>This configuration.</returns>
     public TrackingConfiguration<T> PersistOn(Func<T, string> eventName, Func<T, object> eventSourceGetter)
     {
-        ThrowHelper.ThrowIfNull(eventName, nameof(eventName));
+        ArgumentExceptionHelper.ThrowIfNull(eventName);
 
         _ = _inner.PersistOn(eventName(default!), t => eventSourceGetter((T)t));
         return this;
@@ -191,7 +191,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <returns>This configuration.</returns>
     public TrackingConfiguration<T> StopTrackingOn(Func<T, string> eventName)
     {
-        ThrowHelper.ThrowIfNull(eventName, nameof(eventName));
+        ArgumentExceptionHelper.ThrowIfNull(eventName);
 
         _ = _inner.StopTrackingOn(eventName(default!));
         return this;
@@ -203,7 +203,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <returns>This configuration.</returns>
     public TrackingConfiguration<T> StopTrackingOn(Func<T, string> eventName, object eventSource)
     {
-        ThrowHelper.ThrowIfNull(eventName, nameof(eventName));
+        ArgumentExceptionHelper.ThrowIfNull(eventName);
 
         _ = _inner.StopTrackingOn(eventName(default!), eventSource);
         return this;
@@ -215,7 +215,7 @@ public sealed class TrackingConfiguration<T> : ITrackingConfiguration
     /// <returns>This configuration.</returns>
     public TrackingConfiguration<T> StopTrackingOn(Func<T, string> eventName, Func<T, object> eventSourceGetter)
     {
-        ThrowHelper.ThrowIfNull(eventName, nameof(eventName));
+        ArgumentExceptionHelper.ThrowIfNull(eventName);
 
         _ = _inner.StopTrackingOn(eventName(default!), t => eventSourceGetter((T)t));
         return this;

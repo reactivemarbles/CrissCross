@@ -1,380 +1,87 @@
-# CrissCross agent guidance
+# AGENTS.md
 
-This file is the single source of truth for AI/agent assistance in this repository (Claude Code, GitHub Copilot, and other coding agents). It consolidates build/test commands, architecture context, coding standards, and AOT guidance.
+Rules for coding agents working in `CrissCross`. Every rule here is mandatory unless it says otherwise.
 
----
+## Repository
 
-## Repository Orientation
+View model navigation, themed controls and live charts for ReactiveUI apps on WPF, WinForms, WinUI, Avalonia and MAUI.
 
-- **Repository root**
-- **Primary working directory for build/test:** `./src`
-- **Main solution:** `src/CrissCross.slnx`
+| Path | Contents |
+| --- | --- |
+| `src/CrissCross.slnx` | The only solution. Run every `dotnet` command from `src/`. |
+| `src/CrissCross` | Platform-neutral core: navigation, `RxObject` and the shared state models. No UI framework types. |
+| `src/CrissCross.WPF`, `.WinForms`, `.WinUI`, `.Avalonia`, `.MAUI` | Navigation hosts and windows for each UI framework. |
+| `src/CrissCross.WPF.UI`, `.Avalonia.UI`, `.Maui.UI` | Themed controls. |
+| `src/CrissCross.Plot.Core` | Plotting engine. Namespace `CrissCross.Plot`. |
+| `src/CrissCross.Plot.Shared` | Shared project that the WPF, Avalonia and MAUI chart packages compile in. It selects a namespace with `PLOT_AVALONIA` and `PLOT_MAUI`. |
+| `src/*.Reactive` | `System.Reactive` variants. They link the source of their sibling and define `REACTIVE_SHIM` and `REACTIVELIST_REACTIVE`; every edit must compile in both modes. |
+| `src/Polyfills` | .NET Framework polyfills, wired by `Polyfills.props`. |
+| `src/CrissCross.SourceGenerators` | Source generators that replace reflection: named color tables in `CrissCross.Plot.Core`, and settings accessors in users' projects. It ships inside the `CrissCross.WPF.UI` packages, and builds against the oldest compiler that can use them. |
+| `src/CrissCross.WPF.UI.SymbolGenerator` | Source generator for the WPF symbol fonts. |
+| `src/tests` | TUnit test projects on Microsoft Testing Platform. |
+| `src/benchmarks` | BenchmarkDotNet suites. |
+| `src/examples` | Sample apps and galleries. Not shipped, excluded from coverage. |
 
-### Full Clone Required
+Use the `CrissCross*Targets` properties from `src/Directory.Build.props`; never hard-code a target framework list. Windows targets build on every OS through `EnableWindowsTargeting`. Apple targets need Windows or macOS.
 
-**CRITICAL:** Use a full, recursive clone. Shallow clones can fail because build/versioning relies on git history. If a clone has already been done you must use the unshallow commit command in git.
+## Set-up
+
+- .NET 11 SDK. Add the .NET 10 runtime to run the `net10.0` tests.
+- Android builds need SDK platforms 36 and 37. Set `ANDROID_HOME`.
+- Use a full clone. MinVer reads the version from git history.
+
+## Commands
 
 ```bash
-git clone --recursive https://github.com/reactivemarbles/CrissCross.git
-````
-
----
-
-## Solution Format: SLNX
-
-This repository uses **SLNX** (XML-based solution format) instead of legacy `.sln`.
-
-* Introduced in Visual Studio 2022 17.10+
-* Rider 2024.1+ support
-* Works with `dotnet build/test` the same way `.sln` does
-* Main file: `src/CrissCross.slnx`
-
----
-
-## Build Environment Requirements
-
-### Required SDKs
-
-* Build with the .NET **11.0** SDK and install the .NET **10.0** runtime to run the .NET 10 tests.
-* The .NET 11 compiler must support Roslyn **5.12** or later for the WPF symbol generator.
-* Android builds require SDK platforms **36** and **37** for .NET 10 and 11 respectively. Configure `ANDROID_HOME` to the SDK containing both platforms.
-
-### Workload Restore (Required)
-
-**CRITICAL:** Platform workloads must be restored or the build will fail. Run from the `./src` directory.
-
-```powershell
-dotnet --info
-
 cd src
-dotnet workload restore
-cd ..
+dotnet workload restore CrissCross.slnx
+dotnet restore CrissCross.slnx -p:Configuration=Release
+dotnet build CrissCross.slnx -c Release --no-restore
+dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -c Release
+dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -c Release -- --treenode-filter "/*/*/NavigationRegistryTests/*"
+dotnet test --project <test project> -c Release --coverage --coverage-output-format cobertura
+dotnet run -c Release --project benchmarks/<benchmark project> -f net11.0 -- --filter "*"
 ```
 
-### Restore & Build
+Restore with `-p:Configuration=Release`, because the solution leaves the iOS example out of Release builds only. Never pass `--no-build` to `dotnet test`. Runner flags go after `--`. Do not run `dotnet test` on the solution; its example apps include device targets.
 
-Do not create empty files or leave empty placeholders. Delete an empty file unless it is being populated as part of the current edit. Run `./build/ValidateFiles.ps1` from the repository root to check tracked and non-ignored untracked files; the shared test runner and CI also run this check. It rejects zero-byte files of any type and whitespace-only C# files; ignored build outputs are not checked.
+Tests that load WPF, WinForms or WinUI compile everywhere but run only on Windows.
 
-**CRITICAL:** Run build/test commands from `./src` unless the command explicitly uses `src/`-prefixed paths.
+## Hard rules
 
-```powershell
-cd src
+- **Analyzers are the gate.** StyleSharp, PerformanceSharp, SecuritySharp, Roslynator and the .NET analyzers run on every build. Never add `NoWarn`, `#pragma warning disable`, `[SuppressMessage]`, `GlobalSuppressions` or a weaker `.editorconfig` severity. Fix the code. Remove an existing suppression when you touch the code it covers.
+- **No production friend assemblies.** `InternalsVisibleTo` may name test and benchmark assemblies only. Share behaviour between packages through a public contract in `CrissCross`.
+- **Guards and locks.** Use `ArgumentExceptionHelper`, `ArgumentOutOfRangeExceptionHelper` and `ObjectDisposedExceptionHelper`; they bind to the BCL on modern .NET and to `src/Polyfills` on .NET Framework. Lock on a `private readonly Lock _gate = new();` field (`System.Threading.Lock` on .NET 10 and later, `object` on .NET Framework). No `#if` at call sites for either.
+- **Target-specific code.** Put a .NET 10 or 11 fast path and its .NET Framework fallback in one helper class. Callers never contain the `#if`.
+- **XAML namespaces are a public contract.** The `https://github.com/reactivemarbles/CrissCross*` addresses in `XmlnsDefinition` attributes are identifiers in users' markup. Never change them.
+- **Cross-platform.** No platform-only packages or unguarded `[SupportedOSPlatform]` APIs outside the platform packages.
+- **Async.** No `.Result`, `.Wait()`, `GetAwaiter().GetResult()` or `Thread.Sleep`. Pass `CancellationToken` explicitly.
+- **Schedulers.** Use `RxSchedulers`. `RxApp` no longer exists.
+- **Scripts.** Automation is a C# file-based app (`dotnet run --file file.cs`). Scratch output lives in `~/.cache`, never in the repository.
+- **No empty files.** Delete a file instead of leaving it empty.
 
-dotnet restore CrissCross.slnx
+## Types and data
 
-dotnet build CrissCross.slnx -c Release
-dotnet build CrissCross.slnx -c Release -warnaserror
+- Data carriers are `record` or `readonly record struct`. Classes are `sealed` unless a UI framework or a user needs to derive from them.
+- Hard-to-test logic moves into an `internal static` method that takes its inputs as parameters, so tests can call it directly.
+- Keep `net10.0` and `net11.0` trim and AOT clean. Prefer typed or source-generated code to reflection.
 
-dotnet clean CrissCross.slnx
-```
+## Performance
 
-### Windows Requirements
+- Skip work first: argument and disposal checks, then empty and no-op early exits, then the real work. Never allocate before an early exit.
+- No LINQ, `Regex`, `yield return` or closures on hot paths. Lambdas are `static` where they can be.
+- One dictionary lookup per operation. Pass `StringComparer.Ordinal` for string keys. Frozen collections are banned.
+- Every allocation-sensitive path has a `[MemoryDiagnoser]` benchmark. Look at allocations first, then time.
+- Never claim a speed-up from reading code. Profiles find causes; only clean BenchmarkDotNet runs count as evidence.
 
-Build the full solution on Linux as well as Windows. Windows targeting is enabled for cross-compilation. Run tests that load the Windows desktop runtime on Windows and verify Apple targets in the workload-equipped VM.
+## Tests
 
----
+- TUnit on Microsoft Testing Platform. Every test is `async Task`, awaits every assertion, and has an XML `<summary>` (plus `<param>` and `<returns>`).
+- Test classes are named `<ClassUnderTest>Tests`. Name tests after behaviour, never after the chore (`Coverage`, `Fix`, `New`).
+- Public APIs also have CsCheck property tests, named `<ClassUnderTest>PropertyTests`.
+- Wait on observable conditions with bounded timeouts; never `Task.Delay` and hope.
+- The goal is 100% line and branch coverage of shipping code. Code that cannot run in a test process is kept as small as possible and marked `[ExcludeFromCodeCoverage(Justification = "...")]` with the concrete reason.
 
-## Testing: Microsoft Testing Platform (MTP) + TUnit
+## Pull requests
 
-This repo uses **Microsoft Testing Platform (MTP)** with **TUnit**. This differs from VSTest.
-
-* MTP is configured via `global.json`
-* Additional test settings in `testconfig.json`
-* Test projects enable `TestingPlatformDotnetTestSupport` in `Directory.Build.props`
-
-**Key rule:** TUnit/MTP arguments go **after** `--`.
-
-### Testing Best Practices
-
-* **Do NOT use `--no-build`**. Always build before testing to avoid stale binaries.
-* To see test output, use `--output Detailed` **before** `--`.
-* Repository configuration runs tests **non-parallel** (`"parallel": false` in `testconfig.json`) to avoid interference.
-
-### Test Commands (run from `./src`)
-
-```powershell
-cd src
-
-# Run all test projects with coverage, building each before execution
-../build/Test.ps1 -Configuration Release
-
-# Run tests for a specific project
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj
-
-# Run one project with code coverage (Microsoft Code Coverage)
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj --coverage --coverage-output-format cobertura
-
-# Detailed output (place BEFORE --)
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -- --output Detailed
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj --coverage --coverage-output-format cobertura -- --report-trx --output Detailed
-
-# List tests
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -- --list-tests
-
-# Fail fast
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -- --fail-fast
-
-# Limit parallelism if needed (even though repo defaults non-parallel)
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -- --maximum-parallel-tests 4
-```
-
-The local runner discovers every `*.Tests.csproj` under `src/tests`, runs projects sequentially, and writes coverage beneath `src/TestResults/<project-name>`. Do not run solution-wide test discovery against `CrissCross.slnx`: its example apps include device targets that require device selection before tests can start.
-
-### TUnit `--treenode-filter` Syntax
-
-Pattern: `/{AssemblyName}/{Namespace}/{ClassName}/{TestMethodName}`
-
-Examples:
-
-```powershell
-# Single test
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -- --treenode-filter "/*/*/*/MyTestMethod"
-
-# All tests in class
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -- --treenode-filter "/*/*/MyClassName/*"
-
-# All tests in namespace
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -- --treenode-filter "/*/MyNamespace/*/*"
-
-# Filter by property (e.g., Category)
-dotnet test --project tests/CrissCross.Tests/CrissCross.Tests.csproj -- --treenode-filter "/*/*/*/*[Category=Integration]"
-```
-
-See: [https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test?tabs=dotnet-test-with-mtp](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test?tabs=dotnet-test-with-mtp)
-TUnit flags reference: [https://tunit.dev/docs/reference/command-line-flags](https://tunit.dev/docs/reference/command-line-flags)
-
----
-
-## Key Configuration Files
-
-* `src/global.json` — sets `"Microsoft.Testing.Platform"` runner
-* `src/testconfig.json` — test execution settings (parallel false, coverage format, etc.)
-* `src/Directory.Build.props` — repository-wide build configuration (incl. `TestingPlatformDotnetTestSupport`)
-
-Coverage configuration uses the collector's `codeCoverage.Configuration.CodeCoverage` schema. Module filters match assembly filenames, not test output directory names. The shared test runner builds with `AvaloniaXamlIlCompactHelperNames=false`: Avalonia 12.2's compact generated names contain XML-invalid control characters that cannot be written to Cobertura. This changes only generated metadata names during testing; shipping Release builds retain Avalonia's default compact names. No production methods are excluded to work around serialization. The runner rejects missing or empty coverage reports. Merge linked-source coverage across test projects before assessing coverage gaps.
-
----
-
-## Architecture Overview
-
-CrissCross extends ReactiveUI with navigation, lifecycle helpers, and UI controls for desktop and mobile apps.
-
-### Core Library (`src/CrissCross/`)
-
-* `ReactiveObject/` — reactive `INotifyPropertyChanged` base
-* `ReactiveCommand/` — observable command pipelines
-* `Activation/` — view/viewmodel activation lifecycle
-* `Bindings/` — one-way/two-way binding infrastructure
-* `Expression/` — expression tree analysis for observation (`WhenAnyValue`)
-* `Routing/` — navigation/routing
-* `Interactions/` — request/response patterns
-* `Builder/` — DI and service registration patterns
-
-### Platform Extensions
-
-Examples:
-
-* `CrissCross.Wpf/`, `CrissCross.Avalonia/`, `CrissCross.Maui/`, `CrissCross.WinForms/`,
-  `CrissCross.Wpf.UI/`, `CrissCross.Avalonia.UI/`, `CrissCross.Wpf.Plot/`, etc.
-
-### Scheduler Abstraction
-
-* Prefer `RxSchedulers` (AOT-friendly, avoids reflection/AOT attribute propagation)
-* Do not use `RxApp` this has been removed
-
-See `docs/RxSchedulers.md`.
-
----
-
-## AOT Guidance (Critical)
-
-This repository targets net10.0, net11.0 and .NET Framework 4.7 to 4.8.1, and supports AOT/trimming scenarios.
-
-### Primary Rule: Avoid Reflection Paths
-
-Prefer strongly-typed and source-generator-friendly approaches. Avoid reflection-heavy patterns that require trimming/AOT attributes.
-
-### Attributes: Use Only If Necessary
-
-* Avoid introducing DAC/RDC/RUC attributes unless required.
-* If an attribute is required, apply it directly (no `#if NET6_0_OR_GREATER` guards). Polyfills are available.
-
-Example (only when truly needed):
-
-```csharp
-private static object CreateInstance(
-    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
-    Type type)
-{
-    return Activator.CreateInstance(type)!;
-}
-```
-
-### Suppressions: Last Resort Only
-
-If a warning cannot be resolved without harming design, use suppression attributes with a clear justification. Prefer minimal scope and specific suppression IDs.
-
----
-
-## Code Style & Quality Requirements
-
-**CRITICAL:** Follow ReactiveUI contribution guidelines:
-[https://www.reactiveui.net/contribute/index.html](https://www.reactiveui.net/contribute/index.html)
-
-### Enforced Tooling
-
-* `.editorconfig` formatting/naming conventions
-* StyleCop analyzers (build fails on violations)
-* Roslynator analyzers
-* Analysis level: latest
-* Warnings treated as errors (notably nullable and CS4014)
-* **Public APIs require XML documentation**, including protected methods on public types.
-
-### C# Style Rules (High-level)
-
-* Allman braces
-* 4 spaces, no tabs
-* Explicit visibility
-* Private/internal fields: `_camelCase`, `readonly` where possible, `static readonly` order
-* File-scoped namespaces preferred; using directives outside namespace and sorted
-* Use C# keywords (`int`, `string`) rather than BCL types
-* Prefer modern C# features where appropriate (nullable, pattern matching, switch expressions, records, init, target-typed new, etc.)
-* Use `nameof()` over string literals
-* Avoid `this.` unless necessary
-* Use `var` when it improves readability
-
-If a specific file already follows a local style, adhere to existing file conventions.
-
----
-
-## Zero Pragma Policy (Critical)
-
-**No `#pragma warning disable`** in production code.
-
-* **StyleCop warnings (SA****) must be fixed**, never suppressed.
-* **CA**** warnings may be suppressed only as a last resort** using `[SuppressMessage]` with clear justification.
-
-Example:
-
-```csharp
-// WRONG
-#pragma warning disable CA1062
-public void MyMethod(object parameter)
-{
-    parameter.ToString();
-}
-#pragma warning restore CA1062
-
-// CORRECT
-public void MyMethod(object parameter)
-{
-    ArgumentNullException.ThrowIfNull(parameter);
-    parameter.ToString();
-}
-
-// LAST RESORT ONLY
-[SuppressMessage("Microsoft.Design", "CA1062:ValidateArgumentsOfPublicMethods",
-    Justification = "TUnit guarantees non-null parameters from data sources.")]
-public async Task MyTest(IConverter converter, int expectedValue)
-{
-    var result = converter.GetValue();
-    await Assert.That(result).IsEqualTo(expectedValue);
-}
-```
-
----
-
-## Testing Guidelines
-
-* Use TUnit + Microsoft Testing Platform
-* Write unit tests for new features and bug fixes
-* Prefer existing patterns in:
-
-  * `src/tests/CrissCross.Tests/`
-* Use `ReactiveUI.Testing` utilities for reactive code
-
----
-
-## Common Development Patterns
-
-### ViewModel Skeleton
-
-```csharp
-public class SampleViewModel : ReactiveObject
-{
-    private string? _name;
-    private readonly ObservableAsPropertyHelper<bool> _isValid;
-
-    public SampleViewModel()
-    {
-        _isValid = this.WhenAnyValue(x => x.Name)
-            .Select(name => !string.IsNullOrWhiteSpace(name))
-            .ToProperty(this, nameof(IsValid));
-
-        SubmitCommand = ReactiveCommand.CreateFromTask(
-            ExecuteSubmit,
-            this.WhenAnyValue(x => x.IsValid));
-    }
-
-    public string? Name
-    {
-        get => _name;
-        set => this.RaiseAndSetIfChanged(ref _name, value);
-    }
-
-    public bool IsValid => _isValid.Value;
-
-    public ReactiveCommand<Unit, Unit> SubmitCommand { get; }
-
-    private async Task ExecuteSubmit(CancellationToken cancellationToken)
-    {
-        // Implementation
-    }
-}
-```
-
-### RxSchedulers (Preferred)
-
-```csharp
-public IObservable<string> GetData()
-{
-    return Observable.Return("data")
-        .ObserveOn(RxSchedulers.MainThreadScheduler);
-}
-```
-
-### WhenAnyValue
-
-```csharp
-this.WhenAnyValue(
-        x => x.FirstName,
-        x => x.LastName,
-        (first, last) => $"{first} {last}")
-    .Subscribe(fullName => { /* handle */ });
-
-this.WhenAnyValue(x => x.IsLoading)
-    .Where(isLoading => !isLoading)
-    .Subscribe(_ => { /* handle */ });
-```
-
-### ObservableAsPropertyHelper
-
-```csharp
-private readonly ObservableAsPropertyHelper<decimal> _total;
-public decimal Total => _total.Value;
-
-_total = this.WhenAnyValue(
-        x => x.Quantity,
-        x => x.Price,
-        (qty, price) => qty * price)
-    .ToProperty(this, nameof(Total));
-```
-
----
-
-## What to Avoid
-
-* Reflection-heavy implementations in core paths
-* Expression trees in hot paths without caching
-* Platform-specific code in `src/CrissCross/` core library
-* Breaking public APIs without proper versioning and documentation
+One PR per piece of work, one commit unless asked otherwise, Conventional Commit messages, no AI attribution. Update `README.md` and `docs/UsageGuide.md` when public behaviour changes.

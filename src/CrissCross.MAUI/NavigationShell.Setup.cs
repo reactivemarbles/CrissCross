@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -23,14 +23,14 @@ public partial class NavigationShell
     /// <exception cref="ArgumentException">The navigation shell name is not set.</exception>
     public void Setup()
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(Name);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(Name);
+        Engine.Setup(observeOnMainThread: true);
         if (Interlocked.Exchange(ref _isSetup, 1) != 0)
         {
             return;
         }
 
         SubscribeToShellNavigationEvents();
-        SubscribeToNavigationRequests();
         OnAppearing();
     }
 
@@ -59,7 +59,7 @@ public partial class NavigationShell
             _ = eventArgs.Cancel();
         }
 
-        PublishCanNavigateBack();
+        Engine.PublishBackState();
     }
 
     /// <summary>Handles a completed shell navigation.</summary>
@@ -87,13 +87,8 @@ public partial class NavigationShell
             return;
         }
 
-        NavigationStack.RemoveAt(NavigationStack.Count - 1);
-        if (_navigationViews.Count > 1)
-        {
-            _navigationViews.RemoveAt(_navigationViews.Count - 1);
-        }
-
-        PublishCanNavigateBack();
+        Engine.RecordBack();
+        Engine.PublishBackState();
     }
 
     /// <summary>Synchronizes the routed view model with the current shell page.</summary>
@@ -105,18 +100,15 @@ public partial class NavigationShell
             return;
         }
 
-        if (_activeViewModel is not null)
-        {
-            page.ViewModel ??= _activeViewModel;
-        }
+        page.ViewModel ??= Engine.ActiveViewModel;
 
-        if (!navigatingForward || page.ViewModel is not IRxObject)
+        if (!navigatingForward || page.ViewModel is not IRxObject viewModel)
         {
             return;
         }
 
-        NavigationStack.Add(page.ViewModel.GetType());
-        _navigationViews.Add(page);
+        Engine.RecordForward(viewModel, page);
+        Engine.PublishBackState();
     }
 
     /// <summary>Determines whether a shell navigation source represents forward navigation.</summary>
@@ -129,150 +121,4 @@ public partial class NavigationShell
                 or ShellNavigationSource.Insert
                 or ShellNavigationSource.ShellItemChanged
                 or ShellNavigationSource.ShellSectionChanged);
-
-    /// <summary>Subscribes to routed navigation requests for this host.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void SubscribeToNavigationRequests() =>
-        _subscriptions.Add(ViewModelRoutedViewHostMixins
-            .ResultNavigating[Name]
-            .DistinctUntilChanged()
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(HandleNavigationRequest));
-
-    /// <summary>Handles a routed navigation request.</summary>
-    /// <param name="eventArgs">The navigation event arguments.</param>
-    private void HandleNavigationRequest(IViewModelNavigatingEventArgs eventArgs)
-    {
-        var fromView = _currentView as INotifiyNavigation;
-        if (fromView?.ISetupNavigating == false || fromView?.ISetupNavigating is null)
-        {
-            _activeViewModel?.WhenNavigating(eventArgs);
-        }
-
-        // A request that cannot show a destination must not replace the current history.
-        if (_resetStack && eventArgs.View is null)
-        {
-            _currentView = _lastView;
-            _toViewModel = _activeViewModel;
-            _resetStack = false;
-            _userInstigated = false;
-            return;
-        }
-
-        if (!eventArgs.Cancel)
-        {
-            CompleteNavigation(eventArgs, fromView);
-        }
-
-        PublishCanNavigateBack();
-        _resetStack = false;
-    }
-
-    /// <summary>Completes an accepted routed navigation request.</summary>
-    /// <param name="eventArgs">The navigation event arguments.</param>
-    /// <param name="fromView">The view being navigated from.</param>
-    private void CompleteNavigation(IViewModelNavigatingEventArgs eventArgs, INotifiyNavigation? fromView)
-    {
-        var navigationEvent = new ViewModelNavigationEventArgs(
-            _activeViewModel,
-            _toViewModel,
-            _navigateBack ? NavigationType.Back : NavigationType.New,
-            eventArgs.View,
-            Name,
-            eventArgs.NavigationParameter);
-        var toView = eventArgs.View as INotifiyNavigation;
-        var callViewModelNavigatedTo = toView?.ISetupNavigatedTo != true;
-        var callViewModelNavigatedFrom = fromView?.ISetupNavigatedTo != true;
-        var currentViewModel = _activeViewModel;
-        _toViewModel ??= eventArgs.View?.ViewModel as IRxObject;
-        var targetViewModel = _toViewModel;
-
-        UpdateCurrentNavigationTarget();
-        PublishViewNavigationEvent(navigationEvent, toView, fromView);
-        NotifyViewModels(
-            navigationEvent,
-            currentViewModel,
-            targetViewModel,
-            callViewModelNavigatedTo,
-            callViewModelNavigatedFrom);
-    }
-
-    /// <summary>Notifies routed view models after navigation completes.</summary>
-    /// <param name="navigationEvent">The navigation event.</param>
-    /// <param name="currentViewModel">The source view model.</param>
-    /// <param name="targetViewModel">The destination view model.</param>
-    /// <param name="notifyTarget">Whether to notify the destination view model.</param>
-    /// <param name="notifyCurrent">Whether to notify the source view model.</param>
-    private void NotifyViewModels(
-        IViewModelNavigationEventArgs navigationEvent,
-        IRxObject? currentViewModel,
-        IRxObject? targetViewModel,
-        bool notifyTarget,
-        bool notifyCurrent)
-    {
-        if (notifyTarget)
-        {
-            targetViewModel?.WhenNavigatedTo(
-                navigationEvent,
-                ViewModelRoutedViewHostMixins.CurrentViewDisposable[Name]);
-        }
-
-        if (!notifyCurrent)
-        {
-            return;
-        }
-
-        currentViewModel?.WhenNavigatedFrom(navigationEvent);
-    }
-
-    /// <summary>Updates the current target after an accepted navigation request.</summary>
-    private void UpdateCurrentNavigationTarget()
-    {
-        if (_navigateBack)
-        {
-            RestorePreviousNavigationTarget();
-        }
-        else if (_toViewModel is not null && _resetStack)
-        {
-            NavigationStack.Clear();
-            _navigationViews.Clear();
-            _currentViewModel.OnNext(_toViewModel);
-        }
-        else if (_toViewModel is not null && _currentView is not null)
-        {
-            _currentViewModel.OnNext(_toViewModel);
-        }
-    }
-
-    /// <summary>Restores the previous routed target during back navigation.</summary>
-    private void RestorePreviousNavigationTarget()
-    {
-        if (_toViewModel is null)
-        {
-            return;
-        }
-
-        var previousIndex = _navigationViews.Count - PreviousViewModelStackOffset;
-        _currentView = previousIndex >= 0 ? _navigationViews[previousIndex] : null;
-        if (_currentView is not null)
-        {
-            _currentView.ViewModel = _toViewModel;
-        }
-
-        _currentViewModel.OnNext(_toViewModel);
-        foreach (var pair in ViewModelRoutedViewHostMixins.NavigationHost)
-        {
-            if (pair.Key != Name)
-            {
-                pair.Value.Refresh();
-            }
-        }
-    }
-
-    /// <summary>Publishes whether the host can navigate back.</summary>
-    private void PublishCanNavigateBack()
-    {
-        CanNavigateBack = NavigationStack.Count > 1;
-        _canNavigateBackSubject.OnNext(CanNavigateBack);
-    }
 }

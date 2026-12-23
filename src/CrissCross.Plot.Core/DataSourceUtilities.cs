@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -92,7 +92,7 @@ public static class DataSourceUtilities
             T value,
             IComparer<T>? comparer = null)
         {
-            ValidateNotNull(sortedList, nameof(sortedList));
+            ArgumentExceptionHelper.ThrowIfNull(sortedList);
 
             if (index < 0 || length < 0 || index + length > sortedList.Count)
             {
@@ -134,7 +134,7 @@ public static class DataSourceUtilities
     public static int BinarySearch<T, TList>(this TList sortedList, int index, int length, T value, IComparer<T>? comparer)
         where TList : IEnumerable<T>
     {
-        ValidateNotNull(sortedList, nameof(sortedList));
+        ArgumentExceptionHelper.ThrowIfNull(sortedList);
         comparer ??= BinarySearchComparer.GetComparer<T>();
 
         return sortedList switch
@@ -164,7 +164,7 @@ public static class DataSourceUtilities
     [MethodImpl(NumericConversion.ImplOptions)]
     public static int GetClosestIndex(List<double> sortedList, double value, IndexRange indexRange)
     {
-        ValidateNotNull(sortedList, nameof(sortedList));
+        ArgumentExceptionHelper.ThrowIfNull(sortedList);
 
         var index = sortedList.BinarySearch(indexRange.Min, indexRange.Length, value, BinarySearchComparer.Instance);
         if (index < 0)
@@ -192,7 +192,7 @@ public static class DataSourceUtilities
     [MethodImpl(NumericConversion.ImplOptions)]
     public static int GetClosestIndex(List<Coordinates> sortedList, Coordinates value, IndexRange indexRange)
     {
-        ValidateNotNull(sortedList, nameof(sortedList));
+        ArgumentExceptionHelper.ThrowIfNull(sortedList);
 
         var index = sortedList.BinarySearch(indexRange.Min, indexRange.Length, value, BinarySearchComparer.Instance);
         if (index < 0)
@@ -203,14 +203,14 @@ public static class DataSourceUtilities
         return index > indexRange.Max ? indexRange.Max : index;
     }
 
-    /// <summary>Gets the closest index to a specified <paramref name="value"/> from the <paramref name="sortedList"/></summary>
+    /// <summary>Gets the index of a value in a sorted list, or of the next larger item when the value is missing.</summary>
     /// <typeparam name="TValue">The type of values in the collection</typeparam>
     /// <typeparam name="TList">Must be an object that implements IList or IReadOnlyList. List{T} | T[] are preferred.</typeparam>
     /// <param name="sortedList">The collection to search. Collection must be in ascending order.</param>
     /// <param name="value">The value to search for in the collection</param>
     /// <param name="indexRange">Provides details about the range of indexes to search</param>
     /// <param name="comparer">A comparer used to determine equality - recommend default comparer or <see cref="GenericComparer{T}.Default"/></param>
-    /// <returns>The index of the item that is closest to the <paramref name="value"/></returns>
+    /// <returns>The index, which is the last one in the range when every item is smaller.</returns>
     [SuppressMessage("Style", "SST1703", Justification = "The generic classic extension method is retained for established public API compatibility.")]
     [SuppressMessage("Style", "SST1705", Justification = "The generic overload is kept alongside specialized overloads for source compatibility.")]
     public static int GetClosestIndex<TValue, TList>(this TList sortedList, TValue value, IndexRange indexRange, IComparer<TValue>? comparer)
@@ -376,7 +376,7 @@ public static class DataSourceUtilities
     [SuppressMessage("Naming", "SST1305", Justification = "Axis parameter names are established public named-argument identifiers.")]
     public static DataPoint GetNearest(IDataSource dataSource, Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance, IXAxis? xAxis = null, IYAxis? yAxis = null)
     {
-        ValidateNotNull(dataSource, nameof(dataSource));
+        ArgumentExceptionHelper.ThrowIfNull(dataSource);
 
         double maxDistanceSquared = maxDistance * maxDistance;
         var closestDistanceSquared = double.PositiveInfinity;
@@ -431,7 +431,7 @@ public static class DataSourceUtilities
     [SuppressMessage("Naming", "SST1305", Justification = "Axis parameter names are established public named-argument identifiers.")]
     public static DataPoint GetNearestX(IDataSource dataSource, Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance, IXAxis? xAxis = null)
     {
-        ValidateNotNull(dataSource, nameof(dataSource));
+        ArgumentExceptionHelper.ThrowIfNull(dataSource);
 
         _ = renderInfo.TryGetPixelPerUnitX(xAxis, out double pxPerUnitX);
 
@@ -442,7 +442,7 @@ public static class DataSourceUtilities
 
         for (int i = Math.Max(0, dataSource.MinRenderIndex); i < indexLength; i++)
         {
-            var deltaX = Math.Abs(dataSource.GetXScaled(i) - mouseLocation.X) * pxPerUnitX;
+            var deltaX = Math.Abs((dataSource.GetXScaled(i) - mouseLocation.X) * pxPerUnitX);
             if (!(deltaX < closestDistance))
             {
                 continue;
@@ -536,28 +536,32 @@ public static class DataSourceUtilities
     [SuppressMessage("Naming", "SST1305", Justification = "Axis parameter names are established public named-argument identifiers.")]
     public static DataPoint GetNearestXFast(IDataSource dataSource, Coordinates mouseLocation, RenderDetails renderInfo, float maxDistance, IXAxis? xAxis = null)
     {
-        // Nearest X will always be within 1 of the closest index of a sorted collection
-        _ = renderInfo.TryGetPixelPerUnitX(xAxis, out double pxPerUnitX);
         var closestIndex = dataSource.GetXClosestIndex(mouseLocation);
-
-        var distance1 = Math.Abs(dataSource.GetXScaled(closestIndex) - mouseLocation.X) * pxPerUnitX;
-        if (closestIndex > 0)
+        if (closestIndex < 0)
         {
-            var distance2 = Math.Abs(dataSource.GetXScaled(closestIndex - 1) - mouseLocation.X) * pxPerUnitX;
-            if (distance1 <= distance2 && distance1 <= maxDistance)
-            {
-                // do nothing - heads to the return statements at bottom
-            }
-            else if (distance2 < maxDistance) // distance2 is known closer at this point, check if within range
-            {
-                closestIndex--;
-            }
-            else
-            {
-                return DataPoint.None;
-            }
+            return DataPoint.None;
         }
-        else if (distance1 > maxDistance)
+
+        _ = renderInfo.TryGetPixelPerUnitX(xAxis, out double pxPerUnitX);
+        var foundIndex = closestIndex;
+        var closestDistance = Math.Abs(dataSource.GetXScaled(foundIndex) - mouseLocation.X);
+
+        // Some sources find the point before the pointer and others the one after it, so either neighbour can be nearer.
+        var firstIndex = Math.Max(Math.Max(0, dataSource.MinRenderIndex), foundIndex - 1);
+        var lastIndex = Math.Min(Math.Min(dataSource.Length - 1, dataSource.MaxRenderIndex), foundIndex + 1);
+        for (var index = firstIndex; index <= lastIndex; index++)
+        {
+            var distance = Math.Abs(dataSource.GetXScaled(index) - mouseLocation.X);
+            if (!(distance < closestDistance))
+            {
+                continue;
+            }
+
+            closestDistance = distance;
+            closestIndex = index;
+        }
+
+        if (closestDistance * Math.Abs(pxPerUnitX) > maxDistance)
         {
             return DataPoint.None;
         }
@@ -577,50 +581,16 @@ public static class DataSourceUtilities
     /// <returns>The next candidate index, or -1 when no candidate is within range.</returns>
     private static int GetNextPointNearestSearch(IDataSource dataSource, double locationX, int searchedLeft, int searchedRight, double maxDistanceSquared, double pixelsPerUnitX)
     {
-        var leftCandidate = searchedLeft - 1;
-        var rightCandidate = searchedRight + 1;
-
-        if (leftCandidate < 0 && rightCandidate >= dataSource.Length)
+        var canGoLeft = searchedLeft > Math.Max(0, dataSource.MinRenderIndex);
+        var canGoRight = searchedRight < Math.Min(dataSource.Length - 1, dataSource.MaxRenderIndex);
+        var leftDistance = canGoLeft ? Math.Abs((dataSource.GetXScaled(searchedLeft - 1) - locationX) * pixelsPerUnitX) : double.PositiveInfinity;
+        var rightDistance = canGoRight ? Math.Abs((dataSource.GetXScaled(searchedRight + 1) - locationX) * pixelsPerUnitX) : double.PositiveInfinity;
+        var nearest = Math.Min(leftDistance, rightDistance);
+        if (double.IsPositiveInfinity(nearest) || nearest * nearest > maxDistanceSquared)
         {
             return -1;
         }
 
-        if (leftCandidate < 0)
-        {
-            var distance = (dataSource.GetXScaled(rightCandidate) - locationX) * pixelsPerUnitX;
-            return distance * distance > maxDistanceSquared ? -1 : rightCandidate;
-        }
-
-        if (rightCandidate >= dataSource.Length)
-        {
-            var distance = (dataSource.GetXScaled(leftCandidate) - locationX) * pixelsPerUnitX;
-            return distance * distance > maxDistanceSquared ? -1 : leftCandidate;
-        }
-
-        var leftCandidateDistance = (dataSource.GetXScaled(leftCandidate) - locationX) * pixelsPerUnitX;
-        var rightCandidateDistance = (dataSource.GetXScaled(rightCandidate) - locationX) * pixelsPerUnitX;
-
-        var minDistanceSquared = Math.Min(leftCandidateDistance * leftCandidateDistance, rightCandidateDistance * rightCandidateDistance);
-        if (minDistanceSquared > maxDistanceSquared)
-        {
-            return -1;
-        }
-
-        return Math.Abs(leftCandidateDistance) < Math.Abs(rightCandidateDistance) ? leftCandidate : rightCandidate;
-    }
-
-    /// <summary>Throws when a public method receives a null reference.</summary>
-    /// <typeparam name="T">The validated reference type.</typeparam>
-    /// <param name="value">The value to validate.</param>
-    /// <param name="parameterName">The public parameter name.</param>
-    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
-    private static void ValidateNotNull<T>(T value, string parameterName)
-    {
-        if (value is not null)
-        {
-            return;
-        }
-
-        throw new ArgumentNullException(parameterName);
+        return leftDistance < rightDistance ? searchedLeft - 1 : searchedRight + 1;
     }
 }

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -48,6 +48,9 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     /// <summary>The chosen or resolved navigation host name, or <see langword="null"/> when there is none yet.</summary>
     private string? _navigationHostName;
 
+    /// <summary>Whether the host name was generated, so that a window name may replace it.</summary>
+    private bool _isHostNameGenerated;
+
     /// <summary>Initializes static members of the <see cref="NavigationWindow"/> class.</summary>
     static NavigationWindow() => _ = NavigationFrameProperty.Changed.Subscribe(
             static (e) =>
@@ -75,10 +78,16 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     /// </remarks>
     public string? HostName
     {
-        get => _navigationHostName ?? Name;
+        get
+        {
+            UseWindowName();
+            return _navigationHostName ?? Name;
+        }
+
         set
         {
             _navigationHostName = string.IsNullOrWhiteSpace(value) ? null : value;
+            _isHostNameGenerated = false;
             if (NavigationFrame is not { } host)
             {
                 return;
@@ -92,7 +101,7 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     /// <value>
     ///   <c>true</c> if back navigation is enabled; otherwise, <c>false</c> or <see langword="null"/>. The default is <c>true</c>.
     /// </value>
-    /// <remarks>The navigation frame copies this value when it is created. Changing this property does not update an existing frame.</remarks>
+    /// <remarks>The navigation frame follows this value.</remarks>
     public bool? NavigateBackIsEnabled
     {
         get => GetValue(NavigateBackIsEnabledProperty);
@@ -142,23 +151,21 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property != NameProperty || string.IsNullOrWhiteSpace(Name))
+
+        // Avalonia initializes a window in its constructor, so the frame exists before the window's properties are set.
+        if (change.Property != NavigateBackIsEnabledProperty || NavigationFrame is not { } frame)
         {
             return;
         }
 
-        if (!string.IsNullOrWhiteSpace(_navigationHostName))
-        {
-            return;
-        }
+        frame.NavigateBackIsEnabled = NavigateBackIsEnabled;
+    }
 
-        _navigationHostName = Name;
-        if (NavigationFrame is not { } host)
-        {
-            return;
-        }
-
-        ConfigureNavigationHost(host, nameof(NavigationWindow));
+    /// <inheritdoc/>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        UseWindowName();
     }
 
     /// <summary>Puts the navigation frame into the empty <c>PART_ContentPresenter</c> presenter, then registers the presenter.</summary>
@@ -184,6 +191,18 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
     {
         NavigationFrame?.Dispose();
         base.OnClosed(e);
+    }
+
+    /// <summary>Replaces a generated host name with the window name, once the window has one.</summary>
+    /// <remarks>Avalonia does not report a change of <see cref="StyledElement.Name"/>, so this runs when the name is needed.</remarks>
+    private void UseWindowName()
+    {
+        if (!_isHostNameGenerated || string.IsNullOrWhiteSpace(Name))
+        {
+            return;
+        }
+
+        HostName = Name;
     }
 
     /// <summary>Gives the host its name and registers it as the main navigation host of this window.</summary>
@@ -213,8 +232,9 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
             return _navigationHostName!;
         }
 
-        return !string.IsNullOrWhiteSpace(Name)
-            ? Name!
-            : $"__crisscross_navhost_{fallbackPrefix}_{RuntimeHelpers.GetHashCode(this):X8}";
+        _isHostNameGenerated = string.IsNullOrWhiteSpace(Name);
+        return _isHostNameGenerated
+            ? $"__crisscross_navhost_{fallbackPrefix}_{RuntimeHelpers.GetHashCode(this):X8}"
+            : Name!;
     }
 }

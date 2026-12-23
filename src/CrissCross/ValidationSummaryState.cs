@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -23,7 +23,7 @@ public sealed class ValidationSummaryState
     /// <param name="messages">The validation messages to summarize.</param>
     public ValidationSummaryState(IEnumerable<ValidationMessage>? messages)
     {
-        var messageList = new List<ValidationMessage>();
+        var messageList = new List<ValidationMessage>((messages as ICollection<ValidationMessage>)?.Count ?? 0);
         var errorCount = 0;
         var warningCount = 0;
         var pendingCount = 0;

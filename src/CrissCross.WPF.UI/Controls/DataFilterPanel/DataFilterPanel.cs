@@ -1,9 +1,7 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System;
-using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 #if REACTIVELIST_REACTIVE
@@ -72,11 +70,17 @@ public class DataFilterPanel : Control
         typeof(DataFilterPanel),
         new(null));
 
+    /// <summary>The command behind <see cref="ApplyCommand"/>.</summary>
+    private readonly StateCommand _applyCommand;
+
+    /// <summary>The command behind <see cref="ClearCommand"/>.</summary>
+    private readonly StateCommand _clearCommand;
+
     /// <summary>Initializes a new instance of the <see cref="DataFilterPanel"/> class.</summary>
     public DataFilterPanel()
     {
-        ApplyCommand = new PanelCommand(ApplyFilters, () => FilterState?.CanApply == true);
-        ClearCommand = new PanelCommand(ClearFilters, () => FilterState?.CanClear == true);
+        _applyCommand = new(ApplyFilters, () => FilterState is { CanApply: true });
+        _clearCommand = new(ClearFilters, () => FilterState is { CanClear: true });
     }
 
     /// <summary>Gets or sets the state that holds the available filters and currently selected filters.</summary>
@@ -142,10 +146,10 @@ public class DataFilterPanel : Control
     }
 
     /// <summary>Gets the command that applies filters when the shared state has pending edits and is not busy.</summary>
-    public ICommand ApplyCommand { get; }
+    public ICommand ApplyCommand => _applyCommand;
 
     /// <summary>Gets the command that requests to clear filters when at least one is active and the state is not busy.</summary>
-    public ICommand ClearCommand { get; }
+    public ICommand ClearCommand => _clearCommand;
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
@@ -183,37 +187,17 @@ public class DataFilterPanel : Control
         ClearFiltersCommand.Execute(state);
     }
 
-    /// <summary>Wraps a parameterless panel action as a WPF command.</summary>
-    /// <param name="execute">The action to invoke when the command can run.</param>
-    /// <param name="canExecute">The function that checks whether the action is available.</param>
-    private sealed class PanelCommand(Action execute, Func<bool> canExecute) : ICommand
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        /// <summary>The panel action to invoke.</summary>
-        private readonly Action _execute = execute;
+        base.OnPropertyChanged(e);
 
-        /// <summary>The availability check for the action.</summary>
-        private readonly Func<bool> _canExecute = canExecute;
-
-        /// <summary>Occurs after the action completes so WPF can check availability again.</summary>
-        public event EventHandler? CanExecuteChanged;
-
-        /// <summary>Checks whether the panel action can run.</summary>
-        /// <param name="parameter">The WPF command argument. The availability check does not use it.</param>
-        /// <returns>True if the availability check allows the action. Otherwise, false.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool CanExecute(object? parameter) => _canExecute();
-
-        /// <summary>Runs the action if available. It then asks WPF to check availability again.</summary>
-        /// <param name="parameter">The WPF command argument. The action does not use it.</param>
-        public void Execute(object? parameter)
+        if (e.Property != FilterStateProperty)
         {
-            if (!CanExecute(parameter))
-            {
-                return;
-            }
-
-            _execute();
-            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+            return;
         }
+
+        _applyCommand.RaiseCanExecuteChanged();
+        _clearCommand.RaiseCanExecuteChanged();
     }
 }

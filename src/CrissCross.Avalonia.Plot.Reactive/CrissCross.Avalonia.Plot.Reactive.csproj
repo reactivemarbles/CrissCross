@@ -28,6 +28,9 @@
     <ProjectReference Include="..\CrissCross.Avalonia.UI.Reactive\CrissCross.Avalonia.UI.Reactive.csproj" />
     <ProjectReference Include="..\CrissCross.Plot.Core\CrissCross.Plot.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CrissCross.Avalonia.Plot.Reactive.Tests" />
+  </ItemGroup>
   <Import Project="..\ReactiveMarkup.targets" />
   <Import Project="..\CrissCross.Plot.Shared\CrissCross.Plot.Shared.projitems" Label="Shared" />
 </Project>

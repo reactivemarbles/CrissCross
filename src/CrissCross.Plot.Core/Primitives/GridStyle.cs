@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot;
 
@@ -59,7 +59,7 @@ public class GridStyle
         }
 
         var maximumGridLines = Math.Max(0, MaximumNumberOfGridLines);
-        List<Tick> tickValues = maximumGridLines > 0 ? new(ticks) : [];
+        var tickValues = maximumGridLines > 0 ? ticks : [];
         var maximumMajorTicks = Math.Min(MaximumMajorTicksForFill, maximumGridLines);
         List<float> minorTickPixels = [];
         List<float> majorTickPixels = [];
@@ -85,38 +85,48 @@ public class GridStyle
             }
         }
 
-        var oddTick = 0; // 0 for even, 1 for odd.
-        if (majorTicks.Count >= MaximumMajorTicksForFill && majorTicks[1].Position != majorTicks[0].Position)
-        {
-            oddTick = (int)(majorTicks[0].Position / (majorTicks[1].Position - majorTicks[0].Position)) % MaximumMajorTicksForFill;
-        }
-
+        var oddTick = GetFirstTickParity(majorTicks);
         var minorPixels = minorTickPixels.ToArray();
         var majorPixels = majorTickPixels.ToArray();
         RenderGridLines(rp, minorPixels, axis.Edge, MinorLineStyle);
-        RenderAlternatingFill(rp, majorPixels, axis.Edge, oddTick);
+        RenderAlternatingFill(rp, majorPixels, axis, oddTick);
         RenderGridLines(rp, majorPixels, axis.Edge, MajorLineStyle);
+    }
+
+    /// <summary>Gets whether the first tick is an odd number of steps from zero, so fills keep their color as the axis moves.</summary>
+    /// <param name="majorTicks">The first major ticks.</param>
+    /// <returns>0 for even, or when there are too few ticks to tell, and 1 for odd.</returns>
+    private static int GetFirstTickParity(List<Tick> majorTicks)
+    {
+        if (majorTicks.Count < MaximumMajorTicksForFill)
+        {
+            return 0;
+        }
+
+        var spacing = majorTicks[1].Position - majorTicks[0].Position;
+        return spacing is 0 || Math.Round(majorTicks[0].Position / spacing) % MaximumMajorTicksForFill is 0 ? 0 : 1;
     }
 
     /// <summary>Gets the pixel coordinate used for a boundary or tick position.</summary>
     /// <param name="index">The position index, including the two outer boundaries.</param>
     /// <param name="positions">The tick positions between the outer boundaries.</param>
-    /// <param name="edge">The edge that determines the grid orientation.</param>
+    /// <param name="axis">The axis that determines the grid orientation and direction.</param>
     /// <param name="dataRect">The plot rectangle.</param>
     /// <returns>The pixel coordinate at the specified index.</returns>
-    private static float GetFillPosition(int index, float[] positions, Edge edge, PixelRect dataRect)
+    private static float GetFillPosition(int index, float[] positions, IAxis axis, PixelRect dataRect)
     {
-        if (index == 0)
+        if (index > 0 && index <= positions.Length)
         {
-            return edge.IsHorizontal() ? dataRect.Left : dataRect.Bottom;
+            return positions[index - 1];
         }
 
-        if (index == positions.Length + 1)
+        var isFarSide = index > 0 != axis.IsInverted();
+        if (axis.Edge.IsHorizontal())
         {
-            return edge.IsHorizontal() ? dataRect.Right : dataRect.Top;
+            return isFarSide ? dataRect.Right : dataRect.Left;
         }
 
-        return positions[index - 1];
+        return isFarSide ? dataRect.Top : dataRect.Bottom;
     }
 
     /// <summary>Gets the start and end pixels for a grid position.</summary>
@@ -163,9 +173,9 @@ public class GridStyle
     /// <summary>Renders alternating fill regions between major grid lines.</summary>
     /// <param name="rp">The render pack containing the canvas and plot rectangle.</param>
     /// <param name="positions">The pixel positions of the major grid lines.</param>
-    /// <param name="edge">The edge that determines the fill orientation.</param>
+    /// <param name="axis">The axis that determines the fill orientation and direction.</param>
     /// <param name="oddTick">The initial alternating-fill parity.</param>
-    private void RenderAlternatingFill(RenderPack rp, float[] positions, Edge edge, int oddTick)
+    private void RenderAlternatingFill(RenderPack rp, float[] positions, IAxis axis, int oddTick)
     {
         if (!FillColorEnabled)
         {
@@ -176,8 +186,8 @@ public class GridStyle
         var ends = new Pixel[positions.Length + BoundaryPositionCount];
         for (int i = 0; i < starts.Length; i++)
         {
-            var position = GetFillPosition(i, positions, edge, rp.DataRect);
-            (starts[i], ends[i]) = GetGridLinePixels(position, edge, rp.DataRect);
+            var position = GetFillPosition(i, positions, axis, rp.DataRect);
+            (starts[i], ends[i]) = GetGridLinePixels(position, axis.Edge, rp.DataRect);
         }
 
         for (int i = 1; i < starts.Length; i++)

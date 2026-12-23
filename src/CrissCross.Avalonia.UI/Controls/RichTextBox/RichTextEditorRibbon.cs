@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.IO;
@@ -77,6 +77,52 @@ public sealed class RichTextEditorRibbon : UserControl
     {
         get => GetValue(EditorProperty);
         set => SetValue(EditorProperty, value);
+    }
+
+    /// <summary>Puts the image file that the user picks in place of the text that was selected before picking.</summary>
+    /// <param name="editor">The editor. Nothing is inserted when the ribbon has moved to another one by the time a file is picked.</param>
+    /// <param name="pick">Asks the user for a file.</param>
+    /// <returns>A task that completes when the image is inserted or refused.</returns>
+    internal async Task InsertPickedImageAsync(RichTextBox editor, Func<Task<IReadOnlyList<IStorageFile>>> pick)
+    {
+        var start = editor.SelectionStart;
+        var end = editor.SelectionEnd;
+        var files = await pick().ConfigureAwait(true);
+        if (files.Count == 0 || !ReferenceEquals(Editor, editor))
+        {
+            return;
+        }
+
+        await InsertImageAsync(editor, (start, end - start), files[0].Name, files[0].OpenReadAsync).ConfigureAwait(true);
+    }
+
+    /// <summary>Puts an image file in place of a selection. A file that cannot be read is reported in the ribbon.</summary>
+    /// <param name="editor">The editor. Nothing is inserted when the ribbon has moved to another one by the time the file is read.</param>
+    /// <param name="selection">The text to replace.</param>
+    /// <param name="name">The name of the file. Its extension gives the image type.</param>
+    /// <param name="open">Opens the file.</param>
+    /// <returns>A task that completes when the image is inserted or refused.</returns>
+    internal async Task InsertImageAsync(RichTextBox editor, (int Start, int Length) selection, string name, Func<Task<Stream>> open)
+    {
+        try
+        {
+            await using var stream = await open().ConfigureAwait(true);
+            await using var bytes = new MemoryStream();
+            await stream.CopyToAsync(bytes).ConfigureAwait(true);
+            if (!ReferenceEquals(Editor, editor))
+            {
+                return;
+            }
+
+            _ = editor.Focus();
+            editor.Select(selection.Start, selection.Length);
+            editor.ReplaceSelectionWithHtml($"<img src=\"data:{RichTextBox.RichTextHelpers.GetImageMimeType(name)};base64,{Convert.ToBase64String(bytes.ToArray())}\" />");
+            _status.Text = string.Empty;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _status.Text = $"The image could not be read: {exception.Message}";
+        }
     }
 
     /// <inheritdoc/>
@@ -282,35 +328,7 @@ public sealed class RichTextEditorRibbon : UserControl
             return;
         }
 
-        var start = editor.SelectionStart;
-        var end = editor.SelectionEnd;
         var options = new FilePickerOpenOptions { Title = "Insert image", AllowMultiple = false, FileTypeFilter = [FilePickerFileTypes.ImageAll] };
-        var files = await storage.OpenFilePickerAsync(options).ConfigureAwait(true);
-        if (files.Count == 0 || !ReferenceEquals(Editor, editor))
-        {
-            return;
-        }
-
-        try
-        {
-            await using var stream = await files[0].OpenReadAsync().ConfigureAwait(true);
-            await using var bytes = new MemoryStream();
-            await stream.CopyToAsync(bytes).ConfigureAwait(true);
-            var extension = Path.GetExtension(files[0].Name).ToLowerInvariant();
-            var mime = extension switch { ".jpg" or ".jpeg" => "image/jpeg", ".gif" => "image/gif", ".webp" => "image/webp", ".bmp" => "image/bmp", _ => "image/png" };
-            if (!ReferenceEquals(Editor, editor))
-            {
-                return;
-            }
-
-            _ = editor.Focus();
-            editor.Select(start, end - start);
-            editor.ReplaceSelectionWithHtml($"<img src=\"data:{mime};base64,{Convert.ToBase64String(bytes.ToArray())}\" />");
-            _status.Text = string.Empty;
-        }
-        catch (IOException exception)
-        {
-            _status.Text = $"The image could not be read: {exception.Message}";
-        }
+        await InsertPickedImageAsync(editor, () => storage.OpenFilePickerAsync(options)).ConfigureAwait(true);
     }
 }

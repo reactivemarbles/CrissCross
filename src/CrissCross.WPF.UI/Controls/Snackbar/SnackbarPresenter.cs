@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -20,6 +20,18 @@ public class SnackbarPresenter : System.Windows.Controls.ContentPresenter, IDisp
 
     /// <summary>Tracks whether owned resources have been released.</summary>
     private bool _disposed;
+
+    /// <summary>The snackbar to show ahead of the queue.</summary>
+    private Snackbar? _next;
+
+    /// <summary>Whether snackbars are being shown one after another.</summary>
+    private bool _isShowing;
+
+    /// <summary>Finishes when there is nothing left to show.</summary>
+    private Task _allShown = Task.CompletedTask;
+
+    /// <summary>Finishes when the current snackbar has left the screen.</summary>
+    private Task _currentHidden = Task.CompletedTask;
 
     /// <summary>Initializes a new instance of the <see cref="SnackbarPresenter"/> class.</summary>
     public SnackbarPresenter() =>
@@ -45,23 +57,23 @@ public class SnackbarPresenter : System.Windows.Controls.ContentPresenter, IDisp
         set => SetValue(ContentProperty, value);
     }
 
-    /// <summary>Adds the notification to the queue and starts processing if none is on screen.</summary>
-    /// <param name="snackbar">The notification to display after any items already waiting.</param>
+    /// <summary>Adds a snackbar to the queue. It is shown at once if nothing else is on screen.</summary>
+    /// <param name="snackbar">The snackbar to add.</param>
     public virtual void AddToQue(Snackbar snackbar)
     {
+        ArgumentExceptionHelper.ThrowIfNull(snackbar);
         Queue.Enqueue(snackbar);
-
-        if (CurrentSnackbar is not null)
+        if (_isShowing)
         {
             return;
         }
 
-        _ = ShowQueuedSnackbars(); // TODO: Fix detached process
+        _allShown = ShowQueuedSnackbars();
     }
 
-    /// <summary>Hides the current item, displays the supplied notification and resumes the queue.</summary>
-    /// <param name="snackbar">The notification to show first. A null item changes nothing.</param>
-    /// <returns>A task that includes display of the supplied item and subsequent queue processing.</returns>
+    /// <summary>Hides the current snackbar and shows this one next, ahead of the queue. The queue then carries on.</summary>
+    /// <param name="snackbar">The snackbar to show. A null value is ignored.</param>
+    /// <returns>A task that finishes when this snackbar and the queue have been shown.</returns>
     public virtual async Task ImmediatelyDisplay(Snackbar snackbar)
     {
         if (snackbar is null)
@@ -69,24 +81,30 @@ public class SnackbarPresenter : System.Windows.Controls.ContentPresenter, IDisp
             return;
         }
 
-        await HideCurrent();
-        await ShowSnackbar(snackbar);
+        _next = snackbar;
+        if (_isShowing)
+        {
+            EndCurrentDisplay();
+        }
+        else
+        {
+            _allShown = ShowQueuedSnackbars();
+        }
 
-        await ShowQueuedSnackbars();
+        await _allShown;
     }
 
-    /// <summary>Interrupts the current display wait, hides the notification and resets cancellation.</summary>
-    /// <returns>A task that ends after the hide transition, or immediately if there is no current notification.</returns>
+    /// <summary>Hides the current snackbar early. The next one in the queue then follows.</summary>
+    /// <returns>A task that finishes when the snackbar has left the screen. It finishes at once when none is shown.</returns>
     public virtual async Task HideCurrent()
     {
-        if (CurrentSnackbar is not { } snackbar)
+        if (CurrentSnackbar is null)
         {
             return;
         }
 
-        await CancelCurrentAsync();
-        await HidSnackbar(snackbar);
-        ResetCancellationTokenSource();
+        EndCurrentDisplay();
+        await _currentHidden;
     }
 
     /// <inheritdoc />
@@ -96,16 +114,17 @@ public class SnackbarPresenter : System.Windows.Controls.ContentPresenter, IDisp
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Hides the current item without an animation when the presenter unloads.</summary>
+    /// <summary>Hides the current snackbar at once when the presenter leaves the screen.</summary>
     protected virtual void OnUnloaded()
     {
-        if (CancellationTokenSource.IsCancellationRequested)
+        if (_disposed || CurrentSnackbar is not { } snackbar)
         {
             return;
         }
 
-        ImmediatelyHideCurrent();
-        ResetCancellationTokenSource();
+        snackbar.SetCurrentValue(Snackbar.IsShownProperty, false);
+        CurrentSnackbar = null;
+        EndCurrentDisplay();
     }
 
     /// <summary>Releases resources owned by the presenter.</summary>
@@ -117,13 +136,9 @@ public class SnackbarPresenter : System.Windows.Controls.ContentPresenter, IDisp
             return;
         }
 
-        if (!CancellationTokenSource.IsCancellationRequested)
-        {
-            CancellationTokenSource.Cancel();
-        }
-
-        CancellationTokenSource.Dispose();
         _disposed = true;
+        CancellationTokenSource.Cancel();
+        CancellationTokenSource.Dispose();
     }
 
     /// <summary>Resets the cancellation token source.</summary>
@@ -133,73 +148,60 @@ public class SnackbarPresenter : System.Windows.Controls.ContentPresenter, IDisp
         CancellationTokenSource = new();
     }
 
-    /// <summary>Cancels the current token source.</summary>
-    /// <returns>A task representing the cancellation operation.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private Task CancelCurrentAsync() => CancellationTokenSource.CancelAsync();
-
-    /// <summary>Cancels the display wait and clears the current notification without a delay.</summary>
-    private void ImmediatelyHideCurrent()
+    /// <summary>Ends the display time of the current snackbar, and gets ready for the next one.</summary>
+    private void EndCurrentDisplay()
     {
-        if (CurrentSnackbar is not { } snackbar)
-        {
-            return;
-        }
-
         CancellationTokenSource.Cancel();
-        ImmediatelyHidSnackbar(snackbar);
+        ResetCancellationTokenSource();
     }
 
-    /// <summary>Marks the notification hidden and removes the presenter's current content.</summary>
-    /// <param name="snackbar">The notification to hide without waiting for an animation.</param>
-    private void ImmediatelyHidSnackbar(Snackbar snackbar)
-    {
-        snackbar.SetCurrentValue(Snackbar.IsShownProperty, false);
-        CurrentSnackbar = null;
-    }
-
-    /// <summary>Displays queued items in order until the queue is empty or cancellation is requested.</summary>
-    /// <returns>A task that ends when the presenter stops processing the queue.</returns>
+    /// <summary>Shows waiting snackbars one after another until none are left.</summary>
+    /// <returns>A task that finishes when there is nothing left to show.</returns>
     private async Task ShowQueuedSnackbars()
     {
-        while (Queue.Count > 0 && !CancellationTokenSource.IsCancellationRequested)
-        {
-            var snackbar = Queue.Dequeue();
-
-            await ShowSnackbar(snackbar);
-        }
-    }
-
-    /// <summary>Shows a notification for its configured time unless the wait ends early.</summary>
-    /// <param name="snackbar">The notification that becomes the current content.</param>
-    /// <returns>A task that ends after the hide transition or when the display wait is interrupted.</returns>
-    private async Task ShowSnackbar(Snackbar snackbar)
-    {
-        CurrentSnackbar = snackbar;
-
-        snackbar.SetCurrentValue(Snackbar.IsShownProperty, true);
-
+        _isShowing = true;
         try
         {
-            await Task.Delay(snackbar.Timeout, CancellationTokenSource.Token);
+            while (!_disposed && TakeNext() is { } snackbar)
+            {
+                _currentHidden = ShowSnackbar(snackbar);
+                await _currentHidden;
+            }
         }
-        catch
+        finally
         {
-            return;
+            _isShowing = false;
         }
-
-        await HidSnackbar(snackbar);
     }
 
-    /// <summary>Hides the notification, then removes the content after the hide transition.</summary>
-    /// <param name="snackbar">The notification that should begin hiding.</param>
-    /// <returns>A task that ends after the 300 millisecond transition delay.</returns>
-    private async Task HidSnackbar(Snackbar snackbar)
+    /// <summary>Takes the snackbar to show next.</summary>
+    /// <returns>The snackbar, or <see langword="null"/> when none are waiting.</returns>
+    private Snackbar? TakeNext()
     {
+        var snackbar = _next ?? (Queue.Count > 0 ? Queue.Dequeue() : null);
+        _next = null;
+        return snackbar;
+    }
+
+    /// <summary>Shows a snackbar for its display time and hides it again.</summary>
+    /// <param name="snackbar">The snackbar to show.</param>
+    /// <returns>A task that finishes when the snackbar has left the screen.</returns>
+    private async Task ShowSnackbar(Snackbar snackbar)
+    {
+        var endOfDisplay = CancellationTokenSource.Token;
+        CurrentSnackbar = snackbar;
+        snackbar.SetCurrentValue(Snackbar.IsShownProperty, true);
+        try
+        {
+            await Task.Delay(snackbar.Timeout, endOfDisplay);
+        }
+        catch (OperationCanceledException)
+        {
+            // The snackbar is hidden early in the same way.
+        }
+
         snackbar.SetCurrentValue(Snackbar.IsShownProperty, false);
-
         await Task.Delay(HideTransitionDurationMilliseconds);
-
         CurrentSnackbar = null;
     }
 }

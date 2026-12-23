@@ -1,10 +1,13 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.Avalonia.UI.Controls;
@@ -17,7 +20,7 @@ namespace CrissCross.Avalonia.UI.Controls;
 /// A <see cref="SnackbarPresenter"/> displays the snackbar. Create the snackbar with a presenter before you call <see cref="Show()"/>.
 /// </remarks>
 [System.Diagnostics.DebuggerDisplay("Snackbar: {IsCloseButtonEnabled}")]
-public class Snackbar : global::Avalonia.Controls.ContentControl
+public class Snackbar : ContentControl
 {
     /// <summary>Identifies the <see cref="IsCloseButtonEnabled"/> styled property. The default is <see langword="true"/>.</summary>
     public static readonly StyledProperty<bool> IsCloseButtonEnabledProperty = AvaloniaProperty.Register<
@@ -141,18 +144,21 @@ public class Snackbar : global::Avalonia.Controls.ContentControl
         }
     }
 
-    /// <summary>
-    /// Hides the snackbar that the presenter is currently showing, which may be a different snackbar from this one.
-    /// Nothing happens when this snackbar has no presenter or the presenter shows nothing.
-    /// </summary>
-    /// <returns>A task that completes when the snackbar is hidden.</returns>
-    public virtual async Task HideAsync()
+    /// <summary>Hides the snackbar that the presenter is showing. The next one in the queue then follows.</summary>
+    /// <returns>A task that finishes when the snackbar has left the screen. It finishes at once when there is no presenter.</returns>
+    public virtual Task HideAsync() =>
+        (_presenter ?? this.FindAncestorOfType<SnackbarPresenter>())?.HideCurrentAsync() ?? Task.CompletedTask;
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        if (_presenter is null)
+        ArgumentExceptionHelper.ThrowIfNull(e);
+        base.OnApplyTemplate(e);
+        if (e.NameScope.Find<global::Avalonia.Controls.Button>("PART_CloseButton") is not { } closeButton)
         {
             return;
         }
 
-        await _presenter.HideCurrentAsync();
+        closeButton.Click += (_, _) => _ = HideAsync();
     }
 }

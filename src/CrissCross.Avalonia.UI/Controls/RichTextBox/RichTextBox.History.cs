@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Threading;
@@ -62,9 +62,8 @@ public partial class RichTextBox
         }
 
         Volatile.Write(ref _isUpdating, 0);
-        SelectionStart = Math.Clamp(entry.SelectionStart, 0, Document.Length);
-        SelectionEnd = Math.Clamp(entry.SelectionEnd, 0, Document.Length);
-        CaretIndex = Math.Clamp(entry.CaretIndex, 0, Document.Length);
+        var max = Document.Length;
+        SetSelectionIndexes(Math.Clamp(entry.SelectionStart, 0, max), Math.Clamp(entry.SelectionEnd, 0, max), Math.Clamp(entry.CaretIndex, 0, max));
         ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
         UpdateFormattedPresenter();
@@ -215,9 +214,12 @@ public partial class RichTextBox
             return;
         }
 
-        if (IsRichClipboardEnabled && clipboard is IRichTextRtfClipboardAdapter { RtfText: { Length: > 0 } rtf })
+        if (
+            IsRichClipboardEnabled
+            && clipboard is IRichTextRtfClipboardAdapter { RtfText: { Length: > 0 } rtf }
+            && RtfDocumentConverter.TryToHtml(rtf) is { } html)
         {
-            ReplaceSelectionWithHtml(RtfDocumentConverter.ToHtml(rtf));
+            ReplaceSelectionWithHtml(html);
             return;
         }
 
@@ -386,7 +388,7 @@ public partial class RichTextBox
     /// <remarks>Nothing happens when formatting is disabled or the control cannot be edited.</remarks>
     private void ApplySpanStyleToSelection(string style)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(style);
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(style);
 
         if (!IsFormattingEnabled || IsReadOnlyInternal)
         {

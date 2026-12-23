@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -20,7 +20,7 @@ public static class NavigationJournal
     /// <returns><see langword="true"/> when a previous entry exists; otherwise, <see langword="false"/>.</returns>
     public static bool CanGoBack(IReadOnlyList<string> journal, int currentIndex)
     {
-        ThrowHelper.ThrowIfNull(journal, nameof(journal));
+        ArgumentExceptionHelper.ThrowIfNull(journal);
 
         return journal.Count > 0 && currentIndex > 0 && currentIndex < journal.Count;
     }
@@ -31,7 +31,7 @@ public static class NavigationJournal
     /// <returns><see langword="true"/> when a later entry exists; otherwise, <see langword="false"/>.</returns>
     public static bool CanGoForward(IReadOnlyList<string> journal, int currentIndex)
     {
-        ThrowHelper.ThrowIfNull(journal, nameof(journal));
+        ArgumentExceptionHelper.ThrowIfNull(journal);
 
         return currentIndex >= 0 && currentIndex < journal.Count - 1;
     }
@@ -42,9 +42,9 @@ public static class NavigationJournal
     /// <param name="entryId">The navigation entry identifier to record.</param>
     public static void Record(IList<string> journal, ref int currentIndex, string entryId)
     {
-        ThrowHelper.ThrowIfNull(journal, nameof(journal));
+        ArgumentExceptionHelper.ThrowIfNull(journal);
 
-        ThrowHelper.ThrowIfNullOrWhiteSpace(entryId, nameof(entryId));
+        ArgumentExceptionHelper.ThrowIfNullOrWhiteSpace(entryId);
 
         if (currentIndex < journal.Count - 1)
         {
@@ -73,7 +73,7 @@ public static class NavigationJournal
         out int nextIndex,
         out string? entryId)
     {
-        ThrowHelper.ThrowIfNull(journal, nameof(journal));
+        ArgumentExceptionHelper.ThrowIfNull(journal);
 
         if (!CanGoBack(journal, currentIndex))
         {
@@ -101,7 +101,7 @@ public static class NavigationJournal
         out int nextIndex,
         out string? entryId)
     {
-        ThrowHelper.ThrowIfNull(journal, nameof(journal));
+        ArgumentExceptionHelper.ThrowIfNull(journal);
 
         if (!CanGoForward(journal, currentIndex))
         {
@@ -120,7 +120,7 @@ public static class NavigationJournal
     /// <param name="currentIndex">The current entry index, reset to <c>-1</c>.</param>
     public static void Clear(ICollection<string> journal, ref int currentIndex)
     {
-        ThrowHelper.ThrowIfNull(journal, nameof(journal));
+        ArgumentExceptionHelper.ThrowIfNull(journal);
 
         journal.Clear();
         currentIndex = -1;

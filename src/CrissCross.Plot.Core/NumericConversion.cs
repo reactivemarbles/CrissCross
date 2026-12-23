@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -24,9 +24,6 @@ public static class NumericConversion
 
     /// <summary>The earliest year supported by plot date conversions.</summary>
     private const int MinimumDateTimeYear = 100;
-
-    /// <summary>The first year outside the supported plot date range.</summary>
-    private const int MaximumDateTimeYear = 10_000;
 
     /// <summary>The earliest supported OLE Automation date coordinate.</summary>
     private const double MinimumOADate = -657_435;
@@ -59,7 +56,7 @@ public static class NumericConversion
     [MethodImpl(ImplOptions)]
     public static double[] GenericToDoubleArray<T>(IEnumerable<T> values)
     {
-        ArgumentChecks.ThrowIfNull(values, nameof(values));
+        ArgumentExceptionHelper.ThrowIfNull(values);
 
         List<double> converted = [];
         foreach (var value in values)
@@ -694,33 +691,23 @@ public static class NumericConversion
     /// <param name="value">The date and time to convert.</param>
     /// <returns>The OLE Automation date, which counts days from 30 December 1899. Dates before year 100 are returned as 1 January of year 100.</returns>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2016", Justification = "DateTime is part of the public API and conversion behavior must remain compatible.")]
-    public static double ToNumber(DateTime value)
-    {
-        if (value.Year < MinimumDateTimeYear)
-        {
-            return new DateTime(MinimumDateTimeYear, 1, 1, 0, 0, 0, DateTimeKind.Unspecified).ToOADate();
-        }
+    public static double ToNumber(DateTime value) => value.Year < MinimumDateTimeYear
+        ? new DateTime(MinimumDateTimeYear, 1, 1, 0, 0, 0, DateTimeKind.Unspecified).ToOADate()
+        : value.ToOADate();
 
-        return value.Year >= MaximumDateTimeYear
-            ? new DateTime(MaximumDateTimeYear, 1, 1, 0, 0, 0, DateTimeKind.Unspecified).ToOADate()
-            : value.ToOADate();
-    }
-
-    /// <summary>Adds one to the 64-bit pattern of a <see cref="double"/>. This moves to the neighbouring value that is further from zero.</summary>
+    /// <summary>Moves a finite <see cref="double"/> up to its closest neighbour.</summary>
     /// <param name="value">The starting value.</param>
-    /// <returns>The next larger value for a positive input. The next smaller value for a negative input.</returns>
+    /// <returns>The next larger value.</returns>
     public static double IncrementLargeDouble(double value)
     {
-        var bits = BitConverter.DoubleToInt64Bits(value);
-        return BitConverter.Int64BitsToDouble(bits + 1);
+        // Adding zero turns negative zero into zero. The bits of a negative number count down towards zero.
+        var bits = BitConverter.DoubleToInt64Bits(value + 0D);
+        return BitConverter.Int64BitsToDouble(value < 0 ? bits - 1 : bits + 1);
     }
 
-    /// <summary>Subtracts one from the 64-bit pattern of a <see cref="double"/>. For a value other than zero, this moves to the neighbouring value that is closer to zero.</summary>
+    /// <summary>Moves a finite <see cref="double"/> down to its closest neighbour.</summary>
     /// <param name="value">The starting value.</param>
-    /// <returns>The next smaller value for a positive input. The next larger value for a negative input. Positive zero returns NaN.</returns>
-    public static double DecrementLargeDouble(double value)
-    {
-        var bits = BitConverter.DoubleToInt64Bits(value);
-        return BitConverter.Int64BitsToDouble(bits - 1);
-    }
+    /// <returns>The next smaller value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double DecrementLargeDouble(double value) => -IncrementLargeDouble(-value);
 }

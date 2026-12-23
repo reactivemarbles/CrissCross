@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -56,7 +56,7 @@ public sealed partial record ReactivePlotSource(
         IObservable<ReactivePlotUpdate> updates,
         PlotXAxisKind? axisKind)
     {
-        ThrowHelper.ThrowIfNull(updates, nameof(updates));
+        ArgumentExceptionHelper.ThrowIfNull(updates);
 
         return new ReactivePlotSource(key, plotType, updates) { XAxisKind = axisKind };
     }
@@ -69,7 +69,7 @@ public sealed partial record ReactivePlotSource(
     public static IReactivePlotSource FromSignalTicks(
         IObservable<(string? Name, IList<double>? Value, IList<double> DateTime, int Axis)> updates)
     {
-        ThrowHelper.ThrowIfNull(updates, nameof(updates));
+        ArgumentExceptionHelper.ThrowIfNull(updates);
 
         var sequence = 0L;
         var projected = updates.Select(update =>
@@ -96,7 +96,7 @@ public sealed partial record ReactivePlotSource(
     public static IReactivePlotSource FromSignalPoints(
         IObservable<(string? Name, IList<double>? Value, IList<double> X, int Axis)> updates)
     {
-        ThrowHelper.ThrowIfNull(updates, nameof(updates));
+        ArgumentExceptionHelper.ThrowIfNull(updates);
 
         var sequence = 0L;
         var projected = updates.Select(update =>
@@ -123,7 +123,7 @@ public sealed partial record ReactivePlotSource(
     public static IReactivePlotSource FromScatterPoints(
         IObservable<(string? Name, IList<double>? X, IList<double> Y, int Axis)> updates)
     {
-        ThrowHelper.ThrowIfNull(updates, nameof(updates));
+        ArgumentExceptionHelper.ThrowIfNull(updates);
 
         var sequence = 0L;
         var projected = updates.Select(update =>
@@ -155,7 +155,7 @@ public sealed partial record ReactivePlotSource(
     public static IReactivePlotSource FromDataLoggerPoints(
         IObservable<(string? Name, IList<double>? Value, int Axis, int NMaxPoints)> updates)
     {
-        ThrowHelper.ThrowIfNull(updates, nameof(updates));
+        ArgumentExceptionHelper.ThrowIfNull(updates);
 
         var sequence = 0L;
         var projected = updates.Select(update =>
@@ -184,7 +184,7 @@ public sealed partial record ReactivePlotSource(
     public static IReactivePlotSource FromStreamerPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> updates)
     {
-        ThrowHelper.ThrowIfNull(updates, nameof(updates));
+        ArgumentExceptionHelper.ThrowIfNull(updates);
 
         var sequence = 0L;
         var projected = updates.Select(update =>
@@ -214,7 +214,7 @@ public sealed partial record ReactivePlotSource(
     public static IReactivePlotSource FromSignalXyPoints(
         IObservable<(string? Name, IList<double>? Y, IList<double> X, int Axis)> updates)
     {
-        ThrowHelper.ThrowIfNull(updates, nameof(updates));
+        ArgumentExceptionHelper.ThrowIfNull(updates);
 
         var sequence = 0L;
         var projected = updates.Select(update =>

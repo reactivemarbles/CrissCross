@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using CrissCross.Plot.AxisLimitManagers;
@@ -12,6 +12,9 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("DataLogger: {Data}")]
 public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IManagesAxisLimits, IHasLine, IHasMarker, IHasLegendText
 {
+    /// <summary>The furthest distance to accept when the caller gives none, in pixels.</summary>
+    private const float DefaultMaximumDistance = 15;
+
     /// <summary>Gets the underlying data source.</summary>
     public DataLoggerSource Data { get; } = new(coordinates ?? []);
 
@@ -178,30 +181,39 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     /// <returns>
     /// The nearest data point by X, or <see cref="DataPoint.None"/> when no point is within the maximum distance.
     /// </returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "RoslynCommonAnalyzers",
-        "SST2309:Optional public API parameters",
-        Justification = "The optional default preserves the established public call signature.")]
-    public DataPoint GetNearestX(Coordinates mouseLocation, PixelRect dataRect, float maxDistance = 15)
+    public DataPoint GetNearestX(Coordinates mouseLocation, PixelRect dataRect, float maxDistance)
     {
-        double pixelsPerUnit;
-
-        if (Rotated)
+        var points = Data.Coordinates;
+        if (points.Count == 0)
         {
-            mouseLocation = mouseLocation.Rotated;
-            pixelsPerUnit = dataRect.Height / Axes.YAxis.GetRange().Span;
-        }
-        else
-        {
-            pixelsPerUnit = dataRect.Width / Axes.XAxis.GetRange().Span;
+            return DataPoint.None;
         }
 
-        var i = Data.GetIndex(mouseLocation.X); // TODO: check the index after too?
-        var distance = (Data.Coordinates[i].X + Data.XOffset - mouseLocation.X) * pixelsPerUnit;
-        return distance <= maxDistance
-            ? new DataPoint(Data.Coordinates[i].X, Data.Coordinates[i].Y, i)
+        var (location, pixelsPerUnit) = Rotated
+            ? (mouseLocation.Y, dataRect.Height / Axes.YAxis.GetRange().Span)
+            : (mouseLocation.X, dataRect.Width / Axes.XAxis.GetRange().Span);
+
+        // The index is the first point at or after the location, so the one before it can be nearer.
+        var index = Data.GetIndex(location);
+        if (index > 0 && location - (points[index - 1].X + Data.XOffset) < points[index].X + Data.XOffset - location)
+        {
+            index--;
+        }
+
+        var position = points[index].X + Data.XOffset;
+        return Math.Abs((position - location) * pixelsPerUnit) <= maxDistance
+            ? new DataPoint(position, (points[index].Y * Data.YScale) + Data.YOffset, index)
             : DataPoint.None;
     }
+
+    /// <summary>Gets the data point nearest to the specified mouse location, considering only X values, within 15 pixels.</summary>
+    /// <param name="mouseLocation">The mouse location in data coordinates.</param>
+    /// <param name="dataRect">The data rectangle from the render details.</param>
+    /// <returns>
+    /// The nearest data point by X, or <see cref="DataPoint.None"/> when no point is within the maximum distance.
+    /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public DataPoint GetNearestX(Coordinates mouseLocation, PixelRect dataRect) => GetNearestX(mouseLocation, dataRect, DefaultMaximumDistance);
 
     /// <summary>Renders the current data points and marks the source as rendered.</summary>
     /// <param name="rp">The render pack containing the canvas and paint.</param>
@@ -268,7 +280,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
 
         if (xs.Length != ys.Length)
         {
-            throw new ArgumentException($"{nameof(xs).Length} and {nameof(ys).Length} must have equal length");
+            throw new ArgumentException($"{nameof(xs)} and {nameof(ys)} must have equal length");
         }
 
         for (int i = 0; i < xs.Length; i++)
@@ -284,7 +296,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     {
         if (coordinates is null)
         {
-            throw new ArgumentException($"{coordinates} must not be null");
+            throw new ArgumentException($"{nameof(coordinates)} must not be null");
         }
 
         for (int i = 0; i < coordinates.Length; i++)
@@ -320,6 +332,10 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
             : verticalAxis.GetRange().Rectified();
 
         var newRangeY = AxisManager.GetRangeY(viewRangeY, dataRangeY);
+
+        // One point, or a level line, has no size of its own to show.
+        newRangeX = AutoScalers.FractionalAutoScaler.PadSingleValue(newRangeX);
+        newRangeY = AutoScalers.FractionalAutoScaler.PadSingleValue(newRangeY);
 
         if (Rotated)
         {

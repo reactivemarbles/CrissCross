@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -169,17 +169,22 @@ public partial class RichTextBox
             return;
         }
 
+        // The event goes on to the parents as soon as this method waits for a file.
+        e.Handled = true;
         if (!CanAcceptDropData(e.DataTransfer))
         {
             e.DragEffects = DragDropEffects.None;
-            e.Handled = true;
             return;
         }
 
+        e.DragEffects = DragDropEffects.Copy;
         MoveSelectionToDropPoint(e.GetPosition(this));
-        var inserted = await TryInsertDropDataAsync(e.DataTransfer);
-        e.DragEffects = inserted ? DragDropEffects.Copy : DragDropEffects.None;
-        e.Handled = true;
+        if (await TryInsertDropDataAsync(e.DataTransfer))
+        {
+            return;
+        }
+
+        e.DragEffects = DragDropEffects.None;
     }
 
     /// <summary>Determines whether the editor can accept dragged data.</summary>
@@ -198,21 +203,15 @@ public partial class RichTextBox
             return true;
         }
 
-        var files = dataTransfer.TryGetFiles();
-        if (files is null)
+        foreach (var file in dataTransfer.TryGetFiles() ?? [])
         {
-            return false;
-        }
-
-        foreach (var file in files)
-        {
-            var path = RichTextHelpers.GetStorageItemPath(file);
-            if (RichTextHelpers.IsSupportedImagePath(path))
+            if (file is not IStorageFile)
             {
-                return IsImageDropEnabled;
+                continue;
             }
 
-            if (file is IStorageFile && RichTextHelpers.IsSupportedTextFilePath(path))
+            var path = RichTextHelpers.GetStorageItemPath(file);
+            if (RichTextHelpers.IsSupportedImagePath(path) ? IsImageDropEnabled : RichTextHelpers.IsSupportedTextFilePath(path))
             {
                 return true;
             }
@@ -232,16 +231,7 @@ public partial class RichTextBox
             var inserted = false;
             foreach (var file in files)
             {
-                if (file is IStorageFile storageFile)
-                {
-                    if (await TryDropStorageFileAsync(storageFile).ConfigureAwait(true))
-                    {
-                        inserted = true;
-                    }
-                }
-                else if (
-                    RichTextHelpers.IsSupportedImagePath(RichTextHelpers.GetStorageItemPath(file))
-                    && TryDropImage(file.Path.AbsoluteUri))
+                if (file is IStorageFile storageFile && await TryDropStorageFileAsync(storageFile).ConfigureAwait(true))
                 {
                     inserted = true;
                 }
@@ -270,21 +260,11 @@ public partial class RichTextBox
             return false;
         }
 
-        var properties = await file.GetBasicPropertiesAsync().ConfigureAwait(true);
-        if (properties.Size is { } size && size > (ulong)MaxDroppedTextFileBytes)
-        {
-            return false;
-        }
-
-        await using var readStream = await file.OpenReadAsync().ConfigureAwait(true);
-        if (readStream.CanSeek && readStream.Length > MaxDroppedTextFileBytes)
-        {
-            return false;
-        }
-
-        using var reader = new StreamReader(readStream, Encoding.UTF8, true);
-        var text = await reader.ReadToEndAsync().ConfigureAwait(true);
-        return Encoding.UTF8.GetByteCount(text) <= MaxDroppedTextFileBytes && TryDropText(text);
+        var text = await RichTextHelpers.TryReadTextAsync(
+            async () => (await file.GetBasicPropertiesAsync().ConfigureAwait(true)).Size,
+            file.OpenReadAsync,
+            MaxDroppedTextFileBytes).ConfigureAwait(true);
+        return text is not null && TryDropText(text);
     }
 
     /// <summary>Moves the caret to the document position nearest a drop point.</summary>
@@ -307,81 +287,47 @@ public partial class RichTextBox
     private bool TryGetRenderedDocumentOffsetFromPoint(Point point, out int offset)
     {
         offset = 0;
-
-        if (IsPageLayoutEnabled && _pagedPresenter is not null && this.TranslatePoint(point, _pagedPresenter) is { } pagePoint)
+        if (GetShownTextView() is not { } view || this.TranslatePoint(point, view) is not { } local)
         {
-            offset = _pagedPresenter.GetDocumentPosition(pagePoint);
-            return true;
+            return false;
         }
 
-        if (_editingTextBox is not null)
-        {
-            TextPresenter? textPresenter = null;
-            foreach (var visual in _editingTextBox.GetVisualDescendants())
-            {
-                if (visual is not TextPresenter presenter)
-                {
-                    continue;
-                }
-
-                textPresenter = presenter;
-                break;
-            }
-
-            if (TryHitTestTextLayout(textPresenter, point, out offset))
-            {
-                return true;
-            }
-        }
-
-        return TryHitTestTextLayout(_formattedPresenter, point, out offset);
+        offset = Math.Clamp(RichTextViewGeometry.GetPosition(view, local), 0, Document.Length);
+        return view is PagedDocumentPresenter || new Rect(view.Bounds.Size).Contains(local);
     }
 
-    /// <summary>Tests a point against the text layout of a view.</summary>
-    /// <param name="visual">The text view, or <see langword="null"/>.</param>
-    /// <param name="point">The point in control coordinates.</param>
-    /// <param name="offset">The nearest document position, or 0 when there is no usable text layout.</param>
-    /// <returns><see langword="true"/> when the point is inside the text or the view.</returns>
-    private bool TryHitTestTextLayout(Visual? visual, Point point, out int offset)
+    /// <summary>Finds the view that shows the text now. The other views may hold an old layout.</summary>
+    /// <returns>The view, or <see langword="null"/> before the control is shown.</returns>
+    private Control? GetShownTextView()
     {
-        offset = 0;
-        if (visual is null)
+        if (IsPageLayoutEnabled && _pagedPresenter is not null)
         {
-            return false;
+            return _pagedPresenter;
         }
 
-        var textLayout = visual is TextPresenter presenter
-            ? presenter.TextLayout
-            : (visual as FormattedTextPresenter)?.TextLayout;
-
-        if (textLayout is null)
+        if (_editingTextBox is not { IsVisible: true })
         {
-            return false;
+            return _formattedPresenter;
         }
 
-        var translatedPoint = this.TranslatePoint(point, visual);
-        if (!translatedPoint.HasValue)
+        foreach (var visual in _editingTextBox.GetVisualDescendants())
         {
-            return false;
+            if (visual is TextPresenter presenter)
+            {
+                return presenter;
+            }
         }
 
-        var hitTest = textLayout.HitTestPoint(translatedPoint.Value);
-        offset = Math.Clamp(hitTest.TextPosition, 0, Document.Length);
-        return hitTest.IsInside || new Rect(visual.Bounds.Size).Contains(translatedPoint.Value);
+        return null;
     }
 
     /// <summary>Gets the area used to test whether a point is on the content.</summary>
-    /// <returns>The bounds of the editing or formatted view. Without either view, the control size or an estimate.</returns>
+    /// <returns>The bounds of the view that shows the text, in control coordinates. Without a view, the control size or an estimate.</returns>
     private Rect GetTextHitTestBounds()
     {
-        if (_editingTextBox is not null)
+        if (GetShownTextView() is { } view && view.TranslatePoint(default, this) is { } origin)
         {
-            return _editingTextBox.Bounds;
-        }
-
-        if (_formattedPresenter is not null)
-        {
-            return _formattedPresenter.Bounds;
+            return new(origin, view.Bounds.Size);
         }
 
         var width =

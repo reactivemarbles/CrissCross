@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Interactivity.UserActionResponses;
 
@@ -43,11 +43,7 @@ public class MouseDragZoom(MouseButton button) : IUserActionResponse
 
     /// <summary>Resets the active drag state.</summary>
     /// <param name="plotControl">The plot control whose input state is reset.</param>
-    public void ResetState(IPlotControl plotControl)
-    {
-        _rememberedLimits = null;
-        _mouseDownPixel = Pixel.NaN;
-    }
+    public void ResetState(IPlotControl plotControl) => _rememberedLimits = null;
 
     /// <summary>Processes mouse actions for a drag-zoom interaction.</summary>
     /// <param name="plotControl">The plot control receiving the action.</param>
@@ -67,21 +63,20 @@ public class MouseDragZoom(MouseButton button) : IUserActionResponse
     /// <returns>The response for the active drag.</returns>
     private ResponseInfo ProcessDragAction(IUserAction userActions, KeyboardState keys)
     {
-        if (_mouseDownPixel == Pixel.NaN)
+        if (_rememberedLimits is not { } rememberedLimits)
         {
             return ResponseInfo.NoActionRequired;
         }
 
         if (userActions is IMouseButtonAction mouseUpAction
             && mouseUpAction.Button == MouseButton
-            && !mouseUpAction.IsPressed
-            && _rememberedLimits is { } rememberedLimits)
+            && !mouseUpAction.IsPressed)
         {
             return EndDrag(mouseUpAction, rememberedLimits, keys);
         }
 
-        return userActions is IMouseAction mouseMoveAction && _rememberedLimits is { } currentLimits
-            ? ContinueDrag(mouseMoveAction, currentLimits, keys)
+        return userActions is IMouseAction mouseMoveAction
+            ? ContinueDrag(mouseMoveAction, rememberedLimits, keys)
             : new() { IsPrimary = true };
     }
 
@@ -91,15 +86,10 @@ public class MouseDragZoom(MouseButton button) : IUserActionResponse
     /// <returns>The response for the mouse-down action.</returns>
     private ResponseInfo StartDrag(IPlotControl plotControl, IMouseButtonAction mouseDownAction)
     {
-        _mouseDownPixel = mouseDownAction.Pixel;
         var plot = plotControl.GetPlotAtPixel(mouseDownAction.Pixel);
-        if (plot is null)
-        {
-            return new() { IsPrimary = true };
-        }
-
-        _rememberedLimits = new(plot);
-        return new() { IsPrimary = false };
+        _mouseDownPixel = mouseDownAction.Pixel;
+        _rememberedLimits = plot is null ? null : new(plot);
+        return ResponseInfo.NoActionRequired;
     }
 
     /// <summary>Restores the starting limits and completes the drag.</summary>
@@ -111,7 +101,7 @@ public class MouseDragZoom(MouseButton button) : IUserActionResponse
     {
         rememberedLimits.Recall();
         ApplyToPlot(rememberedLimits.Plot, _mouseDownPixel, mouseUpAction.Pixel, keys);
-        _mouseDownPixel = Pixel.NaN;
+        _rememberedLimits = null;
         return ResponseInfo.Refresh;
     }
 

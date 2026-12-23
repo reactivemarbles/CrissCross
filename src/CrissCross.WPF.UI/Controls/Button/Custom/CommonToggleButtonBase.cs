@@ -1,10 +1,9 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
-using System.Windows.Markup;
 
 #if REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
@@ -78,25 +77,12 @@ public class CommonToggleButtonBase : System.Windows.Controls.Primitives.ToggleB
     /// <remarks>If the style loads, the button sets its content to "Checked" when it becomes checked.</remarks>
     protected CommonToggleButtonBase(string styleName)
     {
-        try
+        if (ControlStyle(styleName) is not { } style)
         {
-            var style = CommonToggleButtonBase.ControlStyle(styleName);
-            if (style is null)
-            {
-                return;
-            }
-
-            Style = style;
-        }
-        catch (Exception exception)
-        {
-            _ = System.Windows.MessageBox.Show(
-                exception.Message,
-                exception.TargetSite?.ToString(),
-                System.Windows.MessageBoxButton.OK,
-                MessageBoxImage.Hand);
+            return;
         }
 
+        Style = style;
         IsEnabledChanged += CommonButtonBase_IsEnabledChanged;
         Loaded += CommonToggleButtonBase_Loaded;
         Checked += static (sender, e) =>
@@ -173,28 +159,9 @@ public class CommonToggleButtonBase : System.Windows.Controls.Primitives.ToggleB
     /// <summary>Loads a toggle button style from an embedded XAML resource.</summary>
     /// <param name="styleName">The manifest resource name, without the .xaml extension.</param>
     /// <returns>The loaded style, or null if the resource is missing or cannot be loaded.</returns>
-    /// <remarks>If loading throws an exception, the method shows the error in a message box.</remarks>
-    protected static Style? ControlStyle(string styleName)
-    {
-        try
-        {
-            var manifestResourceStream = typeof(CommonToggleButtonBase).Module.Assembly.GetManifestResourceStream(
-                $"{styleName}.xaml");
-            if (manifestResourceStream is null)
-            {
-                return null;
-            }
-
-            var style = (Style)XamlReader.Load(manifestResourceStream);
-            manifestResourceStream.Close();
-            return style;
-        }
-        catch (Exception exception)
-        {
-            _ = System.Windows.MessageBox.Show(exception.ToString(), exception.TargetSite?.ToString());
-            return null;
-        }
-    }
+    /// <remarks>A style that cannot be read is written to the trace output.</remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    protected static Style? ControlStyle(string styleName) => EmbeddedButtonStyle.Load(styleName);
 
     /// <summary>Clears the focus outline after the base class handles focus loss.</summary>
     /// <param name="e">The routed event data for lost focus.</param>

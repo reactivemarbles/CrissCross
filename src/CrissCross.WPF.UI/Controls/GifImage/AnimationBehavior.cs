@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -161,7 +161,7 @@ public static class AnimationBehavior
     /// <exception cref="ArgumentNullException"><paramref name="obj"/> is null.</exception>
     public static bool GetAnimateInDesignMode(DependencyObject obj)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         return (bool)obj.GetValue(AnimateInDesignModeProperty);
     }
@@ -173,7 +173,7 @@ public static class AnimationBehavior
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public static Animator GetAnimator(DependencyObject obj)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         return (Animator)obj.GetValue(AnimatorProperty);
     }
@@ -185,7 +185,7 @@ public static class AnimationBehavior
     [AttachedPropertyBrowsableForType(typeof(System.Windows.Controls.Image))]
     public static bool GetAutoStart(DependencyObject obj)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         return (bool)obj.GetValue(AutoStartProperty);
     }
@@ -197,7 +197,7 @@ public static class AnimationBehavior
     [AttachedPropertyBrowsableForType(typeof(System.Windows.Controls.Image))]
     public static bool GetCacheFramesInMemory(DependencyObject element)
     {
-        ThrowHelper.ThrowIfNull(element, nameof(element));
+        ArgumentExceptionHelper.ThrowIfNull(element);
 
         return (bool)element.GetValue(CacheFramesInMemoryProperty);
     }
@@ -209,7 +209,7 @@ public static class AnimationBehavior
     [AttachedPropertyBrowsableForType(typeof(System.Windows.Controls.Image))]
     public static RepeatBehavior GetRepeatBehavior(DependencyObject obj)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         return (RepeatBehavior)obj.GetValue(RepeatBehaviorProperty);
     }
@@ -222,7 +222,7 @@ public static class AnimationBehavior
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public static Stream GetSourceStream(DependencyObject obj)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         return (Stream)obj.GetValue(SourceStreamProperty);
     }
@@ -234,7 +234,7 @@ public static class AnimationBehavior
     [AttachedPropertyBrowsableForType(typeof(System.Windows.Controls.Image))]
     public static Uri GetSourceUri(System.Windows.Controls.Image image)
     {
-        ThrowHelper.ThrowIfNull(image, nameof(image));
+        ArgumentExceptionHelper.ThrowIfNull(image);
 
         return (Uri)image.GetValue(SourceUriProperty);
     }
@@ -280,7 +280,7 @@ public static class AnimationBehavior
     /// <exception cref="ArgumentNullException"><paramref name="obj"/> is null.</exception>
     public static void SetAnimateInDesignMode(DependencyObject obj, bool value)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         obj.SetValue(AnimateInDesignModeProperty, value);
     }
@@ -291,7 +291,7 @@ public static class AnimationBehavior
     /// <exception cref="ArgumentNullException"><paramref name="obj"/> is null.</exception>
     public static void SetAutoStart(DependencyObject obj, bool value)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         obj.SetValue(AutoStartProperty, value);
     }
@@ -302,7 +302,7 @@ public static class AnimationBehavior
     /// <exception cref="ArgumentNullException"><paramref name="element"/> is null.</exception>
     public static void SetCacheFramesInMemory(DependencyObject element, bool value)
     {
-        ThrowHelper.ThrowIfNull(element, nameof(element));
+        ArgumentExceptionHelper.ThrowIfNull(element);
 
         element.SetValue(CacheFramesInMemoryProperty, value);
     }
@@ -317,7 +317,7 @@ public static class AnimationBehavior
     /// <exception cref="ArgumentNullException"><paramref name="obj"/> is null.</exception>
     public static void SetRepeatBehavior(DependencyObject obj, RepeatBehavior value)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         obj.SetValue(RepeatBehaviorProperty, value);
     }
@@ -328,7 +328,7 @@ public static class AnimationBehavior
     /// <exception cref="ArgumentNullException"><paramref name="obj"/> is null.</exception>
     public static void SetSourceStream(DependencyObject obj, Stream value)
     {
-        ThrowHelper.ThrowIfNull(obj, nameof(obj));
+        ArgumentExceptionHelper.ThrowIfNull(obj);
 
         obj.SetValue(SourceStreamProperty, value);
     }
@@ -345,7 +345,7 @@ public static class AnimationBehavior
             throw new ArgumentException("SourceUri can't be set directly. Use SourceStream instead.");
         }
 
-        ThrowHelper.ThrowIfNull(image, nameof(image));
+        ArgumentExceptionHelper.ThrowIfNull(image);
 
         image.SetValue(SourceUriProperty, value);
     }

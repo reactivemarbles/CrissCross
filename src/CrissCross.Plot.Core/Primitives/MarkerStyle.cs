@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -105,11 +105,13 @@ public class MarkerStyle : IHasLine, IHasFill, IHasOutline
     /// <summary>Gets or sets the obsolete fill-outline setting.</summary>
     [Obsolete("This property is obsolete. An outline will be drawn if OutlineWidth width is greater than 0.", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "The obsolete public property is retained for source and binary compatibility.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public bool FillOutline { get; set; }
 
     /// <summary>Gets or sets the obsolete marker outline style.</summary>
     [Obsolete("use OutlineWidth, OutlineColor, OutlineStyle, etc", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "The obsolete public property is retained for source and binary compatibility.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public LineStyle Outline { get => OutlineStyle; set => OutlineStyle = value; }
 
     /// <summary>Gets or sets the marker outline style.</summary>
@@ -127,6 +129,7 @@ public class MarkerStyle : IHasLine, IHasFill, IHasOutline
     /// <summary>Gets or sets the obsolete marker fill style.</summary>
     [Obsolete("use FillColor, FillHatchColor, FillHatch, or FillStyle", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "The obsolete public property is retained for source and binary compatibility.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public FillStyle Fill { get => FillStyle; set => FillStyle = value; }
 
     /// <summary>Renders this marker using a render pack.</summary>

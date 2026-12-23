@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia.Data;
@@ -27,8 +27,8 @@ internal static class SettingsBinding
     /// <exception cref="ArgumentException">The editor does not support the source type or property.</exception>
     internal static CompiledBindingExtension Create(object source, string property)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(property);
+        ArgumentExceptionHelper.ThrowIfNull(source);
+        ArgumentExceptionHelper.ThrowIfNull(property);
         return source switch
         {
             LiveChart chart => CreateChart(chart, property),

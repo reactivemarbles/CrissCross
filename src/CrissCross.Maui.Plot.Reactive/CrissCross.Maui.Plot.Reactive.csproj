@@ -30,5 +30,8 @@
     <Using Include="CrissCross.Plot.Plot" Alias="PlotModel" />
     <Compile Include="..\CrissCross.Maui.Plot\**\*.cs" Exclude="..\CrissCross.Maui.Plot\bin\**;..\CrissCross.Maui.Plot\obj\**" LinkBase="CrissCross.Maui.Plot" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CrissCross.Maui.Plot.Reactive.Tests" />
+  </ItemGroup>
   <Import Project="..\CrissCross.Plot.Shared\CrissCross.Plot.Shared.projitems" Label="Shared" />
 </Project>

@@ -94,7 +94,7 @@
                             HorizontalScrollBarVisibility="Auto"
                             VerticalScrollBarVisibility="Auto"
                             IsVisible="False">
-                            <controls:PagedDocumentPresenter Name="PART_PagedPresenter" />
+                            <controls:PagedDocumentPresenter Name="PART_PagedPresenter" SelectionBrush="{TemplateBinding SelectionBrush}" />
                         </controls:ScrollViewer>
                     </controls:Grid>
                 </controls:Border>

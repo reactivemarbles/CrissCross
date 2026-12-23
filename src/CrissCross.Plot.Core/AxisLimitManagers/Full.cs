@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.AxisLimitManagers;
 
@@ -34,14 +34,14 @@ public class Full : IAxisLimitManager
     /// <returns>The vertical range to display.</returns>
     public CoordinateRange GetRangeY(CoordinateRange viewRangeY, CoordinateRange dataRangeY)
     {
-        var topEdgeIsTooClose = viewRangeY.Max < dataRangeY.Max;
-        var topEdgeIsTooFar = viewRangeY.Max < dataRangeY.Max + dataRangeY.Span;
+        var topEdgeIsTooClose = viewRangeY.Max <= dataRangeY.Max;
+        var topEdgeIsTooFar = viewRangeY.Max > dataRangeY.Max + dataRangeY.Span;
         var verticalMaximum = (topEdgeIsTooClose || topEdgeIsTooFar)
             ? dataRangeY.Max + (dataRangeY.Span * ExpansionRatio)
             : viewRangeY.Max;
 
-        var bottomEdgeIsTooClose = viewRangeY.Min > dataRangeY.Min;
-        var bottomEdgeIsTooFar = viewRangeY.Min > dataRangeY.Min - dataRangeY.Span;
+        var bottomEdgeIsTooClose = viewRangeY.Min >= dataRangeY.Min;
+        var bottomEdgeIsTooFar = viewRangeY.Min < dataRangeY.Min - dataRangeY.Span;
         var replaceMin = bottomEdgeIsTooClose || bottomEdgeIsTooFar;
         var verticalMinimum = replaceMin
             ? dataRangeY.Min - (dataRangeY.Span * ExpansionRatio)

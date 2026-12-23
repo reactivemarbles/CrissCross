@@ -1,6 +1,9 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+using CrissCross.Plot.DataSources;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Plots OHLC data as candlestick symbols.</summary>
@@ -8,9 +11,6 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("CandlestickPlot: {IsVisible}")]
 public class CandlestickPlot(IOHLCSource data) : IPlottable
 {
-    /// <summary>The multiplier used to calculate half-widths.</summary>
-    private const double Half = 0.5;
-
     /// <summary>The default candle line width in pixels.</summary>
     private const float DefaultLineWidth = 2;
 
@@ -74,56 +74,19 @@ public class CandlestickPlot(IOHLCSource data) : IPlottable
 
     /// <summary>Gets the axis limits occupied by the candle data.</summary>
     /// <returns>The axis limits containing the candle data.</returns>
-    public AxisLimits GetAxisLimits()
-    {
-        var limits = Data.GetLimits(); // TODO: Data.GetSequentialLimits()
-
-        if (Sequential)
-        {
-            return new(
-                left: -Half,
-                right: Data.GetOHLCs().Count - 1 + Half,
-                bottom: limits.Bottom,
-                top: limits.Top);
-        }
-
-        var ohlcs = Data.GetOHLCs();
-        if (ohlcs.Count == 0)
-        {
-            return limits;
-        }
-
-        var left = ohlcs[0].DateTime.ToOADate() - (ohlcs[0].TimeSpan.TotalDays * Half);
-        var right = ohlcs[ohlcs.Count - 1].DateTime.ToOADate() + (ohlcs[ohlcs.Count - 1].TimeSpan.TotalDays * Half);
-
-        return new(left, right, limits.Bottom, limits.Top);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public AxisLimits GetAxisLimits() => Data.GetItemLimits(Sequential);
 
     /// <summary>Gets the price range visible on the x-axis.</summary>
-    /// <returns>The visible price range, or no limits when there is no OHLC data.</returns>
-    public CoordinateRange GetPriceRangeInView()
-    {
-        var ohlcs = Data.GetOHLCs();
-        if (ohlcs.Count == 0)
-        {
-            return CoordinateRange.NoLimits;
-        }
-
-        var minIndexInView = (int)NumericConversion.Clamp(Axes.XAxis.Min, 0, ohlcs.Count - 1);
-        var maxIndexInView = (int)NumericConversion.Clamp(Axes.XAxis.Max, 0, ohlcs.Count - 1);
-        return Data.GetPriceRange(minIndexInView, maxIndexInView);
-    }
+    /// <returns>The price range of the candles in view, or no limits when there are none.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public CoordinateRange GetPriceRangeInView() => Data.GetPriceRange(new(Axes.XAxis.Min, Axes.XAxis.Max), Sequential);
 
     /// <summary>Gets the OHLC value nearest to the specified x-coordinate.</summary>
     /// <param name="x">The x-coordinate to inspect.</param>
-    /// <returns>The matching index and OHLC value, or <see langword="null"/> when the index is outside the data.</returns>
-    public (int Index, OHLC Ohlc)? GetOhlcNearX(double x)
-    {
-        var ohlcIndex = (int)Math.Round(x);
-        return (ohlcIndex >= 0 && ohlcIndex < Data.Count)
-            ? (ohlcIndex, Data.GetOHLCs()[ohlcIndex])
-            : null;
-    }
+    /// <returns>The matching index and OHLC value, or <see langword="null"/> when the coordinate is outside the data.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public (int Index, OHLC Ohlc)? GetOhlcNearX(double x) => Data.GetNearestItem(x, Sequential);
 
     /// <summary>Renders the candle data.</summary>
     /// <param name="rp">The render context.</param>
@@ -148,23 +111,24 @@ public class CandlestickPlot(IOHLCSource data) : IPlottable
         var top = Axes.GetPixelY(ohlc.High);
         var bottom = Axes.GetPixelY(ohlc.Low);
 
-        (float center, float left, float right) = GetCandlePixelBounds(ohlc, index);
-        if (right < rp.DataRect.Left || left > rp.DataRect.Right)
+        var range = ohlc.GetItemRange(index, Sequential, SymbolWidth);
+        PixelRangeX horizontalRange = new(Axes.GetPixelX(range.Value1), Axes.GetPixelX(range.Value2));
+        if (horizontalRange.Right < rp.DataRect.Left || horizontalRange.Left > rp.DataRect.Right)
         {
             return;
         }
 
         var openY = Axes.GetPixelY(ohlc.Open);
         var closeY = Axes.GetPixelY(ohlc.Close);
+        var center = Axes.GetPixelX(range.Center);
         PixelLine verticalLine = new(center, top, center, bottom);
         Drawing.DrawLine(rp.Canvas, rp.Paint, verticalLine, lineStyle);
 
-        if (right - left <= 1)
+        if (horizontalRange.Span <= 1)
         {
             return;
         }
 
-        PixelRangeX horizontalRange = new(left, right);
         PixelRangeY verticalRange = new(Math.Min(openY, closeY), Math.Max(openY, closeY));
         PixelRect rect = new(horizontalRange, verticalRange);
         if (Math.Abs(openY - closeY) > PixelComparisonTolerance)
@@ -174,28 +138,5 @@ public class CandlestickPlot(IOHLCSource data) : IPlottable
         }
 
         lineStyle.Render(rp.Canvas, rect.BottomLine, rp.Paint);
-    }
-
-    /// <summary>Calculates the center and horizontal pixel bounds for a candle.</summary>
-    /// <param name="ohlc">The OHLC candle to measure.</param>
-    /// <param name="index">The sequential index of the candle.</param>
-    /// <returns>The center, left edge, and right edge in pixels.</returns>
-    private (float Center, float Left, float Right) GetCandlePixelBounds(OHLC ohlc, int index)
-    {
-        if (!Sequential)
-        {
-            var centerNumber = NumericConversion.ToNumber(ohlc.DateTime);
-            var halfWidthNumber = ohlc.TimeSpan.TotalDays * Half * SymbolWidth;
-            return (
-                Axes.GetPixelX(centerNumber),
-                Axes.GetPixelX(centerNumber - halfWidthNumber),
-                Axes.GetPixelX(centerNumber + halfWidthNumber));
-        }
-
-        var halfSymbolWidth = (float)SymbolWidth * (float)Half;
-        return (
-            Axes.GetPixelX(index),
-            Axes.GetPixelX(index - halfSymbolWidth),
-            Axes.GetPixelX(index + halfSymbolWidth));
     }
 }

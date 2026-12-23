@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -77,8 +77,8 @@ public static class ColorExtensions
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="factor"/> is greater than 100 or less than -100.</exception>
         public Color UpdateLuminance(float factor)
         {
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(factor, PercentFactorMaximum);
-            ArgumentOutOfRangeException.ThrowIfLessThan(factor, PercentFactorMinimum);
+            ArgumentOutOfRangeExceptionHelper.ThrowIfGreaterThan(factor, PercentFactorMaximum);
+            ArgumentOutOfRangeExceptionHelper.ThrowIfLessThan(factor, PercentFactorMinimum);
 
             var hsl = color.ToHsl();
             var newL = Math.Clamp(hsl.L + (factor / PercentDivisor), 0.0, 1.0);
@@ -91,8 +91,8 @@ public static class ColorExtensions
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="factor"/> is greater than 100 or less than -100.</exception>
         public Color UpdateSaturation(float factor)
         {
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(factor, PercentFactorMaximum);
-            ArgumentOutOfRangeException.ThrowIfLessThan(factor, PercentFactorMinimum);
+            ArgumentOutOfRangeExceptionHelper.ThrowIfGreaterThan(factor, PercentFactorMaximum);
+            ArgumentOutOfRangeExceptionHelper.ThrowIfLessThan(factor, PercentFactorMinimum);
 
             var hsl = color.ToHsl();
             var newS = Math.Clamp(hsl.S + (factor / PercentDivisor), 0.0, 1.0);
@@ -105,8 +105,8 @@ public static class ColorExtensions
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="factor"/> is greater than 100 or less than -100.</exception>
         public Color UpdateBrightness(float factor)
         {
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(factor, PercentFactorMaximum);
-            ArgumentOutOfRangeException.ThrowIfLessThan(factor, PercentFactorMinimum);
+            ArgumentOutOfRangeExceptionHelper.ThrowIfGreaterThan(factor, PercentFactorMaximum);
+            ArgumentOutOfRangeExceptionHelper.ThrowIfLessThan(factor, PercentFactorMinimum);
 
             var hsv = color.ToHsv();
             var newV = Math.Clamp(hsv.V + (factor / PercentDivisor), 0.0, 1.0);

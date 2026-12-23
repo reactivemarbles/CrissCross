@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia;
@@ -40,16 +40,20 @@ public class ColorSelector : TemplatedControl
     public static readonly StyledProperty<Color> HueColorProperty =
         AvaloniaProperty.Register<ColorSelector, Color>(nameof(HueColor), Colors.Red);
 
-    /// <summary>Initializes static members of the <see cref="ColorSelector"/> class. It updates the colors when hue, saturation, brightness or alpha change.</summary>
+    /// <summary>1 while the control is changing its own properties, and 0 otherwise.</summary>
+    private int _updating;
+
+    /// <summary>Initializes static members of the <see cref="ColorSelector"/> class. It keeps the colors in step with hue, saturation, brightness and alpha.</summary>
     static ColorSelector()
     {
+        _ = SelectedColorProperty.Changed.AddClassHandler<ColorSelector>(static (x, _) => x.UpdateFromColor());
         _ = HueProperty.Changed.AddClassHandler<ColorSelector>(static (x, _) => x.UpdateFromHsv());
         _ = SaturationProperty.Changed.AddClassHandler<ColorSelector>(static (x, _) => x.UpdateFromHsv());
         _ = BrightnessProperty.Changed.AddClassHandler<ColorSelector>(static (x, _) => x.UpdateFromHsv());
         _ = AlphaProperty.Changed.AddClassHandler<ColorSelector>(static (x, _) => x.UpdateFromHsv());
     }
 
-    /// <summary>Gets or sets the selected color. Setting it does not change the hue, saturation, brightness or alpha values.</summary>
+    /// <summary>Gets or sets the selected color. Setting it also sets the hue, saturation, brightness and alpha. A gray keeps the hue, and black keeps the saturation too.</summary>
     public Color SelectedColor
     {
         get => GetValue(SelectedColorProperty);
@@ -91,57 +95,55 @@ public class ColorSelector : TemplatedControl
         set => SetValue(HueColorProperty, value);
     }
 
-    /// <summary>Converts hue, saturation and value to an opaque red, green and blue color.</summary>
-    /// <param name="h">The hue in degrees, from 0 to 360.</param>
-    /// <param name="s">The saturation, from 0 to 1.</param>
-    /// <param name="v">The value, or brightness, from 0 to 1.</param>
-    /// <returns>The opaque color.</returns>
-    private static Color HsvToRgb(double h, double s, double v)
-    {
-        const int redHueSector = 0;
-        const int yellowHueSector = 1;
-        const int greenHueSector = 2;
-        const int cyanHueSector = 3;
-        const int blueHueSector = 4;
-        const int hueSectorCount = 6;
-        const double hueDegreesPerSector = 60.0;
-        const double byteChannelScale = byte.MaxValue;
-
-        var hi = (int)(h / hueDegreesPerSector) % hueSectorCount;
-        var f = (h / hueDegreesPerSector) - Math.Floor(h / hueDegreesPerSector);
-        var p = v * (1 - s);
-        var q = v * (1 - (f * s));
-        var t = v * (1 - ((1 - f) * s));
-
-        var (r, g, b) = hi switch
-        {
-            redHueSector => (v, t, p),
-            yellowHueSector => (q, v, p),
-            greenHueSector => (p, v, t),
-            cyanHueSector => (p, q, v),
-            blueHueSector => (t, p, v),
-            _ => (v, p, q),
-        };
-
-        return Color.FromRgb((byte)(r * byteChannelScale), (byte)(g * byteChannelScale), (byte)(b * byteChannelScale));
-    }
-
-    /// <summary>Converts hue, saturation, value and alpha to a color.</summary>
-    /// <param name="h">The hue in degrees, from 0 to 360.</param>
-    /// <param name="s">The saturation, from 0 to 1.</param>
-    /// <param name="v">The value, or brightness, from 0 to 1.</param>
-    /// <param name="a">The alpha, from 0 (transparent) to 1 (opaque).</param>
-    /// <returns>The color including its alpha.</returns>
-    private static Color HsvToRgba(double h, double s, double v, double a)
-    {
-        var rgb = HsvToRgb(h, s, v);
-        return Color.FromArgb((byte)(a * byte.MaxValue), rgb.R, rgb.G, rgb.B);
-    }
-
     /// <summary>Recalculates <see cref="HueColor"/> and <see cref="SelectedColor"/> from the hue, saturation, brightness and alpha.</summary>
     private void UpdateFromHsv()
     {
-        HueColor = HsvToRgb(Hue, 1.0, 1.0);
-        SelectedColor = HsvToRgba(Hue, Saturation, Brightness, Alpha);
+        if (Interlocked.Exchange(ref _updating, 1) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            SetCurrentValue(SelectedColorProperty, new HsvColor(Alpha, Hue, Saturation, Brightness).ToRgb());
+            SetCurrentValue(HueColorProperty, new HsvColor(1, Hue, 1, 1).ToRgb());
+        }
+        finally
+        {
+            Volatile.Write(ref _updating, 0);
+        }
+    }
+
+    /// <summary>Recalculates the hue, saturation, brightness and alpha from <see cref="SelectedColor"/>.</summary>
+    private void UpdateFromColor()
+    {
+        if (Interlocked.Exchange(ref _updating, 1) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var color = SelectedColor.ToHsv();
+
+            // Black has no saturation and gray has no hue, so those keep the values the user chose.
+            if (color.V > 0)
+            {
+                SetCurrentValue(SaturationProperty, color.S);
+            }
+
+            if (color.V > 0 && color.S > 0)
+            {
+                SetCurrentValue(HueProperty, color.H);
+            }
+
+            SetCurrentValue(BrightnessProperty, color.V);
+            SetCurrentValue(AlphaProperty, color.A);
+            SetCurrentValue(HueColorProperty, new HsvColor(1, Hue, 1, 1).ToRgb());
+        }
+        finally
+        {
+            Volatile.Write(ref _updating, 0);
+        }
     }
 }

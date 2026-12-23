@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Generic;
@@ -79,16 +79,19 @@ public class Bar : IHasFill, IHasLine
     /// <summary>Gets or sets the obsolete border color; use <see cref="LineColor"/> instead.</summary>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "Retained as an obsolete public member for binary and source compatibility with the existing API.")]
     [Obsolete("use LineColor", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public Color BorderColor { get; set; }
 
     /// <summary>Gets or sets the obsolete border line width; use <see cref="LineWidth"/> instead.</summary>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "Retained as an obsolete public member for binary and source compatibility with the existing API.")]
     [Obsolete("use LineWidth", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public float BorderLineWidth { get; set; } = 1;
 
     /// <summary>Gets or sets the obsolete error line width; use <see cref="LineWidth"/> instead.</summary>
     [SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "Retained as an obsolete public member for binary and source compatibility with the existing API.")]
     [Obsolete("use LineWidth", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public float ErrorLineWidth { get; set; }
 
     // TODO: something like ErrorInDirectionOfValue?

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="ReactiveUI" />
+    <PackageReference Include="ReactiveUI.Core" />
+    <ProjectReference Include="..\..\CrissCross.Avalonia\CrissCross.Avalonia.csproj" />
+    <ProjectReference Include="..\..\CrissCross.Avalonia.UI\CrissCross.Avalonia.UI.csproj" />
+    <ProjectReference Include="..\..\examples\CrissCross.Avalonia.UI.Gallery\CrissCross.Avalonia.UI.Gallery.csproj" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+
+</Project>

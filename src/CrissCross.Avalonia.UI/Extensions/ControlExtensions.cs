@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia;
@@ -24,8 +24,8 @@ public static class ControlExtensions
         /// <returns>The parent of the specified type, or null if not found.</returns>
         public Control? FindParent(Type controlType)
         {
-            ArgumentNullException.ThrowIfNull(control);
-            ArgumentNullException.ThrowIfNull(controlType);
+            ArgumentExceptionHelper.ThrowIfNull(control);
+            ArgumentExceptionHelper.ThrowIfNull(controlType);
 
             var parent = control.Parent;
             while (parent is not null)
@@ -46,8 +46,8 @@ public static class ControlExtensions
         /// <returns>The child of the specified type, or null if not found.</returns>
         public Control? FindChild(Type controlType)
         {
-            ArgumentNullException.ThrowIfNull(control);
-            ArgumentNullException.ThrowIfNull(controlType);
+            ArgumentExceptionHelper.ThrowIfNull(control);
+            ArgumentExceptionHelper.ThrowIfNull(controlType);
 
             if (control is not Panel panel)
             {
@@ -80,7 +80,7 @@ public static class ControlExtensions
         /// <returns>The bounds in screen coordinates.</returns>
         public Rect GetBoundsRelativeToRoot()
         {
-            ArgumentNullException.ThrowIfNull(control);
+            ArgumentExceptionHelper.ThrowIfNull(control);
 
             Visual? root = null;
             foreach (var visual in control.GetSelfAndVisualAncestors())

@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -9,11 +9,25 @@ namespace CrissCross.Plot;
 /// Logic that manages a collection of subplots with logic that can perform
 /// custom actions when subplots are added or removed.
 /// </summary>
+/// <remarks>Plots can be added and removed while another thread draws. A drawing keeps the plots it started with.</remarks>
 [System.Diagnostics.DebuggerDisplay("SubplotCollection: {Count}")]
 public class SubplotCollection
 {
-    /// <summary>The plots managed by this collection.</summary>
-    private readonly List<Plot> _plots = [];
+    /// <summary>Makes sure two edits at the same time are both kept.</summary>
+    private readonly Lock _gate = new();
+
+    /// <summary>The plots managed by this collection. An edit replaces the list, so readers need no lock.</summary>
+    private volatile List<Plot> _plots;
+
+    /// <summary>Initializes a new instance of the <see cref="SubplotCollection"/> class with no plots.</summary>
+    public SubplotCollection()
+        : this([])
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="SubplotCollection"/> class.</summary>
+    /// <param name="plots">The plots to hold. The list must not change afterwards.</param>
+    private SubplotCollection(List<Plot> plots) => _plots = plots;
 
     /// <summary>Gets or sets the action invoked after a plot is added.</summary>
     public Action<List<Plot>> PlotAddedAction { get; set; } = CopyStyleOntoLastPlot;
@@ -33,25 +47,42 @@ public class SubplotCollection
     /// <param name="plot">The plot to add.</param>
     public void Add(Plot plot)
     {
-        _plots.Add(plot);
-
-        if (_plots.Count > 0)
+        List<Plot> plots;
+        lock (_gate)
         {
-            plot.PlotControl = _plots[0].PlotControl;
+            plots = [.. _plots, plot];
+            plot.PlotControl = plots[0].PlotControl;
+            _plots = plots;
         }
 
-        PlotAddedAction.Invoke(_plots);
+        PlotAddedAction.Invoke(plots);
     }
 
     /// <summary>Removes the specified plot from the collection.</summary>
     /// <param name="plot">The plot to remove.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void Remove(Plot plot) => _plots.Remove(plot);
+    public void Remove(Plot plot)
+    {
+        lock (_gate)
+        {
+            List<Plot> plots = [.. _plots];
+            if (plots.Remove(plot))
+            {
+                _plots = plots;
+            }
+        }
+    }
 
     /// <summary>Removes the plot at the specified index.</summary>
     /// <param name="index">The zero-based index of the plot to remove.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void RemoveAt(int index) => _plots.RemoveAt(index);
+    public void RemoveAt(int index)
+    {
+        lock (_gate)
+        {
+            List<Plot> plots = [.. _plots];
+            plots.RemoveAt(index);
+            _plots = plots;
+        }
+    }
 
     /// <summary>Gets the plot at the specified index.</summary>
     /// <param name="index">The zero-based index of the plot to retrieve.</param>
@@ -62,4 +93,8 @@ public class SubplotCollection
     /// <summary>Gets a copy of the plots in the collection.</summary>
     /// <returns>An array containing the plots.</returns>
     public Plot[] GetPlots() => [.. _plots];
+
+    /// <summary>Gets a collection that keeps the current plots when this one changes, so one drawing sees one set of plots.</summary>
+    /// <returns>The current plots.</returns>
+    internal SubplotCollection Freeze() => new(_plots);
 }

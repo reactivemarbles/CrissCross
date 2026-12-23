@@ -1,7 +1,8 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -29,6 +30,7 @@ public partial class NavigationShell
     : Shell,
         ISetNavigation,
         IResolvedViewModelRoutedViewHost,
+        IRoutedNavigationSurface,
         IUseNavigation,
         IDisposable
 {
@@ -55,38 +57,11 @@ public partial class NavigationShell
         typeof(NavigationShell),
         true);
 
-    /// <summary>Offset from the current navigation stack count to the previous view model entry.</summary>
-    private const int PreviousViewModelStackOffset = 2;
-
-    /// <summary>Sends each new back navigation state to subscribers of <see cref="CanNavigateBackObservable"/>.</summary>
-    private readonly Signal<bool?> _canNavigateBackSubject = new();
-
-    /// <summary>Stores resolved views in the same order as the view model navigation stack.</summary>
-    private readonly List<IViewFor?> _navigationViews = [];
+    /// <summary>Remembers which page types ask for no animation.</summary>
+    private static readonly ConcurrentDictionary<Type, bool> _disabledAnimations = new();
 
     /// <summary>Stores event and routed navigation subscriptions created by this shell.</summary>
     private readonly List<IDisposable> _subscriptions = [];
-
-    /// <summary>Source of the <see cref="CurrentViewModel"/> observable.</summary>
-    private readonly Signal<INotifiyRoutableViewModel> _currentViewModel = new();
-
-    /// <summary>The view model that the shell most recently recorded as active.</summary>
-    private IRxObject? _activeViewModel;
-
-    /// <summary>The view chosen by the most recent navigation request.</summary>
-    private IViewFor? _currentView;
-
-    /// <summary>The view that was current before the most recent navigation request.</summary>
-    private IViewFor? _lastView;
-
-    /// <summary>Whether the navigation in progress goes back.</summary>
-    private bool _navigateBack;
-
-    /// <summary>Records that a caller asked to reset the history.</summary>
-    private bool _resetStack;
-
-    /// <summary>The view model that the most recent navigation request targets.</summary>
-    private IRxObject? _toViewModel;
 
     /// <summary>Whether a caller has asked this shell to navigate.</summary>
     private bool _userInstigated;
@@ -99,42 +74,7 @@ public partial class NavigationShell
 
     /// <summary>Initializes a new instance of the <see cref="NavigationShell"/> class.
     /// It gets the view locator from the application locator and starts to watch for view model changes.</summary>
-    public NavigationShell()
-    {
-        ViewLocator = AppLocator.Current.GetService<IViewLocator>();
-        _subscriptions.Add(CurrentViewModel
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(vm =>
-            {
-                if (vm is IRxObject rxo && _userInstigated)
-                {
-                    _activeViewModel = rxo;
-                    if (!_navigateBack)
-                    {
-                        NavigationStack.Add(_activeViewModel?.GetType());
-                        _navigationViews.Add(_currentView);
-                    }
-                    else if (NavigationStack?.Count > 1)
-                    {
-                        NavigationStack.RemoveAt(NavigationStack.Count - 1);
-                        if (_navigationViews.Count > 1)
-                        {
-                            _navigationViews.RemoveAt(_navigationViews.Count - 1);
-                        }
-                    }
-                }
-
-                if (_currentView is not null)
-                {
-                    _ = GotoPageAsync();
-                }
-
-                _navigateBack = false;
-
-                CanNavigateBack = NavigationStack?.Count > 1;
-                _canNavigateBackSubject.OnNext(CanNavigateBack);
-            }));
-    }
+    public NavigationShell() => ViewLocator = AppLocator.Current.GetService<IViewLocator>();
 
     /// <summary>Gets or sets a value indicating whether the history holds an earlier view model to go back to.</summary>
     /// <value><c>true</c> if the shell can navigate back; otherwise, <c>false</c>. The shell updates the value after navigation.</value>
@@ -148,13 +88,13 @@ public partial class NavigationShell
     /// <value>
     /// An observable that sends the value of <see cref="CanNavigateBack"/> after each update by the shell.
     /// </value>
-    public IObservable<bool?> CanNavigateBackObservable => _canNavigateBackSubject;
+    public IObservable<bool?> CanNavigateBackObservable => Engine.CanNavigateBackObservable;
 
     /// <summary>Gets an observable that reports the current view model.</summary>
     /// <value>
     /// An observable of view models. The shell updates its history and shows the page when this observable sends a value.
     /// </value>
-    public IObservable<INotifiyRoutableViewModel> CurrentViewModel => _currentViewModel.Publish().RefCount();
+    public IObservable<INotifiyRoutableViewModel> CurrentViewModel => Engine.CurrentViewModel;
 
     /// <summary>Gets or sets the name of the navigation host.</summary>
     /// <value>
@@ -191,7 +131,7 @@ public partial class NavigationShell
     /// <value>
     /// The view model types, oldest first. The last entry is the most recent.
     /// </value>
-    public ObservableCollection<Type?> NavigationStack { get; } = [];
+    public ObservableCollection<Type?> NavigationStack => Engine.NavigationStack;
 
     /// <summary>Gets a value indicating whether the shell still needs its navigation setup.</summary>
     /// <value>
@@ -205,12 +145,15 @@ public partial class NavigationShell
     /// </value>
     public IViewLocator? ViewLocator { get; set; }
 
+    /// <inheritdoc/>
+    bool IRoutedNavigationSurface.HasContent => CurrentPage is not null;
+
+    /// <summary>Gets the engine that runs navigation for this host.</summary>
+    private RoutedNavigationEngine Engine => field ??= new(this, this);
+
     /// <summary>Removes every entry from the navigation history and the stored views.</summary>
-    public void ClearHistory()
-    {
-        NavigationStack.Clear();
-        _navigationViews.Clear();
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void ClearHistory() => Engine.ClearHistory();
 
     /// <summary>Navigates a view model instance whose type is known at compile time.</summary>
     /// <typeparam name="T">The view model type.</typeparam>
@@ -220,21 +163,20 @@ public partial class NavigationShell
     /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Navigate<T>(T viewModel, string? contract, object? parameter)
-        where T : class, IRxObject => InternalNavigateTyped(viewModel, contract, parameter);
+        where T : class, IRxObject =>
+        Engine.Navigate(viewModel, viewModel is null ? ViewLocator?.ResolveView<T>(contract) : ViewLocator?.ResolveView<T>(viewModel, contract), parameter, resetHistory: false);
 
     /// <summary>Navigates a view model instance whose view is found from its runtime type.</summary>
     /// <param name="viewModel">The view model to show.</param>
     /// <param name="contract">A name that selects one of several views for the view model. Null selects the default view.</param>
     /// <param name="parameter">Extra data passed with the navigation events. It may be null.</param>
     /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
-#if NET8_0_OR_GREATER
     [RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
     [RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
-#endif
-    public void Navigate(IRxObject viewModel, string? contract, object? parameter) =>
-        InternalNavigate(viewModel, contract, parameter);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Navigate(IRxObject viewModel, string? contract, object? parameter) => Engine.Navigate(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: false);
 
     /// <summary>Navigates to a view model and view that are already resolved. The view receives the view model.</summary>
     /// <param name="resolution">The view model, view and navigation parameter to use.</param>
@@ -242,8 +184,8 @@ public partial class NavigationShell
     /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
     public void Navigate(NavigationResolution resolution)
     {
-        ThrowHelper.ThrowIfNull(resolution, nameof(resolution));
-        InternalNavigate(resolution.ViewModel, resolution.View, resolution.Parameter);
+        ArgumentExceptionHelper.ThrowIfNull(resolution);
+        Engine.Navigate(resolution.ViewModel, resolution.View, resolution.Parameter, resetHistory: false);
     }
 
     /// <summary>Navigates a view model instance whose type is known at compile time and asks for a history reset.</summary>
@@ -252,29 +194,23 @@ public partial class NavigationShell
     /// <param name="contract">A name that selects one of several views for the view model. Null selects the default view.</param>
     /// <param name="parameter">Extra data passed with the navigation events. It may be null.</param>
     /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void NavigateAndReset<T>(T viewModel, string? contract, object? parameter)
-        where T : class, IRxObject
-    {
-        _resetStack = true;
-        InternalNavigateTyped(viewModel, contract, parameter);
-    }
+        where T : class, IRxObject =>
+        Engine.Navigate(viewModel, viewModel is null ? ViewLocator?.ResolveView<T>(contract) : ViewLocator?.ResolveView<T>(viewModel, contract), parameter, resetHistory: true);
 
     /// <summary>Navigates a view model instance, found by its runtime type, and asks for a history reset.</summary>
     /// <param name="viewModel">The view model to show.</param>
     /// <param name="contract">A name that selects one of several views for the view model. Null selects the default view.</param>
     /// <param name="parameter">Extra data passed with the navigation events. It may be null.</param>
     /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
-#if NET8_0_OR_GREATER
     [RequiresDynamicCode(
         "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
     [RequiresUnreferencedCode(
         "Resolving a view from a runtime view model instance may require members removed by trimming.")]
-#endif
-    public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter)
-    {
-        _resetStack = true;
-        InternalNavigate(viewModel, contract, parameter);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void NavigateAndReset(IRxObject viewModel, string? contract, object? parameter) =>
+        Engine.Navigate(viewModel, ViewLocator?.ResolveViewUnsafe(viewModel, contract), parameter, resetHistory: true);
 
     /// <summary>Navigates to a view model and view that are already resolved, and asks for a history reset.</summary>
     /// <param name="resolution">The view model, view and navigation parameter to use.</param>
@@ -282,9 +218,8 @@ public partial class NavigationShell
     /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
     public void NavigateAndReset(NavigationResolution resolution)
     {
-        ThrowHelper.ThrowIfNull(resolution, nameof(resolution));
-        _resetStack = true;
-        InternalNavigate(resolution.ViewModel, resolution.View, resolution.Parameter);
+        ArgumentExceptionHelper.ThrowIfNull(resolution);
+        Engine.Navigate(resolution.ViewModel, resolution.View, resolution.Parameter, resetHistory: true);
     }
 
     /// <summary>Navigates back to the previous view model in the history.</summary>
@@ -294,61 +229,30 @@ public partial class NavigationShell
     /// the method returns the target of the most recent request, which may be null.
     /// </returns>
     /// <exception cref="KeyNotFoundException">No navigating signal is registered for <see cref="Name"/>, and the view does not handle navigating itself.</exception>
-    public IRxObject? NavigateBack(object? parameter = null)
-    {
-        if (NavigateBackIsEnabled == true && CanNavigateBack == true && NavigationStack.Count > 1)
-        {
-            _userInstigated = true;
-            _navigateBack = true;
-            var vm = AppLocator.Current.GetService(NavigationStack[NavigationStack.Count - PreviousViewModelStackOffset]);
-            _toViewModel = vm as IRxObject;
-
-            var ea = new ViewModelNavigatingEventArgs(
-                _activeViewModel,
-                _toViewModel,
-                NavigationType.Back,
-                _lastView,
-                Name,
-                parameter);
-            if (_currentView is INotifiyNavigation { ISetupNavigating: true })
-            {
-                ViewModelRoutedViewHostMixins.SetWhenNavigating.OnNext(ea);
-            }
-            else
-            {
-                ViewModelRoutedViewHostMixins.ResultNavigating[Name].OnNext(ea);
-            }
-        }
-
-        CanNavigateBack = NavigationStack.Count > 1;
-        _canNavigateBackSubject.OnNext(CanNavigateBack);
-        return _toViewModel;
-    }
+    public IRxObject? NavigateBack(object? parameter = null) =>
+        Engine.NavigateBack(parameter) ?? Engine.RequestedViewModel;
 
     /// <summary>Shows the current view if no page is shown. When back navigation is disabled, it also keeps only the latest history entry.</summary>
-    public void Refresh()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Refresh() => Engine.Refresh();
+
+    /// <inheritdoc/>
+    void IRoutedNavigationSurface.Show(IViewFor view, NavigationType navigationType)
     {
-        // Keep existing view
-        if (CurrentPage is null && _currentView is not null)
-        {
-            _ = GotoPageAsync();
-        }
-
-        if (NavigateBackIsEnabled != false)
-        {
-            return;
-        }
-
-        // cleanup while Navigation Back is disabled
-        while (NavigationStack.Count > 1)
-        {
-            NavigationStack.RemoveAt(0);
-            if (_navigationViews.Count > 1)
-            {
-                _navigationViews.RemoveAt(0);
-            }
-        }
+        _userInstigated = true;
+        _ = GotoPageAsync(view, navigationType);
     }
+
+    /// <inheritdoc/>
+    void IRoutedNavigationSurface.UpdateBackState(bool hasPreviousEntry) => CanNavigateBack = hasPreviousEntry;
+
+    /// <inheritdoc/>
+    IRxObject? IRoutedNavigationSurface.ResolveBackViewModel(Type? viewModelType, IRxObject? recorded) =>
+        AppLocator.Current.GetService(viewModelType) as IRxObject ?? recorded;
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    IViewFor? IRoutedNavigationSurface.ResolveBackView(IRxObject viewModel, IViewFor? recorded) => recorded;
 
     /// <summary>Removes this shell from the navigation hosts and releases its subscriptions.</summary>
     public void Dispose()
@@ -376,16 +280,13 @@ public partial class NavigationShell
             return;
         }
 
-        UnregisterNavigationHost();
-
         foreach (var subscription in _subscriptions)
         {
             subscription.Dispose();
         }
 
         _subscriptions.Clear();
-        _canNavigateBackSubject.Dispose();
-        _currentViewModel.Dispose();
+        Engine.Dispose();
     }
 
     /// <summary>Registers a shell as a navigation host after its name changes.</summary>
@@ -400,10 +301,16 @@ public partial class NavigationShell
         ns.SetMainNavigationHost(ns);
     }
 
+    /// <summary>Checks whether a page asks for no animation. Each page type is inspected once.</summary>
+    /// <param name="pageType">The page type.</param>
+    /// <returns>Whether this page or a base page requests navigation without animation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool HasDisabledAnimation(Type pageType) => _disabledAnimations.GetOrAdd(pageType, FindDisabledAnimation);
+
     /// <summary>Recognizes local and legacy animation markers without constructing external attributes.</summary>
     /// <param name="pageType">The page type to inspect.</param>
     /// <returns>Whether this page or a base page requests navigation without animation.</returns>
-    private static bool HasDisabledAnimation(Type pageType)
+    private static bool FindDisabledAnimation(Type pageType)
     {
         for (Type? type = pageType; type is not null; type = type.BaseType)
         {
@@ -421,51 +328,24 @@ public partial class NavigationShell
         return false;
     }
 
-    /// <summary>Removes shared navigation registrations that still point to this shell.</summary>
-    private void UnregisterNavigationHost()
-    {
-        var hostNames = new List<string>();
-        foreach (var pair in ViewModelRoutedViewHostMixins.NavigationHost)
-        {
-            if (ReferenceEquals(pair.Value, this))
-            {
-                hostNames.Add(pair.Key);
-            }
-        }
-
-        foreach (var hostName in hostNames)
-        {
-            _ = ViewModelRoutedViewHostMixins.NavigationHost.Remove(hostName);
-            if (ViewModelRoutedViewHostMixins.CurrentViewDisposable.Remove(hostName, out var disposable))
-            {
-                disposable.Dispose();
-            }
-
-            if (ViewModelRoutedViewHostMixins.ResultNavigating.Remove(hostName, out var resultNavigating))
-            {
-                resultNavigating.Dispose();
-            }
-
-            _ = ViewModelRoutedViewHostMixins.WhenSetupSubjects.Remove(hostName);
-        }
-    }
-
     /// <summary>Shows the current view as a page by popping to the root, popping, or pushing, then assigns the active view model.</summary>
+    /// <param name="view">The view to show.</param>
+    /// <param name="navigationType">Whether to push or pop.</param>
     /// <returns>A task that completes when navigation finishes.</returns>
-    private async Task GotoPageAsync()
+    private async Task GotoPageAsync(IViewFor view, NavigationType navigationType)
     {
-        var page = ToPage(_currentView!);
-        var animated = true;
-        if (HasDisabledAnimation(page!.GetType()))
+        if (ToPage(view) is not { } page)
         {
-            animated = false;
+            return;
         }
+
+        var animated = !HasDisabledAnimation(page.GetType());
 
         if (NavigationStack.Count == 1)
         {
             await Navigation.PopToRootAsync(animated);
         }
-        else if (_navigateBack)
+        else if (navigationType == NavigationType.Back)
         {
             await Navigation.PopAsync(animated);
         }
@@ -476,113 +356,13 @@ public partial class NavigationShell
 
         if (
             CurrentPage is not IViewFor p
-            || _activeViewModel is null
-            || p.ViewModel?.GetType() != _activeViewModel.GetType())
+            || Engine.ActiveViewModel is not { } active
+            || p.ViewModel?.GetType() != active.GetType())
         {
             return;
         }
 
         // don't replace view model if vm is null or an incompatible type.
-        p.ViewModel = _activeViewModel;
-    }
-
-    /// <summary>Runs typed navigation for a supplied view model instance.</summary>
-    /// <typeparam name="T">The view model type.</typeparam>
-    /// <param name="viewModel">The view model to show. When it is null, the view is found from the type alone.</param>
-    /// <param name="contract">The optional navigation contract.</param>
-    /// <param name="parameter">The optional navigation parameter.</param>
-    private void InternalNavigateTyped<T>(T? viewModel, string? contract, object? parameter)
-        where T : class, IRxObject
-    {
-        _userInstigated = true;
-        _toViewModel = viewModel;
-        _lastView = _currentView;
-
-        _currentView = viewModel is null
-            ? ViewLocator?.ResolveView<T>(contract)
-            : ViewLocator?.ResolveView<T>(viewModel, contract);
-        if (_currentView is not null)
-        {
-            _currentView.ViewModel = _toViewModel;
-        }
-
-        var ea = new ViewModelNavigatingEventArgs(
-            _activeViewModel,
-            _toViewModel,
-            NavigationType.New,
-            _currentView,
-            Name,
-            parameter);
-        if (_currentView is INotifiyNavigation { ISetupNavigating: true })
-        {
-            ViewModelRoutedViewHostMixins.SetWhenNavigating.OnNext(ea);
-        }
-        else
-        {
-            ViewModelRoutedViewHostMixins.ResultNavigating[Name].OnNext(ea);
-        }
-    }
-
-    /// <summary>Resolves a view from the runtime type of the view model and raises the navigating event.</summary>
-    /// <param name="viewModel">The view model to show.</param>
-    /// <param name="contract">The optional navigation contract.</param>
-    /// <param name="parameter">The optional navigation parameter.</param>
-    [RequiresDynamicCode(
-        "Resolving a view from a runtime view model instance requires ReactiveUI runtime type inspection.")]
-    [RequiresUnreferencedCode(
-        "Resolving a view from a runtime view model instance may require members removed by trimming.")]
-    private void InternalNavigate(IRxObject viewModel, string? contract, object? parameter)
-    {
-        _userInstigated = true;
-        _toViewModel = viewModel;
-        _lastView = _currentView;
-
-        // NOTE: This gets a new instance of the View
-        _currentView = ViewLocator?.ResolveView(_toViewModel, contract);
-
-        var ea = new ViewModelNavigatingEventArgs(
-            _activeViewModel,
-            _toViewModel,
-            NavigationType.New,
-            _currentView,
-            Name,
-            parameter);
-        if (_currentView is INotifiyNavigation { ISetupNavigating: true })
-        {
-            ViewModelRoutedViewHostMixins.SetWhenNavigating.OnNext(ea);
-        }
-        else
-        {
-            ViewModelRoutedViewHostMixins.ResultNavigating[Name].OnNext(ea);
-        }
-    }
-
-    /// <summary>Raises the navigating event for a view model and view that are already resolved.</summary>
-    /// <param name="viewModel">The view model to show.</param>
-    /// <param name="view">The resolved view, which receives the view model.</param>
-    /// <param name="parameter">The navigation parameter.</param>
-    private void InternalNavigate(IRxObject viewModel, IViewFor view, object? parameter)
-    {
-        _userInstigated = true;
-        _toViewModel = viewModel;
-        _lastView = _currentView;
-        _currentView = view;
-        _currentView.ViewModel = viewModel;
-
-        var ea = new ViewModelNavigatingEventArgs(
-            _activeViewModel,
-            _toViewModel,
-            NavigationType.New,
-            _currentView,
-            Name,
-            parameter);
-        if (_currentView is INotifiyNavigation { ISetupNavigating: true })
-        {
-            ViewModelRoutedViewHostMixins.SetWhenNavigating.OnNext(ea);
-        }
-        else
-        {
-            ViewModelRoutedViewHostMixins.ResultNavigating[Name].OnNext(ea);
-        }
+        p.ViewModel = active;
     }
 }

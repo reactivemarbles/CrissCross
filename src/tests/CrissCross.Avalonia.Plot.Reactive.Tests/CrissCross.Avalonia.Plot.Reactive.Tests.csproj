@@ -10,6 +10,10 @@
     <Compile Include="..\CrissCross.Avalonia.Plot.Tests\*.cs" Link="%(Filename)%(Extension)" />
     <ProjectReference Include="..\..\CrissCross.Avalonia.Plot.Reactive\CrissCross.Avalonia.Plot.Reactive.csproj" />
     <PackageReference Include="Avalonia.Headless" />
+    <Compile Include="..\CrissCross.Plot.Shared.Tests\*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <Using Include="CrissCross.Reactive.Avalonia.Plot" />
+    <Using Include="CrissCross.Avalonia.Plot.Tests" />
+    <Using Include="CrissCross.Reactive.Avalonia.Plot.AvaPlot" Alias="PlotControl" />
     <Using Include="ReactiveUI.Reactive" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />

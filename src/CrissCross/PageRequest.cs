@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Generic;
@@ -15,13 +15,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("PageRequest: {PageIndex}")]
 public sealed class PageRequest
 {
-    /// <summary>Formats the page request display text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat DisplayTextFormat = System.Text.CompositeFormat.Parse("Page {0}, {1} per page");
-#else
-    private const string DisplayTextFormat = "Page {0}, {1} per page";
-#endif
-
     /// <inheritdoc />
     public PageRequest(int pageIndex, int pageSize)
         : this(pageIndex, pageSize, null, false, null) { }
@@ -84,7 +77,7 @@ public sealed class PageRequest
 
     /// <summary>Gets compact user-facing request text for diagnostics.</summary>
     public string DisplayText =>
-        string.Format(CultureInfo.InvariantCulture, DisplayTextFormat, (long)PageIndex + 1, PageSize);
+        string.Create(CultureInfo.InvariantCulture, $"Page {(long)PageIndex + 1}, {PageSize} per page");
 
     /// <summary>Creates the stable key for a filter snapshot.</summary>
     /// <param name="filters">The filters to include.</param>
@@ -104,7 +97,8 @@ public sealed class PageRequest
                 _ = builder.Append('|');
             }
 
-            _ = builder.Append(filters[index].Key);
+            var filter = filters[index];
+            _ = builder.Append(CultureInfo.InvariantCulture, $"{filter.Field}:{filter.Operator}:{filter.Value}");
         }
 
         return builder.ToString();

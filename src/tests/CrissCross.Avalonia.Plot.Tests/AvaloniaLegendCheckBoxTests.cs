@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia;
@@ -49,6 +49,9 @@ public sealed class AvaloniaLegendCheckBoxTests
             try
             {
                 chart.ReactivePlotSources = [ReactivePlotSource.FromStatic(PlotSeriesData.Numeric("Legend series", 0, [0D], [1D]), PlotType.Scatter, new() { Color = "Red" })];
+
+                // A legend creates its controls when it is first shown. Hiding this one keeps the order the same on every platform.
+                chart.RightLegendViewer.IsVisible = false;
                 window.Show();
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
@@ -57,8 +60,11 @@ public sealed class AvaloniaLegendCheckBoxTests
                 settings.Color = "Red";
                 settings.ColorText = "White";
                 settings.IsChecked = true;
-                var top = Find<CheckBox>(chart.TopLegendViewer, "CheckBoxDataLogger");
-                var right = Find<CheckBox>(chart.RightLegendViewer, "CheckBoxDataLogger");
+                chart.LegendPosition = LegendPosition.Right;
+                var right = await WaitForCheckBoxAsync(window, chart.RightLegendViewer);
+                chart.LegendPosition = LegendPosition.Top;
+                var top = await WaitForCheckBoxAsync(window, chart.TopLegendViewer);
+                window.UpdateLayout();
                 await VerifyCheckbox(window, top, top, right, settings);
                 chart.LegendPosition = LegendPosition.Right;
                 Dispatcher.UIThread.RunJobs();
@@ -125,6 +131,27 @@ public sealed class AvaloniaLegendCheckBoxTests
         ImmutableSolidColorBrush immutable => immutable.Color,
         _ => throw new InvalidOperationException("Expected a solid series brush."),
     };
+
+    /// <summary>Waits for a legend to show its series, which reaches it through the scheduler.</summary>
+    /// <param name="window">The window that holds the legend.</param>
+    /// <param name="legend">The legend.</param>
+    /// <returns>The checkbox of the only series.</returns>
+    private static async Task<CheckBox> WaitForCheckBoxAsync(Window window, Control legend)
+    {
+        const string name = "CheckBoxDataLogger";
+        const int longestWaitSeconds = 20;
+        const int pollMilliseconds = 10;
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(longestWaitSeconds));
+        using var poll = new PeriodicTimer(TimeSpan.FromMilliseconds(pollMilliseconds));
+        while (!Array.Exists([.. legend.GetVisualDescendants()], static visual => visual is CheckBox { Name: name }))
+        {
+            _ = await poll.WaitForNextTickAsync(limit.Token);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+
+        return Find<CheckBox>(legend, name);
+    }
 
     /// <summary>Finds a rendered template or legend control by name.</summary>
     /// <typeparam name="T">The control type.</typeparam>

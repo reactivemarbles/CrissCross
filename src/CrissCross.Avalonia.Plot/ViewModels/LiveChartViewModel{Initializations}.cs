@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia.Input;
@@ -260,11 +260,6 @@ public partial class LiveChartViewModel : RxObject
     /// <remarks>Each item must already have a line. If the collection is empty, the plot stays unchanged.</remarks>
     public void InitializeAxisLines()
     {
-        if (AxisLinesUI is null)
-        {
-            return;
-        }
-
         if (AxisLinesUI.Count == 0)
         {
             return;
@@ -272,9 +267,30 @@ public partial class LiveChartViewModel : RxObject
 
         foreach (var item in AxisLinesUI)
         {
-            AvaPlot1vm!.Plot.PlottableList.Add(item.AxisLine!);
+            // A line adds itself to its plot, and is only missing after the plot was cleared.
+            var plot = AvaPlot1vm!.Plot;
+            if (!plot.PlottableList.Contains(item.AxisLine!))
+            {
+                _ = plot.Add.Plottable(item.AxisLine!);
+            }
+
             item.AxisLine!.Axes.YAxis = YAxisList[item.Axis];
             item.AxisLine!.Axes.XAxis = XAxis1;
+        }
+    }
+
+    /// <summary>Sends the plot coordinates of the pointer to <see cref="MouseCoordinatesObservable"/>.</summary>
+    /// <param name="pixel">The position of the pointer on the plot.</param>
+    internal void SendPointerPosition(Pixel pixel)
+    {
+        var position = AvaPlot1vm!.Plot.GetCoordinates(pixel, XAxis1, YAxisList.Count > 0 ? YAxisList[0] : null);
+        try
+        {
+            MouseCoordinatesObservable.OnNext(position);
+        }
+        catch (Exception ex)
+        {
+            LogMouseLocationError(ex);
         }
     }
 
@@ -304,9 +320,9 @@ public partial class LiveChartViewModel : RxObject
         Func<T, object>? getYAxis,
         Func<T, object> createPlotUI)
     {
-        ThrowHelper.ThrowIfNull(data, nameof(data));
-        ThrowHelper.ThrowIfNull(getYAxis, nameof(getYAxis));
-        ThrowHelper.ThrowIfNull(createPlotUI, nameof(createPlotUI));
+        ArgumentExceptionHelper.ThrowIfNull(data);
+        ArgumentExceptionHelper.ThrowIfNull(getYAxis);
+        ArgumentExceptionHelper.ThrowIfNull(createPlotUI);
     }
 
     /// <summary>Configures the X axis mode.</summary>
@@ -366,7 +382,8 @@ public partial class LiveChartViewModel : RxObject
         {
             _ = observable
                 .DistinctUntilChanged()
-                .Subscribe(axis => AssignYAxis(axis, line, lineUI))
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .SubscribeSynchronized(AvaPlot1vm!.Plot, axis => AssignYAxis(axis, line, lineUI))
                 .DisposeWith(Disposables);
             return;
         }
@@ -443,20 +460,8 @@ public partial class LiveChartViewModel : RxObject
             .Retry(int.MaxValue)
             .Subscribe(e =>
             {
-                // MOUSE EVENT
                 var position = e.GetPosition(AvaPlot1vm!);
-
-                //// determine where the mouse is and send the coordinates
-                Pixel mousePixel = new(position.X, position.Y);
-                var mouseLocation = AvaPlot1vm!.Plot.GetCoordinates(mousePixel);
-                try
-                {
-                    MouseCoordinatesObservable.OnNext(mouseLocation);
-                }
-                catch (Exception ex)
-                {
-                    LogMouseLocationError(ex);
-                }
+                SendPointerPosition(new(position.X, position.Y));
             })
             .DisposeWith(Disposables);
 }

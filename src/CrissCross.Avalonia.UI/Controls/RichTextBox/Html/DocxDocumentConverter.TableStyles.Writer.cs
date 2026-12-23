@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -34,6 +34,9 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>The largest visible native border measurement.</summary>
     private const int MaximumTableBorderSize = 96;
+
+    /// <summary>The largest measurement in Word: 22 inches, in twentieths of a point.</summary>
+    private const int MaximumTableMeasurement = 31_680;
 
     /// <summary>The number of components in a paired shorthand.</summary>
     private const int TableTwoSides = 2;
@@ -114,46 +117,43 @@ internal static partial class DocxDocumentConverter
     /// <param name="styles">The current declarations.</param>
     private static void ApplyTableSnapshotChanges(IElement source, Dictionary<string, string> styles)
     {
-        foreach (var declaration in ParseTableSnapshot(source.GetAttribute(TableCssSnapshotAttribute)))
+        foreach (var (property, original) in ParseTableSnapshot(source.GetAttribute(TableCssSnapshotAttribute)))
         {
-            if (styles.TryGetValue(declaration.Key, out var value))
+            if (styles.TryGetValue(property, out var value))
             {
-                if (value == declaration.Value)
+                if (value == original)
                 {
-                    _ = styles.Remove(declaration.Key);
+                    _ = styles.Remove(property);
                 }
             }
-            else if (!TableCssReplaced(styles, declaration.Key))
+            else if (!TableCssReplaced(styles, property))
             {
-                styles[declaration.Key] = TableCssReset(declaration.Key);
+                styles[property] = TableCssReset(property);
             }
         }
     }
 
-    /// <summary>Checks whether a replacement shorthand supersedes a deleted declaration.</summary>
+    /// <summary>Checks whether other declarations cover one that was deleted.</summary>
     /// <param name="styles">The current CSS declarations.</param>
     /// <param name="name">The deleted declaration.</param>
-    /// <returns>Whether a replacement already covers the declaration.</returns>
-    private static bool TableCssReplaced(Dictionary<string, string> styles, string name) =>
-        (name.StartsWith("border-", StringComparison.Ordinal) && styles.ContainsKey("border"))
-        || (name.StartsWith("padding-", StringComparison.Ordinal) && styles.ContainsKey(TableCssPadding));
+    /// <returns>Whether the declaration needs no reset.</returns>
+    private static bool TableCssReplaced(Dictionary<string, string> styles, string name) => name switch
+    {
+        // The reader writes this beside a declaration for each side, and those have the same widths.
+        "border-width" => true,
+        "background-color" => styles.ContainsKey("background"),
+        _ => name.StartsWith("border-", StringComparison.Ordinal) && styles.ContainsKey("border"),
+    };
 
-    /// <summary>Resets deleted visible declarations to their CSS defaults.</summary>
+    /// <summary>Gets the CSS default of a declaration that was deleted.</summary>
     /// <param name="name">The deleted CSS property.</param>
     /// <returns>The replacement CSS value.</returns>
-    private static string TableCssReset(string name) =>
-        name.StartsWith(TableCssPadding, StringComparison.Ordinal) || name.StartsWith("border-width", StringComparison.Ordinal)
-            ? "0"
-            : TableCssResetValue(name);
-
-    /// <summary>Returns the default visible value of a removed property.</summary>
-    /// <param name="name">The CSS property.</param>
-    /// <returns>The reset declaration.</returns>
-    private static string TableCssResetValue(string name) => name switch
+    private static string TableCssReset(string name) => name switch
     {
+        TableCssPadding => "0",
         "width" => "auto",
         "vertical-align" => "top",
-        "background-color" or "background" => "transparent",
+        "background-color" => "transparent",
         _ => "none",
     };
 
@@ -171,7 +171,7 @@ internal static partial class DocxDocumentConverter
                 continue;
             }
 
-            result[declaration[..colon].Trim().ToLowerInvariant()] = declaration[(colon + 1)..].Trim();
+            result[declaration[..colon].Trim().ToLowerInvariant()] = declaration[(colon + 1)..].Trim().ToLowerInvariant();
         }
 
         return result;
@@ -244,12 +244,12 @@ internal static partial class DocxDocumentConverter
     private static double? TableCssLength(string text) =>
         text is "0" or "0px" or "0pt" ? 0 : CssDocumentValues.ParseLength(text, null);
 
-    /// <summary>Rounds a native measurement to an invariant integer.</summary>
+    /// <summary>Rounds a native measurement to an invariant integer that Word accepts.</summary>
     /// <param name="number">The native measurement.</param>
     /// <returns>The rounded integer string.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string TableInteger(double number) =>
-        Math.Round(Math.Clamp(number, 0, int.MaxValue)).ToString(CultureInfo.InvariantCulture);
+        Math.Round(Math.Clamp(number, 0, MaximumTableMeasurement)).ToString(CultureInfo.InvariantCulture);
 
     /// <summary>Parses a CSS color into the native RGB representation.</summary>
     /// <param name="text">The CSS color.</param>
@@ -302,7 +302,8 @@ internal static partial class DocxDocumentConverter
                 continue;
             }
 
-            Replace(margins, new(
+            TableSide(margins, side)?.Remove();
+            margins.Add(new XElement(
                 Word + side,
                 new XAttribute(Word + "w", TableInteger(pixels * TwipsPerPixel)),
                 new XAttribute(Word + "type", "dxa")));
@@ -346,7 +347,7 @@ internal static partial class DocxDocumentConverter
     private static void ApplyTableSideBorder(Dictionary<string, string> styles, XElement borders, int index)
     {
         var side = TableCssSides[index];
-        var border = borders.Element(Word + side) ?? new(Word + side);
+        var border = TableSide(borders, side) ?? new(Word + side);
         _ = styles.TryGetValue("border", out var common);
         var shorthand = styles.TryGetValue($"border-{side}", out var individual) ? individual : common;
         if (shorthand is not null)
@@ -362,7 +363,11 @@ internal static partial class DocxDocumentConverter
             return;
         }
 
-        Replace(borders, border);
+        // An imported border keeps the name it has.
+        if (border.Parent is null)
+        {
+            borders.Add(border);
+        }
     }
 
     /// <summary>Applies the components of a border shorthand.</summary>

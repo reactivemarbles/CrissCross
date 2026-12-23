@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -17,13 +17,6 @@ namespace CrissCross;
 [System.Diagnostics.DebuggerDisplay("StepperState: {Steps}")]
 public sealed class StepperState
 {
-    /// <summary>Formats the stepper progress text.</summary>
-#if NET8_0_OR_GREATER
-    private static readonly System.Text.CompositeFormat ProgressFormat = System.Text.CompositeFormat.Parse("Step {0} of {1}");
-#else
-    private const string ProgressFormat = "Step {0} of {1}";
-#endif
-
     /// <inheritdoc />
     public StepperState(IEnumerable<StepDescriptor> steps)
         : this(steps, null, StepperOrientation.Horizontal) { }
@@ -38,7 +31,7 @@ public sealed class StepperState
     /// <param name="orientation">The preferred presentation orientation.</param>
     public StepperState(IEnumerable<StepDescriptor> steps, string? currentKey, StepperOrientation orientation)
     {
-        ThrowHelper.ThrowIfNull(steps, nameof(steps));
+        ArgumentExceptionHelper.ThrowIfNull(steps);
 
         var stepList = new List<StepDescriptor>(steps);
 
@@ -91,23 +84,23 @@ public sealed class StepperState
 
     /// <summary>Gets a value indicating whether previous-step navigation is currently available.</summary>
     public bool CanGoPrevious =>
-        CurrentIndex > 0 && CurrentStep?.CanLeave == true && Steps[CurrentIndex - 1].IsAvailable;
+        CurrentIndex > 0 && Steps[CurrentIndex].CanLeave && Steps[CurrentIndex - 1].IsAvailable;
 
     /// <summary>Gets a value indicating whether next-step navigation is currently available.</summary>
     public bool CanGoNext =>
         CurrentIndex >= 0
         && CurrentIndex < Steps.Count - 1
-        && CurrentStep?.CanLeave == true
+        && Steps[CurrentIndex].CanLeave
         && Steps[CurrentIndex + 1].IsAvailable;
 
     /// <summary>Gets a value indicating whether the current workflow state can finish.</summary>
     public bool CanFinish =>
-        HasSteps && CurrentIndex == Steps.Count - 1 && BlockingStepCount == 0 && CurrentStep?.CanLeave == true;
+        HasSteps && CurrentIndex == Steps.Count - 1 && BlockingStepCount == 0 && Steps[CurrentIndex].CanLeave;
 
     /// <summary>Gets compact progress text for diagnostics and screen-reader labels.</summary>
     public string ProgressText =>
         HasSteps
-            ? string.Format(CultureInfo.InvariantCulture, ProgressFormat, CurrentIndex + 1, Steps.Count)
+            ? string.Create(CultureInfo.InvariantCulture, $"Step {CurrentIndex + 1} of {Steps.Count}")
             : "No steps";
 
     /// <summary>Gets the step with the specified stable key.</summary>

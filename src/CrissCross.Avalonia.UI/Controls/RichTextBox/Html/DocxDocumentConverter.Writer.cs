@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
@@ -18,6 +18,9 @@ internal static partial class DocxDocumentConverter
 {
     /// <summary>The highest Word list level.</summary>
     private const int WriterMaximumListLevel = 8;
+
+    /// <summary>The highest number a Word list can start at.</summary>
+    private const int WriterMaximumListStart = short.MaxValue;
 
     /// <summary>The width of a default table column in twips.</summary>
     private const int WriterColumnWidth = 2_400;
@@ -187,7 +190,7 @@ internal static partial class DocxDocumentConverter
             var styles = Styles(element);
             if (styles.TryGetValue("text-align", out var alignment))
             {
-                Set(properties, "jc", alignment == "justify" ? "both" : alignment);
+                ApplyTextAlignment(alignment, properties);
             }
 
             var modernBreak = styles.TryGetValue("break-before", out var before) && before == "page";
@@ -331,6 +334,12 @@ internal static partial class DocxDocumentConverter
             return null;
         }
 
+        /// <summary>Gets the first number of a list.</summary>
+        /// <param name="start">The number in the HTML, or <see langword="null"/> when it has none.</param>
+        /// <returns>The number, or 1 when Word cannot start a list there.</returns>
+        private static int ListStart(string? start) =>
+            int.TryParse(start, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) && number is >= 0 and <= WriterMaximumListStart ? number : 1;
+
         /// <summary>Creates one numbering level with hanging indentation.</summary>
         /// <param name="level">The level index.</param>
         /// <param name="bullet">Whether bullets are requested.</param>
@@ -342,7 +351,7 @@ internal static partial class DocxDocumentConverter
             return new(
                 Word + "lvl",
                 new XAttribute(Word + "ilvl", level),
-                new XElement(Word + "start", new XAttribute(Word + "val", PositiveInteger(start, 1))),
+                new XElement(Word + "start", new XAttribute(Word + "val", ListStart(start))),
                 new XElement(Word + "numFmt", new XAttribute(Word + "val", bullet ? "bullet" : "decimal")),
                 new XElement(Word + "lvlText", new XAttribute(Word + "val", marker)),
                 new XElement(Word + "lvlJc", new XAttribute(Word + "val", "left")),

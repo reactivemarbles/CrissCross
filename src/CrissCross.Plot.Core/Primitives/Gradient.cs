@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using PlotColors = CrissCross.Plot.Colors;
 
@@ -55,24 +55,34 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="direction"/> is not a supported axis gradient direction.</exception>
     public static Gradient FromAxisLimits(RenderPack rp, AxisLimits limits, AxisGradientDirection direction, IAxes axes, List<AxisGradientColorPosition> colorPositions)
     {
-        var min = direction == AxisGradientDirection.Horizontal
-            ? axes.XAxis.GetCoordinate(rp.DataRect.Left, rp.DataRect)
-            : limits.Bottom;
-
-        var max = direction == AxisGradientDirection.Horizontal
-            ? axes.XAxis.GetCoordinate(rp.DataRect.Right, rp.DataRect)
-            : limits.Top;
+        // The gradient runs from left to right or from bottom to top on the screen, so a reversed axis swaps its ends.
+        var (min, max) = (direction, axes.YAxis.IsInverted()) switch
+        {
+            (AxisGradientDirection.Horizontal, _) => (axes.XAxis.GetCoordinate(rp.DataRect.Left, rp.DataRect), axes.XAxis.GetCoordinate(rp.DataRect.Right, rp.DataRect)),
+            (_, true) => (limits.Top, limits.Bottom),
+            _ => (limits.Bottom, limits.Top),
+        };
 
         var sortedColorPositions = GetSortedColorPositions(colorPositions);
-        var stops = GetColorStops(sortedColorPositions, min, max);
+        var stops = GetColorStops(sortedColorPositions, Math.Min(min, max), Math.Max(min, max));
+        if (min > max)
+        {
+            stops.Reverse();
+        }
 
         List<Color> colors = [];
-        var normalizedPositions = new float[stops.Count];
-        for (int i = 0; i < stops.Count; i++)
+        List<float> normalizedPositions = [];
+        foreach (var position in stops)
         {
-            var position = stops[i];
+            // Two stops can be so close that they become the same number here.
+            var normalized = GetNormalizedPosition(position, min, max);
+            if (normalizedPositions.Count > 0 && normalized <= normalizedPositions[^1])
+            {
+                continue;
+            }
+
             colors.Add(InterpolateColor(sortedColorPositions, position));
-            normalizedPositions[i] = GetNormalizedPosition(position, min, max);
+            normalizedPositions.Add(normalized);
         }
 
         (Alignment alignmentStart, Alignment alignmentEnd) = direction switch
@@ -82,7 +92,7 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
             _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, "Unsupported axis gradient direction.")
         };
 
-        return new() { AlignmentStart = alignmentStart, AlignmentEnd = alignmentEnd, ColorPositions = normalizedPositions, Colors = colors.ToArray() };
+        return new() { AlignmentStart = alignmentStart, AlignmentEnd = alignmentEnd, ColorPositions = normalizedPositions.ToArray(), Colors = colors.ToArray() };
     }
 
     /// <summary>Creates a shader that renders this gradient in the specified rectangle.</summary>
@@ -93,7 +103,12 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
     public SKShader GetShader(Color backgroundColor, Color hatchColor, PixelRect rect)
     {
         SKColor[] shaderColors;
-        if (Colors is { Length: > 1 })
+        if (Colors is { Length: 1 })
+        {
+            // A gradient needs two colors, so a single color is used at both ends.
+            shaderColors = [Colors[0].ToSKColor(), Colors[0].ToSKColor()];
+        }
+        else if (Colors is { Length: > 1 })
         {
             shaderColors = new SKColor[Colors.Length];
             for (int i = 0; i < Colors.Length; i++)
@@ -106,18 +121,21 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
             shaderColors = [backgroundColor.ToSKColor(), hatchColor.ToSKColor()];
         }
 
+        // Colors without a position each are spread evenly.
+        var positions = ColorPositions?.Length == shaderColors.Length ? ColorPositions : null;
+
         return GradientType switch
         {
             GradientType.Radial => SKShader.CreateRadialGradient(
                 center: new(rect.HorizontalCenter, rect.VerticalCenter),
                 radius: Math.Max(rect.Width, rect.Height) / RadiusDivisor,
                 colors: shaderColors,
-                colorPos: ColorPositions,
+                colorPos: positions,
                 mode: TileMode),
             GradientType.Sweep => SKShader.CreateSweepGradient(
                 center: new(rect.HorizontalCenter, rect.VerticalCenter),
                 colors: shaderColors,
-                colorPos: ColorPositions,
+                colorPos: positions,
                 tileMode: TileMode,
                 startAngle: StartAngle,
                 endAngle: EndAngle),
@@ -127,13 +145,13 @@ public class Gradient(GradientType gradientType = GradientType.Linear) : IHatch
                 end: rect.BottomRight.ToSKPoint(),
                 endRadius: Math.Min(rect.Width, rect.Height),
                 colors: shaderColors,
-                colorPos: ColorPositions,
+                colorPos: positions,
                 mode: TileMode),
             _ => SKShader.CreateLinearGradient(
                 start: rect.GetAlignedPixel(AlignmentStart).ToSKPoint(),
                 end: rect.GetAlignedPixel(AlignmentEnd).ToSKPoint(),
                 colors: shaderColors,
-                colorPos: ColorPositions,
+                colorPos: positions,
                 mode: TileMode),
         };
     }

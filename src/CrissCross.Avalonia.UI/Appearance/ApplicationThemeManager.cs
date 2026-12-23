@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -30,7 +30,7 @@ public static class ApplicationThemeManager
 
     /// <summary>Gets a value indicating whether the application uses the high contrast theme.</summary>
     /// <returns><see langword="true"/> if the last applied or read theme is high contrast; otherwise, <see langword="false"/>.</returns>
-    public static bool IsHighContrast => _cachedApplicationTheme == ApplicationTheme.HighContrast;
+    public static bool IsHighContrast => GetAppTheme() == ApplicationTheme.HighContrast;
 
     /// <summary>Gets the current accent color.</summary>
     public static Color AccentColor => _accentColor;
@@ -44,7 +44,7 @@ public static class ApplicationThemeManager
     {
         if (_cachedApplicationTheme == ApplicationTheme.Unknown)
         {
-            FetchApplicationTheme();
+            _cachedApplicationTheme = GetTheme(Application.Current?.ActualThemeVariant);
         }
 
         return _cachedApplicationTheme;
@@ -72,64 +72,25 @@ public static class ApplicationThemeManager
             _accentColor = accentColor.Value;
         }
 
-        // Set the theme variant in Avalonia
-        if (Application.Current is not null)
-        {
-            Application.Current.RequestedThemeVariant = applicationTheme switch
-            {
-                ApplicationTheme.Dark => ThemeVariant.Dark,
-                ApplicationTheme.Light => ThemeVariant.Light,
-                ApplicationTheme.HighContrast => HighContrastThemeVariant,
-                _ => ThemeVariant.Default,
-            };
-        }
-
+        Application.Current?.SetCurrentValue(Application.RequestedThemeVariantProperty, GetVariant(applicationTheme));
         Changed?.Invoke(null, new ThemeChangedEventArgs(_cachedApplicationTheme, _accentColor));
     }
 
     /// <summary>Applies the theme that matches the system theme to the application: dark, high contrast or, in all other cases, light.</summary>
-    public static void ApplySystemTheme()
-    {
-        var systemTheme = SystemThemeManager.GetSystemTheme();
-
-        var themeToSet = systemTheme switch
-        {
-            SystemTheme.Dark or SystemTheme.CapturedMotion or SystemTheme.Glow => ApplicationTheme.Dark,
-            SystemTheme.HC1 or SystemTheme.HC2 or SystemTheme.HCBlack or SystemTheme.HCWhite =>
-                ApplicationTheme.HighContrast,
-            _ => ApplicationTheme.Light,
-        };
-
-        Apply(themeToSet);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void ApplySystemTheme() => Apply(GetTheme(SystemThemeManager.GetSystemTheme()));
 
     /// <summary>Gets a value that indicates whether the application is matching the system theme.</summary>
     /// <returns><see langword="true"/> if the application has the same theme as the system.</returns>
-    public static bool IsAppMatchesSystem()
-    {
-        var appTheme = GetAppTheme();
-        var sysTheme = SystemThemeManager.GetSystemTheme();
-
-        return appTheme switch
-        {
-            ApplicationTheme.Dark => sysTheme is SystemTheme.Dark or SystemTheme.CapturedMotion or SystemTheme.Glow,
-            ApplicationTheme.Light => sysTheme is SystemTheme.Light or SystemTheme.Flow or SystemTheme.Sunrise,
-            ApplicationTheme.HighContrast => sysTheme
-                is SystemTheme.HC1
-                    or SystemTheme.HC2
-                    or SystemTheme.HCBlack
-                    or SystemTheme.HCWhite,
-            _ => false,
-        };
-    }
+    public static bool IsAppMatchesSystem() => GetAppTheme() == GetTheme(SystemThemeManager.GetSystemTheme());
 
     /// <summary>Checks whether the application uses the dark theme.</summary>
     /// <returns><see langword="true"/> if the last applied or read theme is dark; otherwise, <see langword="false"/>.</returns>
-    public static bool IsDark() => _cachedApplicationTheme == ApplicationTheme.Dark;
+    public static bool IsDark() => GetAppTheme() == ApplicationTheme.Dark;
 
     /// <summary>Checks whether the application uses the light theme.</summary>
     /// <returns><see langword="true"/> if the last applied or read theme is light; otherwise, <see langword="false"/>.</returns>
-    public static bool IsLight() => _cachedApplicationTheme == ApplicationTheme.Light;
+    public static bool IsLight() => GetAppTheme() == ApplicationTheme.Light;
 
     /// <summary>Sets the accent color and raises <see cref="Changed"/>. The theme stays the same.</summary>
     /// <param name="color">The accent color to set.</param>
@@ -139,22 +100,37 @@ public static class ApplicationThemeManager
         Changed?.Invoke(null, new ThemeChangedEventArgs(_cachedApplicationTheme, _accentColor));
     }
 
-    /// <summary>Reads the theme that Avalonia is using and stores it. It stores the light theme when no application is running.</summary>
-    private static void FetchApplicationTheme()
+    /// <summary>Finds the application theme for a system theme.</summary>
+    /// <param name="systemTheme">The system theme.</param>
+    /// <returns>The dark, high contrast or light theme. A theme that is not known counts as light.</returns>
+    internal static ApplicationTheme GetTheme(SystemTheme systemTheme) => systemTheme switch
     {
-        if (Application.Current is null)
+        SystemTheme.Dark or SystemTheme.CapturedMotion or SystemTheme.Glow => ApplicationTheme.Dark,
+        SystemTheme.HC1 or SystemTheme.HC2 or SystemTheme.HCBlack or SystemTheme.HCWhite => ApplicationTheme.HighContrast,
+        _ => ApplicationTheme.Light,
+    };
+
+    /// <summary>Finds the application theme for an Avalonia theme variant.</summary>
+    /// <param name="variant">The variant, or <see langword="null"/> when no application is running.</param>
+    /// <returns>The high contrast or dark theme for those variants, and the light theme otherwise.</returns>
+    internal static ApplicationTheme GetTheme(ThemeVariant? variant)
+    {
+        if (variant == HighContrastThemeVariant)
         {
-            _cachedApplicationTheme = ApplicationTheme.Light;
-            return;
+            return ApplicationTheme.HighContrast;
         }
 
-        var actualTheme = Application.Current.ActualThemeVariant;
-        if (actualTheme == HighContrastThemeVariant)
-        {
-            _cachedApplicationTheme = ApplicationTheme.HighContrast;
-            return;
-        }
-
-        _cachedApplicationTheme = actualTheme == ThemeVariant.Dark ? ApplicationTheme.Dark : ApplicationTheme.Light;
+        return variant == ThemeVariant.Dark ? ApplicationTheme.Dark : ApplicationTheme.Light;
     }
+
+    /// <summary>Finds the Avalonia theme variant for an application theme.</summary>
+    /// <param name="theme">The application theme.</param>
+    /// <returns>The variant, or Avalonia's default one for a theme that is not known.</returns>
+    internal static ThemeVariant GetVariant(ApplicationTheme theme) => theme switch
+    {
+        ApplicationTheme.Dark => ThemeVariant.Dark,
+        ApplicationTheme.Light => ThemeVariant.Light,
+        ApplicationTheme.HighContrast => HighContrastThemeVariant,
+        _ => ThemeVariant.Default,
+    };
 }

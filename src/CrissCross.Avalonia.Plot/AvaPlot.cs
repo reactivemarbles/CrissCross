@@ -1,8 +1,7 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Input;
@@ -33,8 +32,8 @@ public class AvaPlot : Controls.Control, IPlotControl
     /// <summary>The lazily initialized input processor.</summary>
     private Interactivity.UserInputProcessor? _userInputProcessor;
 
-    /// <summary>Indicates whether the menu has been initialized or explicitly assigned.</summary>
-    private bool _menuInitialized;
+    /// <summary>Whether the menu was set to <see langword="null"/>, so that no default menu is made.</summary>
+    private bool _isMenuOff;
 
     /// <summary>Initializes a new instance of the <see cref="AvaPlot"/> class.</summary>
     public AvaPlot()
@@ -54,24 +53,13 @@ public class AvaPlot : Controls.Control, IPlotControl
     public IMultiplot Multiplot { get; set; }
 
     /// <inheritdoc/>
-    [SuppressMessage("Style", "SST2200:Use the field keyword", Justification = "The initialization flag distinguishes an explicitly disabled menu from an uninitialized menu.")]
     public IPlotMenu? Menu
     {
-        get
-        {
-            if (!_menuInitialized)
-            {
-                field = new AvaPlotMenu(this);
-                _menuInitialized = true;
-            }
-
-            return field;
-        }
-
+        get => _isMenuOff ? null : field ??= new AvaPlotMenu(this);
         set
         {
             field = value;
-            _menuInitialized = true;
+            _isMenuOff = value is null;
         }
     }
 
@@ -94,7 +82,7 @@ public class AvaPlot : Controls.Control, IPlotControl
     /// <inheritdoc/>
     public void Reset(PlotModel plot)
     {
-        ArgumentNullException.ThrowIfNull(plot);
+        ArgumentExceptionHelper.ThrowIfNull(plot);
         if (ReferenceEquals(Plot, plot))
         {
             return;
@@ -102,17 +90,26 @@ public class AvaPlot : Controls.Control, IPlotControl
 
         var oldPlot = Plot;
         Plot = plot;
-        oldPlot.Dispose();
         Plot.PlotControl = this;
         Multiplot.Reset(plot);
+
+        // The render thread can still reach the old plot until the multiplot has let go of it.
+        oldPlot.Dispose();
     }
 
     /// <inheritdoc/>
     public void Refresh() => _ = Dispatcher.UIThread.InvokeAsync(InvalidateVisual, DispatcherPriority.Background);
 
     /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void ShowContextMenu(Pixel position) => Menu?.ShowContextMenu(position);
+    public void ShowContextMenu(Pixel position)
+    {
+        if (_isMenuOff)
+        {
+            return;
+        }
+
+        Menu!.ShowContextMenu(position);
+    }
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -191,7 +188,7 @@ public class AvaPlot : Controls.Control, IPlotControl
         /// <param name="multiplot">The plot renderer.</param>
         public CustomDrawOp(in Rect bounds, IMultiplot multiplot)
         {
-            ArgumentNullException.ThrowIfNull(multiplot);
+            ArgumentExceptionHelper.ThrowIfNull(multiplot);
             Bounds = bounds;
             _multiplot = multiplot;
         }

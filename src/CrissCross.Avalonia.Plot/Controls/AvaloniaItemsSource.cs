@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections;
@@ -78,7 +78,7 @@ internal sealed class AvaloniaItemsSource<T>(QuaternaryList<T> items) : IList, I
     /// <inheritdoc/>
     public void CopyTo(Array array, int index)
     {
-        ArgumentNullException.ThrowIfNull(array);
+        ArgumentExceptionHelper.ThrowIfNull(array);
         if (array.Rank != 1 || array.GetLowerBound(0) != 0 || index < 0 || index > array.Length - Count)
         {
             throw new ArgumentException("A zero-based array with sufficient capacity is required.", nameof(array));

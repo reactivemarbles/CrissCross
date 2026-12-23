@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.ComponentModel;
@@ -37,7 +37,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentException">Thrown when <c>!IsSupportedHyperlink(address)</c>.</exception>
     public void EditHyperlink(Uri address)
     {
-        ArgumentNullException.ThrowIfNull(address);
+        ArgumentExceptionHelper.ThrowIfNull(address);
         if (!IsSupportedHyperlink(address))
         {
             throw new ArgumentException("An absolute HTTP, HTTPS, or mail address is required.", nameof(address));
@@ -247,9 +247,9 @@ public partial class RichTextBox
         transform(selectedLink);
         var markup = document.Head is { ChildElementCount: > 0 } ? document.DocumentElement.OuterHtml : document.Body!.InnerHtml;
         SetHtmlCore(markup, resetUndo: false);
-        SelectionStart = before.SelectionStart;
-        SelectionEnd = before.SelectionEnd;
-        CaretIndex = before.CaretIndex;
+        SetSelectionIndexes(before.SelectionStart, before.SelectionEnd, before.CaretIndex);
+        ApplySelectionToTextBox();
+        SynchronizeSelectionFromIndexes(raiseEvent: true);
         CommitHistory(before);
         RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
     }

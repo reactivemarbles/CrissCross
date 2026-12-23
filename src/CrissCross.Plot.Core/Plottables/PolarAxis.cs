@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
@@ -147,6 +147,7 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <param name="clockwise">Whether angles increase clockwise.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete overload to preserve the existing public API.")]
     [Obsolete("Set the Clockwise property, then call the other SetSpokes() overload", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public void SetSpokes(string[] labels, double length, bool clockwise) { }
 
     /// <summary>Replaces spokes with evenly spaced spokes carrying the specified labels.</summary>
@@ -289,28 +290,33 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     /// <param name="count">The number of circles.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete overload to preserve the existing public API.")]
     [Obsolete("use SetCircles()", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public void RegenerateCircles(int count) { }
 
     /// <summary>Retains the obsolete default circle regeneration overload.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete overload to preserve the existing public API.")]
     [Obsolete("use SetCircles()", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public void RegenerateCircles() { }
 
     /// <summary>Retains the obsolete spoke regeneration overload.</summary>
     /// <param name="count">The number of spokes.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete overload to preserve the existing public API.")]
     [Obsolete("use SetSpokes()", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public void RegenerateSpokes(int count) { }
 
     /// <summary>Retains the obsolete default spoke regeneration overload.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete overload to preserve the existing public API.")]
     [Obsolete("use SetSpokes()", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public void RegenerateSpokes() { }
 
     /// <summary>Retains the obsolete labeled spoke regeneration overload.</summary>
     /// <param name="labels">The spoke labels.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete overload to preserve the existing public API.")]
     [Obsolete("use SetSpokes()", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public void RegenerateSpokes(string[] labels) { }
 
     /// <summary>Fills the background within the outermost circle or spoke.</summary>
@@ -391,6 +397,9 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
     {
         var pixelsPerUnit = rp.DataRect.Width / Axes.XAxis.Width;
 
+        // Positive angles run clockwise on the canvas.
+        var direction = Clockwise ? 1 : -1;
+
         for (int i = 0; i < Circles.Count; i++)
         {
             var radiusPx = (float)(pixelsPerUnit * Circles[i].Radius);
@@ -405,8 +414,8 @@ public class PolarAxis : IPlottable, IManagesAxisLimits, IHasFill
                 paint,
                 Circles[i].LineStyle,
                 rect,
-                (float)Circles[i].StartAngle.Degrees,
-                (float)Circles[i].SweepAngle.Degrees);
+                (float)(direction * (Circles[i].StartAngle + Rotation).Degrees),
+                (float)(direction * Circles[i].SweepAngle.Degrees));
         }
     }
 

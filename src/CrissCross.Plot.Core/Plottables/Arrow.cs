@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 namespace CrissCross.Plot.Plottables;
 
@@ -78,6 +78,7 @@ public class Arrow : IPlottable, IHasArrow, IHasLegendText
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("use ArrowLineColor or ArrowFillColor", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public Color ArrowColor { get; set; }
 
     /// <summary>Gets or sets the obsolete color alias.</summary>
@@ -86,6 +87,7 @@ public class Arrow : IPlottable, IHasArrow, IHasLegendText
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("use ArrowLineColor or ArrowFillColor", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public Color Color { get; set; }
 
     /// <summary>Gets or sets the obsolete arrow offset.</summary>
@@ -94,6 +96,7 @@ public class Arrow : IPlottable, IHasArrow, IHasLegendText
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("use ArrowOffset", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public float Offset { get; set; }
 
     /// <summary>Gets or sets the obsolete minimum arrow length.</summary>
@@ -102,6 +105,7 @@ public class Arrow : IPlottable, IHasArrow, IHasLegendText
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("use ArrowMinimumLength", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public float MinimumLength { get; set; }
 
     /// <summary>Gets or sets the obsolete line width.</summary>
@@ -110,6 +114,7 @@ public class Arrow : IPlottable, IHasArrow, IHasLegendText
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("use ArrowLineWidth", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public float LineWidth { get; set; }
 
     /// <summary>Gets or sets the obsolete arrow line style.</summary>
@@ -118,6 +123,7 @@ public class Arrow : IPlottable, IHasArrow, IHasLegendText
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("use ArrowLineWidth, ArrowLineColor, or ArrowStyle.LineStyle", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public LineStyle LineStyle { get => ArrowStyle.LineStyle; set => ArrowStyle.LineStyle = value; }
 
     /// <summary>Gets or sets the shape used to render the arrowhead.</summary>

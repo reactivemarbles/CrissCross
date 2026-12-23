@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System;
@@ -11,8 +11,8 @@ namespace CrissCross.Plot.Plottables;
 [System.Diagnostics.DebuggerDisplay("PopulationSymbol: {Population}")]
 public class PopulationSymbol(Population population) : IPlottable
 {
-    /// <summary>The cached random x-coordinates for population markers.</summary>
-    private readonly List<double> _randomXs = [];
+    /// <summary>The random position of each marker, as a fraction of the space for markers.</summary>
+    private readonly List<double> _randomFractions = [];
 
     /// <summary>The label style used to hide labels on the summary bar.</summary>
     private readonly LabelStyle _emptyLabel = new() { IsVisible = false };
@@ -20,10 +20,10 @@ public class PopulationSymbol(Population population) : IPlottable
     /// <summary>The deterministic random-number generator used to place markers.</summary>
     private readonly RandomDataGenerator _rand = new(0);
 
-    /// <summary>Gets or sets the fractional width occupied by the individual markers.</summary>
+    /// <summary>Gets or sets the fraction of their side of the symbol that the individual markers take.</summary>
     public double MarkerWidthFraction { get; set; } = 0.8;
 
-    /// <summary>Gets or sets the fractional width occupied by the bar.</summary>
+    /// <summary>Gets or sets the fraction of their side of the symbol that the bar and box take.</summary>
     public double BarWidthFraction { get; set; } = 0.9;
 
     /// <summary>Gets the population represented by this symbol.</summary>
@@ -123,40 +123,24 @@ public class PopulationSymbol(Population population) : IPlottable
         return new(left, right, minimum, maximum);
     }
 
-    /// <summary>Gets the coordinate rectangle occupied by population markers.</summary>
-    /// <returns>The marker coordinate rectangle.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
-    private CoordinateRect GetMarkerRect()
+    /// <summary>Gets the part of this symbol's width for one of its items.</summary>
+    /// <param name="alignment">The side of the symbol that the item is on.</param>
+    /// <param name="fraction">The fraction of that side that the item takes.</param>
+    /// <returns>The horizontal range.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The alignment is not supported.</exception>
+    private CoordinateRange GetItemRange(HorizontalAlignment alignment, double fraction)
     {
         var rect = GetRect();
-        var padding = (1 - MarkerWidthFraction) / Constants.HalfWidthDivisor;
-        (double left, double right) = MarkerAlignment switch
+        (double left, double right) = alignment switch
         {
-            HorizontalAlignment.Left => (rect.Left + padding, rect.HorizontalCenter - padding),
-            HorizontalAlignment.Center => (rect.Left + padding, rect.Right - padding),
-            HorizontalAlignment.Right => (rect.HorizontalCenter + padding, rect.Right - padding),
-            _ => throw new ArgumentOutOfRangeException(nameof(MarkerAlignment)),
+            HorizontalAlignment.Left => (rect.Left, rect.HorizontalCenter),
+            HorizontalAlignment.Center => (rect.Left, rect.Right),
+            HorizontalAlignment.Right => (rect.HorizontalCenter, rect.Right),
+            _ => throw new ArgumentOutOfRangeException(nameof(alignment), alignment, "The alignment is not supported."),
         };
 
-        return new(left, right, rect.Bottom, rect.Top);
-    }
-
-    /// <summary>Gets the coordinate rectangle occupied by the bar and box.</summary>
-    /// <returns>The summary coordinate rectangle.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its allowed range.</exception>
-    private CoordinateRect GetBarRect()
-    {
-        var rect = GetRect();
-        var padding = (1 - BarWidthFraction) / Constants.HalfWidthDivisor;
-        (double left, double right) = BarAlignment switch
-        {
-            HorizontalAlignment.Left => (rect.Left + padding, rect.HorizontalCenter - padding),
-            HorizontalAlignment.Center => (rect.Left + padding, rect.Right - padding),
-            HorizontalAlignment.Right => (rect.HorizontalCenter + padding, rect.Right - padding),
-            _ => throw new ArgumentOutOfRangeException(nameof(BarAlignment)),
-        };
-
-        return new(left, right, rect.Bottom, rect.Top);
+        var padding = (right - left) * (1 - fraction) / Constants.HalfWidthDivisor;
+        return new(left + padding, right - padding);
     }
 
     /// <summary>Renders the individual population markers.</summary>
@@ -168,15 +152,15 @@ public class PopulationSymbol(Population population) : IPlottable
             return;
         }
 
-        var rect = GetMarkerRect();
-        if (_randomXs.Count < Population.Count)
+        var range = GetItemRange(MarkerAlignment, MarkerWidthFraction);
+        if (_randomFractions.Count < Population.Count)
         {
-            _randomXs.AddRange(_rand.RandomSample(Population.Count - _randomXs.Count, rect.Width, rect.Left));
+            _randomFractions.AddRange(_rand.RandomSample(Population.Count - _randomFractions.Count));
         }
 
         for (int i = 0; i < Population.Count; i++)
         {
-            Coordinates location = new(_randomXs[i], Population.Values[i]);
+            Coordinates location = new(range.Min + (range.Span * _randomFractions[i]), Population.Values[i]);
             var pixel = Axes.GetPixel(location);
             Drawing.DrawMarker(rp.Canvas, rp.Paint, pixel, Marker.MarkerStyle);
         }
@@ -191,9 +175,9 @@ public class PopulationSymbol(Population population) : IPlottable
             return;
         }
 
-        var rect = GetBarRect();
-        Bar.Position = rect.HorizontalCenter;
-        Bar.Size = rect.Width;
+        var range = GetItemRange(BarAlignment, BarWidthFraction);
+        Bar.Position = range.Center;
+        Bar.Size = range.Span;
         Bar.Value = Population.Mean;
         Bar.Error = Population.StandardError;
         Bar.Render(rp, Axes, _emptyLabel);
@@ -208,9 +192,9 @@ public class PopulationSymbol(Population population) : IPlottable
             return;
         }
 
-        var rect = GetBarRect();
-        Box.Position = rect.HorizontalCenter;
-        Box.Width = rect.Width;
+        var range = GetItemRange(BarAlignment, BarWidthFraction);
+        Box.Position = range.Center;
+        Box.Width = range.Span;
         _ = BoxValueConfig.Invoke(Box, Population);
         Box.Render(rp, Axes);
     }

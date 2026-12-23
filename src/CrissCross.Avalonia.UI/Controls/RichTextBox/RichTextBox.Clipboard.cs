@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -123,7 +123,12 @@ public partial class RichTextBox
 
         if (textPayload.StartsWith("{\\rtf", StringComparison.Ordinal))
         {
-            ReplaceSelectionWithHtml(RtfDocumentConverter.ToHtml(textPayload));
+            if (RtfDocumentConverter.TryToHtml(textPayload) is not { } html)
+            {
+                return false;
+            }
+
+            ReplaceSelectionWithHtml(html);
         }
         else if (RichTextHelpers.LooksLikeHtml(textPayload))
         {
@@ -163,7 +168,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Save(Stream stream, Encoding? encoding)
     {
-        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentExceptionHelper.ThrowIfNull(stream);
         encoding ??= Encoding.UTF8;
         var bytes = encoding.GetBytes(Text ?? string.Empty);
         stream.Write(bytes, 0, bytes.Length);
@@ -183,7 +188,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Save(Stream stream, RichTextDataFormat format, Encoding? encoding)
     {
-        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentExceptionHelper.ThrowIfNull(stream);
         if (format == RichTextDataFormat.Docx)
         {
             var package = DocxDocumentConverter.ToDocx(GetDocxExportHtml());
@@ -216,7 +221,7 @@ public partial class RichTextBox
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     public void Load(Stream stream, Encoding? encoding)
     {
-        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentExceptionHelper.ThrowIfNull(stream);
         encoding ??= Encoding.UTF8;
         using var reader = new StreamReader(stream, encoding);
         SetHtml(reader.ReadToEnd());
@@ -234,10 +239,12 @@ public partial class RichTextBox
     /// <param name="format">The data format to load.</param>
     /// <param name="encoding">The encoding for text formats, or <see langword="null"/> for Latin-1 with RTF and UTF-8 otherwise. DOCX ignores it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidDataException">The DOCX document is damaged or too large.</exception>
+    /// <exception cref="NotSupportedException">The DOCX document has macros, embedded objects, external resources or other content the editor cannot open.</exception>
     /// <remarks>The undo history is cleared. Text formats close the stream after reading.</remarks>
     public void Load(Stream stream, RichTextDataFormat format, Encoding? encoding)
     {
-        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentExceptionHelper.ThrowIfNull(stream);
         if (format == RichTextDataFormat.Docx)
         {
             SetHtml(DocxDocumentConverter.ToHtml(stream));
@@ -398,27 +405,13 @@ public partial class RichTextBox
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-
-        if (_isSelectingPage)
-        {
-            _isSelectingPage = false;
-            e.Pointer.Capture(null);
-        }
-
-        if (e?.InitialPressMouseButton != MouseButton.Right)
+        if (!_isSelectingPage)
         {
             return;
         }
 
-        if (TryGetRenderedDocumentOffsetFromPoint(e.GetPosition(this), out var offset)
-            && FindHyperlink(Document.Segments, offset) is not null)
-        {
-            Select(offset, 0);
-        }
-
-        UpdateContextMenuState();
-        _contextMenu?.Open(this);
-        e.Handled = true;
+        _isSelectingPage = false;
+        e.Pointer.Capture(null);
     }
 
     /// <inheritdoc/>

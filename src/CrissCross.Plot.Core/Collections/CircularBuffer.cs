@@ -1,5 +1,5 @@
-// Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
-// ReactiveUI Association Incorporated licenses this file to you under the MIT license.
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
@@ -141,18 +141,17 @@ public sealed class CircularBuffer<T> : IList<T>, IReadOnlyList<T>
 
         var internalIndex = InternalIndex(index);
         _buffer.RemoveAt(internalIndex);
-        if (internalIndex >= _end)
+        if (internalIndex < _start)
         {
-            return;
+            _start--;
+        }
+        else if (_start == _buffer.Count)
+        {
+            _start = 0;
         }
 
-        Decrement(ref _end);
-        if (_start <= 0)
-        {
-            return;
-        }
-
-        _start = _end;
+        // The next item goes just before the oldest one, or at the end when the items are in order.
+        _end = _start == 0 ? _buffer.Count : _start;
     }
 
     /// <summary>Removes the first occurrence of an item from the buffer.</summary>
@@ -327,18 +326,6 @@ public sealed class CircularBuffer<T> : IList<T>, IReadOnlyList<T>
         }
 
         index = 0;
-    }
-
-    /// <summary>Moves a circular index back by one position.</summary>
-    /// <param name="index">The index to decrement.</param>
-    private void Decrement(ref int index)
-    {
-        if (index <= 0)
-        {
-            index = Capacity - 1;
-        }
-
-        --index;
     }
 
     /// <summary>Provides debugger access to a circular buffer's items.</summary>
