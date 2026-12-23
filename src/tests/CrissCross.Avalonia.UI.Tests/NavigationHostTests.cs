@@ -11,6 +11,7 @@ using Window = Avalonia.Controls.Window;
 using CrissCross.Reactive.Avalonia;
 using CrissCross.Reactive.Avalonia.UI.Controls;
 using ReactiveUI.Binding.Reactive;
+using NavigationType = CrissCross.Reactive.NavigationType;
 #else
 using CrissCross.Avalonia;
 using CrissCross.Avalonia.UI.Controls;
@@ -197,6 +198,65 @@ public sealed class NavigationHostTests
         await Assert.That(host.CanNavigateBack).IsFalse();
         host.ClearHistory();
         await Assert.That(host.NavigationStack).IsEmpty();
+    }
+
+    /// <summary>Checks every way to ask for a view shows it, reports it, and starts a new history when asked to.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Requests_ShowTheirView()
+    {
+        var previousScheduler = RxSchedulers.MainThreadScheduler;
+        RxSchedulers.MainThreadScheduler = ImmediateScheduler.Instance;
+        try
+        {
+            const string requestHost = "request-host";
+            var window = CreateWindow(requestHost, requestHost);
+            var host = window.NavigationFrame!;
+            await Assert.That(host.RequiresSetup).IsTrue();
+            window.SetMainNavigationHost(host);
+            await Assert.That(host.HostName).IsEqualTo(requestHost);
+            var first = new PageViewModel();
+            var second = new PageViewModel();
+            var view = new PageView();
+            List<object?> shown = [];
+            List<bool?> back = [];
+            using var models = host.CurrentViewModel.Subscribe(shown.Add);
+            using var changes = host.CanNavigateBackObservable.Subscribe(back.Add);
+
+            host.Navigate(first, null, null);
+            host.Navigate(new(second, view, null, null, NavigationType.New));
+            await Assert.That(host.Content).IsSameReferenceAs(view);
+            await Assert.That(host.NavigationStack.Count).IsEqualTo(TwoViews);
+            await Assert.That(shown[^1]).IsSameReferenceAs(second);
+            await Assert.That(back[^1]).IsTrue();
+
+            host.NavigateAndReset(first, null, null);
+            await Assert.That(host.NavigationStack.Count).IsEqualTo(1);
+            host.NavigateAndReset((IRxObject)second, null, null);
+            await Assert.That(host.NavigationStack.Count).IsEqualTo(1);
+            host.NavigateAndReset(new(first, view, null, null, NavigationType.New));
+            await Assert.That(host.NavigationStack.Count).IsEqualTo(1);
+            await Assert.That(shown[^1]).IsSameReferenceAs(first);
+            await Assert.That(back[^1]).IsFalse();
+
+            host.Dispose();
+            host.Dispose();
+            await Assert.That(host.IsDisposed).IsTrue();
+        }
+        finally
+        {
+            RxSchedulers.MainThreadScheduler = previousScheduler;
+        }
+    }
+
+    /// <summary>Checks a host without any name cannot be used.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task UnnamedHost_IsRefused()
+    {
+        using var host = new ViewModelRoutedViewHost();
+        await Assert.That(host.Setup).Throws<ArgumentException>();
+        await Assert.That(() => host.Navigate(new PageViewModel(), null, null)).Throws<ArgumentException>();
     }
 
     /// <summary>Checks a host refuses a missing request without changing its history.</summary>
