@@ -169,17 +169,22 @@ public partial class RichTextBox
             return;
         }
 
+        // The event goes on to the parents as soon as this method waits for a file.
+        e.Handled = true;
         if (!CanAcceptDropData(e.DataTransfer))
         {
             e.DragEffects = DragDropEffects.None;
-            e.Handled = true;
             return;
         }
 
+        e.DragEffects = DragDropEffects.Copy;
         MoveSelectionToDropPoint(e.GetPosition(this));
-        var inserted = await TryInsertDropDataAsync(e.DataTransfer);
-        e.DragEffects = inserted ? DragDropEffects.Copy : DragDropEffects.None;
-        e.Handled = true;
+        if (await TryInsertDropDataAsync(e.DataTransfer))
+        {
+            return;
+        }
+
+        e.DragEffects = DragDropEffects.None;
     }
 
     /// <summary>Determines whether the editor can accept dragged data.</summary>
@@ -198,21 +203,15 @@ public partial class RichTextBox
             return true;
         }
 
-        var files = dataTransfer.TryGetFiles();
-        if (files is null)
+        foreach (var file in dataTransfer.TryGetFiles() ?? [])
         {
-            return false;
-        }
-
-        foreach (var file in files)
-        {
-            var path = RichTextHelpers.GetStorageItemPath(file);
-            if (RichTextHelpers.IsSupportedImagePath(path))
+            if (file is not IStorageFile)
             {
-                return IsImageDropEnabled;
+                continue;
             }
 
-            if (file is IStorageFile && RichTextHelpers.IsSupportedTextFilePath(path))
+            var path = RichTextHelpers.GetStorageItemPath(file);
+            if (RichTextHelpers.IsSupportedImagePath(path) ? IsImageDropEnabled : RichTextHelpers.IsSupportedTextFilePath(path))
             {
                 return true;
             }
@@ -232,16 +231,7 @@ public partial class RichTextBox
             var inserted = false;
             foreach (var file in files)
             {
-                if (file is IStorageFile storageFile)
-                {
-                    if (await TryDropStorageFileAsync(storageFile).ConfigureAwait(true))
-                    {
-                        inserted = true;
-                    }
-                }
-                else if (
-                    RichTextHelpers.IsSupportedImagePath(RichTextHelpers.GetStorageItemPath(file))
-                    && TryDropImage(file.Path.AbsoluteUri))
+                if (file is IStorageFile storageFile && await TryDropStorageFileAsync(storageFile).ConfigureAwait(true))
                 {
                     inserted = true;
                 }

@@ -84,7 +84,7 @@ public partial class RichTextBox
     {
         var max = Document.Length;
         var start = Math.Clamp(startIndex, 0, max);
-        var end = Math.Clamp(start + length, 0, max);
+        var end = start + Math.Clamp(length, -start, max - start);
         SetSelectionIndexes(Math.Min(start, end), Math.Max(start, end), Math.Max(start, end));
         ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
