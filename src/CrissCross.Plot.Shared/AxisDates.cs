@@ -24,13 +24,13 @@ internal static class AxisDates
     /// <summary>The position that all supported dates come after.</summary>
     private const double Lowest = -657_435;
 
-    /// <summary>The position that all supported dates come before.</summary>
-    private const double Highest = 2_958_466;
+    /// <summary>The position of the last supported date. Positions are rounded to the millisecond, so one just past it can be too late.</summary>
+    private static readonly double Highest = DateTime.MaxValue.ToOADate();
 
     /// <summary>Checks whether a position is a date.</summary>
     /// <param name="position">The position, as an OLE Automation date.</param>
     /// <returns><see langword="true"/> when the position can be converted to a date.</returns>
-    internal static bool IsSupported(double position) => position is > Lowest and < Highest;
+    internal static bool IsSupported(double position) => position > Lowest && position <= Highest;
 
     /// <summary>Converts a position to text.</summary>
     /// <param name="position">The position, as an OLE Automation date.</param>

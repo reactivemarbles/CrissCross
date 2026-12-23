@@ -136,8 +136,11 @@ public sealed class LiveChartSettingsControlTests
             FindAfter<Entry>(chart, "Maximum batch").Text = "1.5";
             FindPicker(chart, "Overflow").SelectedItem = ReactivePlotOverflowStrategy.DropNewest;
             FindPicker(chart, "Errors").SelectedItem = ReactivePlotErrorMode.IgnoreInvalidUpdates;
-            PlotTestApp.Drain();
-            FindAfter<Entry>(chart, "Name").Text = EditedName;
+            PlotTestApp.WaitUntil(() =>
+            {
+                FindAfter<Entry>(chart, "Name").Text = EditedName;
+                return chart.ViewModel.SeriesSettings[0].SeriesLabel == EditedName;
+            });
             return (!ReferenceEquals(connection, chart.ReactivePlotConnection), chart.ViewModel.SeriesSettings[0].SeriesLabel);
         });
 

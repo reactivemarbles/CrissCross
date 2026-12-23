@@ -24,6 +24,8 @@ public sealed class AxisDatesTests
     [Arguments(-657_435)]
     [Arguments(-657_435.5)]
     [Arguments(2_958_465.9)]
+    [Arguments(2_958_465.999_999_988)]
+    [Arguments(2_958_465.999_999_995)]
     [Arguments(2_958_466)]
     [Arguments(double.MaxValue)]
     [Arguments(double.NaN)]
