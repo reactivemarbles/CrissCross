@@ -919,7 +919,7 @@ internal static partial class DocxDocumentConverter
             decorations.Add("underline");
         }
 
-        if (Enabled(properties.Element(Word + "strike")) || Enabled(properties.Element(Word + "dStrike")))
+        if (Enabled(properties.Element(Word + StrikeElementName)) || Enabled(properties.Element(Word + DoubleStrikeElementName)))
         {
             decorations.Add("line-through");
         }
@@ -986,6 +986,7 @@ internal static partial class DocxDocumentConverter
     private static string ReaderHighlightColor(string highlight) =>
         highlight switch
         {
+            "green" => "#00FF00",
             "darkBlue" => "#000080",
             "darkCyan" => "#008080",
             "darkGreen" => "#008000",

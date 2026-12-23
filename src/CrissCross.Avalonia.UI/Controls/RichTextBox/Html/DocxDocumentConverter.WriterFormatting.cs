@@ -41,6 +41,12 @@ internal static partial class DocxDocumentConverter
     /// <summary>The CSS foreground color property name.</summary>
     private const string ColorElementName = "color";
 
+    /// <summary>The Word property for a line through the text.</summary>
+    private const string StrikeElementName = "strike";
+
+    /// <summary>The Word property for two lines through the text.</summary>
+    private const string DoubleStrikeElementName = "dstrike";
+
     /// <summary>The CSS property that holds font names.</summary>
     private const string FontFamilyProperty = "font-family";
 
@@ -183,7 +189,7 @@ internal static partial class DocxDocumentConverter
             "b" or "strong" => (Property: "b", Value: "1"),
             "i" or "em" => (Property: "i", Value: "1"),
             "u" => (Property: "u", Value: "single"),
-            "s" or "strike" or "del" => (Property: "strike", Value: "1"),
+            "s" or "strike" or "del" => (Property: StrikeElementName, Value: "1"),
             "sup" => (Property: VerticalAlignmentProperty, Value: "superscript"),
             "sub" => (Property: VerticalAlignmentProperty, Value: "subscript"),
             _ => (Property: string.Empty, Value: string.Empty),
@@ -231,7 +237,19 @@ internal static partial class DocxDocumentConverter
         }
 
         Set(properties, "u", decoration.Contains("underline", StringComparison.Ordinal) ? "single" : "none");
-        Set(properties, "strike", decoration.Contains("line-through", StringComparison.Ordinal) ? "1" : "0");
+        if (decoration.Contains("line-through", StringComparison.Ordinal))
+        {
+            // Double strikethrough is the same CSS. Word allows only one of the two.
+            if (!Enabled(properties.Element(Word + DoubleStrikeElementName)))
+            {
+                Set(properties, StrikeElementName, "1");
+            }
+
+            return;
+        }
+
+        Set(properties, StrikeElementName, "0");
+        properties.Element(Word + DoubleStrikeElementName)?.Remove();
     }
 
     /// <summary>Applies the first font in the CSS font family list, if present.</summary>
