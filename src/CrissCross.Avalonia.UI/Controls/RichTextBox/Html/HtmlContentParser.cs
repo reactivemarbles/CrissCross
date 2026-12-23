@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -37,6 +38,9 @@ internal static class HtmlContentParser
 
     /// <summary>The parser used for synchronous document parsing.</summary>
     private static readonly HtmlParser Parser = new();
+
+    /// <summary>The characters that make enumeration text a number or a list.</summary>
+    private static readonly SearchValues<char> NotInNames = SearchValues.Create("0123456789,");
 
     /// <summary>Parses HTML into text, image, break and table segments with their formatting.</summary>
     /// <param name="html">The HTML to parse. May be <see langword="null"/>.</param>
@@ -77,6 +81,39 @@ internal static class HtmlContentParser
 
         var document = Parser.ParseDocument(html);
         return (document.Body ?? document.DocumentElement)?.TextContent?.Trim() ?? string.Empty;
+    }
+
+    /// <summary>Gets the visible marker for a list item.</summary>
+    /// <param name="element">The list item.</param>
+    /// <returns>The ordered number or bullet prefix.</returns>
+    internal static string GetListPrefix(IElement element)
+    {
+        var parent = element.ParentElement;
+        if (parent?.TagName != "OL")
+        {
+            return "• ";
+        }
+
+        long number = int.TryParse(parent.GetAttribute("start"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var start) ? start : 1;
+        foreach (var sibling in parent.Children)
+        {
+            if (sibling.TagName == "LI" && int.TryParse(sibling.GetAttribute("value"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var explicitNumber))
+            {
+                number = explicitNumber;
+            }
+
+            if (sibling == element)
+            {
+                break;
+            }
+
+            if (sibling.TagName == "LI")
+            {
+                number++;
+            }
+        }
+
+        return $"{number.ToString(CultureInfo.InvariantCulture)}. ";
     }
 
     /// <summary>Writes the segments for one document node and its children. Comments are skipped.</summary>
@@ -204,39 +241,6 @@ internal static class HtmlContentParser
     /// <param name="element">The source element.</param>
     /// <returns>Whether the element should be skipped.</returns>
     private static bool IsNonRenderedElement(IElement element) => element.TagName is "SCRIPT" or "STYLE" or "HEAD" or "TITLE" or "TEMPLATE";
-
-    /// <summary>Gets the visible marker for a list item.</summary>
-    /// <param name="element">The list item.</param>
-    /// <returns>The ordered number or bullet prefix.</returns>
-    private static string GetListPrefix(IElement element)
-    {
-        var parent = element.ParentElement;
-        if (parent?.TagName != "OL")
-        {
-            return "• ";
-        }
-
-        var number = int.TryParse(parent.GetAttribute("start"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var start) ? start : 1;
-        foreach (var sibling in parent.Children)
-        {
-            if (sibling.TagName == "LI" && int.TryParse(sibling.GetAttribute("value"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var explicitNumber))
-            {
-                number = explicitNumber;
-            }
-
-            if (sibling == element)
-            {
-                break;
-            }
-
-            if (sibling.TagName == "LI")
-            {
-                number++;
-            }
-        }
-
-        return $"{number.ToString(CultureInfo.InvariantCulture)}. ";
-    }
 
     /// <summary>Parses table cells into a positioned grid and a document projection.</summary>
     /// <param name="element">The table element.</param>
@@ -416,10 +420,7 @@ internal static class HtmlContentParser
     /// <returns>The alignment, or left when neither gives a recognized value.</returns>
     private static AvaloniaHorizontalAlignment ParseAlignment(IElement element)
     {
-        var alignAttribute = element.GetAttribute("align");
-        if (
-            !string.IsNullOrWhiteSpace(alignAttribute)
-            && Enum.TryParse(alignAttribute, true, out AvaloniaHorizontalAlignment alignment))
+        if (TryParseName(element.GetAttribute("align"), out AvaloniaHorizontalAlignment alignment))
         {
             return alignment;
         }
@@ -428,7 +429,7 @@ internal static class HtmlContentParser
         {
             if (
                 declaration.Name.Equals("text-align", StringComparison.OrdinalIgnoreCase)
-                && Enum.TryParse(declaration.Value, true, out AvaloniaHorizontalAlignment styleAlignment))
+                && TryParseName(declaration.Value, out AvaloniaHorizontalAlignment styleAlignment))
             {
                 return styleAlignment;
             }
@@ -436,6 +437,15 @@ internal static class HtmlContentParser
 
         return AvaloniaHorizontalAlignment.Left;
     }
+
+    /// <summary>Reads one name of an enumeration. Numbers and lists of names, which the runtime also reads, are not CSS.</summary>
+    /// <typeparam name="T">The enumeration.</typeparam>
+    /// <param name="value">The text to read.</param>
+    /// <param name="result">The value with the name.</param>
+    /// <returns><see langword="true"/> when the text is a name.</returns>
+    private static bool TryParseName<T>(string? value, out T result)
+        where T : struct, Enum =>
+        Enum.TryParse(value, true, out result) && !value.AsSpan().ContainsAny(NotInNames);
 
     /// <summary>Reads a length from an attribute or the style property of the same name. The style property takes priority.</summary>
     /// <param name="element">The element to read.</param>
@@ -516,9 +526,6 @@ internal static class HtmlContentParser
     {
         /// <summary>Numeric CSS font weight considered bold.</summary>
         private const int BoldFontWeight = 600;
-
-        /// <summary>Number of characters in a heading tag name.</summary>
-        private const int HeadingTagLength = 2;
 
         /// <summary>Default font size used for percentage calculations.</summary>
         private const double DefaultFontSize = 14D;
@@ -601,7 +608,7 @@ internal static class HtmlContentParser
         /// <returns>The updated formatting.</returns>
         private static FormattingContext ApplyFontTag(in FormattingContext context, IElement element) => context with
         {
-            FontFamily = element.GetAttribute("face") is { } face ? new FontFamily(face.Trim('\'', '"')) : context.FontFamily,
+            FontFamily = ParseFontFamily(element.GetAttribute("face")) ?? context.FontFamily,
             Foreground = TryParseColor(element.GetAttribute("color"), out var color) ? color : context.Foreground,
         };
 
@@ -610,15 +617,7 @@ internal static class HtmlContentParser
         /// <param name="tagName">The normalized tag name.</param>
         /// <returns>The updated context.</returns>
         private static FormattingContext ApplyHeading(in FormattingContext context, string? tagName) =>
-            IsHeadingTag(tagName) ? context with { Bold = true, FontSize = GetHeadingSize(tagName!) } : context;
-
-        /// <summary>Determines whether a tag is a heading tag.</summary>
-        /// <param name="tagName">The normalized tag name.</param>
-        /// <returns><see langword="true"/> when the tag is a heading.</returns>
-        private static bool IsHeadingTag(string? tagName) =>
-            tagName?.StartsWith("H", StringComparison.Ordinal) == true
-            && tagName.Length == HeadingTagLength
-            && char.IsDigit(tagName[1]);
+            GetHeadingSize(tagName) is { } size ? context with { Bold = true, FontSize = size } : context;
 
         /// <summary>Applies one style declaration.</summary>
         /// <param name="context">The current context.</param>
@@ -648,38 +647,48 @@ internal static class HtmlContentParser
                     Background = background,
                 },
                 "font-size" => context with { FontSize = ParseFontSize(style.Value, context.FontSize) },
-                "font-family" => context with { FontFamily = new(style.Value.Replace("\"", string.Empty, StringComparison.Ordinal).Replace("'", string.Empty, StringComparison.Ordinal)) },
-                "text-align" when Enum.TryParse<TextAlignment>(style.Value, true, out var alignment) => context with
+                "font-family" => context with { FontFamily = ParseFontFamily(style.Value) ?? context.FontFamily },
+                "text-align" when TryParseName<TextAlignment>(style.Value, out var alignment) => context with
                 {
                     ParagraphAlignment = alignment,
                 },
                 _ => context,
             };
 
-        /// <summary>Reads the paragraph alignment of an element from its align attribute, then from its text alignment style.</summary>
+        /// <summary>Reads the paragraph alignment of an element from its align attribute. Its style is applied later, and wins.</summary>
         /// <param name="element">The element to read.</param>
-        /// <returns>The alignment, or <see langword="null"/> when neither gives a recognized value.</returns>
-        private static TextAlignment? ParseParagraphAlignment(IElement element)
+        /// <returns>The alignment, or <see langword="null"/> when the attribute is missing or not a recognized name.</returns>
+        private static TextAlignment? ParseParagraphAlignment(IElement element) =>
+            TryParseName<TextAlignment>(element.GetAttribute("align"), out var alignment) ? alignment : null;
+
+        /// <summary>Reads a font family.</summary>
+        /// <param name="value">The names of the fonts, which may be quoted.</param>
+        /// <returns>The font family, or <see langword="null"/> when there is no name.</returns>
+        private static FontFamily? ParseFontFamily(string? value)
         {
-            var alignAttr = element.GetAttribute("align");
-            if (
-                !string.IsNullOrWhiteSpace(alignAttr)
-                && Enum.TryParse<TextAlignment>(alignAttr, true, out var fromAttribute))
+            if (string.IsNullOrWhiteSpace(value))
             {
-                return fromAttribute;
+                return null;
             }
 
-            foreach (var declaration in ParseStyles(element.GetAttribute(StyleAttributeName)))
+            var names = value.Replace("\"", string.Empty, StringComparison.Ordinal)
+                .Replace("'", string.Empty, StringComparison.Ordinal)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (names.Length == 0)
             {
-                if (
-                    declaration.Name.Equals("text-align", StringComparison.OrdinalIgnoreCase)
-                    && Enum.TryParse<TextAlignment>(declaration.Value, true, out var fromStyle))
-                {
-                    return fromStyle;
-                }
+                return null;
             }
 
-            return null;
+            // An embedded font is written as its address, a number sign and its name. The address can be wrong, and the name missing.
+            try
+            {
+                var family = new FontFamily(string.Join(", ", names));
+                return string.IsNullOrWhiteSpace(family.Name) ? null : family;
+            }
+            catch (UriFormatException)
+            {
+                return null;
+            }
         }
 
         /// <summary>Reads a CSS font size.</summary>
@@ -692,7 +701,7 @@ internal static class HtmlContentParser
         /// <summary>Gets the font size for a heading tag.</summary>
         /// <param name="tag">The upper-case tag name.</param>
         /// <returns>The size from 32 for <c>H1</c> down to 16 for <c>H6</c>, or <see langword="null"/> for any other tag.</returns>
-        private static double? GetHeadingSize(string tag) =>
+        private static double? GetHeadingSize(string? tag) =>
             tag switch
             {
                 "H1" => HeadingOneFontSize,

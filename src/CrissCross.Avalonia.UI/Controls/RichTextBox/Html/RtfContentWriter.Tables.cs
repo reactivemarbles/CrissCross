@@ -111,6 +111,12 @@ internal sealed partial class RtfContentWriter
     private bool WriteTable(IElement table, bool inTable)
     {
         var grid = RtfTableGrid.Create(table);
+        if (grid.ColumnCount == 0)
+        {
+            // An RTF row needs a cell.
+            return true;
+        }
+
         var widths = ReadTableWidths(table, grid);
         _ = _body.Append("\\par ");
         _tableDepth++;

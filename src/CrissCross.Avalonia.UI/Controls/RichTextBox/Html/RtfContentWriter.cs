@@ -43,6 +43,9 @@ internal sealed partial class RtfContentWriter
     /// <summary>The legacy CSS forced page break value.</summary>
     private const string AlwaysBreak = "always";
 
+    /// <summary>The CSS property that holds font names.</summary>
+    private const string FontFamilyProperty = "font-family";
+
     /// <summary>The RTF forced page break control.</summary>
     private const string PageBreak = "\\page ";
 
@@ -100,17 +103,21 @@ internal sealed partial class RtfContentWriter
 
     /// <summary>Reads inline CSS declarations.</summary>
     /// <param name = "element">The source element.</param>
-    /// <returns>The declarations indexed by property name.</returns>
+    /// <returns>The declarations indexed by property name. Values are in lower case, except for font names.</returns>
     private static Dictionary<string, string> ReadStyles(IElement element)
     {
         var styles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var declaration in (element.GetAttribute("style") ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries))
         {
             var colon = declaration.IndexOf(':');
-            if (colon > 0)
+            if (colon <= 0)
             {
-                styles[declaration[..colon].Trim()] = declaration[(colon + 1)..].Trim();
+                continue;
             }
+
+            var name = declaration[..colon].Trim();
+            var value = declaration[(colon + 1)..].Trim();
+            styles[name] = name.Equals(FontFamilyProperty, StringComparison.OrdinalIgnoreCase) ? value : value.ToLowerInvariant();
         }
 
         return styles;
@@ -174,32 +181,30 @@ internal sealed partial class RtfContentWriter
         }
 
         var styles = ReadStyles(element);
-        var pageBefore = WritePageBreak(styles, "page-break-before", "break-before");
-        if (WriteSpecialElement(element, inTable, pageBefore))
+        var pageBefore = WritePageBreak(styles, "page-break-before", "break-before", inTable);
+        if (!WriteSpecialElement(element, inTable, pageBefore))
         {
-            return;
+            WriteElement(element, styles, inTable);
         }
 
-        WriteElement(element, styles, inTable);
-        _ = WritePageBreak(styles, "page-break-after", "break-after");
+        _ = WritePageBreak(styles, "page-break-after", "break-after", inTable);
     }
 
-    /// <summary>Writes forced CSS page breaks.</summary>
+    /// <summary>Writes forced CSS page breaks. A page cannot start inside an RTF table cell.</summary>
     /// <param name = "styles">The inline declarations.</param>
     /// <param name = "legacyProperty">The legacy CSS property.</param>
     /// <param name = "property">The modern CSS property.</param>
-    /// <returns>Whether either declaration requested a break.</returns>
-    private bool WritePageBreak(Dictionary<string, string> styles, string legacyProperty, string property)
+    /// <param name = "inTable">Whether the element is inside a cell.</param>
+    /// <returns>Whether a break was written.</returns>
+    private bool WritePageBreak(Dictionary<string, string> styles, string legacyProperty, string property, bool inTable)
     {
-        var legacyBreak = styles.GetValueOrDefault(legacyProperty) == AlwaysBreak;
-        var modernBreak = styles.GetValueOrDefault(property) == "page";
-        var requested = legacyBreak || modernBreak;
-        if (requested)
+        if (inTable || (styles.GetValueOrDefault(legacyProperty) != AlwaysBreak && styles.GetValueOrDefault(property) != "page"))
         {
-            _ = _body.Append(PageBreak);
+            return false;
         }
 
-        return requested;
+        _ = _body.Append(PageBreak);
+        return true;
     }
 
     /// <summary>Writes elements that do not use a scoped text group.</summary>
@@ -263,7 +268,7 @@ internal sealed partial class RtfContentWriter
 
         if (element.LocalName == "li")
         {
-            _ = _body.Append("\\bullet\\tab ");
+            WriteListMarker(element);
         }
 
         WriteChildren(element, inTable);
@@ -278,6 +283,14 @@ internal sealed partial class RtfContentWriter
         }
 
         _ = _body.Append('}');
+    }
+
+    /// <summary>Writes the number or bullet of a list item.</summary>
+    /// <param name = "item">The list item.</param>
+    private void WriteListMarker(IElement item)
+    {
+        var marker = item.ParentElement?.LocalName == "ol" ? HtmlContentParser.GetListPrefix(item).TrimEnd() : "\\bullet";
+        _ = _body.Append(marker).Append("\\tab ");
     }
 
     /// <summary>Writes paragraph controls.</summary>
@@ -323,7 +336,7 @@ internal sealed partial class RtfContentWriter
     {
         WriteTagFormatting(element.LocalName);
         WriteStyleFormatting(styles);
-        WriteFont(styles.GetValueOrDefault("font-family") ?? element.GetAttribute("face"));
+        WriteFont(styles.GetValueOrDefault(FontFamilyProperty) ?? element.GetAttribute("face"));
         if (styles.TryGetValue("font-size", out var size) && TryPoints(size, out var points))
         {
             _ = _body.Append("\\fs").Append((int)Math.Round(points * HalfPointsPerPoint)).Append(' ');
@@ -369,7 +382,7 @@ internal sealed partial class RtfContentWriter
 
         if (styles.TryGetValue("font-style", out var italic))
         {
-            _ = _body.Append(italic == "italic" ? "\\i " : "\\i0 ");
+            _ = _body.Append(italic is "italic" or "oblique" ? "\\i " : "\\i0 ");
         }
 
         WriteDecoration(styles);
