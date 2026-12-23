@@ -2,8 +2,10 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.Avalonia.UI.Controls;
 using Editor = CrissCross.Reactive.Avalonia.UI.Controls.RichTextBox;
@@ -34,6 +36,9 @@ public sealed class RichTextEditorRibbonTests
 
     /// <summary>The numbered list opening markup.</summary>
     private const string NumberedListMarkup = "<ol>";
+
+    /// <summary>The attribute that every hyperlink has.</summary>
+    private const string LinkMarkup = "href=";
 
     /// <summary>Paragraph commands preserve table cells when adding lists inside them.</summary>
     /// <returns>The assertion task.</returns>
@@ -71,7 +76,7 @@ public sealed class RichTextEditorRibbonTests
         editor.SelectAll();
         editor.ToggleNumberedList();
         await Assert.That(editor.Html).DoesNotContain("<ol>");
-        await Assert.That(editor.Html).Contains("href=");
+        await Assert.That(editor.Html).Contains(LinkMarkup);
         editor.Undo();
         await Assert.That(editor.Html).Contains(NumberedListMarkup);
     }
@@ -185,7 +190,164 @@ public sealed class RichTextEditorRibbonTests
         source.SelectAll();
         source.Copy();
         destination.Paste();
-        await Assert.That(destination.Html).Contains("href=");
+        await Assert.That(destination.Html).Contains(LinkMarkup);
         await Assert.That(destination.Html).Contains("<table");
     }
+
+    /// <summary>Checks each button changes the document.</summary>
+    /// <param name="label">The button.</param>
+    /// <param name="expected">The HTML it adds.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("Align left", "text-align:left")]
+    [Arguments("Center", "text-align:center")]
+    [Arguments("Align right", "text-align:right")]
+    [Arguments("Justify", "text-align:justify")]
+    [Arguments("Bullets", "<ul>")]
+    [Arguments("Numbering", NumberedListMarkup)]
+    [Arguments("Table 3 × 3", "<table")]
+    [Arguments("Page break", "break-before")]
+    public async Task Button_ChangesTheDocument(string label, string expected)
+    {
+        var (editor, ribbon) = CreateRibbon();
+        using var host = new ControlHost(ribbon);
+        Press(ribbon, label);
+        await Assert.That(editor.Html).Contains(expected);
+    }
+
+    /// <summary>Checks only web and mail addresses become links, and the ribbon says so.</summary>
+    /// <param name="address">The address.</param>
+    /// <param name="isLink">Whether it becomes a link.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(ExampleAddress, true)]
+    [Arguments("http://example.com", true)]
+    [Arguments("mailto:a@example.com", true)]
+    [Arguments("javascript:alert(1)", false)]
+    [Arguments("example", false)]
+    [Arguments(null, false)]
+    public async Task Link_NeedsAWebOrMailAddress(string? address, bool isLink)
+    {
+        var (editor, ribbon) = CreateRibbon();
+        using var host = new ControlHost(ribbon);
+        foreach (var visual in ribbon.GetVisualDescendants())
+        {
+            if (visual is global::Avalonia.Controls.TextBox box)
+            {
+                box.Text = address;
+            }
+        }
+
+        Press(ribbon, "Link");
+        await Assert.That(editor.Html.Contains(LinkMarkup, StringComparison.Ordinal)).IsEqualTo(isLink);
+        await Assert.That(GetStatus(ribbon).Length == 0).IsEqualTo(isLink);
+    }
+
+    /// <summary>Checks the buttons follow the editor's read-only state while the ribbon is shown.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ReadOnlyEditor_DisablesTheButtons()
+    {
+        var (editor, ribbon) = CreateRibbon();
+        var host = new ControlHost(ribbon);
+        var button = FindButton(ribbon, "Page break");
+        await Assert.That(button.IsEnabled).IsTrue();
+        editor.IsReadOnly = true;
+        await Assert.That(button.IsEnabled).IsFalse();
+        host.Dispose();
+        editor.IsReadOnly = false;
+        await Assert.That(button.IsEnabled).IsFalse();
+    }
+
+    /// <summary>Checks an image takes the place of the selection, with the type of its file.</summary>
+    /// <param name="name">The name of the file.</param>
+    /// <param name="mime">The type.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("a.JPG", "image/jpeg")]
+    [Arguments("a.jpeg", "image/jpeg")]
+    [Arguments("a.gif", "image/gif")]
+    [Arguments("a.webp", "image/webp")]
+    [Arguments("a.bmp", "image/bmp")]
+    [Arguments("a.png", "image/png")]
+    [Arguments("a", "image/png")]
+    public async Task Image_ReplacesTheSelection(string name, string mime)
+    {
+        var (editor, ribbon) = CreateRibbon();
+        await ribbon.InsertImageAsync(editor, (0, BeforeText.Length), name, static () => Task.FromResult<Stream>(new MemoryStream([1])));
+        await Assert.That(editor.Html).Contains($"data:{mime};base64,AQ==");
+        await Assert.That(editor.PlainText).DoesNotContain(BeforeText);
+    }
+
+    /// <summary>Checks a file that cannot be read is reported, and leaves the document alone.</summary>
+    /// <param name="isDenied">Whether the user has no permission to read it.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task UnreadableImage_IsReported(bool isDenied)
+    {
+        var (editor, ribbon) = CreateRibbon();
+        Exception problem = isDenied ? new UnauthorizedAccessException("No.") : new IOException("No.");
+        await ribbon.InsertImageAsync(editor, (0, 0), "a.png", () => Task.FromException<Stream>(problem));
+        await Assert.That(GetStatus(ribbon)).IsEqualTo("The image could not be read: No.");
+        await Assert.That(editor.PlainText).IsEqualTo(BeforeText);
+    }
+
+    /// <summary>Checks an image is left out when the ribbon moves to another editor while the file is read.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ImageForAnotherEditor_IsLeftOut()
+    {
+        var (editor, ribbon) = CreateRibbon();
+        await ribbon.InsertImageAsync(
+            editor,
+            (0, 0),
+            "a.png",
+            () =>
+            {
+                ribbon.Editor = null;
+                return Task.FromResult<Stream>(new MemoryStream([1]));
+            });
+        await Assert.That(editor.PlainText).IsEqualTo(BeforeText);
+    }
+
+    /// <summary>Creates a ribbon for an editor with selected text.</summary>
+    /// <returns>The editor and its ribbon.</returns>
+    private static (Editor Editor, RichTextEditorRibbon Ribbon) CreateRibbon()
+    {
+        var editor = new Editor();
+        editor.SetPlainText(BeforeText);
+        editor.SelectAll();
+        return (editor, new() { Editor = editor });
+    }
+
+    /// <summary>Presses a button of the ribbon.</summary>
+    /// <param name="ribbon">The ribbon.</param>
+    /// <param name="label">The button.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void Press(RichTextEditorRibbon ribbon, string label) => FindButton(ribbon, label).RaiseEvent(new(RibbonButton.ClickEvent));
+
+    /// <summary>Finds a button of the ribbon.</summary>
+    /// <param name="ribbon">The ribbon.</param>
+    /// <param name="label">The text on the button.</param>
+    /// <returns>The button.</returns>
+    /// <exception cref="InvalidOperationException">The ribbon has no such button.</exception>
+    private static RibbonButton FindButton(RichTextEditorRibbon ribbon, string label)
+    {
+        foreach (var visual in ribbon.GetVisualDescendants())
+        {
+            if (visual is RibbonButton button && label.Equals(button.Content))
+            {
+                return button;
+            }
+        }
+
+        throw new InvalidOperationException($"The ribbon has no {label} button.");
+    }
+
+    /// <summary>Gets the message below the buttons.</summary>
+    /// <param name="ribbon">The ribbon.</param>
+    /// <returns>The message.</returns>
+    private static string GetStatus(RichTextEditorRibbon ribbon) => ((global::Avalonia.Controls.TextBlock)((RibbonPanel)ribbon.Content!).Children[^1]).Text ?? string.Empty;
 }

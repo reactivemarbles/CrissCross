@@ -79,6 +79,35 @@ public sealed class RichTextEditorRibbon : UserControl
         set => SetValue(EditorProperty, value);
     }
 
+    /// <summary>Puts an image file in place of a selection. A file that cannot be read is reported in the ribbon.</summary>
+    /// <param name="editor">The editor. Nothing is inserted when the ribbon has moved to another one by the time the file is read.</param>
+    /// <param name="selection">The text to replace.</param>
+    /// <param name="name">The name of the file. Its extension gives the image type.</param>
+    /// <param name="open">Opens the file.</param>
+    /// <returns>A task that completes when the image is inserted or refused.</returns>
+    internal async Task InsertImageAsync(RichTextBox editor, (int Start, int Length) selection, string name, Func<Task<Stream>> open)
+    {
+        try
+        {
+            await using var stream = await open().ConfigureAwait(true);
+            await using var bytes = new MemoryStream();
+            await stream.CopyToAsync(bytes).ConfigureAwait(true);
+            if (!ReferenceEquals(Editor, editor))
+            {
+                return;
+            }
+
+            _ = editor.Focus();
+            editor.Select(selection.Start, selection.Length);
+            editor.ReplaceSelectionWithHtml($"<img src=\"data:{GetImageMime(name)};base64,{Convert.ToBase64String(bytes.ToArray())}\" />");
+            _status.Text = string.Empty;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _status.Text = $"The image could not be read: {exception.Message}";
+        }
+    }
+
     /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -107,6 +136,18 @@ public sealed class RichTextEditorRibbon : UserControl
         ObserveEditor();
         base.OnDetachedFromVisualTree(e);
     }
+
+    /// <summary>Gets the type of an image from its extension.</summary>
+    /// <param name="name">The name of the file.</param>
+    /// <returns>The MIME type, or PNG for an unknown extension.</returns>
+    private static string GetImageMime(string name) => Path.GetExtension(name).ToLowerInvariant() switch
+    {
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".gif" => "image/gif",
+        ".webp" => "image/webp",
+        ".bmp" => "image/bmp",
+        _ => "image/png",
+    };
 
     /// <summary>Adds a command button that preserves editor focus.</summary>
     /// <param name="panel">The command group.</param>
@@ -291,26 +332,6 @@ public sealed class RichTextEditorRibbon : UserControl
             return;
         }
 
-        try
-        {
-            await using var stream = await files[0].OpenReadAsync().ConfigureAwait(true);
-            await using var bytes = new MemoryStream();
-            await stream.CopyToAsync(bytes).ConfigureAwait(true);
-            var extension = Path.GetExtension(files[0].Name).ToLowerInvariant();
-            var mime = extension switch { ".jpg" or ".jpeg" => "image/jpeg", ".gif" => "image/gif", ".webp" => "image/webp", ".bmp" => "image/bmp", _ => "image/png" };
-            if (!ReferenceEquals(Editor, editor))
-            {
-                return;
-            }
-
-            _ = editor.Focus();
-            editor.Select(start, end - start);
-            editor.ReplaceSelectionWithHtml($"<img src=\"data:{mime};base64,{Convert.ToBase64String(bytes.ToArray())}\" />");
-            _status.Text = string.Empty;
-        }
-        catch (IOException exception)
-        {
-            _status.Text = $"The image could not be read: {exception.Message}";
-        }
+        await InsertImageAsync(editor, (start, end - start), files[0].Name, files[0].OpenReadAsync).ConfigureAwait(true);
     }
 }
