@@ -41,6 +41,9 @@ internal static partial class DocxDocumentConverter
     /// <summary>The CSS foreground color property name.</summary>
     private const string ColorElementName = "color";
 
+    /// <summary>The CSS property that holds font names.</summary>
+    private const string FontFamilyProperty = "font-family";
+
     /// <summary>The number of half-points per CSS pixel.</summary>
     private const double HalfPointsPerPixel = 1.5;
 
@@ -78,7 +81,10 @@ internal static partial class DocxDocumentConverter
 
     /// <summary>Reads the CSS (Cascading Style Sheets) declarations in the style attribute of an element.</summary>
     /// <param name="element">The HTML element.</param>
-    /// <returns>The values keyed by property name, ignoring case. The dictionary is empty when there are none. A later duplicate replaces an earlier one.</returns>
+    /// <returns>
+    /// The values keyed by property name, ignoring case. The dictionary is empty when there are none. A later duplicate replaces an earlier one.
+    /// Values are in lower case, except for font names.
+    /// </returns>
     private static Dictionary<string, string> Styles(IElement element)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -87,13 +93,36 @@ internal static partial class DocxDocumentConverter
         foreach (var declaration in declarations)
         {
             var colon = declaration.IndexOf(':');
-            if (colon > 0)
+            if (colon <= 0)
             {
-                result[declaration[..colon].Trim()] = declaration[(colon + 1)..].Trim();
+                continue;
             }
+
+            var name = declaration[..colon].Trim();
+            var value = declaration[(colon + 1)..].Trim();
+            result[name] = name.Equals(FontFamilyProperty, StringComparison.OrdinalIgnoreCase) ? value : value.ToLowerInvariant();
         }
 
         return result;
+    }
+
+    /// <summary>Applies the CSS text alignment to paragraph properties. An alignment that Word does not have leaves them unchanged.</summary>
+    /// <param name="alignment">The CSS text alignment.</param>
+    /// <param name="properties">The paragraph properties.</param>
+    private static void ApplyTextAlignment(string alignment, XElement properties)
+    {
+        var justification = alignment switch
+        {
+            "left" or "right" or "center" or "start" or "end" => alignment,
+            "justify" => "both",
+            _ => string.Empty,
+        };
+        if (justification.Length == 0)
+        {
+            return;
+        }
+
+        Set(properties, "jc", justification);
     }
 
     /// <summary>Sets the list numbering of a paragraph, replacing any existing numbering property.</summary>
@@ -210,12 +239,17 @@ internal static partial class DocxDocumentConverter
     /// <param name="properties">The run properties.</param>
     private static void ApplyFontFamily(Dictionary<string, string> styles, XElement properties)
     {
-        if (!styles.TryGetValue("font-family", out var font))
+        if (!styles.TryGetValue(FontFamilyProperty, out var font))
         {
             return;
         }
 
         font = font.Split(',')[0].Trim().Trim('"', '\'');
+        if (string.IsNullOrWhiteSpace(font))
+        {
+            return;
+        }
+
         Replace(properties, new(
             Word + "rFonts",
             new XAttribute(Word + "ascii", font),

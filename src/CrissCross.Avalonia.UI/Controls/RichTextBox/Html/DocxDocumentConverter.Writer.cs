@@ -187,7 +187,7 @@ internal static partial class DocxDocumentConverter
             var styles = Styles(element);
             if (styles.TryGetValue("text-align", out var alignment))
             {
-                Set(properties, "jc", alignment == "justify" ? "both" : alignment);
+                ApplyTextAlignment(alignment, properties);
             }
 
             var modernBreak = styles.TryGetValue("break-before", out var before) && before == "page";

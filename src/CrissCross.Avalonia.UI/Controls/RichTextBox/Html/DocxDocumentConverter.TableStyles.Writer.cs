@@ -35,6 +35,9 @@ internal static partial class DocxDocumentConverter
     /// <summary>The largest visible native border measurement.</summary>
     private const int MaximumTableBorderSize = 96;
 
+    /// <summary>The largest measurement in Word: 22 inches, in twentieths of a point.</summary>
+    private const int MaximumTableMeasurement = 31_680;
+
     /// <summary>The number of components in a paired shorthand.</summary>
     private const int TableTwoSides = 2;
 
@@ -171,7 +174,7 @@ internal static partial class DocxDocumentConverter
                 continue;
             }
 
-            result[declaration[..colon].Trim().ToLowerInvariant()] = declaration[(colon + 1)..].Trim();
+            result[declaration[..colon].Trim().ToLowerInvariant()] = declaration[(colon + 1)..].Trim().ToLowerInvariant();
         }
 
         return result;
@@ -244,12 +247,12 @@ internal static partial class DocxDocumentConverter
     private static double? TableCssLength(string text) =>
         text is "0" or "0px" or "0pt" ? 0 : CssDocumentValues.ParseLength(text, null);
 
-    /// <summary>Rounds a native measurement to an invariant integer.</summary>
+    /// <summary>Rounds a native measurement to an invariant integer that Word accepts.</summary>
     /// <param name="number">The native measurement.</param>
     /// <returns>The rounded integer string.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string TableInteger(double number) =>
-        Math.Round(Math.Clamp(number, 0, int.MaxValue)).ToString(CultureInfo.InvariantCulture);
+        Math.Round(Math.Clamp(number, 0, MaximumTableMeasurement)).ToString(CultureInfo.InvariantCulture);
 
     /// <summary>Parses a CSS color into the native RGB representation.</summary>
     /// <param name="text">The CSS color.</param>
