@@ -26,8 +26,8 @@ public sealed class RichTextBoxPageInteractionTests
     /// <summary>The first paragraph.</summary>
     private const string First = "first line";
 
-    /// <summary>The text of the document.</summary>
-    private const string Words = $"{First}\nsecond line";
+    /// <summary>The second paragraph.</summary>
+    private const string Second = "second line";
 
     /// <summary>A position in the first paragraph.</summary>
     private const int Start = 2;
@@ -37,6 +37,9 @@ public sealed class RichTextBoxPageInteractionTests
 
     /// <summary>The number of bytes in a pixel.</summary>
     private const int BytesPerPixel = 4;
+
+    /// <summary>The text of the document, with the line ending of the platform.</summary>
+    private static readonly string Words = $"{First}{Environment.NewLine}{Second}";
 
     /// <summary>Checks the mouse selects text by dragging, and shift extends the selection to a click.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
@@ -82,7 +85,7 @@ public sealed class RichTextBoxPageInteractionTests
         Press(host, PhysicalKey.ArrowUp);
         await Assert.That(editor.CaretIndex).IsEqualTo(0);
         Press(host, PhysicalKey.ArrowDown);
-        await Assert.That(editor.CaretIndex).IsEqualTo(First.Length + 1);
+        await Assert.That(editor.CaretIndex).IsEqualTo(Words.Length - Second.Length);
         Press(host, PhysicalKey.ArrowUp);
         await Assert.That(editor.CaretIndex).IsEqualTo(0);
         Press(host, PhysicalKey.ArrowRight, RawInputModifiers.Shift);
@@ -111,7 +114,8 @@ public sealed class RichTextBoxPageInteractionTests
         Press(host, PhysicalKey.Enter);
         Press(host, PhysicalKey.Tab);
 
-        await Assert.That(editor.PlainText.ReplaceLineEndings("\n")).IsEqualTo(isAccepted ? $"\n\t{Words}" : Words);
+        var expected = isAccepted ? $"\n\t{Words}" : Words;
+        await Assert.That(editor.PlainText.ReplaceLineEndings()).IsEqualTo(expected.ReplaceLineEndings());
     }
 
     /// <summary>Checks the selection, the caret and the text of an input method are drawn on the page.</summary>
@@ -186,7 +190,7 @@ public sealed class RichTextBoxPageInteractionTests
     {
         const int PageSide = 300;
         var editor = new RichTextBox { IsPageLayoutEnabled = true, PageSize = new(PageSide, PageSide), Foreground = Brushes.Black };
-        editor.SetHtml(Words.Replace("\n", "<br>", StringComparison.Ordinal));
+        editor.SetHtml($"{First}<br>{Second}");
         return editor;
     }
 
