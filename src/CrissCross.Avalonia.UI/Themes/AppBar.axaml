@@ -14,7 +14,7 @@
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Bottom"
                         IsVisible="{TemplateBinding IsOpen}"
-                        MinHeight="88">
+                        Height="{TemplateBinding AppBarHeight}">
                     <Grid ColumnDefinitions="Auto,*">
                         <!-- Left content -->
                         <ItemsControl Grid.Column="0"
