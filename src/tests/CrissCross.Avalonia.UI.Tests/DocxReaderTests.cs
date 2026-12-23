@@ -2,6 +2,7 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.CompilerServices;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.Avalonia.UI.Controls;
 #else
@@ -52,6 +53,66 @@ public sealed class DocxReaderTests
     [Arguments("<w:u w:val='none'/><w:strike w:val='0'/>", "text-decoration:")]
     public async Task AutomaticFormatting_AddsNothing(string properties, string unexpected) =>
         await Assert.That(Read($"<w:p><w:r><w:rPr>{properties}</w:rPr><w:t>a</w:t></w:r></w:p>")).DoesNotContain(unexpected);
+
+    /// <summary>Checks the formatting of a table cell.</summary>
+    /// <param name="properties">The cell properties.</param>
+    /// <param name="expected">The CSS.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("<w:shd w:val='clear' w:fill='00FF00'/>", "style=\"background-color:#00FF00;\"")]
+    [Arguments("<w:shd w:val='clear' w:fill='auto'/>", "style=\"background-color:transparent;\"")]
+    [Arguments("<w:tcW w:w='150' w:type='dxa'/>", "style=\"width:10px;\"")]
+    [Arguments("<w:tcW w:w='2500' w:type='pct'/>", "style=\"width:50%;\"")]
+    [Arguments("<w:vAlign w:val='center'/>", "style=\"vertical-align:middle;\"")]
+    [Arguments("<w:vAlign w:val='bottom'/>", "style=\"vertical-align:bottom;\"")]
+    [Arguments("<w:tcMar><w:top w:w='15' w:type='dxa'/><w:left w:w='30' w:type='dxa'/></w:tcMar>", "style=\"padding:1px 0px 0px 2px;\"")]
+    [Arguments("<w:tcMar><w:start w:w='30' w:type='dxa'/><w:end w:w='45' w:type='dxa'/></w:tcMar>", "style=\"padding:0px 3px 0px 2px;\"")]
+    [Arguments("<w:tcBorders><w:top w:val='dotted' w:sz='12' w:color='FF0000'/></w:tcBorders>", "style=\"border-width:2px 0px 0px 0px;border-top:2px dotted #FF0000;\"")]
+    [Arguments("<w:tcBorders><w:start w:val='dashed'/><w:end w:val='nil'/></w:tcBorders>", "border-right:none;border-left:1px dashed #000000;")]
+    public async Task Cell_KeepsItsFormatting(string properties, string expected) => await Assert.That(ReadCell(properties)).Contains(expected);
+
+    /// <summary>Checks each Word border becomes the nearest CSS border.</summary>
+    /// <param name="border">The Word border.</param>
+    /// <param name="expected">The CSS border.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("single", "solid")]
+    [Arguments("double", "double")]
+    [Arguments("dashSmallGap", "dashed")]
+    [Arguments("dotted", "dotted")]
+    [Arguments("threeDEngrave", "inset")]
+    [Arguments("threeDEmboss", "outset")]
+    public async Task EqualBorders_AreOneDeclaration(string border, string expected)
+    {
+        var value = $"w:val='{border}' w:sz='6' w:color='auto'";
+        await Assert.That(ReadCell($"<w:tcBorders><w:top {value}/><w:left {value}/><w:bottom {value}/><w:right {value}/></w:tcBorders>"))
+            .Contains($"style=\"border:1px {expected} #000000;\"");
+    }
+
+    /// <summary>Checks automatic sizes and containers without sides add no CSS.</summary>
+    /// <param name="properties">The cell properties.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("")]
+    [Arguments("<w:tcW w:w='0' w:type='auto'/>")]
+    [Arguments("<w:tcW w:type='dxa'/>")]
+    [Arguments("<w:tcBorders/>")]
+    public async Task AutomaticCell_AddsNothing(string properties) => await Assert.That(ReadCell(properties)).DoesNotContain("data-docx-table-css");
+
+    /// <summary>Checks an edited side replaces the start or end side that Word wrote.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task EditedSide_ReplacesTheStart()
+    {
+        var html = ReadCell("<w:tcBorders><w:start w:val='dashed' w:sz='6' w:color='auto'/></w:tcBorders><w:tcMar><w:start w:w='30' w:type='dxa'/></w:tcMar>");
+        const string Original = " style=\"padding:0px 0px 0px 2px;border-width:0px 0px 0px 1px;border-left:1px dashed #000000;\"";
+        await Assert.That(html).Contains(Original);
+        var edited = html.Replace(Original, " style=\"padding:0 0 0 4px;border-width:0 0 0 2px;border-left:2px dotted #000000\"", StringComparison.Ordinal);
+        var body = ReadBody(DocxDocumentConverter.ToDocx(edited));
+        await Assert.That(body).Contains("<w:start w:val=\"dotted\" w:color=\"000000\" w:sz=\"12\" />");
+        await Assert.That(body).Contains("<w:left w:w=\"60\" w:type=\"dxa\" />");
+        await Assert.That(body).DoesNotContain("<w:start w:w=");
+    }
 
     /// <summary>Checks page numbers become fields that keep the last number shown.</summary>
     /// <param name="content">The content of the paragraph.</param>
@@ -114,6 +175,12 @@ public sealed class DocxReaderTests
         await Assert.That(html).Contains("text-align:justify;");
         await Assert.That(html).Contains("&#9;a<br><br style=\"break-before:page\" data-docx-break=\"page\">");
     }
+
+    /// <summary>Reads a table with one cell.</summary>
+    /// <param name="properties">The cell properties.</param>
+    /// <returns>The HTML.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static string ReadCell(string properties) => Read($"<w:tbl><w:tr><w:tc><w:tcPr>{properties}</w:tcPr><w:p/></w:tc></w:tr></w:tbl>");
 
     /// <summary>Opens a Word document.</summary>
     /// <param name="package">The document.</param>

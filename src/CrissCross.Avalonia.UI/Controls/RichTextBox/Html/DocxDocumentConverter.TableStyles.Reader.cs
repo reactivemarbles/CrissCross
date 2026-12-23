@@ -89,15 +89,29 @@ internal static partial class DocxDocumentConverter
         }
 
         var padding = new string[TableSideCount];
-        var index = 0;
-        foreach (var side in new[] { "top", "right", "bottom", "left" })
+        for (var index = 0; index < TableCssSides.Length; index++)
         {
-            padding[index] = $"{TwipPixels(Value(margins.Element(Word + side), "w")) ?? ReaderDisabledValue}px";
-            index++;
+            padding[index] = $"{TwipPixels(Value(TableSide(margins, TableCssSides[index]), "w")) ?? ReaderDisabledValue}px";
         }
 
         _ = css.Append("padding:").AppendJoin(' ', padding).Append(';');
     }
+
+    /// <summary>Finds the margin or border of a side.</summary>
+    /// <param name="sides">The Word margins or borders.</param>
+    /// <param name="side">The CSS side.</param>
+    /// <returns>The Word element, or <see langword="null"/> when the side is not set.</returns>
+    private static XElement? TableSide(XElement sides, string side) => sides.Element(Word + side) ?? sides.Element(Word + TableSideAlias(side));
+
+    /// <summary>Gets the other name that Word has for a side. The left side is the start, and the right side is the end.</summary>
+    /// <param name="side">The CSS side.</param>
+    /// <returns>The other name, or the same name when there is only one.</returns>
+    private static string TableSideAlias(string side) => side switch
+    {
+        "left" => "start",
+        "right" => "end",
+        _ => side,
+    };
 
     /// <summary>Projects outer borders, retaining uniform borders as a shorthand.</summary>
     /// <param name="borders">The Word borders.</param>
@@ -109,12 +123,11 @@ internal static partial class DocxDocumentConverter
             return;
         }
 
-        string[] sides = ["top", "right", "bottom", "left"];
         var values = new string?[TableSideCount];
         var widths = new string[TableSideCount];
-        for (var index = 0; index < sides.Length; index++)
+        for (var index = 0; index < TableCssSides.Length; index++)
         {
-            var border = borders.Element(Word + sides[index]);
+            var border = TableSide(borders, TableCssSides[index]);
             values[index] = ReadTableBorder(border);
             widths[index] = TableReaderBorderWidth(border);
         }
@@ -131,11 +144,11 @@ internal static partial class DocxDocumentConverter
         }
 
         _ = css.Append("border-width:").AppendJoin(' ', widths).Append(';');
-        for (var index = 0; index < sides.Length; index++)
+        for (var index = 0; index < TableCssSides.Length; index++)
         {
             if (values[index] is { } value)
             {
-                _ = css.Append("border-").Append(sides[index]).Append(':').Append(value).Append(';');
+                _ = css.Append("border-").Append(TableCssSides[index]).Append(':').Append(value).Append(';');
             }
         }
     }

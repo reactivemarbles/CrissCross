@@ -305,7 +305,8 @@ internal static partial class DocxDocumentConverter
                 continue;
             }
 
-            Replace(margins, new(
+            TableSide(margins, side)?.Remove();
+            margins.Add(new XElement(
                 Word + side,
                 new XAttribute(Word + "w", TableInteger(pixels * TwipsPerPixel)),
                 new XAttribute(Word + "type", "dxa")));
@@ -349,7 +350,7 @@ internal static partial class DocxDocumentConverter
     private static void ApplyTableSideBorder(Dictionary<string, string> styles, XElement borders, int index)
     {
         var side = TableCssSides[index];
-        var border = borders.Element(Word + side) ?? new(Word + side);
+        var border = TableSide(borders, side) ?? new(Word + side);
         _ = styles.TryGetValue("border", out var common);
         var shorthand = styles.TryGetValue($"border-{side}", out var individual) ? individual : common;
         if (shorthand is not null)
@@ -365,7 +366,11 @@ internal static partial class DocxDocumentConverter
             return;
         }
 
-        Replace(borders, border);
+        // An imported border keeps the name it has.
+        if (border.Parent is null)
+        {
+            borders.Add(border);
+        }
     }
 
     /// <summary>Applies the components of a border shorthand.</summary>
