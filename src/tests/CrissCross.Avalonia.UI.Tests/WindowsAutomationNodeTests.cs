@@ -21,7 +21,7 @@ namespace CrissCross.Avalonia.UI.Tests;
 [RequiresDynamicCode("Tests exercise the native Windows COM provider.")]
 [RequiresUnreferencedCode("Tests exercise the native Windows COM provider.")]
 [TUnit.Core.Executors.TestExecutor<AvaloniaUiTestExecutor>]
-public sealed class WindowsAutomationNodeTests
+public sealed partial class WindowsAutomationNodeTests
 {
     /// <summary>The native Invoke pattern identifier.</summary>
     private const int InvokePatternId = 10_000;

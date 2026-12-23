@@ -21,7 +21,7 @@ namespace CrissCross.Avalonia.UI.Tests;
 [RequiresDynamicCode("Tests exercise the native Windows COM provider.")]
 [RequiresUnreferencedCode("Tests exercise the native Windows COM provider.")]
 [TUnit.Core.Executors.TestExecutor<AvaloniaUiTestExecutor>]
-public sealed class WindowsTextRangeProviderTests
+public sealed partial class WindowsTextRangeProviderTests
 {
     /// <summary>Clones retain their own insertion endpoints and searches stay inside the range.</summary>
     /// <returns>The assertion task.</returns>
