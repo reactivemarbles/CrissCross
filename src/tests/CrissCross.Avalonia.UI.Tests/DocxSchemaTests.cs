@@ -4,7 +4,11 @@
 
 using System.IO;
 using System.Runtime.CompilerServices;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;

@@ -4,7 +4,11 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Storage;
+#else
 using CrissCross.Avalonia.UI.Storage;
+#endif
 using CsCheck;
 
 namespace CrissCross.Avalonia.UI.Tests;

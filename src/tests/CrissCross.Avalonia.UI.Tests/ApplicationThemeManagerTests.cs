@@ -5,7 +5,11 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Styling;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Appearance;
+#else
 using CrissCross.Avalonia.UI.Appearance;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

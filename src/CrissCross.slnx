@@ -94,6 +94,7 @@
   <Folder Name="/Tests/">
     <Project Path="tests/CrissCross.Avalonia.Plot.Reactive.Tests/CrissCross.Avalonia.Plot.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.Avalonia.Plot.Tests/CrissCross.Avalonia.Plot.Tests.csproj" />
+    <Project Path="tests/CrissCross.Avalonia.UI.Reactive.Tests/CrissCross.Avalonia.UI.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.Avalonia.UI.Tests/CrissCross.Avalonia.UI.Tests.csproj" />
     <Project Path="tests/CrissCross.Maui.Plot.Reactive.Tests/CrissCross.Maui.Plot.Reactive.Tests.csproj" />
     <Project Path="tests/CrissCross.Maui.Plot.Tests/CrissCross.Maui.Plot.Tests.csproj" />

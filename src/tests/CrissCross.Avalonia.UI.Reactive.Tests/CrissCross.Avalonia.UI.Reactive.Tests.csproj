@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\ReactiveShim.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The gallery is built on the packages without System.Reactive. -->
+    <Compile Include="..\CrissCross.Avalonia.UI.Tests\*.cs" Exclude="..\CrissCross.Avalonia.UI.Tests\*Gallery*.cs" Link="%(Filename)%(Extension)" />
+    <None Include="..\..\examples\CrissCross.Avalonia.UI.Gallery\Fixtures\WordNativeSample.docx" Link="Fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\..\CrissCross.Avalonia.Reactive\CrissCross.Avalonia.Reactive.csproj" />
+    <ProjectReference Include="..\..\CrissCross.Avalonia.UI.Reactive\CrissCross.Avalonia.UI.Reactive.csproj" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <Using Include="CrissCross.Reactive" />
+    <Using Include="CrissCross.Reactive.Avalonia" />
+    <Using Include="CrissCross.Reactive.Avalonia.UI" />
+    <Using Include="CrissCross.Reactive.Avalonia.UI.Controls" Alias="Controls" />
+    <Using Include="ReactiveUI.Reactive" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

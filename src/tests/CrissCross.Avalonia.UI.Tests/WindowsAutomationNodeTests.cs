@@ -6,8 +6,13 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls.Automation.Windows;
+using RichTextBox = CrissCross.Reactive.Avalonia.UI.Controls.RichTextBox;
+#else
 using CrissCross.Avalonia.UI.Controls.Automation.Windows;
 using RichTextBox = CrissCross.Avalonia.UI.Controls.RichTextBox;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

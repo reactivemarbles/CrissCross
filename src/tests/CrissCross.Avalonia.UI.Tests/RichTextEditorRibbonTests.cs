@@ -4,8 +4,13 @@
 
 using Avalonia.Controls;
 using Avalonia.Media;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+using Editor = CrissCross.Reactive.Avalonia.UI.Controls.RichTextBox;
+#else
 using CrissCross.Avalonia.UI.Controls;
 using Editor = CrissCross.Avalonia.UI.Controls.RichTextBox;
+#endif
 using RibbonButton = Avalonia.Controls.Button;
 using RibbonPanel = Avalonia.Controls.StackPanel;
 

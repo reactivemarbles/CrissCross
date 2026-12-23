@@ -4,7 +4,11 @@
 
 using Avalonia.Controls.Primitives;
 using Avalonia.LogicalTree;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using Calendar = Avalonia.Controls.Calendar;
 
 namespace CrissCross.Avalonia.UI.Tests;

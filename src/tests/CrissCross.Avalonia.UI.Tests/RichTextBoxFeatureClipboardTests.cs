@@ -8,7 +8,11 @@ using System.Text;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using AvaloniaContextMenu = Avalonia.Controls.ContextMenu;
 using AvaloniaMenuItem = Avalonia.Controls.MenuItem;
 

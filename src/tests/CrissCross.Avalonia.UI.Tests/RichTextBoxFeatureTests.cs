@@ -4,7 +4,11 @@
 
 using Avalonia.Layout;
 using Avalonia.Media;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using AvaloniaContextMenu = Avalonia.Controls.ContextMenu;
 
 namespace CrissCross.Avalonia.UI.Tests;

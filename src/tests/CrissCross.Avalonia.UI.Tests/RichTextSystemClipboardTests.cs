@@ -5,7 +5,11 @@
 using System.Text;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

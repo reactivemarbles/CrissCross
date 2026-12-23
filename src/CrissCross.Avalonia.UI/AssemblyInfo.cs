@@ -5,8 +5,8 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Metadata;
 
-[assembly: InternalsVisibleTo("CrissCross.Avalonia.UI.Tests")]
 #if REACTIVELIST_REACTIVE
+[assembly: InternalsVisibleTo("CrissCross.Avalonia.UI.Reactive.Tests")]
 [assembly: XmlnsDefinition(
     "https://github.com/reactivemarbles/CrissCross.Avalonia.UI",
     "CrissCross.Reactive.Avalonia.UI")]
@@ -17,6 +17,7 @@ using Avalonia.Metadata;
     "https://github.com/reactivemarbles/CrissCross.Avalonia.UI",
     "CrissCross.Reactive.Avalonia.UI.Appearance")]
 #else
+[assembly: InternalsVisibleTo("CrissCross.Avalonia.UI.Tests")]
 [assembly: XmlnsDefinition("https://github.com/reactivemarbles/CrissCross.Avalonia.UI", "CrissCross.Avalonia.UI")]
 [assembly: XmlnsDefinition(
     "https://github.com/reactivemarbles/CrissCross.Avalonia.UI",

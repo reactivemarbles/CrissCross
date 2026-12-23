@@ -8,8 +8,13 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Appearance;
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Appearance;
 using CrissCross.Avalonia.UI.Controls;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

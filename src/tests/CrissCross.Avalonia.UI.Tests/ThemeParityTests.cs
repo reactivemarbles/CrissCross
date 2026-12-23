@@ -8,7 +8,11 @@ using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Appearance;
+#else
 using CrissCross.Avalonia.UI.Appearance;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 
@@ -90,7 +94,8 @@ public sealed class ThemeParityTests
     [Test]
     public async Task AvaloniaFluentTheme_WhenLoaded_IncludesHighContrastThemeResources()
     {
-        var styles = (Styles)AvaloniaXamlLoader.Load(new("avares://CrissCross.Avalonia.UI/Resources/FluentTheme.axaml"));
+        var assembly = typeof(ApplicationThemeManager).Assembly.GetName().Name;
+        var styles = (Styles)AvaloniaXamlLoader.Load(new($"avares://{assembly}/Resources/FluentTheme.axaml"));
 
         await Assert.That(styles.Resources.ThemeDictionaries.ContainsKey(ThemeVariant.Dark)).IsTrue();
         await Assert.That(styles.Resources.ThemeDictionaries.ContainsKey(ThemeVariant.Light)).IsTrue();

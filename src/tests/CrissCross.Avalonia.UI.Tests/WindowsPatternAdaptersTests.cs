@@ -6,7 +6,11 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls.Automation.Windows;
+#else
 using CrissCross.Avalonia.UI.Controls.Automation.Windows;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 
@@ -92,7 +96,7 @@ public sealed class WindowsPatternAdaptersTests
     {
         var window = new global::Avalonia.Controls.Window();
         using var context = new WindowsAutomationContext(window);
-        var editor = new CrissCross.Avalonia.UI.Controls.RichTextBox { Text = "<table><tr><th>A</th><th>B</th></tr><tr><td colspan=\"2\">body</td></tr></table>", IsDocumentEnabled = true };
+        var editor = new Controls.RichTextBox { Text = "<table><tr><th>A</th><th>B</th></tr><tr><td colspan=\"2\">body</td></tr></table>", IsDocumentEnabled = true };
         var peer = ControlAutomationPeer.CreatePeerForElement(editor);
         var tablePeer = GetSingleChild(peer);
         var node = context.Node(tablePeer);

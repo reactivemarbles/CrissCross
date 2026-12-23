@@ -5,8 +5,13 @@
 using Avalonia;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+using Grid = CrissCross.Reactive.Avalonia.UI.Controls.Grid;
+#else
 using CrissCross.Avalonia.UI.Controls;
 using Grid = CrissCross.Avalonia.UI.Controls.Grid;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

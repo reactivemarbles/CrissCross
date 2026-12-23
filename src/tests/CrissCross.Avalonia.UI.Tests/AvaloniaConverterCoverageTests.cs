@@ -4,9 +4,15 @@
 
 using System.Globalization;
 using Avalonia.Media;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Appearance;
+using CrissCross.Reactive.Avalonia.UI.Converters;
+using CrissCross.Reactive.Avalonia.UI.Extensions;
+#else
 using CrissCross.Avalonia.UI.Appearance;
 using CrissCross.Avalonia.UI.Converters;
 using CrissCross.Avalonia.UI.Extensions;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

@@ -9,7 +9,11 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CsCheck;
+#if REACTIVELIST_REACTIVE
+using PasswordBox = CrissCross.Reactive.Avalonia.UI.Controls.PasswordBox;
+#else
 using PasswordBox = CrissCross.Avalonia.UI.Controls.PasswordBox;
+#endif
 using PlainTextBox = Avalonia.Controls.TextBox;
 using Window = Avalonia.Controls.Window;
 

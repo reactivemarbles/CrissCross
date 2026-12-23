@@ -4,7 +4,11 @@
 
 using Avalonia.Controls.Templates;
 using Avalonia.Threading;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using EditingTextBox = Avalonia.Controls.TextBox;
 
 namespace CrissCross.Avalonia.UI.Tests;

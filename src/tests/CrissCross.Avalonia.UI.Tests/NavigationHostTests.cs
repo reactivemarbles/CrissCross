@@ -1,0 +1,221 @@
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Runtime.CompilerServices;
+using Avalonia.Controls;
+using Splat;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia;
+using ReactiveUI.Binding.Reactive;
+#else
+using CrissCross.Avalonia;
+using ReactiveUI;
+using ReactiveUI.Binding;
+#endif
+
+namespace CrissCross.Avalonia.UI.Tests;
+
+/// <summary>Checks navigation windows, routed hosts and content transitions.</summary>
+[TUnit.Core.Executors.TestExecutor<AvaloniaUiTestExecutor>]
+public sealed class NavigationHostTests
+{
+    /// <summary>The name given to a host.</summary>
+    private const string HostName = "window-host";
+
+    /// <summary>The number of views shown by two requests.</summary>
+    private const int TwoViews = 2;
+
+    /// <summary>The longest time to wait for a transition to finish.</summary>
+    private static readonly TimeSpan TransitionTimeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>Checks the newest content is the one left showing when content changes quickly.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task QuickContentChanges_ShowTheNewestContent()
+    {
+        var initial = new TextBlock { Text = "Initial content" };
+        var latest = new TextBlock { Text = "Latest content" };
+        var control = new ReactiveTransitioningContentControl { Content = initial };
+        var window = new Window { Content = control };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            await Assert.That(TopLevel.GetTopLevel(initial)).IsSameReferenceAs(window);
+            control.Content = new TextBlock { Text = "Intermediate content" };
+            control.Content = latest;
+            await Assert.That(() => TopLevel.GetTopLevel(initial)).WaitsFor(static level => level.IsNull(), TransitionTimeout);
+            window.UpdateLayout();
+            await Assert.That(TopLevel.GetTopLevel(latest)).IsSameReferenceAs(window);
+            await Assert.That(latest.IsEffectivelyVisible).IsTrue();
+            control.Content = new TextBlock { Text = "Replaced while closing" };
+        }
+        finally
+        {
+            control.Dispose();
+            window.Close();
+        }
+
+        await Assert.That(control.IsDisposed).IsTrue();
+    }
+
+    /// <summary>Checks a control that is not in a window still takes new content until it is disposed.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ContentOutsideAWindow_CanBeChanged()
+    {
+        var control = new ReactiveTransitioningContentControl { Content = "before" };
+        control.Content = "after";
+        await Assert.That(control.Content).IsEqualTo("after");
+        await Assert.That(control.IsDisposed).IsFalse();
+        control.Dispose();
+        await Assert.That(control.IsDisposed).IsTrue();
+    }
+
+    /// <summary>Checks a window gives its frame the host name and settings it was given.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task NamedWindow_ConfiguresItsFrame()
+    {
+        var window = new TestNavigationWindow { HostName = HostName, NavigateBackIsEnabled = false };
+        window.InitializeForTest();
+        await Assert.That(window.NavigationFrame?.HostName).IsEqualTo(HostName);
+        await Assert.That(window.NavigationFrame?.Name).IsEqualTo(HostName);
+        await Assert.That(window.NavigationFrame!.NavigateBackIsEnabled).IsFalse();
+    }
+
+    /// <summary>Checks a window without a name gets one of its own.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task UnnamedWindow_GetsAHostName()
+    {
+        var window = new TestNavigationWindow();
+        window.InitializeForTest();
+        var hostName = ((IUseNavigation)window).Name;
+        await Assert.That(hostName!).StartsWith("__crisscross_navhost_NavigationWindow_", StringComparison.Ordinal);
+        await Assert.That(window.NavigationFrame?.HostName).IsEqualTo(hostName);
+    }
+
+    /// <summary>Checks closing one of two windows whose frames share a visual name leaves the other registered.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ClosingOneWindow_LeavesTheOtherHostRegistered()
+    {
+        const string VisualName = "mainNavHost";
+        const string FirstHost = "mainNavHost-first";
+        const string SecondHost = "mainNavHost-second";
+        var first = CreateWindow(FirstHost, VisualName);
+        var second = CreateWindow(SecondHost, VisualName);
+        var previousScheduler = RxSchedulers.MainThreadScheduler;
+        RxSchedulers.MainThreadScheduler = ImmediateScheduler.Instance;
+        try
+        {
+            AppLocator.CurrentMutable.UnregisterAll<PageViewModel>();
+            AppLocator.CurrentMutable.RegisterConstant(new PageViewModel());
+            first.SetMainNavigationHost(first.NavigationFrame!);
+            second.SetMainNavigationHost(second.NavigationFrame!);
+            first.NavigateToView(new NavigationKeyRequest<PageViewModel>());
+            second.CloseForTest();
+            first.NavigateToView(new NavigationKeyRequest<PageViewModel>());
+            first.CloseForTest();
+            await Assert.That(first.NavigationFrame!.HostName).IsEqualTo(FirstHost);
+            await Assert.That(second.NavigationFrame!.HostName).IsEqualTo(SecondHost);
+            await Assert.That(first.NavigationFrame!.NavigationStack.Count).IsEqualTo(TwoViews);
+            await Assert.That(second.NavigationFrame!.NavigationStack).IsEmpty();
+        }
+        finally
+        {
+            RxSchedulers.MainThreadScheduler = previousScheduler;
+            AppLocator.CurrentMutable.UnregisterAll<PageViewModel>();
+        }
+    }
+
+    /// <summary>Checks a host that cannot go back keeps only the newest view.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task HostWithoutBackNavigation_KeepsOnlyTheNewestView()
+    {
+        using var host = new ViewModelRoutedViewHost { HostName = HostName, NavigateBackIsEnabled = false };
+        host.NavigationStack.Add(typeof(PageView));
+        host.NavigationStack.Add(typeof(PageViewModel));
+        host.Refresh();
+        await Assert.That(host.NavigateBack()).IsNull();
+        await Assert.That(host.NavigationStack.Count).IsEqualTo(1);
+        await Assert.That(host.CanNavigateBack).IsFalse();
+        host.ClearHistory();
+        await Assert.That(host.NavigationStack).IsEmpty();
+    }
+
+    /// <summary>Checks a host refuses a missing request without changing its history.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MissingRequest_IsRefused()
+    {
+        using var host = new ViewModelRoutedViewHost { HostName = HostName };
+        await Assert.That(() => host.Navigate((NavigationResolution)null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => host.NavigateAndReset((NavigationResolution)null!)).Throws<ArgumentNullException>();
+        await Assert.That(host.NavigationStack).IsEmpty();
+    }
+
+    /// <summary>Creates a window whose frame has a visual name of its own.</summary>
+    /// <param name="hostName">The host name.</param>
+    /// <param name="visualName">The name of the frame.</param>
+    /// <returns>The window.</returns>
+    private static TestNavigationWindow CreateWindow(string hostName, string visualName)
+    {
+        var window = new TestNavigationWindow { HostName = hostName };
+        window.InitializeForTest();
+        var frame = window.NavigationFrame!;
+        frame.Name = visualName;
+        frame.HostName = visualName;
+        frame.ViewLocator = new PageViewLocator();
+        return window;
+    }
+
+    /// <summary>The view model navigated to.</summary>
+    private sealed class PageViewModel : RxObject;
+
+    /// <summary>The view of <see cref="PageViewModel"/>.</summary>
+    private sealed class PageView : Control, IViewFor<PageViewModel>
+    {
+        /// <summary>Gets or sets the view model.</summary>
+        public PageViewModel? ViewModel { get; set; }
+
+        /// <inheritdoc/>
+        object? IViewFor.ViewModel
+        {
+            get => ViewModel;
+            set => ViewModel = (PageViewModel?)value;
+        }
+    }
+
+    /// <summary>Finds a <see cref="PageView"/> for every view model.</summary>
+    private sealed class PageViewLocator : IViewLocator
+    {
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IViewFor ResolveView<TViewModel>(TViewModel viewModel, string? contract)
+            where TViewModel : class => (IViewFor<TViewModel>)(object)new PageView();
+
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IViewFor? ResolveView(object? viewModel, string? contract) => new PageView();
+
+        /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IViewFor? ResolveViewUnsafe(object? viewModel, string? contract) => ResolveView(viewModel, contract);
+    }
+
+    /// <summary>Exposes the protected parts of a navigation window.</summary>
+    private sealed class TestNavigationWindow : NavigationWindow
+    {
+        /// <summary>Initializes the window.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void InitializeForTest() => OnInitialized();
+
+        /// <summary>Closes the window.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void CloseForTest() => OnClosed(EventArgs.Empty);
+    }
+}

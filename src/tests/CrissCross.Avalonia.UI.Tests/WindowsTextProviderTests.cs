@@ -6,8 +6,13 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.Versioning;
 using Avalonia.Controls.Templates;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+using CrissCross.Reactive.Avalonia.UI.Controls.Automation.Windows;
+#else
 using CrissCross.Avalonia.UI.Controls;
 using CrissCross.Avalonia.UI.Controls.Automation.Windows;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

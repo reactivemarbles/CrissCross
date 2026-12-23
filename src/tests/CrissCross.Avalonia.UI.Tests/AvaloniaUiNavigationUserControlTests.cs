@@ -4,10 +4,15 @@
 
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
-using ReactiveUI;
 using Splat;
-using LeanBinding = ReactiveUI.Binding;
+#if REACTIVELIST_REACTIVE
+using ReactiveUI.Binding.Reactive;
+using UiNavigationUserControl = CrissCross.Reactive.Avalonia.UI.Controls.NavigationUserControl;
+#else
+using ReactiveUI;
+using ReactiveUI.Binding;
 using UiNavigationUserControl = CrissCross.Avalonia.UI.Controls.NavigationUserControl;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 
@@ -178,14 +183,14 @@ public sealed class AvaloniaUiNavigationUserControlTests
     [Test]
     public async Task GenericControl_UsesNonGenericViewModelProperty()
     {
-        using var control = new CrissCross.Avalonia.UI.Controls.NavigationUserControl<FirstViewModel>();
+        using var control = new Controls.NavigationUserControl<FirstViewModel>();
         var viewModel = new FirstViewModel();
 
         control.ViewModel = viewModel;
 
         await Assert.That(UiNavigationUserControl.ViewModelProperty.OwnerType).IsEqualTo(typeof(UiNavigationUserControl));
         await Assert.That(control.GetValue(UiNavigationUserControl.ViewModelProperty)).IsSameReferenceAs(viewModel);
-        await Assert.That(((LeanBinding.IViewFor)control).ViewModel).IsSameReferenceAs(viewModel);
+        await Assert.That(((IViewFor)control).ViewModel).IsSameReferenceAs(viewModel);
         await Assert.That(control.BindingRoot).IsSameReferenceAs(viewModel);
     }
 
@@ -212,13 +217,13 @@ public sealed class AvaloniaUiNavigationUserControlTests
     public sealed class SecondViewModel : RxObject;
 
     /// <summary>First test view.</summary>
-    private sealed class FirstView : TextBlock, LeanBinding.IViewFor<FirstViewModel>
+    private sealed class FirstView : TextBlock, IViewFor<FirstViewModel>
     {
         /// <summary>Gets or sets the strongly typed view model.</summary>
         public FirstViewModel? ViewModel { get; set; }
 
         /// <inheritdoc/>
-        object? LeanBinding.IViewFor.ViewModel
+        object? IViewFor.ViewModel
         {
             get => ViewModel;
             set => ViewModel = (FirstViewModel?)value;
@@ -226,13 +231,13 @@ public sealed class AvaloniaUiNavigationUserControlTests
     }
 
     /// <summary>Second test view.</summary>
-    private sealed class SecondView : TextBlock, LeanBinding.IViewFor<SecondViewModel>
+    private sealed class SecondView : TextBlock, IViewFor<SecondViewModel>
     {
         /// <summary>Gets or sets the strongly typed view model.</summary>
         public SecondViewModel? ViewModel { get; set; }
 
         /// <inheritdoc/>
-        object? LeanBinding.IViewFor.ViewModel
+        object? IViewFor.ViewModel
         {
             get => ViewModel;
             set => ViewModel = (SecondViewModel?)value;
@@ -240,27 +245,27 @@ public sealed class AvaloniaUiNavigationUserControlTests
     }
 
     /// <summary>View locator used by navigation tests.</summary>
-    private sealed class TestViewLocator : LeanBinding.IViewLocator
+    private sealed class TestViewLocator : IViewLocator
     {
         /// <inheritdoc/>
-        public LeanBinding.IViewFor ResolveView<TViewModel>(TViewModel viewModel, string? contract)
+        public IViewFor ResolveView<TViewModel>(TViewModel viewModel, string? contract)
             where TViewModel : class
         {
             if (typeof(TViewModel) == typeof(FirstViewModel))
             {
-                return (LeanBinding.IViewFor<TViewModel>)(object)new FirstView();
+                return (IViewFor<TViewModel>)(object)new FirstView();
             }
 
             if (typeof(TViewModel) == typeof(SecondViewModel))
             {
-                return (LeanBinding.IViewFor<TViewModel>)(object)new SecondView();
+                return (IViewFor<TViewModel>)(object)new SecondView();
             }
 
             throw new InvalidOperationException($"Unsupported view model type {typeof(TViewModel).FullName}.");
         }
 
         /// <inheritdoc/>
-        public LeanBinding.IViewFor? ResolveView(object? viewModel, string? contract) => viewModel switch
+        public IViewFor? ResolveView(object? viewModel, string? contract) => viewModel switch
         {
             FirstViewModel => new FirstView(),
             SecondViewModel => new SecondView(),
@@ -269,7 +274,7 @@ public sealed class AvaloniaUiNavigationUserControlTests
 
         /// <inheritdoc/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public LeanBinding.IViewFor? ResolveViewUnsafe(object? viewModel, string? contract) => ResolveView(viewModel, contract);
+        public IViewFor? ResolveViewUnsafe(object? viewModel, string? contract) => ResolveView(viewModel, contract);
     }
 
     /// <summary>Testable UI navigation control.</summary>

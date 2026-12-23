@@ -6,7 +6,11 @@ using System.IO;
 using System.IO.Compression;
 using System.Xml.Linq;
 using AngleSharp.Html.Parser;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;

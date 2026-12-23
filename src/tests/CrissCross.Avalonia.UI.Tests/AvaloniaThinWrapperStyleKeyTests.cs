@@ -7,6 +7,30 @@ using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
+#if REACTIVELIST_REACTIVE
+using CrissCrossContextMenu = CrissCross.Reactive.Avalonia.UI.Controls.ContextMenu;
+using CrissCrossDynamicScrollBar = CrissCross.Reactive.Avalonia.UI.Controls.DynamicScrollBar;
+using CrissCrossDynamicScrollViewer = CrissCross.Reactive.Avalonia.UI.Controls.DynamicScrollViewer;
+using CrissCrossExpander = CrissCross.Reactive.Avalonia.UI.Controls.Expander;
+using CrissCrossGifImage = CrissCross.Reactive.Avalonia.UI.Controls.GifImage;
+using CrissCrossIconElement = CrissCross.Reactive.Avalonia.UI.Controls.IconElement;
+using CrissCrossImage = CrissCross.Reactive.Avalonia.UI.Controls.Image;
+using CrissCrossItemsControl = CrissCross.Reactive.Avalonia.UI.Controls.ItemsControl;
+using CrissCrossLabel = CrissCross.Reactive.Avalonia.UI.Controls.Label;
+using CrissCrossListBox = CrissCross.Reactive.Avalonia.UI.Controls.ListBox;
+using CrissCrossListView = CrissCross.Reactive.Avalonia.UI.Controls.ListView;
+using CrissCrossMenu = CrissCross.Reactive.Avalonia.UI.Controls.Menu;
+using CrissCrossMenuItem = CrissCross.Reactive.Avalonia.UI.Controls.MenuItem;
+using CrissCrossScrollBar = CrissCross.Reactive.Avalonia.UI.Controls.ScrollBar;
+using CrissCrossScrollViewer = CrissCross.Reactive.Avalonia.UI.Controls.ScrollViewer;
+using CrissCrossSeparator = CrissCross.Reactive.Avalonia.UI.Controls.Separator;
+using CrissCrossTabControl = CrissCross.Reactive.Avalonia.UI.Controls.TabControl;
+using CrissCrossTextBlock = CrissCross.Reactive.Avalonia.UI.Controls.TextBlock;
+using CrissCrossTreeView = CrissCross.Reactive.Avalonia.UI.Controls.TreeView;
+using CrissCrossVirtualizingGridView = CrissCross.Reactive.Avalonia.UI.Controls.VirtualizingGridView;
+using CrissCrossVirtualizingItemsControl = CrissCross.Reactive.Avalonia.UI.Controls.VirtualizingItemsControl;
+using CrissCrossWindow = CrissCross.Reactive.Avalonia.UI.Controls.Window;
+#else
 using CrissCrossContextMenu = CrissCross.Avalonia.UI.Controls.ContextMenu;
 using CrissCrossDynamicScrollBar = CrissCross.Avalonia.UI.Controls.DynamicScrollBar;
 using CrissCrossDynamicScrollViewer = CrissCross.Avalonia.UI.Controls.DynamicScrollViewer;
@@ -29,6 +53,7 @@ using CrissCrossTreeView = CrissCross.Avalonia.UI.Controls.TreeView;
 using CrissCrossVirtualizingGridView = CrissCross.Avalonia.UI.Controls.VirtualizingGridView;
 using CrissCrossVirtualizingItemsControl = CrissCross.Avalonia.UI.Controls.VirtualizingItemsControl;
 using CrissCrossWindow = CrissCross.Avalonia.UI.Controls.Window;
+#endif
 using NativeScrollBar = Avalonia.Controls.Primitives.ScrollBar;
 
 namespace CrissCross.Avalonia.UI.Tests;

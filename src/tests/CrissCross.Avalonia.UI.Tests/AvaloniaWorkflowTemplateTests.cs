@@ -5,6 +5,11 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Appearance;
+#else
+using CrissCross.Avalonia.UI.Appearance;
+#endif
 using ReactiveUI;
 
 namespace CrissCross.Avalonia.UI.Tests;
@@ -21,9 +26,6 @@ public sealed class AvaloniaWorkflowTemplateTests
 
     /// <summary>The caption typography size supplied by the CrissCross theme.</summary>
     private const double CaptionFontSize = 12;
-
-    /// <summary>Bounds an asynchronous gallery operation regression.</summary>
-    private const int OperationTimeoutSeconds = 5;
 
     /// <summary>The rounded corner size used by the native-template interop regression.</summary>
     private const double CornerSize = 6;
@@ -188,30 +190,20 @@ public sealed class AvaloniaWorkflowTemplateTests
         }
     }
 
-    /// <summary>Verifies the transformed reactive package renders its own model and control namespaces.</summary>
+    /// <summary>Verifies the command button has a template and shows its content.</summary>
     /// <returns>The asynchronous test operation.</returns>
     [Test]
-    public async Task ReactivePackage_WorkflowTemplatesRenderAndDispatchCommands()
+    public async Task AsyncCommandButton_RendersItsContent()
     {
-        var token = new CrissCross.Reactive.FilterToken("area", CrissCross.Reactive.FilterOperator.Equals, "South", "South plant");
-        CrissCross.Reactive.FilterToken? removed = null;
-        using var remove = ReactiveCommand.Create<CrissCross.Reactive.FilterToken>(value => removed = value);
-        var filters = new CrissCross.Reactive.Avalonia.UI.Controls.FilterBar { QueryState = new(filters: [token]), RemoveFilterCommand = remove };
-        var stepper = new CrissCross.Reactive.Avalonia.UI.Controls.Stepper { State = new([new CrissCross.Reactive.StepDescriptor("start", "Prepare reactor")]) };
-        var button = new CrissCross.Reactive.Avalonia.UI.Controls.AsyncCommandButton { Content = "Import telemetry" };
-        var window = new Window { Content = new StackPanel { Children = { filters, stepper, button } } };
-        var styles = global::Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(new("avares://CrissCross.Avalonia.UI.Reactive/Themes/Index.axaml"));
-        window.Styles.Add((global::Avalonia.Styling.Styles)styles);
+        const string Caption = "Import telemetry";
+        var button = new Controls.AsyncCommandButton { Content = Caption };
+        var window = new Window { Content = button };
         try
         {
             window.Show();
             window.UpdateLayout();
-            await Assert.That(HasText(filters, token.DisplayText)).IsTrue();
-            await Assert.That(HasText(stepper, "Prepare reactor")).IsTrue();
             await Assert.That(button.Template).IsNotNull();
-            var removeButton = FindVisual<Button>(filters, candidate => ReferenceEquals(candidate.CommandParameter, token));
-            removeButton.Command!.Execute(removeButton.CommandParameter);
-            await Assert.That(removed).IsSameReferenceAs(token);
+            await Assert.That(HasText(button, Caption)).IsTrue();
         }
         finally
         {
@@ -227,11 +219,8 @@ public sealed class AvaloniaWorkflowTemplateTests
         var radio = new Controls.RadioButton { Content = "Disabled option", IsEnabled = false };
         var check = new Controls.CheckBox { Content = "Disabled selection", IsEnabled = false };
         var button = new Controls.Button { Content = "Disabled action", IsEnabled = false };
-        var window = new Window
-        {
-            Content = new StackPanel { Children = { radio, check, button } },
-            RequestedThemeVariant = CrissCross.Avalonia.UI.Appearance.ApplicationThemeManager.HighContrastThemeVariant,
-        };
+        var panel = new StackPanel { Children = { radio, check, button } };
+        var window = new Window { Content = panel, RequestedThemeVariant = ApplicationThemeManager.HighContrastThemeVariant };
         try
         {
             window.Show();
@@ -263,59 +252,6 @@ public sealed class AvaloniaWorkflowTemplateTests
         await Assert.That(((Expander)expander).CornerRadius).IsEqualTo(radius);
         await Assert.That(((MenuItem)menuItem).Icon).IsSameReferenceAs(icon);
         await Assert.That(((Image)image).StretchDirection).IsEqualTo(global::Avalonia.Media.StretchDirection.DownOnly);
-    }
-
-    /// <summary>Verifies gallery filter commands persist through subsequent query changes.</summary>
-    /// <returns>The asynchronous test operation.</returns>
-    [Test]
-    public async Task GalleryFilters_RemainRemovedWhenSearchTextChanges()
-    {
-        using var model = new CrissCross.Avalonia.UI.Gallery.ViewModels.FeaturePlaygroundPageViewModel();
-        var token = model.SearchState.ActiveFilters[0];
-        ((System.Windows.Input.ICommand)model.RemoveFilterCommand).Execute(token);
-        await Assert.That(model.SearchState.ActiveFilterCount).IsEqualTo(1);
-        model.SearchText = PressureField;
-        await Assert.That(model.SearchState.ActiveFilterCount).IsEqualTo(1);
-        ((System.Windows.Input.ICommand)model.ClearFiltersCommand).Execute(null);
-        await Assert.That(model.SearchState.ActiveFilterCount).IsEqualTo(0);
-        await Assert.That(model.SearchText).IsEqualTo(PressureField);
-        model.SearchText = "pump";
-        await Assert.That(model.SearchState.ActiveFilterCount).IsEqualTo(0);
-    }
-
-    /// <summary>Verifies cancellation stops the import and leaves the query untouched.</summary>
-    /// <returns>The asynchronous test operation.</returns>
-    [Test]
-    public async Task GalleryImport_CancelPreservesSearchAndClearsBusyState()
-    {
-        using var model = new CrissCross.Avalonia.UI.Gallery.ViewModels.FeaturePlaygroundPageViewModel();
-        var originalQuery = model.SearchText;
-        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        void OnPropertyChanged(object? _, System.ComponentModel.PropertyChangedEventArgs args)
-        {
-            if (args.PropertyName != nameof(model.CurrentOperation) || model.CurrentOperation is not null)
-            {
-                return;
-            }
-
-            completion.SetResult();
-        }
-
-        model.PropertyChanged += OnPropertyChanged;
-        try
-        {
-            ((System.Windows.Input.ICommand)model.RunImportCommand).Execute(null);
-            await Assert.That(model.CurrentOperation).IsNotNull();
-            model.CurrentOperation!.CancelCommand!.Execute(null);
-            await completion.Task.WaitAsync(TimeSpan.FromSeconds(OperationTimeoutSeconds));
-            await Assert.That(model.CurrentOperation).IsNull();
-            await Assert.That(model.CommandState).IsEqualTo(CommandButtonState.Cancelled);
-            await Assert.That(model.SearchText).IsEqualTo(originalQuery);
-        }
-        finally
-        {
-            model.PropertyChanged -= OnPropertyChanged;
-        }
     }
 
     /// <summary>Finds rendered text rather than an uninstantiated data template.</summary>

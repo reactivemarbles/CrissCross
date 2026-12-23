@@ -7,8 +7,14 @@ using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Threading;
+#if REACTIVELIST_REACTIVE
+using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Themes.Fluent;
+using ReactiveUI.Avalonia.Reactive;
+#else
 using CrissCross.Avalonia.UI.Gallery;
 using ReactiveUI.Avalonia;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 
@@ -71,12 +77,30 @@ internal static class AvaloniaTestUiThread
         return Started.Task;
     }
 
+    /// <summary>Creates the builder of an application that uses the control themes.</summary>
+    /// <returns>The application builder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static AppBuilder CreateBuilder() =>
+#if REACTIVELIST_REACTIVE
+        AppBuilder.Configure<Application>().AfterSetup(static builder =>
+        {
+            var styles = builder.Instance!.Styles;
+            styles.Add(new FluentTheme());
+            Uri hosts = new("avares://CrissCross.Avalonia.Reactive/Themes/Index.axaml");
+            styles.Add(new StyleInclude(hosts) { Source = hosts });
+            Uri controls = new("avares://CrissCross.Avalonia.UI.Reactive/Themes/Index.axaml");
+            styles.Add(new StyleInclude(controls) { Source = controls });
+        });
+#else
+        AppBuilder.Configure<App>();
+#endif
+
     /// <summary>Sets up a platform that draws without a screen, and runs its dispatcher loop.</summary>
     private static void RunMessageLoop()
     {
         try
         {
-            _ = AppBuilder.Configure<App>()
+            _ = CreateBuilder()
                 .UseHeadless(new() { UseHeadlessDrawing = false })
                 .UseSkia()
                 .WithInterFont()

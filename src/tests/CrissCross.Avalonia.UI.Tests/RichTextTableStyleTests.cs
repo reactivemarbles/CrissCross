@@ -6,7 +6,11 @@ using Avalonia;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using Border = Avalonia.Controls.Border;
 
 namespace CrissCross.Avalonia.UI.Tests;

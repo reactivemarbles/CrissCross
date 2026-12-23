@@ -3,7 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+#if REACTIVELIST_REACTIVE
+using AvaloniaNavigationUserControl = CrissCross.Reactive.Avalonia.NavigationUserControl;
+#else
 using AvaloniaNavigationUserControl = CrissCross.Avalonia.NavigationUserControl;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

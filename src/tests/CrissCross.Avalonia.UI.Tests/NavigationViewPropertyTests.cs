@@ -4,7 +4,11 @@
 
 using Avalonia.Controls;
 using Avalonia.Threading;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using CsCheck;
 using Border = Avalonia.Controls.Border;
 using Button = Avalonia.Controls.Button;

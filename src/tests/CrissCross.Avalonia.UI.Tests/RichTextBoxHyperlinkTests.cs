@@ -6,8 +6,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+using Editor = CrissCross.Reactive.Avalonia.UI.Controls.RichTextBox;
+#else
 using CrissCross.Avalonia.UI.Controls;
 using Editor = CrissCross.Avalonia.UI.Controls.RichTextBox;
+#endif
 using NativeMenuItem = Avalonia.Controls.MenuItem;
 using NativeTextBlock = Avalonia.Controls.TextBlock;
 using NativeTextBox = Avalonia.Controls.TextBox;

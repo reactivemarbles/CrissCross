@@ -2,8 +2,13 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+using CrissCross.Reactive.Avalonia.UI.Controls.Automation.Windows;
+#else
 using CrissCross.Avalonia.UI.Controls;
 using CrissCross.Avalonia.UI.Controls.Automation.Windows;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

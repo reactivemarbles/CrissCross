@@ -5,7 +5,11 @@
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls.Templates;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using AvaloniaWindow = Avalonia.Controls.Window;
 using ScrollViewer = Avalonia.Controls.ScrollViewer;
 

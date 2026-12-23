@@ -8,8 +8,13 @@ using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+using CrissCross.Reactive.Avalonia.UI.Controls.BBCode;
+#else
 using CrissCross.Avalonia.UI.Controls;
 using CrissCross.Avalonia.UI.Controls.BBCode;
+#endif
 using AvaloniaButton = Avalonia.Controls.Button;
 
 namespace CrissCross.Avalonia.UI.Tests;

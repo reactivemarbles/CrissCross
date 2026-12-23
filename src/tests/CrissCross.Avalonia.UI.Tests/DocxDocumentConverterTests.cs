@@ -7,7 +7,11 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 using AngleSharp.Html.Parser;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

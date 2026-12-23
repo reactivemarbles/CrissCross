@@ -3,7 +3,11 @@
 // See the LICENSE file in the project root for full license information.
 
 using Avalonia.Controls;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Extensions;
+#else
 using CrissCross.Avalonia.UI.Extensions;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

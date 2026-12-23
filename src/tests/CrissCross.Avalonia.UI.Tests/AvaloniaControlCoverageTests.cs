@@ -6,8 +6,13 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+using CrissCrossExpander = CrissCross.Reactive.Avalonia.UI.Controls.Expander;
+#else
 using CrissCross.Avalonia.UI.Controls;
 using CrissCrossExpander = CrissCross.Avalonia.UI.Controls.Expander;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 

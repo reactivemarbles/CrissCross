@@ -7,7 +7,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
+#if REACTIVELIST_REACTIVE
+using CrissCross.Reactive.Avalonia.UI.Controls;
+#else
 using CrissCross.Avalonia.UI.Controls;
+#endif
 using AvaloniaWindow = Avalonia.Controls.Window;
 using Grid = Avalonia.Controls.Grid;
 using ScrollViewer = Avalonia.Controls.ScrollViewer;

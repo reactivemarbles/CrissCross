@@ -3,8 +3,13 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+#if REACTIVELIST_REACTIVE
+using IViewFor = ReactiveUI.Binding.Reactive.IViewFor;
+using NavigationControl = CrissCross.Reactive.Avalonia.NavigationUserControl;
+#else
 using IViewFor = ReactiveUI.Binding.IViewFor;
 using NavigationControl = CrissCross.Avalonia.NavigationUserControl;
+#endif
 
 namespace CrissCross.Avalonia.UI.Tests;
 
