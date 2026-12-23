@@ -19,6 +19,9 @@ namespace CrissCross.Avalonia.UI.Tests;
 [TUnit.Core.Executors.TestExecutor<AvaloniaUiTestExecutor>]
 public sealed class RichTextStoryAutomationPeerTests
 {
+    /// <summary>The identifier of the first page's header.</summary>
+    private const string HeaderIdentity = "RichTextStory-1-Header";
+
     /// <summary>Reads resolved story fields, rich semantics and measured bounds.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     /// <exception cref="InvalidOperationException">Thrown when <c>header.GetProvider&lt;IValueProvider&gt;()</c> is <see langword="null"/>.</exception>
@@ -45,7 +48,7 @@ public sealed class RichTextStoryAutomationPeerTests
             editor.ApplyTemplate();
             editor.UpdateLayout();
             var peer = new RichTextBoxAutomationPeer(editor);
-            var header = FindStory(peer, "RichTextStory-1-Header");
+            var header = FindStory(peer, HeaderIdentity);
             var footer = FindStory(peer, "RichTextStory-1-Footer");
             var notes = FindStory(peer, "RichTextStory-1-Footnotes");
             var headerValue = header.GetProvider<IValueProvider>() ?? throw new InvalidOperationException("The story value provider is absent.");
@@ -74,6 +77,68 @@ public sealed class RichTextStoryAutomationPeerTests
         {
             window.Close();
         }
+    }
+
+    /// <summary>Checks a screen reader finds the table, the images and the link of a page header, and can follow the link.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task HeaderContent_IsReadByItsKind()
+    {
+        const double size = 400;
+        const double margin = 90;
+        const string image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        var surface = new PagedDocumentPresenter();
+        var editor = CreateEditor(surface, new() { Content = surface }, size, size, margin);
+        editor.SetPlainText("Body text");
+        editor.SetPageRegion($"<a href='https://example.com'>link</a><img alt='Logo' src='{image}'><img src='{image}'><table><tr><td colspan='2'>wide</td></tr></table>");
+        using var host = new ControlHost(editor);
+        var header = FindStory(new(editor), HeaderIdentity);
+        var names = new List<string>();
+        AutomationPeer? table = null;
+        foreach (var child in header.GetChildren())
+        {
+            names.Add($"{child.GetAutomationControlType()}: {child.GetName()}");
+            table = child.GetAutomationControlType() == AutomationControlType.Table ? child : table;
+        }
+
+        await Assert.That(string.Join('|', names)).IsEqualTo("Hyperlink: link|Image: Logo|Image: Image|Table: Table, 1 rows, 2 columns");
+        var cell = table!.GetChildren()[0];
+        await Assert.That(cell.GetName()).IsEqualTo("Row 1, column 1: wide");
+        await Assert.That(cell.GetItemStatus()).IsEqualTo("Spans 1 rows and 2 columns");
+        await Assert.That(cell.GetChildren()[0].GetName()).IsEqualTo("wide");
+        await Assert.That(cell.GetClassName()).IsEqualTo("RichTextPageStory");
+        await Assert.That(cell.IsKeyboardFocusable()).IsFalse();
+        await Assert.That(cell.HasKeyboardFocus()).IsFalse();
+        string? followed = null;
+        editor.HyperlinkActivated += (_, e) =>
+        {
+            followed = e.NavigationUri;
+            e.Handled = true;
+        };
+        FindHyperlink(header).GetProvider<IInvokeProvider>()!.Invoke();
+        await Assert.That(followed).IsEqualTo("https://example.com");
+        await Assert.That(((IInvokeProvider)header).Invoke).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Checks a page header has no place on the screen once its window is closed.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ClosedWindow_HidesTheHeader()
+    {
+        const double size = 300;
+        const double margin = 35;
+        var surface = new PagedDocumentPresenter();
+        var editor = CreateEditor(surface, new() { Content = surface }, size, size, margin);
+        editor.SetPageRegion("Header");
+        var host = new ControlHost(editor);
+        var header = FindStory(new(editor), HeaderIdentity);
+        header.BringIntoView();
+        header.SetFocus();
+        await Assert.That(header.IsOffscreen()).IsFalse();
+        host.Window.Content = null;
+        host.Dispose();
+        await Assert.That(header.IsOffscreen()).IsTrue();
+        await Assert.That(header.GetBoundingRectangle()).IsEqualTo(default(global::Avalonia.Rect));
     }
 
     /// <summary>Creates the same composed page viewport used by the editor.</summary>

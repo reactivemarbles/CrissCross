@@ -17,7 +17,7 @@ namespace CrissCross.Avalonia.UI.Tests;
 /// <summary>Verifies ordinary Avalonia controls retain native automation patterns.</summary>
 [SupportedOSPlatform("windows")]
 [TUnit.Core.Executors.TestExecutor<AvaloniaUiTestExecutor>]
-public sealed class WindowsPatternAdaptersTests
+public sealed partial class WindowsPatternAdaptersTests
 {
     /// <summary>The native invoke identifier.</summary>
     private const int InvokePatternId = 10_000;
