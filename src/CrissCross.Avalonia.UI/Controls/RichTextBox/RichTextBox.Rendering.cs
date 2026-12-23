@@ -270,21 +270,11 @@ public partial class RichTextBox
             return false;
         }
 
-        var properties = await file.GetBasicPropertiesAsync().ConfigureAwait(true);
-        if (properties.Size is { } size && size > (ulong)MaxDroppedTextFileBytes)
-        {
-            return false;
-        }
-
-        await using var readStream = await file.OpenReadAsync().ConfigureAwait(true);
-        if (readStream.CanSeek && readStream.Length > MaxDroppedTextFileBytes)
-        {
-            return false;
-        }
-
-        using var reader = new StreamReader(readStream, Encoding.UTF8, true);
-        var text = await reader.ReadToEndAsync().ConfigureAwait(true);
-        return Encoding.UTF8.GetByteCount(text) <= MaxDroppedTextFileBytes && TryDropText(text);
+        var text = await RichTextHelpers.TryReadTextAsync(
+            async () => (await file.GetBasicPropertiesAsync().ConfigureAwait(true)).Size,
+            file.OpenReadAsync,
+            MaxDroppedTextFileBytes).ConfigureAwait(true);
+        return text is not null && TryDropText(text);
     }
 
     /// <summary>Moves the caret to the document position nearest a drop point.</summary>

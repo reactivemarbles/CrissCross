@@ -59,6 +59,40 @@ public sealed class RichTextHelpersTests
         await Assert.That(static () => Helpers.TryCreateImageDataUriAsync(static () => Task.FromException<Stream>(new TimeoutException()), PngName)).Throws<TimeoutException>();
     }
 
+    /// <summary>Checks a text file is read up to its limit, whether or not its size is known first.</summary>
+    /// <param name="content">The text.</param>
+    /// <param name="size">The size the system reports, or null when it does not know.</param>
+    /// <param name="expected">The text that is read, or null when the file is too large.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("abcd", 4, "abcd")]
+    [Arguments("abcd", null, "abcd")]
+    [Arguments("abcd", 5, null)]
+    [Arguments("abcde", null, null)]
+    [Arguments("", 0, "")]
+    public async Task TextFile_IsReadUpToItsLimit(string content, int? size, string? expected)
+    {
+        const int limit = 4;
+        var text = await Helpers.TryReadTextAsync(() => Task.FromResult((ulong?)size), () => Task.FromResult<Stream>(new MemoryStream(Encoding.UTF8.GetBytes(content))), limit);
+        await Assert.That(text).IsEqualTo(expected);
+    }
+
+    /// <summary>Checks a text file that cannot be read gives no text, and other problems are not hidden.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task UnreadableTextFile_IsLeftOut()
+    {
+        Exception[] problems = [new IOException(), new UnauthorizedAccessException()];
+        foreach (var problem in problems)
+        {
+            await Assert.That(await Helpers.TryReadTextAsync(() => Task.FromException<ulong?>(problem), static () => Task.FromResult(Stream.Null), 1)).IsNull();
+            await Assert.That(await Helpers.TryReadTextAsync(static () => Task.FromResult<ulong?>(null), () => Task.FromException<Stream>(problem), 1)).IsNull();
+        }
+
+        var other = Task.FromException<ulong?>(new TimeoutException());
+        await Assert.That(() => Helpers.TryReadTextAsync(() => other, static () => Task.FromResult(Stream.Null), 1)).Throws<TimeoutException>();
+    }
+
     /// <summary>Checks which image sources are accepted.</summary>
     /// <param name="source">The source.</param>
     /// <param name="expected">Whether it is accepted.</param>

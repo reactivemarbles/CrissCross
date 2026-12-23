@@ -251,6 +251,36 @@ public partial class RichTextBox
             }
         }
 
+        /// <summary>Reads a text file that is not too large.</summary>
+        /// <param name="getSize">Gets the size of the file in bytes, or <see langword="null"/> when it is not known.</param>
+        /// <param name="open">Opens the file.</param>
+        /// <param name="limit">The largest size to read, in bytes.</param>
+        /// <returns>The text, or <see langword="null"/> when the file is too large or cannot be read.</returns>
+        internal static async Task<string?> TryReadTextAsync(Func<Task<ulong?>> getSize, Func<Task<Stream>> open, long limit)
+        {
+            try
+            {
+                if (await getSize().ConfigureAwait(true) > (ulong)limit)
+                {
+                    return null;
+                }
+
+                await using var stream = await open().ConfigureAwait(true);
+                if (stream.CanSeek && stream.Length > limit)
+                {
+                    return null;
+                }
+
+                using var reader = new StreamReader(stream, Encoding.UTF8, true);
+                var text = await reader.ReadToEndAsync().ConfigureAwait(true);
+                return Encoding.UTF8.GetByteCount(text) <= limit ? text : null;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
         /// <summary>Determines whether one segment contains character formatting.</summary>
         /// <param name="segment">The segment to inspect.</param>
         /// <returns><see langword="true"/> when character formatting is present.</returns>
