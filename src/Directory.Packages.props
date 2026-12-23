@@ -103,7 +103,7 @@
 
   <ItemGroup Label="ReactiveUI Source Generators">
     <!-- Capped at the compiler in the .NET 11 SDK. A generator built against a newer Roslyn does not load. -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
     <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
   </ItemGroup>
 
