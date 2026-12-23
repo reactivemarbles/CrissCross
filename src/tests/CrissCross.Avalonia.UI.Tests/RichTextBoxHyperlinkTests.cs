@@ -91,6 +91,52 @@ public sealed class RichTextBoxHyperlinkTests
         await Assert.That(editor.Html).IsEqualTo(OriginalHtml);
     }
 
+    /// <summary>Checks a link in a table, or in a table inside a table, is found by the position of its text.</summary>
+    /// <param name="html">A document with one link.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("before<table><tr><td>one</td><td>two <a href='https://example.com/old'>link</a> end</td></tr></table>")]
+    [Arguments("before<table><tr><td>a</td><td>b<table><tr><td>c</td><td>d<a href='https://example.com/old'>link</a>e</td></tr></table></td></tr></table>")]
+    public async Task TableLink_IsFoundAtItsText(string html)
+    {
+        const string label = "link";
+        var editor = new Editor { Text = html };
+        var start = editor.PlainText.IndexOf(label, StringComparison.Ordinal);
+        for (var offset = 0; offset < editor.Document.Length; offset++)
+        {
+            var position = offset;
+            editor.SetHtml(html);
+            editor.Select(position, 0);
+            if (position >= start && position < start + label.Length)
+            {
+                editor.EditHyperlink(new(NewAddress));
+                await Assert.That(editor.Html).Contains("/new?a=1");
+            }
+            else
+            {
+                await Assert.That(() => editor.EditHyperlink(new(NewAddress))).Throws<InvalidOperationException>();
+            }
+        }
+    }
+
+    /// <summary>Checks a launcher that fails is reported instead of ending the application.</summary>
+    /// <param name="isNative">Whether the failure comes from the operating system.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task FailedLauncher_IsReported(bool isNative)
+    {
+        const string problem = "No application can open this.";
+        var editor = new FailingEditor(isNative ? new System.ComponentModel.Win32Exception(1, problem) : new NotSupportedException(problem)) { Text = OriginalHtml };
+        List<string> failures = [];
+        editor.HyperlinkNavigationFailed += (_, e) => failures.Add(e.Message);
+        editor.InvokeAutomationHyperlink(OriginalAddress, null);
+        await Assert.That(failures).IsEquivalentTo([problem]);
+        editor.InvokeAutomationHyperlink("file:///etc/passwd", null);
+        await Assert.That(failures[^1]).Contains("absolute HTTP");
+    }
+
     /// <summary>Unsupported addresses cannot mutate a hyperlink.</summary>
     /// <param name="address">The unsupported address.</param>
     /// <returns>A task representing the asynchronous test.</returns>
@@ -359,6 +405,17 @@ public sealed class RichTextBoxHyperlinkTests
             new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased),
             modifiers,
             MouseButton.Left));
+    }
+
+    /// <summary>Fails to open every address.</summary>
+    /// <param name="problem">The failure.</param>
+    private sealed class FailingEditor(Exception problem) : Editor
+    {
+        /// <inheritdoc/>
+        protected override Type StyleKeyOverride => typeof(Editor);
+
+        /// <inheritdoc/>
+        protected override Task<bool> LaunchHyperlinkAsync(Uri address) => Task.FromException<bool>(problem);
     }
 
     /// <summary>Records platform launch requests without opening a browser during tests.</summary>

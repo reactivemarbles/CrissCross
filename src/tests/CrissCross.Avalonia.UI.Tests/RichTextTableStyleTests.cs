@@ -2,6 +2,7 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using AngleSharp.Html.Parser;
 using Avalonia;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -43,6 +44,47 @@ public sealed class RichTextTableStyleTests
         await Assert.That(cell?.IsHeader).IsTrue();
     }
 
+    /// <summary>Checks the border width that a style gives a cell. A hidden border has none, whatever its width says.</summary>
+    /// <param name="style">The style of the cell.</param>
+    /// <param name="expected">The left, top, right and bottom widths, or an empty string when the style sets none.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("border:none", "0,0,0,0")]
+    [Arguments("border:1px none red", "0,0,0,0")]
+    [Arguments("border:hidden 2px", "0,0,0,0")]
+    [Arguments("border:0 solid red", "0,0,0,0")]
+    [Arguments("border:0px solid red", "0,0,0,0")]
+    [Arguments("border:2px solid red;border-left:none", "0,2,2,2")]
+    [Arguments("border:2px solid red;border-top:0 solid", "2,0,2,2")]
+    [Arguments("border:2px solid red;border-right:3px none", "2,2,0,2")]
+    [Arguments("border:2px solid red;border-bottom:red", "2,2,2,2")]
+    [Arguments("border:2px solid red;border-style:none", "0,0,0,0")]
+    [Arguments("border:2px solid red;border-style:dotted", "2,2,2,2")]
+    [Arguments("border-width:1px", "1,1,1,1")]
+    [Arguments("border-width:1px 2px", "2,1,2,1")]
+    [Arguments("border-width:1px 2px 3px", "2,1,2,3")]
+    [Arguments("border-width:1px 2px 3px 4px", "4,1,2,3")]
+    [Arguments("border-width:1px 2px 3px 4px 5px", "")]
+    [Arguments("border-color:red", "")]
+    [Arguments(":2px;border", "")]
+    public async Task BorderWidth_FollowsTheStyle(string style, string expected)
+    {
+        var cell = ReadCell(style);
+        await Assert.That(cell.BorderThickness?.ToString() ?? string.Empty).IsEqualTo(expected);
+    }
+
+    /// <summary>Checks the color, padding and alignment that a style gives a cell.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task CellStyle_KeepsWhatItCanRead()
+    {
+        var cell = ReadCell("border-color:red;border-color:nonsense;padding:1px 2px;vertical-align:bottom");
+        await Assert.That((cell.BorderBrush as ISolidColorBrush)?.Color).IsEqualTo(Colors.Red);
+        await Assert.That(cell.Padding).IsEqualTo(new Thickness(EdgeWidths.Top, EdgeWidths.Left));
+        await Assert.That(cell.Alignment).IsEqualTo(VerticalAlignment.Bottom);
+        await Assert.That(ReadCell("vertical-align:super").Alignment).IsEqualTo(VerticalAlignment.Top);
+    }
+
     /// <summary>Borders, padding and alignment are retained in the actual cell controls.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -58,6 +100,16 @@ public sealed class RichTextTableStyleTests
         await Assert.That((cellBorder.BorderBrush as ISolidColorBrush)?.Color).IsEqualTo(Colors.Red);
         await Assert.That(cellBorder.Padding).IsEqualTo(new(ContentPadding));
         await Assert.That(cellBorder.Child?.VerticalAlignment).IsEqualTo(VerticalAlignment.Center);
+    }
+
+    /// <summary>Reads the style of a table cell.</summary>
+    /// <param name="style">The style.</param>
+    /// <returns>The settings that could be read.</returns>
+    private static RichTableCellStyle ReadCell(string style)
+    {
+        var cell = new HtmlParser().ParseDocument(string.Empty).CreateElement("td");
+        cell.SetAttribute(nameof(style), style);
+        return RichTableCellStyle.Read(cell);
     }
 
     /// <summary>Finds the actual cell border created by the table renderer.</summary>
