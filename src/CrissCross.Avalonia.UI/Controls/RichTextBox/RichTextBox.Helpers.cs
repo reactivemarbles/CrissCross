@@ -103,7 +103,7 @@ public partial class RichTextBox
         /// <summary>Creates an image source for a storage file after checking its extension and content.</summary>
         /// <param name="file">The image file.</param>
         /// <returns>
-        /// A file URI for a valid local image, a data URI for a valid image with no local path, or the web address of an HTTP or HTTPS file that cannot be checked.
+        /// A file URI for a valid local image, a data URI for a valid image on a file server or with no local path, or the web address of an HTTP or HTTPS file that cannot be checked.
         /// Otherwise <see langword="null"/>.
         /// </returns>
         internal static async Task<string?> TryCreateImageSourceAsync(IStorageFile file)
@@ -118,7 +118,7 @@ public partial class RichTextBox
             if (!string.IsNullOrWhiteSpace(dataUri))
             {
                 var localPath = file.TryGetLocalPath();
-                return string.IsNullOrWhiteSpace(localPath)
+                return string.IsNullOrWhiteSpace(localPath) || LocalImagePath.IsNetworkPath(localPath)
                     ? dataUri
                     : new Uri(localPath, UriKind.Absolute).AbsoluteUri;
             }

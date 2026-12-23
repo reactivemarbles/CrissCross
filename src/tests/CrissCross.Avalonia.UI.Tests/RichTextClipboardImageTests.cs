@@ -56,6 +56,57 @@ public sealed class RichTextClipboardImageTests
         await Assert.That(result).IsSameReferenceAs(html);
     }
 
+    /// <summary>Checks a picture is embedded with the type that its file name gives.</summary>
+    /// <param name="extension">The end of the file name.</param>
+    /// <param name="mime">The type.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(".PNG", "image/png")]
+    [Arguments(".jpg", "image/jpeg")]
+    [Arguments(".jpeg", "image/jpeg")]
+    [Arguments(".gif", "image/gif")]
+    [Arguments(".bmp", "image/bmp")]
+    [Arguments(".webp", "image/webp")]
+    public async Task LocalImage_KeepsItsType(string extension, string mime)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}{extension}");
+        await File.WriteAllBytesAsync(path, [1]);
+        try
+        {
+            var result = await RichTextClipboardImages.EmbedLocalImagesAsync($"<img src=\"{path}\">", CancellationToken.None);
+            await Assert.That(result).Contains($"src=\"data:{mime};base64,AQ==\"");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    /// <summary>Checks pictures that cannot or must not be read leave the HTML alone.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task UnusableImage_IsLeftAlone()
+    {
+        var empty = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.png");
+        await File.WriteAllBytesAsync(empty, []);
+        try
+        {
+            string[] sources = [empty, $"{empty}.missing.png", Path.ChangeExtension(empty, ".txt"), "relative.png", "file://server/share/a.png", " "];
+            foreach (var source in sources)
+            {
+                var html = $"<img src=\"{source}\">";
+                await Assert.That(await RichTextClipboardImages.EmbedLocalImagesAsync(html, CancellationToken.None)).IsSameReferenceAs(html);
+            }
+
+            const string noSource = "<img alt=\"none\">";
+            await Assert.That(await RichTextClipboardImages.EmbedLocalImagesAsync(noSource, CancellationToken.None)).IsSameReferenceAs(noSource);
+        }
+        finally
+        {
+            File.Delete(empty);
+        }
+    }
+
     /// <summary>Observes cancellation before parsing clipboard HTML.</summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
     [Test]
