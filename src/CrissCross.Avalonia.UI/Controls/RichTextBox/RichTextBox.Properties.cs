@@ -95,7 +95,7 @@ public partial class RichTextBox
         set => SetValue(VerticalScrollBarVisibilityProperty, value);
     }
 
-    /// <summary>Gets or sets the brush for the caret, which is the text cursor. The default is white.</summary>
+    /// <summary>Gets or sets the brush for the caret, which is the text cursor. The default is white. On pages, the caret is always black.</summary>
     public IBrush? CaretBrush
     {
         get => GetValue(CaretBrushProperty);

@@ -297,81 +297,53 @@ public partial class RichTextBox
     private bool TryGetRenderedDocumentOffsetFromPoint(Point point, out int offset)
     {
         offset = 0;
-
-        if (IsPageLayoutEnabled && _pagedPresenter is not null && this.TranslatePoint(point, _pagedPresenter) is { } pagePoint)
+        if (GetShownTextView() is not { } view || this.TranslatePoint(point, view) is not { } local)
         {
-            offset = _pagedPresenter.GetDocumentPosition(pagePoint);
-            return true;
+            return false;
         }
 
-        if (_editingTextBox is not null)
+        offset = view switch
         {
-            TextPresenter? textPresenter = null;
-            foreach (var visual in _editingTextBox.GetVisualDescendants())
-            {
-                if (visual is not TextPresenter presenter)
-                {
-                    continue;
-                }
-
-                textPresenter = presenter;
-                break;
-            }
-
-            if (TryHitTestTextLayout(textPresenter, point, out offset))
-            {
-                return true;
-            }
-        }
-
-        return TryHitTestTextLayout(_formattedPresenter, point, out offset);
+            PagedDocumentPresenter pages => pages.GetDocumentPosition(local),
+            FormattedTextPresenter formatted => formatted.GetDocumentPosition(local),
+            _ => ((TextPresenter)view).TextLayout.HitTestPoint(local).TextPosition,
+        };
+        offset = Math.Clamp(offset, 0, Document.Length);
+        return view is PagedDocumentPresenter || new Rect(view.Bounds.Size).Contains(local);
     }
 
-    /// <summary>Tests a point against the text layout of a view.</summary>
-    /// <param name="visual">The text view, or <see langword="null"/>.</param>
-    /// <param name="point">The point in control coordinates.</param>
-    /// <param name="offset">The nearest document position, or 0 when there is no usable text layout.</param>
-    /// <returns><see langword="true"/> when the point is inside the text or the view.</returns>
-    private bool TryHitTestTextLayout(Visual? visual, Point point, out int offset)
+    /// <summary>Finds the view that shows the text now. The other views may hold an old layout.</summary>
+    /// <returns>The view, or <see langword="null"/> before the control is shown.</returns>
+    private Control? GetShownTextView()
     {
-        offset = 0;
-        if (visual is null)
+        if (IsPageLayoutEnabled && _pagedPresenter is not null)
         {
-            return false;
+            return _pagedPresenter;
         }
 
-        var textLayout = visual is TextPresenter presenter
-            ? presenter.TextLayout
-            : (visual as FormattedTextPresenter)?.TextLayout;
-
-        if (textLayout is null)
+        if (_editingTextBox is not { IsVisible: true })
         {
-            return false;
+            return _formattedPresenter;
         }
 
-        var translatedPoint = this.TranslatePoint(point, visual);
-        if (!translatedPoint.HasValue)
+        foreach (var visual in _editingTextBox.GetVisualDescendants())
         {
-            return false;
+            if (visual is TextPresenter presenter)
+            {
+                return presenter;
+            }
         }
 
-        var hitTest = textLayout.HitTestPoint(translatedPoint.Value);
-        offset = Math.Clamp(hitTest.TextPosition, 0, Document.Length);
-        return hitTest.IsInside || new Rect(visual.Bounds.Size).Contains(translatedPoint.Value);
+        return null;
     }
 
     /// <summary>Gets the area used to test whether a point is on the content.</summary>
-    /// <returns>The bounds of the editing or formatted view. Without either view, the control size or an estimate.</returns>
+    /// <returns>The bounds of the view that shows the text, in control coordinates. Without a view, the control size or an estimate.</returns>
     private Rect GetTextHitTestBounds()
     {
-        if (_editingTextBox is not null)
+        if (GetShownTextView() is { } view && view.TranslatePoint(default, this) is { } origin)
         {
-            return _editingTextBox.Bounds;
-        }
-
-        if (_formattedPresenter is not null)
-        {
-            return _formattedPresenter.Bounds;
+            return new(origin, view.Bounds.Size);
         }
 
         var width =

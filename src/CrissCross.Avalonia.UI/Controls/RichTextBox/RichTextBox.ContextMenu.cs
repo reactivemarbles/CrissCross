@@ -26,6 +26,19 @@ public partial class RichTextBox
         return _contextMenu;
     }
 
+    /// <summary>Moves the caret to a link that is under the pointer before the menu opens, so that the menu works on that link.</summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">The request to open the menu.</param>
+    private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (e.TryGetPosition(this, out var point)
+            && TryGetRenderedDocumentOffsetFromPoint(point, out var offset)
+            && FindHyperlink(Document.Segments, offset) is not null)
+        {
+            Select(offset, 0);
+        }
+    }
+
     /// <summary>Creates the context menu item hierarchy.</summary>
     /// <returns>The editor context menu items.</returns>
     private object[] CreateContextMenuItems() =>

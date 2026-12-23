@@ -288,6 +288,7 @@ public partial class RichTextBox : TemplatedControl
             RoutingStrategies.Tunnel | RoutingStrategies.Bubble,
             true);
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel, true);
+        AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
         _ = SetValue(DragDrop.AllowDropProperty, true);
 
         Text = string.Empty;

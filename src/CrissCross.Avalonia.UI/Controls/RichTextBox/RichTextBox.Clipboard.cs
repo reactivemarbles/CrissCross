@@ -398,27 +398,13 @@ public partial class RichTextBox
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-
-        if (_isSelectingPage)
-        {
-            _isSelectingPage = false;
-            e.Pointer.Capture(null);
-        }
-
-        if (e?.InitialPressMouseButton != MouseButton.Right)
+        if (!_isSelectingPage)
         {
             return;
         }
 
-        if (TryGetRenderedDocumentOffsetFromPoint(e.GetPosition(this), out var offset)
-            && FindHyperlink(Document.Segments, offset) is not null)
-        {
-            Select(offset, 0);
-        }
-
-        UpdateContextMenuState();
-        _contextMenu?.Open(this);
-        e.Handled = true;
+        _isSelectingPage = false;
+        e.Pointer.Capture(null);
     }
 
     /// <inheritdoc/>

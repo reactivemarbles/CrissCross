@@ -98,18 +98,26 @@ public partial class RichTextBox
             return;
         }
 
-        Volatile.Write(ref _isUpdating, 1);
         var before = CaptureHistory();
+        if (!RichTextEditingShim.ApplyPlainTextChange(Document, newText, EncodeTypedText))
+        {
+            return;
+        }
 
-        if (RichTextEditingShim.ApplyPlainTextChange(Document, newText, EncodeTypedText))
+        Volatile.Write(ref _isUpdating, 1);
+        try
         {
             Text = Document.Text;
             UpdateFormattedPresenter();
-            CommitHistory(before);
-            RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
+        }
+        finally
+        {
+            Volatile.Write(ref _isUpdating, 0);
         }
 
-        Volatile.Write(ref _isUpdating, 0);
+        // A handler may change the text again, so the update must be over before the event.
+        CommitHistory(before);
+        RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
     }
 
     /// <summary>Copies selection and caret changes from the editing text box to the control. It is ignored when page layout is enabled.</summary>
