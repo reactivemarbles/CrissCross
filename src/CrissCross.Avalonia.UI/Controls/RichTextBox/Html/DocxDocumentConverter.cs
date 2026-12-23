@@ -347,11 +347,19 @@ internal static partial class DocxDocumentConverter
     /// <summary>Loads XML with DTD processing disabled and an explicit size limit.</summary>
     /// <param name="data">The XML bytes.</param>
     /// <returns>The parsed XML.</returns>
+    /// <exception cref="InvalidDataException">The XML is damaged, too large, or has a DTD.</exception>
     private static XDocument ReadXml(byte[] data)
     {
         using var stream = new MemoryStream(data, false);
-        using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaximumPackageBytes });
-        return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+        try
+        {
+            using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaximumPackageBytes });
+            return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+        }
+        catch (XmlException exception)
+        {
+            throw new InvalidDataException("The DOCX package contains XML that cannot be read.", exception);
+        }
     }
 
     /// <summary>Encodes XML as UTF-8.</summary>
@@ -400,12 +408,11 @@ internal static partial class DocxDocumentConverter
     /// <param name="source">The owning part path.</param>
     /// <param name="target">The relationship target.</param>
     /// <returns>The normalized package part path.</returns>
-    /// <exception cref="InvalidDataException">Thrown when <c>resolved.Host != "package.invalid" || resolved.Query.Length != 0 || resolved.Fragment.Length != 0</c>.</exception>
+    /// <exception cref="InvalidDataException">The target is not an address, or it points outside the package.</exception>
     private static string ResolvePart(string source, string target)
     {
         var baseUri = new Uri($"https://package.invalid/{source}", UriKind.Absolute);
-        var resolved = new Uri(baseUri, target);
-        if (resolved.Host != "package.invalid" || resolved.Query.Length != 0 || resolved.Fragment.Length != 0)
+        if (!Uri.TryCreate(baseUri, target, out var resolved) || resolved.Host != "package.invalid" || resolved.Query.Length != 0 || resolved.Fragment.Length != 0)
         {
             throw new InvalidDataException("An internal DOCX relationship points outside the package.");
         }
@@ -426,7 +433,7 @@ internal static partial class DocxDocumentConverter
     /// <param name="parts">The package.</param>
     /// <param name="path">The owning part.</param>
     /// <returns>The relationship lookup.</returns>
-    /// <exception cref="InvalidDataException">Thrown when <c>(string?)element.Attribute("Id")</c> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidDataException">A relationship has no identifier, or shares one.</exception>
     private static Dictionary<string, PackageRelationship> ReadRelationships(Dictionary<string, byte[]> parts, string path)
     {
         var result = new Dictionary<string, PackageRelationship>(StringComparer.Ordinal);
@@ -435,10 +442,14 @@ internal static partial class DocxDocumentConverter
             foreach (var element in ReadXml(bytes).Root?.Elements(Relationships + "Relationship") ?? [])
             {
                 var id = (string?)element.Attribute("Id") ?? throw new InvalidDataException("A DOCX relationship has no identifier.");
-                result.Add(id, new(
+                var relationship = new PackageRelationship(
                     (string?)element.Attribute(RelationshipTypeAttribute) ?? string.Empty,
                     (string?)element.Attribute("Target") ?? string.Empty,
-                    (string?)element.Attribute("TargetMode") == "External"));
+                    (string?)element.Attribute("TargetMode") == "External");
+                if (!result.TryAdd(id, relationship))
+                {
+                    throw new InvalidDataException("Two DOCX relationships have the same identifier.");
+                }
             }
         }
 

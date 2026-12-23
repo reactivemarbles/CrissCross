@@ -234,6 +234,8 @@ public partial class RichTextBox
     /// <param name="format">The data format to load.</param>
     /// <param name="encoding">The encoding for text formats, or <see langword="null"/> for Latin-1 with RTF and UTF-8 otherwise. DOCX ignores it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidDataException">The DOCX document is damaged or too large.</exception>
+    /// <exception cref="NotSupportedException">The DOCX document has macros, embedded objects, external resources or other content the editor cannot open.</exception>
     /// <remarks>The undo history is cleared. Text formats close the stream after reading.</remarks>
     public void Load(Stream stream, RichTextDataFormat format, Encoding? encoding)
     {

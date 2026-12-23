@@ -176,7 +176,25 @@ public sealed class DocxDocumentConverterTests
         var macro = ReplacePart(original, "[Content_Types].xml", Encoding.UTF8.GetBytes(types.ToString()));
         await Assert.That(() => DocxDocumentConverter.ToHtml(macro)).Throws<NotSupportedException>();
         var dtd = ReplacePart(original, DocumentPart, "<!DOCTYPE document [<!ENTITY payload 'expanded'>]><document>&payload;</document>"u8.ToArray());
-        await Assert.That(() => DocxDocumentConverter.ToHtml(dtd)).Throws<System.Xml.XmlException>();
+        await Assert.That(() => DocxDocumentConverter.ToHtml(dtd)).Throws<InvalidDataException>();
+    }
+
+    /// <summary>Checks a document is refused when the relationships that find its text are damaged.</summary>
+    /// <param name="relationships">The relationships of the package.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("<Relationship Id='a' Type='x/officeDocument' Target='word/document.xml'/><Relationship Id='a' Type='x' Target='y'/>")]
+    [Arguments("<Relationship Id='a' Type='x/officeDocument' Target='http://['/>")]
+    [Arguments("<Relationship Id='a' Type='x/officeDocument' Target='//host/x'/>")]
+    [Arguments("<Relationship Id='a' Type='x/officeDocument' Target='missing.xml'/>")]
+    [Arguments("<Relationship Type='x/officeDocument' Target='word/document.xml'/>")]
+    [Arguments("<Relationship Id='a' Type='x' Target='word/document.xml'/>")]
+    [Arguments("<Relationship")]
+    public async Task DamagedRelationships_AreRefused(string relationships)
+    {
+        var xml = $"<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'>{relationships}</Relationships>";
+        var package = ReplacePart(DocxDocumentConverter.ToDocx("<p>text</p>"), "_rels/.rels", Encoding.UTF8.GetBytes(xml));
+        await Assert.That(() => DocxDocumentConverter.ToHtml(package)).Throws<InvalidDataException>();
     }
 
     /// <summary>Rejects unsupported external resources and invalid table merges.</summary>

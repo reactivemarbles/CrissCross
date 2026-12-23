@@ -5,7 +5,6 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using System.Xml;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -50,7 +49,7 @@ public partial class InputPageView
             editor.Load(stream, RichTextDataFormat.Docx);
             UpdateDisplayPreview($"Opened {files[0].Name}.");
         }
-        catch (Exception exception) when (exception is IOException or NotSupportedException or ArgumentException or XmlException)
+        catch (Exception exception) when (exception is IOException or NotSupportedException or ArgumentException or InvalidDataException or FormatException)
         {
             UpdateStatus($"Could not open Word document: {exception.Message}");
         }
@@ -85,7 +84,7 @@ public partial class InputPageView
             await package.CopyToAsync(stream);
             UpdateStatus($"Saved {file.Name}.");
         }
-        catch (Exception exception) when (exception is IOException or NotSupportedException or ArgumentException or XmlException)
+        catch (Exception exception) when (exception is IOException or NotSupportedException or ArgumentException or InvalidDataException or FormatException)
         {
             UpdateStatus($"Could not save Word document: {exception.Message}");
         }
