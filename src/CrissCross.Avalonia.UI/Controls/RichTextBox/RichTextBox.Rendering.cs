@@ -292,13 +292,7 @@ public partial class RichTextBox
             return false;
         }
 
-        offset = view switch
-        {
-            PagedDocumentPresenter pages => pages.GetDocumentPosition(local),
-            FormattedTextPresenter formatted => formatted.GetDocumentPosition(local),
-            _ => ((TextPresenter)view).TextLayout.HitTestPoint(local).TextPosition,
-        };
-        offset = Math.Clamp(offset, 0, Document.Length);
+        offset = Math.Clamp(RichTextViewGeometry.GetPosition(view, local), 0, Document.Length);
         return view is PagedDocumentPresenter || new Rect(view.Bounds.Size).Contains(local);
     }
 

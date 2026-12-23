@@ -21,16 +21,16 @@ public partial class RichTextBox
     internal bool IsAutomationCaretVisible()
     {
         var root = global::Avalonia.Controls.TopLevel.GetTopLevel(this);
-        var presenter = IsPageLayoutEnabled ? (Control?)_pagedPresenter : _formattedPresenter;
-        if (!IsVisible || root is null || presenter is null || this.TransformToVisual(root) is not { } editorTransform
-            || presenter.TransformToVisual(root) is not { } presenterTransform)
+        var view = GetShownTextView();
+        if (!IsVisible || root is null || view is null || this.TransformToVisual(root) is not { } editorTransform
+            || view.TransformToVisual(root) is not { } viewTransform)
         {
             return false;
         }
 
         var clip = new Rect(Bounds.Size).TransformToAABB(editorTransform).Intersect(new(root.Bounds.Size));
-        clip = ClipAutomationAncestors(presenter, root, clip);
-        var visible = GetAutomationCaretRectangle(0).TransformToAABB(presenterTransform).Intersect(clip);
+        clip = ClipAutomationAncestors(view, root, clip);
+        var visible = RichTextViewGeometry.GetCaret(view, 0).TransformToAABB(viewTransform).Intersect(clip);
         return visible.Width > 0 && visible.Height > 0;
     }
 
@@ -42,19 +42,13 @@ public partial class RichTextBox
     {
         var result = new List<Rect>();
         var root = global::Avalonia.Controls.TopLevel.GetTopLevel(this);
-        if (!IsVisible || root is null || this.TransformToVisual(root) is not { } editorTransform)
+        if (!IsVisible || root is null || GetShownTextView() is not { } view || this.TransformToVisual(root) is not { } editorTransform)
         {
             return result;
         }
 
         var clip = new Rect(Bounds.Size).TransformToAABB(editorTransform).Intersect(new(root.Bounds.Size));
-        var presenter = IsPageLayoutEnabled ? (Control?)_pagedPresenter : _formattedPresenter;
-        if (presenter is null)
-        {
-            return result;
-        }
-
-        clip = ClipAutomationAncestors(presenter, root, clip);
+        clip = ClipAutomationAncestors(view, root, clip);
 
         foreach (var rectangle in GetAutomationRangeRectangles(start, length))
         {
@@ -73,12 +67,13 @@ public partial class RichTextBox
     /// <returns>Document ranges in reading order.</returns>
     internal List<(int Start, int End)> GetAutomationUnitRanges(bool pages)
     {
-        if (IsPageLayoutEnabled)
+        var view = GetShownTextView();
+        if (pages)
         {
-            return _pagedPresenter?.GetAutomationUnitRanges(pages) ?? [];
+            return view is PagedDocumentPresenter presenter ? presenter.GetAutomationUnitRanges(pages: true) : [(0, Document.Length)];
         }
 
-        return pages ? [(0, Document.Length)] : _formattedPresenter?.GetAutomationLineRanges() ?? [];
+        return view is null ? [] : RichTextViewGeometry.GetLines(view);
     }
 
     /// <summary>Aligns a document range with the top or bottom of its scroll viewport.</summary>
@@ -87,16 +82,17 @@ public partial class RichTextBox
     /// <param name="alignTop">Whether to align the first line with the viewport top.</param>
     internal void ScrollAutomationRange(int start, int end, bool alignTop)
     {
-        var presenter = IsPageLayoutEnabled ? (Control?)_pagedPresenter : _formattedPresenter;
-        var scroll = IsPageLayoutEnabled ? _pageScrollViewer : _displayScrollViewer;
-        var viewport = scroll is null ? null : FindAutomationViewport(scroll);
-        if (presenter is null || scroll is null || viewport is null || presenter.TransformToVisual(viewport) is not { } transform)
+        var view = GetShownTextView();
+        var scroll = view?.FindAncestorOfType<global::Avalonia.Controls.ScrollViewer>();
+        var viewport = view?.FindAncestorOfType<ScrollContentPresenter>();
+        if (view is null || scroll is null || viewport is null || view.TransformToVisual(viewport) is not { } transform)
         {
             BringAutomationPositionIntoView(alignTop ? start : end);
             return;
         }
 
-        AlignAutomationScroll(scroll, viewport, GetAutomationCaretRectangle(alignTop ? start : Math.Max(start, end - 1)).TransformToAABB(transform), alignTop);
+        var target = RichTextViewGeometry.GetCaret(view, alignTop ? start : Math.Max(start, end - 1));
+        AlignAutomationScroll(scroll, viewport, target.TransformToAABB(transform), alignTop);
     }
 
     /// <summary>Clips a root rectangle to each clipping visual ancestor.</summary>
@@ -134,27 +130,4 @@ public partial class RichTextBox
         var delta = alignTop ? target.Top : target.Bottom - viewport.Bounds.Height;
         scroll.Offset = new(scroll.Offset.X, Math.Clamp(scroll.Offset.Y + delta, 0, Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height)));
     }
-
-    /// <summary>Finds the measured viewport of the selected scroll viewer.</summary>
-    /// <param name="scroll">The editor scroll viewer.</param>
-    /// <returns>The viewport, or null before its template is applied.</returns>
-    private static ScrollContentPresenter? FindAutomationViewport(global::Avalonia.Controls.ScrollViewer scroll)
-    {
-        foreach (var descendant in scroll.GetVisualDescendants())
-        {
-            if (descendant is ScrollContentPresenter viewport)
-            {
-                return viewport;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Gets measured caret geometry in the active presenter.</summary>
-    /// <param name="offset">The document insertion position.</param>
-    /// <returns>The presenter-relative caret.</returns>
-    private Rect GetAutomationCaretRectangle(int offset) => IsPageLayoutEnabled
-        ? _pagedPresenter!.GetDocumentCaretRect(offset)
-        : _formattedPresenter!.GetDocumentCaretRect(offset);
 }

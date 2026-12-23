@@ -30,18 +30,15 @@ public partial class RichTextBox
     /// <returns>The measured rectangles, or an empty list before layout.</returns>
     internal IReadOnlyList<Rect> GetAutomationRangeRectangles(int start, int length)
     {
-        var presenter = IsPageLayoutEnabled ? (Control?)_pagedPresenter : _formattedPresenter;
+        var view = GetShownTextView();
         var root = global::Avalonia.Controls.TopLevel.GetTopLevel(this);
-        if (presenter is null || root is null || presenter.TransformToVisual(root) is not { } transform)
+        if (view is null || root is null || view.TransformToVisual(root) is not { } transform)
         {
             return [];
         }
 
-        var rectangles = IsPageLayoutEnabled
-            ? _pagedPresenter!.GetDocumentRangeRectangles(start, length)
-            : _formattedPresenter!.GetDocumentRangeRectangles(start, length);
-        var transformed = new List<Rect>(rectangles.Count);
-        foreach (var rectangle in rectangles)
+        var transformed = new List<Rect>();
+        foreach (var rectangle in RichTextViewGeometry.GetRange(view, start, length))
         {
             transformed.Add(rectangle.TransformToAABB(transform));
         }
@@ -54,29 +51,23 @@ public partial class RichTextBox
     /// <returns>The nearest insertion position.</returns>
     internal int GetAutomationDocumentPosition(Point point)
     {
-        var presenter = IsPageLayoutEnabled ? (Control?)_pagedPresenter : _formattedPresenter;
+        var view = GetShownTextView();
         var root = global::Avalonia.Controls.TopLevel.GetTopLevel(this);
-        if (presenter is null || root is null || root.TransformToVisual(presenter) is not { } transform)
-        {
-            return 0;
-        }
-
-        var local = point.Transform(transform);
-        return IsPageLayoutEnabled ? _pagedPresenter!.GetDocumentPosition(local) : _formattedPresenter!.GetDocumentPosition(local);
+        return view is null || root is null || root.TransformToVisual(view) is not { } transform
+            ? 0
+            : RichTextViewGeometry.GetPosition(view, point.Transform(transform));
     }
 
     /// <summary>Scrolls an accessible range into view.</summary>
     /// <param name="offset">The document insertion position.</param>
     internal void BringAutomationPositionIntoView(int offset)
     {
-        if (IsPageLayoutEnabled && _pagedPresenter is not null)
+        if (GetShownTextView() is not { } view)
         {
-            _pagedPresenter.BringIntoView(_pagedPresenter.GetDocumentCaretRect(offset));
+            return;
         }
-        else if (_formattedPresenter is not null)
-        {
-            _formattedPresenter.BringIntoView(_formattedPresenter.GetDocumentCaretRect(offset));
-        }
+
+        view.BringIntoView(RichTextViewGeometry.GetCaret(view, offset));
     }
 
     /// <summary>Activates a hyperlink through the same navigation path as pointer input.</summary>
