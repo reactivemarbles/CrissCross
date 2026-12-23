@@ -25,7 +25,7 @@ public readonly struct MeasuredText : IEquatable<MeasuredText>
     /// <summary>Gets recommended vertical offset when calling SKCanvas.DrawText().</summary>
     public required float VerticalOffset { get; init; }
 
-    /// <summary>Gets distance below the baseline the rendered font may occupy.</summary>
+    /// <summary>Gets the distance from the baseline to the bottom of the line. A few unusual letters can reach further down.</summary>
     public required float Bottom { get; init; }
 
     /// <summary>Gets width of the entire text. Equals the length of the widest line.</summary>

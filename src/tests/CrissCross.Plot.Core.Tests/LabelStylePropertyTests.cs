@@ -33,13 +33,19 @@ public sealed class LabelStylePropertyTests
     private static readonly Gen<Alignment> Alignments = Gen.Enum<Alignment>();
 
     /// <summary>Checks text stays in the area that is reported, and the area is on the right side of the label's position.</summary>
+    /// <param name="font">A font. One with letters that reach far below its lines still sits in its area. A missing font gives the default one.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task Text_StaysInItsArea() =>
-        await Assert.That(static () => Gen.Select(Alignments, Gen.Int[1, 4].Array[1, 4], Gen.Int[8, 30].Nullable(), Gen.Int[0, 9]).Sample(static (alignment, lines, spacing, padding) =>
+    [Arguments("")]
+    [Arguments("Noto Sans CJK JP")]
+    [Arguments("Latin Modern Math")]
+    [Arguments("Helvetica")]
+    public async Task Text_StaysInItsArea(string font) =>
+        await Assert.That(() => Gen.Select(Alignments, Gen.Int[1, 4].Array[1, 4], Gen.Int[8, 30].Nullable(), Gen.Int[0, 9]).Sample((alignment, lines, spacing, padding) =>
         {
             var style = new LabelStyle
             {
+                FontName = font.Length == 0 ? LabelStyle.Default.FontName : font,
                 Alignment = alignment,
                 LineSpacing = spacing,
                 PixelPadding = new(padding),

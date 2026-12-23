@@ -218,7 +218,7 @@ public class LabelStyle
 
         var verticalOffset = metrics.Top + metrics.CapHeight - (metrics.Bottom / HalfDivisor);
 
-        return new() { Size = size, LineHeight = lineHeight, LineWidths = lineWidths, VerticalOffset = verticalOffset, Bottom = metrics.Bottom, };
+        return new() { Size = size, LineHeight = lineHeight, LineWidths = lineWidths, VerticalOffset = verticalOffset, Bottom = metrics.Descent, };
     }
 
     /// <summary>
