@@ -16,6 +16,9 @@ namespace CrissCross.Avalonia.UI.Tests;
 /// <summary>Checks how WordprocessingML is read into HTML.</summary>
 public sealed class DocxReaderTests
 {
+    /// <summary>The properties of a cell with one border.</summary>
+    private const string LeftBorder = "<w:tcBorders><w:left w:val='dashed' w:sz='6' w:color='0000FF'/></w:tcBorders>";
+
     /// <summary>Checks the formatting of a piece of text.</summary>
     /// <param name="properties">The run properties.</param>
     /// <param name="expected">The CSS.</param>
@@ -112,6 +115,31 @@ public sealed class DocxReaderTests
         await Assert.That(body).Contains("<w:start w:val=\"dotted\" w:color=\"000000\" w:sz=\"12\" />");
         await Assert.That(body).Contains("<w:left w:w=\"60\" w:type=\"dxa\" />");
         await Assert.That(body).DoesNotContain("<w:start w:w=");
+    }
+
+    /// <summary>Checks formatting that is removed from a cell is removed from the Word document, and the rest is kept.</summary>
+    /// <param name="properties">The cell properties that Word wrote.</param>
+    /// <param name="style">The style after the edit.</param>
+    /// <param name="expected">The WordprocessingML to find.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("<w:shd w:val='clear' w:fill='00FF00'/>", "", "<w:shd w:val=\"clear\" w:fill=\"auto\" />")]
+    [Arguments("<w:shd w:val='clear' w:fill='00FF00'/>", "background:red", "<w:shd w:val=\"clear\" w:fill=\"FF0000\" />")]
+    [Arguments("<w:tcW w:w='150' w:type='dxa'/>", "", "<w:tcW w:w=\"0\" w:type=\"auto\" />")]
+    [Arguments("<w:vAlign w:val='center'/>", "", "<w:vAlign w:val=\"top\" />")]
+    [Arguments("<w:tcMar><w:left w:w='30' w:type='dxa'/></w:tcMar>", "", "<w:left w:w=\"0\" w:type=\"dxa\" />")]
+    [Arguments("<w:tcMar><w:left w:w='30' w:type='dxa'/></w:tcMar>", "padding-left:4px", "<w:left w:w=\"60\" w:type=\"dxa\" />")]
+    [Arguments(LeftBorder, "", "<w:left w:val=\"nil\"")]
+    [Arguments(LeftBorder, "border-left:1px dashed #0000FF", "<w:left w:val=\"dashed\" w:color=\"0000FF\" w:sz=\"6\" />")]
+    [Arguments(LeftBorder, "border-width:0px 0px 0px 1px", "<w:left w:val=\"nil\"")]
+    [Arguments(LeftBorder, "border:2px solid red", "<w:left w:val=\"single\" w:color=\"FF0000\" w:sz=\"12\" />")]
+    public async Task RemovedFormatting_IsRemovedFromTheCell(string properties, string style, string expected)
+    {
+        const string Attribute = " style=\"";
+        var html = ReadCell(properties);
+        var start = html.IndexOf(Attribute, StringComparison.Ordinal);
+        var end = html.IndexOf('"', start + Attribute.Length);
+        await Assert.That(ReadBody(DocxDocumentConverter.ToDocx($"{html[..start]}{Attribute}{style}{html[end..]}"))).Contains(expected);
     }
 
     /// <summary>Checks page numbers become fields that keep the last number shown.</summary>

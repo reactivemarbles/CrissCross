@@ -133,30 +133,27 @@ internal static partial class DocxDocumentConverter
         }
     }
 
-    /// <summary>Checks whether a replacement shorthand supersedes a deleted declaration.</summary>
+    /// <summary>Checks whether other declarations cover one that was deleted.</summary>
     /// <param name="styles">The current CSS declarations.</param>
     /// <param name="name">The deleted declaration.</param>
-    /// <returns>Whether a replacement already covers the declaration.</returns>
-    private static bool TableCssReplaced(Dictionary<string, string> styles, string name) =>
-        (name.StartsWith("border-", StringComparison.Ordinal) && styles.ContainsKey("border"))
-        || (name.StartsWith("padding-", StringComparison.Ordinal) && styles.ContainsKey(TableCssPadding));
+    /// <returns>Whether the declaration needs no reset.</returns>
+    private static bool TableCssReplaced(Dictionary<string, string> styles, string name) => name switch
+    {
+        // The reader writes this beside a declaration for each side, and those have the same widths.
+        "border-width" => true,
+        "background-color" => styles.ContainsKey("background"),
+        _ => name.StartsWith("border-", StringComparison.Ordinal) && styles.ContainsKey("border"),
+    };
 
-    /// <summary>Resets deleted visible declarations to their CSS defaults.</summary>
+    /// <summary>Gets the CSS default of a declaration that was deleted.</summary>
     /// <param name="name">The deleted CSS property.</param>
     /// <returns>The replacement CSS value.</returns>
-    private static string TableCssReset(string name) =>
-        name.StartsWith(TableCssPadding, StringComparison.Ordinal) || name.StartsWith("border-width", StringComparison.Ordinal)
-            ? "0"
-            : TableCssResetValue(name);
-
-    /// <summary>Returns the default visible value of a removed property.</summary>
-    /// <param name="name">The CSS property.</param>
-    /// <returns>The reset declaration.</returns>
-    private static string TableCssResetValue(string name) => name switch
+    private static string TableCssReset(string name) => name switch
     {
+        TableCssPadding => "0",
         "width" => "auto",
         "vertical-align" => "top",
-        "background-color" or "background" => "transparent",
+        "background-color" => "transparent",
         _ => "none",
     };
 
