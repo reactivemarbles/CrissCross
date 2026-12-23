@@ -88,8 +88,11 @@ public sealed class LiveChartInteractionTests
         });
 
         // The third day starts at midnight, and the pixel can round to either side of it.
-        await Assert.That(label.StartsWith(hasDates ? "X: 1" : "X: 3.00", StringComparison.Ordinal)).IsTrue();
-        await Assert.That(label.EndsWith("\nY: 3.00", StringComparison.Ordinal)).IsTrue();
+        var midnight = DateTime.FromOADate(Target);
+        string[] positions = hasDates ? [$"{midnight:T}", $"{midnight.AddSeconds(-1):T}"] : [$"{Target:F2}"];
+        var position = label[..label.IndexOf('\n', StringComparison.Ordinal)];
+        await Assert.That(positions).Contains(position["X: ".Length..]);
+        await Assert.That(label.EndsWith($"\nY: {Target:F2}", StringComparison.Ordinal)).IsTrue();
         await Assert.That(count).IsEqualTo(0);
     }
 
