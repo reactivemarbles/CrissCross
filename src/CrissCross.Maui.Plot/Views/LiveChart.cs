@@ -210,6 +210,22 @@ public sealed partial class LiveChart : ContentView, IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Marks a position on the chart, and labels it with its coordinates.</summary>
+    /// <param name="pixel">The position.</param>
+    internal void AddCoordinateMarker(Pixel pixel)
+    {
+        var plot = ViewModel.MauiPlot1vm!.Plot;
+        var position = plot.GetCoordinates(pixel, ViewModel.XAxis1, ViewModel.YAxisList[0]);
+        var marker = plot.Add.Marker(position);
+        var text = plot.Add.Text($"X: {GetPositionText(position.X)}\nY: {position.Y:F2}", position);
+        marker.Axes.XAxis = ViewModel.XAxis1;
+        marker.Axes.YAxis = ViewModel.YAxisList[0];
+        text.Axes.XAxis = ViewModel.XAxis1;
+        text.Axes.YAxis = ViewModel.YAxisList[0];
+        ViewModel.LabelCollection.Add((marker, text));
+        ViewModel.MauiPlot1vm.Refresh();
+    }
+
     /// <summary>Identifies source inputs.</summary>
     /// <param name="property">The property.</param>
     /// <returns>Whether the property owns subscriptions.</returns>
@@ -217,31 +233,6 @@ public sealed partial class LiveChart : ContentView, IDisposable
         or nameof(SignalObservablesWithTimeStamp) or nameof(DataLoggerObservablesWithPoints) or nameof(DataWithTimeStamp)
         or nameof(SignalWithPoints) or nameof(SignalsWithPoints) or nameof(SignalObservablesWithPoints)
         or nameof(ScatterObservablesWithTimeStamp) or nameof(ScatterWithPoints);
-
-    /// <summary>Validates an edited color.</summary>
-    /// <param name="value">The color.</param>
-    /// <returns>Whether CrissCross.Plot accepts the color.</returns>
-    private static bool IsColor(string value)
-    {
-        if (!value.StartsWith('#'))
-        {
-            return System.Drawing.Color.FromName(value).IsKnownColor;
-        }
-
-        try
-        {
-            _ = CrissCross.Plot.Color.FromHex(value);
-            return true;
-        }
-        catch (FormatException)
-        {
-            return false;
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
-    }
 
     /// <summary>Adds a toolbar action.</summary>
     /// <param name="toolbar">The toolbar.</param>
@@ -301,7 +292,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
             AddTextEditor("Name", series.SeriesLabel ?? string.Empty, value => series.SeriesLabel = value);
             AddTextEditor("Color", series.Color ?? "#377eb8", value =>
             {
-                if (!IsColor(value))
+                if (!ColorNames.IsColor(value))
                 {
                     return;
                 }
@@ -312,9 +303,9 @@ public sealed partial class LiveChart : ContentView, IDisposable
             AddToggle("Paused", series.IsPaused, value => series.IsPaused = value);
             AddToggle("Pointer values", series.IsCrossHairVisible, value => series.IsCrossHairVisible = value);
             AddToggle("Show in legend", series.ShowInLegend, value => series.ShowInLegend = value);
-            AddNumberEditor("Line width", series.LineWidth, value => series.LineWidth = (float)Math.Max(0, value));
-            AddNumberEditor("Marker size", series.MarkerSize, value => series.MarkerSize = (float)Math.Max(0, value));
-            AddNumberEditor("Point limit (0 = unlimited)", series.MaxPoints ?? 0, value => series.MaxPoints = value > 0 ? (int)value : null);
+            AddNumberEditor("Line width", series.LineWidth, value => series.LineWidth = Math.Clamp(value, 0, float.MaxValue));
+            AddNumberEditor("Marker size", series.MarkerSize, value => series.MarkerSize = Math.Clamp(value, 0, float.MaxValue));
+            AddNumberEditor("Point limit (0 = unlimited)", series.MaxPoints ?? 0, value => series.MaxPoints = value >= 1 ? (int)value : null);
             AddNumberEditor("Sample period", series.SamplePeriod, value => series.SamplePeriod = Math.Max(double.Epsilon, value));
             AddEnumEditor("Line mode", series.LineMode, value => series.LineMode = value);
             AddEnumEditor("Baseline mode", series.BaselineMode, value => series.BaselineMode = value);
@@ -335,7 +326,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
             AddTextEditor("Name", item.ItemName ?? string.Empty, value => item.ItemName = value);
             AddTextEditor("Color", item.Color ?? "#377eb8", value =>
             {
-                if (!IsColor(value))
+                if (!ColorNames.IsColor(value))
                 {
                     return;
                 }
@@ -345,7 +336,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
             AddToggle("Visible", item.IsChecked, value => item.IsChecked = value);
             AddToggle("Paused", item.IsPaused, value => item.IsPaused = value);
             AddToggle("Pointer values", item.IsCrossHairVisible, value => item.IsCrossHairVisible = value);
-            AddNumberEditor("Line width", item.LineWidth, value => item.LineWidth = (float)Math.Max(0, value));
+            AddNumberEditor("Line width", item.LineWidth, value => item.LineWidth = Math.Clamp(value, 0, float.MaxValue));
         }
     }
 
@@ -625,7 +616,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
     private void PlotTouch(object? sender, SKTouchEventArgs args)
     {
         var pixel = new Pixel(args.Location.X, args.Location.Y);
-        var coordinate = ViewModel.MauiPlot1vm!.Plot.GetCoordinates(pixel);
+        var coordinate = ViewModel.MauiPlot1vm!.Plot.GetCoordinates(pixel, ViewModel.XAxis1, ViewModel.YAxisList[0]);
         if (args.ActionType == SKTouchAction.Pressed)
         {
             _dragged = ViewModel.GetLineUnderMouse(pixel.X, pixel.Y);
@@ -635,7 +626,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
             }
         }
 
-        if (args.ActionType == SKTouchAction.Released)
+        if (args.ActionType is SKTouchAction.Released or SKTouchAction.Cancelled)
         {
             _dragged = null;
             ExecuteLockUnlock();
@@ -649,7 +640,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
         if (_dragged is VerticalLine vertical)
         {
             vertical.Position = coordinate.X;
-            vertical.Text = ViewModel.IsXAxisDateTime ? DateTime.FromOADate(coordinate.X).ToLongTimeString() : $"{coordinate.X:F2}";
+            vertical.Text = GetPositionText(coordinate.X);
         }
 
         if (_dragged is HorizontalLine horizontal)
@@ -661,6 +652,11 @@ public sealed partial class LiveChart : ContentView, IDisposable
         args.Handled = true;
         ViewModel.MauiPlot1vm.Refresh();
     }
+
+    /// <summary>Gets the text for a horizontal position.</summary>
+    /// <param name="position">The position.</param>
+    /// <returns>A time when the chart shows dates, or a number.</returns>
+    private string GetPositionText(double position) => ViewModel.IsXAxisDateTime ? AxisDates.ToText(position, "T") : $"{position:F2}";
 
     /// <summary>Converts MAUI logical positions to the active canvas coordinates.</summary>
     /// <param name="x">The logical X position.</param>
@@ -684,16 +680,7 @@ public sealed partial class LiveChart : ContentView, IDisposable
             return;
         }
 
-        var plot = ViewModel.MauiPlot1vm!.Plot;
-        var position = plot.GetCoordinates(ToPlotPixel(point.X, point.Y), ViewModel.XAxis1, ViewModel.YAxisList[0]);
-        var marker = plot.Add.Marker(position);
-        var text = plot.Add.Text($"X: {position.X:F2}\nY: {position.Y:F2}", position);
-        marker.Axes.XAxis = ViewModel.XAxis1;
-        marker.Axes.YAxis = ViewModel.YAxisList[0];
-        text.Axes.XAxis = ViewModel.XAxis1;
-        text.Axes.YAxis = ViewModel.YAxisList[0];
-        ViewModel.LabelCollection.Add((marker, text));
-        ViewModel.MauiPlot1vm.Refresh();
+        AddCoordinateMarker(ToPlotPixel(point.X, point.Y));
     }
 
     /// <summary>Synchronizes the reusable selected-item editor.</summary>

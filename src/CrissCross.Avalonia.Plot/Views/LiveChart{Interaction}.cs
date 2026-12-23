@@ -87,7 +87,7 @@ public partial class LiveChart
         var horizontalCoordinate = mouseLocation.X;
         var verticalCoordinate = mouseLocation.Y;
         var text = ViewModel.IsXAxisDateTime
-            ? $"X : {DateTime.FromOADate(horizontalCoordinate).ToLongTimeString()}\nY : {verticalCoordinate:F2}"
+            ? $"X : {AxisDates.ToText(horizontalCoordinate, "T")}\nY : {verticalCoordinate:F2}"
             : $"X : {horizontalCoordinate:F2}\nY : {verticalCoordinate:F2}";
 
         var marker = ViewModel.AvaPlot1vm.Plot.Add.Marker(mouseLocation);
@@ -159,7 +159,7 @@ public partial class LiveChart
         {
             verticalLine.X = rect.HorizontalCenter;
             verticalLine.Text = ViewModel.IsXAxisDateTime
-                ? DateTime.FromOADate(Convert.ToDouble(verticalLine.X)).ToLongTimeString()
+                ? AxisDates.ToText(verticalLine.X, "T")
                 : $"{verticalLine.X:0.00}";
         }
 
@@ -177,7 +177,7 @@ public partial class LiveChart
             ViewModel.XAxis1,
             ViewModel.YAxisList[0]);
         var horizontalText = ViewModel.IsXAxisDateTime
-            ? DateTime.FromOADate(coordinates.X).ToString("G", CultureInfo.CurrentCulture)
+            ? AxisDates.ToText(coordinates.X, "G")
             : coordinates.X.ToString("F3", CultureInfo.CurrentCulture);
         var tooltip = $"X: {horizontalText}{Environment.NewLine}Y: {coordinates.Y:F3}";
         ToolTip.SetTip(ViewModel.AvaPlot1vm, tooltip);

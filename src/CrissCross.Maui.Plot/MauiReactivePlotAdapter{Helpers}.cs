@@ -170,21 +170,4 @@ internal sealed partial class MauiReactivePlotAdapter
             plottable,
             "The plottable does not support legend text.");
     }
-
-    /// <summary>Converts a color name or a hexadecimal value to a chart color.</summary>
-    /// <param name="colorName">A known color name, or a hexadecimal value that starts with <c>#</c>.</param>
-    /// <returns>The matching chart color, or white when the name is not known.</returns>
-    private static Color ResolveColor(string colorName)
-    {
-        if (colorName.StartsWith('#'))
-        {
-            return Color.FromHex(colorName);
-        }
-
-        var drawingColor = System.Drawing.Color.FromName(colorName);
-        var isUnknownColor =
-            drawingColor.A == 0
-            && !string.Equals(colorName, nameof(System.Drawing.Color.Transparent), StringComparison.OrdinalIgnoreCase);
-        return isUnknownColor ? Colors.White : Color.FromColor(drawingColor);
-    }
 }

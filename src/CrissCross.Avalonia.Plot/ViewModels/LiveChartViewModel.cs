@@ -296,11 +296,6 @@ public partial class LiveChartViewModel : RxObject
     /// and then refreshes the display. If there are no labels to clear, the method has no effect.</remarks>
     public void ClearLabels()
     {
-        if (LabelCollection is null)
-        {
-            return;
-        }
-
         if (LabelCollection.Count == 0)
         {
             return;
@@ -323,11 +318,6 @@ public partial class LiveChartViewModel : RxObject
     /// items are present has no effect.</remarks>
     public void ClearAxisCrosshairs()
     {
-        if (CrosshairCollection is null)
-        {
-            return;
-        }
-
         if (CrosshairCollection.Count == 0)
         {
             return;
@@ -352,11 +342,6 @@ public partial class LiveChartViewModel : RxObject
     /// plottables from the plot. If there are no axis lines present, the method performs no action.</remarks>
     public void ClearAxisLines()
     {
-        if (AxisLinesUI is null)
-        {
-            return;
-        }
-
         if (AxisLinesUI.Count == 0)
         {
             return;

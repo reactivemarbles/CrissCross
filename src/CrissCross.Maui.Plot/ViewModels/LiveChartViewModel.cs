@@ -334,11 +334,6 @@ public partial class LiveChartViewModel : RxObject
     /// <remarks>The method redraws the plot after it removes the labels. It does nothing when there are no labels.</remarks>
     public void ClearLabels()
     {
-        if (LabelCollection is null)
-        {
-            return;
-        }
-
         if (LabelCollection.Count == 0)
         {
             return;
@@ -360,11 +355,6 @@ public partial class LiveChartViewModel : RxObject
     /// plot. It does nothing when there are no crosshairs.</remarks>
     public void ClearAxisCrosshairs()
     {
-        if (CrosshairCollection is null)
-        {
-            return;
-        }
-
         if (CrosshairCollection.Count == 0)
         {
             return;
@@ -389,11 +379,6 @@ public partial class LiveChartViewModel : RxObject
     /// <see cref="AxisLinesUI"/>. It does not redraw the plot. It does nothing when there are no axis lines.</remarks>
     public void ClearAxisLines()
     {
-        if (AxisLinesUI is null)
-        {
-            return;
-        }
-
         if (AxisLinesUI.Count == 0)
         {
             return;

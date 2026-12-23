@@ -269,11 +269,6 @@ public partial class LiveChartViewModel : RxObject
     /// If there are no axis lines, the method does nothing. It does not refresh the plot.</remarks>
     public void InitializeAxisLines()
     {
-        if (AxisLinesUI is null)
-        {
-            return;
-        }
-
         if (AxisLinesUI.Count == 0)
         {
             return;
@@ -290,6 +285,21 @@ public partial class LiveChartViewModel : RxObject
 
             item.AxisLine!.Axes.YAxis = YAxisList[item.Axis];
             item.AxisLine!.Axes.XAxis = XAxis1;
+        }
+    }
+
+    /// <summary>Sends the plot coordinates of the pointer to <see cref="MouseCoordinatesObservable"/>.</summary>
+    /// <param name="pixel">The position of the pointer on the plot.</param>
+    internal void SendPointerPosition(Pixel pixel)
+    {
+        var position = WpfPlot1vm!.Plot.GetCoordinates(pixel, XAxis1, YAxisList.Count > 0 ? YAxisList[0] : null);
+        try
+        {
+            MouseCoordinatesObservable.OnNext(position);
+        }
+        catch (Exception ex)
+        {
+            LogMouseLocationError(ex);
         }
     }
 
@@ -456,22 +466,6 @@ public partial class LiveChartViewModel : RxObject
                 handler => WpfPlot1vm!.MouseMove += handler,
                 handler => WpfPlot1vm!.MouseMove -= handler)
             .Retry(int.MaxValue)
-            .Subscribe(e =>
-            {
-                // MOUSE EVENT
-                var position = e.GetPosition(e.Device.Target);
-
-                //// determine where the mouse is and send the coordinates
-                Pixel mousePixel = new(position.X, position.Y);
-                var mouseLocation = WpfPlot1vm!.Plot.GetCoordinates(mousePixel);
-                try
-                {
-                    MouseCoordinatesObservable.OnNext(mouseLocation);
-                }
-                catch (Exception ex)
-                {
-                    LogMouseLocationError(ex);
-                }
-            })
+            .Subscribe(_ => SendPointerPosition(WpfPlot1vm!.GetCurrentPlotPixelPosition()))
             .DisposeWith(Disposables);
 }

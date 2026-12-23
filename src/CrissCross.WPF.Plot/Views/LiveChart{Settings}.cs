@@ -734,24 +734,9 @@ public partial class LiveChart
         /// <summary>Validates a named or hexadecimal color.</summary>
         /// <param name="text">The proposed color.</param>
         /// <returns>The validation result.</returns>
-        private static ValidationResult ValidateColor(string text)
-        {
-            if (!text.StartsWith('#'))
-            {
-                return System.Drawing.Color.FromName(text).IsKnownColor
-                    ? ValidationResult.ValidResult
-                    : new(false, "Enter a named color or a hexadecimal color such as #377EB8.");
-            }
-
-            try
-            {
-                _ = CrissCross.Plot.Color.FromHex(text);
-                return ValidationResult.ValidResult;
-            }
-            catch (FormatException)
-            {
-                return new(false, "Enter a valid hexadecimal color such as #377EB8.");
-            }
-        }
+        private static ValidationResult ValidateColor(string text) =>
+            ColorNames.IsColor(text)
+                ? ValidationResult.ValidResult
+                : new(false, "Enter a named color or a hexadecimal color such as #377EB8.");
     }
 }

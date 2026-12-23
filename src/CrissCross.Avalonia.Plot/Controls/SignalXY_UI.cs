@@ -154,7 +154,7 @@ public partial class SignalXY_UI : RxObject, IPlottableUI
                     return;
                 }
 
-                var closestCoordinate = PlotLine.GetNearestX(x, Plot.Plot.LastRender);
+                var closestCoordinate = PlotLine.GetNearestX(x, Plot.Plot.LastRender, float.MaxValue);
 
                 ChartSettings.Crosshair!.Position = closestCoordinate.Coordinates;
                 ChartSettings.Marker!.Position = closestCoordinate.Coordinates;

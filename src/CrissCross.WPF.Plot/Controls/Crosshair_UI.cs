@@ -193,7 +193,7 @@ public partial class Crosshair_UI : RxObject, IPlottableUI
             MouseCoordinatesObs = coordinatesObs
                 .SubscribeSynchronized(Plot.Plot, x =>
                 {
-                    var xtext = DateTime.FromOADate(x.X).ToLongTimeString();
+                    var xtext = AxisDates.ToText(x.X, "T");
                     ChartSettings.MarkerText.LabelText = $"{x.Y:0.##}\n{xtext}";
                     Plot?.Refresh();
                 })

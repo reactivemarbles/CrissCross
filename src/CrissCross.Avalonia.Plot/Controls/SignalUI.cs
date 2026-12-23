@@ -199,7 +199,7 @@ public partial class SignalUI : RxObject, IPlottableUI
                 ChartSettings.Marker!.Position = closestCoordinate;
                 ChartSettings.MarkerText!.Location = closestCoordinate;
                 ChartSettings.MarkerText!.LabelText = _ticks
-                    ? $"{closestCoordinate.Y:0.##}\n{DateTime.FromOADate(closestCoordinate.X)}"
+                    ? $"{closestCoordinate.Y:0.##}\n{AxisDates.ToText(closestCoordinate.X, "G")}"
                     : $"{closestCoordinate.Y:0.##}\n{closestCoordinate.X:0.##}";
 
                 Plot?.Refresh();

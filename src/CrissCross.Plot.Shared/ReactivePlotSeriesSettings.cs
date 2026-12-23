@@ -50,11 +50,7 @@ public sealed class ReactivePlotSeriesSettings : RxObject
         set
         {
             ArgumentExceptionHelper.ThrowIfNull(value);
-            if (value.StartsWith('#'))
-            {
-                _ = CrissCross.Plot.Color.FromHex(value);
-            }
-            else if (!System.Drawing.Color.FromName(value).IsKnownColor)
+            if (!ColorNames.IsColor(value))
             {
                 throw new ArgumentException("Enter a named color or hexadecimal color.", nameof(value));
             }

@@ -371,7 +371,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
             return;
         }
 
-        var color = ResolveColor(style.Color ?? _color);
+        var color = ColorNames.Resolve(style.Color ?? _color);
         SetLegendText(_snapshotPlottable, _settings.SeriesLabel, style.ShowInLegend);
         _snapshotPlottable.IsVisible = style.LineMode != PlotLineMode.Hidden;
         if (PlotType == PlotType.Area && _snapshotPlottable is Scatter area)
@@ -573,7 +573,7 @@ internal sealed partial class MauiReactivePlotAdapter : IReactivePlotAdapter
         }
 
         plottable.IsVisible = style.LineMode != PlotLineMode.Hidden;
-        var color = ResolveColor(style.Color ?? _color);
+        var color = ColorNames.Resolve(style.Color ?? _color);
         var line = (IHasLine)plottable;
         line.LineStyle.Width = style.LineMode == PlotLineMode.MarkersOnly ? 0 : style.LineWidth;
         line.LineStyle.Color = color;

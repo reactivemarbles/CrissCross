@@ -2,7 +2,6 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using SkiaSharp.Views.Maui;
@@ -25,11 +24,11 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     /// <summary>The lazily initialized input processor.</summary>
     private Interactivity.UserInputProcessor? _userInputProcessor;
 
-    /// <summary>Indicates whether the menu was initialized or explicitly assigned.</summary>
-    private bool _menuInitialized;
+    /// <summary>Whether the menu was set to <see langword="null"/>, so that no default menu is made.</summary>
+    private bool _isMenuOff;
 
     /// <summary>Indicates whether mobile gesture recognizers have been added.</summary>
-    private bool _gestureRecognizersAdded;
+    private int _gestureRecognizersAdded;
 
     /// <summary>Indicates whether the control has been disposed.</summary>
     private int _disposed;
@@ -61,24 +60,13 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     public SkiaSharp.GRContext? GRContext => null;
 
     /// <inheritdoc/>
-    [SuppressMessage("Style", "SST2200:Use the field keyword", Justification = "The initialization flag distinguishes an explicitly disabled menu from an uninitialized menu.")]
     public IPlotMenu? Menu
     {
-        get
-        {
-            if (!_menuInitialized)
-            {
-                field = new MauiPlotMenu(this);
-                _menuInitialized = true;
-            }
-
-            return field;
-        }
-
+        get => _isMenuOff ? null : field ??= new MauiPlotMenu(this);
         set
         {
             field = value;
-            _menuInitialized = true;
+            _isMenuOff = value is null;
         }
     }
 
@@ -90,9 +78,6 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
 
     /// <summary>Gets or sets the most recent pointer position in plot pixels.</summary>
     internal Pixel LastPixel { get; set; }
-
-    /// <summary>Gets or sets the most recent scale-gesture position in plot pixels.</summary>
-    internal Pixel LastScalePixel { get; set; }
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -129,8 +114,15 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     }
 
     /// <inheritdoc/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void ShowContextMenu(Pixel position) => Menu?.ShowContextMenu(position);
+    public void ShowContextMenu(Pixel position)
+    {
+        if (_isMenuOff)
+        {
+            return;
+        }
+
+        Menu!.ShowContextMenu(position);
+    }
 
     /// <inheritdoc/>
     public float DetectDisplayScale()
@@ -154,6 +146,25 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Adds the pan, pinch and double tap gestures of touch devices. Later calls do nothing.</summary>
+    internal void AddGestureRecognizers()
+    {
+        if (Interlocked.Exchange(ref _gestureRecognizersAdded, 1) != 0)
+        {
+            return;
+        }
+
+        PanGestureRecognizer panGestureRecognizer = new();
+        PinchGestureRecognizer pinchGestureRecognizer = new();
+        TapGestureRecognizer tapGestureRecognizer = new() { NumberOfTapsRequired = DoubleTapCount, Command = new Command(ScaleToData) };
+        panGestureRecognizer.PanUpdated += OnPanUpdated;
+        pinchGestureRecognizer.PinchUpdated += OnPinchUpdated;
+
+        GestureRecognizers.Add(pinchGestureRecognizer);
+        GestureRecognizers.Add(panGestureRecognizer);
+        GestureRecognizers.Add(tapGestureRecognizer);
+    }
+
     /// <summary>Releases the resources owned by this control.</summary>
     /// <param name="disposing"><see langword="true"/> to release managed and unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
@@ -175,22 +186,12 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
         base.OnHandlerChanged();
         DisplayScale = DetectDisplayScale();
 
-        if (_gestureRecognizersAdded || DeviceInfo.Idiom == DeviceIdiom.Desktop)
+        if (DeviceInfo.Idiom == DeviceIdiom.Desktop)
         {
             return;
         }
 
-        _gestureRecognizersAdded = true;
-        PanGestureRecognizer panGestureRecognizer = new();
-        PinchGestureRecognizer pinchGestureRecognizer = new();
-        TapGestureRecognizer tapGestureRecognizer = new() { NumberOfTapsRequired = DoubleTapCount };
-        panGestureRecognizer.PanUpdated += OnPanUpdated;
-        pinchGestureRecognizer.PinchUpdated += OnPinchUpdated;
-        tapGestureRecognizer.Tapped += OnDoubleTapped;
-
-        GestureRecognizers.Add(pinchGestureRecognizer);
-        GestureRecognizers.Add(panGestureRecognizer);
-        GestureRecognizers.Add(tapGestureRecognizer);
+        AddGestureRecognizers();
     }
 
     /// <inheritdoc/>
@@ -219,10 +220,8 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnPinchUpdated(object? sender, PinchGestureUpdatedEventArgs e) => UserInputProcessor.ProcessPinchUpdated(this, e, (float)Width, (float)Height);
 
-    /// <summary>Autoscales the plot after a double tap.</summary>
-    /// <param name="sender">The gesture recognizer that raised the event.</param>
-    /// <param name="e">The tap event data.</param>
-    private void OnDoubleTapped(object? sender, TappedEventArgs e)
+    /// <summary>Fits the axes to the data after a double tap.</summary>
+    private void ScaleToData()
     {
         Plot.Axes.AutoScale();
         Refresh();

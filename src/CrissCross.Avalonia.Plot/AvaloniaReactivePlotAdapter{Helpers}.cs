@@ -167,21 +167,4 @@ internal sealed partial class AvaloniaReactivePlotAdapter
             plottable,
             "The plottable does not support legend text.");
     }
-
-    /// <summary>Resolves a named or hexadecimal series color.</summary>
-    /// <param name="colorName">A color name, or a hexadecimal color code that starts with <c>#</c>. An unknown name gives white.</param>
-    /// <returns>The CrissCross.Plot color.</returns>
-    private static Color ResolveColor(string colorName)
-    {
-        if (colorName.StartsWith('#'))
-        {
-            return Color.FromHex(colorName);
-        }
-
-        var drawingColor = System.Drawing.Color.FromName(colorName);
-        var isUnknownColor =
-            drawingColor.A == 0
-            && !string.Equals(colorName, nameof(System.Drawing.Color.Transparent), StringComparison.OrdinalIgnoreCase);
-        return isUnknownColor ? Colors.White : Color.FromColor(drawingColor);
-    }
 }

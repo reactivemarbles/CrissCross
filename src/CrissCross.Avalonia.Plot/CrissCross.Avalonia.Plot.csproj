@@ -18,5 +18,8 @@
     <ProjectReference Include="..\CrissCross.Avalonia.UI\CrissCross.Avalonia.UI.csproj" />
     <ProjectReference Include="..\CrissCross.Plot.Core\CrissCross.Plot.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CrissCross.Avalonia.Plot.Tests" />
+  </ItemGroup>
   <Import Project="..\CrissCross.Plot.Shared\CrissCross.Plot.Shared.projitems" Label="Shared" />
 </Project>
