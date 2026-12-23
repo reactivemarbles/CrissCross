@@ -20,6 +20,21 @@ internal static class RtfDocumentConverter
         return new RtfContentParser(rtf).Read();
     }
 
+    /// <summary>Reads RTF from outside the application, which may be damaged or use unsupported features.</summary>
+    /// <param name="rtf">The RTF document.</param>
+    /// <returns>The HTML document fragment, or null when the RTF cannot be read.</returns>
+    internal static string? TryToHtml(string rtf)
+    {
+        try
+        {
+            return ToHtml(rtf);
+        }
+        catch (Exception exception) when (exception is FormatException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Writes HTML as an RTF document.</summary>
     /// <param name="html">The HTML document.</param>
     /// <returns>The RTF document.</returns>

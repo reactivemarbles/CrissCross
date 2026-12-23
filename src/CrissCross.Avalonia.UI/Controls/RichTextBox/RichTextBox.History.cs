@@ -214,9 +214,12 @@ public partial class RichTextBox
             return;
         }
 
-        if (IsRichClipboardEnabled && clipboard is IRichTextRtfClipboardAdapter { RtfText: { Length: > 0 } rtf })
+        if (
+            IsRichClipboardEnabled
+            && clipboard is IRichTextRtfClipboardAdapter { RtfText: { Length: > 0 } rtf }
+            && RtfDocumentConverter.TryToHtml(rtf) is { } html)
         {
-            ReplaceSelectionWithHtml(RtfDocumentConverter.ToHtml(rtf));
+            ReplaceSelectionWithHtml(html);
             return;
         }
 

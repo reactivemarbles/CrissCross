@@ -123,7 +123,12 @@ public partial class RichTextBox
 
         if (textPayload.StartsWith("{\\rtf", StringComparison.Ordinal))
         {
-            ReplaceSelectionWithHtml(RtfDocumentConverter.ToHtml(textPayload));
+            if (RtfDocumentConverter.TryToHtml(textPayload) is not { } html)
+            {
+                return false;
+            }
+
+            ReplaceSelectionWithHtml(html);
         }
         else if (RichTextHelpers.LooksLikeHtml(textPayload))
         {
