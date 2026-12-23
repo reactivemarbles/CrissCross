@@ -26,24 +26,12 @@ public class ThemeService : IThemeService
     public virtual SystemTheme GetNativeSystemTheme() => SystemThemeManager.GetSystemTheme();
 
     /// <inheritdoc />
-    public virtual ApplicationTheme GetSystemTheme()
-    {
-        var systemTheme = SystemThemeManager.GetSystemTheme();
-
-        return systemTheme switch
-        {
-            SystemTheme.Light or SystemTheme.Sunrise or SystemTheme.Flow => ApplicationTheme.Light,
-            SystemTheme.Dark or SystemTheme.Glow or SystemTheme.CapturedMotion => ApplicationTheme.Dark,
-            SystemTheme.HCBlack or SystemTheme.HC1 or SystemTheme.HC2 or SystemTheme.HCWhite =>
-                ApplicationTheme.HighContrast,
-            _ => ApplicationTheme.Unknown
-        };
-    }
+    public virtual ApplicationTheme GetSystemTheme() => ApplicationThemeManager.GetTheme(SystemThemeManager.GetSystemTheme());
 
     /// <inheritdoc />
     public virtual bool SetTheme(ApplicationTheme applicationTheme)
     {
-        if (ApplicationThemeManager.GetAppTheme() == applicationTheme)
+        if (applicationTheme == ApplicationTheme.Unknown || ApplicationThemeManager.GetAppTheme() == applicationTheme)
         {
             return false;
         }
