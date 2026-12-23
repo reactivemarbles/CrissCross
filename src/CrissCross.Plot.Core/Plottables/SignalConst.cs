@@ -17,6 +17,7 @@ namespace CrissCross.Plot.Plottables;
     + "but its functionality may be achieved by creating a Signal plot with a SignalConstSource data source. "
     + "See the Add.SignalConst() method for reference.",
     true)]
+[ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
 public class SignalConst<T>(SignalConstSource<T> data) : Signal(data)
     where T : struct, IComparable
 {

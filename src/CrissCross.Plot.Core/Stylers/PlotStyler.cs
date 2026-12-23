@@ -6,6 +6,7 @@ namespace CrissCross.Plot.Stylers;
 /// <summary>Retains the deprecated styling API for binary compatibility.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "The deprecated type remains part of the public compatibility surface.")]
 [Obsolete("This class is deprecated. See the ScottPlot Cookbook for styling information.", true)]
+[ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
 public class PlotStyler()
 {
     /// <summary>Deprecated; set the figure and data backgrounds directly.</summary>

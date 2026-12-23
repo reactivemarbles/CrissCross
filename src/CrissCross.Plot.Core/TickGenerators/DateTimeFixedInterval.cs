@@ -87,17 +87,9 @@ public class DateTimeFixedInterval(
         var rangeMin = NumericConversion.ToDateTime(range.Min);
         var start = GetIntervalStartFunc?.Invoke(rangeMin) ?? Interval.Next(rangeMin, -1 * IntervalsPerTick);
 
-        var end = Interval.Next(NumericConversion.ToDateTime(range.Max));
-        for (DateTime dt = start; dt <= end && ticks.Count < MaxTickCount; dt = Interval.Next(dt, IntervalsPerTick))
-        {
-            var tickLabel = LabelFormatter is null
-                ? dt.ToString(Interval.GetDateTimeFormatString())
-                : LabelFormatter(dt);
-
-            ticks.Add(new(NumericConversion.ToNumber(dt), tickLabel, true));
-            _ = timesWithTicks.Add(dt);
-        }
-
+        var rangeMax = NumericConversion.ToDateTime(range.Max);
+        var end = Interval.Advance(rangeMax, 1) ?? rangeMax;
+        AddMajorTicks(ticks, timesWithTicks, start, end);
         if (MinorInterval is not null)
         {
             AddMinorTicks(ticks, timesWithTicks, MinorInterval, start, end);
@@ -115,6 +107,24 @@ public class DateTimeFixedInterval(
         Ticks = filteredTicks.ToArray();
     }
 
+    /// <summary>Adds the major ticks, up to the tick limit.</summary>
+    /// <param name="ticks">The ticks so far.</param>
+    /// <param name="majorTimes">Collects the times of the ticks.</param>
+    /// <param name="start">The time of the first tick.</param>
+    /// <param name="end">The last time that can have a tick.</param>
+    private void AddMajorTicks(List<Tick> ticks, HashSet<DateTime> majorTimes, DateTime start, DateTime end)
+    {
+        for (DateTime? next = start; next is { } date && date <= end && ticks.Count < MaxTickCount; next = Interval.Advance(date, IntervalsPerTick))
+        {
+            var tickLabel = LabelFormatter is null
+                ? date.ToString(Interval.GetDateTimeFormatString())
+                : LabelFormatter(date);
+
+            ticks.Add(new(NumericConversion.ToNumber(date), tickLabel, true));
+            _ = majorTimes.Add(date);
+        }
+    }
+
     /// <summary>Adds the minor ticks at times without a major tick, up to the tick limit.</summary>
     /// <param name="ticks">The ticks so far.</param>
     /// <param name="majorTimes">The times of the major ticks.</param>
@@ -123,11 +133,11 @@ public class DateTimeFixedInterval(
     /// <param name="end">The last time that can have a tick.</param>
     private void AddMinorTicks(List<Tick> ticks, HashSet<DateTime> majorTimes, ITimeUnit unit, DateTime start, DateTime end)
     {
-        for (DateTime dt = start; dt <= end && ticks.Count < MaxTickCount; dt = unit.Next(dt, MinorIntervalsPerTick))
+        for (DateTime? next = start; next is { } date && date <= end && ticks.Count < MaxTickCount; next = unit.Advance(date, MinorIntervalsPerTick))
         {
-            if (!majorTimes.Contains(dt))
+            if (!majorTimes.Contains(date))
             {
-                ticks.Add(new(NumericConversion.ToNumber(dt), dt.ToString(Interval.GetDateTimeFormatString()), false));
+                ticks.Add(new(NumericConversion.ToNumber(date), date.ToString(Interval.GetDateTimeFormatString()), false));
             }
         }
     }

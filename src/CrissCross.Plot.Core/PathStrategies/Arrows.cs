@@ -38,9 +38,10 @@ public static class Arrows // TODO: use an interface to let users inject custom 
 
             var junction = head + new SKPoint(-bladeLengthFactor * vector.Vector.X, -bladeLengthFactor * vector.Vector.Y);
 
-            var perp = new SKPoint(-vector.Vector.Y, vector.Vector.X);
-            var bladeTip1 = junction + new SKPoint(Math.Min(bladeWidthFactor * perp.X, maxBladeWidth), Math.Min(bladeWidthFactor * perp.Y, maxBladeWidth));
-            var bladeTip2 = junction - new SKPoint(Math.Min(bladeWidthFactor * perp.X, maxBladeWidth), Math.Min(bladeWidthFactor * perp.Y, maxBladeWidth));
+            var side = Math.Min(bladeWidthFactor, maxBladeWidth / vector.Vector.Length());
+            var blade = new SKPoint(-vector.Vector.Y * side, vector.Vector.X * side);
+            var bladeTip1 = junction + blade;
+            var bladeTip2 = junction - blade;
 
             var arrowHeadBegin = junction + new SKPoint(cutInFactor * vector.Vector.X, cutInFactor * vector.Vector.Y);
 

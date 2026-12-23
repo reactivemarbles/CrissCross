@@ -20,6 +20,7 @@ public struct PolarCoordinates(double radius, Angle angle) : IEquatable<PolarCoo
     /// <summary>Gets the equivalent Cartesian (X and Y) coordinates. This property is obsolete and causes a compile error. Use <see cref="ToCartesian()"/>.</summary>
     [Obsolete("use ToCartesian()", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "This obsolete public member is retained for API compatibility; callers are directed to ToCartesian().")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public readonly Coordinates CartesianCoordinates => ToCartesian();
 
     /// <summary>Determines whether two polar coordinate values are equal.</summary>

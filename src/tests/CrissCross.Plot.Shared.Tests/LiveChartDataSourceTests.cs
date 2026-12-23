@@ -2,14 +2,7 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-#if REACTIVELIST_REACTIVE
-using CrissCross.Reactive.Avalonia.Plot;
-#else
-using CrissCross.Avalonia.Plot;
-#endif
-using CrissCross.Plot;
-
-namespace CrissCross.Avalonia.Plot.Tests;
+namespace CrissCross.Plot.Shared.Tests;
 
 /// <summary>Checks the live chart draws the data from each kind of source.</summary>
 [NotInParallel]
@@ -53,8 +46,9 @@ public sealed class LiveChartDataSourceTests
     {
         var observed = await PlotTestApp.Run(() =>
         {
-            var chart = new LiveChart { NumberPointsPlotted = StreamedPoints, NSamples = 1, Frequency = 1 };
-            using var model = chart.ViewModel!;
+            using var host = new ChartHost();
+            var (chart, model) = (host.Chart, host.Model);
+            (chart.NumberPointsPlotted, chart.NSamples, chart.Frequency) = (StreamedPoints, 1, 1);
             model.NumberPointsPlotted = StreamedPoints;
             Assign(chart, type, useProperty);
             var line = model.PlotLinesCollectionUI[0];
@@ -62,7 +56,7 @@ public sealed class LiveChartDataSourceTests
             return (
                 Lines: model.PlotLinesCollectionUI.Count,
                 line.ChartSettings.ItemName,
-                IsInPlot: model.AvaPlot1vm!.Plot.PlottableList.Contains(plottable),
+                IsInPlot: model.Control.Plot.PlottableList.Contains(plottable),
                 OnFirstAxis: ReferenceEquals(plottable.Axes.YAxis, model.YAxisList[0]),
                 model.YAxisList[0].IsVisible,
                 Limits: plottable.GetAxisLimits());
@@ -88,8 +82,8 @@ public sealed class LiveChartDataSourceTests
     {
         var points = await PlotTestApp.Run(() =>
         {
-            var chart = new LiveChart();
-            using var model = chart.ViewModel!;
+            using var host = new ChartHost();
+            var (chart, model) = (host.Chart, host.Model);
             double[] times = [FirstDay.Ticks, badTime, FirstDay.AddDays(1).Ticks];
             chart.SignalObservablesWithTimeStamp = [Observable.Return(((string?)LineName, (IList<double>?)Ys, (IList<double>)times, 0))];
             return ((SignalUI)model.PlotLinesCollectionUI[0]).PlotLine!.Data.Coordinates.ToArray();
@@ -105,8 +99,8 @@ public sealed class LiveChartDataSourceTests
     {
         var lines = await PlotTestApp.Run(static () =>
         {
-            var chart = new LiveChart();
-            using var model = chart.ViewModel!;
+            using var host = new ChartHost();
+            var (chart, model) = (host.Chart, host.Model);
             chart.AssignLiveChartData(LineName, UserPlotType.ScatterPoints);
             return model.PlotLinesCollectionUI.Count;
         });
@@ -123,9 +117,8 @@ public sealed class LiveChartDataSourceTests
     public async Task UnknownAxis_IsAnError(int axis) =>
         await Assert.That(async () => await PlotTestApp.Run(() =>
         {
-            var chart = new LiveChart();
-            using var model = chart.ViewModel!;
-            model.InitializeLinesForSignalPoints((LineName, Ys, Xs, axis));
+            using var host = new ChartHost();
+            host.Model.InitializeLinesForSignalPoints((LineName, Ys, Xs, axis));
             return true;
         })).Throws<ArgumentOutOfRangeException>();
 
@@ -137,8 +130,8 @@ public sealed class LiveChartDataSourceTests
         const int Limit = 16;
         var lines = await PlotTestApp.Run(static () =>
         {
-            var chart = new LiveChart();
-            using var model = chart.ViewModel!;
+            using var host = new ChartHost();
+            var (chart, model) = (host.Chart, host.Model);
             var data = new (string? Name, IList<double>? Y, IList<double> X, int Axis)[Limit + 1];
             Array.Fill(data, (LineName, Ys, Xs, 0));
             chart.SignalsWithPoints = data;
@@ -158,7 +151,7 @@ public sealed class LiveChartDataSourceTests
     {
         var observed = await PlotTestApp.Run(() =>
         {
-            var plot = new AvaPlot();
+            var plot = new PlotControl();
             using var positions = new Signal<(string? Name, double? Position)>();
             using var still = new AxisLinesUI(plot, Highest, LinePattern.Dashed, orientation, 0, "Red", "Limit");
             using var moving = new AxisLinesUI(plot, positions, LinePattern.Dotted, orientation);

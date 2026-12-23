@@ -325,6 +325,25 @@ public sealed class AxisManagerTests
         await Assert.That(plot.Axes.Top.Range.Contains(Far) && plot.Axes.Right.Range.Contains(Far)).IsTrue();
     }
 
+    /// <summary>Checks a single value too large to pad is still inside limits that run the right way.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(1e20)]
+    [Arguments(-1e20)]
+    public async Task AutoScale_SingleLargeValue_IsInside(double value)
+    {
+        using var plot = new Plot();
+        _ = plot.Add.Marker(value, value);
+        plot.Axes.AutoScale();
+        var limits = plot.Axes.GetLimits();
+
+        await Assert.That(limits.Left).IsLessThan(value);
+        await Assert.That(limits.Right).IsGreaterThan(value);
+        await Assert.That(limits.Bottom).IsLessThan(value);
+        await Assert.That(limits.Top).IsGreaterThan(value);
+    }
+
     /// <summary>Checks margins for one direction work when the plot has no autoscaler with margins.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

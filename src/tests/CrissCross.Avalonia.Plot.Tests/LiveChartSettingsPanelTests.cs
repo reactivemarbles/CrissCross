@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -146,8 +147,7 @@ public sealed class LiveChartSettingsPanelTests
         var expected = isValid
             ? (double.Parse(minimum, CultureInfo.CurrentCulture), double.Parse(maximum, CultureInfo.CurrentCulture))
             : before;
-        await Assert.That(after).IsEqualTo(expected);
-        await Assert.That(hasMessage).IsEqualTo(!isValid);
+        await Assert.That((after, hasMessage)).IsEqualTo((expected, !isValid));
     }
 
     /// <summary>Checks the range boxes start with the range in view, and follow the vertical axis that is picked.</summary>
@@ -352,6 +352,9 @@ public sealed class LiveChartSettingsPanelTests
         var window = new Window { Content = chart };
         window.Show();
         Dispatcher.UIThread.RunJobs();
+
+        // The settings show the ranges in view, and a chart has none until it is drawn.
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Toggle(chart);
         return window;
     }

@@ -34,14 +34,14 @@ public class Full : IAxisLimitManager
     /// <returns>The vertical range to display.</returns>
     public CoordinateRange GetRangeY(CoordinateRange viewRangeY, CoordinateRange dataRangeY)
     {
-        var topEdgeIsTooClose = viewRangeY.Max < dataRangeY.Max;
-        var topEdgeIsTooFar = viewRangeY.Max < dataRangeY.Max + dataRangeY.Span;
+        var topEdgeIsTooClose = viewRangeY.Max <= dataRangeY.Max;
+        var topEdgeIsTooFar = viewRangeY.Max > dataRangeY.Max + dataRangeY.Span;
         var verticalMaximum = (topEdgeIsTooClose || topEdgeIsTooFar)
             ? dataRangeY.Max + (dataRangeY.Span * ExpansionRatio)
             : viewRangeY.Max;
 
-        var bottomEdgeIsTooClose = viewRangeY.Min > dataRangeY.Min;
-        var bottomEdgeIsTooFar = viewRangeY.Min > dataRangeY.Min - dataRangeY.Span;
+        var bottomEdgeIsTooClose = viewRangeY.Min >= dataRangeY.Min;
+        var bottomEdgeIsTooFar = viewRangeY.Min < dataRangeY.Min - dataRangeY.Span;
         var replaceMin = bottomEdgeIsTooClose || bottomEdgeIsTooFar;
         var verticalMinimum = replaceMin
             ? dataRangeY.Min - (dataRangeY.Span * ExpansionRatio)

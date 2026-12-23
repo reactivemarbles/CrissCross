@@ -137,6 +137,7 @@ public class DataStreamer : IPlottable, IManagesAxisLimits, IHasLine, IHasLegend
     /// <summary>Gets or sets the obsolete continuous autoscaling option.</summary>
     [Obsolete("set Plot.Axes.ContinuouslyAutoscale", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2310:Deprecated public API", Justification = "Retained as an obsolete error to preserve the established public API.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public bool ContinuouslyAutoscale { get; set; }
 
     /// <summary>Gets or sets the view that displays the fixed-length Y data in <see cref="Data"/>.</summary>

@@ -8,7 +8,7 @@ using CrissCross.Plot.Plottables;
 namespace CrissCross.Plot.Core.Tests;
 
 /// <summary>Checks a plot can be edited on one thread while another draws it, as happens when a control has its own render thread.</summary>
-public sealed class PlotTests
+public sealed partial class PlotTests
 {
     /// <summary>The size of a picture in pixels.</summary>
     private const int ImageSize = 60;

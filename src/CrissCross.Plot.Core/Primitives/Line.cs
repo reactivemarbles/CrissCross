@@ -7,6 +7,7 @@ namespace CrissCross.Plot;
 [System.Diagnostics.DebuggerDisplay("Line: {Start}")]
 [Obsolete("use CoordinateLine or PixelLine", true)]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "The obsolete public type is retained for source and binary compatibility.")]
+[ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
 public class Line
 {
     /// <summary>Initializes a new instance of the <see cref="Line"/> class from coordinate values.</summary>

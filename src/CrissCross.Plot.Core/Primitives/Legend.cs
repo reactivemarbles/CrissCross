@@ -114,6 +114,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("Assign FontSize, FontName, or FontColor to control appearance of all legend items", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public FillStyle Font { get; set; } = new();
 
     /// <summary>Gets or sets the obsolete multiline setting.</summary>
@@ -122,6 +123,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
         "SST2310:Deprecated public API",
         Justification = "Retained as an obsolete compatibility member for the established public API.")]
     [Obsolete("Multiline is now enabled by default.", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public bool AllowMultiline { get; set; }
 
     /// <summary>Gets or sets the layout used to arrange legend items.</summary>
@@ -501,7 +503,7 @@ public class Legend(Plot plot) : IPlottable, IHasOutline, IHasBackground, IHasSh
 
             if (ShowItemRectangles_DEBUG)
             {
-                LineStyle ls = new() { Color = Colors.Magenta.WithAlpha(DebugRectangleOpacity) };
+                LineStyle ls = new() { Width = 1, Color = Colors.Magenta.WithAlpha(DebugRectangleOpacity) };
                 Drawing.DrawRectangle(canvas, symbolRect, paint, ls);
                 Drawing.DrawRectangle(canvas, labelRect, paint, ls);
             }

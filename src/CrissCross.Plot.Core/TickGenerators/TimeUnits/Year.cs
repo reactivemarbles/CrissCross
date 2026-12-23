@@ -31,17 +31,7 @@ public class Year : ITimeUnit
     public string GetDateTimeFormatString() => "yyyy";
 
     /// <inheritdoc/>
-    public DateTime Next(DateTime dateTime, int increment = 1)
-    {
-        var newYear = dateTime.Year + increment;
-
-        if (newYear <= TimeUnitConstants.MinimumSupportedYear)
-        {
-            return new(TimeUnitConstants.MinimumSupportedYear, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
-        }
-
-        return newYear > TimeUnitConstants.FirstUnsupportedYear
-            ? new DateTime(TimeUnitConstants.MaximumSupportedYear, 1, 1, 0, 0, 0, DateTimeKind.Unspecified)
-            : dateTime.AddYears(increment);
-    }
+    public DateTime Next(DateTime dateTime, int increment = 1) => dateTime.Year + increment <= TimeUnitConstants.MinimumSupportedYear
+        ? new DateTime(TimeUnitConstants.MinimumSupportedYear, 1, 1, 0, 0, 0, DateTimeKind.Unspecified)
+        : dateTime.AddYears(increment);
 }

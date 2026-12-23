@@ -93,7 +93,7 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
         }
 
         var magnitudeRange = Helpers.GetMagnitudeRange(vectors);
-        var pixelMagnitudeRange = Helpers.ScaleVectors(vectors, magnitudeRange, MaximumArrowLength);
+        Helpers.ScaleVectors(vectors, magnitudeRange, MaximumArrowLength);
         ArrowStyle.LineStyle.ApplyToPaint(rp.Paint);
         rp.Paint.SKPaintStyle = SKPaintStyle.StrokeAndFill;
 
@@ -104,17 +104,19 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
             return;
         }
 
-        RenderColoredVectors(rp, vectors, pixelMagnitudeRange, colormap);
+        RenderColoredVectors(rp, vectors, new(0, MaximumArrowLength), colormap);
     }
 
     /// <summary>Converts source vectors to pixel-space vectors.</summary>
-    /// <returns>The vectors positioned in pixel coordinates.</returns>
+    /// <returns>The vectors positioned in pixel coordinates, pointing the way that the axes run.</returns>
     private List<RootedPixelVector> GetPixelVectors()
     {
-        List<RootedPixelVector> vectors = [];
-        foreach (var vector in Source.GetRootedVectors())
+        var source = Source.GetRootedVectors();
+        List<RootedPixelVector> vectors = [with(capacity: source.Count)];
+        System.Numerics.Vector2 direction = new(Axes.XAxis.Min > Axes.XAxis.Max ? -1 : 1, Axes.YAxis.Min > Axes.YAxis.Max ? 1 : -1);
+        for (var i = 0; i < source.Count; i++)
         {
-            vectors.Add(new(Axes.GetPixel(vector.Point), vector.Vector));
+            vectors.Add(new(Axes.GetPixel(source[i].Point), source[i].Vector * direction));
         }
 
         return vectors;
@@ -198,15 +200,12 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
             return new(minimumMagnitude, maximumMagnitude);
         }
 
-        /// <summary>Scales vector lengths and returns the resulting pixel magnitude range.</summary>
+        /// <summary>Scales vector lengths to between 0 and the longest arrow.</summary>
         /// <param name="vectors">The vectors to scale.</param>
         /// <param name="magnitudeRange">The original magnitude range.</param>
         /// <param name="maximumLength">The maximum rendered arrow length.</param>
-        /// <returns>The range of scaled pixel magnitudes.</returns>
-        internal static Range ScaleVectors(List<RootedPixelVector> vectors, Range magnitudeRange, float maximumLength)
+        internal static void ScaleVectors(List<RootedPixelVector> vectors, Range magnitudeRange, float maximumLength)
         {
-            var minimumMagnitudeSquared = double.PositiveInfinity;
-            var maximumMagnitudeSquared = double.NegativeInfinity;
             for (int i = 0; i < vectors.Count; i++)
             {
                 var vector = vectors[i];
@@ -214,11 +213,7 @@ public class VectorField(IVectorFieldSource source) : IPlottable, IHasArrow, IHa
                 double direction = vector.Angle;
                 vector.Vector = new((float)(Math.Cos(direction) * newMagnitude), (float)(Math.Sin(direction) * newMagnitude));
                 vectors[i] = vector;
-                minimumMagnitudeSquared = Math.Min(minimumMagnitudeSquared, vector.MagnitudeSquared);
-                maximumMagnitudeSquared = Math.Max(maximumMagnitudeSquared, vector.MagnitudeSquared);
             }
-
-            return new(Math.Sqrt(minimumMagnitudeSquared), Math.Sqrt(maximumMagnitudeSquared));
         }
 
         /// <summary>Renders a collection of arrow vectors using the provided style.</summary>

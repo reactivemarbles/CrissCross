@@ -13,7 +13,7 @@ public class PolygonalStarAxis : SpokedStarAxis
     private const double HalfIntervalDivisor = 2.0;
 
     /// <summary>Gets or sets the line style used to draw the polygon.</summary>
-    public override LineStyle LineStyle { get; set; } = new() { Color = Colors.DarkGray };
+    public override LineStyle LineStyle { get; set; } = new() { Color = Colors.DarkGray, Width = 1, };
 
     /// <summary>Renders the polygonal star axis and its spokes.</summary>
     /// <param name="rp">The render pack used to draw the axis.</param>

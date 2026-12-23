@@ -2,14 +2,7 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-#if REACTIVELIST_REACTIVE
-using CrissCross.Reactive.Avalonia.Plot;
-#else
-using CrissCross.Avalonia.Plot;
-#endif
-using CrissCross.Plot;
-
-namespace CrissCross.Avalonia.Plot.Tests;
+namespace CrissCross.Plot.Shared.Tests;
 
 /// <summary>Checks how the lines of a live chart take new data, and how a chart is cleared.</summary>
 [NotInParallel]
@@ -188,9 +181,9 @@ public sealed class LiveChartLineTests
     {
         var (drawn, isOnAxes, cleared, left) = await PlotTestApp.Run(static () =>
         {
-            var chart = new LiveChart();
-            using var model = chart.ViewModel!;
-            var plot = model.AvaPlot1vm!;
+            using var host = new ChartHost();
+            var model = host.Model;
+            var plot = model.Control;
             var item = new AxisLinesUI(plot, 1, LinePattern.Dashed);
             var line = item.AxisLine!;
             model.AxisLinesUI.Add(item);
@@ -215,9 +208,9 @@ public sealed class LiveChartLineTests
         const double ManualMaximum = 100;
         var observed = await PlotTestApp.Run(static () =>
         {
-            var chart = new LiveChart();
-            using var model = chart.ViewModel!;
-            var plot = model.AvaPlot1vm!.Plot;
+            using var host = new ChartHost();
+            var (chart, model) = (host.Chart, host.Model);
+            var plot = model.Control.Plot;
             chart.ScatterWithPoints = (LineName, Xs, Ys, 0);
             model.LabelCollection.Add((plot.Add.Marker(1, 1), plot.Add.Text("Note", 1, 1)));
             model.ManualScaleY();

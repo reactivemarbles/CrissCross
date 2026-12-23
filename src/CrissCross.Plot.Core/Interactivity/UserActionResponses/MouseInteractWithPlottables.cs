@@ -55,6 +55,13 @@ public class MouseInteractWithPlottables(MouseButton button) : IUserActionRespon
         return ResponseInfo.NoActionRequired;
     }
 
+    /// <summary>Compares two handles by the part they hold, because an item can make a new handle each time it is asked.</summary>
+    /// <param name="first">The first handle.</param>
+    /// <param name="second">The second handle.</param>
+    /// <returns>Whether they hold the same part, or both hold nothing.</returns>
+    private static bool IsSameHandle(InteractiveHandle? first, InteractiveHandle? second) =>
+        first?.Parent == second?.Parent && first?.Index == second?.Index;
+
     /// <summary>Releases the active handle when its initiating button is released.</summary>
     /// <param name="userActions">The current user action.</param>
     /// <param name="response">The response generated for a release action.</param>
@@ -152,7 +159,7 @@ public class MouseInteractWithPlottables(MouseButton button) : IUserActionRespon
         }
 
         var hoveredHandle = plot.GetInteractiveHandle(mouseAction.Pixel.X, mouseAction.Pixel.Y);
-        if (hoveredHandle == _hoveredHandle)
+        if (IsSameHandle(hoveredHandle, _hoveredHandle))
         {
             return;
         }

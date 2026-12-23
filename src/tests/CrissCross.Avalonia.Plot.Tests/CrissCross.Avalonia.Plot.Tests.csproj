@@ -9,6 +9,10 @@
     <ProjectReference Include="..\..\CrissCross.Avalonia.Plot\CrissCross.Avalonia.Plot.csproj" />
     <ProjectReference Include="..\..\examples\CrissCross.Avalonia.Plot.Example\CrissCross.Avalonia.Plot.Example.csproj" />
     <PackageReference Include="Avalonia.Headless" />
+    <Compile Include="..\CrissCross.Plot.Shared.Tests\*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <Using Include="CrissCross.Avalonia.Plot" />
+    <Using Include="CrissCross.Avalonia.Plot.Tests" />
+    <Using Include="CrissCross.Avalonia.Plot.AvaPlot" Alias="PlotControl" />
     <Using Include="TUnit.Core" />
     <Using Include="TUnit.Assertions" />
     <Using Include="TUnit.Assertions.Extensions" />

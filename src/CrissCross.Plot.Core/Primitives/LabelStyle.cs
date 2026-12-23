@@ -40,6 +40,7 @@ public class LabelStyle
     /// <summary>Gets or sets the obsolete antialias setting; rendering uses the background and text settings instead.</summary>
     [Obsolete("use AntiAliasBackground and AntiAliasText", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "AntiAlias remains available to compiled consumers of the obsolete public member.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public bool AntiAlias { get; set; } = true;
 
     /// <summary>Gets or sets the point marker radius in pixels; nonpositive values hide the marker.</summary>
@@ -83,6 +84,7 @@ public class LabelStyle
     [Obsolete("use BackgroundColor", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2310", Justification = "BackColor remains available to compiled consumers of the obsolete public member.")]
     [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public Color BackColor { get; set; }
 
     /// <summary>Gets or sets the background color.</summary>
@@ -211,7 +213,8 @@ public class LabelStyle
             }
         }
 
-        PixelSize size = new(maxWidth, lineHeight * lines.Length);
+        var height = lines.Length is 0 ? 0 : lineHeight + ((LineSpacing ?? lineHeight) * (lines.Length - 1));
+        PixelSize size = new(maxWidth, height);
 
         var verticalOffset = metrics.Top + metrics.CapHeight - (metrics.Bottom / HalfDivisor);
 
@@ -305,7 +308,6 @@ public class LabelStyle
             DrawBackground(canvas, px, paint, textRect);
             DrawText(canvas, measured, paint, textRect, bottom);
             DrawBorder(canvas, paint, textRect);
-            DrawPoint(canvas, px, paint);
         }
         else
         {
@@ -313,6 +315,10 @@ public class LabelStyle
         }
 
         canvasState.Restore();
+        if (Image is null)
+        {
+            DrawPoint(canvas, px, paint);
+        }
     }
 
     /// <summary>Finds the string with the greatest measured height.</summary>
@@ -448,11 +454,6 @@ public class LabelStyle
     /// <param name="bottom">Whether to use the bottom text metric for vertical positioning.</param>
     private void DrawText(SKCanvas canvas, in MeasuredText measured, Paint paint, PixelRect textRect, bool bottom)
     {
-        if (Text is null)
-        {
-            return;
-        }
-
         ApplyTextPaint(paint);
         var verticalOffset = bottom ? -measured.Bottom : measured.VerticalOffset;
 
@@ -479,24 +480,15 @@ public class LabelStyle
     /// <param name="verticalOffset">The vertical offset from the measured baseline.</param>
     private void DrawMultilineText(SKCanvas canvas, string[] lines, in MeasuredText measured, Paint paint, PixelRect textRect, float verticalOffset)
     {
-        var lineHeight = LineSpacing ?? paint.FontSpacing;
+        var lineSpacing = LineSpacing ?? measured.LineHeight;
         var horizontalFraction = Alignment.HorizontalFraction();
 
         for (int i = 0; i < lines.Length; i++)
         {
-            var horizontalOffset = GetHorizontalOffset(horizontalFraction, textRect.Width, measured.LineWidths[i]);
-            var pixelX = textRect.Left + horizontalOffset;
-            var pixelY = textRect.Top + ((i + 1) * lineHeight) + verticalOffset;
+            var pixelX = textRect.Left + ((textRect.Width - measured.LineWidths[i]) * horizontalFraction);
+            var pixelY = textRect.Top + measured.LineHeight + (i * lineSpacing) + verticalOffset;
             DrawTextLine(canvas, lines[i], new(pixelX, pixelY), paint);
         }
-
-        static float GetHorizontalOffset(float fraction, float textWidth, float lineWidth) => fraction switch
-        {
-            0 => 0,
-            CenterFraction => (textWidth / HalfDivisor) - (lineWidth / HalfDivisor),
-            1 => textWidth - lineWidth,
-            _ => throw new ArgumentOutOfRangeException(nameof(fraction), fraction, "The horizontal alignment fraction is not supported."),
-        };
     }
 
     /// <summary>Draws a line of label text and its optional underline.</summary>
@@ -539,6 +531,9 @@ public class LabelStyle
         paint.IsStroke = true;
         PixelLine line = new(location.X, underlineY, location.X + textWidth, underlineY);
         Drawing.DrawLine(canvas, paint, line);
+
+        // The next line of text uses the same paint.
+        paint.IsStroke = false;
     }
 
     /// <summary>Draws the label background and shadow.</summary>
@@ -549,10 +544,12 @@ public class LabelStyle
     private void DrawBackground(SKCanvas canvas, Pixel px, Paint paint, PixelRect textRect)
     {
         var backgroundRect = textRect.Expand(PixelPadding);
-        var shadowRect = backgroundRect.WithOffset(ShadowOffset);
+        var renderedRect = backgroundRect;
 
         if (ShadowColor != Colors.Transparent)
         {
+            var shadowRect = backgroundRect.WithOffset(ShadowOffset);
+            renderedRect = backgroundRect.Expand(shadowRect);
             ApplyShadowPaint(paint);
             Drawing.DrawRoundRectangle(canvas, shadowRect, paint, BorderRadiusX, BorderRadiusY);
         }
@@ -564,7 +561,7 @@ public class LabelStyle
         }
 
         // TODO: support rotation
-        LastRenderPixelRect = backgroundRect.Expand(shadowRect).WithDelta(px.X + OffsetX, px.Y + OffsetY);
+        LastRenderPixelRect = renderedRect.WithDelta(px.X + OffsetX, px.Y + OffsetY);
     }
 
     /// <summary>Draws the point marker when enabled.</summary>
@@ -586,7 +583,7 @@ public class LabelStyle
         }
         else
         {
-            LineStyle lineStyle = new() { Color = PointColor, AntiAlias = AntiAliasBackground, };
+            LineStyle lineStyle = new() { Width = 1, Color = PointColor, AntiAlias = AntiAliasBackground, };
 
             Drawing.DrawCircle(canvas, px, PointSize, lineStyle, paint);
         }

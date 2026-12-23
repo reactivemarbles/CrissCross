@@ -151,7 +151,7 @@ public class SmithChartAxis : IPlottable, IManagesAxisLimits
     /// <returns>The new curve.</returns>
     public ImaginaryTick AddImaginaryTick(double value)
     {
-        ImaginaryTick part = new(value) { LineStyle = RealLineStyle.Clone(), };
+        ImaginaryTick part = new(value) { LineStyle = Imaginary.Clone(), };
         ImaginaryTicks.Add(part);
         return part;
     }

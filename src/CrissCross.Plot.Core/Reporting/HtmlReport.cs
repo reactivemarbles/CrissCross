@@ -1,6 +1,7 @@
 // Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Net;
 using System.Runtime.CompilerServices;
 
 namespace CrissCross.Plot.Reporting;
@@ -54,14 +55,14 @@ public class HtmlReport() : PlotCollection
     public new void Add(Plot plot, string? title = null, string? description = null) => AddPlotPng(plot, title ?? string.Empty, description ?? string.Empty);
 
     /// <summary>Adds a heading to the report.</summary>
-    /// <param name="text">The heading text.</param>
+    /// <param name="text">The heading text. Use <see cref="AddHtml"/> to add markup.</param>
     /// <param name="level">The HTML heading level.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2309", Justification = "The optional heading level is retained for source and binary compatibility.")]
-    public void AddHeading(string text, int level = 1) => _ = _stringBuilder.AppendLine($"<h{level}>{text}</h{level}>");
+    public void AddHeading(string text, int level = 1) => _ = _stringBuilder.AppendLine($"<h{level}>{WebUtility.HtmlEncode(text)}</h{level}>");
 
     /// <summary>Adds a paragraph to the report.</summary>
-    /// <param name="text">The paragraph text.</param>
-    public void AddParagraph(string text) => _ = _stringBuilder.AppendLine($"<p>{text}</p>");
+    /// <param name="text">The paragraph text. Use <see cref="AddHtml"/> to add markup.</param>
+    public void AddParagraph(string text) => _ = _stringBuilder.AppendLine($"<p>{WebUtility.HtmlEncode(text)}</p>");
 
     /// <summary>Adds raw HTML to the report.</summary>
     /// <param name="html">The HTML to add.</param>
@@ -84,8 +85,8 @@ public class HtmlReport() : PlotCollection
     {
         base.Add(plot, title, description);
         var plotHtml = plot.GetPngHtml(width, height, styleContent: "max-width: 100%");
-        _ = _stringBuilder.AppendLine($"<h1>{title}</h1>");
-        _ = _stringBuilder.AppendLine($"<p>{description}</p>");
+        AddHeading(title);
+        AddParagraph(description);
         _ = _stringBuilder.AppendLine($"<div>{plotHtml}</div>");
     }
 
@@ -106,8 +107,8 @@ public class HtmlReport() : PlotCollection
     {
         base.Add(plot, title, description);
         var plotHtml = plot.GetSvgHtml(width, height);
-        _ = _stringBuilder.AppendLine($"<h1>{title}</h1>");
-        _ = _stringBuilder.AppendLine($"<p>{description}</p>");
+        AddHeading(title);
+        AddParagraph(description);
         _ = _stringBuilder.AppendLine($"<div>{plotHtml}</div>");
     }
 
@@ -118,8 +119,8 @@ public class HtmlReport() : PlotCollection
     /// <returns>The report as an HTML document.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string GetHtml() => Template
-            .Replace("{{ TITLE }}", Title)
-            .Replace("{{ DESCRIPTION }}", Description)
+            .Replace("{{ TITLE }}", WebUtility.HtmlEncode(Title))
+            .Replace("{{ DESCRIPTION }}", WebUtility.HtmlEncode(Description))
             .Replace("{{ CONTENT }}", _stringBuilder.ToString());
 
     /// <summary>Saves the report to a file.</summary>

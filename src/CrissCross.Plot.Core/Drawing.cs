@@ -894,23 +894,30 @@ public static class Drawing
     /// <param name="colormap">The color map used to assign a color to each marker index.</param>
     public static void DrawMarkers(SKCanvas canvas, Paint paint, IReadOnlyList<Pixel> pixels, MarkerStyle style, IColormap colormap)
     {
-        if (!style.IsVisible)
+        if (!style.IsVisible || (style.Shape == MarkerShape.None && style.CustomRenderer is null))
         {
             return;
         }
 
         var marker = style.CustomRenderer ?? style.Shape.GetMarker();
-
-        for (int i = 0; i < pixels.Count; i++)
+        var (fillColor, lineColor) = (style.FillColor, style.LineColor);
+        try
         {
-            var pixel = pixels[i];
-            style.MarkerColor = colormap.GetColor(i, pixels.Count);
-            marker.Render(canvas, paint, pixel, style.Size, style);
+            for (int i = 0; i < pixels.Count; i++)
+            {
+                style.MarkerColor = colormap.GetColor(i, pixels.Count);
+                marker.Render(canvas, paint, pixels[i], style.Size, style);
+            }
+        }
+        finally
+        {
+            style.FillColor = fillColor;
+            style.LineColor = lineColor;
         }
     }
 
     /// <summary>Creates a bitmap containing ARGB pixel values.</summary>
-    /// <param name="argbs">The ARGB pixel values.</param>
+    /// <param name="argbs">The ARGB pixel values, whose colors are not multiplied by their alpha.</param>
     /// <param name="width">The bitmap width.</param>
     /// <param name="height">The bitmap height.</param>
     /// <returns>The bitmap containing the supplied pixels.</returns>
@@ -920,7 +927,7 @@ public static class Drawing
 
         // We need to specify a colour type for platforms where BGRA is not the default
         // BGRA is the SKia name for ARGB, the ambiguity in naming comes from endianness
-        var imageInfo = new SKImageInfo(width, height, SKColorType.Bgra8888);
+        var imageInfo = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
         var bmp = new SKBitmap();
         _ = bmp.InstallPixels(
             info: imageInfo,

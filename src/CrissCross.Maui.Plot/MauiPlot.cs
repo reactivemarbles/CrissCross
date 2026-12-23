@@ -204,25 +204,8 @@ public class MauiPlot : SKCanvasView, IPlotControl, IDisposable
     /// <summary>Processes native touch events on desktop MAUI platforms.</summary>
     /// <param name="sender">The control that raised the event.</param>
     /// <param name="e">The touch event data.</param>
-    private void OnTouch(object? sender, SKTouchEventArgs e)
-    {
-        if (e.ActionType == SKTouchAction.Pressed)
-        {
-            UserInputProcessor.ProcessMouseDown(e);
-        }
-        else if (e.ActionType == SKTouchAction.Moved)
-        {
-            UserInputProcessor.ProcessMouseMove(e);
-        }
-        else if (e.ActionType == SKTouchAction.Released)
-        {
-            UserInputProcessor.ProcessMouseUp(e);
-        }
-        else if (e.ActionType == SKTouchAction.WheelChanged)
-        {
-            UserInputProcessor.ProcessWheelChanged(e);
-        }
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void OnTouch(object? sender, SKTouchEventArgs e) => UserInputProcessor.ProcessTouch(e);
 
     /// <summary>Processes a pan-gesture update.</summary>
     /// <param name="sender">The gesture recognizer that raised the event.</param>

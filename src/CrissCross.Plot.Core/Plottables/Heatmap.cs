@@ -371,7 +371,7 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
         return new(left, right, bottom, top);
     }
 
-    /// <summary>Gets the heatmap cell colors as premultiplied ARGB values in bitmap order.</summary>
+    /// <summary>Gets the heatmap cell colors as ARGB values in bitmap order.</summary>
     /// <returns>The color value for each heatmap cell.</returns>
     private uint[] GetArgbValues()
     {
@@ -399,7 +399,7 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
         return argb;
     }
 
-    /// <summary>Gets the premultiplied ARGB color for one heatmap cell.</summary>
+    /// <summary>Gets the ARGB color for one heatmap cell.</summary>
     /// <param name="rowIndex">The source row index.</param>
     /// <param name="columnIndex">The source column index.</param>
     /// <param name="range">The intensity range used by the colormap.</param>
@@ -409,7 +409,7 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
         var intensity = Intensities[rowIndex, columnIndex];
         if (double.IsNaN(intensity))
         {
-            return NaNCellColor.PremultipliedARGB;
+            return NaNCellColor.ARGB;
         }
 
         var cellColor = Colormap.GetColor(intensity, range);
@@ -423,7 +423,7 @@ public class Heatmap(RectangularGrid<double> intensities) : IPlottable, IHasColo
             cellColor = cellColor.WithAlpha((byte)(cellColor.Alpha * Opacity));
         }
 
-        return cellColor.PremultipliedARGB;
+        return cellColor.ARGB;
     }
 
     /// <summary>Defines a strategy for rendering heatmap data.</summary>

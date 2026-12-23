@@ -280,7 +280,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
 
         if (xs.Length != ys.Length)
         {
-            throw new ArgumentException($"{nameof(xs).Length} and {nameof(ys).Length} must have equal length");
+            throw new ArgumentException($"{nameof(xs)} and {nameof(ys)} must have equal length");
         }
 
         for (int i = 0; i < xs.Length; i++)
@@ -296,7 +296,7 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
     {
         if (coordinates is null)
         {
-            throw new ArgumentException($"{coordinates} must not be null");
+            throw new ArgumentException($"{nameof(coordinates)} must not be null");
         }
 
         for (int i = 0; i < coordinates.Length; i++)
@@ -332,6 +332,10 @@ public class DataLogger(List<Coordinates>? coordinates = null) : IPlottable, IMa
             : verticalAxis.GetRange().Rectified();
 
         var newRangeY = AxisManager.GetRangeY(viewRangeY, dataRangeY);
+
+        // One point, or a level line, has no size of its own to show.
+        newRangeX = AutoScalers.FractionalAutoScaler.PadSingleValue(newRangeX);
+        newRangeY = AutoScalers.FractionalAutoScaler.PadSingleValue(newRangeY);
 
         if (Rotated)
         {

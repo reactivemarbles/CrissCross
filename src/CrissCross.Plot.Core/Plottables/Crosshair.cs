@@ -10,6 +10,7 @@ public class Crosshair : IPlottable, IRenderLast, IHasMarker
     /// <summary>Gets or sets the obsolete font color field.</summary>
     [Obsolete("Use TextColor and TextBackgroundColor instead", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete field for source and binary compatibility.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public Color FontColor { get; set; }
 
     /// <summary>Gets the horizontal line of the crosshair.</summary>
@@ -150,6 +151,7 @@ public class Crosshair : IPlottable, IRenderLast, IHasMarker
         + "HorizontalLine and VerticalLine have properties that can be set individually as well.",
         true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2310", Justification = "Retained obsolete property for source and binary compatibility.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public LineStyle LineStyle { get; set; } = new();
 
     /// <summary>Gets or sets whether the crosshair contributes to autoscaling.</summary>

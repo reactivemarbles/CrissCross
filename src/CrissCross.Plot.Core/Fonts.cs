@@ -84,6 +84,7 @@ public static class Fonts
         "SST2310",
         Justification = "Retained obsolete public API for compatibility; it is compile-time obsolete and cannot be removed without a breaking change.")]
     [Obsolete("To determine if a font exists, call GetTypeface() and check for null", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public static bool Exists(string fontName)
     {
         throw new NotFiniteNumberException();
@@ -100,6 +101,7 @@ public static class Fonts
         "SST2310",
         Justification = "Retained obsolete public API for compatibility; it is compile-time obsolete and cannot be removed without a breaking change.")]
     [Obsolete("To determine if a font exists, call GetTypeface() and check for null", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public static bool Exists(string fontName, bool bold, bool italic)
     {
         throw new NotFiniteNumberException();

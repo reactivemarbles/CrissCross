@@ -59,20 +59,69 @@ internal static class MauiPlotExtensions
         /// <param name="e">The pan event data.</param>
         internal void ProcessPanUpdated(MauiPlot plot, PanUpdatedEventArgs e)
         {
+            // The gesture only gives the distance moved, so every position is measured from one fixed point.
+            // The distance is not set when the gesture ends, so the last position is kept for that.
+            Pixel start = new(1, 1);
+            plot.LastPixel = e.StatusType switch
+            {
+                GestureStatus.Started => start,
+                GestureStatus.Running => start + e.ToPixel(),
+                _ => plot.LastPixel,
+            };
+
             IUserAction action = e.StatusType switch
             {
-                GestureStatus.Started => new Interactivity.UserActions.LeftMouseDown(new(1, 1)),
-                GestureStatus.Running => new Interactivity.UserActions.MouseMove(e.ToPixel()),
+                GestureStatus.Started => new Interactivity.UserActions.LeftMouseDown(plot.LastPixel),
+                GestureStatus.Running => new Interactivity.UserActions.MouseMove(plot.LastPixel),
                 GestureStatus.Completed or GestureStatus.Canceled => new Interactivity.UserActions.LeftMouseUp(plot.LastPixel),
                 _ => default(Interactivity.UserActions.Unknown),
             };
 
-            if (e.StatusType == GestureStatus.Running)
+            processor.Process(action);
+        }
+
+        /// <summary>Processes a touch or mouse event from the drawing surface.</summary>
+        /// <param name="e">The touch event data.</param>
+        internal void ProcessTouch(SKTouchEventArgs e)
+        {
+            switch (e.ActionType)
             {
-                plot.LastPixel = e.ToPixel();
+                case SKTouchAction.Pressed:
+                {
+                    processor.ProcessMouseDown(e);
+                    break;
+                }
+
+                case SKTouchAction.Moved:
+                {
+                    processor.ProcessMouseMove(e);
+                    break;
+                }
+
+                case SKTouchAction.Released:
+                {
+                    processor.ProcessMouseUp(e);
+                    break;
+                }
+
+                case SKTouchAction.WheelChanged:
+                {
+                    processor.ProcessWheelChanged(e);
+                    break;
+                }
+
+                case SKTouchAction.Cancelled:
+                {
+                    processor.ProcessLostFocus();
+                    break;
+                }
+
+                default:
+                    return;
             }
 
-            processor.Process(action);
+            // Without this, some platforms do not send the rest of a drag after the press.
+            e.Handled = true;
         }
 
         /// <summary>Processes a pinch gesture update.</summary>

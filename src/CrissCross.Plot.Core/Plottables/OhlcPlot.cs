@@ -1,6 +1,9 @@
 // Copyright (c) ReactiveUI and Contributors. All rights reserved.
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
+using CrissCross.Plot.DataSources;
+
 namespace CrissCross.Plot.Plottables;
 
 /// <summary>Renders open-high-low-close data as financial bars.</summary>
@@ -31,26 +34,8 @@ public class OhlcPlot(IOHLCSource data) : IPlottable
 
     /// <summary>Gets the axis limits occupied by the OHLC data.</summary>
     /// <returns>The axis limits of the data.</returns>
-    public AxisLimits GetAxisLimits()
-    {
-        if (Sequential)
-        {
-            var verticalRange = data.GetLimitsY();
-            CoordinateRange horizontalRange = new(0, data.GetOHLCs().Count - 1);
-            return new(horizontalRange, verticalRange);
-        }
-
-        var limits = data.GetLimits();
-        var ohlcs = data.GetOHLCs();
-        if (ohlcs.Count == 0)
-        {
-            return limits;
-        }
-
-        var left = ohlcs[0].DateTime.ToOADate() - (ohlcs[0].TimeSpan.TotalDays / Constants.HalfWidthDivisor);
-        var right = ohlcs[ohlcs.Count - 1].DateTime.ToOADate() + (ohlcs[ohlcs.Count - 1].TimeSpan.TotalDays / Constants.HalfWidthDivisor);
-        return new(left, right, limits.Bottom, limits.Top);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public AxisLimits GetAxisLimits() => data.GetItemLimits(Sequential);
 
     /// <summary>Renders the OHLC bars.</summary>
     /// <param name="rp">The render context.</param>
@@ -65,28 +50,13 @@ public class OhlcPlot(IOHLCSource data) : IPlottable
             var path = (ohlc.Close >= ohlc.Open) ? risingBuilder : fallingBuilder;
             var top = Axes.GetPixelY(ohlc.High);
             var bottom = Axes.GetPixelY(ohlc.Low);
-            float center;
-            float left;
-            float right;
-
-            if (!Sequential)
-            {
-                var centerNumber = NumericConversion.ToNumber(ohlc.DateTime);
-                center = Axes.GetPixelX(centerNumber);
-                var halfWidthNumber = ohlc.TimeSpan.TotalDays / Constants.HalfWidthDivisor * SymbolWidth;
-                left = Axes.GetPixelX(centerNumber - halfWidthNumber);
-                right = Axes.GetPixelX(centerNumber + halfWidthNumber);
-            }
-            else
-            {
-                center = Axes.GetPixelX(i);
-                left = Axes.GetPixelX(i - ((float)SymbolWidth / Constants.HalfWidthDivisor));
-                right = Axes.GetPixelX(i + ((float)SymbolWidth / Constants.HalfWidthDivisor));
-            }
-
+            var range = ohlc.GetItemRange(i, Sequential, SymbolWidth);
+            var center = Axes.GetPixelX(range.Center);
+            var left = Axes.GetPixelX(range.Value1);
+            var right = Axes.GetPixelX(range.Value2);
             var open = Axes.GetPixelY(ohlc.Open);
             var close = Axes.GetPixelY(ohlc.Close);
-            if (right < rp.DataRect.Left || left > rp.DataRect.Right)
+            if (Math.Max(left, right) < rp.DataRect.Left || Math.Min(left, right) > rp.DataRect.Right)
             {
                 continue;
             }
@@ -110,9 +80,6 @@ public class OhlcPlot(IOHLCSource data) : IPlottable
     {
         /// <summary>The default fractional width of an OHLC symbol.</summary>
         internal const double DefaultSymbolWidth = 0.8;
-
-        /// <summary>The divisor used to calculate half-widths.</summary>
-        internal const double HalfWidthDivisor = 2;
 
         /// <summary>The default line width of rising and falling bars.</summary>
         internal const float DefaultLineWidth = 2;

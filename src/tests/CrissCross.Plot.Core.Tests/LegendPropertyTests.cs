@@ -29,6 +29,9 @@ public sealed class LegendPropertyTests
     /// <summary>A text size that is not the usual one.</summary>
     private const float LargeText = 30;
 
+    /// <summary>The name that a vector picture gives to the color of the debug rectangles.</summary>
+    private const string DebugColor = "fuchsia";
+
     /// <summary>Values that rise.</summary>
     private static readonly double[] _rising = [0, 1];
 
@@ -167,7 +170,9 @@ public sealed class LegendPropertyTests
             legend.ManualItems.Add(new() { LabelText = "item", LineColor = Colors.Blue, LineWidth = 1 });
         }
 
+        await Assert.That(legend.GetSvgXml()).DoesNotContain(DebugColor);
         legend.ShowItemRectangles_DEBUG = true;
+        await Assert.That(legend.GetSvgXml()).Contains(DebugColor);
         plot.RenderInMemory();
         await Assert.That(legend.LastRenderSize.Area > 0).IsTrue();
         await Assert.That(legend.GetSvgXml()).Contains("item");

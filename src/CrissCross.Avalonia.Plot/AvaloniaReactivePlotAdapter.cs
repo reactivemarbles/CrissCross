@@ -102,11 +102,11 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         _plotSync = chart.AvaPlot1vm!.Plot.Sync;
         lock (_plotSync)
         {
+            var initialization = CreateInitialization(plotType);
             _chart.SeriesSettings.Add(_settings);
             _settings.PropertyChanged += SettingsChanged;
             _chart.PropertyChanged += ChartSettingsChanged;
 
-            var initialization = CreateInitialization(plotType);
             _signalSubject = initialization.SignalSubject;
             _scatterSubject = initialization.ScatterSubject;
             _dataLoggerSubject = initialization.DataLoggerSubject;
@@ -168,6 +168,8 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         {
             return;
         }
+
+        ApplyStreamerSettings();
 
         ApplyPlotUpdate(update);
         TrimUiPoints();
@@ -340,8 +342,8 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
             PlotType.Line => plot.Add.ScatterLine(x, y),
             PlotType.StepLine => CreateStepLine(plot, x, y),
             PlotType.Area => CreateArea(plot, x, y, snapshot.Style),
-            PlotType.Bar => plot.Add.Bars(y, x),
-            PlotType.Stem => plot.Add.Lollipop(x, y),
+            PlotType.Bar => plot.Add.Bars(x, y),
+            PlotType.Stem => plot.Add.Lollipop(y, x),
             PlotType.Points => plot.Add.ScatterPoints(x, y),
             _ => throw new InvalidOperationException($"Plot type '{PlotType}' is not a snapshot chart type."),
         };
@@ -550,6 +552,10 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         ? Math.Min(_settings.MaxPoints ?? int.MaxValue, Math.Max(1, _chart.NumberPointsPlotted))
         : _settings.MaxPoints ?? int.MaxValue;
 
+    /// <summary>Gets the number of samples that a streamer series shows.</summary>
+    /// <returns>The limit of the series, or the chart's number of points when it has none. It is at least one.</returns>
+    private int GetStreamerCapacity() => _settings.MaxPoints ?? Math.Max(1, _chart.NumberPointsPlotted);
+
     /// <summary>Applies line, marker, and legend settings to existing UI series.</summary>
     /// <param name="style">The effective series style.</param>
     private void ApplyUiStyle(ReactivePlotSeriesStyle style)
@@ -586,12 +592,13 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
             return;
         }
 
-        streamer.Period = _settings.SamplePeriod;
-        var capacity = _settings.MaxPoints ?? Math.Max(1, _chart.NumberPointsPlotted);
+        var capacity = GetStreamerCapacity();
         if (streamer.Data.Length != capacity)
         {
             streamer.Data = new(new double[capacity]);
         }
+
+        streamer.Period = _settings.SamplePeriod;
 
         var apply = _settings.StreamerViewMode switch
         {
@@ -618,7 +625,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
     {
         var scatterUpdate = PrepareSnapshotUpdate(update);
         _scatterSubject?.OnNext(
-            (scatterUpdate.Key.Name, CopyToList(scatterUpdate.X), CopyToList(scatterUpdate.Y), scatterUpdate.Key.Axis));
+            (scatterUpdate.Key.Name, ConvertXValues(scatterUpdate.X, scatterUpdate.XAxisKind), CopyToList(scatterUpdate.Y), scatterUpdate.Key.Axis));
     }
 
     /// <summary>Applies a data logger update.</summary>
@@ -723,14 +730,14 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
         {
             _ui = new SignalXY_UI(
                 _chart.AvaPlot1vm!,
-                (update.Key.Name, CopyToList(update.Y), CopyToList(update.X), update.Key.Axis),
+                (update.Key.Name, CopyToList(update.Y), ConvertXValues(update.X, update.XAxisKind), update.Key.Axis),
                 _color,
                 coordinatesObs: _chart.MouseCoordinatesObservable);
             AddUi();
             return;
         }
 
-        signalXy.PlotLine!.Data = new SignalXYSourceDoubleArray(CopyToArray(update.X), CopyToArray(update.Y));
+        signalXy.PlotLine!.Data = new SignalXYSourceDoubleArray(ConvertXValues(update.X, update.XAxisKind), CopyToArray(update.Y));
     }
 
     /// <summary>Removes the retained history and the drawn data, then refreshes the chart.</summary>
@@ -786,7 +793,7 @@ internal sealed partial class AvaloniaReactivePlotAdapter : IReactivePlotAdapter
             return;
         }
 
-        streamer.PlotLine.Data = new(new double[Math.Max(1, _chart.NumberPointsPlotted)]);
+        streamer.PlotLine.Data = new(new double[GetStreamerCapacity()]);
     }
 
     /// <summary>Attaches the series to a Y axis and the chart X axis. An index outside the Y axis list is ignored.</summary>

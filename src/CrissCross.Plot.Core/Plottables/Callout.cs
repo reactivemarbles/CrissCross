@@ -64,6 +64,7 @@ public class Callout : LabelStyleProperties, IPlottable, IHasArrow
     /// <summary>Gets or sets the obsolete combined arrow color.</summary>
     [Obsolete("use ArrowLineColor and ArrowFillColor", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("RoslynCommonAnalyzers", "SST2310:Deprecated public API", Justification = "Retained as an obsolete error to preserve the established public API.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public Color ArrowColor { get; set; }
 
     /// <summary>Gets or sets the callout text color.</summary>

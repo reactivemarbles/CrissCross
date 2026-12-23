@@ -348,21 +348,12 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
         }
 
         var boundedUpdate = ApplyRetention(update, options, retained);
-#if NET6_0_OR_GREATER
-        ref var adapter = ref CollectionsMarshal.GetValueRefOrAddDefault(adapters, boundedUpdate.Key, out var adapterExists);
-        if (!adapterExists)
-        {
-            adapter = adapterFactory.Create(boundedUpdate.Key, boundedUpdate.PlotType);
-        }
-#else
         if (!adapters.TryGetValue(boundedUpdate.Key, out var adapter))
         {
-            adapter = adapterFactory.Create(boundedUpdate.Key, boundedUpdate.PlotType);
-            adapters.Add(boundedUpdate.Key, adapter);
+            adapter = AddAdapter(boundedUpdate, adapterFactory, adapters);
         }
-#endif
 
-        adapter!.Apply(boundedUpdate);
+        adapter.Apply(boundedUpdate);
         if (connection.CurrentState is not ReactivePlotConnectionState.Connecting)
         {
             return;
@@ -370,6 +361,27 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
 
         connection.SetState(ReactivePlotConnectionState.Active);
     }
+
+    /// <summary>Creates the adapter for a series. It is only stored once it exists, because the factory can refuse the plot type.</summary>
+    /// <param name="update">The first update of the series.</param>
+    /// <param name="adapterFactory">Creates the adapter.</param>
+    /// <param name="adapters">The existing adapters by series key.</param>
+    /// <returns>The new adapter.</returns>
+    private static IReactivePlotAdapter AddAdapter(
+        ReactivePlotUpdate update,
+        IReactivePlotAdapterFactory adapterFactory,
+        Dictionary<PlotSeriesKey, IReactivePlotAdapter> adapters)
+    {
+        var adapter = adapterFactory.Create(update.Key, update.PlotType);
+        adapters.Add(update.Key, adapter);
+        return adapter;
+    }
+
+    /// <summary>Checks whether a series keeps its own points and adds an update to them. Sending it the stored points would add those twice.</summary>
+    /// <param name="update">The update to check.</param>
+    /// <returns><see langword="true"/> for data logger and streamer appends.</returns>
+    private static bool AddsToItsOwnPoints(ReactivePlotUpdate update) =>
+        update.Kind == ReactivePlotUpdateKind.Append && update.PlotType is PlotType.DataLogger or PlotType.Streamer;
 
     /// <summary>Checks the Y axis index and the X and Y values of an update, and reports any problem as the error mode requires.</summary>
     /// <param name="update">The update to check.</param>
@@ -526,7 +538,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
 
     /// <summary>
     /// Applies the visible point limit of a series. The limit on the update wins over the limit in the options.
-    /// Data logger appends pass the limit on to the adapter. Other updates return all the stored points. A clear update empties the stored points.
+    /// Data logger and streamer appends pass the limit on to the adapter. Other updates return all the stored points. A clear update empties the stored points.
     /// </summary>
     /// <param name="update">The incoming update.</param>
     /// <param name="options">The binding options.</param>
@@ -553,7 +565,7 @@ public sealed class ReactivePlotBinder : IReactivePlotBinder
             return update;
         }
 
-        if (update.PlotType == PlotType.DataLogger && update.Kind == ReactivePlotUpdateKind.Append)
+        if (AddsToItsOwnPoints(update))
         {
             return update with { MaxPoints = visiblePoints };
         }

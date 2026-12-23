@@ -104,6 +104,66 @@ public sealed class NearestPointPropertyTests
         await Assert.That(checks).IsGreaterThan(0);
     }
 
+    /// <summary>Checks a scatter line finds its nearest point when it is scaled, moved, out of order or only partly shown.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task Scatter_FindsTheNearestShownPoint()
+    {
+        var points = Gen.Select(Gen.Int[0, AxisLength], Gen.Int[0, AxisLength], static (x, y) => new Coordinates(x, y));
+        var inputs =
+            from values in points.Array[1, MaximumCount]
+            from isSorted in Gen.Bool
+            from first in Gen.Int[0, values.Length - 1]
+            from last in Gen.Int[first, values.Length - 1]
+            from scale in Gen.OneOf(Gen.Const(1), Gen.Int[1, MaximumOffset], Gen.Int[-MaximumOffset, -1])
+            from offset in Gen.Int[-MaximumOffset, MaximumOffset]
+            from pointer in points
+            select (Values: isSorted ? Sort(values) : values, First: first, Last: last, Scale: scale, Offset: offset, Pointer: pointer);
+
+        var checks = PropertyCheck.Holds(inputs, static input =>
+        {
+            using var plot = new Plot();
+            var scatter = plot.Add.Scatter(input.Values);
+            (scatter.MinRenderIndex, scatter.MaxRenderIndex) = (input.First, input.Last);
+            (scatter.ScaleX, scatter.ScaleY, scatter.OffsetX, scatter.OffsetY) = (input.Scale, input.Scale, input.Offset, -input.Offset);
+            plot.Axes.SetLimits(0, AxisLength, 0, AxisLength);
+            plot.DrawLayout(PlotWidth, PlotHeight);
+            var area = plot.LastRender.DataRect;
+            var (perX, perY) = (area.Width / (double)AxisLength, area.Height / (double)AxisLength);
+            var (nearest, nearestX) = (double.PositiveInfinity, double.PositiveInfinity);
+            for (var index = input.First; index <= input.Last; index++)
+            {
+                nearest = Math.Min(nearest, GetDistance(index));
+                nearestX = Math.Min(nearestX, GetDistanceX(index));
+            }
+
+            var found = scatter.GetNearest(input.Pointer, plot.LastRender, float.MaxValue);
+            var foundX = scatter.GetNearestX(input.Pointer, plot.LastRender, float.MaxValue);
+            return Math.Abs(GetDistance(found.Index) - nearest) < Tolerance && found.Coordinates == GetPoint(found.Index)
+                && Math.Abs(GetDistanceX(foundX.Index) - nearestX) < Tolerance && foundX.Coordinates == GetPoint(foundX.Index)
+                && found.Index >= input.First && found.Index <= input.Last && foundX.Index >= input.First && foundX.Index <= input.Last;
+
+            Coordinates GetPoint(int index) => new((input.Values[index].X * input.Scale) + input.Offset, (input.Values[index].Y * input.Scale) - input.Offset);
+
+            double GetDistanceX(int index) => Math.Abs(GetPoint(index).X - input.Pointer.X) * perX;
+
+            double GetDistance(int index)
+            {
+                var up = (GetPoint(index).Y - input.Pointer.Y) * perY;
+                return Math.Sqrt((GetDistanceX(index) * GetDistanceX(index)) + (up * up));
+            }
+        });
+
+        await Assert.That(checks).IsGreaterThan(0);
+
+        static Coordinates[] Sort(Coordinates[] values)
+        {
+            Coordinates[] sorted = [.. values];
+            Array.Sort(sorted, static (first, second) => first.X.CompareTo(second.X));
+            return sorted;
+        }
+    }
+
     /// <summary>Compares a search with one through every point.</summary>
     /// <param name="view">The logger and pointer.</param>
     /// <param name="search">The search to check.</param>

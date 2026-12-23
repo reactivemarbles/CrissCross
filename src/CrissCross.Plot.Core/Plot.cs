@@ -75,6 +75,7 @@ public class Plot : IDisposable
         "SST2310",
         Justification = "This obsolete member is retained to preserve the published public API.")]
     [Obsolete("This class is deprecated. Use SetStyle() and GetStyle(). See the ScottPlot Cookbook for details.", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public PlotStyler Style { get; } = new();
 
     /// <summary>Gets the font styler for this plot.</summary>
@@ -121,6 +122,7 @@ public class Plot : IDisposable
         Justification = "This obsolete public method is retained to preserve the published API; changing it to a property would break compatibility.")]
     [Obsolete("This method is deprecated. Access Plot.Grid instead.", true)]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1204", Justification = "This obsolete static method is kept with the method group after construction and properties.")]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public static DefaultGrid GetDefaultGrid() => null!;
 
     /// <summary>Disposes the resources owned by this plot.</summary>
@@ -366,6 +368,7 @@ public class Plot : IDisposable
         "SST2309",
         Justification = "This obsolete signature retains its optional defaults for source compatibility.")]
     [Obsolete("Call GetImage() to create a new image, RenderInMemory() to force a render for layout purposes, or Render() to render onto an existing SkiaSharp surface or canvas.", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public void Render(int width = 400, int height = 300) { }
 
     /// <summary>Renders the plot onto an existing canvas with the specified dimensions.</summary>
@@ -440,6 +443,7 @@ public class Plot : IDisposable
         "SST2310",
         Justification = "This obsolete member is retained to preserve the published public API.")]
     [Obsolete("This method is deprecated. Use GetPngHtml() or GetSvgHtml()", true)]
+    [ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
     public string GetImageHtml(int width, int height) => GetPngHtml(width, height);
 
     /// <summary>Renders the plot as a PNG and returns an HTML <c>img</c> element containing its Base64 data.</summary>

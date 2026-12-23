@@ -100,7 +100,21 @@ public class LineStyle
 
     /// <summary>Creates a copy of this line style.</summary>
     /// <returns>A new style with the copied line settings.</returns>
-    public LineStyle Clone() => new() { Width = Width, Color = Color, Hairline = Hairline, Pattern = Pattern, AntiAlias = AntiAlias, IsVisible = IsVisible, };
+    public LineStyle Clone() => new()
+    {
+        Width = Width,
+        Color = Color,
+        Hairline = Hairline,
+        HandDrawn = HandDrawn,
+        HandDrawnSegmentLength = HandDrawnSegmentLength,
+        HandDrawnJitter = HandDrawnJitter,
+        Pattern = Pattern,
+        AntiAlias = AntiAlias,
+        IsVisible = IsVisible,
+        StrokeCap = StrokeCap,
+        StrokeJoin = StrokeJoin,
+        StrokeMiter = StrokeMiter,
+    };
 
     /// <summary>Renders corresponding pixel line segments.</summary>
     /// <param name="canvas">The destination canvas.</param>

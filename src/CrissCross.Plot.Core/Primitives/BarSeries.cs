@@ -10,6 +10,7 @@ namespace CrissCross.Plot;
     "StyleSharp",
     "SST2310",
     Justification = "This obsolete public type remains binary-visible to existing consumers; removing it would break already compiled callers.")]
+[ExcludeFromCodeCoverage(Justification = "The compiler rejects every call to this obsolete member.")]
 public class BarSeries
 {
     /// <summary>Gets or sets the bars in this series.</summary>
