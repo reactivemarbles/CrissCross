@@ -2,8 +2,6 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Primitives;
@@ -65,11 +63,17 @@ public class DataFilterPanel : TemplatedControl
         ICommand?
     >(nameof(RemoveFilterCommand));
 
+    /// <summary>The command behind <see cref="ApplyCommand"/>.</summary>
+    private readonly StateCommand _applyCommand;
+
+    /// <summary>The command behind <see cref="ClearCommand"/>.</summary>
+    private readonly StateCommand _clearCommand;
+
     /// <summary>Initializes a new instance of the <see cref="DataFilterPanel"/> class.</summary>
     public DataFilterPanel()
     {
-        ApplyCommand = new PanelCommand(ApplyFilters, () => FilterState?.CanApply == true);
-        ClearCommand = new PanelCommand(ClearFilters, () => FilterState?.CanClear == true);
+        _applyCommand = new(ApplyFilters, () => FilterState is { CanApply: true });
+        _clearCommand = new(ClearFilters, () => FilterState is { CanClear: true });
     }
 
     /// <summary>Gets or sets the shared filter panel state that the control displays. If it is null, <see cref="ApplyCommand"/> and <see cref="ClearCommand"/> cannot run.</summary>
@@ -132,10 +136,10 @@ public class DataFilterPanel : TemplatedControl
     }
 
     /// <summary>Gets the command that calls <see cref="ApplyFilters"/>. It can run only when the filter state allows filters to be applied.</summary>
-    public ICommand ApplyCommand { get; }
+    public ICommand ApplyCommand => _applyCommand;
 
     /// <summary>Gets the command that calls <see cref="ClearFilters"/>. It can run only when the filter state allows filters to be cleared.</summary>
-    public ICommand ClearCommand { get; }
+    public ICommand ClearCommand => _clearCommand;
 
     /// <summary>Creates a search query snapshot from the filter state, <see cref="SearchText"/> and <see cref="ResultCount"/>.</summary>
     /// <returns>The query state. If <see cref="FilterState"/> is null, it holds only the search text and result count.</returns>
@@ -172,37 +176,19 @@ public class DataFilterPanel : TemplatedControl
         ClearFiltersCommand.Execute(state);
     }
 
-    /// <summary>A command that runs one panel action when a condition allows it.</summary>
-    /// <param name="execute">The action to run.</param>
-    /// <param name="canExecute">Returns true when the action may run.</param>
-    private sealed class PanelCommand(Action execute, Func<bool> canExecute) : ICommand
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        /// <summary>The action that the command runs.</summary>
-        private readonly Action _execute = execute;
+        ArgumentExceptionHelper.ThrowIfNull(change);
 
-        /// <summary>The check that decides whether the action may run.</summary>
-        private readonly Func<bool> _canExecute = canExecute;
+        base.OnPropertyChanged(change);
 
-        /// <summary>Occurs after the command has run its action.</summary>
-        public event EventHandler? CanExecuteChanged;
-
-        /// <summary>Checks whether the command can run.</summary>
-        /// <param name="parameter">Not used.</param>
-        /// <returns>True if the action may run; otherwise, false.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool CanExecute(object? parameter) => _canExecute();
-
-        /// <summary>Runs the action if the command can run, then raises <see cref="CanExecuteChanged"/>.</summary>
-        /// <param name="parameter">Not used.</param>
-        public void Execute(object? parameter)
+        if (change.Property != FilterStateProperty)
         {
-            if (!CanExecute(parameter))
-            {
-                return;
-            }
-
-            _execute();
-            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+            return;
         }
+
+        _applyCommand.RaiseCanExecuteChanged();
+        _clearCommand.RaiseCanExecuteChanged();
     }
 }

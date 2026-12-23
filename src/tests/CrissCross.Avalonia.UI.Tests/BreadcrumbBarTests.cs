@@ -2,8 +2,6 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Runtime.CompilerServices;
-using System.Windows.Input;
 using Avalonia.Input;
 #if REACTIVELIST_REACTIVE
 using CrissCross.Reactive.Avalonia.UI.Controls;
@@ -24,7 +22,7 @@ public sealed class BreadcrumbBarTests
     {
         var home = new BreadcrumbBarItem { Content = "Home" };
         var settings = new BreadcrumbBarItem { Content = "Settings" };
-        var command = new RecordingCommand(acceptsItems: true);
+        var command = new RecordingCommand(static item => item is not null);
         var bar = new BreadcrumbBar { Command = command };
         _ = bar.Items.Add(home);
         _ = bar.Items.Add(settings);
@@ -48,8 +46,8 @@ public sealed class BreadcrumbBarTests
     public async Task Click_RunsTheCommandWithoutTheItemWhenRefused()
     {
         var item = new BreadcrumbBarItem { Content = "Home" };
-        var withoutItem = new RecordingCommand(acceptsItems: false);
-        var refusing = new RecordingCommand(acceptsItems: null);
+        var withoutItem = new RecordingCommand(static item => item is null);
+        var refusing = new RecordingCommand(static _ => false);
         var bar = new BreadcrumbBar();
         _ = bar.Items.Add(item);
         using var host = new ControlHost(bar);
@@ -74,27 +72,5 @@ public sealed class BreadcrumbBarTests
 
         bar.SetupNavigation("breadcrumb-host");
         await Assert.That(bar.NavigateBack()).IsNull();
-    }
-
-    /// <summary>Records what it is run with.</summary>
-    /// <param name="acceptsItems">Whether it accepts items, only null, or nothing at all.</param>
-    private sealed class RecordingCommand(bool? acceptsItems) : ICommand
-    {
-        /// <inheritdoc/>
-        public event EventHandler? CanExecuteChanged
-        {
-            add { }
-            remove { }
-        }
-
-        /// <summary>Gets the parameters it was run with.</summary>
-        internal List<object?> Parameters { get; } = [];
-
-        /// <inheritdoc/>
-        public bool CanExecute(object? parameter) => acceptsItems is { } accepts && accepts == parameter is not null;
-
-        /// <inheritdoc/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Execute(object? parameter) => Parameters.Add(parameter);
     }
 }

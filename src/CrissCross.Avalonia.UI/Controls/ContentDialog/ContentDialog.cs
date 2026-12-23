@@ -169,6 +169,9 @@ public class ContentDialog : ContentControl
     /// <summary>Completes the task returned by <c>ShowAsync</c> with the dialog result.</summary>
     private TaskCompletionSource<ContentDialogResult>? _tcs;
 
+    /// <summary>Initializes a new instance of the <see cref="ContentDialog"/> class.</summary>
+    public ContentDialog() => AddHandler(global::Avalonia.Controls.Button.ClickEvent, OnTemplateButtonClick);
+
     /// <summary>Occurs when <c>ShowAsync</c> has placed the dialog in the <see cref="ContentPresenter"/>.</summary>
     public event EventHandler<RoutedEventArgs>? Opened
     {
@@ -352,33 +355,38 @@ public class ContentDialog : ContentControl
     /// </summary>
     /// <param name="cancellationToken">A token that cancels the wait. Cancelling also removes the dialog from the presenter.</param>
     /// <returns>A task that gives the result the dialog was hidden with.</returns>
-    /// <exception cref="InvalidOperationException"><see cref="ContentPresenter"/> is null.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="ContentPresenter"/> is null, or the dialog is already shown.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is cancelled before the dialog is hidden.</exception>
     public async Task<ContentDialogResult> ShowAsync(CancellationToken cancellationToken)
     {
-        if (ContentPresenter is null)
+        var presenter = ContentPresenter ?? throw new InvalidOperationException("ContentPresenter is not set");
+        if (_tcs is not null)
         {
-            throw new InvalidOperationException("ContentPresenter is not set");
+            throw new InvalidOperationException("The dialog is already shown.");
         }
 
-        _tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var completion = new TaskCompletionSource<ContentDialogResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _tcs = completion;
         var tokenRegistration = cancellationToken.UnsafeRegister(
-            o => _tcs.TrySetCanceled((CancellationToken)o!),
+            o => completion.TrySetCanceled((CancellationToken)o!),
             cancellationToken);
 
         var result = ContentDialogResult.None;
 
         try
         {
-            ContentPresenter.Content = this;
+            presenter.Content = this;
             RaiseEvent(new(OpenedEvent));
-            result = await _tcs.Task;
+            result = await completion.Task;
             return result;
         }
         finally
         {
             await tokenRegistration.DisposeAsync();
-            ContentPresenter.Content = null;
+            _tcs = null;
+            presenter.Content = null;
             OnClosed(result);
         }
     }
@@ -394,7 +402,7 @@ public class ContentDialog : ContentControl
     /// <param name="result">The result that the waiting <c>ShowAsync</c> task returns.</param>
     public virtual void Hide(ContentDialogResult result)
     {
-        var closingEventArgs = new ContentDialogClosingEventArgs(result);
+        var closingEventArgs = new ContentDialogClosingEventArgs(result) { RoutedEvent = ClosingEvent };
         RaiseEvent(closingEventArgs);
 
         if (closingEventArgs.Cancel)
@@ -409,7 +417,7 @@ public class ContentDialog : ContentControl
     /// <param name="button">The button that was clicked. Any button other than primary or secondary gives <see cref="ContentDialogResult.None"/>.</param>
     protected virtual void OnButtonClick(ContentDialogButton button)
     {
-        var buttonClickEventArgs = new ContentDialogButtonClickEventArgs(button);
+        var buttonClickEventArgs = new ContentDialogButtonClickEventArgs(button) { RoutedEvent = ButtonClickedEvent };
         RaiseEvent(buttonClickEventArgs);
 
         var result = button switch
@@ -426,7 +434,39 @@ public class ContentDialog : ContentControl
     /// <param name="result">The result of the dialog. It is <see cref="ContentDialogResult.None"/> if the wait was cancelled.</param>
     protected virtual void OnClosed(ContentDialogResult result)
     {
-        var closedEventArgs = new ContentDialogClosedEventArgs(result);
+        var closedEventArgs = new ContentDialogClosedEventArgs(result) { RoutedEvent = ClosedEvent };
         RaiseEvent(closedEventArgs);
+    }
+
+    /// <summary>Passes a click on one of the template's own buttons to <see cref="OnButtonClick"/>. Buttons in the content are ignored.</summary>
+    /// <param name="sender">The dialog.</param>
+    /// <param name="e">The click.</param>
+    private void OnTemplateButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (e.Source is not Control source || !ReferenceEquals(source.TemplatedParent, this))
+        {
+            return;
+        }
+
+        switch (source.Name)
+        {
+            case "PART_PrimaryButton":
+                {
+                    OnButtonClick(ContentDialogButton.Primary);
+                    break;
+                }
+
+            case "PART_SecondaryButton":
+                {
+                    OnButtonClick(ContentDialogButton.Secondary);
+                    break;
+                }
+
+            case "PART_CloseButton":
+                {
+                    OnButtonClick(ContentDialogButton.Close);
+                    break;
+                }
+        }
     }
 }

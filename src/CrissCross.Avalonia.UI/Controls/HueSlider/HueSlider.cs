@@ -34,8 +34,8 @@ public class HueSlider : RangeBase
 
         MinimumProperty.OverrideDefaultValue<HueSlider>(0.0);
         MaximumProperty.OverrideDefaultValue<HueSlider>(hueDegrees);
-        _ = ValueProperty.Changed.AddClassHandler<HueSlider>(static (x, _) => x.OnValueChanged());
-        _ = SelectedHueProperty.Changed.AddClassHandler<HueSlider>(static (x, e) => x.OnSelectedHueChanged(e));
+        _ = ValueProperty.Changed.AddClassHandler<HueSlider>(static (x, _) => x.SelectedHue = x.Value);
+        _ = SelectedHueProperty.Changed.AddClassHandler<HueSlider>(static (x, _) => x.OnSelectedHueChanged());
     }
 
     /// <summary>
@@ -58,95 +58,13 @@ public class HueSlider : RangeBase
         set => SetValue(SelectedColorProperty, value);
     }
 
-    /// <summary>Converts a hue, saturation and lightness (HSL) colour to a red, green and blue (RGB) colour.</summary>
-    /// <param name="h">The hue, in degrees from 0 to 360.</param>
-    /// <param name="s">The saturation, from 0 to 1.</param>
-    /// <param name="l">The lightness, from 0 to 1.</param>
-    /// <returns>The matching opaque colour.</returns>
-    private static Color HslToRgb(double h, double s, double l)
+    /// <summary>Copies the new hue to the slider value, takes back the value the slider limits allow, and updates the colour.</summary>
+    private void OnSelectedHueChanged()
     {
-        const double halfScale = 0.5;
-        const double doubleScale = 2.0;
-        const double complementaryHueOffset = 120.0;
-        const double byteChannelScale = byte.MaxValue;
+        const double halfLightness = 0.5;
 
-        double r;
-        double g;
-        double b;
-
-        if (s == 0)
-        {
-            r = l;
-            g = l;
-            b = l;
-        }
-        else
-        {
-            var q = l < halfScale ? l * (1 + s) : l + s - (l * s);
-            var p = (doubleScale * l) - q;
-            r = HueToRgb(p, q, h + complementaryHueOffset);
-            g = HueToRgb(p, q, h);
-            b = HueToRgb(p, q, h - complementaryHueOffset);
-        }
-
-        return Color.FromRgb((byte)(r * byteChannelScale), (byte)(g * byteChannelScale), (byte)(b * byteChannelScale));
-    }
-
-    /// <summary>Calculates one RGB colour channel during the HSL conversion.</summary>
-    /// <param name="p">The lower channel level, from 0 to 1.</param>
-    /// <param name="q">The upper channel level, from 0 to 1.</param>
-    /// <param name="t">The hue for this channel, in degrees. A value just outside 0 to 360 is wrapped once.</param>
-    /// <returns>The channel strength, from 0 to 1.</returns>
-    private static double HueToRgb(double p, double q, double t)
-    {
-        const double hueDegrees = 360.0;
-        const double hueDegreesPerSector = 60.0;
-        const double greenHueUpperBound = 180.0;
-        const double blueHueUpperBound = 240.0;
-
-        if (t < 0)
-        {
-            t += hueDegrees;
-        }
-
-        if (t > hueDegrees)
-        {
-            t -= hueDegrees;
-        }
-
-        if (t < hueDegreesPerSector)
-        {
-            return p + ((q - p) * t / hueDegreesPerSector);
-        }
-
-        if (t < greenHueUpperBound)
-        {
-            return q;
-        }
-
-        return t < blueHueUpperBound ? p + ((q - p) * (blueHueUpperBound - t) / hueDegreesPerSector) : p;
-    }
-
-    /// <summary>Copies the new slider value to <see cref="SelectedHue"/> and updates the colour.</summary>
-    private void OnValueChanged()
-    {
+        Value = SelectedHue;
         SelectedHue = Value;
-        UpdateSelectedColor();
-    }
-
-    /// <summary>Copies the new hue to the slider value and updates the colour.</summary>
-    /// <param name="e">The details of the hue change.</param>
-    private void OnSelectedHueChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        Value = (double)e.NewValue!;
-        UpdateSelectedColor();
-    }
-
-    /// <summary>Sets <see cref="SelectedColor"/> from the selected hue.</summary>
-    private void UpdateSelectedColor()
-    {
-        const double halfScale = 0.5;
-
-        SelectedColor = HslToRgb(SelectedHue, 1.0, halfScale);
+        SelectedColor = new HslColor(1, SelectedHue, 1, halfLightness).ToRgb();
     }
 }

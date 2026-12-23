@@ -2,7 +2,6 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -68,11 +67,7 @@ public class ColorPicker : TemplatedControl
     private global::Avalonia.Controls.TextBox? _hexTextBox;
 
     /// <summary>Initializes a new instance of the <see cref="ColorPicker"/> class. The color starts as opaque red.</summary>
-    public ColorPicker()
-    {
-        UpdateColorFromComponents();
-        UpdateHexValue();
-    }
+    public ColorPicker() => ShowColor(Color);
 
     /// <summary>Gets or sets the selected color. Setting it also updates the red, green, blue and alpha values and the hex text.</summary>
     public Color Color
@@ -110,7 +105,7 @@ public class ColorPicker : TemplatedControl
     }
 
     /// <summary>Gets or sets a value indicating whether alpha editing is enabled. It also decides whether the hex text includes alpha.</summary>
-    /// <remarks>Changing this value does not rebuild <see cref="HexValue"/>. The next color change applies the new format. The default is <see langword="true"/>.</remarks>
+    /// <remarks>Changing this value rebuilds <see cref="HexValue"/>. The default is <see langword="true"/>.</remarks>
     public bool IsAlphaEnabled
     {
         get => GetValue(IsAlphaEnabledProperty);
@@ -134,18 +129,16 @@ public class ColorPicker : TemplatedControl
             return;
         }
 
-        if (change.Property == ColorProperty)
+        if (change.Property == ColorProperty || change.Property == IsAlphaEnabledProperty)
         {
-            UpdateComponentsFromColor();
-            UpdateHexValue();
+            ShowColor(Color);
         }
         else if (change.Property == RedProperty
                  || change.Property == GreenProperty
                  || change.Property == BlueProperty
                  || change.Property == AlphaProperty)
         {
-            UpdateColorFromComponents();
-            UpdateHexValue();
+            ShowColor(new(Alpha, Red, Green, Blue));
         }
     }
 
@@ -159,28 +152,11 @@ public class ColorPicker : TemplatedControl
             return;
         }
 
-        // Unsubscribe from old sliders
-        if (_redSlider is not null)
+        foreach (var slider in (ReadOnlySpan<global::Avalonia.Controls.Slider?>)[_redSlider, _greenSlider, _blueSlider, _alphaSlider])
         {
-            _redSlider.PropertyChanged -= OnSliderValueChanged;
+            slider?.PropertyChanged -= OnSliderValueChanged;
         }
 
-        if (_greenSlider is not null)
-        {
-            _greenSlider.PropertyChanged -= OnSliderValueChanged;
-        }
-
-        if (_blueSlider is not null)
-        {
-            _blueSlider.PropertyChanged -= OnSliderValueChanged;
-        }
-
-        if (_alphaSlider is not null)
-        {
-            _alphaSlider.PropertyChanged -= OnSliderValueChanged;
-        }
-
-        // Get template parts - use Avalonia.Controls types
         _redSlider = e.NameScope.Find<global::Avalonia.Controls.Slider>("PART_RedSlider");
         _greenSlider = e.NameScope.Find<global::Avalonia.Controls.Slider>("PART_GreenSlider");
         _blueSlider = e.NameScope.Find<global::Avalonia.Controls.Slider>("PART_BlueSlider");
@@ -188,34 +164,22 @@ public class ColorPicker : TemplatedControl
         _colorPreview = e.NameScope.Find<global::Avalonia.Controls.Border>("PART_ColorPreview");
         _hexTextBox = e.NameScope.Find<global::Avalonia.Controls.TextBox>("PART_HexTextBox");
 
-        // Subscribe to slider changes
-        if (_redSlider is not null)
-        {
-            _redSlider.PropertyChanged += OnSliderValueChanged;
-        }
+        ShowColor(Color);
 
-        if (_greenSlider is not null)
+        foreach (var slider in (ReadOnlySpan<global::Avalonia.Controls.Slider?>)[_redSlider, _greenSlider, _blueSlider, _alphaSlider])
         {
-            _greenSlider.PropertyChanged += OnSliderValueChanged;
+            slider?.PropertyChanged += OnSliderValueChanged;
         }
-
-        if (_blueSlider is not null)
-        {
-            _blueSlider.PropertyChanged += OnSliderValueChanged;
-        }
-
-        if (_alphaSlider is not null)
-        {
-            _alphaSlider.PropertyChanged += OnSliderValueChanged;
-        }
-
-        // Initialize values
-        UpdateSlidersFromComponents();
-        UpdatePreview();
-        UpdateHexTextBox();
     }
 
-    /// <summary>When a template slider moves, updates the matching color part, the color, the preview and the hex text.</summary>
+    /// <summary>Reads a channel of the color from its slider.</summary>
+    /// <param name="slider">The slider, or <see langword="null"/> when the template has none.</param>
+    /// <param name="current">The value to use when there is no slider.</param>
+    /// <returns>The nearest whole channel value.</returns>
+    private static byte ReadChannel(global::Avalonia.Controls.Slider? slider, byte current) =>
+        slider is null ? current : (byte)Math.Clamp(Math.Round(slider.Value), byte.MinValue, byte.MaxValue);
+
+    /// <summary>When a template slider moves, shows the color of all the sliders.</summary>
     /// <param name="sender">The slider that raised the change.</param>
     /// <param name="e">The property change data. Changes other than the slider value are ignored.</param>
     private void OnSliderValueChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -225,77 +189,33 @@ public class ColorPicker : TemplatedControl
             return;
         }
 
-        _isUpdating = true;
-
-        if (sender == _redSlider)
-        {
-            Red = (byte)_redSlider!.Value;
-        }
-        else if (sender == _greenSlider)
-        {
-            Green = (byte)_greenSlider!.Value;
-        }
-        else if (sender == _blueSlider)
-        {
-            Blue = (byte)_blueSlider!.Value;
-        }
-        else if (sender == _alphaSlider)
-        {
-            Alpha = (byte)_alphaSlider!.Value;
-        }
-
-        Color = new(Alpha, Red, Green, Blue);
-        UpdatePreview();
-        UpdateHexValue();
-        UpdateHexTextBox();
-
-        _isUpdating = false;
+        ShowColor(
+            new(
+                ReadChannel(_alphaSlider, Alpha),
+                ReadChannel(_redSlider, Red),
+                ReadChannel(_greenSlider, Green),
+                ReadChannel(_blueSlider, Blue)));
     }
 
-    /// <summary>Builds the color from the alpha, red, green and blue values and updates the preview.</summary>
-    private void UpdateColorFromComponents()
+    /// <summary>Copies a color to every property and template part that shows it.</summary>
+    /// <param name="color">The color.</param>
+    private void ShowColor(Color color)
     {
         _isUpdating = true;
-        Color = new(Alpha, Red, Green, Blue);
-        UpdatePreview();
+        Color = color;
+        Red = color.R;
+        Green = color.G;
+        Blue = color.B;
+        Alpha = color.A;
+        HexValue = IsAlphaEnabled
+            ? $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}"
+            : $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        _redSlider?.Value = color.R;
+        _greenSlider?.Value = color.G;
+        _blueSlider?.Value = color.B;
+        _alphaSlider?.Value = color.A;
+        _colorPreview?.Background = new SolidColorBrush(color);
+        _hexTextBox?.Text = HexValue;
         _isUpdating = false;
     }
-
-    /// <summary>Copies the parts of the color to the red, green, blue and alpha values, then updates the sliders and preview.</summary>
-    private void UpdateComponentsFromColor()
-    {
-        _isUpdating = true;
-        Red = Color.R;
-        Green = Color.G;
-        Blue = Color.B;
-        Alpha = Color.A;
-        UpdateSlidersFromComponents();
-        UpdatePreview();
-        _isUpdating = false;
-    }
-
-    /// <summary>Moves each template slider that exists to match its color value.</summary>
-    private void UpdateSlidersFromComponents()
-    {
-        _redSlider?.Value = Red;
-
-        _greenSlider?.Value = Green;
-
-        _blueSlider?.Value = Blue;
-
-        _alphaSlider?.Value = Alpha;
-    }
-
-    /// <summary>Fills the preview border, if the template has one, with the current color.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void UpdatePreview() => _colorPreview?.Background = new SolidColorBrush(Color);
-
-    /// <summary>Rebuilds <see cref="HexValue"/> from the current color values.</summary>
-    private void UpdateHexValue() => HexValue = IsAlphaEnabled
-        ? $"#{Alpha:X2}{Red:X2}{Green:X2}{Blue:X2}"
-        : $"#{Red:X2}{Green:X2}{Blue:X2}";
-
-    /// <summary>Shows <see cref="HexValue"/> in the hex text box, if the template has one.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void UpdateHexTextBox() => _hexTextBox?.Text = HexValue;
 }

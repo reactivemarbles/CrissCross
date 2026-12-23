@@ -38,6 +38,18 @@ internal sealed class ControlHost : IDisposable
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public void Dispose() => Window.Close();
 
+    /// <summary>Presses and releases a mouse button in the middle of a part of any window.</summary>
+    /// <param name="window">The window.</param>
+    /// <param name="part">The part.</param>
+    /// <param name="button">The button.</param>
+    internal static void Click(Window window, Control part, MouseButton button)
+    {
+        window.UpdateLayout();
+        var position = part.TranslatePoint(new Rect(part.Bounds.Size).Center, window)!.Value;
+        window.MouseDown(position, button);
+        window.MouseUp(position, button);
+    }
+
     /// <summary>Finds a named part of the control's template.</summary>
     /// <typeparam name="T">The part's type.</typeparam>
     /// <param name="name">The part's name.</param>
@@ -60,13 +72,8 @@ internal sealed class ControlHost : IDisposable
     /// <summary>Presses and releases a mouse button in the middle of a part.</summary>
     /// <param name="part">The part.</param>
     /// <param name="button">The button.</param>
-    internal void Click(Control part, MouseButton button = MouseButton.Left)
-    {
-        var middle = new Rect(part.Bounds.Size).Center;
-        var position = GetPosition(part, middle.X, middle.Y);
-        Window.MouseDown(position, button);
-        Window.MouseUp(position, button);
-    }
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    internal void Click(Control part, MouseButton button = MouseButton.Left) => Click(Window, part, button);
 
     /// <summary>Converts a position on a part to one on the window.</summary>
     /// <param name="part">The part.</param>
