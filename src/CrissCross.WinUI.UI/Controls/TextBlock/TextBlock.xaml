@@ -1,0 +1,65 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style x:Key="DefaultTextBlockStyle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <Style x:Key="DefaultUiTextBlockStyle" TargetType="controls:TextBlock">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:TextBlock">
+          <Border
+            Padding="{TemplateBinding Padding}"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="AppearanceStates">
+                <VisualState x:Name="Primary" />
+                <VisualState x:Name="Secondary">
+                  <VisualState.Setters>
+                    <Setter Target="PART_TextHost.Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Tertiary">
+                  <VisualState.Setters>
+                    <Setter Target="PART_TextHost.Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="PART_TextHost.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <ContentPresenter
+              x:Name="PART_TextHost"
+              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+              Foreground="{TemplateBinding Foreground}"
+            />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultTextBlockStyle}" TargetType="TextBlock" />
+  <Style BasedOn="{StaticResource DefaultUiTextBlockStyle}" TargetType="controls:TextBlock" />
+</ResourceDictionary>

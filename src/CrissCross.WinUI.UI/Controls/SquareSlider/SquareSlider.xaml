@@ -1,0 +1,27 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:CrissCross.WinUI.UI"
+>
+  <Style TargetType="ui:SquareSlider">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:SquareSlider">
+          <Grid x:Name="PART_Surface" Background="Transparent">
+            <Image x:Name="PART_Image" Stretch="Fill" />
+            <Canvas IsHitTestVisible="False">
+              <Grid>
+                <Grid.RenderTransform>
+                  <TranslateTransform x:Name="PART_HeadOffset" />
+                </Grid.RenderTransform>
+                <Ellipse Width="12" Height="12" Stroke="White" StrokeThickness="2" />
+                <Ellipse Width="14" Height="14" Stroke="Black" StrokeThickness="2" />
+              </Grid>
+            </Canvas>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,112 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Thickness x:Key="ButtonChevronIconMargin">8,0,0,0</Thickness>
+
+  <Style x:Key="DefaultUiDropDownButtonStyle" BasedOn="{StaticResource DefaultUiButtonStyle}" TargetType="controls:DropDownButton">
+    <Setter Property="IsDropDownOpen" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:DropDownButton">
+          <Border x:Name="ContentBorder" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{Binding MouseOverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Setter Target="Chrome.BorderBrush" Value="{Binding MouseOverBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{Binding PressedBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Setter Target="Chrome.BorderBrush" Value="{Binding PressedBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{Binding PressedForeground, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Setter Target="ControlIcon.Foreground" Value="{Binding PressedForeground, RelativeSource={RelativeSource TemplatedParent}}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource ButtonBackgroundDisabled}" />
+                    <Setter Target="Chrome.BorderBrush" Value="{ThemeResource ButtonBorderBrushDisabled}" />
+                    <Setter Target="ControlIcon.Foreground" Value="{ThemeResource ButtonForegroundDisabled}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ButtonForegroundDisabled}" />
+                    <Setter Target="ChevronIcon.Foreground" Value="{ThemeResource ButtonForegroundDisabled}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="FocusStates">
+                <VisualState x:Name="Focused">
+                  <VisualState.Setters>
+                    <Setter Target="Chrome.BorderBrush" Value="{ThemeResource SystemAccentColorPrimaryBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="PointerFocused" />
+                <VisualState x:Name="Unfocused" />
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="IconStates">
+                <VisualState x:Name="IconAndContent" />
+                <VisualState x:Name="IconOnly">
+                  <VisualState.Setters>
+                    <Setter Target="ControlIcon.Margin" Value="0" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="NoIcon">
+                  <VisualState.Setters>
+                    <Setter Target="ControlIcon.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border
+              x:Name="Chrome"
+              Padding="{TemplateBinding Padding}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <Grid HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ContentPresenter
+                  x:Name="ControlIcon"
+                  Grid.Column="0"
+                  Margin="{StaticResource ButtonIconMargin}"
+                  VerticalAlignment="Center"
+                  Content="{TemplateBinding Icon}"
+                  FontSize="{TemplateBinding FontSize}"
+                  Foreground="{TemplateBinding Foreground}"
+                />
+                <ContentPresenter
+                  x:Name="ContentPresenter"
+                  Grid.Column="1"
+                  VerticalAlignment="Center"
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                  Foreground="{TemplateBinding Foreground}"
+                  TextWrapping="Wrap"
+                />
+                <controls:SymbolIcon
+                  x:Name="ChevronIcon"
+                  Grid.Column="2"
+                  Margin="{StaticResource ButtonChevronIconMargin}"
+                  FontSize="10"
+                  Foreground="{TemplateBinding Foreground}"
+                  Symbol="ChevronDown24"
+                />
+              </Grid>
+            </Border>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultUiDropDownButtonStyle}" TargetType="controls:DropDownButton" />
+</ResourceDictionary>

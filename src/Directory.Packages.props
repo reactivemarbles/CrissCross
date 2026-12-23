@@ -134,6 +134,9 @@
     <PackageVersion Include="ReactiveUI.Hosting.Extensions.ReactiveUI.Avalonia" Version="$(ExtensionsHostingVersion)" />
     <PackageVersion Include="ReactiveUI.Hosting.Extensions.ReactiveUI.WinForms" Version="$(ExtensionsHostingVersion)" />
     <PackageVersion Include="ReactiveUI.Hosting.Extensions.Wpf" Version="$(ExtensionsHostingVersion)" />
+    <PackageVersion Include="ReactiveUI.Hosting.Extensions.ReactiveUI.WinUI" Version="$(ExtensionsHostingVersion)" />
+    <PackageVersion Include="ReactiveUI.Hosting.Extensions.WinUI" Version="$(ExtensionsHostingVersion)" />
+    <PackageVersion Include="CommunityToolkit.WinUI.UI.Controls.DataGrid" Version="7.1.2" />
     <PackageVersion Include="CP.Xaml.Converters" Version="2.0.0" />
     <PackageVersion Include="Markdig" Version="1.8.0" />
     <PackageVersion Include="ReactiveList" Version="$(ReactiveListVersion)" />

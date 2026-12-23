@@ -1,0 +1,364 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style x:Key="DefaultCalendarDayButtonStyle" TargetType="CalendarViewDayItem">
+    <Setter Property="MinWidth" Value="30" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Margin" Value="1" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+  </Style>
+
+  <Style x:Key="CalendarWeekDayTextStyle" TargetType="TextBlock">
+    <Setter Property="Margin" Value="0,0,0,6" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{ThemeResource CalendarViewForeground}" />
+  </Style>
+
+  <Style x:Key="CalendarScrollViewerStyle" TargetType="ScrollViewer">
+    <Setter Property="HorizontalScrollMode" Value="Disabled" />
+    <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+    <Setter Property="VerticalScrollMode" Value="Enabled" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+    <Setter Property="VerticalSnapPointsType" Value="Optional" />
+    <Setter Property="ZoomMode" Value="Disabled" />
+    <Setter Property="TabNavigation" Value="Once" />
+    <Setter Property="BringIntoViewOnFocusChange" Value="False" />
+    <Setter Property="IsFocusEngagementEnabled" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Border
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+          >
+            <ScrollContentPresenter
+              x:Name="ScrollContentPresenter"
+              Margin="{TemplateBinding Padding}"
+              ContentTemplate="{TemplateBinding ContentTemplate}"
+            />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="DefaultCalendarStyle" TargetType="CalendarView">
+    <Setter Property="CalendarViewDayItemStyle" Value="{StaticResource DefaultCalendarDayButtonStyle}" />
+    <Setter Property="Foreground" Value="{ThemeResource CalendarViewForeground}" />
+    <Setter Property="CalendarItemForeground" Value="{ThemeResource CalendarViewForeground}" />
+    <Setter Property="PressedForeground" Value="{ThemeResource CalendarViewForeground}" />
+    <Setter Property="SelectedForeground" Value="{ThemeResource CalendarViewForeground}" />
+    <Setter Property="SelectedHoverForeground" Value="{ThemeResource CalendarViewForeground}" />
+    <Setter Property="SelectedPressedForeground" Value="{ThemeResource CalendarViewForeground}" />
+    <Setter Property="OutOfScopeForeground" Value="{ThemeResource CalendarViewButtonForeground}" />
+    <Setter Property="OutOfScopeHoverForeground" Value="{ThemeResource CalendarViewButtonForeground}" />
+    <Setter Property="OutOfScopePressedForeground" Value="{ThemeResource CalendarViewButtonForeground}" />
+    <Setter Property="DisabledForeground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+    <Setter Property="BlackoutForeground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+    <Setter Property="SelectedDisabledForeground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+    <Setter Property="BlackoutStrikethroughBrush" Value="{ThemeResource TextFillColorDisabledBrush}" />
+    <Setter Property="TodayForeground" Value="{ThemeResource CalendarViewTodayForeground}" />
+    <Setter Property="TodayBlackoutForeground" Value="{ThemeResource CalendarViewTodayForeground}" />
+    <Setter Property="TodayBackground" Value="{ThemeResource CalendarViewTodayBackground}" />
+    <Setter Property="TodayHoverBackground" Value="{ThemeResource CalendarViewTodayBackground}" />
+    <Setter Property="TodayPressedBackground" Value="{ThemeResource CalendarViewTodayBackground}" />
+    <Setter Property="TodayBlackoutBackground" Value="{ThemeResource CalendarViewTodayBackground}" />
+    <Setter Property="TodayDisabledBackground" Value="{ThemeResource ControlFillColorDisabledBrush}" />
+    <Setter Property="CalendarItemHoverBackground" Value="{ThemeResource CalendarViewItemBackgroundPointerOver}" />
+    <Setter Property="CalendarItemPressedBackground" Value="{ThemeResource CalendarViewItemBackgroundPointerOver}" />
+    <Setter Property="CalendarItemBackground" Value="Transparent" />
+    <Setter Property="CalendarItemDisabledBackground" Value="Transparent" />
+    <Setter Property="BlackoutBackground" Value="Transparent" />
+    <Setter Property="OutOfScopeBackground" Value="Transparent" />
+    <Setter Property="CalendarItemBorderBrush" Value="Transparent" />
+    <Setter Property="HoverBorderBrush" Value="Transparent" />
+    <Setter Property="PressedBorderBrush" Value="Transparent" />
+    <Setter Property="SelectedBorderBrush" Value="{ThemeResource CalendarViewSelectedBorderBrush}" />
+    <Setter Property="SelectedHoverBorderBrush" Value="{ThemeResource CalendarViewSelectedBorderBrush}" />
+    <Setter Property="SelectedPressedBorderBrush" Value="{ThemeResource CalendarViewSelectedBorderBrush}" />
+    <Setter Property="SelectedDisabledBorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+    <Setter Property="TodaySelectedInnerBorderBrush" Value="{ThemeResource CalendarViewBackground}" />
+    <Setter Property="CalendarItemBorderThickness" Value="1" />
+    <Setter Property="CalendarItemCornerRadius" Value="99" />
+    <!-- A calendar without these fonts fails when it creates its first day. -->
+    <Setter Property="DayItemFontFamily" Value="XamlAutoFontFamily" />
+    <Setter Property="MonthYearItemFontFamily" Value="XamlAutoFontFamily" />
+    <Setter Property="FirstOfMonthLabelFontFamily" Value="XamlAutoFontFamily" />
+    <Setter Property="FirstOfYearDecadeLabelFontFamily" Value="XamlAutoFontFamily" />
+    <Setter Property="TodayFontWeight" Value="SemiBold" />
+    <Setter Property="DayItemFontSize" Value="14" />
+    <Setter Property="MonthYearItemFontSize" Value="12" />
+    <Setter Property="FirstOfMonthLabelFontSize" Value="9" />
+    <Setter Property="FirstOfYearDecadeLabelFontSize" Value="9" />
+    <Setter Property="Background" Value="{ThemeResource CalendarViewBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource CalendarViewBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CalendarView">
+          <Border
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="HeaderButton.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="WeekDay1.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="WeekDay2.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="WeekDay3.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="WeekDay4.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="WeekDay5.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="WeekDay6.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="WeekDay7.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="HeaderButtonStates">
+                <VisualState x:Name="ViewChanged" />
+                <VisualState x:Name="ViewChanging">
+                  <Storyboard>
+                    <DoubleAnimation
+                      Storyboard.TargetName="HeaderButton"
+                      Storyboard.TargetProperty="Opacity"
+                      From="0"
+                      To="1"
+                      Duration="0:0:0.167"
+                    />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="DisplayModeStates">
+                <VisualState x:Name="Month" />
+                <VisualState x:Name="Year">
+                  <VisualState.Setters>
+                    <Setter Target="MonthViewScrollViewer.IsEnabled" Value="False" />
+                    <Setter Target="MonthView.Opacity" Value="0" />
+                    <Setter Target="MonthView.IsHitTestVisible" Value="False" />
+                    <Setter Target="YearViewScrollViewer.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Decade">
+                  <VisualState.Setters>
+                    <Setter Target="MonthViewScrollViewer.IsEnabled" Value="False" />
+                    <Setter Target="MonthView.Opacity" Value="0" />
+                    <Setter Target="MonthView.IsHitTestVisible" Value="False" />
+                    <Setter Target="DecadeViewScrollViewer.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid
+              MinWidth="{Binding TemplateSettings.MinViewWidth, RelativeSource={RelativeSource TemplatedParent}}"
+              Margin="12"
+              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+            >
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <Grid Margin="8,0,8,14">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <controls:Button
+                  x:Name="HeaderButton"
+                  Margin="-6,0,0,0"
+                  Padding="6,2"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Appearance="Secondary"
+                  Background="Transparent"
+                  BorderBrush="Transparent"
+                  Content="{Binding TemplateSettings.HeaderText, RelativeSource={RelativeSource TemplatedParent}}"
+                  FontSize="14"
+                  FontWeight="Bold"
+                  Foreground="{ThemeResource CalendarViewForeground}"
+                  IsEnabled="{Binding TemplateSettings.HasMoreViews, RelativeSource={RelativeSource TemplatedParent}}"
+                />
+                <controls:Button
+                  x:Name="PreviousButton"
+                  Grid.Column="1"
+                  Width="26"
+                  Height="26"
+                  Margin="0,0,8,0"
+                  Padding="0"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Center"
+                  Appearance="Secondary"
+                  AutomationProperties.Name="Previous"
+                  Background="Transparent"
+                  BorderBrush="Transparent"
+                  Foreground="{ThemeResource CalendarViewButtonForeground}"
+                  IsEnabled="{Binding TemplateSettings.HasMoreContentBefore, RelativeSource={RelativeSource TemplatedParent}}"
+                >
+                  <controls:Button.Icon>
+                    <controls:SymbolIcon Filled="True" FontSize="26" Symbol="CaretUp20" />
+                  </controls:Button.Icon>
+                </controls:Button>
+                <controls:Button
+                  x:Name="NextButton"
+                  Grid.Column="2"
+                  Width="26"
+                  Height="26"
+                  Margin="0"
+                  Padding="0"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Center"
+                  Appearance="Secondary"
+                  AutomationProperties.Name="Next"
+                  Background="Transparent"
+                  BorderBrush="Transparent"
+                  Foreground="{ThemeResource CalendarViewButtonForeground}"
+                  IsEnabled="{Binding TemplateSettings.HasMoreContentAfter, RelativeSource={RelativeSource TemplatedParent}}"
+                >
+                  <controls:Button.Icon>
+                    <controls:SymbolIcon Filled="True" FontSize="26" Symbol="CaretDown20" />
+                  </controls:Button.Icon>
+                </controls:Button>
+              </Grid>
+              <Grid x:Name="Views" Grid.Row="1">
+                <Grid.Clip>
+                  <RectangleGeometry Rect="{Binding TemplateSettings.ClipRect, RelativeSource={RelativeSource TemplatedParent}}" />
+                </Grid.Clip>
+                <Border x:Name="BackgroundLayer">
+                  <Border.RenderTransform>
+                    <ScaleTransform
+                      x:Name="BackgroundTransform"
+                      CenterX="{Binding TemplateSettings.CenterX, RelativeSource={RelativeSource TemplatedParent}}"
+                      CenterY="{Binding TemplateSettings.CenterY, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                  </Border.RenderTransform>
+                </Border>
+                <Grid x:Name="MonthView">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <Grid.RenderTransform>
+                    <ScaleTransform
+                      x:Name="MonthViewTransform"
+                      CenterX="{Binding TemplateSettings.CenterX, RelativeSource={RelativeSource TemplatedParent}}"
+                      CenterY="{Binding TemplateSettings.CenterY, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                  </Grid.RenderTransform>
+                  <Grid x:Name="WeekDayNames">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                      x:Name="WeekDay1"
+                      Grid.Column="0"
+                      Style="{StaticResource CalendarWeekDayTextStyle}"
+                      Text="{Binding TemplateSettings.WeekDay1, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                    <TextBlock
+                      x:Name="WeekDay2"
+                      Grid.Column="1"
+                      Style="{StaticResource CalendarWeekDayTextStyle}"
+                      Text="{Binding TemplateSettings.WeekDay2, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                    <TextBlock
+                      x:Name="WeekDay3"
+                      Grid.Column="2"
+                      Style="{StaticResource CalendarWeekDayTextStyle}"
+                      Text="{Binding TemplateSettings.WeekDay3, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                    <TextBlock
+                      x:Name="WeekDay4"
+                      Grid.Column="3"
+                      Style="{StaticResource CalendarWeekDayTextStyle}"
+                      Text="{Binding TemplateSettings.WeekDay4, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                    <TextBlock
+                      x:Name="WeekDay5"
+                      Grid.Column="4"
+                      Style="{StaticResource CalendarWeekDayTextStyle}"
+                      Text="{Binding TemplateSettings.WeekDay5, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                    <TextBlock
+                      x:Name="WeekDay6"
+                      Grid.Column="5"
+                      Style="{StaticResource CalendarWeekDayTextStyle}"
+                      Text="{Binding TemplateSettings.WeekDay6, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                    <TextBlock
+                      x:Name="WeekDay7"
+                      Grid.Column="6"
+                      Style="{StaticResource CalendarWeekDayTextStyle}"
+                      Text="{Binding TemplateSettings.WeekDay7, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                  </Grid>
+                  <ScrollViewer x:Name="MonthViewScrollViewer" Grid.Row="1" Style="{StaticResource CalendarScrollViewerStyle}">
+                    <CalendarPanel x:Name="MonthViewPanel" />
+                  </ScrollViewer>
+                </Grid>
+                <ScrollViewer
+                  x:Name="YearViewScrollViewer"
+                  Style="{StaticResource CalendarScrollViewerStyle}"
+                  UseLayoutRounding="False"
+                  Visibility="Collapsed"
+                >
+                  <ScrollViewer.RenderTransform>
+                    <ScaleTransform
+                      x:Name="YearViewTransform"
+                      CenterX="{Binding TemplateSettings.CenterX, RelativeSource={RelativeSource TemplatedParent}}"
+                      CenterY="{Binding TemplateSettings.CenterY, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                  </ScrollViewer.RenderTransform>
+                  <CalendarPanel x:Name="YearViewPanel" />
+                </ScrollViewer>
+                <ScrollViewer
+                  x:Name="DecadeViewScrollViewer"
+                  Style="{StaticResource CalendarScrollViewerStyle}"
+                  UseLayoutRounding="False"
+                  Visibility="Collapsed"
+                >
+                  <ScrollViewer.RenderTransform>
+                    <ScaleTransform
+                      x:Name="DecadeViewTransform"
+                      CenterX="{Binding TemplateSettings.CenterX, RelativeSource={RelativeSource TemplatedParent}}"
+                      CenterY="{Binding TemplateSettings.CenterY, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                  </ScrollViewer.RenderTransform>
+                  <CalendarPanel x:Name="DecadeViewPanel" />
+                </ScrollViewer>
+              </Grid>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultCalendarStyle}" TargetType="CalendarView" />
+  <Style BasedOn="{StaticResource DefaultCalendarStyle}" TargetType="controls:Calendar" />
+</ResourceDictionary>

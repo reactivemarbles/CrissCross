@@ -152,6 +152,12 @@ public partial class NavigationShell : NavigationView, ISetNavigation, IUseNavig
     /// <param name="args">The unload event arguments.</param>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        // When this control moves, the event for the old place can arrive after the control has loaded in the new one.
+        if (IsLoaded)
+        {
+            return;
+        }
+
         _registered = false;
         NavigationFrame.Unregister();
     }

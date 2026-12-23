@@ -1,0 +1,44 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:ValidationSummary">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ItemTemplate">
+      <Setter.Value>
+        <DataTemplate>
+          <Button
+            controls:ItemCommand.CommandName="NavigateToFieldCommand"
+            Margin="0,0,0,4"
+            HorizontalContentAlignment="Stretch"
+            CommandParameter="{Binding}"
+          >
+            <StackPanel>
+              <TextBlock FontWeight="SemiBold" Text="{Binding Severity, Converter={StaticResource ObjectToStringConverter}}" />
+              <TextBlock Text="{Binding DisplayText}" />
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:ValidationSummary">
+          <Border
+            Padding="12"
+            Background="#0FC42B1C"
+            BorderBrush="#33C42B1C"
+            BorderThickness="1"
+            CornerRadius="6"
+          >
+            <StackPanel>
+              <TextBlock FontWeight="SemiBold" Text="{Binding SummaryState.SummaryText, RelativeSource={RelativeSource TemplatedParent}}" />
+              <ItemsPresenter Margin="0,8,0,0" />
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

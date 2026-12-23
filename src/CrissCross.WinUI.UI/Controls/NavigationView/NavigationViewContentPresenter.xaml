@@ -1,0 +1,55 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <ControlTemplate x:Key="DefaultNavigationViewContentPresenterControlTemplate" TargetType="controls:NavigationViewContentPresenter">
+    <Grid Background="{TemplateBinding Background}">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup x:Name="ScrollStates">
+          <VisualState x:Name="ScrollEnabled" />
+          <VisualState x:Name="ScrollDisabled" />
+        </VisualStateGroup>
+      </VisualStateManager.VisualStateGroups>
+      <ContentPresenter x:Name="PART_FrameCP" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" />
+    </Grid>
+  </ControlTemplate>
+
+  <ControlTemplate
+    x:Key="DefaultNavigationViewContentPresenterWithDynamicScrollViewerControlTemplate"
+    TargetType="controls:NavigationViewContentPresenter"
+  >
+    <Grid Background="{TemplateBinding Background}">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup x:Name="ScrollStates">
+          <VisualState x:Name="ScrollEnabled" />
+          <VisualState x:Name="ScrollDisabled">
+            <VisualState.Setters>
+              <Setter Target="PageScrollViewer.VerticalScrollMode" Value="Disabled" />
+              <Setter Target="PageScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateManager.VisualStateGroups>
+      <ScrollViewer
+        x:Name="PageScrollViewer"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        IsTabStop="False"
+        VerticalScrollBarVisibility="Auto"
+        VerticalScrollMode="Auto"
+      >
+        <ContentPresenter x:Name="PART_FrameCP" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" />
+      </ScrollViewer>
+    </Grid>
+  </ControlTemplate>
+
+  <Style x:Key="DefaultNavigationViewContentPresenterStyle" TargetType="controls:NavigationViewContentPresenter">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Template" Value="{StaticResource DefaultNavigationViewContentPresenterWithDynamicScrollViewerControlTemplate}" />
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultNavigationViewContentPresenterStyle}" TargetType="controls:NavigationViewContentPresenter" />
+</ResourceDictionary>

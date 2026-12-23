@@ -265,7 +265,7 @@ public static class ColorExtensions
                 return (0F, saturation * MaximumPercentage, lightness * MaximumPercentage);
             }
 
-            saturation = delta / (max / ByteMax);
+            saturation = delta / (1F - Math.Abs((lightness * LightnessAverageDivisor) - 1F));
 
             hue = max switch
             {
@@ -276,7 +276,7 @@ public static class ColorExtensions
 
             if (hue < 0)
             {
-                hue += FullHueAngle;
+                hue += HueSectorCount;
             }
 
             return (hue * HueSectorAngle, saturation * MaximumPercentage, lightness * MaximumPercentage);
@@ -321,7 +321,7 @@ public static class ColorExtensions
 
             if (hue < 0)
             {
-                hue += FullHueAngle;
+                hue += HueSectorCount;
             }
 
             return (hue * HueSectorAngle, saturation * MaximumPercentage, value * MaximumPercentage);
@@ -334,14 +334,13 @@ public static class ColorExtensions
     {
         /// <summary>Converts hue, saturation and lightness to red, green and blue channels.</summary>
         /// <param name="saturation">The saturation percentage.</param>
-        /// <param name="lightness">The lightness percentage for a nonzero saturation.</param>
+        /// <param name="lightness">The lightness percentage.</param>
         /// <returns>The red, green and blue channel integers. This method does not clamp them to byte range.</returns>
-        /// <remarks>When saturation is near zero, this method treats lightness as a fraction from 0 to 1 rather than a percentage.</remarks>
         public (int R, int G, int B) FromHslToRgb(float saturation, float lightness)
         {
             if (AlmostEquals(saturation, 0, ColorComparisonTolerance))
             {
-                var color = (int)(lightness * ByteMax);
+                var color = (int)(lightness / MaximumPercentage * ByteMax);
 
                 return (color, color, color);
             }

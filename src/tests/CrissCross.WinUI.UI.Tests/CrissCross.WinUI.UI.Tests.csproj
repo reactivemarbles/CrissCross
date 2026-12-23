@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsWindowsOnlyTestProject>true</IsWindowsOnlyTestProject>
+    <TargetFrameworks>$(CrissCrossWindowsTargets)</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Builds the resource index that the markup of the libraries is found through. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsAppSDKSelfContained Condition="$([MSBuild]::IsOsPlatform('Windows'))">true</WindowsAppSDKSelfContained>
+    <!-- The test host must match the architecture of the installed .NET runtime. -->
+    <RuntimeIdentifier Condition="$([MSBuild]::IsOSPlatform('Windows')) and $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) == 'Arm64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../CrissCross.WinUI.UI/CrissCross.WinUI.UI.csproj" />
+    <Using Include="ReactiveUI.Binding" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

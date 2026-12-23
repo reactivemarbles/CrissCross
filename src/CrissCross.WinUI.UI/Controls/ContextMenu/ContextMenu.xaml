@@ -1,0 +1,41 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <Style x:Key="UiContextMenu" TargetType="MenuFlyoutPresenter">
+    <Setter Property="Foreground" Value="{ThemeResource ContextMenuForeground}" />
+    <Setter Property="Background" Value="{ThemeResource ContextMenuBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ContextMenuBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="MinWidth" Value="140" />
+    <Setter Property="Padding" Value="0,3" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuFlyoutPresenter">
+          <Border
+            x:Name="Border"
+            Background="{TemplateBinding Background}"
+            BackgroundSizing="InnerBorderEdge"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <ScrollViewer
+              x:Name="MenuFlyoutPresenterScrollViewer"
+              MinWidth="{Binding TemplateSettings.FlyoutContentMinWidth, RelativeSource={RelativeSource TemplatedParent}}"
+              Margin="{TemplateBinding Padding}"
+              AutomationProperties.AccessibilityView="Raw"
+              Style="{StaticResource UiMenuItemScrollViewer}"
+            >
+              <ItemsPresenter />
+            </ScrollViewer>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource UiContextMenu}" TargetType="MenuFlyoutPresenter" />
+</ResourceDictionary>

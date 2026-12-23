@@ -129,17 +129,22 @@ public sealed class TrackedTypeGeneratorTests
         await Assert.That(files).IsEqualTo(NoFiles);
     }
 
-    /// <summary>Checks a type marked with the System.Reactive package's attributes registers with that package's library.</summary>
+    /// <summary>Checks a type marked with another package's attributes registers with the library that the package uses.</summary>
+    /// <param name="library">The namespace of the package.</param>
+    /// <param name="registry">The registry of its library.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task ReactiveAttributes_UseTheReactiveRegistry()
+    [Arguments("CrissCross.Reactive.WPF.UI", "global::CrissCross.Reactive.TrackedTypeRegistry.Register(")]
+    [Arguments("CrissCross.WinUI.UI", "global::CrissCross.TrackedTypeRegistry.Register(")]
+    [Arguments("CrissCross.Reactive.WinUI.UI", "global::CrissCross.Reactive.TrackedTypeRegistry.Register(")]
+    public async Task OtherPackageAttributes_UseTheRegistryOfTheirLibrary(string library, string registry)
     {
-        var source = (Attributes + Settings).Replace("CrissCross.WPF.UI", "CrissCross.Reactive.WPF.UI", StringComparison.Ordinal);
+        var source = (Attributes + Settings).Replace("CrissCross.WPF.UI", library, StringComparison.Ordinal);
         var driver = CreateDriver(LanguageVersion.Latest).RunGenerators(Compile(source, LanguageVersion.Latest));
 
         var text = driver.GetRunResult().GeneratedTrees[0].ToString();
 
-        await Assert.That(text).Contains("global::CrissCross.Reactive.TrackedTypeRegistry.Register(");
+        await Assert.That(text).Contains(registry);
     }
 
     /// <summary>Checks a setting whose name is a keyword gives code that compiles without warnings.</summary>

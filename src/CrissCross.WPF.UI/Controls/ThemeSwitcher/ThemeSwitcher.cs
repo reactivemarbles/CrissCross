@@ -149,6 +149,24 @@ public class ThemeSwitcher : Control
         ThemeChangedCommand.Execute(selectedChoice);
     }
 
+    /// <summary>Reads a theme choice from an enum value or its text form.</summary>
+    /// <param name="value">The request to interpret. Text is matched without regard to letter case.</param>
+    /// <returns>The parsed choice, or the system choice for unknown text or an unknown number.</returns>
+    internal static ThemeChoice ParseChoice(object? value)
+    {
+        if (value is ThemeChoice choice)
+        {
+            return choice;
+        }
+
+        return Enum.TryParse(
+            Convert.ToString(value, CultureInfo.InvariantCulture),
+            ignoreCase: true,
+            out ThemeChoice parsed) && parsed is >= ThemeChoice.System and <= ThemeChoice.HighContrast
+            ? parsed
+            : ThemeChoice.System;
+    }
+
     /// <summary>Rebuilds the preference snapshot when any of its inputs changes.</summary>
     /// <param name="dependencyObject">The theme switcher that received the change.</param>
     /// <param name="_">Unused event arguments required by the dependency property callback.</param>
@@ -160,24 +178,6 @@ public class ThemeSwitcher : Control
         }
 
         switcher.SetCurrentValue(CurrentStateProperty, switcher.CreateState());
-    }
-
-    /// <summary>Reads a theme choice from an enum value or its text form.</summary>
-    /// <param name="value">The request to interpret. Text is matched without regard to letter case.</param>
-    /// <returns>The parsed choice, or the system choice if parsing fails.</returns>
-    private static ThemeChoice ParseChoice(object? value)
-    {
-        if (value is ThemeChoice choice)
-        {
-            return choice;
-        }
-
-        return Enum.TryParse(
-            Convert.ToString(value, CultureInfo.InvariantCulture),
-            ignoreCase: true,
-            out ThemeChoice parsed)
-            ? parsed
-            : ThemeChoice.System;
     }
 
     /// <summary>Applies the system theme or the resolved explicit choice through the theme service.</summary>

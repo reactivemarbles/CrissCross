@@ -16,11 +16,13 @@ namespace CrissCross.SourceGenerators;
 [Generator(LanguageNames.CSharp)]
 public sealed class TrackedTypeGenerator : IIncrementalGenerator
 {
-    /// <summary>The namespaces that hold the attributes, for the plain and the System.Reactive packages.</summary>
+    /// <summary>The namespaces that hold the attributes, for the plain and the System.Reactive packages of each UI framework.</summary>
     private static readonly string[] AttributeNamespaces =
     [
         "CrissCross.WPF.UI.Configuration.Attributes",
         "CrissCross.Reactive.WPF.UI.Configuration.Attributes",
+        "CrissCross.WinUI.UI.Configuration.Attributes",
+        "CrissCross.Reactive.WinUI.UI.Configuration.Attributes",
     ];
 
     /// <summary>Gets the name of the tracked model step, for cache tests.</summary>

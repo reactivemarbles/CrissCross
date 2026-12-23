@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -122,14 +123,10 @@ public class JsonFileStore(string storeFolderPath) : IStore
             foreach (var kvp in values)
             {
                 writer.WriteStartObject();
-                if (kvp.Value is not null)
-                {
-                    writer.WriteString(nameof(Type), kvp.Value.GetType().AssemblyQualifiedName);
-                }
-                else
-                {
-                    writer.WriteString(nameof(Type), string.Empty);
-                }
+
+                // the shared addresses, such as the loopback one, have a private type that has no converter
+                var type = kvp.Value is IPAddress ? typeof(IPAddress) : kvp.Value?.GetType();
+                writer.WriteString(nameof(Type), type?.AssemblyQualifiedName ?? string.Empty);
 
                 writer.WriteString("Name", kvp.Key);
                 writer.WritePropertyName("Value");
@@ -139,7 +136,7 @@ public class JsonFileStore(string storeFolderPath) : IStore
                 }
                 else
                 {
-                    JsonSerializer.Serialize(writer, kvp.Value, kvp.Value.GetType(), SerializerOptions);
+                    JsonSerializer.Serialize(writer, kvp.Value, type!, SerializerOptions);
                 }
 
                 writer.WriteEndObject();
@@ -156,6 +153,11 @@ public class JsonFileStore(string storeFolderPath) : IStore
     public IEnumerable<string> ListIds()
     {
         List<string> identifiers = [];
+        if (!Directory.Exists(FolderPath))
+        {
+            return identifiers;
+        }
+
         foreach (var filePath in Directory.GetFiles(FolderPath, "*.json"))
         {
             identifiers.Add(Path.GetFileNameWithoutExtension(filePath));
@@ -166,8 +168,16 @@ public class JsonFileStore(string storeFolderPath) : IStore
 
     /// <summary>Deletes the JSON file for a tracked object.</summary>
     /// <param name="id">The tracked object's ID, used as the file name without the .json extension.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void ClearData(string id) => File.Delete(GetfilePath(id));
+    public void ClearData(string id)
+    {
+        var filePath = GetfilePath(id);
+        if (!File.Exists(filePath))
+        {
+            return;
+        }
+
+        File.Delete(filePath);
+    }
 
     /// <summary>Deletes all JSON files in the store folder.</summary>
     public void ClearAll()

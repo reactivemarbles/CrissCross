@@ -1,0 +1,89 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:Chip">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Background" Value="#14000000" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="#22000000" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:Chip">
+          <Border
+            x:Name="ChipBorder"
+            Padding="{TemplateBinding Padding}"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="IconStates">
+                <VisualState x:Name="IconAndContent" />
+                <VisualState x:Name="IconOnly" />
+                <VisualState x:Name="NoIcon">
+                  <VisualState.Setters>
+                    <Setter Target="ChipIcon.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="SelectionStates">
+                <VisualState x:Name="Unselected" />
+                <VisualState x:Name="Selected">
+                  <VisualState.Setters>
+                    <Setter Target="ChipBorder.Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="ChipBorder.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="ChipIcon.Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    <Setter Target="PART_SelectButton.Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    <Setter Target="PART_RemoveButton.Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="RemoveStates">
+                <VisualState x:Name="Removable" />
+                <VisualState x:Name="NotRemovable">
+                  <VisualState.Setters>
+                    <Setter Target="PART_RemoveButton.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <StackPanel Orientation="Horizontal">
+              <ContentPresenter
+                x:Name="ChipIcon"
+                Margin="0,0,6,0"
+                VerticalAlignment="Center"
+                Content="{TemplateBinding Icon}"
+                Foreground="{TemplateBinding Foreground}"
+              />
+              <Button
+                x:Name="PART_SelectButton"
+                Padding="0"
+                Background="Transparent"
+                BorderThickness="0"
+                CommandParameter="{TemplateBinding Model}"
+                Content="{TemplateBinding Text}"
+                Foreground="{TemplateBinding Foreground}"
+              />
+              <Button
+                x:Name="PART_RemoveButton"
+                MinWidth="24"
+                Margin="6,0,0,0"
+                CommandParameter="{TemplateBinding Model}"
+                Content="×"
+                Foreground="{TemplateBinding Foreground}"
+              />
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

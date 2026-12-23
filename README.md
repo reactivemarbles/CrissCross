@@ -142,6 +142,7 @@ The [examples folder](https://github.com/reactiveui/CrissCross/tree/main/src/exa
 | [CrissCross.WPF](https://www.nuget.org/packages/CrissCross.WPF/) | Navigation window and host for WPF. |
 | [CrissCross.WinForms](https://www.nuget.org/packages/CrissCross.WinForms/) | Navigation form and host for WinForms. |
 | [CrissCross.WinUI](https://github.com/reactiveui/CrissCross/blob/main/docs/UsageGuide.md#crisscrosswinui) | Navigation window, shell and host for WinUI 3. Not on NuGet yet. |
+| [CrissCross.WinUI.UI](https://github.com/reactiveui/CrissCross/blob/main/docs/UsageGuide.md#crisscrosswinuiui) | Themed controls for WinUI 3. Not on NuGet yet. |
 | [CrissCross.Avalonia](https://www.nuget.org/packages/CrissCross.Avalonia/) | Navigation window and host for Avalonia. |
 | [CrissCross.MAUI](https://www.nuget.org/packages/CrissCross.MAUI/) | Navigation host for MAUI Shell. |
 | [CrissCross.WPF.UI](https://www.nuget.org/packages/CrissCross.WPF.UI/), [CrissCross.Avalonia.UI](https://www.nuget.org/packages/CrissCross.Avalonia.UI/), [CrissCross.Maui.UI](https://www.nuget.org/packages/CrissCross.Maui.UI/) | Themed controls. |

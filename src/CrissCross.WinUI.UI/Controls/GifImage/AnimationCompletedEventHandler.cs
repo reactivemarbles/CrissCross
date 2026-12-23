@@ -1,0 +1,14 @@
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI.UI.Controls;
+#else
+namespace CrissCross.WinUI.UI.Controls;
+#endif
+
+/// <summary>Handles the event raised when GIF playback reaches its repeat limit.</summary>
+/// <param name="d">The object receiving the completion event.</param>
+/// <param name="e">The event data that identifies the source image.</param>
+public delegate void AnimationCompletedEventHandler(DependencyObject d, AnimationCompletedEventArgs e);

@@ -1,0 +1,74 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:Stepper">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ItemTemplate">
+      <Setter.Value>
+        <DataTemplate>
+          <Button
+            controls:ItemCommand.CommandName="JumpToStepCommand"
+            MinWidth="96"
+            Margin="0,0,8,8"
+            HorizontalContentAlignment="Left"
+            CommandParameter="{Binding}"
+          >
+            <StackPanel>
+              <TextBlock FontWeight="SemiBold" Text="{Binding DisplayTitle}" />
+              <TextBlock FontSize="11" Opacity="0.68" Text="{Binding Status, Converter={StaticResource ObjectToStringConverter}}" />
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <controls:WrapPanel />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:Stepper">
+          <StackPanel>
+            <TextBlock Margin="0,0,0,8" Opacity="0.72" Text="{Binding State.ProgressText, RelativeSource={RelativeSource TemplatedParent}}" />
+            <ItemsPresenter />
+            <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+              <Button
+                MinWidth="72"
+                Margin="0,0,8,0"
+                Command="{Binding PreviousStepCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                Content="Previous"
+                IsEnabled="{Binding State.CanGoPrevious, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+              />
+              <Button
+                MinWidth="72"
+                Margin="0,0,8,0"
+                Command="{Binding NextStepCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                Content="Next"
+                IsEnabled="{Binding State.CanGoNext, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+              />
+              <Button
+                MinWidth="72"
+                Margin="0,0,8,0"
+                Command="{TemplateBinding FinishCommand}"
+                Content="Finish"
+                IsEnabled="{Binding State.CanFinish, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+              />
+              <Button
+                MinWidth="72"
+                Margin="0"
+                Command="{TemplateBinding CancelCommand}"
+                Content="Cancel"
+              />
+            </StackPanel>
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

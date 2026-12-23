@@ -1,0 +1,436 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:behaviors="using:CrissCross.WinUI.UI.Behaviors"
+  xmlns:converters="using:CrissCross.WinUI.UI.Converters"
+  xmlns:pickers="using:CrissCross.WinUI.UI"
+  xmlns:sliders="using:CrissCross.WinUI.UI.UIExtensions"
+>
+  <converters:ColorComponentToTextConverter x:Key="HueChannelConverter" Format="F1" Maximum="360" />
+  <converters:ColorComponentToTextConverter x:Key="HundredChannelConverter" Format="F1" Maximum="100" />
+  <converters:ColorComponentToTextConverter x:Key="TwoFiftyFiveChannelConverter" Format="F0" Maximum="255" />
+
+  <Style x:Key="DefaultColorSlidersStyle" TargetType="pickers:ColorSliders">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="TabNavigation" Value="Local" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="pickers:ColorSliders">
+          <Grid>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="ColorModelStates">
+                <VisualState x:Name="Rgb" />
+                <VisualState x:Name="Hsv">
+                  <VisualState.Setters>
+                    <Setter Target="RgbSliders.Visibility" Value="Collapsed" />
+                    <Setter Target="HsvSliders.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Hsl">
+                  <VisualState.Setters>
+                    <Setter Target="RgbSliders.Visibility" Value="Collapsed" />
+                    <Setter Target="HslSliders.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="AlphaStates">
+                <VisualState x:Name="AlphaVisible" />
+                <VisualState x:Name="AlphaHidden">
+                  <VisualState.Setters>
+                    <Setter Target="AlphaSliders.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <SelectorBar x:Name="PART_Selector" HorizontalAlignment="Right">
+              <SelectorBarItem Text="RGB" />
+              <SelectorBarItem Text="HSV" />
+              <SelectorBarItem Text="HSL" />
+            </SelectorBar>
+            <StackPanel Grid.Row="1" Margin="0,10,0,10">
+              <Grid x:Name="RgbSliders">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="18" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="55" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock
+                  Grid.Row="0"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="R"
+                />
+                <sliders:RgbColorSlider
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Red"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="255"
+                  Minimum="0"
+                  SliderArgbType="R"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="1"
+                  Value="{Binding Color.RGB_R, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="0"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Red"
+                  TabIndex="5"
+                  Text="{Binding Color.RGB_R, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource TwoFiftyFiveChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+
+                <TextBlock
+                  Grid.Row="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="G"
+                />
+                <sliders:RgbColorSlider
+                  Grid.Row="1"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Green"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="255"
+                  Minimum="0"
+                  SliderArgbType="G"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="2"
+                  Value="{Binding Color.RGB_G, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="1"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Green"
+                  TabIndex="6"
+                  Text="{Binding Color.RGB_G, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource TwoFiftyFiveChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+
+                <TextBlock
+                  Grid.Row="2"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="B"
+                />
+                <sliders:RgbColorSlider
+                  Grid.Row="2"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Blue"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="255"
+                  Minimum="0"
+                  SliderArgbType="B"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="3"
+                  Value="{Binding Color.RGB_B, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="2"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Blue"
+                  TabIndex="7"
+                  Text="{Binding Color.RGB_B, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource TwoFiftyFiveChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+              </Grid>
+
+              <Grid x:Name="HsvSliders" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="18" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="55" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock
+                  Grid.Row="0"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="H"
+                />
+                <sliders:HsvColorSlider
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Hue"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="360"
+                  Minimum="0"
+                  SliderHsvType="H"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="1"
+                  Value="{Binding Color.HSV_H, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="0"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Hue"
+                  TabIndex="5"
+                  Text="{Binding Color.HSV_H, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource HueChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+
+                <TextBlock
+                  Grid.Row="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="S"
+                />
+                <sliders:HsvColorSlider
+                  Grid.Row="1"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Saturation"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="100"
+                  Minimum="0"
+                  SliderHsvType="S"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="2"
+                  Value="{Binding Color.HSV_S, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="1"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Saturation"
+                  TabIndex="6"
+                  Text="{Binding Color.HSV_S, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource HundredChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+
+                <TextBlock
+                  Grid.Row="2"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="V"
+                />
+                <sliders:HsvColorSlider
+                  Grid.Row="2"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Value"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="100"
+                  Minimum="0"
+                  SliderHsvType="V"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="3"
+                  Value="{Binding Color.HSV_V, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="2"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Value"
+                  TabIndex="7"
+                  Text="{Binding Color.HSV_V, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource HundredChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+              </Grid>
+
+              <Grid x:Name="HslSliders" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="18" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="55" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock
+                  Grid.Row="0"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="H"
+                />
+                <sliders:HslColorSlider
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Hue"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="360"
+                  Minimum="0"
+                  SliderHslType="H"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="1"
+                  Value="{Binding Color.HSL_H, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="0"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Hue"
+                  TabIndex="5"
+                  Text="{Binding Color.HSL_H, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource HueChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+
+                <TextBlock
+                  Grid.Row="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="S"
+                />
+                <sliders:HslColorSlider
+                  Grid.Row="1"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Saturation"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="100"
+                  Minimum="0"
+                  SliderHslType="S"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="2"
+                  Value="{Binding Color.HSL_S, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="1"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Saturation"
+                  TabIndex="6"
+                  Text="{Binding Color.HSL_S, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource HundredChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+
+                <TextBlock
+                  Grid.Row="2"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="L"
+                />
+                <sliders:HslColorSlider
+                  Grid.Row="2"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Lightness"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="100"
+                  Minimum="0"
+                  SliderHslType="L"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="3"
+                  Value="{Binding Color.HSL_L, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="2"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Lightness"
+                  TabIndex="7"
+                  Text="{Binding Color.HSL_L, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource HundredChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+              </Grid>
+
+              <Grid x:Name="AlphaSliders">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="18" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="55" />
+                </Grid.ColumnDefinitions>
+                <pickers:TransparencyPattern Grid.Column="1" Height="12" CornerRadius="5" />
+                <TextBlock
+                  Grid.Row="0"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                  Text="A"
+                />
+                <sliders:RgbColorSlider
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Height="12"
+                  AutomationProperties.Name="Opacity"
+                  CurrentColorState="{TemplateBinding ColorState}"
+                  Maximum="255"
+                  Minimum="0"
+                  SliderArgbType="A"
+                  SmallChangeBindable="{TemplateBinding SmallChange}"
+                  TabIndex="4"
+                  Value="{Binding Color.A, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+                <TextBox
+                  Grid.Row="0"
+                  Grid.Column="2"
+                  AutomationProperties.Name="Opacity"
+                  TabIndex="8"
+                  Text="{Binding Color.A, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource TwoFiftyFiveChannelConverter}}"
+                  TextAlignment="Center"
+                >
+                  <behaviors:TextBoxFocusBehavior.Behavior>
+                    <behaviors:TextBoxFocusBehavior />
+                  </behaviors:TextBoxFocusBehavior.Behavior>
+                </TextBox>
+              </Grid>
+            </StackPanel>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultColorSlidersStyle}" TargetType="pickers:ColorSliders" />
+</ResourceDictionary>

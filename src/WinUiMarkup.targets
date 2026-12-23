@@ -1,0 +1,186 @@
+<Project>
+  <!-- Shared by CrissCross.WinUI.UI and its System.Reactive variant. It adds the files that both packages take from
+       CrissCross.WPF.UI, and merges the control markup in one dictionary. WinUI resolves a StaticResource reliably only
+       inside its own file, so separate dictionaries could not use each other's styles. -->
+  <PropertyGroup>
+    <WpfUiSource>$(MSBuildThisFileDirectory)CrissCross.WPF.UI\</WpfUiSource>
+    <WinUiUiSource>$(MSBuildThisFileDirectory)CrissCross.WinUI.UI\</WinUiUiSource>
+    <WinUiNamespace>CrissCross.WinUI.UI</WinUiNamespace>
+    <WinUiNamespace Condition="$(DefineConstants.Contains('REACTIVE_SHIM'))">CrissCross.Reactive.WinUI.UI</WinUiNamespace>
+    <WinUiCoreNamespace>$(WinUiNamespace.Substring(0, $([MSBuild]::Subtract($(WinUiNamespace.Length), 3))))</WinUiCoreNamespace>
+  </PropertyGroup>
+
+  <!-- The symbol catalogs, fonts and app bar icons are the WPF ones, so both packages always offer the same set. -->
+  <ItemGroup>
+    <AdditionalFiles Include="$(WpfUiSource)Controls\Symbols\*.symbols" Link="Controls\Symbols\%(Filename)%(Extension)" />
+    <Compile Include="$(WpfUiSource)Controls\AppBarButton\AppBarIcons.cs" Link="Controls\AppBarButton\AppBarIcons.cs" />
+    <Content Include="$(WpfUiSource)Resources\Fonts\*.ttf" Link="Resources\Fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(WpfUiSource)Controls\Gauges\RedCross.png" Link="Controls\Gauges\RedCross.png" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="$(WpfUiSource)Controls\AppBarButton\Assets\AppBar\*.xaml"
+                      LogicalName="$(WinUiNamespace).Controls.AppBarButton.Assets.AppBar.%(Filename)%(Extension)"
+                      WithCulture="false" />
+    <EmbeddedResource Include="$(WpfUiSource)Controls\AppBarButton\Assets\svg\*.svg"
+                      LogicalName="$(WinUiNamespace).Controls.AppBarButton.Assets.svg.%(Filename)%(Extension)"
+                      WithCulture="false" />
+    <EmbeddedResource Include="$(WpfUiSource)Controls\PersonPicture\Strings\*.resx"
+                      Link="Controls\PersonPicture\Strings\%(Filename)%(Extension)"
+                      LogicalName="$(AssemblyName).Controls.PersonPicture.Strings.%(Filename).resources" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <WinUiMarkup Include="$(WinUiUiSource)Resources\*.xaml;$(WinUiUiSource)Controls\**\*.xaml" />
+    <Page Remove="@(Page)" />
+    <Page Include="$(WinUiUiSource)Resources\Theme\*.xaml" Link="Resources\Theme\%(Filename)%(Extension)" />
+    <Page Include="$(IntermediateOutputPath)WinUiMarkup\Themes\Generic.xaml" Link="Themes\Generic.xaml" />
+  </ItemGroup>
+
+  <UsingTask TaskName="MergeWinUiMarkupTask"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <SourceFiles ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutputFile ParameterType="System.String" Required="true" />
+      <AssemblyName ParameterType="System.String" Required="true" />
+      <UiNamespace ParameterType="System.String" Required="true" />
+      <CoreNamespace ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Using Namespace="System.Xml.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        const string root = "ms-appx:///CrissCross.WinUI.UI/";
+        XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var reference = new Regex(@"\{StaticResource\s+(?:ResourceKey=)?([^\s}]+)\s*\}");
+        var files = SourceFiles.Select(item => item.ItemSpec).OrderBy(path => path, StringComparer.Ordinal).ToList();
+        var roots = new Dictionary<string, XElement>();
+        var owners = new Dictionary<string, string>();
+        var prefixes = new Dictionary<string, string>();
+        foreach (var file in files)
+        {
+            XElement content;
+            try
+            {
+                content = XDocument.Parse(File.ReadAllText(file)).Root;
+            }
+            catch (System.Xml.XmlException exception)
+            {
+                Log.LogError(null, null, null, file, exception.LineNumber, exception.LinePosition, 0, 0, exception.Message);
+                continue;
+            }
+
+            roots[file] = content;
+            foreach (var attribute in content.Attributes().Where(attribute => attribute.IsNamespaceDeclaration))
+            {
+                var prefix = attribute.Name.LocalName;
+                string known;
+                if (prefixes.TryGetValue(prefix, out known) && known != attribute.Value)
+                {
+                    Log.LogError(null, null, null, file, 0, 0, 0, 0, "Prefix '" + prefix + "' stands for another namespace in a different file.");
+                }
+
+                prefixes[prefix] = attribute.Value;
+            }
+
+            foreach (var resource in content.Elements())
+            {
+                var keyAttribute = resource.Attribute(x + "Key") ?? resource.Attribute("TargetType");
+                var key = keyAttribute == null ? null : keyAttribute.Value;
+                if (key == null)
+                {
+                    Log.LogError(null, null, null, file, 0, 0, 0, 0, "<" + resource.Name.LocalName + "> has no key. A control dictionary holds keyed resources and styles only.");
+                    continue;
+                }
+
+                string owner;
+                if (owners.TryGetValue(key, out owner))
+                {
+                    Log.LogError(null, null, null, file, 0, 0, 0, 0, "Resource '" + key + "' is also in " + owner + ".");
+                }
+
+                owners[key] = file;
+            }
+        }
+
+        // A StaticResource must follow the resource it names, so each file goes after the files it uses.
+        var ordered = new List<string>();
+        var visiting = new HashSet<string>();
+        Action<string> visit = null;
+        visit = file =>
+        {
+            if (ordered.Contains(file))
+            {
+                return;
+            }
+
+            if (!visiting.Add(file))
+            {
+                Log.LogError(null, null, null, file, 0, 0, 0, 0, "The control dictionaries use each other's static resources in a circle.");
+                return;
+            }
+
+            foreach (Match match in reference.Matches(roots[file].ToString()))
+            {
+                string owner;
+                if (owners.TryGetValue(match.Groups[1].Value, out owner) && owner != file)
+                {
+                    visit(owner);
+                }
+            }
+
+            ordered.Add(file);
+        };
+        foreach (var file in files.Where(roots.ContainsKey))
+        {
+            visit(file);
+        }
+
+        var merged = new XElement(xaml + "ResourceDictionary");
+        foreach (var prefix in prefixes.Where(prefix => prefix.Key != "xmlns"))
+        {
+            merged.Add(new XAttribute(XNamespace.Xmlns + prefix.Key, prefix.Value));
+        }
+
+        var themes = new XElement(xaml + "ResourceDictionary.ThemeDictionaries");
+        foreach (var theme in new[] { new[] { "Default", "Dark" }, new[] { "Light", "Light" }, new[] { "HighContrast", "HCBlack" } })
+        {
+            themes.Add(new XElement(
+                xaml + "ResourceDictionary",
+                new XAttribute(x + "Key", theme[0]),
+                new XAttribute("Source", root + "Resources/Theme/" + theme[1] + ".xaml")));
+        }
+
+        merged.Add(themes);
+        foreach (var file in ordered)
+        {
+            merged.Add(new XComment(" " + Path.GetFileName(file) + " "));
+            merged.Add(roots[file].Elements());
+        }
+
+        var text = new XDocument(merged).ToString()
+            .Replace(root, "ms-appx:///" + AssemblyName + "/")
+            .Replace("using:CrissCross.WinUI.UI", "using:" + UiNamespace)
+            .Replace("using:CrissCross.WinUI", "using:" + CoreNamespace);
+        Directory.CreateDirectory(Path.GetDirectoryName(OutputFile));
+        File.WriteAllText(OutputFile, text, new UTF8Encoding(false));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="MergeWinUiMarkup"
+          BeforeTargets="PrepareForBuild;MarkupCompilePass1;CoreCompile"
+          Condition="'$(TargetFramework)' != ''"
+          Inputs="@(WinUiMarkup);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)WinUiMarkup\Themes\Generic.xaml">
+    <MergeWinUiMarkupTask SourceFiles="@(WinUiMarkup)"
+                          OutputFile="$(IntermediateOutputPath)WinUiMarkup\Themes\Generic.xaml"
+                          AssemblyName="$(AssemblyName)"
+                          UiNamespace="$(WinUiNamespace)"
+                          CoreNamespace="$(WinUiCoreNamespace)" />
+  </Target>
+</Project>

@@ -11,13 +11,14 @@ View model navigation, themed controls and live charts for ReactiveUI apps on WP
 | `src/CrissCross.slnx` | The only solution. Run every `dotnet` command from `src/`. |
 | `src/CrissCross` | Platform-neutral core: navigation, `RxObject` and the shared state models. No UI framework types. |
 | `src/CrissCross.WPF`, `.WinForms`, `.WinUI`, `.Avalonia`, `.MAUI` | Navigation hosts and windows for each UI framework. |
-| `src/CrissCross.WPF.UI`, `.Avalonia.UI`, `.Maui.UI` | Themed controls. |
+| `src/CrissCross.WPF.UI`, `.WinUI.UI`, `.Avalonia.UI`, `.Maui.UI` | Themed controls. |
+| `src/WinUiMarkup.targets` | Merges the XAML in `CrissCross.WinUI.UI` into the `Themes/Generic.xaml` of each WinUI package. Add styles as `Controls/<Name>/<Name>.xaml`; never write a `Generic.xaml` by hand. |
 | `src/CrissCross.Plot.Core` | Plotting engine. Namespace `CrissCross.Plot`. |
 | `src/CrissCross.Plot.Shared` | Shared project that the WPF, Avalonia and MAUI chart packages compile in. It selects a namespace with `PLOT_AVALONIA` and `PLOT_MAUI`. |
 | `src/*.Reactive` | `System.Reactive` variants. They link the source of their sibling and define `REACTIVE_SHIM` and `REACTIVELIST_REACTIVE`; every edit must compile in both modes. |
 | `src/Polyfills` | .NET Framework polyfills, wired by `Polyfills.props`. |
-| `src/CrissCross.SourceGenerators` | Source generators that replace reflection: named color tables in `CrissCross.Plot.Core`, and settings accessors in users' projects. It ships inside the `CrissCross.WPF.UI` packages, and builds against the oldest compiler that can use them. |
-| `src/CrissCross.WPF.UI.SymbolGenerator` | Source generator for the WPF symbol fonts. |
+| `src/CrissCross.SourceGenerators` | Source generators that replace reflection: named color tables in `CrissCross.Plot.Core`, and settings accessors in users' projects. It ships inside the `CrissCross.WPF.UI` and `CrissCross.WinUI.UI` packages, and builds against the oldest compiler that can use them. |
+| `src/CrissCross.WPF.UI.SymbolGenerator` | Source generator for the WPF and WinUI symbol fonts. |
 | `src/tests` | TUnit test projects on Microsoft Testing Platform. |
 | `src/benchmarks` | BenchmarkDotNet suites. |
 | `src/examples` | Sample apps and galleries. Not shipped, excluded from coverage. |

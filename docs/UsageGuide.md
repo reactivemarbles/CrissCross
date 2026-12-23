@@ -24,6 +24,8 @@ Choose a library or package by platform and feature:
 | `CrissCross.WinForms.Reactive` | The complete `CrissCross.WinForms` API compiled against Reactive WinForms dependencies. |
 | `CrissCross.WinUI` | WinUI 3 routed view host, navigation window and shell, and WebView2 overlay. |
 | `CrissCross.WinUI.Reactive` | The same WinUI host and controls compiled from shared source against System.Reactive dependencies. |
+| `CrissCross.WinUI.UI` | WinUI 3 themed controls, Fluent-style shell services, themes and resource dictionaries. |
+| `CrissCross.WinUI.UI.Reactive` | The complete `CrissCross.WinUI.UI` API compiled against the Reactive dependency family. |
 | `CrissCross.WPF` | WPF navigation windows, routed view hosts, WebView navigation host, single-instance helper, and WPF integration. |
 | `CrissCross.WPF.Reactive` | The complete `CrissCross.WPF` API compiled against Reactive WPF dependencies. |
 | `CrissCross.WPF.Plot` | WPF live charting using `CrissCross.Plot.Core`, reactive plot binding, plot adapters, and plot view models. |
@@ -46,6 +48,7 @@ Choose a library or package by platform and feature:
 | `CrissCross.Maui.UI`, `CrissCross.Maui.UI.Reactive` | The same .NET 10 and 11 MAUI target family as `CrissCross.MAUI`. |
 | `CrissCross.WinForms`, `CrissCross.WinForms.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
 | `CrissCross.WinUI`, `CrissCross.WinUI.Reactive` | `net10.0-windows10.0.19041.0` and `net11.0-windows10.0.19041.0`. |
+| `CrissCross.WinUI.UI`, `CrissCross.WinUI.UI.Reactive` | `net10.0-windows10.0.19041.0` and `net11.0-windows10.0.19041.0`. |
 | `CrissCross.WPF`, `CrissCross.WPF.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
 | `CrissCross.WPF.Plot`, `CrissCross.WPF.Plot.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. Modern .NET targets require Windows 10 version 19041 or newer. |
 | `CrissCross.WPF.UI`, `CrissCross.WPF.UI.Reactive` | `net47`, `net471`, `net472`, `net48`, `net481`, `net10.0-windows`, `net11.0-windows`, `net10.0-windows10.0.19041.0`, and `net11.0-windows10.0.19041.0`. |
@@ -98,6 +101,7 @@ dotnet add package CrissCross.MAUI
 dotnet add package CrissCross.Maui.Plot
 dotnet add package CrissCross.WinForms
 dotnet add package CrissCross.WinUI
+dotnet add package CrissCross.WinUI.UI
 ```
 
 Reactive package family:
@@ -115,6 +119,7 @@ dotnet add package CrissCross.MAUI.Reactive
 dotnet add package CrissCross.Maui.Plot.Reactive
 dotnet add package CrissCross.WinForms.Reactive
 dotnet add package CrissCross.WinUI.Reactive
+dotnet add package CrissCross.WinUI.UI.Reactive
 ```
 
 The public type/member surface, XAML controls, startup sequence, navigation contracts, and behavior are shared because each `.Reactive` project links the standard project source. Use the namespace and XAML assembly for the selected family:
@@ -133,6 +138,7 @@ The public type/member surface, XAML controls, startup sequence, navigation cont
 | `CrissCross.Maui.UI` | `CrissCross.Reactive.Maui.UI` |
 | `CrissCross.WinForms` | `CrissCross.Reactive.WinForms` |
 | `CrissCross.WinUI` | `CrissCross.Reactive.WinUI` |
+| `CrissCross.WinUI.UI` | `CrissCross.Reactive.WinUI.UI` |
 
 `CrissCross.WPF.WebView2.Reactive` also exposes its linked control source under `CrissCross.Reactive.WPF`. Substitute these namespaces and the `.Reactive` assembly name in the examples below when using the Reactive package family.
 
@@ -1229,6 +1235,67 @@ var picker = new StandardColorPicker
 picker.ColorChanged += (_, _) => Trace.WriteLine(picker.SelectedColor);
 ```
 
+## CrissCross.WinUI.UI
+
+`CrissCross.WinUI.UI` is the WinUI 3 version of `CrissCross.WPF.UI`. It has the same controls, themes, services and theme managers, under the same names. The package builds on `CrissCross.WinUI`.
+
+### WinUI UI App Resources
+
+WinUI maps XAML prefixes to namespaces, so use `using:` prefixes. Load the WinUI resources first, then the themes and the controls:
+
+```xml
+<Application
+    x:Class="Example.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:markup="using:CrissCross.WinUI.UI.Markup">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <markup:ThemesDictionary Theme="Dark" />
+                <markup:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+```
+
+Use these prefixes in pages:
+
+| Prefix | Contents |
+| --- | --- |
+| `xmlns:ui="using:CrissCross.WinUI.UI.Controls"` | The controls. |
+| `xmlns:pickers="using:CrissCross.WinUI.UI"` | The color pickers and their sliders. |
+| `xmlns:markup="using:CrissCross.WinUI.UI.Markup"` | `ControlsDictionary` and `ThemesDictionary`. |
+
+For a System.Reactive app, reference `CrissCross.WinUI.UI.Reactive` and use `CrissCross.Reactive.WinUI.UI` in place of `CrissCross.WinUI.UI`.
+
+The [services](#services), [host builder set-up](#host-builder-setup) and [saved settings](#saved-settings) work as they do in WPF. Replace the `CrissCross.WPF.UI` namespace with `CrissCross.WinUI.UI`.
+
+### Differences From WPF UI
+
+WinUI seals some of the types that the WPF controls derive from, and has no counterpart for others.
+
+| Control | On WinUI |
+| --- | --- |
+| `TextBlock`, `PasswordBox`, `Border`, `Image` | Controls that contain the native element. They do not derive from it. |
+| `RichTextBox` | Uses the `RichEditBox` document. |
+| `BBCodeBlock`, `CheckBoxModern` | Have no `CommandTarget`. |
+| `Menu`, `ContextMenu`, `ToolBar` | Derive from `MenuBar`, `MenuFlyout` and `CommandBar`. There is no `ToolBarTray`. |
+| `Calendar` | Uses `CalendarView`, so it has no `DisplayDate` or `BlackoutDates`. |
+| `DatePicker`, `TimePicker` | Open the native flyouts. |
+| `DataGrid` | Uses the grid of the Windows Community Toolkit. |
+| `VirtualizingItemsControl` and the virtualizing panels | Use `ItemsRepeater`. They have no grouping, and `ItemContainerStyle`, `DisplayMemberPath` and `ItemsPanel` have no effect. |
+| `ProgressBar` | Has no vertical orientation. |
+| `ModernWindow` | Uses the native caption buttons and resize borders. |
+| `MessageBox` | Has no `WindowStartupLocation`. |
+| `ContentDialog` | Uses the native `ContentDialogButton`. `DialogWidth` and `DialogHeight` are read-only. |
+| `Frame` extensions | The `DataContext` of the page is `ContentDataContext`, because the native `Frame` has its own `DataContext`. |
+| Routed events | Are ordinary .NET events. |
+
+Trimmed apps must register their pages with an `IPageService`, because `NavigationView` cannot create a trimmed page by its type.
+
 ## CrissCross.Avalonia.UI
 
 `CrissCross.Avalonia.UI` mirrors the WPF UI package for Avalonia. It provides themed controls, feature controls, services, themes, and resources for Avalonia apps.
@@ -1935,6 +2002,8 @@ CrissCross themes are intentionally shared in concept across WPF, Avalonia, and 
 <ui:ThemeSwitcher CurrentState="{Binding ThemePreference}" />
 ```
 
+The same flow applies to `CrissCross.WinUI.UI`.
+
 ### Avalonia Theme Flow
 
 1. Add Avalonia `FluentTheme`.
@@ -2162,6 +2231,7 @@ Use this checklist when adding or verifying package parity:
 | `CrissCross.MAUI`, `CrissCross.MAUI.Reactive` | `NavigationShell`, routed-host setup, typed and runtime navigation. |
 | `CrissCross.WinForms`, `CrissCross.WinForms.Reactive` | `NavigationForm`, `NavigationForm<TViewModel>`, `ViewModelRoutedViewHost`. |
 | `CrissCross.WPF.UI`, `CrissCross.WPF.UI.Reactive` | WPF controls, themes, services, theme managers, app shell, feature controls, icons, color selection, and resource dictionaries. |
+| `CrissCross.WinUI.UI`, `CrissCross.WinUI.UI.Reactive` | The feature families of `CrissCross.WPF.UI`. |
 | `CrissCross.Avalonia.UI`, `CrissCross.Avalonia.UI.Reactive` | Avalonia controls, themes, services, theme managers, settings store, app shell, feature controls, and resources. |
 | `CrissCross.Maui.UI` (project reference only) | MAUI feature controls, theme resources, and state-model bindings. |
 | `CrissCross.WPF.Plot`, `CrissCross.WPF.Plot.Reactive` | Live chart, reactive plot binding, adapters, sources, plot UI models, and right properties view. |

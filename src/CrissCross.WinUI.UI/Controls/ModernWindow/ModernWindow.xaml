@@ -1,0 +1,316 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+  xmlns:ui="using:CrissCross.WinUI.UI"
+>
+  <Style
+    x:Key="DefaultModernWindowStyle"
+    BasedOn="{StaticResource DefaultWindowStyle}"
+    TargetType="ui:ModernWindowChrome"
+  >
+    <Setter Property="Background" Value="{ThemeResource ApplicationBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource WindowFrameBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:ModernWindowChrome">
+          <Border x:Name="WindowBorder" Background="{TemplateBinding Background}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="ActiveStates">
+                <VisualState x:Name="WindowInactive" />
+                <VisualState x:Name="WindowActive">
+                  <VisualState.Setters>
+                    <Setter Target="ActiveBorder.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="LogoStates">
+                <VisualState x:Name="LogoCollapsed" />
+                <VisualState x:Name="LogoVisible">
+                  <VisualState.Setters>
+                    <Setter Target="PART_Logo.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="TitleStates">
+                <VisualState x:Name="TitleCollapsed" />
+                <VisualState x:Name="TitleVisible">
+                  <VisualState.Setters>
+                    <Setter Target="WindowTitle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="AppBarStates">
+                <VisualState x:Name="AppBarClosed">
+                  <Storyboard>
+                    <DoubleAnimation
+                      Storyboard.TargetName="AppBarTransform"
+                      Storyboard.TargetProperty="Y"
+                      To="88"
+                      Duration="0:0:0.5"
+                    />
+                    <ObjectAnimationUsingKeyFrames
+                      Storyboard.TargetName="BottomAppBar"
+                      Storyboard.TargetProperty="Visibility"
+                    >
+                      <DiscreteObjectKeyFrame KeyTime="0" Value="Visible" />
+                      <DiscreteObjectKeyFrame KeyTime="0:0:0.5" Value="Collapsed" />
+                    </ObjectAnimationUsingKeyFrames>
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="AppBarOpen">
+                  <VisualState.Setters>
+                    <Setter Target="BottomAppBar.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                  <Storyboard>
+                    <DoubleAnimation
+                      Storyboard.TargetName="AppBarTransform"
+                      Storyboard.TargetProperty="Y"
+                      From="88"
+                      To="0"
+                      Duration="0:0:0.5"
+                    >
+                      <DoubleAnimation.EasingFunction>
+                        <BounceEase Bounces="1" Bounciness="5" EasingMode="EaseOut" />
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Grid>
+              <!--  window background content  -->
+              <ContentControl
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch"
+                Content="{TemplateBinding BackgroundContent}"
+                IsTabStop="False"
+              />
+
+              <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                <Grid x:Name="LayoutRoot">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="65" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+
+                  <!--  moves the window  -->
+                  <Border x:Name="PART_DragArea" Grid.Row="0" Background="Transparent" />
+
+                  <!--  status bar  -->
+                  <ItemsControl
+                    Grid.Row="0"
+                    IsHitTestVisible="False"
+                    IsTabStop="False"
+                    ItemsSource="{TemplateBinding StatusBar}"
+                  >
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <Grid VerticalAlignment="Top" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                  <TextBlock
+                    x:Name="WindowTitle"
+                    Grid.Row="0"
+                    Margin="38,2,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    FontSize="10"
+                    Foreground="{TemplateBinding Foreground}"
+                    IsHitTestVisible="False"
+                    Text="{TemplateBinding Title}"
+                    Visibility="Collapsed"
+                  />
+
+                  <!--  logo, moved to the left of the window buttons in code  -->
+                  <Border
+                    x:Name="PART_Logo"
+                    Grid.Row="0"
+                    Width="45"
+                    Height="45"
+                    Margin="0,0,5,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Background="{ThemeResource SystemAccentColorBrush}"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed"
+                  >
+                    <Grid>
+                      <Path
+                        Width="38"
+                        Height="38"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Data="{TemplateBinding LogoData}"
+                        Fill="White"
+                        Stretch="Fill"
+                      />
+                      <Image Source="{TemplateBinding Logo}" />
+                    </Grid>
+                  </Border>
+
+                  <!--  navigation bar  -->
+                  <StackPanel
+                    Grid.Row="0"
+                    Grid.RowSpan="2"
+                    Margin="34,15,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Orientation="Horizontal"
+                    Visibility="{TemplateBinding NavBarVisible}"
+                  >
+                    <controls:AppBarButton
+                      x:Name="BackButton"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top"
+                      AutomationProperties.Name="Back"
+                      Command="{TemplateBinding BrowseBack}"
+                      Content="  "
+                      Icon="Ab_arrow_left"
+                      IconHeight="25"
+                      IconWidth="25"
+                      ToolTipService.ToolTip="back"
+                      Visibility="{TemplateBinding NavBarBackButtonVisible}"
+                    />
+                    <Grid VerticalAlignment="Top" Visibility="{TemplateBinding NavBarLogoVisible}">
+                      <Image Height="40" Source="{TemplateBinding TitleLogo}" />
+                      <Path
+                        Height="40"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Data="{TemplateBinding TitleLogoData}"
+                        Fill="{TemplateBinding Foreground}"
+                        RenderTransformOrigin="0.5,0.5"
+                        Stretch="Uniform"
+                      >
+                        <Path.RenderTransform>
+                          <ScaleTransform ScaleX="1" ScaleY="-1" />
+                        </Path.RenderTransform>
+                      </Path>
+                    </Grid>
+                    <controls:BBCodeBlock
+                      x:Name="MainTitleText"
+                      Margin="{TemplateBinding TitleMargin}"
+                      VerticalAlignment="Top"
+                      FontFamily="{TemplateBinding MainTitleFont}"
+                      FontSize="30"
+                      Foreground="{TemplateBinding Foreground}"
+                      BBCode="{TemplateBinding MainTitle}"
+                    />
+                    <ItemsControl
+                      x:Name="PART_NavBar"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Center"
+                      IsTabStop="False"
+                      ItemsSource="{TemplateBinding NavBar}"
+                    >
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel ui:MarginSetter.Margin="5,0" Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <!--  main menu  -->
+                  <Grid
+                    Grid.Row="1"
+                    MinHeight="43"
+                    Background="{ThemeResource SystemAccentColorBrush}"
+                    Visibility="{TemplateBinding MainMenuVisible}"
+                  >
+                    <ItemsControl
+                      Margin="36,0,16,0"
+                      HorizontalContentAlignment="Center"
+                      IsTabStop="False"
+                      ItemsSource="{TemplateBinding MainMenu}"
+                    />
+                  </Grid>
+
+                  <Grid Grid.Row="2" Margin="0,8,0,0">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ItemsControl Grid.Column="0" IsTabStop="False" ItemsSource="{TemplateBinding NavBarLeft}" />
+                      <ContentControl
+                        x:Name="NavigationFramePresenter"
+                        Grid.Column="1"
+                        Margin="36,0,16,0"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        Content="{TemplateBinding NavigationFrame}"
+                        IsTabStop="False"
+                      />
+                    </Grid>
+
+                    <!--  window foreground content  -->
+                    <ItemsControl IsTabStop="False" ItemsSource="{TemplateBinding ForegroundContent}" />
+
+                    <!--  app bar  -->
+                    <Grid
+                      x:Name="BottomAppBar"
+                      MinHeight="88"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Bottom"
+                      Background="{ThemeResource SystemAccentColorBrush}"
+                      Visibility="Collapsed"
+                    >
+                      <Grid.RenderTransform>
+                        <TranslateTransform x:Name="AppBarTransform" Y="88" />
+                      </Grid.RenderTransform>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ItemsControl
+                        Grid.Column="0"
+                        HorizontalAlignment="Left"
+                        IsTabStop="False"
+                        ItemsSource="{TemplateBinding AppBarLeft}"
+                      >
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel HorizontalAlignment="Left" ui:MarginSetter.Margin="5,0" Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                      </ItemsControl>
+                      <ItemsControl
+                        Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        IsTabStop="False"
+                        ItemsSource="{TemplateBinding AppBarRight}"
+                      >
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel HorizontalAlignment="Right" ui:MarginSetter.Margin="5,0" Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                      </ItemsControl>
+                    </Grid>
+
+                    <ui:MessageBoxAsync />
+                  </Grid>
+                </Grid>
+              </Border>
+              <Border
+                x:Name="ActiveBorder"
+                BorderBrush="{ThemeResource SystemAccentColorBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                IsHitTestVisible="False"
+                Visibility="Collapsed"
+              />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultModernWindowStyle}" TargetType="ui:ModernWindowChrome" />
+</ResourceDictionary>

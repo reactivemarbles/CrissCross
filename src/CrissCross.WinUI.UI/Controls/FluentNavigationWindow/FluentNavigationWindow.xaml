@@ -1,0 +1,127 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+  xmlns:ui="using:CrissCross.WinUI.UI"
+>
+  <Style
+    x:Key="DefaultFluentNavigationWindowStyle"
+    BasedOn="{StaticResource DefaultWindowStyle}"
+    TargetType="controls:FluentNavigationWindowChrome"
+  >
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:FluentNavigationWindowChrome">
+          <controls:ClientAreaBorder
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+          >
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <Border Grid.RowSpan="2" IsHitTestVisible="False" Opacity=".1">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,0.1">
+                    <GradientStop Offset="0" Color="{ThemeResource SystemAccentColorPrimary}" />
+                    <GradientStop Offset=".3" Color="{ThemeResource SystemAccentColorPrimary}" />
+                    <GradientStop Offset="1" Color="Transparent" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <controls:TitleBar
+                x:Name="PART_TitleBar"
+                Title="{TemplateBinding Title}"
+                Grid.Row="0"
+                Header="{TemplateBinding TitleHeader}"
+                ShowClose="{TemplateBinding ShowClose}"
+                ShowHelp="{TemplateBinding ShowHelp}"
+                ShowMaximize="{TemplateBinding ShowMaximize}"
+                ShowMinimize="{TemplateBinding ShowMinimize}"
+                TitleContent="{TemplateBinding TitleContent}"
+              >
+                <controls:TitleBar.Icon>
+                  <controls:ImageIcon Source="{TemplateBinding TitleIcon}" />
+                </controls:TitleBar.Icon>
+              </controls:TitleBar>
+              <ContentPresenter
+                x:Name="ContentPresenter"
+                Grid.Row="1"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                Foreground="{TemplateBinding Foreground}"
+              />
+              <Grid Grid.Row="1">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="*" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ContentControl
+                  x:Name="TopContentPresenter"
+                  Grid.Row="0"
+                  Grid.ColumnSpan="3"
+                  HorizontalContentAlignment="Stretch"
+                  VerticalContentAlignment="Stretch"
+                  Content="{TemplateBinding TopContent}"
+                  IsTabStop="False"
+                />
+                <ContentControl
+                  x:Name="LeftContentPresenter"
+                  Grid.Row="1"
+                  Grid.Column="0"
+                  HorizontalContentAlignment="Stretch"
+                  VerticalContentAlignment="Stretch"
+                  Content="{TemplateBinding LeftContent}"
+                  IsTabStop="False"
+                />
+                <ContentControl
+                  x:Name="RightContentPresenter"
+                  Grid.Row="1"
+                  Grid.Column="2"
+                  HorizontalContentAlignment="Stretch"
+                  VerticalContentAlignment="Stretch"
+                  Content="{TemplateBinding RightContent}"
+                  IsTabStop="False"
+                />
+                <ContentControl
+                  x:Name="NavigationFramePresenter"
+                  Grid.Row="1"
+                  Grid.Column="1"
+                  HorizontalContentAlignment="Stretch"
+                  VerticalContentAlignment="Stretch"
+                  Content="{TemplateBinding NavigationFrame}"
+                  IsTabStop="False"
+                />
+                <ContentControl
+                  x:Name="BottomContentPresenter"
+                  Grid.Row="2"
+                  Grid.ColumnSpan="3"
+                  HorizontalContentAlignment="Stretch"
+                  VerticalContentAlignment="Stretch"
+                  Content="{TemplateBinding BottomContent}"
+                  IsTabStop="False"
+                />
+              </Grid>
+              <ui:MessageBoxAsync Grid.Row="1" />
+            </Grid>
+          </controls:ClientAreaBorder>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style
+    BasedOn="{StaticResource DefaultFluentNavigationWindowStyle}"
+    TargetType="controls:FluentNavigationWindowChrome"
+  />
+</ResourceDictionary>

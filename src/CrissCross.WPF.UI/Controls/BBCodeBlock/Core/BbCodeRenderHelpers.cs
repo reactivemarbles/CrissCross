@@ -4,6 +4,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -51,7 +52,22 @@ internal static class BbCodeRenderHelpers
     private const double PercentageDivisor = 100D;
 
     /// <summary>The Roman numeral conversion map.</summary>
-    private static readonly (int Value, string Text)[] RomanMap = [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")];
+    private static readonly (int Value, string Text)[] RomanMap =
+    [
+        (1000, "M"),
+        (900, "CM"),
+        (500, "D"),
+        (400, "CD"),
+        (100, "C"),
+        (90, "XC"),
+        (50, "L"),
+        (40, "XL"),
+        (10, "X"),
+        (9, "IX"),
+        (5, "V"),
+        (4, "IV"),
+        (1, "I"),
+    ];
 
     /// <summary>Copies name and value pairs from the comma-separated image syntax.</summary>
     /// <param name="node">The image node whose attributes receive the pairs.</param>
@@ -276,20 +292,26 @@ internal static class BbCodeRenderHelpers
     {
         var dimensions = node.Value ?? string.Empty;
         var parts = dimensions.Split('x');
-        if (parts.Length == 2)
+        if (parts.Length == 2 && IsNumber(parts[0]) && IsNumber(parts[1]))
         {
             node.Attributes[WidthAttribute] = parts[0];
             node.Attributes[HeightAttribute] = parts[1];
             return;
         }
 
-        if (!double.TryParse(dimensions, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+        if (!IsNumber(dimensions))
         {
             return;
         }
 
         node.Attributes[WidthAttribute] = dimensions;
     }
+
+    /// <summary>Checks whether a text is a number, so that an address is not taken for a size.</summary>
+    /// <param name="value">The text.</param>
+    /// <returns><c>true</c> for a number in invariant format; otherwise, <c>false</c>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool IsNumber(string value) => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
 
     /// <summary>Applies one positive, bounded image dimension.</summary>
     /// <param name="node">The image tag that contains the dimension.</param>
@@ -308,17 +330,22 @@ internal static class BbCodeRenderHelpers
         apply(Math.Min(value, MaximumImageDimension));
     }
 
-    /// <summary>Appends the buffered list item, if any, and clears the buffer.</summary>
+    /// <summary>Appends the buffered list item and clears the buffer. Blank text between the tags of a list is not an item.</summary>
     /// <param name="items">The list that receives a copy of the buffered nodes.</param>
     /// <param name="current">The buffer of nodes that belong to the item.</param>
     private static void FlushListItem(List<IReadOnlyList<BbCodeNode>> items, List<BbCodeNode> current)
     {
-        if (current.Count == 0)
+        var hasContent = false;
+        foreach (var node in current)
         {
-            return;
+            hasContent |= !node.IsText || !string.IsNullOrWhiteSpace(node.Text);
         }
 
-        items.Add(new List<BbCodeNode>(current));
+        if (hasContent)
+        {
+            items.Add(new List<BbCodeNode>(current));
+        }
+
         current.Clear();
     }
 
@@ -396,7 +423,7 @@ internal static class BbCodeRenderHelpers
         return true;
     }
 
-    /// <summary>Converts a small positive integer to a Roman numeral.</summary>
+    /// <summary>Converts a positive integer to a Roman numeral.</summary>
     /// <param name="value">The one-based list item number.</param>
     /// <returns>The upper-case numeral, or an empty string for zero or a negative number.</returns>
     private static string ToRoman(int value)

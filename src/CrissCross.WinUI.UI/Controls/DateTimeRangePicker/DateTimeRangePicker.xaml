@@ -1,0 +1,60 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:DateTimeRangePicker">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:DateTimeRangePicker">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <Button
+                MinWidth="72"
+                Margin="0,0,6,6"
+                Command="{Binding ApplyPresetCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                CommandParameter="Today"
+                Content="Today"
+              />
+              <Button
+                MinWidth="86"
+                Margin="0,0,6,6"
+                Command="{Binding ApplyPresetCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                CommandParameter="Yesterday"
+                Content="Yesterday"
+              />
+              <Button
+                MinWidth="92"
+                Margin="0,0,6,6"
+                Command="{Binding ApplyPresetCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                CommandParameter="LastSevenDays"
+                Content="Last 7 days"
+              />
+              <Button
+                MinWidth="86"
+                Margin="0,0,0,6"
+                Command="{Binding ApplyPresetCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                CommandParameter="ThisMonth"
+                Content="This month"
+              />
+            </StackPanel>
+            <TextBlock
+              x:Name="PART_RangeText"
+              Margin="0,2,0,0"
+              Foreground="{TemplateBinding Foreground}"
+              Opacity="0.72"
+            />
+            <TextBlock
+              x:Name="PART_ValidationText"
+              Margin="0,2,0,0"
+              Foreground="{TemplateBinding Foreground}"
+              Opacity="0.72"
+            />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

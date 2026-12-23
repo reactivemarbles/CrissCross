@@ -2,7 +2,11 @@
 // Copyright (c) Chris Pulman. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-#if REACTIVELIST_REACTIVE
+#if CRISSCROSS_WINUI && REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI.UI.Controls;
+#elif CRISSCROSS_WINUI
+namespace CrissCross.WinUI.UI.Controls;
+#elif REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WPF.UI.Controls;
 #else
 namespace CrissCross.WPF.UI.Controls;

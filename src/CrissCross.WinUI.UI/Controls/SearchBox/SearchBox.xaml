@@ -1,0 +1,50 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:SearchBox">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:SearchBox">
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBox
+                x:Name="PART_TextBox"
+                MinWidth="180"
+                VerticalContentAlignment="Center"
+                AutomationProperties.Name="{TemplateBinding PlaceholderText}"
+                PlaceholderText="{TemplateBinding PlaceholderText}"
+                Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+              />
+              <Button
+                x:Name="PART_ClearButton"
+                Grid.Column="1"
+                MinWidth="32"
+                Margin="6,0,0,0"
+                AutomationProperties.Name="Clear search"
+                Content="×"
+              />
+              <Button
+                Grid.Column="2"
+                MinWidth="72"
+                Margin="6,0,0,0"
+                Command="{TemplateBinding SearchCommand}"
+                CommandParameter="{TemplateBinding Text}"
+                Content="Search"
+              />
+            </Grid>
+            <TextBlock Margin="2,4,0,0" Opacity="0.72" Text="{TemplateBinding ResultSummary}" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,108 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:pickers="using:CrissCross.WinUI.UI"
+>
+  <Style x:Key="DefaultColorDisplayStyle" TargetType="pickers:ColorDisplay">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="MinWidth" Value="25" />
+    <Setter Property="MinHeight" Value="25" />
+    <Setter Property="MaxWidth" Value="250" />
+    <Setter Property="MaxHeight" Value="250" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="pickers:ColorDisplay">
+          <Grid>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="HintStates">
+                <VisualState x:Name="HintHidden" />
+                <VisualState x:Name="HintVisible">
+                  <VisualState.Setters>
+                    <Setter Target="HintCell.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="3*" />
+              <ColumnDefinition Width="1*" />
+              <ColumnDefinition Width="3*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="3*" />
+              <RowDefinition Height="1*" />
+              <RowDefinition Height="3*" />
+            </Grid.RowDefinitions>
+
+            <Viewbox Grid.Row="2" Margin="1">
+              <Button
+                x:Name="PART_SwapButton"
+                Width="28"
+                Height="28"
+                AutomationProperties.Name="Swap colors"
+                Style="{StaticResource ImageButtonStyle}"
+                ToolTipService.ToolTip="Swap colors"
+              >
+                <Path
+                  Data="M 9,1 L 2,8 L 6,8 L 6,22 L 20,22 L 20,26 L 27,19 L 20,12 L 20,16 L 12,16 L 12,8 L 16,8 L 9,1 Z"
+                  Fill="#FFFEFEFE"
+                  Stroke="#FF252525"
+                  StrokeThickness="1.5"
+                />
+              </Button>
+            </Viewbox>
+
+            <Grid x:Name="HintCell" Grid.Column="2" Visibility="Collapsed">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="1*" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="1*" />
+                <RowDefinition Height="2*" />
+              </Grid.RowDefinitions>
+              <Grid
+                x:Name="PART_HintColor"
+                Grid.Row="1"
+                Background="Transparent"
+                BorderBrush="Black"
+                BorderThickness="1"
+              >
+                <Grid.RenderTransform>
+                  <TranslateTransform X="2.5" Y="-2.5" />
+                </Grid.RenderTransform>
+                <pickers:TransparencyPattern />
+                <Border Background="{Binding HintColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PickerColorToBrushConverter}}" />
+              </Grid>
+            </Grid>
+
+            <Grid
+              Grid.Row="1"
+              Grid.RowSpan="2"
+              Grid.Column="1"
+              Grid.ColumnSpan="2"
+              BorderBrush="Black"
+              BorderThickness="1"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <pickers:TransparencyPattern />
+              <Border Background="{Binding SecondaryColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PickerColorToBrushConverter}}" />
+            </Grid>
+            <Grid
+              Grid.RowSpan="2"
+              Grid.ColumnSpan="2"
+              BorderBrush="Black"
+              BorderThickness="1"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <pickers:TransparencyPattern />
+              <Border Background="{Binding SelectedColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PickerColorToBrushConverter}}" />
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultColorDisplayStyle}" TargetType="pickers:ColorDisplay" />
+</ResourceDictionary>

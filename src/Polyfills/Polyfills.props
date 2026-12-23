@@ -9,8 +9,8 @@
     <Using Include="CrissCross.Polyfills.ExcludeFromCodeCoverageAttribute" Alias="ExcludeFromCodeCoverageAttribute" />
   </ItemGroup>
 
-  <!-- Only .NET 11 has the type behind closed classes. WPF.UI is the one library that declares them. -->
-  <ItemGroup Condition="$(TargetFramework.StartsWith('net10.0')) and $(MSBuildProjectName.StartsWith('CrissCross.WPF.UI'))">
+  <!-- Only .NET 11 has the type behind closed classes. The WPF.UI and WinUI.UI libraries declare them. -->
+  <ItemGroup Condition="$(TargetFramework.StartsWith('net10.0')) and ($(MSBuildProjectName.StartsWith('CrissCross.WPF.UI')) or $(MSBuildProjectName.StartsWith('CrissCross.WinUI.UI')))">
     <Compile Include="$(MSBuildThisFileDirectory)IsClosedTypeAttribute.cs" Link="Polyfills\IsClosedTypeAttribute.cs" />
   </ItemGroup>
 

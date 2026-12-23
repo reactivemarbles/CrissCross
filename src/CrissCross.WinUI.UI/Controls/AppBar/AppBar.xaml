@@ -1,0 +1,85 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:CrissCross.WinUI.UI"
+>
+  <Style TargetType="ui:AppBar">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="RequestedTheme" Value="Dark" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Background" Value="{ThemeResource SystemAccentColorBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:AppBar">
+          <Grid x:Name="BottomAppBar" Height="0" Background="{TemplateBinding Background}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="BarStates">
+                <VisualState x:Name="Hidden">
+                  <Storyboard>
+                    <DoubleAnimation
+                      EnableDependentAnimation="True"
+                      Storyboard.TargetName="BottomAppBar"
+                      Storyboard.TargetProperty="Height"
+                      From="88"
+                      To="0"
+                      Duration="0:0:0.5"
+                    />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Shown">
+                  <Storyboard>
+                    <DoubleAnimation
+                      EnableDependentAnimation="True"
+                      Storyboard.TargetName="BottomAppBar"
+                      Storyboard.TargetProperty="Height"
+                      From="0"
+                      To="88"
+                      Duration="0:0:0.5"
+                    >
+                      <DoubleAnimation.EasingFunction>
+                        <BounceEase Bounces="1" Bounciness="5" EasingMode="EaseOut" />
+                      </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid MinHeight="88">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <ItemsControl
+                x:Name="AppBarLeftControl"
+                Grid.Column="0"
+                HorizontalAlignment="Left"
+                IsTabStop="False"
+                ItemsSource="{TemplateBinding AppBarLeft}"
+              >
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Margin="5,0" Orientation="Horizontal" Spacing="10" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+              <ItemsControl
+                x:Name="AppBarRightControl"
+                Grid.Column="1"
+                HorizontalAlignment="Right"
+                IsTabStop="False"
+                ItemsSource="{TemplateBinding AppBarRight}"
+              >
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Margin="5,0" Orientation="Horizontal" Spacing="10" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -60,11 +60,19 @@ internal sealed class BbCodeParser
 
             BbCodeNode node = new(tag.Name, tag.Value, tag.Attributes, tag.Raw);
             stack.Peek().Children.Add(node);
-            index = RawTags.Contains(tag.Name) ? ReadRawNode(_value, node, nextIndex) : nextIndex;
-            if (!RawTags.Contains(tag.Name) && !SelfClosingTags.Contains(tag.Name) && !tag.IsSelfClosing)
+            index = nextIndex;
+            if (tag.IsSelfClosing || SelfClosingTags.Contains(tag.Name))
             {
-                stack.Push(node);
+                continue;
             }
+
+            if (RawTags.Contains(tag.Name))
+            {
+                index = ReadRawNode(_value, node, nextIndex);
+                continue;
+            }
+
+            stack.Push(node);
         }
 
         FlushText(stack.Peek(), text);
@@ -294,7 +302,7 @@ internal sealed class BbCodeParser
 
         var isClosing = body[0] == '/';
         body = isClosing ? body[1..].Trim() : body;
-        var isSelfClosing = body.EndsWith('/');
+        var isSelfClosing = body.EndsWith('/') && !EndsInValue(body);
         body = isSelfClosing ? body[..^1].TrimEnd() : body;
         var nameLength = GetNameLength(body);
         if (nameLength == 0)
@@ -309,6 +317,21 @@ internal sealed class BbCodeParser
         tag = new(name, value, attributes, raw, isClosing, isSelfClosing);
         nextIndex = closingBracket + 1;
         return true;
+    }
+
+    /// <summary>Checks whether the last character of a tag belongs to a value without quotes, such as the slash of a web address.</summary>
+    /// <param name="body">The text inside the brackets.</param>
+    /// <returns><c>true</c> when the tag has a value and no space or quote comes before the last character; otherwise, <c>false</c>.</returns>
+    private static bool EndsInValue(string body)
+    {
+        var separator = body.IndexOf('=');
+        if (separator < 0 || separator == body.Length - 1)
+        {
+            return false;
+        }
+
+        var previous = body[..^1][^1];
+        return !char.IsWhiteSpace(previous) && previous is not ('"' or '\'');
     }
 
     /// <summary>Removes matching quote characters around a shorthand value.</summary>

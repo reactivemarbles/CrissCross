@@ -1,0 +1,253 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style x:Key="DefaultRichTextBoxStyle" TargetType="RichEditBox">
+    <Setter Property="Foreground" Value="{ThemeResource TextControlForeground}" />
+    <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlElevationBorderBrush}" />
+    <Setter Property="SelectionHighlightColor" Value="{ThemeResource SystemAccentColorBrush}" />
+    <Setter Property="ContextFlyout" Value="{StaticResource DefaultControlContextFlyout}" />
+    <Setter Property="SelectionFlyout" Value="{StaticResource DefaultControlSelectionFlyout}" />
+    <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollMode" Value="Auto" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.IsDeferredScrollingEnabled" Value="False" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="UseSystemFocusVisuals" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RichEditBox">
+          <Grid>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TextControlBackgroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Focused">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TextControlBackgroundFocused}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TextControlBackgroundDisabled}" />
+                    <Setter Target="ContentElement.Foreground" Value="{ThemeResource TextControlForegroundDisabled}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ContentPresenter
+              x:Name="HeaderContentPresenter"
+              Margin="0,0,0,8"
+              VerticalAlignment="Top"
+              Content="{TemplateBinding Header}"
+              ContentTemplate="{TemplateBinding HeaderTemplate}"
+              FontWeight="Normal"
+              Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+              TextWrapping="Wrap"
+              Visibility="Collapsed"
+            />
+            <Border
+              x:Name="ContentBorder"
+              Grid.Row="1"
+              MinWidth="{TemplateBinding MinWidth}"
+              MinHeight="{TemplateBinding MinHeight}"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            />
+            <ScrollViewer
+              x:Name="ContentElement"
+              Grid.Row="1" Margin="{TemplateBinding BorderThickness}"
+              Padding="{TemplateBinding Padding}"
+              AutomationProperties.AccessibilityView="Raw"
+              Foreground="{TemplateBinding Foreground}"
+              HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+              HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+              IsDeferredScrollingEnabled="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+              IsHorizontalRailEnabled="{TemplateBinding ScrollViewer.IsHorizontalRailEnabled}"
+              IsTabStop="False"
+              IsVerticalRailEnabled="{TemplateBinding ScrollViewer.IsVerticalRailEnabled}"
+              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+              VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+              ZoomMode="Disabled"
+            />
+            <Grid Grid.Row="1" Margin="{TemplateBinding BorderThickness}" IsHitTestVisible="False">
+              <TextBlock
+                x:Name="PlaceholderTextContentPresenter"
+                Padding="1,0"
+                Margin="{TemplateBinding Padding}"
+                FontSize="{TemplateBinding FontSize}"
+                Foreground="{ThemeResource TextControlPlaceholderForeground}"
+                IsHitTestVisible="False"
+                Text="{TemplateBinding PlaceholderText}"
+                TextAlignment="{TemplateBinding TextAlignment}"
+                TextWrapping="{TemplateBinding TextWrapping}"
+              />
+            </Grid>
+            <ContentPresenter
+              x:Name="DescriptionPresenter"
+              Grid.Row="2"
+              AutomationProperties.AccessibilityView="Raw"
+              Content="{TemplateBinding Description}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <ControlTemplate x:Key="DefaultUiRichTextBoxTextSelectionEnabledControlTemplate" TargetType="controls:RichTextBox">
+    <Grid>
+      <ScrollViewer
+        x:Name="ContentElement"
+        AutomationProperties.AccessibilityView="Raw"
+        Foreground="{TemplateBinding Foreground}"
+        HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+        HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+        IsDeferredScrollingEnabled="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+        IsHorizontalRailEnabled="{TemplateBinding ScrollViewer.IsHorizontalRailEnabled}"
+        IsTabStop="False"
+        IsVerticalRailEnabled="{TemplateBinding ScrollViewer.IsVerticalRailEnabled}"
+        VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+        VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+        ZoomMode="Disabled"
+      />
+    </Grid>
+  </ControlTemplate>
+
+  <Style x:Key="DefaultUiRichTextBoxStyle" TargetType="controls:RichTextBox">
+    <Setter Property="Foreground" Value="{ThemeResource TextControlForeground}" />
+    <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlElevationBorderBrush}" />
+    <Setter Property="SelectionHighlightColor" Value="{ThemeResource SystemAccentColorBrush}" />
+    <Setter Property="ContextFlyout" Value="{StaticResource DefaultControlContextFlyout}" />
+    <Setter Property="SelectionFlyout" Value="{StaticResource DefaultControlSelectionFlyout}" />
+    <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollMode" Value="Auto" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.IsDeferredScrollingEnabled" Value="False" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="UseSystemFocusVisuals" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:RichTextBox">
+          <Grid>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TextControlBackgroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Focused">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TextControlBackgroundFocused}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TextControlBackgroundDisabled}" />
+                    <Setter Target="ContentElement.Foreground" Value="{ThemeResource TextControlForegroundDisabled}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ContentPresenter
+              x:Name="HeaderContentPresenter"
+              Margin="0,0,0,8"
+              VerticalAlignment="Top"
+              Content="{TemplateBinding Header}"
+              ContentTemplate="{TemplateBinding HeaderTemplate}"
+              FontWeight="Normal"
+              Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+              TextWrapping="Wrap"
+              Visibility="Collapsed"
+            />
+            <Border
+              x:Name="ContentBorder"
+              Grid.Row="1"
+              MinWidth="{TemplateBinding MinWidth}"
+              MinHeight="{TemplateBinding MinHeight}"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            />
+            <ScrollViewer
+              x:Name="ContentElement"
+              Grid.Row="1" Margin="{TemplateBinding BorderThickness}"
+              Padding="{TemplateBinding Padding}"
+              AutomationProperties.AccessibilityView="Raw"
+              Foreground="{TemplateBinding Foreground}"
+              HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+              HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+              IsDeferredScrollingEnabled="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+              IsHorizontalRailEnabled="{TemplateBinding ScrollViewer.IsHorizontalRailEnabled}"
+              IsTabStop="False"
+              IsVerticalRailEnabled="{TemplateBinding ScrollViewer.IsVerticalRailEnabled}"
+              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+              VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+              ZoomMode="Disabled"
+            />
+            <Grid Grid.Row="1" Margin="{TemplateBinding BorderThickness}" IsHitTestVisible="False">
+              <TextBlock
+                x:Name="PlaceholderTextContentPresenter"
+                Padding="1,0"
+                Margin="{TemplateBinding Padding}"
+                FontSize="{TemplateBinding FontSize}"
+                Foreground="{ThemeResource TextControlPlaceholderForeground}"
+                IsHitTestVisible="False"
+                Text="{TemplateBinding PlaceholderText}"
+                TextAlignment="{TemplateBinding TextAlignment}"
+                TextWrapping="{TemplateBinding TextWrapping}"
+              />
+            </Grid>
+            <ContentPresenter
+              x:Name="DescriptionPresenter"
+              Grid.Row="2"
+              AutomationProperties.AccessibilityView="Raw"
+              Content="{TemplateBinding Description}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultRichTextBoxStyle}" TargetType="RichEditBox" />
+  <Style BasedOn="{StaticResource DefaultUiRichTextBoxStyle}" TargetType="controls:RichTextBox" />
+</ResourceDictionary>

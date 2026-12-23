@@ -1,0 +1,33 @@
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Runtime.CompilerServices;
+using Microsoft.UI.Xaml.Data;
+
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI.UI.Converters;
+#else
+namespace CrissCross.WinUI.UI.Converters;
+#endif
+
+/// <summary>Shows any value as text, for example the name of an enum member.</summary>
+public sealed partial class ObjectToStringConverter : IValueConverter
+{
+    /// <summary>Converts a value to text.</summary>
+    /// <param name="value">The value to show.</param>
+    /// <param name="targetType">The unused target property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="language">The binding language. The converter does not use it.</param>
+    /// <returns>The text of the value, or an empty string for <see langword="null"/>.</returns>
+    public object Convert(object? value, Type targetType, object parameter, string language) => value?.ToString() ?? string.Empty;
+
+    /// <summary>Leaves the source unchanged when the text changes.</summary>
+    /// <param name="value">The target text. It is ignored.</param>
+    /// <param name="targetType">The unused source property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="language">The binding language. The converter does not use it.</param>
+    /// <returns><see cref="DependencyProperty.UnsetValue"/> to skip the source update.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public object ConvertBack(object value, Type targetType, object parameter, string language) => DependencyProperty.UnsetValue;
+}

@@ -1,0 +1,13 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style
+    x:Key="DefaultFluentWindowStyle"
+    BasedOn="{StaticResource DefaultWindowStyle}"
+    TargetType="controls:FluentWindowChrome"
+  />
+
+  <Style BasedOn="{StaticResource DefaultFluentWindowStyle}" TargetType="controls:FluentWindowChrome" />
+</ResourceDictionary>

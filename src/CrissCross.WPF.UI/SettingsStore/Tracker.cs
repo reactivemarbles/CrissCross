@@ -155,7 +155,8 @@ public class Tracker(IStore store)
         // a base type
         // tbd : should configurations delegate work to base classes, rather than copying their config data?
         // if a config for this exact type does not exist, copy from base type's config or create a blank one
-        var baseConfig = FindConfiguration(type);
+        // the search starts at the base type, because the lookup above already added an empty entry for this type
+        var baseConfig = type.BaseType is { } baseType ? FindConfiguration(baseType) : null;
         configuration = baseConfig is not null ? new(baseConfig, type) : new(this, type);
 #if !NET6_0_OR_GREATER
         _typeConfigurations.Add(type, configuration);

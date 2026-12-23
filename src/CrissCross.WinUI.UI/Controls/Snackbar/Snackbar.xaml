@@ -1,0 +1,187 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <SolidColorBrush x:Key="SnackBarAppearanceTransparentBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="SnackBarAppearanceDarkForeground" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="SnackBarAppearanceDarkContentForeground" Color="#87FFFFFF" />
+  <SolidColorBrush x:Key="SnackBarAppearanceDarkBackground" Color="#2E2E2E" />
+  <SolidColorBrush x:Key="SnackBarAppearanceLightForeground" Color="#E4000000" />
+  <SolidColorBrush x:Key="SnackBarAppearanceLightContentForeground" Color="#9E000000" />
+  <SolidColorBrush x:Key="SnackBarAppearanceLightBackground" Color="#F3F3F3" />
+  <SolidColorBrush x:Key="SnackBarAppearanceInfoBackground" Color="{StaticResource PaletteLightBlueColor}" />
+  <SolidColorBrush x:Key="SnackBarAppearanceDangerBackground" Color="{StaticResource PaletteRedColor}" />
+  <SolidColorBrush x:Key="SnackBarAppearanceSuccessBackground" Color="{StaticResource PaletteGreenColor}" />
+  <SolidColorBrush x:Key="SnackBarAppearanceCautionBackground" Color="{StaticResource PaletteOrangeColor}" />
+
+  <Style x:Key="DefaultSnackbarStyle" TargetType="controls:Snackbar">
+    <Setter Property="Foreground" Value="{ThemeResource SnackBarForeground}" />
+    <Setter Property="ContentForeground" Value="{ThemeResource SnackBarForeground}" />
+    <Setter Property="Background" Value="{ThemeResource SnackBarBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource SnackBarBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Margin" Value="24" />
+    <Setter Property="MinHeight" Value="68" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:Snackbar">
+          <Grid x:Name="CardBorderContainer" Opacity="0">
+            <Grid.RenderTransform>
+              <TranslateTransform x:Name="CardTransform" Y="200" />
+            </Grid.RenderTransform>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="ShownStates">
+                <VisualState x:Name="Hidden">
+                  <Storyboard>
+                    <DoubleAnimation
+                      Storyboard.TargetName="CardTransform"
+                      Storyboard.TargetProperty="Y"
+                      To="200"
+                      Duration="0:0:0.32"
+                    />
+                    <DoubleAnimation
+                      Storyboard.TargetName="CardBorderContainer"
+                      Storyboard.TargetProperty="Opacity"
+                      From="1"
+                      To="0"
+                      Duration="0:0:0.32"
+                    />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Shown">
+                  <Storyboard>
+                    <DoubleAnimation
+                      Storyboard.TargetName="CardTransform"
+                      Storyboard.TargetProperty="Y"
+                      From="200"
+                      To="0"
+                      Duration="0:0:0.26"
+                    />
+                    <DoubleAnimation
+                      Storyboard.TargetName="CardBorderContainer"
+                      Storyboard.TargetProperty="Opacity"
+                      From="0"
+                      To="1"
+                      Duration="0:0:0.26"
+                    />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="IconStates">
+                <VisualState x:Name="IconAndContent" />
+                <VisualState x:Name="NoIcon">
+                  <VisualState.Setters>
+                    <Setter Target="CardIcon.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CloseButtonStates">
+                <VisualState x:Name="CloseButtonVisible" />
+                <VisualState x:Name="CloseButtonCollapsed">
+                  <VisualState.Setters>
+                    <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border
+              x:Name="CardBorder"
+              MinHeight="{TemplateBinding MinHeight}"
+              Padding="12"
+              VerticalAlignment="Bottom"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              RenderTransform="{TemplateBinding SlideTransform}"
+              Translation="0,0,32"
+            >
+              <Border.Shadow>
+                <ThemeShadow />
+              </Border.Shadow>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition x:Name="ChevronColumn" Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ContentPresenter
+                  x:Name="CardIcon"
+                  Grid.Column="0"
+                  Margin="0,0,12,0"
+                  VerticalAlignment="Center"
+                  Content="{TemplateBinding Icon}"
+                  FontSize="28"
+                  Foreground="{TemplateBinding Foreground}"
+                />
+
+                <Grid Grid.Column="1">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+
+                  <ContentControl
+                    x:Name="TitleContentPresenter"
+                    Grid.Row="0"
+                    Content="{TemplateBinding Title}"
+                    ContentTemplate="{TemplateBinding TitleTemplate}"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Foreground="{TemplateBinding Foreground}"
+                    IsTabStop="False"
+                  >
+                    <ContentControl.Template>
+                      <ControlTemplate TargetType="ContentControl">
+                        <ContentPresenter
+                          Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          FontSize="{TemplateBinding FontSize}"
+                          FontWeight="{TemplateBinding FontWeight}"
+                          Foreground="{TemplateBinding Foreground}"
+                          TextWrapping="WrapWholeWords"
+                        />
+                      </ControlTemplate>
+                    </ContentControl.Template>
+                  </ContentControl>
+
+                  <ContentPresenter
+                    Grid.Row="1"
+                    Content="{TemplateBinding Content}"
+                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                    FontSize="14"
+                    FontWeight="Normal"
+                    Foreground="{TemplateBinding ContentForeground}"
+                    TextWrapping="WrapWholeWords"
+                  />
+                </Grid>
+
+                <controls:Button
+                  x:Name="CloseButton"
+                  Grid.Column="2"
+                  Margin="12,0,0,0"
+                  Padding="6"
+                  Appearance="{TemplateBinding Appearance}"
+                  Command="{Binding TemplateButtonCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                  Foreground="{TemplateBinding Foreground}"
+                >
+                  <controls:Button.Icon>
+                    <controls:SymbolIcon Symbol="Dismiss48" />
+                  </controls:Button.Icon>
+                </controls:Button>
+              </Grid>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultSnackbarStyle}" TargetType="controls:Snackbar" />
+</ResourceDictionary>

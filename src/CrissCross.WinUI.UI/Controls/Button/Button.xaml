@@ -1,0 +1,220 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Thickness x:Key="ButtonPadding">11,5,11,6</Thickness>
+  <Thickness x:Key="ButtonBorderThemeThickness">1</Thickness>
+  <Thickness x:Key="ButtonIconMargin">0,0,8,0</Thickness>
+
+  <SolidColorBrush x:Key="ButtonAppearanceTransparentBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="ButtonAppearanceDarkBackground" Color="{StaticResource ControlStrongFillColorDark}" />
+  <SolidColorBrush x:Key="ButtonAppearanceDarkMouseOverBackground" Color="#62000000" />
+  <SolidColorBrush x:Key="ButtonAppearanceDarkPressedBackground" Color="#52000000" />
+  <SolidColorBrush x:Key="ButtonAppearanceDarkForeground" Color="{StaticResource TextFillColorLightPrimary}" />
+  <SolidColorBrush x:Key="ButtonAppearanceDarkPressedForeground" Color="{StaticResource TextFillColorLightSecondary}" />
+  <SolidColorBrush x:Key="ButtonAppearanceLightBackground" Color="{StaticResource ControlStrongFillColorLight}" />
+  <SolidColorBrush x:Key="ButtonAppearanceLightMouseOverBackground" Color="#D3FFFFFF" />
+  <SolidColorBrush x:Key="ButtonAppearanceLightPressedBackground" Color="#F3FFFFFF" />
+  <SolidColorBrush x:Key="ButtonAppearanceLightForeground" Color="{StaticResource TextFillColorDarkPrimary}" />
+  <SolidColorBrush x:Key="ButtonAppearanceLightPressedForeground" Color="{StaticResource TextFillColorDarkSecondary}" />
+  <SolidColorBrush x:Key="ButtonAppearanceInfoBackground" Color="{StaticResource PaletteLightBlueColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceInfoMouseOverBackground" Opacity="0.9" Color="{StaticResource PaletteLightBlueColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceInfoPressedBackground" Opacity="0.7" Color="{StaticResource PaletteLightBlueColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceDangerBackground" Color="{StaticResource PaletteRedColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceDangerMouseOverBackground" Opacity="0.9" Color="{StaticResource PaletteRedColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceDangerPressedBackground" Opacity="0.7" Color="{StaticResource PaletteRedColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceSuccessBackground" Color="{StaticResource PaletteGreenColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceSuccessMouseOverBackground" Opacity="0.9" Color="{StaticResource PaletteGreenColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceSuccessPressedBackground" Opacity="0.7" Color="{StaticResource PaletteGreenColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceCautionBackground" Color="{StaticResource PaletteOrangeColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceCautionMouseOverBackground" Opacity="0.9" Color="{StaticResource PaletteOrangeColor}" />
+  <SolidColorBrush x:Key="ButtonAppearanceCautionPressedBackground" Opacity="0.7" Color="{StaticResource PaletteOrangeColor}" />
+
+  <Style x:Key="DefaultButtonStyle" TargetType="Button">
+    <Setter Property="Background" Value="{ThemeResource ButtonBackground}" />
+    <Setter Property="Foreground" Value="{ThemeResource ButtonForeground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlElevationBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{StaticResource ButtonBorderThemeThickness}" />
+    <Setter Property="Padding" Value="{StaticResource ButtonPadding}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border
+            x:Name="ContentBorder"
+            Padding="{TemplateBinding Padding}"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource ButtonBackgroundPointerOver}" />
+                    <Setter Target="ContentBorder.BorderBrush" Value="{ThemeResource ControlElevationBorderBrush}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ButtonForegroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource ButtonBackgroundPressed}" />
+                    <Setter Target="ContentBorder.BorderBrush" Value="{ThemeResource ButtonBorderBrushPressed}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ButtonForegroundPressed}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource ButtonBackgroundDisabled}" />
+                    <Setter Target="ContentBorder.BorderBrush" Value="{ThemeResource ButtonBorderBrushDisabled}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ButtonForegroundDisabled}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <ContentPresenter
+              x:Name="ContentPresenter"
+              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+              Content="{TemplateBinding Content}"
+              ContentTemplate="{TemplateBinding ContentTemplate}"
+              Foreground="{TemplateBinding Foreground}"
+              TextWrapping="Wrap"
+            />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="DefaultUiButtonStyle" TargetType="controls:Button">
+    <Setter Property="Background" Value="{ThemeResource ButtonBackground}" />
+    <Setter Property="MouseOverBackground" Value="{ThemeResource ButtonBackgroundPointerOver}" />
+    <Setter Property="PressedBackground" Value="{ThemeResource ButtonBackgroundPressed}" />
+    <Setter Property="Foreground" Value="{ThemeResource ButtonForeground}" />
+    <Setter Property="PressedForeground" Value="{ThemeResource ButtonForegroundPressed}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlElevationBorderBrush}" />
+    <Setter Property="PressedBorderBrush" Value="{ThemeResource ButtonBorderBrushPressed}" />
+    <Setter Property="MouseOverBorderBrush" Value="{ThemeResource ControlElevationBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{StaticResource ButtonBorderThemeThickness}" />
+    <Setter Property="Padding" Value="{StaticResource ButtonPadding}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="Appearance" Value="Secondary" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:Button">
+          <Border
+            x:Name="ContentBorder"
+            Background="{TemplateBinding Background}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{Binding MouseOverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Setter Target="Chrome.BorderBrush" Value="{Binding MouseOverBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{Binding PressedBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Setter Target="Chrome.BorderBrush" Value="{Binding PressedBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{Binding PressedForeground, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Setter Target="ControlIcon.Foreground" Value="{Binding PressedForeground, RelativeSource={RelativeSource TemplatedParent}}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource ButtonBackgroundDisabled}" />
+                    <Setter Target="Chrome.BorderBrush" Value="{ThemeResource ButtonBorderBrushDisabled}" />
+                    <Setter Target="ControlIcon.Foreground" Value="{ThemeResource ButtonForegroundDisabled}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ButtonForegroundDisabled}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="FocusStates">
+                <VisualState x:Name="Focused">
+                  <VisualState.Setters>
+                    <Setter Target="Chrome.BorderBrush" Value="{ThemeResource SystemAccentColorPrimaryBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="PointerFocused" />
+                <VisualState x:Name="Unfocused" />
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="IconStates">
+                <VisualState x:Name="IconAndContent" />
+                <VisualState x:Name="IconOnly">
+                  <VisualState.Setters>
+                    <Setter Target="ControlIcon.Margin" Value="0" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="NoIcon">
+                  <VisualState.Setters>
+                    <Setter Target="ControlIcon.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Border
+              x:Name="Chrome"
+              Padding="{TemplateBinding Padding}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <Grid
+                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+              >
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <ContentPresenter
+                  x:Name="ControlIcon"
+                  Grid.Column="0"
+                  Margin="{StaticResource ButtonIconMargin}"
+                  VerticalAlignment="Center"
+                  Content="{TemplateBinding Icon}"
+                  FontSize="{TemplateBinding FontSize}"
+                  Foreground="{TemplateBinding Foreground}"
+                />
+
+                <ContentPresenter
+                  x:Name="ContentPresenter"
+                  Grid.Column="1"
+                  VerticalAlignment="Center"
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                  Foreground="{TemplateBinding Foreground}"
+                  TextWrapping="Wrap"
+                />
+              </Grid>
+            </Border>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultButtonStyle}" TargetType="Button" />
+  <Style BasedOn="{StaticResource DefaultUiButtonStyle}" TargetType="controls:Button" />
+</ResourceDictionary>

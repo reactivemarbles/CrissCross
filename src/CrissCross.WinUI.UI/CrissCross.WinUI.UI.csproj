@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(CrissCrossWindowsTargets)</TargetFrameworks>
+    <RootNamespace>CrissCross.WinUI.UI</RootNamespace>
+    <Description>Themed WinUI controls, dialogs, navigation and appearance services for CrissCross applications.</Description>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The markup holds resource dictionaries only (see WinUiMarkup.targets), so the C# compiles without the Windows-only XAML compiler. -->
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <!-- Produces the library's resource index with the .NET SDK alone and packs it with the compiled markup. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <GenerateLibraryLayout>true</GenerateLibraryLayout>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <DefineConstants>$(DefineConstants);CRISSCROSS_WINUI</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.WinUI.UI.Controls.DataGrid" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="ReactiveUI.Hosting.Extensions.ReactiveUI.WinUI" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+    <PackageReference Include="ReactiveList" />
+    <PackageReference Include="ReactiveUI.WinUI" />
+    <PackageReference Include="ReactiveUI.SourceGenerators" PrivateAssets="all" />
+    <Using Include="ReactiveUI.Binding" />
+    <Using Include="ReactiveUI.ICanActivate" Alias="ICanActivate" />
+  </ItemGroup>
+
+  <!-- Ships the generator that replaces reflection for [Trackable] settings in the user's own types. -->
+  <ItemGroup>
+    <ProjectReference Include="..\CrissCross.SourceGenerators\CrissCross.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <None Include="..\CrissCross.SourceGenerators\bin\$(Configuration)\netstandard2.0\CrissCross.SourceGenerators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CrissCross.WinUI\CrissCross.WinUI.csproj" />
+    <ProjectReference Include="..\CrissCross.WPF.UI.SymbolGenerator\CrissCross.WPF.UI.SymbolGenerator.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Import Project="..\WinUiMarkup.targets" />
+</Project>
