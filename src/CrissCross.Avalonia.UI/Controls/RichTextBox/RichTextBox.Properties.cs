@@ -286,9 +286,7 @@ public partial class RichTextBox
                     nameof(value));
             }
 
-            CaretIndex = value.Offset;
-            SelectionStart = value.Offset;
-            SelectionEnd = value.Offset;
+            SetSelectionIndexes(value.Offset, value.Offset, value.Offset);
             ApplySelectionToTextBox();
             SynchronizeSelectionFromIndexes(raiseEvent: true);
         }

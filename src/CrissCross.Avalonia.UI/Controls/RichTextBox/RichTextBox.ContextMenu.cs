@@ -135,25 +135,51 @@ public partial class RichTextBox
     private void ClampSelectionToDocument()
     {
         var max = Document.Length;
-        SelectionStart = Math.Clamp(SelectionStart, 0, max);
-        SelectionEnd = Math.Clamp(SelectionEnd, 0, max);
-        CaretIndex = Math.Clamp(CaretIndex, 0, max);
+        SetSelectionIndexes(Math.Clamp(SelectionStart, 0, max), Math.Clamp(SelectionEnd, 0, max), Math.Clamp(CaretIndex, 0, max));
         SynchronizeSelectionFromIndexes(raiseEvent: false);
+    }
+
+    /// <summary>Sets the selection and caret together, so that the editing text box never sees half of the change.</summary>
+    /// <param name="start">The start of the selection.</param>
+    /// <param name="end">The end of the selection.</param>
+    /// <param name="caret">The caret position.</param>
+    private void SetSelectionIndexes(int start, int end, int caret)
+    {
+        var isNested = _isCopyingSelection;
+        _isCopyingSelection = true;
+        try
+        {
+            SelectionStart = start;
+            SelectionEnd = end;
+            CaretIndex = caret;
+        }
+        finally
+        {
+            _isCopyingSelection = isNested;
+        }
     }
 
     /// <summary>Copies the selection and caret to the editing text box. Nothing happens when page layout is enabled.</summary>
     private void ApplySelectionToTextBox()
     {
-        if (_editingTextBox is null || IsPageLayoutEnabled)
+        if (_editingTextBox is null || IsPageLayoutEnabled || _isCopyingSelection)
         {
             return;
         }
 
-        var start = Math.Clamp(SelectionStart, 0, _editingTextBox.Text?.Length ?? 0);
-        var end = Math.Clamp(SelectionEnd, 0, _editingTextBox.Text?.Length ?? 0);
-        _editingTextBox.SelectionStart = start;
-        _editingTextBox.SelectionEnd = end;
-        _editingTextBox.CaretIndex = Math.Clamp(CaretIndex, 0, _editingTextBox.Text?.Length ?? 0);
+        var length = _editingTextBox.Text?.Length ?? 0;
+        _isCopyingSelection = true;
+        try
+        {
+            // Moving the caret clears the text box's selection, so the caret goes first.
+            _editingTextBox.CaretIndex = Math.Clamp(CaretIndex, 0, length);
+            _editingTextBox.SelectionStart = Math.Clamp(SelectionStart, 0, length);
+            _editingTextBox.SelectionEnd = Math.Clamp(SelectionEnd, 0, length);
+        }
+        finally
+        {
+            _isCopyingSelection = false;
+        }
     }
 
     /// <summary>Updates the selection object from the start and end positions.</summary>

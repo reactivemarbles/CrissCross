@@ -117,7 +117,7 @@ public partial class RichTextBox
     /// <param name="e">The property change data.</param>
     private void OnTextBoxPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (IsPageLayoutEnabled || Volatile.Read(ref _isUpdating) != 0)
+        if (IsPageLayoutEnabled || _isCopyingSelection || Volatile.Read(ref _isUpdating) != 0)
         {
             return;
         }
@@ -127,9 +127,10 @@ public partial class RichTextBox
             && _editingTextBox is not null)
         {
             var max = Document.Length;
-            SelectionStart = Math.Clamp(_editingTextBox.SelectionStart, 0, max);
-            SelectionEnd = Math.Clamp(_editingTextBox.SelectionEnd, 0, max);
-            CaretIndex = Math.Clamp(_editingTextBox.CaretIndex, 0, max);
+            SetSelectionIndexes(
+                Math.Clamp(_editingTextBox.SelectionStart, 0, max),
+                Math.Clamp(_editingTextBox.SelectionEnd, 0, max),
+                Math.Clamp(_editingTextBox.CaretIndex, 0, max));
             SynchronizeSelectionFromIndexes(raiseEvent: true);
             UpdateContextMenuState();
         }
@@ -161,11 +162,9 @@ public partial class RichTextBox
     /// <summary>Selects the whole document.</summary>
     private void SelectAllCore()
     {
-        SelectionStart = 0;
-        SelectionEnd = Document.Length;
-        CaretIndex = SelectionEnd;
+        SetSelectionIndexes(0, Document.Length, Document.Length);
+        ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
-        _editingTextBox?.SelectAll();
         NotifyCommandStateChanged();
     }
 
@@ -318,6 +317,11 @@ public partial class RichTextBox
     /// <summary>Handles selection index property updates.</summary>
     private void OnSelectionIndexPropertyChanged()
     {
+        if (_isCopyingSelection)
+        {
+            return;
+        }
+
         ClampSelectionToDocument();
         ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
@@ -326,6 +330,11 @@ public partial class RichTextBox
     /// <summary>Handles caret index property updates.</summary>
     private void OnCaretIndexPropertyChanged()
     {
+        if (_isCopyingSelection)
+        {
+            return;
+        }
+
         var boundedCaret = Math.Clamp(CaretIndex, 0, Document.Length);
         if (CaretIndex != boundedCaret)
         {

@@ -229,6 +229,9 @@ public partial class RichTextBox : TemplatedControl
     /// <summary>Set to 1 while the control updates its own content, so that change handlers ignore the update.</summary>
     private int _isUpdating;
 
+    /// <summary>Whether the selection is being copied to or from the editing text box, so that the copy is not sent back.</summary>
+    private bool _isCopyingSelection;
+
     /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>
     public RichTextBox()
     {

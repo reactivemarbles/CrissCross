@@ -62,9 +62,8 @@ public partial class RichTextBox
         }
 
         Volatile.Write(ref _isUpdating, 0);
-        SelectionStart = Math.Clamp(entry.SelectionStart, 0, Document.Length);
-        SelectionEnd = Math.Clamp(entry.SelectionEnd, 0, Document.Length);
-        CaretIndex = Math.Clamp(entry.CaretIndex, 0, Document.Length);
+        var max = Document.Length;
+        SetSelectionIndexes(Math.Clamp(entry.SelectionStart, 0, max), Math.Clamp(entry.SelectionEnd, 0, max), Math.Clamp(entry.CaretIndex, 0, max));
         ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
         UpdateFormattedPresenter();

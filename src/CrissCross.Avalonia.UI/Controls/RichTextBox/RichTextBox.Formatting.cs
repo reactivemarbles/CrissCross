@@ -85,9 +85,7 @@ public partial class RichTextBox
         var max = Document.Length;
         var start = Math.Clamp(startIndex, 0, max);
         var end = Math.Clamp(start + length, 0, max);
-        SelectionStart = Math.Min(start, end);
-        SelectionEnd = Math.Max(start, end);
-        CaretIndex = SelectionEnd;
+        SetSelectionIndexes(Math.Min(start, end), Math.Max(start, end), Math.Max(start, end));
         ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
         NotifyCommandStateChanged();
@@ -109,9 +107,7 @@ public partial class RichTextBox
 
         var min = Math.Min(start.Offset, end.Offset);
         var max = Math.Max(start.Offset, end.Offset);
-        SelectionStart = min;
-        SelectionEnd = max;
-        CaretIndex = max;
+        SetSelectionIndexes(min, max, max);
         ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
         NotifyCommandStateChanged();
@@ -213,9 +209,7 @@ public partial class RichTextBox
 
         var insertedLength = HtmlTextProjection.Create(html).Length;
         var newCaret = Math.Clamp(start + insertedLength, 0, Document.Length);
-        SelectionStart = newCaret;
-        SelectionEnd = newCaret;
-        CaretIndex = newCaret;
+        SetSelectionIndexes(newCaret, newCaret, newCaret);
         ApplySelectionToTextBox();
         SynchronizeSelectionFromIndexes(raiseEvent: true);
         CommitHistory(before);

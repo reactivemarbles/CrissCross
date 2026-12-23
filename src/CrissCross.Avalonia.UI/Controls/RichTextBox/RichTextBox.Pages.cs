@@ -315,9 +315,7 @@ public partial class RichTextBox
     /// <param name="caret">The active endpoint.</param>
     private void SetPageSelection(int anchor, int caret)
     {
-        SelectionStart = anchor;
-        SelectionEnd = caret;
-        CaretIndex = caret;
+        SetSelectionIndexes(anchor, caret, caret);
         SynchronizeSelectionFromIndexes(raiseEvent: true);
         NotifyCommandStateChanged();
         UpdatePageSelection();

@@ -247,9 +247,9 @@ public partial class RichTextBox
         transform(selectedLink);
         var markup = document.Head is { ChildElementCount: > 0 } ? document.DocumentElement.OuterHtml : document.Body!.InnerHtml;
         SetHtmlCore(markup, resetUndo: false);
-        SelectionStart = before.SelectionStart;
-        SelectionEnd = before.SelectionEnd;
-        CaretIndex = before.CaretIndex;
+        SetSelectionIndexes(before.SelectionStart, before.SelectionEnd, before.CaretIndex);
+        ApplySelectionToTextBox();
+        SynchronizeSelectionFromIndexes(raiseEvent: true);
         CommitHistory(before);
         RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
     }
