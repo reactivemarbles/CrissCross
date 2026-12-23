@@ -2,7 +2,6 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 #if REACTIVELIST_REACTIVE
@@ -50,11 +49,17 @@ public class Stepper : ItemsControl
         typeof(Stepper),
         new(null));
 
+    /// <summary>The command behind <see cref="PreviousStepCommand"/>.</summary>
+    private readonly StateCommand _previousStepCommand;
+
+    /// <summary>The command behind <see cref="NextStepCommand"/>.</summary>
+    private readonly StateCommand _nextStepCommand;
+
     /// <summary>Initializes a new instance of the <see cref="Stepper"/> class.</summary>
     public Stepper()
     {
-        PreviousStepCommand = new StepNavigationCommand(RequestPreviousStep, () => State?.CanGoPrevious == true);
-        NextStepCommand = new StepNavigationCommand(RequestNextStep, () => State?.CanGoNext == true);
+        _previousStepCommand = new(() => RequestNeighbor(-1), () => State is { CanGoPrevious: true });
+        _nextStepCommand = new(() => RequestNeighbor(1), () => State is { CanGoNext: true });
         JumpToStepCommand = new StepParameterCommand(RequestStep);
     }
 
@@ -94,10 +99,10 @@ public class Stepper : ItemsControl
     }
 
     /// <summary>Gets the command that requests the previous step.</summary>
-    public ICommand PreviousStepCommand { get; }
+    public ICommand PreviousStepCommand => _previousStepCommand;
 
     /// <summary>Gets the command that requests the next step.</summary>
-    public ICommand NextStepCommand { get; }
+    public ICommand NextStepCommand => _nextStepCommand;
 
     /// <summary>Gets the command that requests a specific step key or descriptor.</summary>
     public ICommand JumpToStepCommand { get; }
@@ -138,74 +143,25 @@ public class Stepper : ItemsControl
         StepRequestedCommand.Execute(key);
     }
 
-    /// <summary>Copies the current key and step list from the new state into the control.</summary>
+    /// <summary>Copies the current key and step list from the new state into the control, or clears them when there is no state.</summary>
     /// <param name="dependencyObject">The stepper whose state changed.</param>
     /// <param name="args">The change data that supplies the new state, if any.</param>
     private static void OnStateChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
-        if (dependencyObject is not Stepper stepper || args.NewValue is not StepperState state)
-        {
-            return;
-        }
-
-        stepper.SetCurrentValue(CurrentKeyProperty, state.CurrentKey);
-        stepper.SetCurrentValue(ItemsSourceProperty, state.Steps);
+        var stepper = (Stepper)dependencyObject;
+        var state = (StepperState?)args.NewValue;
+        stepper.SetCurrentValue(CurrentKeyProperty, state?.CurrentKey);
+        stepper.SetCurrentValue(ItemsSourceProperty, state?.Steps);
+        stepper._previousStepCommand.RaiseCanExecuteChanged();
+        stepper._nextStepCommand.RaiseCanExecuteChanged();
     }
 
-    /// <summary>Requests the preceding step only when the current state permits backward navigation.</summary>
-    private void RequestPreviousStep()
+    /// <summary>Requests a step next to the current one. The state must allow the move.</summary>
+    /// <param name="offset">How many steps to move. Negative values move back.</param>
+    private void RequestNeighbor(int offset)
     {
-        if (State is not { CanGoPrevious: true } state)
-        {
-            return;
-        }
-
-        RequestStep(state.Steps[state.CurrentIndex - 1].Key);
-    }
-
-    /// <summary>Requests the following step only when the current state permits forward navigation.</summary>
-    private void RequestNextStep()
-    {
-        if (State is not { CanGoNext: true } state)
-        {
-            return;
-        }
-
-        RequestStep(state.Steps[state.CurrentIndex + 1].Key);
-    }
-
-    /// <summary>Wraps a previous or next step action as a WPF command.</summary>
-    /// <param name="execute">The action to execute.</param>
-    /// <param name="canExecute">The function that determines whether execution is allowed.</param>
-    private sealed class StepNavigationCommand(Action execute, Func<bool> canExecute) : ICommand
-    {
-        /// <summary>The action that requests a neighboring step.</summary>
-        private readonly Action _execute = execute;
-
-        /// <summary>The check that decides whether the neighboring step can be requested.</summary>
-        private readonly Func<bool> _canExecute = canExecute;
-
-        /// <summary>Occurs after the action runs so WPF can check availability again.</summary>
-        public event EventHandler? CanExecuteChanged;
-
-        /// <summary>Checks whether the command can request its neighboring step.</summary>
-        /// <param name="parameter">The WPF command argument. The check does not use it.</param>
-        /// <returns>True if the action is available. Otherwise, false.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool CanExecute(object? parameter) => _canExecute();
-
-        /// <summary>Runs the action if available, then asks WPF to check availability again.</summary>
-        /// <param name="parameter">The WPF command argument. The action does not use it.</param>
-        public void Execute(object? parameter)
-        {
-            if (!CanExecute(parameter))
-            {
-                return;
-            }
-
-            _execute();
-            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-        }
+        var state = State!;
+        RequestStep(state.Steps[state.CurrentIndex + offset].Key);
     }
 
     /// <summary>Accepts a step definition or key and passes its key to the step request.</summary>
