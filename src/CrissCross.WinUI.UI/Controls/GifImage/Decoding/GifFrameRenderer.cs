@@ -37,9 +37,6 @@ internal sealed class GifFrameRenderer
     /// <summary>The offset of the opacity byte in a pixel.</summary>
     private const int OpacityOffset = 3;
 
-    /// <summary>The first row and the row step of each interlace pass.</summary>
-    private static readonly (int Start, int Step)[] InterlacePasses = [(0, 8), (4, 8), (2, 4), (1, 2)];
-
     /// <summary>The frames in playback order.</summary>
     private readonly IList<GifFrame> _frames;
 
@@ -101,21 +98,8 @@ internal sealed class GifFrameRenderer
     /// <summary>Maps stored rows to display rows for a GIF that stores its rows in four passes.</summary>
     /// <param name="height">The number of rows.</param>
     /// <returns>The display row of each stored row.</returns>
-    internal static int[] GetInterlacedRows(int height)
-    {
-        var rows = new int[height];
-        var stored = 0;
-        foreach (var (start, step) in InterlacePasses)
-        {
-            for (var row = start; row < height; row += step)
-            {
-                rows[stored] = row;
-                stored++;
-            }
-        }
-
-        return rows;
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static int[] GetInterlacedRows(int height) => GifRenderingHelpers.GetInterlacedRows(height);
 
     /// <summary>Gets how many pixels a frame can have at most, so that a damaged size does not take all memory.</summary>
     /// <param name="width">The width of the frame.</param>

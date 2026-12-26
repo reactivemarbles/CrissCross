@@ -42,31 +42,6 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
         DisconnectBreadcrumbBar();
     }
 
-    /// <summary>Walks a menu branch starting at the supplied item.</summary>
-    /// <param name="item">The root of the branch.</param>
-    /// <returns>The root and its navigation descendants in depth-first order.</returns>
-    private static IEnumerable<INavigationViewItem> EnumerateWithChildren(INavigationViewItem item)
-    {
-        yield return item;
-        if (item.MenuItems is null)
-        {
-            yield break;
-        }
-
-        foreach (var candidate in item.MenuItems)
-        {
-            if (candidate is not INavigationViewItem child)
-            {
-                continue;
-            }
-
-            foreach (var d in EnumerateWithChildren(child))
-            {
-                yield return d;
-            }
-        }
-    }
-
     /// <summary>Opens the view of an item's view model in a navigation host and selects the item.</summary>
     /// <param name="item">The item.</param>
     /// <returns>True if the host received the request; false if the item has no view model or no host can show it.</returns>
@@ -148,51 +123,5 @@ public partial class NavigationView : IUseHostedNavigation, IDisposable
 
         SelectedItem = match;
         OnSelectionChanged();
-    }
-
-    /// <summary>Checks both menus and their children for view model destinations.</summary>
-    /// <returns>True if any navigation item specifies a target view model type; otherwise, false.</returns>
-    private bool HasAnyViewModelTargets()
-    {
-        foreach (var item in EnumerateAllItems())
-        {
-            if (item is NavigationViewItem { TargetViewModelType: not null })
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Walks both menu trees.</summary>
-    /// <returns>All main and footer navigation items, including descendants, with the main menu first.</returns>
-    private IEnumerable<INavigationViewItem> EnumerateAllItems()
-    {
-        foreach (var candidate in MenuItems)
-        {
-            if (candidate is not INavigationViewItem item)
-            {
-                continue;
-            }
-
-            foreach (var x in EnumerateWithChildren(item))
-            {
-                yield return x;
-            }
-        }
-
-        foreach (var candidate in FooterMenuItems)
-        {
-            if (candidate is not INavigationViewItem item)
-            {
-                continue;
-            }
-
-            foreach (var x in EnumerateWithChildren(item))
-            {
-                yield return x;
-            }
-        }
     }
 }

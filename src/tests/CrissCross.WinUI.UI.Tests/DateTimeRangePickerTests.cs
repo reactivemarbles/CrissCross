@@ -66,4 +66,59 @@ public sealed class DateTimeRangePickerTests
         await Assert.That(current!.Start).IsEqualTo(start);
         await Assert.That(current.End).IsEqualTo(end);
     }
+
+    /// <summary>Applying a range notifies only an enabled command and raises the action availability event.</summary>
+    /// <param name="enabled">Whether the receiving command accepts the range.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ApplyRangeCommand_PublishesRangeAndHonorsCommandAvailability(bool enabled)
+    {
+        const int rangeHours = 2;
+        var start = DateTimeOffset.UnixEpoch;
+        var end = start.AddHours(rangeHours);
+        var (range, received, notifications, available) = await WinUiThread.Run(() =>
+        {
+            var command = new RecordingCommand(enabled);
+            var picker = new DateTimeRangePicker { Start = start, End = end, RangeLabel = "Custom period", RangeChangedCommand = command };
+            var notifications = 0;
+            picker.ApplyRangeCommand.CanExecuteChanged += (_, _) => notifications++;
+            var available = picker.ApplyRangeCommand.CanExecute(null);
+            picker.ApplyRangeCommand.Execute(null);
+            return (picker.CurrentRange, command.Received, notifications, available);
+        });
+
+        await Assert.That(range!.Start).IsEqualTo(start);
+        await Assert.That(range.End).IsEqualTo(end);
+        await Assert.That(range.Label).IsEqualTo("Custom period");
+        await Assert.That(received).IsEqualTo(enabled ? range : null);
+        await Assert.That(notifications).IsEqualTo(1);
+        await Assert.That(available).IsTrue();
+    }
+
+    /// <summary>Records the range supplied by the picker.</summary>
+    /// <param name="enabled">Whether the command accepts a range.</param>
+    private sealed class RecordingCommand(bool enabled) : System.Windows.Input.ICommand
+    {
+        /// <summary>Occurs when command availability changes.</summary>
+        public event EventHandler? CanExecuteChanged
+        {
+            add { }
+            remove { }
+        }
+
+        /// <summary>Gets the received range.</summary>
+        public DateTimeRange? Received { get; private set; }
+
+        /// <summary>Checks the configured command availability.</summary>
+        /// <param name="parameter">The candidate range.</param>
+        /// <returns>Whether the command accepts the range.</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public bool CanExecute(object? parameter) => enabled;
+
+        /// <summary>Records the supplied range.</summary>
+        /// <param name="parameter">The range emitted by the picker.</param>
+        public void Execute(object? parameter) => Received = (DateTimeRange?)parameter;
+    }
 }

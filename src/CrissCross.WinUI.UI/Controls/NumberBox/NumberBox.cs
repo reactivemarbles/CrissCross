@@ -47,40 +47,12 @@ public partial class NumberBox : TextBox
         typeof(NumberBox),
         new(10D));
 
-    /// <summary>Identifies the <see cref="Maximum"/> dependency property.</summary>
-    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(
-        nameof(Maximum),
-        typeof(double),
-        typeof(NumberBox),
-        new(double.MaxValue));
-
-    /// <summary>Identifies the <see cref="Minimum"/> dependency property.</summary>
-    public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(
-        nameof(Minimum),
-        typeof(double),
-        typeof(NumberBox),
-        new(double.MinValue));
-
-    /// <summary>Identifies the <see cref="AcceptsExpression"/> dependency property.</summary>
-    public static readonly DependencyProperty AcceptsExpressionProperty = DependencyProperty.Register(
-        nameof(AcceptsExpression),
-        typeof(bool),
-        typeof(NumberBox),
-        new(true));
-
     /// <summary>Identifies the <see cref="SpinButtonPlacementMode"/> dependency property.</summary>
     public static readonly DependencyProperty SpinButtonPlacementModeProperty = DependencyProperty.Register(
         nameof(SpinButtonPlacementMode),
         typeof(NumberBoxSpinButtonPlacementMode),
         typeof(NumberBox),
         new(NumberBoxSpinButtonPlacementMode.Inline, static (d, _) => ((NumberBox)d).UpdateSpinButtonState()));
-
-    /// <summary>Identifies the <see cref="ValidationMode"/> dependency property.</summary>
-    public static readonly DependencyProperty ValidationModeProperty = DependencyProperty.Register(
-        nameof(ValidationMode),
-        typeof(NumberBoxValidationMode),
-        typeof(NumberBox),
-        new(NumberBoxValidationMode.InvalidInputOverwritten));
 
     /// <summary>Identifies the <see cref="NumberFormatter"/> dependency property.</summary>
     public static readonly DependencyProperty NumberFormatterProperty = DependencyProperty.Register(
@@ -110,81 +82,6 @@ public partial class NumberBox : TextBox
 
     /// <summary>Occurs when the value changes, including when a user commits input or code assigns a different value.</summary>
     public event EventHandler<RoutedEventArgs>? ValueChanged;
-
-    /// <summary>Gets or sets the edited number, or null for an empty box.</summary>
-    /// <remarks>Values outside the minimum or maximum are clamped.</remarks>
-    public double? Value
-    {
-        get => (double?)GetValue(ValueProperty);
-        set => SetValue(ValueProperty, value);
-    }
-
-    /// <summary>Gets or sets the number of decimal places used when rounding the displayed text. The default is six.</summary>
-    public int MaxDecimalPlaces
-    {
-        get => (int)GetValue(MaxDecimalPlacesProperty);
-        set => SetValue(MaxDecimalPlacesProperty, value);
-    }
-
-    /// <summary>Gets or sets the step used by the arrow keys and spin buttons. The default is 1.</summary>
-    public double SmallChange
-    {
-        get => (double)GetValue(SmallChangeProperty);
-        set => SetValue(SmallChangeProperty, value);
-    }
-
-    /// <summary>Gets or sets the step used by Page Up and Page Down. The default is 10.</summary>
-    public double LargeChange
-    {
-        get => (double)GetValue(LargeChangeProperty);
-        set => SetValue(LargeChangeProperty, value);
-    }
-
-    /// <summary>Gets or sets the numerical maximum for <see cref="Value"/>.</summary>
-    public double Maximum
-    {
-        get => (double)GetValue(MaximumProperty);
-        set => SetValue(MaximumProperty, value);
-    }
-
-    /// <summary>Gets or sets the numerical minimum for <see cref="Value"/>.</summary>
-    public double Minimum
-    {
-        get => (double)GetValue(MinimumProperty);
-        set => SetValue(MinimumProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the user can enter a sum such as "2 * (3 + 4)".</summary>
-    public bool AcceptsExpression
-    {
-        get => (bool)GetValue(AcceptsExpressionProperty);
-        set => SetValue(AcceptsExpressionProperty, value);
-    }
-
-    /// <summary>Gets or sets the formatter that converts numbers to text. It must also implement <see cref="INumberParser"/>.</summary>
-    public INumberFormatter NumberFormatter
-    {
-        get => (INumberFormatter)GetValue(NumberFormatterProperty);
-        set => SetValue(NumberFormatterProperty, value);
-    }
-
-    /// <summary>Gets or sets where to show the spin buttons. The default is inline.</summary>
-    public NumberBoxSpinButtonPlacementMode SpinButtonPlacementMode
-    {
-        get => (NumberBoxSpinButtonPlacementMode)GetValue(SpinButtonPlacementModeProperty);
-        set => SetValue(SpinButtonPlacementModeProperty, value);
-    }
-
-    /// <summary>Gets or sets what happens to text that is not a number.</summary>
-    public NumberBoxValidationMode ValidationMode
-    {
-        get => (NumberBoxValidationMode)GetValue(ValidationModeProperty);
-        set => SetValue(ValidationModeProperty, value);
-    }
-
-    /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <inheritdoc />
     protected override void OnApplyTemplate()
@@ -310,10 +207,6 @@ public partial class NumberBox : TextBox
     /// <param name="e">The event data. The paste is cancelled if the event is handled.</param>
     protected virtual void OnClipboardPaste(object sender, TextControlPasteEventArgs e) => _isPasting = e is { Handled: false } && !IsReadOnly;
 
-    /// <summary>Creates the formatter used when the box has no custom formatter.</summary>
-    /// <returns>A formatter that uses the current culture to parse and display numbers.</returns>
-    private static ValidateNumberFormatter GetRegionalSettingsAwareDecimalFormatter() => new();
-
     /// <summary>Checks that the changed formatter can also parse user input, and shows the value with it.</summary>
     /// <param name="newValue">The formatter assigned to the number box.</param>
     /// <exception cref="ArgumentException">The formatter does not implement <see cref="INumberParser"/>.</exception>
@@ -347,29 +240,6 @@ public partial class NumberBox : TextBox
             VirtualKey.Enter => ValidateInputAndReturnHandled(),
             _ => false,
         };
-
-    /// <summary>Steps the value and reports the key as handled.</summary>
-    /// <param name="change">The value change.</param>
-    /// <returns><see langword="true"/>.</returns>
-    private bool StepValueAndReturnTrue(double change)
-    {
-        StepValue(change);
-        return true;
-    }
-
-    /// <summary>Validates editable text when enter commits input.</summary>
-    /// <returns><see langword="true"/> when enter committed input.</returns>
-    private bool ValidateInputAndReturnHandled()
-    {
-        if (TextWrapping == TextWrapping.Wrap)
-        {
-            return false;
-        }
-
-        ValidateInput();
-        MoveCaretToTextEnd();
-        return true;
-    }
 
     /// <summary>Commits the typed text before stepping the value, then moves the caret to the end.</summary>
     /// <param name="change">The signed amount to add. The step starts from zero when the box is empty.</param>

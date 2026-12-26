@@ -170,30 +170,8 @@ public abstract partial class Animator
     /// <summary>Maps stored rows to display rows for a GIF that encodes its rows in four passes.</summary>
     /// <param name="height">The number of rows to map.</param>
     /// <returns>The zero-based display row for each row in the encoded order.</returns>
-    private static int[] InterlacedRows(int height)
-    {
-        /*
-         * 4 passes:
-         * Pass 1: rows 0, 8, 16, 24...
-         * Pass 2: rows 4, 12, 20, 28...
-         * Pass 3: rows 2, 6, 10, 14...
-         * Pass 4: rows 1, 3, 5, 7...
-         * */
-        var rows = new int[height];
-        var rowIndex = 0;
-        var starts = new[] { InterlaceFirstPassStart, InterlaceSecondPassStart, InterlaceThirdPassStart, InterlaceFourthPassStart };
-        var steps = new[] { InterlaceCoarseStep, InterlaceCoarseStep, InterlaceMediumStep, InterlaceFineStep };
-        for (var passIndex = 0; passIndex < starts.Length; passIndex++)
-        {
-            for (var y = starts[passIndex]; y < height; y += steps[passIndex])
-            {
-                rows[rowIndex] = y;
-                rowIndex++;
-            }
-        }
-
-        return rows;
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int[] InterlacedRows(int height) => GifRenderingHelpers.GetInterlacedRows(height);
 
     /// <summary>Maps stored rows directly to display rows for a GIF stored from top to bottom.</summary>
     /// <param name="height">The number of rows to map.</param>

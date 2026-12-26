@@ -13,22 +13,8 @@ namespace CrissCross.WPF.UI.Controls;
 
 /// <summary>Applies an embedded style to a button and updates the border for focus, hover and disabled states.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class CommonButtonBase : System.Windows.Controls.Button
+public partial class CommonButtonBase : System.Windows.Controls.Button
 {
-    /// <summary>Property for <see cref="CornerRadius1"/>.</summary>
-    public static readonly DependencyProperty CornerRadius1Property = DependencyProperty.Register(
-        nameof(CornerRadius1),
-        typeof(CornerRadius),
-        typeof(CommonButtonBase),
-        new(new CornerRadius(3.0)));
-
-    /// <summary>Property for <see cref="CornerRadius2"/>.</summary>
-    public static readonly DependencyProperty CornerRadius2Property = DependencyProperty.Register(
-        nameof(CornerRadius2),
-        typeof(CornerRadius),
-        typeof(CommonButtonBase),
-        new(new CornerRadius(2.0)));
-
     /// <summary>Property for <see cref="FocusBorderThickness"/>.</summary>
     public static readonly DependencyProperty FocusBorderThicknessProperty = DependencyProperty.Register(
         nameof(FocusBorderThickness),
@@ -43,13 +29,6 @@ public class CommonButtonBase : System.Windows.Controls.Button
         typeof(CommonButtonBase),
         new(Brushes.Orange));
 
-    /// <summary>Property for <see cref="GlareBrush"/>.</summary>
-    public static readonly DependencyProperty GlareBrushProperty = DependencyProperty.Register(
-        nameof(GlareBrush),
-        typeof(Brush),
-        typeof(CommonButtonBase),
-        new(null));
-
     /// <summary>Property for <see cref="MinorBorderBrush1"/>.</summary>
     public static readonly DependencyProperty MinorBorderBrush1Property = DependencyProperty.Register(
         nameof(MinorBorderBrush1),
@@ -57,16 +36,6 @@ public class CommonButtonBase : System.Windows.Controls.Button
         typeof(CommonButtonBase),
         new(
             new LinearGradientBrush(SystemColors.ControlDarkDarkColor, SystemColors.ControlDarkDarkColor, 45)));
-
-    /// <summary>Property for <see cref="MinorBorderThickness1"/>.</summary>
-    public static readonly DependencyProperty MinorBorderThickness1Property = DependencyProperty.Register(
-        nameof(MinorBorderThickness1),
-        typeof(Thickness),
-        typeof(CommonButtonBase),
-        new(new Thickness(0.0)));
-
-    /// <summary>The inset subtracted from the configured focus border thickness.</summary>
-    private const double FocusBorderInset = 2D;
 
     /// <summary>The border thickness used while the pointer hovers over the button.</summary>
     private const double HoverIndicatorBorderSize = 2D;
@@ -85,62 +54,6 @@ public class CommonButtonBase : System.Windows.Controls.Button
         Style = style;
         IsEnabledChanged += CommonButtonBase_IsEnabledChanged;
         Loaded += CommonButtonBase_Loaded;
-    }
-
-    /// <summary>Gets or sets the outer corner radii supplied to the button style.</summary>
-    /// <value>The radii in device-independent pixels. Each corner defaults to 3.</value>
-    public CornerRadius CornerRadius1
-    {
-        get => (CornerRadius)GetValue(CornerRadius1Property);
-        set => SetValue(CornerRadius1Property, value);
-    }
-
-    /// <summary>Gets or sets the inner corner radii supplied to the button style.</summary>
-    /// <value>The radii in device-independent pixels. Each corner defaults to 2.</value>
-    public CornerRadius CornerRadius2
-    {
-        get => (CornerRadius)GetValue(CornerRadius2Property);
-        set => SetValue(CornerRadius2Property, value);
-    }
-
-    /// <summary>Gets or sets the hover outline thickness that also sets the basis for the focus outline.</summary>
-    /// <value>The thickness on each edge in device-independent pixels. Each edge defaults to 2.</value>
-    public Thickness FocusBorderThickness
-    {
-        get => (Thickness)GetValue(FocusBorderThicknessProperty);
-        set => SetValue(FocusBorderThicknessProperty, value);
-    }
-
-    /// <summary>Gets or sets the brush supplied to the style for the focus outline.</summary>
-    /// <value>The focus brush. The default is orange.</value>
-    public Brush FocusBrush
-    {
-        get => (Brush)GetValue(FocusBrushProperty);
-        set => SetValue(FocusBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the brush supplied to the style for the glare highlight.</summary>
-    /// <value>The highlight brush, or null if no brush is set.</value>
-    public Brush GlareBrush
-    {
-        get => (Brush)GetValue(GlareBrushProperty);
-        set => SetValue(GlareBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the brush supplied to the style for the inner border.</summary>
-    /// <value>The default brush uses the system dark control color.</value>
-    public Brush MinorBorderBrush1
-    {
-        get => (Brush)GetValue(MinorBorderBrush1Property);
-        set => SetValue(MinorBorderBrush1Property, value);
-    }
-
-    /// <summary>Gets or sets the thickness supplied to the style for the inner border.</summary>
-    /// <value>The thickness in device-independent pixels. The default is zero.</value>
-    public Thickness MinorBorderThickness1
-    {
-        get => (Thickness)GetValue(MinorBorderThickness1Property);
-        set => SetValue(MinorBorderThickness1Property, value);
     }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
@@ -254,12 +167,8 @@ public class CommonButtonBase : System.Windows.Controls.Button
 
     /// <summary>Calculates the focus outline from the configured border thickness.</summary>
     /// <returns>On each edge, the configured thickness minus 2 if it exceeds 2; otherwise, 1.</returns>
-    private Thickness GetFocusedBorderThickness() =>
-        new(
-            FocusBorderThickness.Left <= FocusBorderInset ? 1 : (FocusBorderThickness.Left - FocusBorderInset),
-            FocusBorderThickness.Top <= FocusBorderInset ? 1 : (FocusBorderThickness.Top - FocusBorderInset),
-            FocusBorderThickness.Right <= FocusBorderInset ? 1 : (FocusBorderThickness.Right - FocusBorderInset),
-            FocusBorderThickness.Bottom <= FocusBorderInset ? 1 : (FocusBorderThickness.Bottom - FocusBorderInset));
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private Thickness GetFocusedBorderThickness() => ButtonBorderGeometry.GetFocusThickness(FocusBorderThickness);
 
     /// <summary>Finds the template border that shows the outline and disabled shading.</summary>
     /// <returns>The named border, or null if the template has no matching border.</returns>

@@ -102,64 +102,8 @@ public partial class TextBox : Microsoft.UI.Xaml.Controls.TextBox, IIconControl
         _ = RegisterPropertyChangedCallback(TextProperty, static (d, _) => ((TextBox)d).SetPlaceholderTextVisibility());
     }
 
-    /// <summary>Gets or sets displayed <see cref="IconElement"/>.</summary>
-    public IconElement? Icon
-    {
-        get => (IconElement?)GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
-
-    /// <summary>Gets or sets which side the icon should be placed on.</summary>
-    public ElementPlacement IconPlacement
-    {
-        get => (ElementPlacement)GetValue(IconPlacementProperty);
-        set => SetValue(IconPlacementProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether to enable the placeholder text.</summary>
-    public bool PlaceholderEnabled
-    {
-        get => (bool)GetValue(PlaceholderEnabledProperty);
-        set => SetValue(PlaceholderEnabledProperty, value);
-    }
-
-    /// <summary>Gets a value indicating whether the placeholder text shows now.</summary>
-    public bool CurrentPlaceholderEnabled
-    {
-        get => (bool)GetValue(CurrentPlaceholderEnabledProperty);
-        protected set => SetValue(CurrentPlaceholderEnabledProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether to enable the clear button.</summary>
-    public bool ClearButtonEnabled
-    {
-        get => (bool)GetValue(ClearButtonEnabledProperty);
-        set => SetValue(ClearButtonEnabledProperty, value);
-    }
-
-    /// <summary>Gets a value indicating whether the clear button shows. It shows while the text box has focus and text.</summary>
-    public bool ShowClearButton
-    {
-        get => (bool)GetValue(ShowClearButtonProperty);
-        protected set => SetValue(ShowClearButtonProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the text box shows as plain text that the user can select but not change.</summary>
-    public bool IsTextSelectionEnabled
-    {
-        get => (bool)GetValue(IsTextSelectionEnabledProperty);
-        set => SetValue(IsTextSelectionEnabledProperty, value);
-    }
-
-    /// <summary>Gets the command triggered when clicking the button.</summary>
-    public IReactiveCommand TemplateButtonCommand => (IReactiveCommand)GetValue(TemplateButtonCommandProperty);
-
     /// <summary>Gets a value indicating whether the text box has the focus.</summary>
     private protected bool HasFocus => FocusState != FocusState.Unfocused;
-
-    /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Checks whether the clear button may show.</summary>
     /// <param name="requested">True if the text box asks for the button.</param>
@@ -205,14 +149,6 @@ public partial class TextBox : Microsoft.UI.Xaml.Controls.TextBox, IIconControl
         RevealClearButton();
     }
 
-    /// <inheritdoc />
-    protected override void OnLostFocus(RoutedEventArgs e)
-    {
-        base.OnLostFocus(e);
-
-        HideClearButton();
-    }
-
     /// <summary>Reveals the clear button by <see cref="ShowClearButton"/> property.</summary>
     protected void RevealClearButton()
     {
@@ -249,9 +185,6 @@ public partial class TextBox : Microsoft.UI.Xaml.Controls.TextBox, IIconControl
     /// <summary>Triggered by clicking a button in the control template.</summary>
     /// <param name="parameter">The parameter.</param>
     protected virtual void OnTemplateButtonClick(string? parameter) => OnClearButtonClick();
-
-    /// <summary>Checks whether the placeholder should appear after its enabled setting changes.</summary>
-    protected virtual void OnPlaceholderEnabledChanged() => SetPlaceholderTextVisibility();
 
     /// <summary>Shows or hides the clear button after its enabled setting changes.</summary>
     private void OnClearButtonEnabledChanged()

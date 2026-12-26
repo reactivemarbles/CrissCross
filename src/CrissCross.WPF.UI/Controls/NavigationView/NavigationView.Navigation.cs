@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.ObjectModel;
-using System.Runtime.CompilerServices;
 #if NET6_0_OR_GREATER
 using System.Runtime.InteropServices;
 #endif
@@ -30,96 +29,8 @@ public partial class NavigationView
     /// <summary>Saves breadcrumb paths for destinations that may be revisited through the journal.</summary>
     private readonly Dictionary<INavigationViewItem, List<INavigationViewItem?[]>> _complexNavigationStackHistory = [];
 
-    /// <summary>The first service consulted to resolve a destination page.</summary>
-    private IServiceProvider? _serviceProvider;
-
-    /// <summary>The page loader used when there is no service provider.</summary>
-    private IPageService? _pageService;
-
     /// <summary>The zero-based position of the current journal entry, or -1 if the journal is empty.</summary>
     private int _currentIndexInJournal = -1;
-
-    /// <inheritdoc />
-    public bool CanGoBack => NavigationJournal.CanGoBack(_journal, _currentIndexInJournal);
-
-    /// <inheritdoc />
-    public bool CanGoForward => NavigationJournal.CanGoForward(_journal, _currentIndexInJournal);
-
-    /// <inheritdoc />
-    public void SetPageService(IPageService pageService) => _pageService = pageService;
-
-    /// <inheritdoc />
-    public void SetServiceProvider(IServiceProvider serviceProvider) => _serviceProvider = serviceProvider;
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool Navigate(Type pageType) => Navigate(pageType, null);
-
-    /// <inheritdoc />
-    public virtual bool Navigate(Type pageType, object? dataContext) => !_pageTypeNavigationViewsDictionary.TryGetValue(pageType, out var navigationViewItem)
-        ? TryToNavigateWithoutINavigationViewItem(pageType, false, dataContext)
-        : NavigateInternal(navigationViewItem, dataContext);
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool Navigate(string pageIdOrTargetTag) => Navigate(pageIdOrTargetTag, null);
-
-    /// <inheritdoc />
-    public virtual bool Navigate(string pageIdOrTargetTag, object? dataContext) =>
-        _pageIdOrTargetTagNavigationViewsDictionary.TryGetValue(pageIdOrTargetTag, out var navigationViewItem)
-        && NavigateInternal(navigationViewItem, dataContext);
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool NavigateWithHierarchy(Type pageType) => NavigateWithHierarchy(pageType, null);
-
-    /// <inheritdoc />
-    public virtual bool NavigateWithHierarchy(Type pageType, object? dataContext) => !_pageTypeNavigationViewsDictionary.TryGetValue(pageType, out var navigationViewItem)
-        ? TryToNavigateWithoutINavigationViewItem(pageType, true, dataContext)
-        : NavigateInternal(navigationViewItem, dataContext, true);
-
-    /// <inheritdoc />
-    public virtual bool ReplaceContent(Type? pageTypeToEmbed)
-    {
-        if (pageTypeToEmbed is null)
-        {
-            return false;
-        }
-
-        if (_serviceProvider is not null)
-        {
-            UpdateContent(_serviceProvider.GetService(pageTypeToEmbed));
-
-            return true;
-        }
-
-        if (_pageService is null)
-        {
-            return false;
-        }
-
-        UpdateContent(_pageService.GetPage(pageTypeToEmbed));
-
-        return true;
-    }
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool ReplaceContent(UIElement pageInstanceToEmbed) => ReplaceContent(pageInstanceToEmbed, null);
-
-    /// <inheritdoc />
-    public virtual bool ReplaceContent(UIElement pageInstanceToEmbed, object? dataContext)
-    {
-        UpdateContent(pageInstanceToEmbed, dataContext);
-
-        return true;
-    }
-
-    /// <inheritdoc />
-    public virtual bool GoForward() => NavigationJournal.TryMoveForward(_journal, _currentIndexInJournal, out var nextIndex, out var itemId)
-            && itemId is not null
-            && _pageIdOrTargetTagNavigationViewsDictionary.TryGetValue(itemId, out var navigationViewItem)
-            && NavigateInternal(navigationViewItem, null, false, false, true, nextIndex);
 
     /// <inheritdoc />
     public virtual bool GoBack()

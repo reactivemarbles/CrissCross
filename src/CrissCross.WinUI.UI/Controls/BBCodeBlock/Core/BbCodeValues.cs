@@ -14,27 +14,6 @@ namespace CrissCross.WinUI.UI.Controls.BBCode;
 /// <summary>Reads sizes, colors, addresses, lists and tables from BBCode tags.</summary>
 internal static class BbCodeValues
 {
-    /// <summary>The number of letters in the English alphabet.</summary>
-    private const int AlphabetLength = 26;
-
-    /// <summary>The small named font size.</summary>
-    private const double SmallFontSize = 11D;
-
-    /// <summary>The large named font size.</summary>
-    private const double LargeFontSize = 22D;
-
-    /// <summary>The extra-large named font size.</summary>
-    private const double ExtraLargeFontSize = 28D;
-
-    /// <summary>The maximum author-selected font size.</summary>
-    private const double MaximumFontSize = 200D;
-
-    /// <summary>The reference font size for percentages.</summary>
-    private const double PercentageFontBase = 14D;
-
-    /// <summary>The divisor used to convert percentages.</summary>
-    private const double PercentageDivisor = 100D;
-
     /// <summary>The largest heading font size.</summary>
     private const double HeadingBaseFontSize = 32D;
 
@@ -70,14 +49,6 @@ internal static class BbCodeValues
 
     /// <summary>The number of bits in a color channel.</summary>
     private const int ChannelBits = 8;
-
-    /// <summary>The Roman numeral conversion map.</summary>
-    private static readonly (int Value, string Text)[] RomanMap =
-    [
-        (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
-        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
-        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
-    ];
 
     /// <summary>Gets the width of an element that is as wide as the control.</summary>
     /// <param name="available">The width that the control can use, or infinity for no limit.</param>
@@ -209,119 +180,39 @@ internal static class BbCodeValues
     /// <param name="style">The format code: 1, a, A, i, I, circle or square. Other codes use a solid bullet.</param>
     /// <param name="number">The one-based item number.</param>
     /// <returns>The prefix to display before the item text.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static string CreateListMarker(string style, int number) =>
-        style switch
-        {
-            "1" => $"{number.ToString(CultureInfo.InvariantCulture)}.",
-            "a" => $"{((char)('a' + ((number - 1) % AlphabetLength))).ToString(CultureInfo.InvariantCulture)}.",
-            "A" => $"{((char)('A' + ((number - 1) % AlphabetLength))).ToString(CultureInfo.InvariantCulture)}.",
-            "i" => $"{ToRoman(number).ToLowerInvariant()}.",
-            "I" => $"{ToRoman(number)}.",
-            "circle" => "○",
-            "square" => "▪",
-            _ => "•",
-        };
+        BbCodeAlgorithms.CreateListMarker(style, number);
 
     /// <summary>Groups list content at each asterisk marker and keeps explicit list-item tags separate.</summary>
     /// <param name="list">The list node whose direct children are grouped.</param>
     /// <returns>The item groups in source order.</returns>
-    internal static List<IReadOnlyList<BbCodeNode>> ExtractListItems(BbCodeNode list)
-    {
-        var items = new List<IReadOnlyList<BbCodeNode>>();
-        var current = new List<BbCodeNode>();
-        foreach (var child in list.Children)
-        {
-            if (child.Name is not ("li" or "*"))
-            {
-                current.Add(child);
-                continue;
-            }
-
-            FlushListItem(items, current);
-            if (child.Name == "li")
-            {
-                items.Add(new List<BbCodeNode>(child.Children));
-            }
-        }
-
-        FlushListItem(items, current);
-        return items;
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static List<IReadOnlyList<BbCodeNode>> ExtractListItems(BbCodeNode list) =>
+        BbCodeAlgorithms.ExtractListItems(list);
 
     /// <summary>Reads cells from each <c>tr</c> or <c>row</c> tag in a table.</summary>
     /// <param name="table">The table whose direct children are treated as rows.</param>
     /// <returns>The cell lists in source order. A row with no matching cells has an empty list.</returns>
-    internal static List<IReadOnlyList<BbCodeNode>> GetRows(BbCodeNode table)
-    {
-        var rows = new List<IReadOnlyList<BbCodeNode>>();
-        foreach (var row in table.Children)
-        {
-            if (row.Name is not ("tr" or "row"))
-            {
-                continue;
-            }
-
-            List<BbCodeNode> cells = [];
-            foreach (var child in row.Children)
-            {
-                if (child.Name is "th" or "td" or "cell")
-                {
-                    cells.Add(child);
-                }
-            }
-
-            rows.Add(cells);
-        }
-
-        return rows;
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static List<IReadOnlyList<BbCodeNode>> GetRows(BbCodeNode table) =>
+        BbCodeAlgorithms.GetRows(table);
 
     /// <summary>Creates a URI only for supported navigation schemes.</summary>
     /// <param name="value">An absolute URI using HTTP, HTTPS, mailto or cmd.</param>
     /// <param name="uri">Receives the parsed URI, or null when parsing or validation fails.</param>
     /// <returns><c>true</c> if the URI parses and uses a supported scheme; otherwise, <c>false</c>.</returns>
-    internal static bool TryCreateAllowedUri(string value, [NotNullWhen(true)] out Uri? uri)
-    {
-        uri = null;
-        if (
-            !Uri.TryCreate(value, UriKind.Absolute, out var candidate)
-            || candidate.Scheme is not ("http" or "https" or "mailto" or "cmd"))
-        {
-            return false;
-        }
-
-        uri = candidate;
-        return true;
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static bool TryCreateAllowedUri(string value, [NotNullWhen(true)] out Uri? uri) =>
+        BbCodeAlgorithms.TryCreateAllowedUri(value, out uri);
 
     /// <summary>Parses a named, numeric, or percentage font size.</summary>
     /// <param name="value">Small, large, x-large, a number or a percentage. The method ignores case and surrounding spaces.</param>
     /// <param name="size">Receives the computed size in device-independent units on success.</param>
     /// <returns><c>true</c> for a parsed size above zero and at most 200; otherwise, <c>false</c>.</returns>
-    internal static bool TryParseFontSize(string? value, out double size)
-    {
-        size = double.NaN;
-        if (value is null)
-        {
-            return false;
-        }
-
-        var normalized = value.Trim().ToLowerInvariant();
-        if (normalized.Length == 0)
-        {
-            return false;
-        }
-
-        size = normalized switch
-        {
-            "small" => SmallFontSize,
-            "large" => LargeFontSize,
-            "x-large" => ExtraLargeFontSize,
-            _ => double.NaN,
-        };
-        var parsed = !double.IsNaN(size) || TryParseNumericSize(normalized, out size);
-        return parsed && size is > 0D and <= MaximumFontSize;
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static bool TryParseFontSize(string? value, out double size) =>
+        BbCodeAlgorithms.TryParseFontSize(value, out size);
 
     /// <summary>Reads the digits of a color.</summary>
     /// <param name="digits">The digits without the number sign.</param>
@@ -357,59 +248,5 @@ internal static class BbCodeValues
         var channel = isShort ? (number & digitMask) * repeatDigit : number & byte.MaxValue;
         number >>= isShort ? digitBits : ChannelBits;
         return (byte)channel;
-    }
-
-    /// <summary>Appends the buffered list item and clears the buffer. Blank text between the tags of a list is not an item.</summary>
-    /// <param name="items">The list that receives a copy of the buffered nodes.</param>
-    /// <param name="current">The buffer of nodes that belong to the item.</param>
-    private static void FlushListItem(List<IReadOnlyList<BbCodeNode>> items, List<BbCodeNode> current)
-    {
-        var hasContent = false;
-        foreach (var node in current)
-        {
-            hasContent |= !node.IsText || !string.IsNullOrWhiteSpace(node.Text);
-        }
-
-        if (hasContent)
-        {
-            items.Add(new List<BbCodeNode>(current));
-        }
-
-        current.Clear();
-    }
-
-    /// <summary>Parses a numeric or percentage font size.</summary>
-    /// <param name="value">A number in invariant format, optionally followed by a percent sign.</param>
-    /// <param name="size">Receives the number or the calculated percentage of 14 device-independent units.</param>
-    /// <returns><c>true</c> when the number parses; otherwise, <c>false</c>.</returns>
-    private static bool TryParseNumericSize(string value, out double size)
-    {
-        var isPercentage = value.EndsWith('%');
-        var numeric = value.TrimEnd('%');
-        if (!double.TryParse(numeric, NumberStyles.Float, CultureInfo.InvariantCulture, out size))
-        {
-            return false;
-        }
-
-        size = isPercentage ? PercentageFontBase * size / PercentageDivisor : size;
-        return true;
-    }
-
-    /// <summary>Converts a positive integer to a Roman numeral.</summary>
-    /// <param name="value">The one-based list item number.</param>
-    /// <returns>The upper-case numeral, or an empty string for zero or a negative number.</returns>
-    private static string ToRoman(int value)
-    {
-        StringBuilder result = new();
-        foreach (var pair in RomanMap)
-        {
-            while (value >= pair.Value)
-            {
-                _ = result.Append(pair.Text);
-                value -= pair.Value;
-            }
-        }
-
-        return result.ToString();
     }
 }

@@ -320,7 +320,7 @@ internal sealed partial class BbCodeRenderer
         new() { Style = FindStyle(styleName), FontFamily = _fontFamily, FontSize = _fontSize, Text = text };
 
     /// <summary>Finds a style of the control library.</summary>
-    /// <param name="key">The resource key.</param>
+    /// <param name="styleResourceName">The name of the XAML style resource.</param>
     /// <returns>The style, or null when an application removed it.</returns>
-    private Style? FindStyle(string key) => ThemeResources.Find(_source, key) as Style;
+    private Style? FindStyle(string styleResourceName) => ThemeResources.Find(_source, styleResourceName) as Style;
 }

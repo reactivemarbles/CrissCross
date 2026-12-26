@@ -43,90 +43,6 @@ public sealed partial class CircularGauge : Control
         typeof(CircularGauge),
         new(2, OnDecimalsPropertyChanged));
 
-    /// <summary>The detection time out property.</summary>
-    public static readonly DependencyProperty DetectionTimeOutProperty = DependencyProperty.Register(
-        nameof(DetectionTimeOut),
-        typeof(int),
-        typeof(CircularGauge),
-        new(1));
-
-    /// <summary>The detect value or error property.</summary>
-    public static readonly DependencyProperty DetectValueOrErrorProperty = DependencyProperty.Register(
-        nameof(DetectValueOrError),
-        typeof(bool),
-        typeof(CircularGauge),
-        new(false, OnDetectValueOrErrorPropertyChanged));
-
-    /// <summary>Dependency property to Get/Set the Dial Text Font Size.</summary>
-    public static readonly DependencyProperty DialTextFontSizeProperty = DependencyProperty.Register(
-        nameof(DialTextFontSize),
-        typeof(double),
-        typeof(CircularGauge),
-        new(14D));
-
-    /// <summary>The value text font size property.</summary>
-    public static readonly DependencyProperty ValueTextFontSizeProperty = DependencyProperty.Register(
-        nameof(ValueTextFontSize),
-        typeof(double),
-        typeof(CircularGauge),
-        new(14D));
-
-    /// <summary>Dependency property to Get/Set the Dial Text Offset.</summary>
-    public static readonly DependencyProperty DialTextOffsetProperty = DependencyProperty.Register(
-        nameof(DialTextOffset),
-        typeof(double),
-        typeof(CircularGauge),
-        new(-40D));
-
-    /// <summary>Dependency property to Get/Set the Dial Text.</summary>
-    public static readonly DependencyProperty DialTextProperty = DependencyProperty.Register(
-        nameof(DialText),
-        typeof(string),
-        typeof(CircularGauge),
-        new("CrissCross"));
-
-    /// <summary>The display alignment property.</summary>
-    public static readonly DependencyProperty DisplayAlignmentProperty = DependencyProperty.Register(
-        nameof(DisplayAlignment),
-        typeof(TextAlignment),
-        typeof(CircularGauge),
-        new(TextAlignment.Center));
-
-    /// <summary>The display border colour property.</summary>
-    public static readonly DependencyProperty DisplayBorderColourProperty = DependencyProperty.Register(
-        nameof(DisplayBorderColour),
-        typeof(Brush),
-        typeof(CircularGauge),
-        new(null));
-
-    /// <summary>The display value property.</summary>
-    public static readonly DependencyProperty DisplayValueProperty = DependencyProperty.Register(
-        nameof(DisplayValue),
-        typeof(Visibility),
-        typeof(CircularGauge),
-        new(Visibility.Visible));
-
-    /// <summary>The error property.</summary>
-    public static readonly DependencyProperty ErrorProperty = DependencyProperty.Register(
-        nameof(Error),
-        typeof(bool),
-        typeof(CircularGauge),
-        new(false));
-
-    /// <summary>Dependency property to Get/Set the image offset.</summary>
-    public static readonly DependencyProperty ImageOffsetProperty = DependencyProperty.Register(
-        nameof(ImageOffset),
-        typeof(double),
-        typeof(CircularGauge),
-        new(-50D));
-
-    /// <summary>Dependency property to Get/Set the image Size.</summary>
-    public static readonly DependencyProperty ImageSizeProperty = DependencyProperty.Register(
-        nameof(ImageSize),
-        typeof(Size),
-        typeof(CircularGauge),
-        new(new Size(40, 50)));
-
     /// <summary>Dependency property to Get/Set the image source.</summary>
     public static readonly DependencyProperty ImageSourceProperty = DependencyProperty.Register(
         nameof(ImageSource),
@@ -197,13 +113,6 @@ public sealed partial class CircularGauge : Control
         typeof(CircularGauge),
         new(0.1D, OnRangePropertyChanged));
 
-    /// <summary>Dependency property to Get/Set the Pointer cap Radius.</summary>
-    public static readonly DependencyProperty PointerCapRadiusProperty = DependencyProperty.Register(
-        nameof(PointerCapRadius),
-        typeof(double),
-        typeof(CircularGauge),
-        new(35D));
-
     /// <summary>Dependency property to Get/Set the pointer length.</summary>
     public static readonly DependencyProperty PointerLengthProperty = DependencyProperty.Register(
         nameof(PointerLength),
@@ -211,40 +120,12 @@ public sealed partial class CircularGauge : Control
         typeof(CircularGauge),
         new(85D, OnPointerLengthPropertyChanged));
 
-    /// <summary>Dependency property to Get/Set the Pointer Thickness.</summary>
-    public static readonly DependencyProperty PointerThicknessProperty = DependencyProperty.Register(
-        nameof(PointerThickness),
-        typeof(double),
-        typeof(CircularGauge),
-        new(16D));
-
     /// <summary>Dependency property to Get/Set the Radius of the gauge.</summary>
     public static readonly DependencyProperty RadiusProperty = DependencyProperty.Register(
         nameof(Radius),
         typeof(double),
         typeof(CircularGauge),
         new(150D, OnRangePropertyChanged));
-
-    /// <summary>Dependency property to Get/Set the range indicator light offset.</summary>
-    public static readonly DependencyProperty RangeIndicatorLightOffsetProperty = DependencyProperty.Register(
-        nameof(RangeIndicatorLightOffset),
-        typeof(double),
-        typeof(CircularGauge),
-        new(80D));
-
-    /// <summary>Dependency property to Get/Set the Range Indicator light Radius.</summary>
-    public static readonly DependencyProperty RangeIndicatorLightRadiusProperty = DependencyProperty.Register(
-        nameof(RangeIndicatorLightRadius),
-        typeof(double),
-        typeof(CircularGauge),
-        new(10D));
-
-    /// <summary>The range indicator light visible property.</summary>
-    public static readonly DependencyProperty RangeIndicatorLightVisibleProperty = DependencyProperty.Register(
-        nameof(RangeIndicatorLightVisible),
-        typeof(Visibility),
-        typeof(CircularGauge),
-        new(Visibility.Visible));
 
     /// <summary>Dependency property to Get/Set the Range Indicator Radius.</summary>
     public static readonly DependencyProperty RangeIndicatorRadiusProperty = DependencyProperty.Register(
@@ -259,13 +140,6 @@ public sealed partial class CircularGauge : Control
         typeof(double),
         typeof(CircularGauge),
         new(8D, OnRangePropertyChanged));
-
-    /// <summary>Identifies the property that resets the pointer to the start of the scale when the template loads.</summary>
-    public static readonly DependencyProperty ResetPointerOnStartUpProperty = DependencyProperty.Register(
-        nameof(ResetPointerOnStartUp),
-        typeof(bool),
-        typeof(CircularGauge),
-        new(true));
 
     /// <summary>Dependency property to Get/Set the Scale Label Foreground.</summary>
     public static readonly DependencyProperty ScaleForegroundProperty = DependencyProperty.Register(
@@ -323,38 +197,10 @@ public sealed partial class CircularGauge : Control
         typeof(CircularGauge),
         new(5, OnScalePropertyChanged));
 
-    /// <summary>The show error property.</summary>
-    public static readonly DependencyProperty ShowErrorProperty = DependencyProperty.Register(
-        nameof(ShowError),
-        typeof(Visibility),
-        typeof(CircularGauge),
-        new(Visibility.Collapsed));
-
-    /// <summary>The unit property.</summary>
-    public static readonly DependencyProperty UnitProperty = DependencyProperty.Register(
-        nameof(Unit),
-        typeof(string),
-        typeof(CircularGauge),
-        new(string.Empty));
-
     /// <summary>Dependency property to get the text of the reading. The gauge sets it.</summary>
     public static readonly DependencyProperty ValueTextProperty = DependencyProperty.Register(
         nameof(ValueText),
         typeof(string),
         typeof(CircularGauge),
         new("0.00"));
-
-    /// <summary>The value background property.</summary>
-    public static readonly DependencyProperty ValueBackgroundProperty = DependencyProperty.Register(
-        nameof(ValueBackground),
-        typeof(Brush),
-        typeof(CircularGauge),
-        new(null));
-
-    /// <summary>Dependency property to Get/Set the value.</summary>
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-        nameof(Value),
-        typeof(double),
-        typeof(CircularGauge),
-        new(0D, OnValuePropertyChanged));
 }

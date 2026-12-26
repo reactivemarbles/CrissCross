@@ -56,4 +56,65 @@ public sealed class NumericPushButtonTests
         await Assert
             .That(NumericPushButton.FormatContent(value, decimalPlaces, units, unitsOnNewLine))
             .IsEqualTo(number.ToString(CultureInfo.CurrentCulture) + suffix);
+
+    /// <summary>Changes outside the range retain the previous value; tighter limits move it into range.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Value_RejectsOutOfRangeChanges()
+    {
+        const double maximum = 10D;
+        const double initialValue = 4D;
+        const double rejectedValue = 11D;
+        const double tighterMaximum = 3D;
+        var result = await WinUiThread.Run(static () =>
+        {
+            using var button = new NumericPushButton { Minimum = 0D, Maximum = maximum, Value = initialValue };
+            var changes = 0;
+            button.ValueChanged += (_, _) => changes++;
+            button.Value = rejectedValue;
+            var retainedValue = button.Value;
+            changes = 0;
+            button.Maximum = tighterMaximum;
+            return (RetainedValue: retainedValue, button.Value, Changes: changes);
+        });
+        await Assert.That(result.RetainedValue).IsEqualTo(initialValue);
+        await Assert.That(result.Value).IsEqualTo(tighterMaximum);
+        await Assert.That(result.Changes).IsEqualTo(1);
+    }
+
+    /// <summary>A user change is reported once, and formatting follows the configured units.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task ValueChanged_ReportsUserChangesAndUpdatesContent()
+    {
+        const double enteredValue = 12.34D;
+        const double roundedValue = 12.3D;
+        var result = await WinUiThread.Run(static () =>
+        {
+            using var button = new NumericPushButton { DecimalPlaces = 1, Units = "mm" };
+            NumberPadValueChangedEventArgs? last = null;
+            button.ValueChanged += (_, args) => last = args;
+            button.UserChanged = true;
+            button.Value = enteredValue;
+            var userChanged = last?.UserChanged;
+            var value = last?.Value;
+            var flag = button.UserChanged;
+            var content = button.Content;
+            var expectedContent = $"{roundedValue.ToString(CultureInfo.CurrentCulture)} mm";
+            button.UnitsOnNewLine = true;
+            return (
+                UserChanged: userChanged,
+                Value: value,
+                Flag: flag,
+                Content: content,
+                ExpectedContent: expectedContent,
+                MultilineContent: button.Content,
+                ExpectedMultilineContent: $"{roundedValue.ToString(CultureInfo.CurrentCulture)}\r\nmm");
+        });
+        await Assert.That(result.UserChanged).IsTrue();
+        await Assert.That(result.Value).IsEqualTo(enteredValue);
+        await Assert.That(result.Flag).IsFalse();
+        await Assert.That(result.Content).IsEqualTo(result.ExpectedContent);
+        await Assert.That(result.MultilineContent).IsEqualTo(result.ExpectedMultilineContent);
+    }
 }

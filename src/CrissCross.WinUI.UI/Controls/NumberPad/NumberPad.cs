@@ -87,9 +87,6 @@ public partial class NumberPad : Control, IDisposable
     /// <summary>The font size of the number and the unit.</summary>
     private const double EntryFontSize = 19D;
 
-    /// <summary>The button that supplies input settings and receives the edited value.</summary>
-    private readonly INumberPadButton _owner;
-
     /// <summary>Shows the pad over the window of the owner.</summary>
     private readonly Popup _popup = new();
 
@@ -113,9 +110,6 @@ public partial class NumberPad : Control, IDisposable
 
     /// <summary>True until the user enters something. The first digit then replaces the number that the pad started with.</summary>
     private bool _isNewEntry = true;
-
-    /// <summary>One after the pad has closed.</summary>
-    private int _disposedValue;
 
     /// <summary>Initializes a new instance of the <see cref="NumberPad"/> class and opens the pad.</summary>
     /// <param name="newOwner">The button that owns this keypad and receives its input.</param>
@@ -142,13 +136,6 @@ public partial class NumberPad : Control, IDisposable
     /// <summary>Gets the label that shows the unit.</summary>
     public Label Unit { get; } = new() { FontSize = EntryFontSize };
 
-    /// <summary>Gets or sets a value indicating whether to hide the overlay behind the keypad. The default is <c>false</c>.</summary>
-    public bool HideMask
-    {
-        get => (bool)GetValue(HideMaskProperty);
-        set => SetValue(HideMaskProperty, value);
-    }
-
     /// <summary>Gets or sets the brush for the overlay behind the keypad. The default is black.</summary>
     public Brush MaskColor
     {
@@ -169,13 +156,6 @@ public partial class NumberPad : Control, IDisposable
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
-
-    /// <summary>Closes the pad and enables its owner.</summary>
-    public void Dispose()
-    {
-        Dispose(true);
-        GC.SuppressFinalize(this);
-    }
 
     /// <summary>Gets the digit of a key.</summary>
     /// <param name="key">The key.</param>

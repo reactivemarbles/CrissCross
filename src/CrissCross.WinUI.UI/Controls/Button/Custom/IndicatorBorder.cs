@@ -14,9 +14,6 @@ internal static class IndicatorBorder
     /// <summary>The name of the template border that shows the outline.</summary>
     internal const string PartName = "PART_UserHintBorder";
 
-    /// <summary>The difference between the hover and the focus outline.</summary>
-    private const double FocusInset = 2D;
-
     /// <summary>The thinnest focus outline.</summary>
     private const double MinimumFocusThickness = 1D;
 
@@ -47,17 +44,6 @@ internal static class IndicatorBorder
             return hoverThickness;
         }
 
-        return isFocused
-            ? new(
-                GetFocusEdge(hoverThickness.Left),
-                GetFocusEdge(hoverThickness.Top),
-                GetFocusEdge(hoverThickness.Right),
-                GetFocusEdge(hoverThickness.Bottom))
-            : default;
+        return isFocused ? ButtonBorderGeometry.GetFocusThickness(hoverThickness) : default;
     }
-
-    /// <summary>Gets the focus thickness of one edge.</summary>
-    /// <param name="edge">The hover thickness of the edge.</param>
-    /// <returns>The hover thickness minus 2 if it exceeds 2; otherwise, 1.</returns>
-    private static double GetFocusEdge(double edge) => edge <= FocusInset ? MinimumFocusThickness : edge - FocusInset;
 }

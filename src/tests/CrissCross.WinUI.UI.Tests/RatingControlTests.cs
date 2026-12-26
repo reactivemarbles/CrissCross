@@ -2,6 +2,9 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using Microsoft.UI.Xaml;
+using Panel = Microsoft.UI.Xaml.Controls.Panel;
+
 #if REACTIVE_SHIM
 using CrissCross.Reactive.WinUI.UI.Controls;
 
@@ -54,4 +57,113 @@ public sealed class RatingControlTests
     [Arguments(2, 10, SymbolRegular.Star28, true)]
     public async Task GetStar_FitsTheRating(int index, int units, SymbolRegular symbol, bool isFilled) =>
         await Assert.That(RatingControl.GetStar(index, units)).IsEqualTo((symbol, isFilled));
+
+    /// <summary>Changes are clamped to the available range and only a different effective rating raises an event.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Value_ClampsAndReportsEffectiveChanges()
+    {
+        const double initialRating = 3.5D;
+        const double excessiveRating = 20D;
+        const double defaultMaximum = 5D;
+        const double laterRating = 4D;
+        const double reducedMaximum = 2D;
+        const int secondChange = 2;
+        const int thirdChange = 3;
+        const int fourthIndex = 4;
+        const int defaultStarCount = 5;
+        const int expectedFinalChanges = 6;
+        var result = 0;
+        await WinUiThread.Run(async () =>
+        {
+            var control = new RatingControl();
+            var changes = new List<double>();
+            control.ValueChanged += (_, _) => changes.Add(control.Value);
+
+            control.Value = initialRating;
+            control.Value = double.NaN;
+            await Assert.That(control.Value).IsEqualTo(initialRating);
+            await Assert.That(changes.Count).IsEqualTo(1);
+
+            control.Value = excessiveRating;
+            await Assert.That(control.Value).IsEqualTo(defaultMaximum);
+            await Assert.That(changes.Count).IsEqualTo(secondChange);
+            await Assert.That(changes[1]).IsEqualTo(defaultMaximum);
+
+            control.Value = -1D;
+            await Assert.That(control.Value).IsEqualTo(0D);
+            await Assert.That(changes.Count).IsEqualTo(thirdChange);
+            await Assert.That(changes[secondChange]).IsEqualTo(0D);
+
+            control.Value = laterRating;
+            control.MaxRating = secondChange;
+            await Assert.That(control.Value).IsEqualTo(reducedMaximum);
+            await Assert.That(changes.Count).IsEqualTo(defaultStarCount);
+            await Assert.That(changes[fourthIndex]).IsEqualTo(reducedMaximum);
+
+            control.MaxRating = 0;
+            await Assert.That(control.Value).IsEqualTo(1D);
+            await Assert.That(changes.Count).IsEqualTo(expectedFinalChanges);
+            await Assert.That(changes[defaultStarCount]).IsEqualTo(1D);
+            control.MaxRating = -1;
+            await Assert.That(changes.Count).IsEqualTo(expectedFinalChanges);
+            result = changes.Count;
+        });
+
+        await Assert.That(result).IsEqualTo(expectedFinalChanges);
+    }
+
+    /// <summary>The template adds and hides stars as the maximum changes and renders half and whole ratings.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Template_TracksRatingAndMaximum()
+    {
+        const double halfRating = 2.5D;
+        const int defaultStarCount = 5;
+        const int thirdStarIndex = 2;
+        const int reducedMaximum = 3;
+        const int fifthStarIndex = 4;
+        const int seventhStarIndex = 6;
+        const int expandedMaximum = 7;
+        var result = 0;
+        await WinUiThread.Run(async () =>
+        {
+            var control = new RatingControl { Value = halfRating };
+            await TestWindow.Show(control, async () =>
+            {
+                var stars = TestWindow.Find<Panel>(control, "StarsContainer")!;
+                await Assert.That(stars).IsNotNull();
+                await Assert.That(stars.Children.Count).IsEqualTo(defaultStarCount);
+
+                var first = (SymbolIcon)stars.Children[0];
+                var third = (SymbolIcon)stars.Children[thirdStarIndex];
+                var fifth = (SymbolIcon)stars.Children[fifthStarIndex];
+                await Assert.That(first.Symbol).IsEqualTo(SymbolRegular.Star28);
+                await Assert.That(first.Filled).IsTrue();
+                await Assert.That(third.Symbol).IsEqualTo(SymbolRegular.StarHalf28);
+                await Assert.That(third.Filled).IsFalse();
+                await Assert.That(fifth.Filled).IsFalse();
+
+                control.HalfStarEnabled = false;
+                await Assert.That(third.Symbol).IsEqualTo(SymbolRegular.Star28);
+                await Assert.That(third.Filled).IsTrue();
+
+                control.MaxRating = expandedMaximum;
+                await Assert.That(stars.Children.Count).IsEqualTo(expandedMaximum);
+                var seventh = (SymbolIcon)stars.Children[seventhStarIndex];
+                await Assert.That(seventh.Visibility).IsEqualTo(Visibility.Visible);
+                await Assert.That(seventh.Filled).IsFalse();
+
+                control.MaxRating = reducedMaximum;
+                await Assert.That(fifth.Visibility).IsEqualTo(Visibility.Collapsed);
+                await Assert.That(seventh.Visibility).IsEqualTo(Visibility.Collapsed);
+                control.MaxRating = expandedMaximum;
+                await Assert.That(stars.Children.Count).IsEqualTo(expandedMaximum);
+                await Assert.That(seventh.Visibility).IsEqualTo(Visibility.Visible);
+            });
+            result = control.MaxRating;
+        });
+
+        await Assert.That(result).IsEqualTo(expandedMaximum);
+    }
 }

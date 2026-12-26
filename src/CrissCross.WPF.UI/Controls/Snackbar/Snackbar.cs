@@ -18,7 +18,7 @@ namespace CrissCross.WPF.UI.Controls;
 
 /// <summary>Shows a short app notification near the bottom of its window.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class Snackbar : ContentControl, IAppearanceControl, IIconControl
+public partial class Snackbar : ContentControl, IAppearanceControl, IIconControl
 {
     /// <summary>Property for <see cref="IsCloseButtonEnabled"/>.</summary>
     public static readonly DependencyProperty IsCloseButtonEnabledProperty = DependencyProperty.Register(
@@ -127,20 +127,6 @@ public class Snackbar : ContentControl, IAppearanceControl, IIconControl
         remove => RemoveHandler(OpenedEvent, value);
     }
 
-    /// <summary>Gets or sets whether the Snackbar close button should be visible.</summary>
-    public bool IsCloseButtonEnabled
-    {
-        get => (bool)GetValue(IsCloseButtonEnabledProperty);
-        set => SetValue(IsCloseButtonEnabledProperty, value);
-    }
-
-    /// <summary>Gets or sets the transform the template uses for the slide animation.</summary>
-    public TranslateTransform SlideTransform
-    {
-        get => (TranslateTransform)GetValue(SlideTransformProperty);
-        set => SetValue(SlideTransformProperty, value);
-    }
-
     /// <summary>Gets or sets a value indicating whether the notification is shown.</summary>
     /// <remarks>Setting the CLR property raises the matching event. Setting the dependency property directly does not.</remarks>
     public bool IsShown
@@ -159,54 +145,6 @@ public class Snackbar : ContentControl, IAppearanceControl, IIconControl
                 OnClosed();
             }
         }
-    }
-
-    /// <summary>Gets or sets how long the notification is shown. The default is two seconds.</summary>
-    public TimeSpan Timeout
-    {
-        get => (TimeSpan)GetValue(TimeoutProperty);
-        set => SetValue(TimeoutProperty, value);
-    }
-
-    /// <summary>Gets or sets the title of the <see cref="Snackbar"/>.</summary>
-    public object Title
-    {
-        get => GetValue(TitleProperty);
-        set => SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the title template of the <see cref="Snackbar"/>.</summary>
-    public DataTemplate TitleTemplate
-    {
-        get => (DataTemplate)GetValue(TitleTemplateProperty);
-        set => SetValue(TitleTemplateProperty, value);
-    }
-
-    /// <summary>Gets or sets displayed <see cref="IconElement" />.</summary>
-    [Bindable(true)]
-    [Category("Appearance")]
-    public IconElement? Icon
-    {
-        get => (IconElement)GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
-
-    /// <inheritdoc />
-    [Bindable(true)]
-    [Category("Appearance")]
-    public ControlAppearance Appearance
-    {
-        get => (ControlAppearance)GetValue(AppearanceProperty);
-        set => SetValue(AppearanceProperty, value);
-    }
-
-    /// <summary>Gets or sets foreground of the <see cref="ContentControl.Content"/>.</summary>
-    [Bindable(true)]
-    [Category("Appearance")]
-    public Brush ContentForeground
-    {
-        get => (Brush)GetValue(ContentForegroundProperty);
-        set => SetValue(ContentForegroundProperty, value);
     }
 
     /// <summary>Gets the command that asks the presenter to hide the current notification.</summary>

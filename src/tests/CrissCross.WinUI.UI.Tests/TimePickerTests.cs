@@ -2,6 +2,10 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using Microsoft.UI.Xaml;
+using NativeContentPresenter = Microsoft.UI.Xaml.Controls.ContentPresenter;
+using NativeTextBlock = Microsoft.UI.Xaml.Controls.TextBlock;
+
 #if REACTIVE_SHIM
 using CrissCross.Reactive.WinUI.UI.Controls;
 
@@ -98,5 +102,50 @@ public sealed class TimePickerTests
         });
 
         await Assert.That(time).IsEqualTo(expected);
+    }
+
+    /// <summary>The displayed columns and header respond to selection, clock and header changes.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Template_UpdatesColumnsAndHeader()
+    {
+        var afternoonTime = new TimeSpan(13, 5, 0);
+        var morningTime = new TimeSpan(9, 30, 0);
+        TimeSpan? result = null;
+        await WinUiThread.Run(async () =>
+        {
+            var picker = new TimePicker { SelectedTime = afternoonTime };
+            await TestWindow.Show(picker, async () =>
+            {
+                var hour = TestWindow.Find<NativeTextBlock>(picker, "PART_Hour")!;
+                var minute = TestWindow.Find<NativeTextBlock>(picker, "PART_Minute")!;
+                var period = TestWindow.Find<NativeTextBlock>(picker, "PART_Period")!;
+                var header = TestWindow.Find<NativeContentPresenter>(picker, "HeaderContentPresenter")!;
+                await Assert.That(hour.Text).IsEqualTo("13");
+                await Assert.That(minute.Text).IsEqualTo("05");
+                await Assert.That(period.Visibility).IsEqualTo(Visibility.Collapsed);
+                await Assert.That(header.Visibility).IsEqualTo(Visibility.Collapsed);
+
+                picker.ClockIdentifier = ClockIdentifier.Clock12Hour;
+                picker.Header = "Start";
+                await Assert.That(hour.Text).IsEqualTo("1");
+                await Assert.That(period.Text).IsEqualTo("PM");
+                await Assert.That(period.Visibility).IsEqualTo(Visibility.Visible);
+                await Assert.That(header.Visibility).IsEqualTo(Visibility.Visible);
+
+                picker.SelectedTime = null;
+                await Assert.That(hour.Text).IsEqualTo("hour");
+                await Assert.That(minute.Text).IsEqualTo("minute");
+                await Assert.That(picker.Time).IsEqualTo(afternoonTime);
+                picker.Time = morningTime;
+                await Assert.That(picker.SelectedTime).IsEqualTo(morningTime);
+                await Assert.That(hour.Text).IsEqualTo("9");
+                await Assert.That(minute.Text).IsEqualTo("30");
+                await Assert.That(period.Text).IsEqualTo("AM");
+            });
+            result = picker.SelectedTime;
+        });
+
+        await Assert.That(result).IsEqualTo(morningTime);
     }
 }

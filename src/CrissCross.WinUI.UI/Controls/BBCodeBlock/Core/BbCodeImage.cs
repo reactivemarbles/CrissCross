@@ -17,9 +17,6 @@ namespace CrissCross.WinUI.UI.Controls.BBCode;
 /// <param name="Height">The height, or not a number to use the height of the picture.</param>
 internal readonly record struct BbCodeImage(Uri? Address, string? Caption, double Width, double Height)
 {
-    /// <summary>The largest width or height.</summary>
-    private const double MaximumDimension = 4096D;
-
     /// <summary>The start of an address in the application package.</summary>
     private const string PackageRoot = "ms-appx:///";
 
@@ -98,20 +95,9 @@ internal readonly record struct BbCodeImage(Uri? Address, string? Caption, doubl
     /// <summary>Adds the attributes that follow an address.</summary>
     /// <param name="attributes">The attributes to change.</param>
     /// <param name="parts">The address and the attributes, such as <c>width=100</c>. Text without an equals sign is ignored.</param>
-    private static void AddListedAttributes(Dictionary<string, string> attributes, string[] parts)
-    {
-        for (var index = 1; index < parts.Length; index++)
-        {
-            var part = parts[index];
-            var separator = part.IndexOf('=', StringComparison.Ordinal);
-            if (separator < 0)
-            {
-                continue;
-            }
-
-            attributes[part[..separator].Trim()] = part[(separator + 1)..].Trim();
-        }
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void AddListedAttributes(Dictionary<string, string> attributes, string[] parts) =>
+        BbCodeAlgorithms.AddImageAttributes(attributes, parts, true);
 
     /// <summary>Adds a size such as <c>100</c> or <c>100x50</c>.</summary>
     /// <param name="attributes">The attributes to change.</param>
@@ -139,9 +125,5 @@ internal readonly record struct BbCodeImage(Uri? Address, string? Caption, doubl
     /// <param name="name">The name of the attribute.</param>
     /// <returns>The size up to the maximum, or not a number when the attribute is missing or is not a positive number.</returns>
     private static double GetDimension(Dictionary<string, string> attributes, string name) =>
-        attributes.TryGetValue(name, out var text)
-        && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
-        && value > 0D
-            ? Math.Min(value, MaximumDimension)
-            : double.NaN;
+        BbCodeAlgorithms.TryGetImageDimension(attributes, name, out var value) ? value : double.NaN;
 }

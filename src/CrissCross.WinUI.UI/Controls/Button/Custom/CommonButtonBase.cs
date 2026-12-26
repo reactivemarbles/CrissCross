@@ -15,20 +15,6 @@ namespace CrissCross.WinUI.UI.Controls;
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class CommonButtonBase : Microsoft.UI.Xaml.Controls.Button
 {
-    /// <summary>Property for <see cref="CornerRadius1"/>.</summary>
-    public static readonly DependencyProperty CornerRadius1Property = DependencyProperty.Register(
-        nameof(CornerRadius1),
-        typeof(CornerRadius),
-        typeof(CommonButtonBase),
-        new(new CornerRadius(3D)));
-
-    /// <summary>Property for <see cref="CornerRadius2"/>.</summary>
-    public static readonly DependencyProperty CornerRadius2Property = DependencyProperty.Register(
-        nameof(CornerRadius2),
-        typeof(CornerRadius),
-        typeof(CommonButtonBase),
-        new(new CornerRadius(2D)));
-
     /// <summary>Property for <see cref="FocusBorderThickness"/>.</summary>
     public static readonly DependencyProperty FocusBorderThicknessProperty = DependencyProperty.Register(
         nameof(FocusBorderThickness),
@@ -43,26 +29,12 @@ public partial class CommonButtonBase : Microsoft.UI.Xaml.Controls.Button
         typeof(CommonButtonBase),
         PropertyMetadata.Create(static () => new SolidColorBrush(Colors.Orange)));
 
-    /// <summary>Property for <see cref="GlareBrush"/>.</summary>
-    public static readonly DependencyProperty GlareBrushProperty = DependencyProperty.Register(
-        nameof(GlareBrush),
-        typeof(Brush),
-        typeof(CommonButtonBase),
-        new(null));
-
     /// <summary>Property for <see cref="MinorBorderBrush1"/>.</summary>
     public static readonly DependencyProperty MinorBorderBrush1Property = DependencyProperty.Register(
         nameof(MinorBorderBrush1),
         typeof(Brush),
         typeof(CommonButtonBase),
         PropertyMetadata.Create(static () => new SolidColorBrush(Colors.DimGray)));
-
-    /// <summary>Property for <see cref="MinorBorderThickness1"/>.</summary>
-    public static readonly DependencyProperty MinorBorderThickness1Property = DependencyProperty.Register(
-        nameof(MinorBorderThickness1),
-        typeof(Thickness),
-        typeof(CommonButtonBase),
-        new(new Thickness(0D)));
 
     /// <summary>The template border that shows the outline.</summary>
     private Microsoft.UI.Xaml.Controls.Border? _indicator;
@@ -84,62 +56,6 @@ public partial class CommonButtonBase : Microsoft.UI.Xaml.Controls.Button
         }
 
         Style = style;
-    }
-
-    /// <summary>Gets or sets the outer corner radii supplied to the button style.</summary>
-    /// <value>The radii in effective pixels. Each corner defaults to 3.</value>
-    public CornerRadius CornerRadius1
-    {
-        get => (CornerRadius)GetValue(CornerRadius1Property);
-        set => SetValue(CornerRadius1Property, value);
-    }
-
-    /// <summary>Gets or sets the inner corner radii supplied to the button style.</summary>
-    /// <value>The radii in effective pixels. Each corner defaults to 2.</value>
-    public CornerRadius CornerRadius2
-    {
-        get => (CornerRadius)GetValue(CornerRadius2Property);
-        set => SetValue(CornerRadius2Property, value);
-    }
-
-    /// <summary>Gets or sets the hover outline thickness that also sets the basis for the focus outline.</summary>
-    /// <value>The thickness on each edge in effective pixels. Each edge defaults to 2.</value>
-    public Thickness FocusBorderThickness
-    {
-        get => (Thickness)GetValue(FocusBorderThicknessProperty);
-        set => SetValue(FocusBorderThicknessProperty, value);
-    }
-
-    /// <summary>Gets or sets the brush of the hover and focus outline.</summary>
-    /// <value>The outline brush. The default is orange.</value>
-    public Brush FocusBrush
-    {
-        get => (Brush)GetValue(FocusBrushProperty);
-        set => SetValue(FocusBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the brush of the glare highlight.</summary>
-    /// <value>The highlight brush, or null if no brush is set.</value>
-    public Brush GlareBrush
-    {
-        get => (Brush)GetValue(GlareBrushProperty);
-        set => SetValue(GlareBrushProperty, value);
-    }
-
-    /// <summary>Gets or sets the brush of the inner border.</summary>
-    /// <value>The inner brush. The default is dark gray.</value>
-    public Brush MinorBorderBrush1
-    {
-        get => (Brush)GetValue(MinorBorderBrush1Property);
-        set => SetValue(MinorBorderBrush1Property, value);
-    }
-
-    /// <summary>Gets or sets the thickness of the inner border.</summary>
-    /// <value>The thickness in effective pixels. The default is zero.</value>
-    public Thickness MinorBorderThickness1
-    {
-        get => (Thickness)GetValue(MinorBorderThickness1Property);
-        set => SetValue(MinorBorderThickness1Property, value);
     }
 
     /// <summary>Gets a value indicating whether a thin focus outline moves inside the edge of the button.</summary>

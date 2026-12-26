@@ -17,6 +17,63 @@ namespace CrissCross.WinUI.UI.Tests;
 /// <summary>Checks which colors a <see cref="ThemesDictionary"/> loads.</summary>
 public sealed class ThemesDictionaryTests
 {
+    /// <summary>The dark theme resource key.</summary>
+    private const string DefaultThemeKey = "Default";
+
+    /// <summary>The light theme resource key.</summary>
+    private const string LightThemeKey = "Light";
+
+    /// <summary>Switching between normal themes retains resources and ignores an unknown theme.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Theme_NormalTransitions_RetainResourceDictionaries()
+    {
+        var finalStateMatches = false;
+        await WinUiThread.Run(async () =>
+        {
+            var dictionary = new ThemesDictionary { Theme = ApplicationTheme.Light };
+            var dark = dictionary.ThemeDictionaries[DefaultThemeKey];
+            var light = dictionary.ThemeDictionaries[LightThemeKey];
+            dictionary.Theme = ApplicationTheme.Dark;
+            await Assert.That(dictionary.Theme).IsEqualTo(ApplicationTheme.Dark);
+            await Assert.That(dictionary.ThemeDictionaries[DefaultThemeKey]).IsSameReferenceAs(dark);
+            await Assert.That(dictionary.ThemeDictionaries[LightThemeKey]).IsSameReferenceAs(light);
+            dictionary.Theme = ApplicationTheme.Unknown;
+            dictionary.Theme = ApplicationTheme.Dark;
+            await Assert.That(dictionary.Theme).IsEqualTo(ApplicationTheme.Dark);
+            await Assert.That(dictionary.ThemeDictionaries[DefaultThemeKey]).IsSameReferenceAs(dark);
+            finalStateMatches = ReferenceEquals(dictionary.ThemeDictionaries[LightThemeKey], light);
+        });
+
+        await Assert.That(finalStateMatches).IsTrue();
+    }
+
+    /// <summary>Forced high contrast replaces both normal theme resources and leaving it restores their distinct files.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Theme_HighContrastTransitions_ReloadResourceDictionaries()
+    {
+        var finalStateMatches = false;
+        await WinUiThread.Run(async () =>
+        {
+            var dictionary = new ThemesDictionary { Theme = ApplicationTheme.Light };
+            var normal = dictionary.ThemeDictionaries[DefaultThemeKey];
+            dictionary.Theme = ApplicationTheme.HighContrast;
+            var highContrast = dictionary.ThemeDictionaries[DefaultThemeKey];
+            await Assert.That(highContrast).IsNotSameReferenceAs(normal);
+            var dark = (Microsoft.UI.Xaml.ResourceDictionary)highContrast;
+            var light = (Microsoft.UI.Xaml.ResourceDictionary)dictionary.ThemeDictionaries[LightThemeKey];
+            await Assert.That(dark.MergedDictionaries[0].Source).IsEqualTo(light.MergedDictionaries[0].Source);
+            dictionary.Theme = ApplicationTheme.Light;
+            await Assert.That(dictionary.ThemeDictionaries[DefaultThemeKey]).IsNotSameReferenceAs(highContrast);
+            dark = (Microsoft.UI.Xaml.ResourceDictionary)dictionary.ThemeDictionaries[DefaultThemeKey];
+            light = (Microsoft.UI.Xaml.ResourceDictionary)dictionary.ThemeDictionaries[LightThemeKey];
+            finalStateMatches = dark.MergedDictionaries[0].Source != light.MergedDictionaries[0].Source;
+        });
+
+        await Assert.That(finalStateMatches).IsTrue();
+    }
+
     /// <summary>Each high contrast theme has its own file. Black is used for all other themes.</summary>
     /// <param name="theme">The Windows theme.</param>
     /// <param name="expected">The expected file.</param>

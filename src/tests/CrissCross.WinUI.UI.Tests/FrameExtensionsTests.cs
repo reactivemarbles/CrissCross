@@ -17,6 +17,38 @@ namespace CrissCross.WinUI.UI.Tests;
 /// <summary>Checks the <see cref="FrameExtensions"/>.</summary>
 public sealed class FrameExtensionsTests
 {
+    /// <summary>Clearing native history retains the active element and its context.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task CleanNavigation_PreservesTheCurrentContentAndContext()
+    {
+        var finalContext = new object();
+        await WinUiThread.Run(async () =>
+        {
+            var frame = new Frame();
+            var context = new object();
+            var page = new Microsoft.UI.Xaml.Controls.Page { DataContext = context };
+            frame.Content = page;
+            frame.BackStack.Add(new(typeof(Microsoft.UI.Xaml.Controls.Page), null, null));
+            frame.BackStack.Add(new(typeof(Microsoft.UI.Xaml.Controls.Page), "previous", null));
+            await TestWindow.Show(frame, async () =>
+            {
+                await Assert.That(frame.ContentDataContext).IsEqualTo(context);
+                await Assert.That(frame.CanGoBack).IsTrue();
+                frame.CleanNavigation();
+                await Assert.That(frame.BackStack.Count).IsEqualTo(0);
+                await Assert.That(frame.CanGoBack).IsFalse();
+                await Assert.That(frame.Content).IsEqualTo(page);
+                await Assert.That(frame.ContentDataContext).IsEqualTo(context);
+                frame.CleanNavigation();
+                frame.Content = null;
+                finalContext = frame.ContentDataContext;
+            });
+        });
+
+        await Assert.That(finalContext).IsNull();
+    }
+
     /// <summary>A missing frame has no data and no history.</summary>
     /// <returns>The completion of the test.</returns>
     [Test]

@@ -42,27 +42,6 @@ public abstract partial class Animator : DependencyObject, IDisposable
     /// <summary>The one-based Alpha channel offset in BGRA pixels.</summary>
     private const int BgraAlphaOffset = 3;
 
-    /// <summary>The GIF interlace first pass start row.</summary>
-    private const int InterlaceFirstPassStart = 0;
-
-    /// <summary>The GIF interlace second pass start row.</summary>
-    private const int InterlaceSecondPassStart = 4;
-
-    /// <summary>The GIF interlace third pass start row.</summary>
-    private const int InterlaceThirdPassStart = 2;
-
-    /// <summary>The GIF interlace fourth pass start row.</summary>
-    private const int InterlaceFourthPassStart = 1;
-
-    /// <summary>The GIF interlace coarse row step.</summary>
-    private const int InterlaceCoarseStep = 8;
-
-    /// <summary>The GIF interlace medium row step.</summary>
-    private const int InterlaceMediumStep = 4;
-
-    /// <summary>The GIF interlace fine row step.</summary>
-    private const int InterlaceFineStep = 2;
-
     /// <summary>The byte padding required for BitReader lookahead.</summary>
     private const int BitReaderLookaheadPaddingBytes = 4;
 

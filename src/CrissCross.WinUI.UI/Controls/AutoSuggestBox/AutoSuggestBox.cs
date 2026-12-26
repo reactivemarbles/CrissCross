@@ -4,7 +4,6 @@
 
 using System.Collections;
 using System.Runtime.CompilerServices;
-using System.Windows.Input;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
@@ -58,50 +57,6 @@ public partial class AutoSuggestBox : ItemsControl, IIconControl
         typeof(AutoSuggestBox),
         new(string.Empty, static (d, e) => ((AutoSuggestBox)d).OnTextPropertyChanged((string?)e.NewValue ?? string.Empty)));
 
-    /// <summary>Identifies the <see cref="PlaceholderText"/> dependency property.</summary>
-    public static readonly DependencyProperty PlaceholderTextProperty = DependencyProperty.Register(
-        nameof(PlaceholderText),
-        typeof(string),
-        typeof(AutoSuggestBox),
-        new(string.Empty));
-
-    /// <summary>Identifies the <see cref="UpdateTextOnSelect"/> dependency property.</summary>
-    public static readonly DependencyProperty UpdateTextOnSelectProperty = DependencyProperty.Register(
-        nameof(UpdateTextOnSelect),
-        typeof(bool),
-        typeof(AutoSuggestBox),
-        new(true));
-
-    /// <summary>Identifies the <see cref="MaxSuggestionListHeight"/> dependency property.</summary>
-    public static readonly DependencyProperty MaxSuggestionListHeightProperty = DependencyProperty.Register(
-        nameof(MaxSuggestionListHeight),
-        typeof(double),
-        typeof(AutoSuggestBox),
-        new(0D));
-
-    /// <summary>Identifies the <see cref="Icon"/> dependency property.</summary>
-    public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
-        nameof(Icon),
-        typeof(IconElement),
-        typeof(AutoSuggestBox),
-        new(null));
-
-    /// <summary>Identifies the <see cref="FocusCommand"/> dependency property.</summary>
-    public static readonly DependencyProperty FocusCommandProperty = DependencyProperty.Register(
-        nameof(FocusCommand),
-        typeof(ICommand),
-        typeof(AutoSuggestBox),
-        new(null));
-
-    /// <summary>The template part name for the editable text box.</summary>
-    private const string ElementTextBox = "PART_TextBox";
-
-    /// <summary>The template part name for the popup that contains suggestions.</summary>
-    private const string ElementSuggestionsPopup = "PART_SuggestionsPopup";
-
-    /// <summary>The template part name for the list of available suggestions.</summary>
-    private const string ElementSuggestionsList = "PART_SuggestionsList";
-
     /// <summary>The default font size of the icon.</summary>
     private const double IconFontSize = 14D;
 
@@ -139,71 +94,19 @@ public partial class AutoSuggestBox : ItemsControl, IIconControl
     /// <summary>Occurs when the editable text changes. The event reports what caused the change.</summary>
     public event EventHandler<AutoSuggestBoxTextChangedEventArgs>? TextChanged;
 
-    /// <summary>Gets or sets the unfiltered suggestions for the built-in text search. The default is an empty list.</summary>
+    /// <summary>Gets or sets the unfiltered suggestions for the built-in text search.</summary>
+    /// <value>The source list. The default is an empty list.</value>
     public IList OriginalItemsSource
     {
         get => (IList)GetValue(OriginalItemsSourceProperty);
         set => SetValue(OriginalItemsSourceProperty, value);
     }
 
-    /// <summary>Gets or sets a value indicating whether the suggestions popup is open.</summary>
-    public bool IsSuggestionListOpen
-    {
-        get => (bool)GetValue(IsSuggestionListOpenProperty);
-        set => SetValue(IsSuggestionListOpenProperty, value);
-    }
-
-    /// <summary>Gets or sets the text in the text box. The default is an empty string.</summary>
-    public string Text
-    {
-        get => (string)GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
-
-    /// <summary>Gets or sets the hint shown when the text box is empty.</summary>
-    public string PlaceholderText
-    {
-        get => (string)GetValue(PlaceholderTextProperty);
-        set => SetValue(PlaceholderTextProperty, value);
-    }
-
-    /// <summary>Gets or sets the maximum height of the suggestions list. The default style sets it to 240.</summary>
-    public double MaxSuggestionListHeight
-    {
-        get => (double)GetValue(MaxSuggestionListHeightProperty);
-        set => SetValue(MaxSuggestionListHeightProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether a chosen suggestion replaces the editable text.</summary>
-    /// <value><c>true</c> to replace the text, the default. A handled selection event prevents the replacement.</value>
-    public bool UpdateTextOnSelect
-    {
-        get => (bool)GetValue(UpdateTextOnSelectProperty);
-        set => SetValue(UpdateTextOnSelectProperty, value);
-    }
-
-    /// <summary>Gets or sets the icon displayed beside the editable text. The default template shows a magnifying glass.</summary>
-    public IconElement? Icon
-    {
-        get => (IconElement?)GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
-
-    /// <summary>Gets the command that moves keyboard focus to the editable text box.</summary>
-    public ICommand FocusCommand => (ICommand)GetValue(FocusCommandProperty);
-
-    /// <summary>Gets or sets the editable text box supplied by the template.</summary>
-    private TextBox? TextBox { get; set; }
-
     /// <summary>Gets or sets the popup supplied by the template.</summary>
     private Popup? SuggestionsPopup { get; set; }
 
     /// <summary>Gets or sets the list view supplied by the template.</summary>
     private Microsoft.UI.Xaml.Controls.ListView? SuggestionsList { get; set; }
-
-    /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Sets focus to the editable text box inside the control.</summary>
     /// <returns><c>true</c> when focus is applied to the inner text box; otherwise, <c>false</c>.</returns>

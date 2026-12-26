@@ -23,7 +23,7 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
         nameof(Hue),
         typeof(double),
         typeof(SquareSlider),
-        new(0.0, OnHueChanged));
+        new(0.0, OnGradientInputChanged));
 
     /// <summary>Identifies the <see cref="HeadX"/> dependency property.</summary>
     public static readonly DependencyProperty HeadXProperty = DependencyProperty.Register(
@@ -44,7 +44,7 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
         nameof(PickerType),
         typeof(PickerType),
         typeof(SquareSlider),
-        new(PickerType.HSV, OnColorSpaceChanged));
+        new(PickerType.HSV, OnGradientInputChanged));
 
     /// <summary>Specifies the width and height of the initial gradient bitmap, in pixels.</summary>
     private const int GradientBitmapDimension = 32;
@@ -55,12 +55,6 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
     /// <summary>Specifies the number of bytes per RGB pixel.</summary>
     private const int RgbChannelCount = 3;
 
-    /// <summary>Specifies the byte offset of the green channel in an RGB pixel.</summary>
-    private const int GreenChannelOffset = 1;
-
-    /// <summary>Specifies the byte offset of the blue channel in an RGB pixel.</summary>
-    private const int BlueChannelOffset = 2;
-
     /// <summary>The upper limit for the horizontal selection coordinate.</summary>
     private double _rangeX;
 
@@ -69,10 +63,6 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
 
     /// <summary>Stores the bitmap that displays the color gradient.</summary>
     private WriteableBitmap? _gradientBitmap;
-
-    /// <summary>Converts the selected color coordinates to red, green and blue components.</summary>
-    private Func<double, double, double, Tuple<double, double, double>> _colorSpaceConversionMethod =
-        ColorSpaceHelper.HsvToRgb;
 
     /// <summary>Initializes a new instance of the <see cref="SquareSlider"/> class.</summary>
     public SquareSlider()
@@ -158,29 +148,11 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
 
-    /// <summary>Selects the RGB conversion for the new color space and redraws the gradient.</summary>
-    /// <param name="d">The slider whose color space changed.</param>
-    /// <param name="args">The dependency property change with the new color space.</param>
-    private static void OnColorSpaceChanged(DependencyObject d, DependencyPropertyChangedEventArgs args)
-    {
-        var sender = (SquareSlider)d;
-        if ((PickerType)args.NewValue == PickerType.HSV)
-        {
-            sender._colorSpaceConversionMethod = ColorSpaceHelper.HsvToRgb;
-        }
-        else
-        {
-            sender._colorSpaceConversionMethod = ColorSpaceHelper.HslToRgb;
-        }
-
-        sender.RecalculateGradient();
-    }
-
-    /// <summary>Redraws the gradient at the new hue.</summary>
-    /// <param name="d">The slider whose hue changed.</param>
+    /// <summary>Redraws the gradient after the hue or color space changes.</summary>
+    /// <param name="d">The slider whose gradient inputs changed.</param>
     /// <param name="_">Unused event arguments required by the dependency property callback.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void OnHueChanged(DependencyObject d, DependencyPropertyChangedEventArgs _) =>
+    private static void OnGradientInputChanged(DependencyObject d, DependencyPropertyChangedEventArgs _) =>
         ((SquareSlider)d).RecalculateGradient();
 
     /// <summary>Fills the bitmap with RGB colors at the current hue across both selection axes.</summary>
@@ -188,23 +160,7 @@ public sealed partial class SquareSlider : UserControl, INotifyPropertyChanged
     {
         var w = GradientBitmap!.PixelWidth;
         var h = GradientBitmap.PixelHeight;
-        var hue = Hue;
-        var pixels = new byte[w * h * RgbChannelCount];
-        for (var j = 0; j < h; j++)
-        {
-            for (var i = 0; i < w; i++)
-            {
-                var rgbtuple = _colorSpaceConversionMethod(hue, i / (double)(w - 1), (h - 1 - j) / (double)(h - 1));
-                var r = rgbtuple.Item1;
-                var g = rgbtuple.Item2;
-                var b = rgbtuple.Item3;
-                var pos = ((j * w) + i) * RgbChannelCount;
-                pixels[pos] = (byte)(r * byte.MaxValue);
-                pixels[pos + GreenChannelOffset] = (byte)(g * byte.MaxValue);
-                pixels[pos + BlueChannelOffset] = (byte)(b * byte.MaxValue);
-            }
-        }
-
+        var pixels = SquareGradient.CreateRgbPixels(w, h, Hue, PickerType);
         GradientBitmap.WritePixels(new(0, 0, w, h), pixels, w * RgbChannelCount, 0);
     }
 

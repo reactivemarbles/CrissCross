@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\ReactiveShim.props" />
+  <Import Project="..\CrissCross.UI.Shared\CrissCross.UI.Shared.props" />
 
   <PropertyGroup>
     <TargetFrameworks>$(CrissCrossWindowsTargets)</TargetFrameworks>

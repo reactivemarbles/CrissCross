@@ -16,7 +16,7 @@ namespace CrissCross.WPF.UI.Controls;
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(MessageBox), "MessageBox.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class MessageBox : System.Windows.Window
+public partial class MessageBox : System.Windows.Window
 {
     /// <summary>Identifies the <see cref="ShowTitle"/> dependency property.</summary>
     public static readonly DependencyProperty ShowTitleProperty = DependencyProperty.Register(
@@ -374,14 +374,7 @@ public class MessageBox : System.Windows.Window
     /// <param name="button">The selected button. The close button produces no selection.</param>
     protected virtual void OnButtonClick(MessageBoxButton button)
     {
-        var result = button switch
-        {
-            MessageBoxButton.Primary => MessageBoxResult.Primary,
-            MessageBoxButton.Secondary => MessageBoxResult.Secondary,
-            _ => MessageBoxResult.None,
-        };
-
-        _ = Tcs?.TrySetResult(result);
+        _ = Tcs?.TrySetResult(GetResult(button));
         base.Close();
     }
 

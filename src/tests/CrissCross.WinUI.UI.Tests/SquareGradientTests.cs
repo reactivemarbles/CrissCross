@@ -51,6 +51,28 @@ public sealed class SquareGradientTests
         await Assert.That(Convert.ToHexString(pixel)).IsEqualTo(expected);
     }
 
+    /// <summary>The WPF bitmap uses RGB bytes while keeping the same color axes.</summary>
+    /// <param name="type">The color space.</param>
+    /// <param name="hue">The hue.</param>
+    /// <param name="column">The column of the pixel.</param>
+    /// <param name="row">The row of the pixel.</param>
+    /// <param name="expected">The expected red, green and blue bytes.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [Arguments(PickerType.HSV, 0D, 2, 0, "FF0000")]
+    [Arguments(PickerType.HSV, 240D, 2, 0, "0000FF")]
+    [Arguments(PickerType.HSV, 0D, 1, 0, "FF7F7F")]
+    [Arguments(PickerType.HSL, 0D, 2, 1, "FF0000")]
+    [Arguments(PickerType.HSL, 240D, 2, 1, "0000FF")]
+    public async Task CreateRgbPixels_DrawsTheAxes(PickerType type, double hue, int column, int row, string expected)
+    {
+        const int rgbBytesPerPixel = 3;
+        var pixels = SquareGradient.CreateRgbPixels(PictureSize, PictureSize, hue, type);
+        var pixel = pixels.AsSpan(((row * PictureSize) + column) * rgbBytesPerPixel, rgbBytesPerPixel);
+
+        await Assert.That(Convert.ToHexString(pixel)).IsEqualTo(expected);
+    }
+
     /// <summary>The picture has the requested size, also when an axis has one pixel or none.</summary>
     /// <param name="width">The width.</param>
     /// <param name="height">The height.</param>

@@ -107,73 +107,11 @@ public partial class Snackbar : ContentControl, IAppearanceControl, IIconControl
     /// <summary>Occurs when the snackbar is shown.</summary>
     public event EventHandler<RoutedEventArgs>? Opened;
 
-    /// <summary>Gets or sets whether the Snackbar close button should be visible.</summary>
-    public bool IsCloseButtonEnabled
-    {
-        get => (bool)GetValue(IsCloseButtonEnabledProperty);
-        set => SetValue(IsCloseButtonEnabledProperty, value);
-    }
-
-    /// <summary>Gets or sets the transform the template uses for the slide animation.</summary>
-    public TranslateTransform SlideTransform
-    {
-        get => (TranslateTransform)GetValue(SlideTransformProperty);
-        set => SetValue(SlideTransformProperty, value);
-    }
-
     /// <summary>Gets or sets a value indicating whether the notification is shown.</summary>
     public bool IsShown
     {
         get => (bool)GetValue(IsShownProperty);
         set => SetValue(IsShownProperty, value);
-    }
-
-    /// <summary>Gets or sets how long the notification is shown. The default is two seconds.</summary>
-    public TimeSpan Timeout
-    {
-        get => (TimeSpan)GetValue(TimeoutProperty);
-        set => SetValue(TimeoutProperty, value);
-    }
-
-    /// <summary>Gets or sets the title of the <see cref="Snackbar"/>.</summary>
-    public object Title
-    {
-        get => GetValue(TitleProperty);
-        set => SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the title template of the <see cref="Snackbar"/>.</summary>
-    public DataTemplate TitleTemplate
-    {
-        get => (DataTemplate)GetValue(TitleTemplateProperty);
-        set => SetValue(TitleTemplateProperty, value);
-    }
-
-    /// <summary>Gets or sets displayed <see cref="IconElement" />.</summary>
-    [Bindable(true)]
-    [Category("Appearance")]
-    public IconElement? Icon
-    {
-        get => (IconElement)GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
-
-    /// <inheritdoc />
-    [Bindable(true)]
-    [Category("Appearance")]
-    public ControlAppearance Appearance
-    {
-        get => (ControlAppearance)GetValue(AppearanceProperty);
-        set => SetValue(AppearanceProperty, value);
-    }
-
-    /// <summary>Gets or sets foreground of the <see cref="ContentControl.Content"/>.</summary>
-    [Bindable(true)]
-    [Category("Appearance")]
-    public Brush ContentForeground
-    {
-        get => (Brush)GetValue(ContentForegroundProperty);
-        set => SetValue(ContentForegroundProperty, value);
     }
 
     /// <summary>Gets the command that asks the presenter to hide the current notification.</summary>

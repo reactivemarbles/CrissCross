@@ -15,7 +15,7 @@ namespace CrissCross.WinUI.UI.Controls;
 /// <summary>Shows a message in its own window and reports which button closed it.</summary>
 /// <remarks>A message box shows once. Create a new one for each message. Restyle it through <see cref="MessageBoxChrome"/>.</remarks>
 [DebuggerDisplay("MessageBox: {Title}")]
-public class MessageBox : Window
+public partial class MessageBox : Window
 {
     /// <summary>The default largest width.</summary>
     private const double DefaultMaxWidth = 450;
@@ -245,16 +245,6 @@ public class MessageBox : Window
             CloseWindow();
         }
     }
-
-    /// <summary>Gets the result for a button.</summary>
-    /// <param name="button">The button.</param>
-    /// <returns>The result. The close button has none.</returns>
-    internal static MessageBoxResult GetResult(MessageBoxButton button) => button switch
-    {
-        MessageBoxButton.Primary => MessageBoxResult.Primary,
-        MessageBoxButton.Secondary => MessageBoxResult.Secondary,
-        _ => MessageBoxResult.None,
-    };
 
     /// <summary>Fits the message box to its content and centers it when it loads.</summary>
     protected virtual void OnLoaded()

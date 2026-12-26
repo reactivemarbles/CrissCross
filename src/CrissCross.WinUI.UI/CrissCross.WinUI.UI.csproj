@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\CrissCross.UI.Shared\CrissCross.UI.Shared.props" />
+
   <PropertyGroup>
     <TargetFrameworks>$(CrissCrossWindowsTargets)</TargetFrameworks>
     <RootNamespace>CrissCross.WinUI.UI</RootNamespace>

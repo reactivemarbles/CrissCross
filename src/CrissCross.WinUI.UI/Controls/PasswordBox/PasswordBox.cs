@@ -168,32 +168,11 @@ public partial class PasswordBox : Control, IIconControl
     /// <summary>Occurs when the password changes, by the user or by code.</summary>
     public event EventHandler<RoutedEventArgs>? PasswordChanged;
 
-    /// <summary>Gets or sets the unmasked password. The value is plain text even when the control masks it.</summary>
-    public string Password
-    {
-        get => (string)GetValue(PasswordProperty);
-        set => SetValue(PasswordProperty, value);
-    }
-
-    /// <summary>Gets or sets the character used to mask the password. The default is an asterisk.</summary>
-    public char PasswordChar
-    {
-        get => (char)GetValue(PasswordCharProperty);
-        set => SetValue(PasswordCharProperty, value);
-    }
-
     /// <summary>Gets a value indicating whether the password is revealed.</summary>
     public bool IsPasswordRevealed
     {
         get => (bool)GetValue(IsPasswordRevealedProperty);
         protected set => SetValue(IsPasswordRevealedProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the reveal button shows.</summary>
-    public bool RevealButtonEnabled
-    {
-        get => (bool)GetValue(RevealButtonEnabledProperty);
-        set => SetValue(RevealButtonEnabledProperty, value);
     }
 
     /// <summary>Gets the text on the screen: the password while it is revealed, and otherwise one mask character for each character of the password.</summary>
@@ -264,10 +243,6 @@ public partial class PasswordBox : Control, IIconControl
 
     /// <summary>Gets a value indicating whether the input has the focus.</summary>
     private bool HasFocus => _input is not null && _input.FocusState != FocusState.Unfocused;
-
-    /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Selects all characters of the password.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

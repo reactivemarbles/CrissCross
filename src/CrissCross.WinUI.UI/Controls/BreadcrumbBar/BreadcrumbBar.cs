@@ -23,27 +23,6 @@ namespace CrissCross.WinUI.UI.Controls;
 [DebuggerDisplay("BreadcrumbBar: {ItemsSource}")]
 public partial class BreadcrumbBar : Microsoft.UI.Xaml.Controls.ItemsControl, IUseHostedNavigation
 {
-    /// <summary>Property for <see cref="Command"/>.</summary>
-    public static readonly DependencyProperty CommandProperty = DependencyProperty.Register(
-        nameof(Command),
-        typeof(ICommand),
-        typeof(BreadcrumbBar),
-        new(null));
-
-    /// <summary>Property for <see cref="TemplateButtonCommand"/>.</summary>
-    public static readonly DependencyProperty TemplateButtonCommandProperty = DependencyProperty.Register(
-        nameof(TemplateButtonCommand),
-        typeof(IReactiveCommand),
-        typeof(BreadcrumbBar),
-        new(null));
-
-    /// <summary>The error reported when navigation has not been configured.</summary>
-    private const string HostNotConfiguredMessage =
-        "Host name is not set. Call SetupNavigation and pass the Host Name of the Navigation host.";
-
-    /// <summary>The host that handles requests from this breadcrumb bar.</summary>
-    private string? _hostName;
-
     /// <summary>Initializes a new instance of the <see cref="BreadcrumbBar"/> class.</summary>
     public BreadcrumbBar()
     {
@@ -54,9 +33,6 @@ public partial class BreadcrumbBar : Microsoft.UI.Xaml.Controls.ItemsControl, IU
 
     /// <summary>Occurs when an item is clicked in the <see cref="BreadcrumbBar"/>.</summary>
     public event EventHandler<BreadcrumbBarItemClickedEventArgs>? ItemClicked;
-
-    /// <summary>Gets the command that the item template uses to raise a click for the selected item.</summary>
-    public IReactiveCommand TemplateButtonCommand => (IReactiveCommand)GetValue(TemplateButtonCommandProperty);
 
     /// <summary>Gets or sets the command to run after <see cref="ItemClicked"/>. The default is no command.</summary>
     /// <remarks>The bar runs the command once, with the clicked item, or with null if the command does not accept the item.</remarks>
@@ -77,52 +53,6 @@ public partial class BreadcrumbBar : Microsoft.UI.Xaml.Controls.ItemsControl, IU
         ItemClicked -= OnNavigationItemClicked;
         ItemClicked += OnNavigationItemClicked;
     }
-
-    /// <summary>Navigates to the registered view and uses the view model type name as the label for a new breadcrumb.</summary>
-    /// <typeparam name="T">The view model type registered for the destination.</typeparam>
-    /// <param name="request">The request. The bar sets its host name to the host passed to <see cref="SetupNavigation"/>.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void NavigateTo<T>(NavigationKeyRequest<T> request)
-        where T : class, IRxObject => NavigateTo(request, null);
-
-    /// <summary>Navigates to the registered view and updates the path shown in the bar.</summary>
-    /// <typeparam name="T">The view model type registered for the destination.</typeparam>
-    /// <param name="request">The request. The bar sets its host name to the host passed to <see cref="SetupNavigation"/>.</param>
-    /// <param name="breadcrumbItemContent">The label for a new item. If null, the label is the destination type name.</param>
-    /// <exception cref="InvalidOperationException">The bar has no navigation host name.</exception>
-    /// <remarks>If an item for the destination type exists, the bar keeps its label and removes the items after it.</remarks>
-    public void NavigateTo<T>(NavigationKeyRequest<T> request, string? breadcrumbItemContent)
-        where T : class, IRxObject
-    {
-        if (string.IsNullOrEmpty(_hostName))
-        {
-            throw new InvalidOperationException(HostNotConfiguredMessage);
-        }
-
-        UpdateItems(request.Key, breadcrumbItemContent);
-        request.Options.HostName = _hostName;
-        this.NavigateToView(request);
-    }
-
-    /// <summary>Navigates to the registered view without a contract or parameter and updates the path shown in the bar.</summary>
-    /// <param name="type">The view model type registered for the destination.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="type"/> is null.</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void NavigateTo(Type type) => NavigateTo(type, null, null, null);
-
-    /// <summary>Navigates to the specified view and updates the breadcrumb.</summary>
-    /// <param name="type">The view model type registered for the destination.</param>
-    /// <param name="contract">The registration key for the view, or null to use the default registration.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void NavigateTo(Type type, string? contract) => NavigateTo(type, contract, null, null);
-
-    /// <summary>Navigates to the specified view and updates the breadcrumb.</summary>
-    /// <param name="type">The view model type registered for the destination.</param>
-    /// <param name="contract">The registration key for the view, or null to use the default registration.</param>
-    /// <param name="parameter">The value passed with the navigation request. It may be null.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void NavigateTo(Type type, string? contract, object? parameter) =>
-        NavigateTo(type, contract, parameter, null);
 
     /// <summary>Navigates to the specified view and updates the breadcrumb.</summary>
     /// <param name="type">The view model type registered for the destination.</param>
@@ -148,12 +78,6 @@ public partial class BreadcrumbBar : Microsoft.UI.Xaml.Controls.ItemsControl, IU
             type,
             new() { HostName = _hostName, Contract = contract, Parameter = parameter, });
     }
-
-    /// <summary>Navigates back without a parameter and updates the bar if the host returns a destination.</summary>
-    /// <returns>The destination view model, or null if the bar is empty or the host returns no destination.</returns>
-    /// <exception cref="InvalidOperationException">The bar has no navigation host name. Call <see cref="SetupNavigation"/> first.</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IRxObject? NavigateBack() => NavigateBack(null);
 
     /// <summary>Navigates back and updates the bar if the host returns a destination.</summary>
     /// <param name="parameter">The value passed with the navigation request. It may be null.</param>
@@ -200,15 +124,6 @@ public partial class BreadcrumbBar : Microsoft.UI.Xaml.Controls.ItemsControl, IU
             command.Execute(null);
         }
     }
-
-    /// <summary>Checks whether the item can be displayed without creating a container.</summary>
-    /// <param name="item">The item to check.</param>
-    /// <returns>True if the item is a <see cref="BreadcrumbBarItem"/>; otherwise, false.</returns>
-    protected override bool IsItemItsOwnContainerOverride(object item) => item is BreadcrumbBarItem;
-
-    /// <summary>Creates the container used to display an item that has no container of its own.</summary>
-    /// <returns>A new <see cref="BreadcrumbBarItem"/>.</returns>
-    protected override DependencyObject GetContainerForItemOverride() => new BreadcrumbBarItem();
 
     /// <summary>Connects a container to this bar and marks the last one.</summary>
     /// <param name="element">The container.</param>
