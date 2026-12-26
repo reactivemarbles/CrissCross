@@ -20,7 +20,7 @@ namespace CrissCross.WPF.UI.Controls;
 /// <summary>Represents TitleBarButton.</summary>
 /// <seealso cref="Button" />
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class TitleBarButton : Button
+public partial class TitleBarButton : Button
 {
     /// <summary>Property for <see cref="ButtonType"/>.</summary>
     public static readonly DependencyProperty ButtonTypeProperty = DependencyProperty.Register(
@@ -65,49 +65,6 @@ public class TitleBarButton : Button
         Loaded += (_, _) => TitleBarButton_Loaded();
         Unloaded += (_, _) => TitleBarButton_Unloaded();
     }
-
-    /// <summary>Gets or sets the type of the button.</summary>
-    /// <value>
-    /// The type of the button.
-    /// </value>
-    public TitleBarButtonType ButtonType
-    {
-        get => (TitleBarButtonType)GetValue(ButtonTypeProperty);
-        set => SetValue(ButtonTypeProperty, value);
-    }
-
-    /// <summary>Gets or sets the buttons foreground.</summary>
-    /// <value>
-    /// The buttons foreground.
-    /// </value>
-    public Brush? ButtonsForeground
-    {
-        get => (Brush?)GetValue(ButtonsForegroundProperty);
-        set => SetValue(ButtonsForegroundProperty, value);
-    }
-
-    /// <summary>Gets or sets foreground of the navigation buttons while mouse over.</summary>
-    public Brush? MouseOverButtonsForeground
-    {
-        get => (Brush?)GetValue(MouseOverButtonsForegroundProperty);
-        set => SetValue(MouseOverButtonsForegroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the render buttons foreground.</summary>
-    /// <value>
-    /// The render buttons foreground.
-    /// </value>
-    public Brush? RenderButtonsForeground
-    {
-        get => (Brush?)GetValue(RenderButtonsForegroundProperty);
-        set => SetValue(RenderButtonsForegroundProperty, value);
-    }
-
-    /// <summary>Gets a value indicating whether this instance is hovered.</summary>
-    /// <value>
-    ///   <c>true</c> if this instance is hovered; otherwise, <c>false</c>.
-    /// </value>
-    public bool IsHovered { get; private set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]

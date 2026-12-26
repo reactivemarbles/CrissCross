@@ -1,0 +1,53 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:FilterBar">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ItemTemplate">
+      <Setter.Value>
+        <DataTemplate>
+          <Border
+            Margin="0,0,6,6"
+            Padding="10,4"
+            Background="#14000000"
+            CornerRadius="12"
+          >
+            <StackPanel Orientation="Horizontal">
+              <TextBlock VerticalAlignment="Center" Text="{Binding DisplayText}" />
+              <Button
+                controls:ItemCommand.CommandName="RemoveFilterCommand"
+                MinWidth="24"
+                Margin="6,0,0,0"
+                CommandParameter="{Binding}"
+                Content="×"
+                IsEnabled="{Binding IsRemovable}"
+              />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:FilterBar">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ItemsPresenter />
+            <Button
+              Grid.Column="1"
+              MinWidth="72"
+              Margin="8,0,0,6"
+              Command="{TemplateBinding ClearAllCommand}"
+              Content="Clear"
+            />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

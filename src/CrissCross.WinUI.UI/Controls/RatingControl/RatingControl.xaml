@@ -1,0 +1,93 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:RatingControl">
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+    <Setter Property="IsTabStop" Value="True" />
+    <Setter Property="Foreground" Value="{ThemeResource RatingControlSelectedForeground}" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:RatingControl">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="StarsContainer.Opacity" Value="0.5" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="ContentStates">
+                <VisualState x:Name="HasContent" />
+                <VisualState x:Name="NoContent">
+                  <VisualState.Setters>
+                    <Setter Target="ContentGrid.Margin" Value="0" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel
+              x:Name="StarsContainer"
+              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+              Orientation="Horizontal"
+            >
+              <controls:SymbolIcon
+                x:Name="PART_Star1"
+                FontSize="{TemplateBinding FontSize}"
+                Foreground="{TemplateBinding Foreground}"
+                Symbol="Star28"
+              />
+              <controls:SymbolIcon
+                x:Name="PART_Star2"
+                FontSize="{TemplateBinding FontSize}"
+                Foreground="{TemplateBinding Foreground}"
+                Symbol="Star28"
+              />
+              <controls:SymbolIcon
+                x:Name="PART_Star3"
+                FontSize="{TemplateBinding FontSize}"
+                Foreground="{TemplateBinding Foreground}"
+                Symbol="Star28"
+              />
+              <controls:SymbolIcon
+                x:Name="PART_Star4"
+                FontSize="{TemplateBinding FontSize}"
+                Foreground="{TemplateBinding Foreground}"
+                Symbol="Star28"
+              />
+              <controls:SymbolIcon
+                x:Name="PART_Star5"
+                FontSize="{TemplateBinding FontSize}"
+                Foreground="{TemplateBinding Foreground}"
+                Symbol="Star28"
+              />
+            </StackPanel>
+            <Grid x:Name="ContentGrid" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+              <ContentPresenter
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                FontSize="13"
+                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+              />
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

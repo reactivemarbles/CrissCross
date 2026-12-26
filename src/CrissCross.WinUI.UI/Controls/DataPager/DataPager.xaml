@@ -1,0 +1,52 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:DataPager">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:DataPager">
+          <StackPanel Orientation="Horizontal">
+              <Button
+                MinWidth="42"
+                Margin="0,0,6,0"
+                Command="{Binding FirstPageCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                Content="First"
+                IsEnabled="{Binding PaginationState.CanGoFirst, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+              />
+              <Button
+                MinWidth="42"
+                Margin="0,0,6,0"
+                Command="{Binding PreviousPageCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                Content="Prev"
+                IsEnabled="{Binding PaginationState.CanGoPrevious, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+              />
+              <Button
+                MinWidth="42"
+                Margin="0,0,6,0"
+                Command="{Binding NextPageCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                Content="Next"
+                IsEnabled="{Binding PaginationState.CanGoNext, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+              />
+              <Button
+                MinWidth="42"
+                Margin="0"
+                Command="{Binding LastPageCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                Content="Last"
+                IsEnabled="{Binding PaginationState.CanGoLast, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+              />
+            <TextBlock
+              Margin="12,0,0,0"
+              VerticalAlignment="Center"
+              Opacity="0.72"
+              Text="{Binding PaginationState.SummaryText, RelativeSource={RelativeSource TemplatedParent}}"
+            />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

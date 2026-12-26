@@ -1,0 +1,32 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:RaisedBorder">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:RaisedBorder">
+          <Grid>
+            <Path x:Name="PART_OuterRing" Fill="{TemplateBinding BorderBrush}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="0.5" />
+            <Path x:Name="PART_InnerRing" Fill="{TemplateBinding MinorBorderBrush1}" Stroke="{TemplateBinding MinorBorderBrush1}" StrokeThickness="0.5" />
+            <Border x:Name="PART_MainBorder" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+              <Grid Margin="-1">
+                <ContentPresenter
+                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                />
+                <Border x:Name="PART_GlareBorder" IsHitTestVisible="False" />
+              </Grid>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

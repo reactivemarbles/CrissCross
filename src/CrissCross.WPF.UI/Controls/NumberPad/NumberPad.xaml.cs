@@ -64,17 +64,11 @@ public partial class NumberPad : IDisposable
     /// <summary>The stored positioning offsets for the keypad grid.</summary>
     private readonly double[] _margin = new double[KeypadMarginCount];
 
-    /// <summary>The button that supplies input settings and receives the edited value.</summary>
-    private readonly INumberPadButton _owner;
-
     /// <summary>The timer used to clear the input limit warning.</summary>
     private DispatcherTimer _limitsTimer = null!;
 
     /// <summary>The editable number text, including any sign or separator.</summary>
     private string? _currentValue;
-
-    /// <summary>Prevents a second disposal from closing the keypad again.</summary>
-    private int _disposedValue;
 
     /// <summary>Tracks whether the numeric editor handles the keyboard input itself.</summary>
     private bool _hasFocus;
@@ -89,14 +83,6 @@ public partial class NumberPad : IDisposable
         DataContext = this;
 
         InitializeComponent();
-    }
-
-    /// <summary>Gets or sets a value indicating whether to hide the overlay behind the keypad.</summary>
-    /// <value><c>true</c> to hide the overlay; otherwise, <c>false</c>, the default.</value>
-    public bool HideMask
-    {
-        get => (bool)GetValue(HideMaskProperty);
-        set => SetValue(HideMaskProperty, value);
     }
 
     /// <summary>Gets or sets the brush for the overlay behind the keypad. The default is black.</summary>
@@ -116,13 +102,6 @@ public partial class NumberPad : IDisposable
     {
         get => (bool?)GetValue(UseCrissCrossThemeManagerProperty);
         set => SetValue(UseCrissCrossThemeManagerProperty, value);
-    }
-
-    /// <summary>Stops the limits timer, releases event subscriptions and closes the keypad.</summary>
-    public void Dispose()
-    {
-        Dispose(true);
-        GC.SuppressFinalize(this);
     }
 
     /// <summary>Releases unmanaged and - optionally - managed resources.</summary>

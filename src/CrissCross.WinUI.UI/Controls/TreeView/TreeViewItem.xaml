@@ -1,0 +1,434 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style x:Key="DefaultTreeViewItemStyle" TargetType="TreeViewItem">
+    <Setter Property="Foreground" Value="{ThemeResource TreeViewItemForeground}" />
+    <Setter Property="Background" Value="{ThemeResource TreeViewItemBackground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="GlyphBrush" Value="{ThemeResource TreeViewItemForeground}" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TreeViewItem">
+          <Grid Background="{TemplateBinding Background}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Selected">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                    <Setter Target="ActiveRectangle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="PointerOverSelected">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                    <Setter Target="ActiveRectangle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="PressedSelected">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                    <Setter Target="ActiveRectangle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="CollapsedGlyph.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="ExpandedGlyph.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="SelectedDisabled">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="CollapsedGlyph.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="ExpandedGlyph.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="ActiveRectangle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="ReorderedPlaceholder">
+                  <Storyboard>
+                    <FadeOutThemeAnimation TargetName="MultiSelectGrid" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="TreeViewMultiSelectStates">
+                <VisualState x:Name="TreeViewMultiSelectDisabled" />
+                <VisualState x:Name="TreeViewMultiSelectEnabledUnselected">
+                  <VisualState.Setters>
+                    <Setter Target="MultiSelectCheckBox.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="TreeViewMultiSelectEnabledSelected">
+                  <VisualState.Setters>
+                    <Setter Target="MultiSelectCheckBox.Visibility" Value="Visible" />
+                    <Setter Target="MultiSelectGrid.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="DragStates">
+                <VisualState x:Name="NotDragging" />
+                <VisualState x:Name="MultipleDraggingPrimary">
+                  <VisualState.Setters>
+                    <Setter Target="MultiSelectCheckBox.Opacity" Value="0" />
+                    <Setter Target="MultiArrangeOverlayTextBorder.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border
+              x:Name="Border"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <Grid
+                x:Name="MultiSelectGrid"
+                Padding="{Binding TreeViewItemTemplateSettings.Indentation, RelativeSource={RelativeSource TemplatedParent}}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+              >
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0">
+                  <CheckBox
+                    x:Name="MultiSelectCheckBox"
+                    Width="32"
+                    MinWidth="32"
+                    MinHeight="28"
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    IsTabStop="False"
+                    Visibility="Collapsed"
+                  />
+                  <Border
+                    x:Name="MultiArrangeOverlayTextBorder"
+                    Height="20"
+                    MinWidth="20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource TreeViewItemSelectionIndicatorForeground}"
+                    CornerRadius="{ThemeResource ControlCornerRadius}"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed"
+                  >
+                    <TextBlock
+                      x:Name="MultiArrangeOverlayText"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      AutomationProperties.AccessibilityView="Raw"
+                      FontSize="12"
+                      Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                      Text="{Binding TreeViewItemTemplateSettings.DragItemsCount, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                  </Border>
+                </Grid>
+                <Grid
+                  x:Name="ExpandCollapseChevron"
+                  Grid.Column="1"
+                  Width="28"
+                  Background="Transparent"
+                  Opacity="{TemplateBinding GlyphOpacity}"
+                >
+                  <TextBlock
+                    x:Name="CollapsedGlyph"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                    FontSize="{TemplateBinding GlyphSize}"
+                    Foreground="{TemplateBinding GlyphBrush}"
+                    IsHitTestVisible="False"
+                    Text="{TemplateBinding CollapsedGlyph}"
+                    Visibility="{Binding TreeViewItemTemplateSettings.CollapsedGlyphVisibility, RelativeSource={RelativeSource TemplatedParent}}"
+                  />
+                  <TextBlock
+                    x:Name="ExpandedGlyph"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                    FontSize="{TemplateBinding GlyphSize}"
+                    Foreground="{TemplateBinding GlyphBrush}"
+                    IsHitTestVisible="False"
+                    Text="{TemplateBinding ExpandedGlyph}"
+                    Visibility="{Binding TreeViewItemTemplateSettings.ExpandedGlyphVisibility, RelativeSource={RelativeSource TemplatedParent}}"
+                  />
+                </Grid>
+                <ContentPresenter
+                  x:Name="ContentPresenter"
+                  Grid.Column="3"
+                  Margin="{TemplateBinding Padding}"
+                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                  ContentTransitions="{TemplateBinding ContentTransitions}"
+                  Foreground="{TemplateBinding Foreground}"
+                />
+                <Rectangle
+                  x:Name="ActiveRectangle"
+                  Grid.Column="1"
+                  Width="3"
+                  Height="16"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Fill="{ThemeResource TreeViewItemSelectionIndicatorForeground}"
+                  RadiusX="2"
+                  RadiusY="2"
+                  Visibility="Collapsed"
+                />
+              </Grid>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultTreeViewItemStyle}" TargetType="TreeViewItem" />
+
+  <Style x:Key="DefaultUiTreeViewItemStyle" TargetType="controls:TreeViewItem">
+    <Setter Property="Foreground" Value="{ThemeResource TreeViewItemForeground}" />
+    <Setter Property="Background" Value="{ThemeResource TreeViewItemBackground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="GlyphBrush" Value="{ThemeResource TreeViewItemForeground}" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:TreeViewItem">
+          <Grid Background="{TemplateBinding Background}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Selected">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                    <Setter Target="ActiveRectangle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="PointerOverSelected">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                    <Setter Target="ActiveRectangle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="PressedSelected">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                    <Setter Target="ActiveRectangle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="CollapsedGlyph.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="ExpandedGlyph.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="SelectedDisabled">
+                  <VisualState.Setters>
+                    <Setter Target="Border.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="CollapsedGlyph.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="ExpandedGlyph.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                    <Setter Target="ActiveRectangle.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="ReorderedPlaceholder">
+                  <Storyboard>
+                    <FadeOutThemeAnimation TargetName="MultiSelectGrid" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="TreeViewMultiSelectStates">
+                <VisualState x:Name="TreeViewMultiSelectDisabled" />
+                <VisualState x:Name="TreeViewMultiSelectEnabledUnselected">
+                  <VisualState.Setters>
+                    <Setter Target="MultiSelectCheckBox.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="TreeViewMultiSelectEnabledSelected">
+                  <VisualState.Setters>
+                    <Setter Target="MultiSelectCheckBox.Visibility" Value="Visible" />
+                    <Setter Target="MultiSelectGrid.Background" Value="{ThemeResource TreeViewItemBackgroundSelected}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="DragStates">
+                <VisualState x:Name="NotDragging" />
+                <VisualState x:Name="MultipleDraggingPrimary">
+                  <VisualState.Setters>
+                    <Setter Target="MultiSelectCheckBox.Opacity" Value="0" />
+                    <Setter Target="MultiArrangeOverlayTextBorder.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border
+              x:Name="Border"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <Grid
+                x:Name="MultiSelectGrid"
+                Padding="{Binding TreeViewItemTemplateSettings.Indentation, RelativeSource={RelativeSource TemplatedParent}}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+              >
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0">
+                  <CheckBox
+                    x:Name="MultiSelectCheckBox"
+                    Width="32"
+                    MinWidth="32"
+                    MinHeight="28"
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    IsTabStop="False"
+                    Visibility="Collapsed"
+                  />
+                  <Border
+                    x:Name="MultiArrangeOverlayTextBorder"
+                    Height="20"
+                    MinWidth="20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource TreeViewItemSelectionIndicatorForeground}"
+                    CornerRadius="{ThemeResource ControlCornerRadius}"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed"
+                  >
+                    <TextBlock
+                      x:Name="MultiArrangeOverlayText"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      AutomationProperties.AccessibilityView="Raw"
+                      FontSize="12"
+                      Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                      Text="{Binding TreeViewItemTemplateSettings.DragItemsCount, RelativeSource={RelativeSource TemplatedParent}}"
+                    />
+                  </Border>
+                </Grid>
+                <Grid
+                  x:Name="ExpandCollapseChevron"
+                  Grid.Column="1"
+                  Width="28"
+                  Background="Transparent"
+                  Opacity="{TemplateBinding GlyphOpacity}"
+                >
+                  <TextBlock
+                    x:Name="CollapsedGlyph"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                    FontSize="{TemplateBinding GlyphSize}"
+                    Foreground="{TemplateBinding GlyphBrush}"
+                    IsHitTestVisible="False"
+                    Text="{TemplateBinding CollapsedGlyph}"
+                    Visibility="{Binding TreeViewItemTemplateSettings.CollapsedGlyphVisibility, RelativeSource={RelativeSource TemplatedParent}}"
+                  />
+                  <TextBlock
+                    x:Name="ExpandedGlyph"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                    FontSize="{TemplateBinding GlyphSize}"
+                    Foreground="{TemplateBinding GlyphBrush}"
+                    IsHitTestVisible="False"
+                    Text="{TemplateBinding ExpandedGlyph}"
+                    Visibility="{Binding TreeViewItemTemplateSettings.ExpandedGlyphVisibility, RelativeSource={RelativeSource TemplatedParent}}"
+                  />
+                </Grid>
+                <ContentPresenter
+                  x:Name="SymbolIcon"
+                  Grid.Column="2"
+                  Margin="4,0,4,0"
+                  VerticalAlignment="Center"
+                  Content="{TemplateBinding Icon}"
+                  Foreground="{TemplateBinding Foreground}"
+                  Visibility="{TemplateBinding IconVisibility}"
+                />
+                <ContentPresenter
+                  x:Name="ContentPresenter"
+                  Grid.Column="3"
+                  Margin="{TemplateBinding Padding}"
+                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                  ContentTransitions="{TemplateBinding ContentTransitions}"
+                  Foreground="{TemplateBinding Foreground}"
+                />
+                <Rectangle
+                  x:Name="ActiveRectangle"
+                  Grid.Column="1"
+                  Width="3"
+                  Height="16"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Fill="{ThemeResource TreeViewItemSelectionIndicatorForeground}"
+                  RadiusX="2"
+                  RadiusY="2"
+                  Visibility="Collapsed"
+                />
+              </Grid>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultUiTreeViewItemStyle}" TargetType="controls:TreeViewItem" />
+</ResourceDictionary>

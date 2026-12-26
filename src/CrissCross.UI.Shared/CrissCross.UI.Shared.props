@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)**\*.cs" LinkBase="CrissCross.UI.Shared" />
+  </ItemGroup>
+</Project>

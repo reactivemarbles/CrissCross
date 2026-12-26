@@ -9,6 +9,21 @@ namespace CrissCross.WPF.UI.Gallery.Tests;
 /// <summary>Verifies mixed scripts preserve the initials character-set precedence.</summary>
 public sealed class PersonPictureInitialsTests
 {
+    /// <summary>Checks that WPF keeps empty words when selecting the first and last initials.</summary>
+    /// <param name="displayName">The display name to project.</param>
+    /// <param name="expected">The resulting initials.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments("John Smith", "JS")]
+    [Arguments(" John Smith", "S")]
+    [Arguments("John Smith ", "J")]
+    [Arguments("  John   Smith  ", "")]
+    [Arguments("John Smith (OSG)", "J")]
+    [Arguments("Iva\u0301n E\u0301lan", "IE\u0301")]
+    [Arguments("Aا", "")]
+    public async Task InitialsFromDisplayName_PreservesWpfWordSelection(string displayName, string expected) =>
+        await Assert.That(displayName.InitialsFromDisplayName()).IsEqualTo(expected);
+
     /// <summary>Verifies glyph and symbolic characters prevent unsafe truncation even when followed by Latin characters.</summary>
     /// <param name="displayName">The display name to project.</param>
     /// <param name="expectedInitials">The safe initials or null for the generic picture glyph.</param>

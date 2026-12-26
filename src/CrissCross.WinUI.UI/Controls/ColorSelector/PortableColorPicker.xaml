@@ -1,0 +1,51 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:pickers="using:CrissCross.WinUI.UI"
+>
+  <Style x:Key="DefaultPortableColorPickerStyle" TargetType="pickers:PortableColorPicker">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="CornerRadius" Value="2.5" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="pickers:PortableColorPicker">
+          <Grid>
+            <Grid CornerRadius="{TemplateBinding CornerRadius}">
+              <pickers:TransparencyPattern />
+              <ToggleButton
+                x:Name="PART_Toggle"
+                AutomationProperties.Name="Color"
+                Background="{Binding SelectedColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PickerColorToBrushConverter}}"
+                Style="{StaticResource ColorToggleButtonStyle}"
+              />
+            </Grid>
+            <Popup
+              x:Name="PART_Popup"
+              DesiredPlacement="BottomEdgeAlignedLeft"
+              IsLightDismissEnabled="True"
+              ShouldConstrainToRootBounds="False"
+            >
+              <Border
+                MinWidth="260"
+                Background="{ThemeResource FlyoutBackground}"
+                BorderBrush="{ThemeResource FlyoutBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource PopupCornerRadius}"
+              >
+                <pickers:StandardColorPicker
+                  x:Name="PART_Picker"
+                  PickerType="{Binding PickerType, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                  ShowAlpha="{TemplateBinding ShowAlpha}"
+                  SmallChange="{TemplateBinding SmallChange}"
+                  UseHintColor="{Binding UseHintColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                />
+              </Border>
+            </Popup>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultPortableColorPickerStyle}" TargetType="pickers:PortableColorPicker" />
+</ResourceDictionary>

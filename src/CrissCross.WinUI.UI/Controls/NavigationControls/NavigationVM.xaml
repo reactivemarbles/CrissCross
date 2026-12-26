@@ -1,0 +1,114 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <DataTemplate x:Key="NavigationModelLeftTemplate">
+    <Grid Margin="0,3" HorizontalAlignment="{Binding IsExpanderHorizontalAlignment}" Visibility="{Binding Visibility}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="5" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <Rectangle
+        Width="3"
+        Margin="2,5,0,5"
+        VerticalAlignment="Stretch"
+        Fill="{ThemeResource SystemAccentColorPrimaryBrush}"
+        RadiusX="2"
+        RadiusY="2"
+        Visibility="{Binding IsSelectedVisible}"
+      />
+
+      <controls:Button
+        Grid.Column="1"
+        HorizontalContentAlignment="Left"
+        Command="{Binding NavigateCommand}"
+        Icon="{Binding Icon}"
+      >
+        <TextBlock VerticalAlignment="Center" Text="{Binding Name}" Visibility="{Binding IsNameVisible}" />
+      </controls:Button>
+    </Grid>
+  </DataTemplate>
+
+  <Style x:Key="DefaultNavigationVMLeftStyle" TargetType="controls:NavigationVMLeft">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:NavigationVMLeft">
+          <ItemsControl
+            IsTabStop="False"
+            ItemTemplate="{StaticResource NavigationModelLeftTemplate}"
+            ItemsSource="{TemplateBinding ItemsSource}"
+          >
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Vertical" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultNavigationVMLeftStyle}" TargetType="controls:NavigationVMLeft" />
+
+  <DataTemplate x:Key="NavigationModelTopTemplate">
+    <Grid Margin="3,0" HorizontalAlignment="{Binding IsExpanderHorizontalAlignment}" Visibility="{Binding Visibility}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="5" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <Rectangle
+        Height="3"
+        Margin="5,2,5,0"
+        HorizontalAlignment="Stretch"
+        Fill="{ThemeResource SystemAccentColorPrimaryBrush}"
+        RadiusX="2"
+        RadiusY="2"
+        Visibility="{Binding IsSelectedVisible}"
+      />
+
+      <controls:Button
+        Grid.Row="1"
+        Command="{Binding NavigateCommand}"
+        Icon="{Binding Icon}"
+      >
+        <TextBlock VerticalAlignment="Center" Text="{Binding Name}" Visibility="{Binding IsNameVisible}" />
+      </controls:Button>
+    </Grid>
+  </DataTemplate>
+
+  <Style x:Key="DefaultNavigationVMTopStyle" TargetType="controls:NavigationVMTop">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:NavigationVMTop">
+          <ItemsControl
+            IsTabStop="False"
+            ItemTemplate="{StaticResource NavigationModelTopTemplate}"
+            ItemsSource="{TemplateBinding ItemsSource}"
+          >
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultNavigationVMTopStyle}" TargetType="controls:NavigationVMTop" />
+</ResourceDictionary>

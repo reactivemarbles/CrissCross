@@ -1,0 +1,78 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style x:Key="DefaultUiThumbRateStyle" TargetType="controls:ThumbRate">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{ThemeResource ThumbRateForeground}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:ThumbRate">
+          <Grid Background="{TemplateBinding Background}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="RateStates">
+                <VisualState x:Name="None" />
+                <VisualState x:Name="Liked">
+                  <VisualState.Setters>
+                    <Setter Target="LikeIcon.Visibility" Value="Collapsed" />
+                    <Setter Target="LikeFilledIcon.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disliked">
+                  <VisualState.Setters>
+                    <Setter Target="DislikeIcon.Visibility" Value="Collapsed" />
+                    <Setter Target="DislikeFilledIcon.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <controls:Button
+              x:Name="PART_LikeButton"
+              Grid.Column="0"
+              Background="Transparent"
+              BorderBrush="Transparent"
+              Foreground="{TemplateBinding Foreground}"
+            >
+              <Grid>
+                <controls:SymbolIcon x:Name="LikeIcon" FontSize="{TemplateBinding FontSize}" Symbol="ThumbLike24" />
+                <controls:SymbolIcon
+                  x:Name="LikeFilledIcon"
+                  Filled="True"
+                  FontSize="{TemplateBinding FontSize}"
+                  Symbol="ThumbLike24"
+                  Visibility="Collapsed"
+                />
+              </Grid>
+            </controls:Button>
+            <controls:Button
+              x:Name="PART_DislikeButton"
+              Grid.Column="1"
+              Background="Transparent"
+              BorderBrush="Transparent"
+              Foreground="{TemplateBinding Foreground}"
+            >
+              <Grid>
+                <controls:SymbolIcon x:Name="DislikeIcon" FontSize="{TemplateBinding FontSize}" Symbol="ThumbDislike24" />
+                <controls:SymbolIcon
+                  x:Name="DislikeFilledIcon"
+                  Filled="True"
+                  FontSize="{TemplateBinding FontSize}"
+                  Symbol="ThumbDislike24"
+                  Visibility="Collapsed"
+                />
+              </Grid>
+            </controls:Button>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultUiThumbRateStyle}" TargetType="controls:ThumbRate" />
+</ResourceDictionary>

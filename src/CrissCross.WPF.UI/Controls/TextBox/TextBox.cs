@@ -13,7 +13,7 @@ namespace CrissCross.WPF.UI.Controls;
 
 /// <summary>Extended TextBox with additional parameters like PlaceholderText.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class TextBox : System.Windows.Controls.TextBox
+public partial class TextBox : System.Windows.Controls.TextBox
 {
     /// <summary>Identifies the <see cref="Icon"/> dependency property.</summary>
     public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
@@ -85,68 +85,12 @@ public class TextBox : System.Windows.Controls.TextBox
         CurrentPlaceholderEnabled = PlaceholderEnabled;
     }
 
-    /// <summary>Gets or sets displayed <see cref="IconElement"/>.</summary>
-    public IconElement? Icon
-    {
-        get => (IconElement?)GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
-
-    /// <summary>Gets or sets which side the icon should be placed on.</summary>
-    public ElementPlacement IconPlacement
-    {
-        get => (ElementPlacement)GetValue(IconPlacementProperty);
-        set => SetValue(IconPlacementProperty, value);
-    }
-
     /// <summary>Gets or sets placeholder text.</summary>
     public string PlaceholderText
     {
         get => (string)GetValue(PlaceholderTextProperty);
         set => SetValue(PlaceholderTextProperty, value);
     }
-
-    /// <summary>Gets or sets a value indicating whether to enable the placeholder text.</summary>
-    public bool PlaceholderEnabled
-    {
-        get => (bool)GetValue(PlaceholderEnabledProperty);
-        set => SetValue(PlaceholderEnabledProperty, value);
-    }
-
-    /// <summary>Gets the Gets or sets a value indicating whether to display the placeholder text. value.</summary>
-    public bool CurrentPlaceholderEnabled
-    {
-        get => (bool)GetValue(CurrentPlaceholderEnabledProperty);
-        protected set => SetValue(CurrentPlaceholderEnabledProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether to enable the clear button.</summary>
-    public bool ClearButtonEnabled
-    {
-        get => (bool)GetValue(ClearButtonEnabledProperty);
-        set => SetValue(ClearButtonEnabledProperty, value);
-    }
-
-    /// <summary>Gets the Gets or sets whether to show the clear button when TextBox is focused. value.</summary>
-    public bool ShowClearButton
-    {
-        get => (bool)GetValue(ShowClearButtonProperty);
-        protected set => SetValue(ShowClearButtonProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether text selection is enabled.</summary>
-    public bool IsTextSelectionEnabled
-    {
-        get => (bool)GetValue(IsTextSelectionEnabledProperty);
-        set => SetValue(IsTextSelectionEnabledProperty, value);
-    }
-
-    /// <summary>Gets the command triggered when clicking the button.</summary>
-    public IReactiveCommand TemplateButtonCommand => (IReactiveCommand)GetValue(TemplateButtonCommandProperty);
-
-    /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <inheritdoc />
     protected override void OnTextChanged(TextChangedEventArgs e)
@@ -187,14 +131,6 @@ public class TextBox : System.Windows.Controls.TextBox
         CaretIndex = Text.Length;
 
         RevealClearButton();
-    }
-
-    /// <inheritdoc />
-    protected override void OnLostFocus(RoutedEventArgs e)
-    {
-        base.OnLostFocus(e);
-
-        HideClearButton();
     }
 
     /// <summary>Reveals the clear button by <see cref="ShowClearButton"/> property.</summary>
@@ -238,9 +174,6 @@ public class TextBox : System.Windows.Controls.TextBox
 
         OnClearButtonClick();
     }
-
-    /// <summary>Checks whether the placeholder should appear after its enabled setting changes.</summary>
-    protected virtual void OnPlaceholderEnabledChanged() => SetPlaceholderTextVisibility();
 
     /// <summary>Notifies a text box that its placeholder setting changed.</summary>
     /// <param name="d">The object that received the change. The callback acts only on text boxes.</param>

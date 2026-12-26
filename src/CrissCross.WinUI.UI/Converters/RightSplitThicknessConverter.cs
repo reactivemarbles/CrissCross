@@ -1,0 +1,36 @@
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Runtime.CompilerServices;
+using Microsoft.UI.Xaml.Data;
+
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI.UI.Converters;
+#else
+namespace CrissCross.WinUI.UI.Converters;
+#endif
+
+/// <summary>Removes the inside edge from the right part of a split control.</summary>
+public sealed partial class RightSplitThicknessConverter : IValueConverter
+{
+    /// <summary>Sets the left edge thickness to zero and keeps the other edges.</summary>
+    /// <param name="value">The original thickness of the four edges.</param>
+    /// <param name="targetType">The unused target property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="language">The binding language. The converter does not use it.</param>
+    /// <returns>The adjusted thickness, or the original value if it is not a thickness.</returns>
+    public object Convert(object value, Type targetType, object parameter, string language) => value is not Thickness thickness
+        ? value
+        : new Thickness(0, thickness.Top, thickness.Right, thickness.Bottom);
+
+    /// <summary>Leaves the full edge thickness unchanged when the right part changes.</summary>
+    /// <param name="value">The thickness of the right part. It is ignored.</param>
+    /// <param name="targetType">The unused source property type.</param>
+    /// <param name="parameter">The unused converter argument.</param>
+    /// <param name="language">The binding language. The converter does not use it.</param>
+    /// <returns><see cref="DependencyProperty.UnsetValue"/> to skip the source update.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public object ConvertBack(object value, Type targetType, object parameter, string language) =>
+        DependencyProperty.UnsetValue;
+}

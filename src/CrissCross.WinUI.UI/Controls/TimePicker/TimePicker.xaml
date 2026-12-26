@@ -1,0 +1,141 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Thickness x:Key="TimePickerBorderThemeThickness">1,1,1,1</Thickness>
+
+  <Style x:Key="DefaultUiTimePickerStyle" TargetType="controls:TimePicker">
+    <Setter Property="Foreground" Value="{ThemeResource TimePickerButtonForegroundDefault}" />
+    <Setter Property="Background" Value="{ThemeResource TimePickerButtonBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlElevationBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{StaticResource TimePickerBorderThemeThickness}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="MinHeight" Value="{StaticResource TextControlThemeMinHeight}" />
+    <Setter Property="MinWidth" Value="{StaticResource TextControlThemeMinWidth}" />
+    <Setter Property="Padding" Value="{StaticResource TextControlThemePadding}" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:TimePicker">
+          <Grid>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TimePickerButtonBackgroundPointerOver}" />
+                    <Setter Target="PART_Hour.Foreground" Value="{ThemeResource TimePickerButtonForegroundPointerOver}" />
+                    <Setter Target="PART_Minute.Foreground" Value="{ThemeResource TimePickerButtonForegroundPointerOver}" />
+                    <Setter Target="PART_Period.Foreground" Value="{ThemeResource TimePickerButtonForegroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TimePickerButtonBackgroundPressed}" />
+                    <Setter Target="ContentBorder.BorderBrush" Value="{ThemeResource TimePickerButtonBorderBrushPressed}" />
+                    <Setter Target="MinuteColumn.BorderBrush" Value="{ThemeResource TimePickerButtonBorderBrushPressed}" />
+                    <Setter Target="PART_Hour.Foreground" Value="{ThemeResource TimePickerButtonForegroundPressed}" />
+                    <Setter Target="PART_Minute.Foreground" Value="{ThemeResource TimePickerButtonForegroundPressed}" />
+                    <Setter Target="PART_Period.Foreground" Value="{ThemeResource TimePickerButtonForegroundPressed}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentBorder.Background" Value="{ThemeResource TimePickerButtonBackgroundDisabled}" />
+                    <Setter Target="ContentBorder.BorderBrush" Value="{ThemeResource TimePickerButtonBorderBrushDisabled}" />
+                    <Setter Target="MinuteColumn.BorderBrush" Value="{ThemeResource TimePickerButtonBorderBrushDisabled}" />
+                    <Setter Target="PART_Hour.Foreground" Value="{ThemeResource TimePickerButtonForegroundDisabled}" />
+                    <Setter Target="PART_Minute.Foreground" Value="{ThemeResource TimePickerButtonForegroundDisabled}" />
+                    <Setter Target="PART_Period.Foreground" Value="{ThemeResource TimePickerButtonForegroundDisabled}" />
+                    <Setter Target="HeaderContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="ClockStates">
+                <VisualState x:Name="Clock12" />
+                <VisualState x:Name="Clock24">
+                  <VisualState.Setters>
+                    <Setter Target="PART_Period.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="HeaderStates">
+                <VisualState x:Name="HeaderHidden" />
+                <VisualState x:Name="HeaderVisible">
+                  <VisualState.Setters>
+                    <Setter Target="HeaderContentPresenter.Visibility" Value="Visible" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <ContentPresenter
+              x:Name="HeaderContentPresenter"
+              Margin="0,0,0,8"
+              Content="{TemplateBinding Header}"
+              Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+              TextWrapping="Wrap"
+              Visibility="Collapsed"
+            />
+            <Border
+              x:Name="ContentBorder"
+              Grid.Row="1"
+              MinHeight="{StaticResource TextControlThemeMinHeight}"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                  x:Name="PART_Hour"
+                  Margin="6"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{TemplateBinding Foreground}"
+                />
+                <Border
+                  x:Name="MinuteColumn"
+                  Grid.Column="1"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="1,0,1,0"
+                >
+                  <TextBlock
+                    x:Name="PART_Minute"
+                    Margin="6"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="{TemplateBinding Foreground}"
+                  />
+                </Border>
+                <TextBlock
+                  x:Name="PART_Period"
+                  Grid.Column="2"
+                  Margin="6"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Foreground="{TemplateBinding Foreground}"
+                />
+              </Grid>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultUiTimePickerStyle}" TargetType="controls:TimePicker" />
+</ResourceDictionary>

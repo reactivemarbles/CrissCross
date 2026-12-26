@@ -1,0 +1,104 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <ItemsPanelTemplate x:Key="DataFilterPanelItemsPanel">
+    <controls:WrapPanel />
+  </ItemsPanelTemplate>
+
+  <DataTemplate x:Key="DataFilterPanelDescriptorTemplate">
+    <Button
+      controls:ItemCommand.CommandName="AddFilterCommand"
+      Margin="0,0,6,6"
+      CommandParameter="{Binding}"
+      Content="{Binding DisplayName}"
+    />
+  </DataTemplate>
+
+  <DataTemplate x:Key="DataFilterPanelTokenTemplate">
+    <StackPanel Margin="0,0,6,6" Orientation="Horizontal">
+      <TextBlock VerticalAlignment="Center" Opacity="0.86" Text="{Binding DisplayText}" />
+      <Button
+        controls:ItemCommand.CommandName="RemoveFilterCommand"
+        Margin="6,0,0,0"
+        CommandParameter="{Binding}"
+        Content="Remove"
+        IsEnabled="{Binding IsRemovable}"
+      />
+    </StackPanel>
+  </DataTemplate>
+
+  <Style TargetType="controls:DataFilterPanel">
+    <Setter Property="MinHeight" Value="96" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:DataFilterPanel">
+          <Border
+            Padding="12"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+          >
+            <StackPanel>
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" MinWidth="180" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                  Margin="0,0,12,0"
+                  VerticalAlignment="Center"
+                  FontWeight="SemiBold"
+                  Text="Filters"
+                />
+                <TextBox Grid.Column="1" Text="{Binding SearchText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock
+                  Grid.Column="2"
+                  VerticalAlignment="Center"
+                  Opacity="0.72"
+                  Text="{Binding FilterState.SummaryText, RelativeSource={RelativeSource TemplatedParent}}"
+                />
+              </Grid>
+
+              <ItemsControl
+                Margin="0,0,0,8"
+                IsTabStop="False"
+                ItemTemplate="{StaticResource DataFilterPanelDescriptorTemplate}"
+                ItemsPanel="{StaticResource DataFilterPanelItemsPanel}"
+                ItemsSource="{Binding FilterState.Descriptors, RelativeSource={RelativeSource TemplatedParent}}"
+              />
+
+              <ItemsControl
+                Margin="0,0,0,10"
+                IsTabStop="False"
+                ItemTemplate="{StaticResource DataFilterPanelTokenTemplate}"
+                ItemsPanel="{StaticResource DataFilterPanelItemsPanel}"
+                ItemsSource="{Binding FilterState.ActiveTokens, RelativeSource={RelativeSource TemplatedParent}}"
+              />
+
+              <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                  MinWidth="72"
+                  Margin="0,0,8,0"
+                  Command="{Binding ClearCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                  Content="Clear"
+                  IsEnabled="{Binding FilterState.CanClear, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+                />
+                <Button
+                  MinWidth="72"
+                  Margin="0"
+                  Command="{Binding ApplyCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                  Content="Apply"
+                  IsEnabled="{Binding FilterState.CanApply, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+                />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

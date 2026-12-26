@@ -1,0 +1,14 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <!--  Wraps and centers text content. Other content keeps its own layout.  -->
+  <controls:TextContentTemplateSelector x:Key="CenteredTextContentTemplateSelector">
+    <controls:TextContentTemplateSelector.TextTemplate>
+      <DataTemplate>
+        <TextBlock Text="{Binding}" TextAlignment="Center" TextWrapping="Wrap" />
+      </DataTemplate>
+    </controls:TextContentTemplateSelector.TextTemplate>
+  </controls:TextContentTemplateSelector>
+</ResourceDictionary>

@@ -12,15 +12,8 @@ namespace CrissCross.WPF.UI.Controls;
 
 /// <summary>Displays a group of chips, which are labels users can select or remove.</summary>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class ChipGroup : ItemsControl
+public partial class ChipGroup : ItemsControl
 {
-    /// <summary>Property for <see cref="GroupState"/>.</summary>
-    public static readonly DependencyProperty GroupStateProperty = DependencyProperty.Register(
-        nameof(GroupState),
-        typeof(ChipGroupState),
-        typeof(ChipGroup),
-        new(null, OnGroupStateChanged));
-
     /// <summary>Property for <see cref="SelectionMode"/>.</summary>
     public static readonly DependencyProperty SelectionModeProperty = DependencyProperty.Register(
         nameof(SelectionMode),
@@ -41,38 +34,6 @@ public class ChipGroup : ItemsControl
         typeof(ICommand),
         typeof(ChipGroup),
         new(null));
-
-    /// <summary>Gets or sets the source of the chip list and selection mode. Setting it to null does not clear the list.</summary>
-    public ChipGroupState? GroupState
-    {
-        get => (ChipGroupState?)GetValue(GroupStateProperty);
-        set => SetValue(GroupStateProperty, value);
-    }
-
-    /// <summary>Gets or sets how many chips users can select. The default is no selection.</summary>
-    public ChipGroupSelectionMode SelectionMode
-    {
-        get => (ChipGroupSelectionMode)GetValue(SelectionModeProperty);
-        set => SetValue(SelectionModeProperty, value);
-    }
-
-    /// <summary>Gets or sets the command invoked to select or toggle a chip.</summary>
-    public ICommand? SelectChipCommand
-    {
-        get => (ICommand?)GetValue(SelectChipCommandProperty);
-        set => SetValue(SelectChipCommandProperty, value);
-    }
-
-    /// <summary>Gets or sets the command invoked to remove a chip.</summary>
-    public ICommand? RemoveChipCommand
-    {
-        get => (ICommand?)GetValue(RemoveChipCommandProperty);
-        set => SetValue(RemoveChipCommandProperty, value);
-    }
-
-    /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <summary>Applies the new state's chip list and selection mode without replacing property bindings.</summary>
     /// <param name="dependencyObject">The chip group whose state changed.</param>

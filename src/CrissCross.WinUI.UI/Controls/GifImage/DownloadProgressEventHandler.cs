@@ -1,0 +1,14 @@
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI.UI.Controls;
+#else
+namespace CrissCross.WinUI.UI.Controls;
+#endif
+
+/// <summary>Handles updates while an animated image source downloads.</summary>
+/// <param name="d">The element that raised the event.</param>
+/// <param name="e">The download percentage, or -1 when the server does not report its length.</param>
+public delegate void DownloadProgressEventHandler(DependencyObject d, DownloadProgressEventArgs e);

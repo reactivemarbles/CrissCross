@@ -71,37 +71,12 @@ public partial class PasswordBox : TextBox
         remove => RemoveHandler(PasswordChangedEvent, value);
     }
 
-    /// <summary>Gets or sets the unmasked password. The value is plain text even when the control masks it.</summary>
-    public string Password
-    {
-        get => (string)GetValue(PasswordProperty);
-        set => SetValue(PasswordProperty, value);
-    }
-
-    /// <summary>Gets or sets the character used to mask the password. The default is an asterisk.</summary>
-    public char PasswordChar
-    {
-        get => (char)GetValue(PasswordCharProperty);
-        set => SetValue(PasswordCharProperty, value);
-    }
-
     /// <summary>Gets a value indicating whether the password is revealed.</summary>
     public bool IsPasswordRevealed
     {
         get => (bool)GetValue(IsPasswordRevealedProperty);
         private set => SetValue(IsPasswordRevealedProperty, value);
     }
-
-    /// <summary>Gets or sets a value indicating whether the template enables the reveal button.</summary>
-    public bool RevealButtonEnabled
-    {
-        get => (bool)GetValue(RevealButtonEnabledProperty);
-        set => SetValue(RevealButtonEnabledProperty, value);
-    }
-
-    /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
-    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    private string DebuggerDisplay => ToString() ?? GetType().Name;
 
     /// <inheritdoc />
     protected override void OnTextChanged(TextChangedEventArgs e)

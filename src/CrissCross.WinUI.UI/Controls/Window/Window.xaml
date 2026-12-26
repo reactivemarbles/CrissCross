@@ -1,0 +1,43 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+  xmlns:ui="using:CrissCross.WinUI.UI"
+>
+  <Style x:Key="DefaultWindowStyle" TargetType="controls:WindowChrome">
+    <Setter Property="Background" Value="{ThemeResource WindowBackground}" />
+    <Setter Property="Foreground" Value="{ThemeResource WindowForeground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:WindowChrome">
+          <controls:ClientAreaBorder
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+          >
+            <Grid>
+              <ContentPresenter
+                x:Name="ContentPresenter"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                Foreground="{TemplateBinding Foreground}"
+              />
+              <ui:MessageBoxAsync />
+            </Grid>
+          </controls:ClientAreaBorder>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultWindowStyle}" TargetType="controls:WindowChrome" />
+</ResourceDictionary>

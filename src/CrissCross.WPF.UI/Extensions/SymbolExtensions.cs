@@ -25,7 +25,7 @@ public static class SymbolExtensions
         /// <summary>Converts the filled icon's numeric ID to text for the symbol font.</summary>
         /// <returns>The glyph string without trailing null characters.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public string GetString() => Encoding.Unicode.GetString(BitConverter.GetBytes((int)icon)).TrimEnd('\0');
+        public string GetString() => Encoding.UTF32.GetString(BitConverter.GetBytes((int)icon)).TrimEnd('\0');
     }
 
     /// <summary>Adds conversions for regular icons.</summary>
@@ -40,6 +40,6 @@ public static class SymbolExtensions
         /// <summary>Converts the regular icon's numeric ID to text for the symbol font.</summary>
         /// <returns>The glyph string without trailing null characters.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public string GetString() => Encoding.Unicode.GetString(BitConverter.GetBytes((int)icon)).TrimEnd('\0');
+        public string GetString() => Encoding.UTF32.GetString(BitConverter.GetBytes((int)icon)).TrimEnd('\0');
     }
 }

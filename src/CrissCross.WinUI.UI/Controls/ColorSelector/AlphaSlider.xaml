@@ -1,0 +1,32 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:pickers="using:CrissCross.WinUI.UI"
+  xmlns:sliders="using:CrissCross.WinUI.UI.UIExtensions"
+>
+  <Style x:Key="DefaultAlphaSliderStyle" TargetType="pickers:AlphaSlider">
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="pickers:AlphaSlider">
+          <Grid>
+            <Grid Height="12">
+              <pickers:TransparencyPattern CornerRadius="5" />
+              <sliders:RgbColorSlider
+                AutomationProperties.Name="Opacity"
+                CurrentColorState="{TemplateBinding ColorState}"
+                Maximum="255"
+                Minimum="0"
+                SliderArgbType="A"
+                SmallChangeBindable="{TemplateBinding SmallChange}"
+                Value="{Binding Color.A, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+              />
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultAlphaSliderStyle}" TargetType="pickers:AlphaSlider" />
+</ResourceDictionary>

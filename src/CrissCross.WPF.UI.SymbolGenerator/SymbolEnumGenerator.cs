@@ -57,18 +57,15 @@ public sealed class SymbolEnumGenerator : IIncrementalGenerator
             .AdditionalTextsProvider.Where(static file =>
                 file.Path.EndsWith(".symbols", StringComparison.OrdinalIgnoreCase))
             .Collect();
-        var reactiveShim = context.ParseOptionsProvider.Select(
-            static (options, _) =>
-                HasReactiveShim(options as CSharpParseOptions));
+        var targetNamespace = context.ParseOptionsProvider.Select(
+            static (options, _) => GetNamespace(options as CSharpParseOptions));
 
         context.RegisterSourceOutput(
-            catalogs.Combine(reactiveShim),
+            catalogs.Combine(targetNamespace),
             static (productionContext, input) =>
             {
-                var generatedNamespace =
-                    input.Right ? "CrissCross.Reactive.WPF.UI.Controls" : "CrissCross.WPF.UI.Controls";
-                GenerateEnum(productionContext, input.Left, "SymbolRegular", "regular", generatedNamespace);
-                GenerateEnum(productionContext, input.Left, "SymbolFilled", "filled", generatedNamespace);
+                GenerateEnum(productionContext, input.Left, "SymbolRegular", "regular", input.Right);
+                GenerateEnum(productionContext, input.Left, "SymbolFilled", "filled", input.Right);
             });
     }
 
@@ -213,10 +210,25 @@ public sealed class SymbolEnumGenerator : IIncrementalGenerator
         return true;
     }
 
-    /// <summary>Determines whether the current compilation emits the reactive namespace shim.</summary>
+    /// <summary>Selects the control namespace of the package being compiled.</summary>
     /// <param name="options">The C# parse options for the current compilation.</param>
-    /// <returns><see langword="true"/> when the reactive preprocessor symbol is defined; otherwise, <see langword="false"/>.</returns>
-    private static bool HasReactiveShim(CSharpParseOptions? options)
+    /// <returns>The WPF or WinUI namespace, in its plain or System.Reactive form.</returns>
+    private static string GetNamespace(CSharpParseOptions? options)
+    {
+        var isReactive = HasSymbol(options, "REACTIVELIST_REACTIVE");
+        if (HasSymbol(options, "CRISSCROSS_WINUI"))
+        {
+            return isReactive ? "CrissCross.Reactive.WinUI.UI.Controls" : "CrissCross.WinUI.UI.Controls";
+        }
+
+        return isReactive ? "CrissCross.Reactive.WPF.UI.Controls" : "CrissCross.WPF.UI.Controls";
+    }
+
+    /// <summary>Determines whether the current compilation defines a preprocessor symbol.</summary>
+    /// <param name="options">The C# parse options for the current compilation.</param>
+    /// <param name="name">The symbol to find.</param>
+    /// <returns><see langword="true"/> when the symbol is defined; otherwise, <see langword="false"/>.</returns>
+    private static bool HasSymbol(CSharpParseOptions? options, string name)
     {
         if (options is null)
         {
@@ -225,7 +237,7 @@ public sealed class SymbolEnumGenerator : IIncrementalGenerator
 
         foreach (var symbol in options.PreprocessorSymbolNames)
         {
-            if (string.Equals(symbol, "REACTIVELIST_REACTIVE", StringComparison.Ordinal))
+            if (string.Equals(symbol, name, StringComparison.Ordinal))
             {
                 return true;
             }

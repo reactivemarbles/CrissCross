@@ -39,9 +39,6 @@ public partial class DateTimePicker : UserControl
         typeof(DateTimePicker),
         new(SystemTimeProvider.System.GetLocalNow(), DateTimePickerCallbacks.DateChanged));
 
-    /// <summary>The display format for the date and the 24-hour time.</summary>
-    private const string DateTimeFormat = "dd.MM.yyyy HH:mm";
-
     /// <summary>Initializes a new instance of the <see cref="DateTimePicker"/> class.</summary>
     public DateTimePicker()
     {
@@ -49,34 +46,6 @@ public partial class DateTimePicker : UserControl
         CalDisplay.SelectedDatesChanged += CalDisplay_SelectedDatesChanged;
         CalDisplay.PreviewMouseUp += DateTimePickerCallbacks.CalDisplayPreviewMouseUp;
         CalDisplay.SelectedDate = TimeProvider.GetUtcNow().UtcDateTime;
-    }
-
-    /// <summary>Gets or sets the clock used to check whether a selected time has passed.</summary>
-    /// <value>The clock. The default is the system clock.</value>
-    public SystemTimeProvider TimeProvider { get; set; } = SystemTimeProvider.System;
-
-    /// <summary>Gets or sets the selected date and time.</summary>
-    /// <value>The selection with its time offset. The dependency property binds in both directions by default.</value>
-    public DateTimeOffset SelectedDate
-    {
-        get => (DateTimeOffset)GetValue(SelectedDateProperty);
-        set => SetValue(SelectedDateProperty, value);
-    }
-
-    /// <summary>Gets or sets the start of the selectable date range.</summary>
-    /// <value>The earliest allowed date and time. The default is the minimum date-time offset.</value>
-    public DateTimeOffset DisplayDateStart
-    {
-        get => (DateTimeOffset)GetValue(DisplayDateStartProperty);
-        set => SetValue(DisplayDateStartProperty, value);
-    }
-
-    /// <summary>Gets or sets the end of the selectable date range.</summary>
-    /// <value>The latest allowed date and time. Changing the range raises the end to the start if needed.</value>
-    public DateTimeOffset DisplayDateEnd
-    {
-        get => (DateTimeOffset)GetValue(DisplayDateEndProperty);
-        set => SetValue(DisplayDateEndProperty, value);
     }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>

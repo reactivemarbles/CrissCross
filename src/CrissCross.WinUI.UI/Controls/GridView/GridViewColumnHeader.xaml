@@ -1,0 +1,93 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <ControlTemplate x:Key="GridViewColumnHeaderGripperTemplate" TargetType="Thumb">
+    <Border Background="Transparent" />
+  </ControlTemplate>
+
+  <Style x:Key="UiGridViewColumnHeaderStyle" TargetType="controls:GridViewColumnHeader">
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="0,2" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:GridViewColumnHeader">
+          <Grid>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="HeaderBorder.Background" Value="{ThemeResource ListViewItemBackgroundPointerOver}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="HeaderBorder.Background" Value="Transparent" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="HeaderContent.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="RoleStates">
+                <VisualState x:Name="NormalRole" />
+                <VisualState x:Name="FloatingRole">
+                  <VisualState.Setters>
+                    <Setter Target="FloatingBackground.Visibility" Value="Visible" />
+                    <Setter Target="PART_HeaderGripper.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="PaddingRole">
+                  <VisualState.Setters>
+                    <Setter Target="HeaderContent.Visibility" Value="Collapsed" />
+                    <Setter Target="PART_HeaderGripper.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border
+              x:Name="HeaderBorder"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <Border Margin="6,0,0,0" Padding="{TemplateBinding Padding}">
+                <ContentPresenter
+                  x:Name="HeaderContent"
+                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                  Foreground="{TemplateBinding Foreground}"
+                />
+              </Border>
+            </Border>
+            <Rectangle
+              x:Name="FloatingBackground"
+              Fill="#FF000000"
+              Opacity="0.5"
+              Visibility="Collapsed"
+            />
+            <Thumb x:Name="PART_HeaderGripper" Width="9" HorizontalAlignment="Right" IsTabStop="False" Template="{StaticResource GridViewColumnHeaderGripperTemplate}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource UiGridViewColumnHeaderStyle}" TargetType="controls:GridViewColumnHeader" />
+</ResourceDictionary>

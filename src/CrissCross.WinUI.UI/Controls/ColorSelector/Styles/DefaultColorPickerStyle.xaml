@@ -1,0 +1,15 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:pickers="using:CrissCross.WinUI.UI"
+>
+  <Style
+    x:Key="DefaultColorPickerStyle"
+    BasedOn="{StaticResource DefaultStandardColorPickerStyle}"
+    TargetType="pickers:StandardColorPicker"
+  >
+    <Setter Property="RequestedTheme" Value="Dark" />
+    <Setter Property="Background" Value="#252525" />
+    <Setter Property="Foreground" Value="Snow" />
+  </Style>
+</ResourceDictionary>

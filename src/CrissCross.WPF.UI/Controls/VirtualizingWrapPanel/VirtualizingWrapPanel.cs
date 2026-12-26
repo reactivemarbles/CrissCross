@@ -18,7 +18,7 @@ namespace CrissCross.WPF.UI.Controls;
 [ToolboxItem(true)]
 [ToolboxBitmap(typeof(VirtualizingWrapPanel), "VirtualizingWrapPanel.bmp")]
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class VirtualizingWrapPanel : VirtualizingPanelBase
+public partial class VirtualizingWrapPanel : VirtualizingPanelBase
 {
     /// <summary>Property for <see cref="SpacingMode"/>.</summary>
     public static readonly DependencyProperty SpacingModeProperty = DependencyProperty.Register(
@@ -54,59 +54,12 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
     /// <summary>Provides the number of outer edges sharing start-and-end spacing.</summary>
     private const int OuterEdgeCount = 2;
 
-    /// <summary>Gets or sets the spacing mode used when arranging the items. The default value is Uniform.</summary>
-    public SpacingMode SpacingMode
-    {
-        get => (SpacingMode)GetValue(SpacingModeProperty);
-        set => SetValue(SpacingModeProperty, value);
-    }
-
-    /// <summary>Gets or sets a value that specifies the orientation in which items are arranged.</summary>
-    public Orientation Orientation
-    {
-        get => (Orientation)GetValue(OrientationProperty);
-        set => SetValue(OrientationProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets a value that specifies the size of the items. The default value is <see cref="Size.Empty"/>.
-    /// If the value is <see cref="Size.Empty"/> the size of the items gots measured by the first realized item.
-    /// </summary>
-    public Size ItemSize
-    {
-        get => (Size)GetValue(ItemSizeProperty);
-        set => SetValue(ItemSizeProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether gets or sets a value that specifies if the items get stretched
-    /// to fill up remaining space. The default value is false.</summary>
-    /// <remarks>
-    /// The MaxWidth and MaxHeight properties of the ItemContainerStyle can be used to limit the stretching.
-    /// In this case the use of the remaining space will be determined by the SpacingMode property.
-    /// </remarks>
-    public bool StretchItems
-    {
-        get => (bool)GetValue(StretchItemsProperty);
-        set => SetValue(StretchItemsProperty, value);
-    }
-
-    /// <summary>Gets or sets the size of the single child element.</summary>
-    protected Size ChildSize { get; set; }
-
-    /// <summary>Gets or sets the amount of the displayed rows.</summary>
-    protected int RowCount { get; set; }
-
     /// <summary>Gets or sets the amount of displayed items per row.</summary>
     protected int ItemsPerRowCount { get; set; }
 
     /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => ToString() ?? GetType().Name;
-
-    /// <summary>This virtual method is called when <see cref="Orientation"/> is changed.</summary>
-    protected virtual void OnOrientationChanged() =>
-        MouseWheelScrollDirection =
-            Orientation == Orientation.Vertical ? ScrollDirection.Vertical : ScrollDirection.Horizontal;
 
     /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)
@@ -266,100 +219,6 @@ public class VirtualizingWrapPanel : VirtualizingPanelBase
         {
             SetVerticalOffset(offset);
         }
-    }
-
-    /// <inheritdoc />
-    protected override double GetLineUpScrollAmount() =>
-        -Math.Min(ChildSize.Height * ScrollLineDeltaItem, Viewport.Height);
-
-    /// <inheritdoc />
-    protected override double GetLineDownScrollAmount() =>
-        Math.Min(ChildSize.Height * ScrollLineDeltaItem, Viewport.Height);
-
-    /// <inheritdoc />
-    protected override double GetLineLeftScrollAmount() =>
-        -Math.Min(ChildSize.Width * ScrollLineDeltaItem, Viewport.Width);
-
-    /// <inheritdoc />
-    protected override double GetLineRightScrollAmount() =>
-        Math.Min(ChildSize.Width * ScrollLineDeltaItem, Viewport.Width);
-
-    /// <inheritdoc />
-    protected override double GetMouseWheelUpScrollAmount() =>
-        -Math.Min(ChildSize.Height * MouseWheelDeltaItem, Viewport.Height);
-
-    /// <inheritdoc />
-    protected override double GetMouseWheelDownScrollAmount() =>
-        Math.Min(ChildSize.Height * MouseWheelDeltaItem, Viewport.Height);
-
-    /// <inheritdoc />
-    protected override double GetMouseWheelLeftScrollAmount() =>
-        -Math.Min(ChildSize.Width * MouseWheelDeltaItem, Viewport.Width);
-
-    /// <inheritdoc />
-    protected override double GetMouseWheelRightScrollAmount() =>
-        Math.Min(ChildSize.Width * MouseWheelDeltaItem, Viewport.Width);
-
-    /// <inheritdoc />
-    protected override double GetPageUpScrollAmount() => -Viewport.Height;
-
-    /// <inheritdoc />
-    protected override double GetPageDownScrollAmount() => Viewport.Height;
-
-    /// <inheritdoc />
-    protected override double GetPageLeftScrollAmount() => -Viewport.Width;
-
-    /// <inheritdoc />
-    protected override double GetPageRightScrollAmount() => Viewport.Width;
-
-    /// <summary>Gets X panel orientation.</summary>
-    /// <param name="point">The point.</param>
-    /// <returns>A double.</returns>
-    protected double GetX(Point point) => Orientation == Orientation.Vertical ? point.X : point.Y;
-
-    /// <summary>Gets Y panel orientation.</summary>
-    /// <param name="point">The point.</param>
-    /// <returns>A double.</returns>
-    protected double GetY(Point point) => Orientation == Orientation.Vertical ? point.Y : point.X;
-
-    /// <summary>Gets panel width.</summary>
-    /// <param name="size">The size.</param>
-    /// <returns>A double.</returns>
-    protected double GetWidth(Size size) => Orientation == Orientation.Vertical ? size.Width : size.Height;
-
-    /// <summary>Gets panel height.</summary>
-    /// <param name="size">The size.</param>
-    /// <returns>A double.</returns>
-    protected double GetHeight(Size size) => Orientation == Orientation.Vertical ? size.Height : size.Width;
-
-    /// <summary>Defines panel size.</summary>
-    /// <param name="width">The width.</param>
-    /// <param name="height">The height.</param>
-    /// <returns>A size.</returns>
-    protected Size CreateSize(double width, double height)
-    {
-        if (Orientation == Orientation.Horizontal)
-        {
-            (width, height) = (height, width);
-        }
-
-        return new(width, height);
-    }
-
-    /// <summary>Defines panel coordinates and size.</summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="width">The width.</param>
-    /// <param name="height">The height.</param>
-    /// <returns>A rect.</returns>
-    protected Rect CreateRect(double x, double y, double width, double height)
-    {
-        if (Orientation == Orientation.Horizontal)
-        {
-            (x, y) = (y, x);
-        }
-
-        return new(x, y, width, height);
     }
 
     /// <summary>Notifies the panel when its orientation changes so it can update the mouse-wheel scroll direction.</summary>

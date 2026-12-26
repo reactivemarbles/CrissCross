@@ -1,0 +1,170 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style x:Key="DefaultTreeViewStyle" TargetType="TreeView">
+    <Setter Property="Foreground" Value="{ThemeResource TreeViewItemForeground}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollMode" Value="Auto" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TreeView">
+          <Border
+            x:Name="Border"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <TreeViewList
+              x:Name="ListControl"
+              Padding="{TemplateBinding Padding}"
+              AllowDrop="{TemplateBinding AllowDrop}"
+              Background="Transparent"
+              CanDragItems="{TemplateBinding CanDragItems}"
+              CanReorderItems="{TemplateBinding CanReorderItems}"
+              FontSize="{TemplateBinding FontSize}"
+              ItemContainerStyle="{TemplateBinding ItemContainerStyle}"
+              ItemContainerStyleSelector="{TemplateBinding ItemContainerStyleSelector}"
+              ItemContainerTransitions="{TemplateBinding ItemContainerTransitions}"
+              ItemTemplate="{TemplateBinding ItemTemplate}"
+              ItemTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+              ScrollViewer.HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+              ScrollViewer.HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+              ScrollViewer.VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+              ScrollViewer.VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+            />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultTreeViewStyle}" TargetType="TreeView" />
+
+  <Style x:Key="DefaultUITreeViewStyle" TargetType="controls:TreeView">
+    <Setter Property="Foreground" Value="{ThemeResource TreeViewItemForeground}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollMode" Value="Auto" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:TreeView">
+          <Border
+            x:Name="Border"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <TreeViewList
+              x:Name="ListControl"
+              Padding="{TemplateBinding Padding}"
+              AllowDrop="{TemplateBinding AllowDrop}"
+              Background="Transparent"
+              CanDragItems="{TemplateBinding CanDragItems}"
+              CanReorderItems="{TemplateBinding CanReorderItems}"
+              FontSize="{TemplateBinding FontSize}"
+              ItemContainerStyle="{TemplateBinding ItemContainerStyle}"
+              ItemContainerStyleSelector="{TemplateBinding ItemContainerStyleSelector}"
+              ItemContainerTransitions="{TemplateBinding ItemContainerTransitions}"
+              ItemTemplate="{TemplateBinding ItemTemplate}"
+              ItemTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+              ScrollViewer.HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+              ScrollViewer.HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+              ScrollViewer.VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+              ScrollViewer.VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+            />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultUITreeViewStyle}" TargetType="controls:TreeView" />
+
+  <Style x:Key="ReactiveTreeViewItemContainerStyle" BasedOn="{StaticResource DefaultUiTreeViewItemStyle}" TargetType="controls:TreeViewItem" />
+
+  <!-- The root of the template is the container itself, so its bindings reach the state of the tree item. -->
+  <DataTemplate x:Key="ReactiveTreeItemTemplate">
+    <controls:TreeViewItem
+      Style="{StaticResource ReactiveTreeViewItemContainerStyle}"
+      Icon="{Binding Icon}"
+      IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+      ItemsSource="{Binding Children.Items}"
+    >
+      <controls:ReactiveTreeItemHost Item="{Binding}" ViewModel="{Binding ViewModel}" />
+    </controls:TreeViewItem>
+  </DataTemplate>
+
+  <Style x:Key="DefaultReactiveTreeViewStyle" TargetType="controls:ReactiveTreeView">
+    <Setter Property="Foreground" Value="{ThemeResource TreeViewItemForeground}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollMode" Value="Auto" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="ItemTemplate" Value="{StaticResource ReactiveTreeItemTemplate}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:ReactiveTreeView">
+          <Border
+            x:Name="Border"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+          >
+            <TreeViewList
+              x:Name="ListControl"
+              Padding="{TemplateBinding Padding}"
+              AllowDrop="{TemplateBinding AllowDrop}"
+              Background="Transparent"
+              CanDragItems="{TemplateBinding CanDragItems}"
+              CanReorderItems="{TemplateBinding CanReorderItems}"
+              FontSize="{TemplateBinding FontSize}"
+              ItemContainerStyle="{TemplateBinding ItemContainerStyle}"
+              ItemContainerStyleSelector="{TemplateBinding ItemContainerStyleSelector}"
+              ItemContainerTransitions="{TemplateBinding ItemContainerTransitions}"
+              ItemTemplate="{TemplateBinding ItemTemplate}"
+              ItemTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+              ScrollViewer.HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+              ScrollViewer.HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+              ScrollViewer.VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+              ScrollViewer.VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+            />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultReactiveTreeViewStyle}" TargetType="controls:ReactiveTreeView" />
+</ResourceDictionary>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 #if REACTIVE_SHIM
@@ -54,6 +55,79 @@ public sealed class NavigationHostTests
         }
     });
 
+    /// <summary>Checks a browser that moves to another place in its window is not disposed.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task WebView_MovedInItsWindowKeepsItsRoute() => WinUiThread.Run(static async () =>
+    {
+        var routeName = Guid.NewGuid().ToString();
+        using var browser = new NavigationWebView { HostName = routeName, AutoDispose = true };
+        var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var unloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        browser.Loaded += (_, _) => _ = loaded.TrySetResult();
+        browser.Unloaded += (_, _) => _ = unloaded.TrySetResult();
+        var panel = new Grid { Children = { browser } };
+        var window = new Window { Content = panel };
+        try
+        {
+            window.Activate();
+            window.AppWindow.Hide();
+            await loaded.Task.WaitAsync(LoadTimeout);
+            using var first = new TestViewModel();
+            using var second = new TestViewModel();
+            browser.NavigationFrame.Navigate(Resolve(first, new()));
+            browser.NavigationFrame.Navigate(Resolve(second, new()));
+
+            // WinUI can raise the two events of a move in either order.
+            var loadedAgain = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            browser.Loaded += (_, _) => _ = loadedAgain.TrySetResult();
+            _ = panel.Children.Remove(browser);
+            panel.Children.Add(browser);
+            panel.UpdateLayout();
+            await Task.WhenAll(loadedAgain.Task, unloaded.Task).WaitAsync(LoadTimeout);
+            await WaitForQueue(panel);
+            await Assert.That(new Registration(routeName).NavigateBack(routeName)).IsSameReferenceAs(first);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    /// <summary>Checks a browser is disposed when it leaves the window together with its parent.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task WebView_RemovedWithItsParentIsDisposed() => WinUiThread.Run(static async () =>
+    {
+        var routeName = Guid.NewGuid().ToString();
+        using var browser = new NavigationWebView { HostName = routeName, AutoDispose = true };
+        var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var unloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        browser.Loaded += (_, _) => _ = loaded.TrySetResult();
+        browser.Unloaded += (_, _) => _ = unloaded.TrySetResult();
+        var parent = new Grid { Children = { browser } };
+        var panel = new Grid { Children = { parent } };
+        var window = new Window { Content = panel };
+        try
+        {
+            window.Activate();
+            window.AppWindow.Hide();
+            await loaded.Task.WaitAsync(LoadTimeout);
+            using var model = new TestViewModel();
+            browser.NavigationFrame.Navigate(Resolve(model, new()));
+            _ = panel.Children.Remove(parent);
+            await unloaded.Task.WaitAsync(LoadTimeout);
+            await WaitForQueue(panel);
+            await Assert.That(browser.NavigationFrame.Content).IsNull();
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
     /// <summary>Checks a native window owns and unregisters its navigation host.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
@@ -70,6 +144,34 @@ public sealed class NavigationHostTests
         await Assert.That(window.Content).IsSameReferenceAs(window.NavigationFrame);
         await Assert.That(caller.NavigateBack(routeName)).IsSameReferenceAs(first);
         window.Dispose();
+        await Assert.That(window.NavigationFrame.Content).IsNull();
+        await Assert.That(() => caller.NavigateBack(routeName)).Throws<InvalidOperationException>();
+    });
+
+    /// <summary>Checks a window whose close was canceled keeps navigating, and releases its host once it does close.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task Window_CanceledCloseKeepsOwnedHost() => WinUiThread.Run(static async () =>
+    {
+        var routeName = Guid.NewGuid().ToString();
+        using var window = new NavigationWindow { HostName = routeName };
+        var staysOpen = true;
+        window.Closed += (_, args) => args.Handled = staysOpen;
+        var destroyed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.AppWindow.Destroying += (_, _) => _ = destroyed.TrySetResult();
+        using var first = new TestViewModel();
+        using var second = new TestViewModel();
+        window.NavigationFrame.Navigate(Resolve(first, new()));
+        window.NavigationFrame.Navigate(Resolve(second, new()));
+        var caller = new Registration(routeName);
+        window.Activate();
+        window.Close();
+        await Assert.That(destroyed.Task.IsCompleted).IsFalse();
+        await Assert.That(caller.NavigateBack(routeName)).IsSameReferenceAs(first);
+        staysOpen = false;
+        window.Close();
+        await destroyed.Task.WaitAsync(LoadTimeout);
         await Assert.That(window.NavigationFrame.Content).IsNull();
         await Assert.That(() => caller.NavigateBack(routeName)).Throws<InvalidOperationException>();
     });
@@ -228,6 +330,18 @@ public sealed class NavigationHostTests
         await Assert.That(host.RequiresSetup).IsFalse();
         await Assert.That(() => host.Setup()).Throws<ObjectDisposedException>();
     });
+
+    /// <summary>Waits until the application thread has done all the work that is in its queue now.</summary>
+    /// <param name="element">An element of the thread.</param>
+    /// <returns>The completion of the work.</returns>
+    /// <exception cref="InvalidOperationException">The queue has shut down.</exception>
+    private static Task WaitForQueue(FrameworkElement element)
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        return element.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, done.SetResult)
+            ? done.Task.WaitAsync(LoadTimeout)
+            : throw new InvalidOperationException("The queue has shut down.");
+    }
 
     /// <summary>Creates and registers a fresh host.</summary>
     /// <returns>The registered host.</returns>

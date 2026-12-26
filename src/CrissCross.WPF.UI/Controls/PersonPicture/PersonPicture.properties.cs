@@ -80,55 +80,11 @@ public partial class PersonPicture
     /// <summary>The template settings property.</summary>
     public static readonly DependencyProperty TemplateSettingsProperty = TemplateSettingsPropertyKey.DependencyProperty;
 
-    /// <summary>Gets or sets the character drawn in the badge when it has no image or nonzero count.</summary>
-    public string BadgeGlyph
-    {
-        get => (string)GetValue(BadgeGlyphProperty);
-        set => SetValue(BadgeGlyphProperty, value);
-    }
-
     /// <summary>Gets or sets the badge image. An image takes precedence over the badge count and glyph.</summary>
     public ImageSource BadgeImageSource
     {
         get => (ImageSource)GetValue(BadgeImageSourceProperty);
         set => SetValue(BadgeImageSourceProperty, value);
-    }
-
-    /// <summary>Gets or sets the badge count. Values above 99 appear as 99+.</summary>
-    /// <value>Zero lets the badge use its glyph. A negative count hides the badge when there is no badge image.</value>
-    public int BadgeNumber
-    {
-        get => (int)GetValue(BadgeNumberProperty);
-        set => SetValue(BadgeNumberProperty, value);
-    }
-
-    /// <summary>Gets or sets the badge description announced by assistive technology.</summary>
-    /// <value>Use empty text to keep the default wording for a count or icon.</value>
-    public string BadgeText
-    {
-        get => (string)GetValue(BadgeTextProperty);
-        set => SetValue(BadgeTextProperty, value);
-    }
-
-    /// <summary>Gets or sets the display name used for accessible naming and fallback initials.</summary>
-    public string DisplayName
-    {
-        get => (string)GetValue(DisplayNameProperty);
-        set => SetValue(DisplayNameProperty, value);
-    }
-
-    /// <summary>Gets or sets the preferred initials. An empty value lets the picture derive them from the display name.</summary>
-    public string Initials
-    {
-        get => (string)GetValue(InitialsProperty);
-        set => SetValue(InitialsProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the picture represents a group instead of one person.</summary>
-    public bool IsGroup
-    {
-        get => (bool)GetValue(IsGroupProperty);
-        set => SetValue(IsGroupProperty, value);
     }
 
     /// <summary>Gets or sets the main image, separate from the badge image.</summary>

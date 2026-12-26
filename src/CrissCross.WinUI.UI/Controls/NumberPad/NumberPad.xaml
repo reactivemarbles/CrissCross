@@ -1,0 +1,295 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style x:Key="DefaultUiNumberPadStyle" TargetType="controls:NumberPad">
+    <Setter Property="Background" Value="{ThemeResource ApplicationBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="MaskColor" Value="Black" />
+    <Setter Property="IsTabStop" Value="True" />
+    <Setter Property="UseSystemFocusVisuals" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:NumberPad">
+          <Grid Background="Transparent">
+            <Border x:Name="PART_Mask" Background="{TemplateBinding MaskColor}" Opacity="0.1" />
+            <Grid
+              x:Name="PART_Pad"
+              Width="206"
+              Height="366"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Top"
+              Background="{TemplateBinding Background}"
+            >
+              <StackPanel Margin="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Width="184" Height="40" BorderBrush="Black" BorderThickness="1">
+                  <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                    <ContentPresenter
+                      x:Name="PART_ValueHost"
+                      Width="127"
+                      Margin="0,0,5,0"
+                      HorizontalContentAlignment="Stretch"
+                      VerticalAlignment="Center"
+                      FontFamily="Tahoma"
+                    />
+                    <ContentPresenter
+                      x:Name="PART_UnitHost"
+                      Width="50"
+                      VerticalAlignment="Center"
+                      FontFamily="Tahoma"
+                    />
+                  </StackPanel>
+                </Border>
+                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="7"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="7"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="8"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="8"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="9"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="9"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                </StackPanel>
+                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="4"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="4"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="5"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="5"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="6"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="6"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                </StackPanel>
+                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="1"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="1"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="2"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="2"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="3"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="3"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                </StackPanel>
+                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="0"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="0"
+                      TextDecorations="Underline"
+                    />
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="."
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="."
+                    />
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="-"
+                    IsTabStop="False"
+                  >
+                    <TextBlock
+                      FontFamily="Tahoma"
+                      FontSize="19"
+                      Text="-"
+                    />
+                  </controls:Button>
+                </StackPanel>
+                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="0"
+                    AllowFocusOnInteraction="False"
+                    AutomationProperties.Name="Cancel"
+                    Background="Red"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="cancel"
+                    Foreground="White"
+                    IsTabStop="False"
+                  >
+                    <controls:Button.Icon>
+                      <controls:SymbolIcon FontSize="32" Symbol="Dismiss24" />
+                    </controls:Button.Icon>
+                  </controls:Button>
+                  <controls:Button
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    AutomationProperties.Name="Clear"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="clear"
+                    Content="CL"
+                    FontSize="17"
+                    FontWeight="Bold"
+                    IsTabStop="False"
+                  />
+                  <controls:Button
+                    x:Name="PART_AcceptButton"
+                    Width="56"
+                    Height="48"
+                    Margin="8,0,0,0"
+                    AllowFocusOnInteraction="False"
+                    AutomationProperties.Name="Accept"
+                    Background="DarkGreen"
+                    Command="{TemplateBinding TemplateButtonCommand}"
+                    CommandParameter="accept"
+                    Foreground="White"
+                    IsTabStop="False"
+                  >
+                    <controls:Button.Icon>
+                      <controls:SymbolIcon FontSize="32" Symbol="Checkmark24" />
+                    </controls:Button.Icon>
+                  </controls:Button>
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style BasedOn="{StaticResource DefaultUiNumberPadStyle}" TargetType="controls:NumberPad" />
+</ResourceDictionary>

@@ -1,0 +1,150 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <ControlTemplate x:Key="LeftFluentNavigationViewItemTemplate" TargetType="controls:NavigationViewItem">
+    <Border
+      x:Name="MainBorder"
+      Width="{StaticResource PaneFluentButtonWidth}"
+      Height="{StaticResource PaneFluentButtonHeight}"
+      Padding="4"
+      Background="{TemplateBinding Background}"
+      BorderBrush="{TemplateBinding BorderBrush}"
+      BorderThickness="1"
+      Control.IsTemplateFocusTarget="True"
+      CornerRadius="4"
+    >
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup x:Name="CommonStates">
+          <VisualState x:Name="Normal" />
+          <VisualState x:Name="PointerOver">
+            <VisualState.Setters>
+              <Setter Target="MainBorder.Background" Value="{ThemeResource NavigationViewItemBackgroundSelectedLeftFluent}" />
+              <Setter Target="IconContentPresenter.Foreground" Value="{ThemeResource NavigationViewItemForegroundPointerOverLeftFluent}" />
+              <Setter Target="ElementContentPresenter.Foreground" Value="{ThemeResource NavigationViewItemForegroundPointerOverLeftFluent}" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Pressed">
+            <VisualState.Setters>
+              <Setter Target="MainBorder.Background" Value="{ThemeResource NavigationViewItemBackgroundSelectedLeftFluent}" />
+              <Setter Target="IconContentPresenter.Foreground" Value="{ThemeResource NavigationViewItemForegroundPointerOverLeftFluent}" />
+              <Setter Target="ElementContentPresenter.Foreground" Value="{ThemeResource NavigationViewItemForegroundPointerOverLeftFluent}" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Active">
+            <VisualState.Setters>
+              <Setter Target="MainBorder.Background" Value="{ThemeResource NavigationViewItemBackgroundSelectedLeftFluent}" />
+              <Setter Target="IconContentPresenter.Foreground" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="ActivePointerOver">
+            <VisualState.Setters>
+              <Setter Target="MainBorder.Background" Value="{ThemeResource NavigationViewItemBackgroundSelectedLeftFluent}" />
+              <Setter Target="IconContentPresenter.Foreground" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="ActivePressed">
+            <VisualState.Setters>
+              <Setter Target="MainBorder.Background" Value="{ThemeResource NavigationViewItemBackgroundSelectedLeftFluent}" />
+              <Setter Target="IconContentPresenter.Foreground" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="Disabled">
+            <VisualState.Setters>
+              <Setter Target="IconContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+              <Setter Target="ElementContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+        <VisualStateGroup x:Name="SelectionStates">
+          <VisualState x:Name="Unselected">
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="ContentGrid" Storyboard.TargetProperty="Height" To="24" Duration="0:0:0.16" EnableDependentAnimation="True" />
+              <DoubleAnimation Storyboard.TargetName="ContentGrid" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" />
+            </Storyboard>
+          </VisualState>
+          <VisualState x:Name="Selected">
+            <VisualState.Setters>
+              <Setter Target="ActiveRectangle.Opacity" Value="1" />
+            </VisualState.Setters>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="ContentGrid" Storyboard.TargetProperty="Height" To="0" Duration="0:0:0.16" EnableDependentAnimation="True" />
+              <DoubleAnimation Storyboard.TargetName="ContentGrid" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
+            </Storyboard>
+          </VisualState>
+        </VisualStateGroup>
+        <VisualStateGroup x:Name="IconStates">
+          <VisualState x:Name="IconAndContent" />
+          <VisualState x:Name="IconOnly" />
+          <VisualState x:Name="NoIcon">
+            <VisualState.Setters>
+              <Setter Target="IconContentPresenter.Visibility" Value="Collapsed" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+        <VisualStateGroup x:Name="InfoBadgeStates">
+          <VisualState x:Name="NoInfoBadge">
+            <VisualState.Setters>
+              <Setter Target="PART_InfoBadge.Visibility" Value="Collapsed" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="InfoBadgeInline" />
+          <VisualState x:Name="InfoBadgeOverIcon" />
+        </VisualStateGroup>
+      </VisualStateManager.VisualStateGroups>
+
+      <Grid>
+        <Rectangle
+          x:Name="ActiveRectangle"
+          Grid.Column="0"
+          Width="3"
+          Height="24"
+          Margin="-4,0,0,0"
+          HorizontalAlignment="Left"
+          VerticalAlignment="Center"
+          Fill="{ThemeResource NavigationViewSelectionIndicatorForeground}"
+          Opacity="0"
+          RadiusX="2"
+          RadiusY="2"
+        />
+
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <ContentPresenter
+            x:Name="IconContentPresenter"
+            Grid.Row="0"
+            Margin="0"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Content="{TemplateBinding Icon}"
+            FontSize="{StaticResource NavigationViewFluentIconSize}"
+            Foreground="{ThemeResource NavigationViewItemForegroundLeftFluent}"
+          />
+
+          <Grid x:Name="ContentGrid" Grid.Row="1" Height="24" Margin="0,2,0,0">
+            <ContentPresenter
+              x:Name="ElementContentPresenter"
+              HorizontalAlignment="Center"
+              Content="{TemplateBinding Content}"
+              FontSize="{TemplateBinding FontSize}"
+              Foreground="{ThemeResource NavigationViewItemForegroundLeftFluent}"
+            />
+          </Grid>
+
+          <ContentPresenter
+            x:Name="PART_InfoBadge"
+            Grid.Row="0"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Content="{TemplateBinding InfoBadge}"
+          />
+        </Grid>
+      </Grid>
+    </Border>
+  </ControlTemplate>
+</ResourceDictionary>

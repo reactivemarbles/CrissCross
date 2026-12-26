@@ -38,7 +38,9 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         NavigationFrame = new() { Name = $"CrissCrossWindow_{Guid.NewGuid():N}" };
         Content = NavigationFrame;
         Activated += OnWindowActivated;
-        Closed += OnWindowClosed;
+
+        // A handler of Closed can still keep the window open, so the resources stay until the window is destroyed.
+        AppWindow.Destroying += OnWindowDestroying;
     }
 
     /// <summary>Gets the window's routed content host.</summary>
@@ -113,7 +115,6 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
 
         _disposed = true;
         Activated -= OnWindowActivated;
-        Closed -= OnWindowClosed;
         if (_isActive)
         {
             _deactivated.OnNext(Unit.Default);
@@ -157,10 +158,10 @@ public class NavigationWindow : Window, ISetNavigation, IUseNavigation, IActivat
         _activated.OnNext(Unit.Default);
     }
 
-    /// <summary>Releases the navigation host and activation subscriptions when the window closes.</summary>
-    /// <param name="sender">The window raising the event.</param>
-    /// <param name="args">The native close event.</param>
-    private void OnWindowClosed(object sender, WindowEventArgs args)
+    /// <summary>Releases the navigation host and activation subscriptions when the window is destroyed.</summary>
+    /// <param name="sender">The frame of the window.</param>
+    /// <param name="args">The event has no data.</param>
+    private void OnWindowDestroying(Microsoft.UI.Windowing.AppWindow sender, object args)
     {
         _closed = true;
         Dispose(disposing: true);

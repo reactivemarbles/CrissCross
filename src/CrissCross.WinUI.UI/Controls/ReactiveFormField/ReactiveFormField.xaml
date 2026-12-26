@@ -1,0 +1,70 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:ReactiveFormField">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:ReactiveFormField">
+          <StackPanel>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="RequiredStates">
+                <VisualState x:Name="Required" />
+                <VisualState x:Name="Optional">
+                  <VisualState.Setters>
+                    <Setter Target="RequiredIndicator.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Grid Margin="0,0,0,4">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel Orientation="Horizontal">
+                <ContentControl Content="{TemplateBinding Header}" IsTabStop="False" />
+                <TextBlock
+                  x:Name="RequiredIndicator"
+                  Margin="4,0,0,0"
+                  Foreground="#C42B1C"
+                  Text="*"
+                />
+              </StackPanel>
+              <TextBlock
+                Grid.Column="1"
+                Margin="6,0,0,0"
+                Opacity="0.72"
+                Text="{Binding State, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ObjectToStringConverter}}"
+              />
+            </Grid>
+            <Border
+              Padding="1"
+              BorderBrush="#33000000"
+              BorderThickness="1"
+              CornerRadius="4"
+            >
+              <ContentPresenter
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+              />
+            </Border>
+            <TextBlock Margin="2,4,0,0" Opacity="0.72" Text="{TemplateBinding HelperText}" />
+            <ItemsControl Margin="2,4,0,0" IsTabStop="False" ItemsSource="{TemplateBinding Messages}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Foreground="#C42B1C" Text="{Binding DisplayText}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

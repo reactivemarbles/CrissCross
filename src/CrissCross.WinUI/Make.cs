@@ -98,7 +98,9 @@ public static class Make
                     window,
                     Timeout.Infinite,
                     false);
-                window.Closed += OnWindowClosed;
+
+                // A handler of Closed can still keep the window open.
+                window.AppWindow.Destroying += OnWindowDestroying;
             }
         }
     }
@@ -106,11 +108,11 @@ public static class Make
     /// <summary>Releases the activation callback when the primary window closes.</summary>
     /// <param name="sender">The sender.</param>
     /// <param name="args">The args.</param>
-    private static void OnWindowClosed(object sender, WindowEventArgs args)
+    private static void OnWindowDestroying(Microsoft.UI.Windowing.AppWindow sender, object args)
     {
         lock (InstanceGate)
         {
-            ((Window)sender).Closed -= OnWindowClosed;
+            sender.Destroying -= OnWindowDestroying;
             _ = _activationRegistration?.Unregister(null);
             _activationRegistration = null;
             _activationEvent?.Dispose();

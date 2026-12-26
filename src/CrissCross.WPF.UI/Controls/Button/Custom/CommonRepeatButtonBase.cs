@@ -66,9 +66,6 @@ public class CommonRepeatButtonBase : RepeatButton
         typeof(CommonRepeatButtonBase),
         new(new Thickness(0.0)));
 
-    /// <summary>The inset subtracted from the configured focus border thickness.</summary>
-    private const double FocusBorderInset = 2D;
-
     /// <summary>The border thickness used while the pointer hovers over the button.</summary>
     private const double HoverIndicatorBorderSize = 2D;
 
@@ -193,14 +190,8 @@ public class CommonRepeatButtonBase : RepeatButton
     /// <summary>Dims the button through its template border when it is disabled. Clears the dimming when enabled.</summary>
     /// <param name="sender">The button that raised the event.</param>
     /// <param name="e">The property change. The handler reads the enabled state from the button.</param>
-    private void CommonButtonBase_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
-    {
-        _ = sender;
-        _ = e;
-        var border = UserHintBorder();
-
-        border?.Background = IsEnabled ? null : new SolidColorBrush(Color.FromArgb(0x55, 0, 0, 0));
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void CommonButtonBase_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e) => ButtonOutline.UpdateEnabled(this);
 
     /// <summary>Clears the template outline when the button loads.</summary>
     /// <param name="sender">The button that loaded.</param>
@@ -210,48 +201,6 @@ public class CommonRepeatButtonBase : RepeatButton
 
     /// <summary>Applies the outline for the given state if the template contains a hint border.</summary>
     /// <param name="size">Pass 0 to clear the outline, 1 for the focus outline, or another value for the hover outline.</param>
-    private void SetIndicatorBorderSize(double size)
-    {
-        var border = UserHintBorder();
-
-        if (border is null)
-        {
-            return;
-        }
-
-        if (size == 0)
-        {
-            border.BorderThickness = new(0);
-            return;
-        }
-
-        if (!DoubleComparison.AreClose(size, 1D))
-        {
-            border.BorderThickness = FocusBorderThickness;
-            return;
-        }
-
-        border.BorderThickness = GetFocusedBorderThickness();
-        if (GetType() != typeof(BezelRepeatButton))
-        {
-            return;
-        }
-
-        border.Margin = DoubleComparison.AreClose(border.BorderThickness.Left, 1D) ? new(1) : new(0);
-    }
-
-    /// <summary>Calculates the focus outline from the configured border thickness.</summary>
-    /// <returns>On each edge, the configured thickness minus 2 if it exceeds 2; otherwise, 1.</returns>
-    private Thickness GetFocusedBorderThickness() =>
-        new(
-            FocusBorderThickness.Left <= FocusBorderInset ? 1 : (FocusBorderThickness.Left - FocusBorderInset),
-            FocusBorderThickness.Top <= FocusBorderInset ? 1 : (FocusBorderThickness.Top - FocusBorderInset),
-            FocusBorderThickness.Right <= FocusBorderInset ? 1 : (FocusBorderThickness.Right - FocusBorderInset),
-            FocusBorderThickness.Bottom <= FocusBorderInset ? 1 : (FocusBorderThickness.Bottom - FocusBorderInset));
-
-    /// <summary>Finds the template border that shows the outline and disabled shading.</summary>
-    /// <returns>The named border, or null if the template has no matching border.</returns>
-    private System.Windows.Controls.Border? UserHintBorder() => Template is null
-        ? null
-        : Template.FindName("PART_UserHintBorder", this) as System.Windows.Controls.Border;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void SetIndicatorBorderSize(double size) => ButtonOutline.Update(this, size, FocusBorderThickness, GetType() == typeof(BezelRepeatButton));
 }

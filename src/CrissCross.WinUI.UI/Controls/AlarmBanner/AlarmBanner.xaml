@@ -1,0 +1,132 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <Style TargetType="controls:AlarmBanner">
+    <Setter Property="Background" Value="{ThemeResource InfoBarErrorSeverityBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource InfoBarTitleForeground}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{ThemeResource InfoBarBorderBrush}" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:AlarmBanner">
+          <Grid x:Name="Root">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="ActiveStates">
+                <VisualState x:Name="Active" />
+                <VisualState x:Name="Inactive">
+                  <VisualState.Setters>
+                    <Setter Target="Root.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CloseButtonStates">
+                <VisualState x:Name="Closable" />
+                <VisualState x:Name="NotClosable">
+                  <VisualState.Setters>
+                    <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="AcknowledgeButtonStates">
+                <VisualState x:Name="AcknowledgeVisible" />
+                <VisualState x:Name="AcknowledgeCollapsed">
+                  <VisualState.Setters>
+                    <Setter Target="AckButton.Visibility" Value="Collapsed" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="SeverityStates">
+                <VisualState x:Name="Informational">
+                  <VisualState.Setters>
+                    <Setter Target="Container.Background" Value="{ThemeResource InfoBarInformationalSeverityBackgroundBrush}" />
+                    <Setter Target="Icon.Foreground" Value="{ThemeResource InfoBarInformationalSeverityIconBackground}" />
+                    <Setter Target="Icon.Symbol" Value="Info24" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Success">
+                  <VisualState.Setters>
+                    <Setter Target="Container.Background" Value="{ThemeResource InfoBarSuccessSeverityBackgroundBrush}" />
+                    <Setter Target="Icon.Foreground" Value="{ThemeResource InfoBarSuccessSeverityIconBackground}" />
+                    <Setter Target="Icon.Symbol" Value="CheckmarkCircle24" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Warning">
+                  <VisualState.Setters>
+                    <Setter Target="Container.Background" Value="{ThemeResource InfoBarWarningSeverityBackgroundBrush}" />
+                    <Setter Target="Icon.Foreground" Value="{ThemeResource InfoBarWarningSeverityIconBackground}" />
+                    <Setter Target="Icon.Symbol" Value="ErrorCircle24" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Error">
+                  <VisualState.Setters>
+                    <Setter Target="Container.Background" Value="{ThemeResource InfoBarErrorSeverityBackgroundBrush}" />
+                    <Setter Target="Icon.Foreground" Value="{ThemeResource InfoBarErrorSeverityIconBackground}" />
+                    <Setter Target="Icon.Symbol" Value="DismissCircle24" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Border
+              x:Name="Container"
+              Padding="16,14,16,10"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+            >
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <controls:SymbolIcon x:Name="Icon" Filled="True" FontSize="16" />
+
+                <TextBlock
+                  Grid.Column="1"
+                  Margin="8,0,8,0"
+                  Foreground="{TemplateBinding Foreground}"
+                  Text="{TemplateBinding Message}"
+                  TextWrapping="Wrap"
+                />
+
+                <StackPanel
+                  Grid.Column="2"
+                  Margin="8,0,0,0"
+                  VerticalAlignment="Top"
+                  Orientation="Horizontal"
+                >
+                  <controls:Button
+                    x:Name="AckButton"
+                    Margin="0,0,8,0"
+                    Command="{Binding AcknowledgeCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                    Content="{TemplateBinding AcknowledgeText}"
+                  />
+                  <controls:Button
+                    x:Name="CloseButton"
+                    Padding="4"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Command="{Binding CloseCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                  >
+                    <controls:Button.Icon>
+                      <controls:SymbolIcon Symbol="Dismiss24" />
+                    </controls:Button.Icon>
+                  </controls:Button>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
@@ -275,13 +276,36 @@ public partial class NavigationWebView : ContentControl, IDisposable, IUseNaviga
     /// <param name="args">The args.</param>
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        if (AutoDispose)
+        // When this control moves, the event for the old place can arrive after the control has loaded in the new one.
+        if (IsLoaded)
         {
-            Dispose();
             return;
         }
 
-        NavigationFrame.Unregister();
+        if (!AutoDispose)
+        {
+            NavigationFrame.Unregister();
+            return;
+        }
+
+        // The event for the old place can also arrive first. A control that has a parent may be about to load in the new place.
+        if (Parent is not null && DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, DisposeIfUnloaded))
+        {
+            return;
+        }
+
+        Dispose();
+    }
+
+    /// <summary>Disposes the browser if it did not load again after it left its old place.</summary>
+    private void DisposeIfUnloaded()
+    {
+        if (IsLoaded)
+        {
+            return;
+        }
+
+        Dispose();
     }
 
     /// <summary>Registers or renames the overlay without replacing the browser or its history.</summary>

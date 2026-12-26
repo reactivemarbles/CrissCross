@@ -1,0 +1,22 @@
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+#if REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI.UI.Controls;
+#else
+namespace CrissCross.WinUI.UI.Controls;
+#endif
+
+/// <summary>Disabled State.</summary>
+public enum DisabledState
+{
+    /// <summary>The ignore.</summary>
+    Ignore = 0,
+
+    /// <summary>The un checked.</summary>
+    UnChecked = 1,
+
+    /// <summary>The checked.</summary>
+    Checked = 2,
+}

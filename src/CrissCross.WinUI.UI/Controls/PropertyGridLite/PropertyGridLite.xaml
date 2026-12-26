@@ -1,0 +1,103 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CrissCross.WinUI.UI.Controls"
+>
+  <DataTemplate x:Key="PropertyGridLiteDescriptorTemplate">
+    <Grid Margin="0,0,0,6">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="160" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
+      <TextBlock
+        Grid.Column="1"
+        VerticalAlignment="Center"
+        Opacity="0.86"
+        Text="{Binding ValueDisplayText}"
+      />
+      <Button
+        Grid.Column="2"
+        Margin="8,0,0,0"
+        Command="{Binding ResetCommand}"
+        Content="Reset"
+        IsEnabled="{Binding CanReset}"
+      />
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="PropertyGridLiteCategoryTemplate">
+    <StackPanel Margin="0,0,0,12">
+      <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="{Binding Name}" />
+      <ItemsControl
+        IsTabStop="False"
+        ItemTemplate="{StaticResource PropertyGridLiteDescriptorTemplate}"
+        ItemsSource="{Binding Descriptors}"
+      />
+    </StackPanel>
+  </DataTemplate>
+
+  <Style TargetType="controls:PropertyGridLite">
+    <Setter Property="MinHeight" Value="160" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:PropertyGridLite">
+          <Border
+            Padding="12"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+          >
+            <StackPanel>
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" MinWidth="180" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                  Margin="0,0,12,0"
+                  VerticalAlignment="Center"
+                  FontWeight="SemiBold"
+                  Text="Properties"
+                />
+                <TextBox Grid.Column="1" Text="{Binding SearchText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock
+                  Grid.Column="2"
+                  VerticalAlignment="Center"
+                  Opacity="0.72"
+                  Text="{Binding InspectorState.SummaryText, RelativeSource={RelativeSource TemplatedParent}}"
+                />
+              </Grid>
+
+              <ItemsControl
+                x:Name="PART_Categories"
+                IsTabStop="False"
+                ItemTemplate="{StaticResource PropertyGridLiteCategoryTemplate}"
+              />
+
+              <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                  MinWidth="72"
+                  Margin="0,0,8,0"
+                  Command="{Binding ResetCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                  Content="Reset"
+                  IsEnabled="{Binding InspectorState.CanReset, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+                />
+                <Button
+                  MinWidth="72"
+                  Margin="0"
+                  Command="{Binding CommitCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                  Content="Commit"
+                  IsEnabled="{Binding InspectorState.CanCommit, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+                />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>
