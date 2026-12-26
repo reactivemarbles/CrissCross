@@ -34,26 +34,12 @@ namespace CrissCross.WinUI.UI.Controls;
 [DebuggerDisplay("TitleBar: {Title}")]
 public partial class TitleBar : Control, IThemeControl
 {
-    /// <summary>Property for <see cref="ApplicationTheme"/>.</summary>
-    public static readonly DependencyProperty ApplicationThemeProperty = DependencyProperty.Register(
-        nameof(ApplicationTheme),
-        typeof(ApplicationTheme),
-        typeof(TitleBar),
-        new(ApplicationTheme.Unknown));
-
     /// <summary>Property for <see cref="Title"/>.</summary>
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title),
         typeof(string),
         typeof(TitleBar),
         new(null, static (d, _) => ((TitleBar)d).UpdateParts()));
-
-    /// <summary>Property for <see cref="Header"/>.</summary>
-    public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(
-        nameof(Header),
-        typeof(object),
-        typeof(TitleBar),
-        new(null));
 
     /// <summary>Property for <see cref="TitleContent"/>.</summary>
     public static readonly DependencyProperty TitleContentProperty = DependencyProperty.Register(
@@ -83,13 +69,6 @@ public partial class TitleBar : Control, IThemeControl
         typeof(TitleBar),
         new(false, static (d, _) => ((TitleBar)d).UpdateParts()));
 
-    /// <summary>Property for <see cref="ForceShutdown"/>.</summary>
-    public static readonly DependencyProperty ForceShutdownProperty = DependencyProperty.Register(
-        nameof(ForceShutdown),
-        typeof(bool),
-        typeof(TitleBar),
-        new(false));
-
     /// <summary>Property for <see cref="ShowMaximize"/>.</summary>
     public static readonly DependencyProperty ShowMaximizeProperty = DependencyProperty.Register(
         nameof(ShowMaximize),
@@ -118,13 +97,6 @@ public partial class TitleBar : Control, IThemeControl
         typeof(TitleBar),
         new(true, static (d, _) => ((TitleBar)d).UpdateParts()));
 
-    /// <summary>Property for <see cref="CanMaximize"/>.</summary>
-    public static readonly DependencyProperty CanMaximizeProperty = DependencyProperty.Register(
-        nameof(CanMaximize),
-        typeof(bool),
-        typeof(TitleBar),
-        new(true));
-
     /// <summary>Property for <see cref="Icon"/>.</summary>
     public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
         nameof(Icon),
@@ -136,20 +108,6 @@ public partial class TitleBar : Control, IThemeControl
     public static readonly DependencyProperty ContentProperty = DependencyProperty.Register(
         nameof(Content),
         typeof(ObservableCollection<FrameworkElement>),
-        typeof(TitleBar),
-        new(null));
-
-    /// <summary>Property for <see cref="CloseWindowByDoubleClickOnIcon"/>.</summary>
-    public static readonly DependencyProperty CloseWindowByDoubleClickOnIconProperty = DependencyProperty.Register(
-        nameof(CloseWindowByDoubleClickOnIcon),
-        typeof(bool),
-        typeof(TitleBar),
-        new(false));
-
-    /// <summary>Property for <see cref="TemplateButtonCommand"/>.</summary>
-    public static readonly DependencyProperty TemplateButtonCommandProperty = DependencyProperty.Register(
-        nameof(TemplateButtonCommand),
-        typeof(IReactiveCommand),
         typeof(TitleBar),
         new(null));
 
@@ -220,100 +178,11 @@ public partial class TitleBar : Control, IThemeControl
     /// <summary>Occurs when the help button is clicked.</summary>
     public event EventHandler<RoutedEventArgs>? HelpClicked;
 
-    /// <inheritdoc />
-    public ApplicationTheme ApplicationTheme
+    /// <summary>Gets or sets the elements displayed after the title.</summary>
+    public ObservableCollection<FrameworkElement> Content
     {
-        get => (ApplicationTheme)GetValue(ApplicationThemeProperty);
-        set => SetValue(ApplicationThemeProperty, value);
-    }
-
-    /// <summary>Gets or sets the title displayed on the left.</summary>
-    public string Title
-    {
-        get => (string)GetValue(TitleProperty);
-        set => SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the content displayed next to the window buttons.</summary>
-    public object Header
-    {
-        get => GetValue(HeaderProperty);
-        set => SetValue(HeaderProperty, value);
-    }
-
-    /// <summary>Gets or sets the content displayed between the icon and the title.</summary>
-    public object TitleContent
-    {
-        get => GetValue(TitleContentProperty);
-        set => SetValue(TitleContentProperty, value);
-    }
-
-    /// <summary>Gets or sets the foreground of the window buttons.</summary>
-    [Bindable(true)]
-    [Category("Appearance")]
-    public Brush ButtonsForeground
-    {
-        get => (Brush)GetValue(ButtonsForegroundProperty);
-        set => SetValue(ButtonsForegroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the background of a window button while the pointer is over it.</summary>
-    [Bindable(true)]
-    [Category("Appearance")]
-    public Brush ButtonsBackground
-    {
-        get => (Brush)GetValue(ButtonsBackgroundProperty);
-        set => SetValue(ButtonsBackgroundProperty, value);
-    }
-
-    /// <summary>Gets a value indicating whether the window is maximized.</summary>
-    public bool IsMaximized
-    {
-        get => (bool)GetValue(IsMaximizedProperty);
-        internal set => SetValue(IsMaximizedProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the close button exits the application.</summary>
-    public bool ForceShutdown
-    {
-        get => (bool)GetValue(ForceShutdownProperty);
-        set => SetValue(ForceShutdownProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether to show the maximize button.</summary>
-    public bool ShowMaximize
-    {
-        get => (bool)GetValue(ShowMaximizeProperty);
-        set => SetValue(ShowMaximizeProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether to show the minimize button.</summary>
-    public bool ShowMinimize
-    {
-        get => (bool)GetValue(ShowMinimizeProperty);
-        set => SetValue(ShowMinimizeProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether to show the help button.</summary>
-    public bool ShowHelp
-    {
-        get => (bool)GetValue(ShowHelpProperty);
-        set => SetValue(ShowHelpProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether to show the close button.</summary>
-    public bool ShowClose
-    {
-        get => (bool)GetValue(ShowCloseProperty);
-        set => SetValue(ShowCloseProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether the maximize button changes the window.</summary>
-    /// <remarks>If it is <see langword="false"/>, <see cref="MaximizeActionOverride"/> does not run either.</remarks>
-    public bool CanMaximize
-    {
-        get => (bool)GetValue(CanMaximizeProperty);
-        set => SetValue(CanMaximizeProperty, value);
+        get => (ObservableCollection<FrameworkElement>)GetValue(ContentProperty);
+        set => SetValue(ContentProperty, value);
     }
 
     /// <summary>Gets or sets the icon displayed on the left.</summary>
@@ -322,24 +191,6 @@ public partial class TitleBar : Control, IThemeControl
         get => (IconElement?)GetValue(IconProperty);
         set => SetValue(IconProperty, value);
     }
-
-    /// <summary>Gets or sets the elements displayed after the title.</summary>
-    public ObservableCollection<FrameworkElement> Content
-    {
-        get => (ObservableCollection<FrameworkElement>)GetValue(ContentProperty);
-        set => SetValue(ContentProperty, value);
-    }
-
-    /// <summary>Gets or sets a value indicating whether a double click on the icon closes the window.</summary>
-    /// <remarks>If it is <see langword="true"/>, a single click on the icon opens the system menu.</remarks>
-    public bool CloseWindowByDoubleClickOnIcon
-    {
-        get => (bool)GetValue(CloseWindowByDoubleClickOnIconProperty);
-        set => SetValue(CloseWindowByDoubleClickOnIconProperty, value);
-    }
-
-    /// <summary>Gets the command that the window buttons run with their <see cref="TitleBarButtonType"/>.</summary>
-    public IReactiveCommand TemplateButtonCommand => (IReactiveCommand)GetValue(TemplateButtonCommandProperty);
 
     /// <summary>Gets or sets the action that replaces maximizing and restoring the window.</summary>
     public Action<TitleBar, Microsoft.UI.Xaml.Window>? MaximizeActionOverride { get; set; }

@@ -213,6 +213,47 @@ public sealed class CheckBoxModernTests
         await Assert.That(finalValue).IsEqualTo(1);
     }
 
+    /// <summary>Loading publishes the initial checked state to observers, and disposal is idempotent.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Loading_PublishesInitialCheckedState()
+    {
+        var finalValue = false;
+        await WinUiThread.Run(async () =>
+        {
+            var control = new CheckBoxModern { Checked = true };
+            var observer = new CheckObserver();
+            using var subscription = control.IsChecked.Subscribe(observer);
+            await TestWindow.Show(control, async () =>
+            {
+                await Assert.That(observer.LastResult).IsNotNull();
+                await Assert.That(observer.LastResult!.Checked).IsTrue();
+                await Assert.That(observer.LastResult.UserClicked).IsFalse();
+                finalValue = observer.LastResult.Checked;
+            });
+            control.Dispose();
+            control.Dispose();
+        });
+
+        await Assert.That(finalValue).IsTrue();
+    }
+
+    /// <summary>Records the most recently published checkbox result.</summary>
+    private sealed class CheckObserver : IObserver<CheckBoxResultEventArgs>
+    {
+        /// <summary>Gets the most recently published result.</summary>
+        public CheckBoxResultEventArgs? LastResult { get; private set; }
+
+        /// <inheritdoc />
+        public void OnCompleted() => LastResult = null;
+
+        /// <inheritdoc />
+        public void OnError(Exception error) => throw new InvalidOperationException("The check result stream failed.", error);
+
+        /// <inheritdoc />
+        public void OnNext(CheckBoxResultEventArgs value) => LastResult = value;
+    }
+
     /// <summary>A command whose availability and subscriptions can be observed.</summary>
     private sealed class TestCommand : ICommand
     {

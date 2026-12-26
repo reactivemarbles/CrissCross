@@ -60,39 +60,6 @@ public partial class TitleBarButton : Button
     /// <summary>Initializes a new instance of the <see cref="TitleBarButton"/> class.</summary>
     public TitleBarButton() => DefaultStyleKey = typeof(TitleBarButton);
 
-    /// <summary>Gets or sets the role of the button.</summary>
-    /// <remarks>The role is also the command parameter.</remarks>
-    public TitleBarButtonType ButtonType
-    {
-        get => (TitleBarButtonType)GetValue(ButtonTypeProperty);
-        set => SetValue(ButtonTypeProperty, value);
-    }
-
-    /// <summary>Gets or sets the color of the picture.</summary>
-    public Brush? ButtonsForeground
-    {
-        get => (Brush?)GetValue(ButtonsForegroundProperty);
-        set => SetValue(ButtonsForegroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the color of the picture while the pointer is over the button.</summary>
-    /// <value>The brush, or <see langword="null"/> to keep <see cref="ButtonsForeground"/>.</value>
-    public Brush? MouseOverButtonsForeground
-    {
-        get => (Brush?)GetValue(MouseOverButtonsForegroundProperty);
-        set => SetValue(MouseOverButtonsForegroundProperty, value);
-    }
-
-    /// <summary>Gets or sets the color in which the picture is drawn now.</summary>
-    public Brush? RenderButtonsForeground
-    {
-        get => (Brush?)GetValue(RenderButtonsForegroundProperty);
-        set => SetValue(RenderButtonsForegroundProperty, value);
-    }
-
-    /// <summary>Gets a value indicating whether the button shows its hover colors.</summary>
-    public bool IsHovered { get; private set; }
-
     /// <summary>Shows the hover colors.</summary>
     public void Hover()
     {

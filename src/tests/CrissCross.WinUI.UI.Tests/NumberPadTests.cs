@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Windows.Input;
+using Windows.System;
 
 #if REACTIVE_SHIM
 using CrissCross.Reactive.WinUI.UI.Controls;
@@ -26,6 +27,25 @@ public sealed class NumberPadTests
 
     /// <summary>The template part that accepts the entry.</summary>
     private const string AcceptButtonPart = "PART_AcceptButton";
+
+    /// <summary>The number row and keypad map to the same entry symbols while navigation keys are ignored.</summary>
+    /// <param name="key">A Windows virtual key.</param>
+    /// <param name="symbol">The entry recognized by the number pad, if any.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [Arguments(VirtualKey.Number0, "0")]
+    [Arguments(VirtualKey.Number9, "9")]
+    [Arguments(VirtualKey.NumberPad0, "0")]
+    [Arguments(VirtualKey.NumberPad9, "9")]
+    [Arguments((VirtualKey)0xBD, "-")]
+    [Arguments(VirtualKey.Subtract, "-")]
+    [Arguments((VirtualKey)0xBE, ".")]
+    [Arguments((VirtualKey)0xBC, ".")]
+    [Arguments(VirtualKey.Decimal, ".")]
+    [Arguments(VirtualKey.Tab, null)]
+    [Arguments(VirtualKey.Enter, null)]
+    public async Task EntryKey_UsesTheSameSymbolsAsKeypadButtons(VirtualKey key, string? symbol) =>
+        await Assert.That(NumberPad.GetEntryKey(key)).IsEqualTo(symbol);
 
     /// <summary>Digits replace the initial value, while sign and separator preserve the entry.</summary>
     /// <returns>The completion of the test.</returns>

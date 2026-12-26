@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
@@ -194,7 +193,7 @@ public sealed class ControlTemplateTests
         await Assert.That(mismatches).IsEmpty().Because(string.Join(", ", mismatches));
     }
 
-    /// <summary>Public display and capability settings write through to the property system used by XAML.</summary>
+    /// <summary>Public display, capability and styling settings write through to the property system used by XAML.</summary>
     /// <param name="name">The full name of the control type.</param>
     /// <returns>The completion of the test.</returns>
     [Test]
@@ -209,17 +208,18 @@ public sealed class ControlTemplateTests
             List<string> unexpectedValues = [];
             foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
             {
-                if (property.PropertyType != typeof(bool) || property.SetMethod is not { IsPublic: true }
-                    || property.GetMethod is not { IsPublic: true } || !IsDisplaySetting(property.Name)
+                if (property.SetMethod is not { IsPublic: true } || property.GetMethod is not { IsPublic: true }
+                    || !IsDisplaySetting(property)
                     || type.GetField($"{property.Name}Property", BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
                         ?.GetValue(null) is not DependencyProperty dependencyProperty)
                 {
                     continue;
                 }
 
-                var previous = (bool)property.GetValue(control)!;
-                property.SetValue(control, !previous);
-                if (!Equals(control.GetValue(dependencyProperty), !previous))
+                var previous = property.GetValue(control);
+                var sample = NewDisplaySetting(property.PropertyType, previous);
+                property.SetValue(control, sample);
+                if (!DependencyValuesMatch(control.GetValue(dependencyProperty), sample))
                 {
                     unexpectedValues.Add(property.Name);
                 }
@@ -287,15 +287,96 @@ public sealed class ControlTemplateTests
             : Equals(registeredValue, actualValue);
     }
 
-    /// <summary>Identifies the boolean display and capability settings a caller can change on an unattached control.</summary>
+    /// <summary>Identifies display and styling settings a caller can change on an unattached control.</summary>
+    /// <param name="property">The declared dependency-property wrapper.</param>
+    /// <returns>True for a supported display or styling setting.</returns>
+    private static bool IsDisplaySetting(PropertyInfo property)
+    {
+        var type = property.PropertyType;
+        return type == typeof(bool)
+            ? IsFeatureSetting(property.Name)
+            : type == typeof(Thickness)
+            || type == typeof(CornerRadius)
+            || type == typeof(Brush)
+            || type == typeof(Windows.UI.Color)
+            || (type == typeof(double) && IsLayoutDimension(property.Name));
+    }
+
+    /// <summary>Identifies settings that show or enable a visual feature.</summary>
     /// <param name="name">The property name.</param>
-    /// <returns>True for settings that show or enable a visual capability.</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool IsDisplaySetting(string name) =>
+    /// <returns>True for a feature setting.</returns>
+    private static bool IsFeatureSetting(string name) =>
         name.StartsWith("Show", StringComparison.Ordinal)
         || name.StartsWith("Use", StringComparison.Ordinal)
         || name.StartsWith("Can", StringComparison.Ordinal)
         || name.EndsWith("Enabled", StringComparison.Ordinal);
+
+    /// <summary>Identifies double-valued lengths intended for styling.</summary>
+    /// <param name="name">The property name.</param>
+    /// <returns>True for a layout dimension.</returns>
+    private static bool IsLayoutDimension(string name) =>
+        name.EndsWith("Radius", StringComparison.Ordinal)
+        || name.EndsWith("Spacing", StringComparison.Ordinal)
+        || name.EndsWith("FontSize", StringComparison.Ordinal)
+        || name.EndsWith("IconSize", StringComparison.Ordinal)
+        || name.EndsWith("StrokeThickness", StringComparison.Ordinal);
+
+    /// <summary>Chooses a display setting distinct from the current value.</summary>
+    /// <param name="type">The declared CLR property type.</param>
+    /// <param name="previous">The value currently held by the control.</param>
+    /// <returns>A concrete value that a XAML theme could assign.</returns>
+    private static object NewDisplaySetting(Type type, object? previous)
+    {
+        if (type == typeof(bool))
+        {
+            return previous is false;
+        }
+
+        if (type == typeof(Thickness))
+        {
+            return new Thickness(NewDisplaySize(previous));
+        }
+
+        if (type == typeof(CornerRadius))
+        {
+            return new CornerRadius(NewDisplaySize(previous));
+        }
+
+        if (type == typeof(Brush))
+        {
+            return new SolidColorBrush(NewDisplayColor(previous));
+        }
+
+        return type == typeof(Windows.UI.Color) ? NewDisplayColor(previous) : NewDisplaySize(previous);
+    }
+
+    /// <summary>Chooses a second color for a brush or color property.</summary>
+    /// <param name="previous">The control's current value.</param>
+    /// <returns>A different color.</returns>
+    private static Windows.UI.Color NewDisplayColor(object? previous)
+    {
+        var color = previous is SolidColorBrush brush ? brush.Color : previous as Windows.UI.Color?;
+        return color == Microsoft.UI.Colors.DarkCyan ? Microsoft.UI.Colors.DarkMagenta : Microsoft.UI.Colors.DarkCyan;
+    }
+
+    /// <summary>Chooses a second positive value for a layout dimension.</summary>
+    /// <param name="previous">The control's current value.</param>
+    /// <returns>A different size.</returns>
+    private static double NewDisplaySize(object? previous)
+    {
+        const double InteriorSize = 7D;
+        const double AlternateSize = 11D;
+        const double SizeTolerance = 0.000001D;
+        var size = previous switch
+        {
+            double number => number,
+            Thickness thickness => thickness.Left,
+            CornerRadius corner => corner.TopLeft,
+            _ => 0D,
+        };
+
+        return Math.Abs(size - InteriorSize) < SizeTolerance ? AlternateSize : InteriorSize;
+    }
 
     /// <summary>Looks for the places that show a text.</summary>
     /// <param name="root">The element to search below.</param>

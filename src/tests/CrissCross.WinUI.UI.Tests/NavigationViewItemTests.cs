@@ -13,6 +13,33 @@ namespace CrissCross.WinUI.UI.Tests;
 /// <summary>Checks how menu items activate their parents and release navigation links.</summary>
 public sealed class NavigationViewItemTests
 {
+    /// <summary>The configured identifier used in these control tests.</summary>
+    private const string ChildHeader = "Child";
+
+    /// <summary>The configured identifier used in these control tests.</summary>
+    private const string ParentHeader = "Parent";
+
+    /// <summary>A symbol and supplied child collection are retained by the convenience constructor.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Constructor_WithSymbolAndChildren_InitializesMenu()
+    {
+        var initialized = false;
+        await WinUiThread.Run(() =>
+        {
+            using var child = new NavigationViewItem { Content = ChildHeader };
+            using var item = new NavigationViewItem(ParentHeader, SymbolRegular.Home24, typeof(Microsoft.UI.Xaml.Controls.Page), new[] { child });
+            initialized = item.Content is ParentHeader
+                && item.Icon is SymbolIcon { Symbol: SymbolRegular.Home24 }
+                && item.TargetPageType == typeof(Microsoft.UI.Xaml.Controls.Page)
+                && item.HasMenuItems
+                && ReferenceEquals(child.NavigationViewItemParent, item);
+            return Task.CompletedTask;
+        });
+
+        await Assert.That(initialized).IsTrue();
+    }
+
     /// <summary>A compact pane activates parent items while a full pane expands their child menu.</summary>
     /// <param name="open">Whether the pane is open.</param>
     /// <returns>The completion of the test.</returns>
@@ -25,8 +52,8 @@ public sealed class NavigationViewItemTests
         await WinUiThread.Run(async () =>
         {
             var icon = new SymbolIcon();
-            using var parent = new NavigationViewItem { Content = "Parent" };
-            using var child = new NavigationViewItem { Content = "Child", Icon = icon };
+            using var parent = new NavigationViewItem { Content = ParentHeader };
+            using var child = new NavigationViewItem { Content = ChildHeader, Icon = icon };
             _ = parent.MenuItems.Add(child);
             var view = new NavigationView { IsPaneOpen = open, PaneDisplayMode = NavigationViewPaneDisplayMode.LeftFluent };
             _ = view.MenuItems.Add(parent);
@@ -59,8 +86,8 @@ public sealed class NavigationViewItemTests
         var hasViewAfterDispose = true;
         await WinUiThread.Run(async () =>
         {
-            using var parent = new NavigationViewItem { Content = "Parent" };
-            var child = new NavigationViewItem { Content = "Child" };
+            using var parent = new NavigationViewItem { Content = ParentHeader };
+            var child = new NavigationViewItem { Content = ChildHeader };
             using (child)
             {
                 parent.MenuItemsSource = new[] { child };

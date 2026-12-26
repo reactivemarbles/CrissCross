@@ -20,7 +20,7 @@ namespace CrissCross.WinUI.UI;
 /// Initializes a new instance of the <see cref="ApplicationHostService{TWindow,TPage}"/> class.
 /// </remarks>
 /// <seealso cref="IHostedService" />
-[DebuggerDisplay("ApplicationHostService: {_navigationWindow}")]
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class ApplicationHostService<TWindow, TPage>(IServiceProvider serviceProvider) : IHostedService
     where TWindow : Window
     where TPage : Page
@@ -28,12 +28,16 @@ public sealed class ApplicationHostService<TWindow, TPage>(IServiceProvider serv
     /// <summary>The navigation window opened by the service, if any.</summary>
     private INavigationWindow? _navigationWindow;
 
+    /// <summary>Gets the debugger display for the activated window.</summary>
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+    private string DebuggerDisplay => $"ApplicationHostService: {_navigationWindow}";
+
     /// <summary>Opens the initial page if the application does not already have a window of the requested type.</summary>
     /// <param name="cancellationToken">The host startup token. This implementation does not use it.</param>
     /// <returns>A task that completes after checking for the window and requesting navigation if needed.</returns>
     /// <exception cref="InvalidOperationException">No navigation window is registered when one is needed.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Task StartAsync(CancellationToken cancellationToken) => HandleActivationAsync();
+    public Task StartAsync(CancellationToken cancellationToken) => ApplicationWindowActivation.StartAsync<TWindow, INavigationWindow>(serviceProvider, ActivateWindow);
 
     /// <summary>Completes shutdown without closing the navigation window.</summary>
     /// <param name="cancellationToken">The host shutdown token. This implementation does not use it.</param>
@@ -41,37 +45,13 @@ public sealed class ApplicationHostService<TWindow, TPage>(IServiceProvider serv
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    /// <summary>Shows the registered navigation window if needed and requests its initial page.</summary>
-    /// <returns>A task that completes after checking for the window and requesting navigation if needed.</returns>
-    /// <exception cref="InvalidOperationException">No navigation window is registered when one is needed.</exception>
-    private async Task HandleActivationAsync()
+    /// <summary>Shows and navigates the resolved window.</summary>
+    /// <param name="window">The resolved navigation window.</param>
+    private void ActivateWindow(INavigationWindow window)
     {
-        await Task.CompletedTask;
-
-        var hasWindow = false;
-        foreach (var window in UiApplication.Current.Windows)
-        {
-            if (window is not TWindow)
-            {
-                continue;
-            }
-
-            hasWindow = true;
-            break;
-        }
-
-        if (!hasWindow)
-        {
-            _navigationWindow =
-                (serviceProvider.GetService(typeof(INavigationWindow)) as INavigationWindow)
-                ?? throw new InvalidOperationException("Navigation Window not registered.");
-
-            UiApplication.Current.RegisterWindow(_navigationWindow as Window);
-            _navigationWindow.ShowWindow();
-
-            _ = _navigationWindow.Navigate(typeof(TPage));
-        }
-
-        await Task.CompletedTask;
+        _navigationWindow = window;
+        UiApplication.Current.RegisterWindow(window as Window);
+        window.ShowWindow();
+        _ = window.Navigate(typeof(TPage));
     }
 }

@@ -149,4 +149,48 @@ public sealed partial class BbCodeRendererTests
 
         await Assert.That(nestedText).IsEqualTo("hidden");
     }
+
+    /// <summary>Unwrapped structural tags display their content and unknown tags remain readable as text.</summary>
+    /// <param name="markup">The input without a containing layout block.</param>
+    /// <param name="expected">The inline text the user can read.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [Arguments("[*]item", "item")]
+    [Arguments("[li]item[/li]", "item")]
+    [Arguments("[row]cell[/row]", "cell")]
+    [Arguments("[tr]cell[/tr]", "cell")]
+    [Arguments("[td]cell[/td]", "cell")]
+    [Arguments("[th]header[/th]", "header")]
+    [Arguments("[noparse][b]raw[/b][/noparse]", "[b]raw[/b]")]
+    [Arguments("[custom]payload[/custom]", "[custom]payload[/custom]")]
+    public async Task Render_StandaloneStructureKeepsReadableText(string markup, string expected)
+    {
+        var text = await WinUiThread.Run(() =>
+        {
+            var span = Render(markup);
+            var value = new System.Text.StringBuilder();
+            foreach (var inline in span.Inlines)
+            {
+                _ = value.Append(((Run)inline).Text);
+            }
+
+            return value.ToString();
+        });
+
+        await Assert.That(text).IsEqualTo(expected);
+    }
+
+    /// <summary>Link aliases produce the same clickable text as the URL tag.</summary>
+    /// <param name="markup">The link to render.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [Arguments("[link=https://example.com]address[/link]")]
+    [Arguments("[email=hello@example.com]address[/email]")]
+    [Arguments("[mail=hello@example.com]address[/mail]")]
+    public async Task Render_LinkAliasesKeepTheirCaption(string markup)
+    {
+        var text = await WinUiThread.Run(() => ((Run)((Hyperlink)Render(markup).Inlines[0]).Inlines[0]).Text);
+
+        await Assert.That(text).IsEqualTo("address");
+    }
 }

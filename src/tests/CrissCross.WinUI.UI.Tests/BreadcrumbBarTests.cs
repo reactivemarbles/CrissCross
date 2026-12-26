@@ -19,6 +19,9 @@ namespace CrissCross.WinUI.UI.Tests;
 /// <summary>Checks the template of <see cref="BreadcrumbBar"/>.</summary>
 public sealed class BreadcrumbBarTests
 {
+    /// <summary>The configured identifier used in these control tests.</summary>
+    private const string BreadcrumbHostName = "breadcrumb-test-host";
+
     /// <summary>The FirstItem test value.</summary>
     private const string FirstItem = "First";
 
@@ -30,6 +33,49 @@ public sealed class BreadcrumbBarTests
 
     /// <summary>The number of clicks raised by the direct-parameter test.</summary>
     private const int DirectParameterClickCount = 2;
+
+    /// <summary>Navigation requires a host, and an empty configured path has no previous destination.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Navigation_RequiresHostAndEmptyPathCannotGoBack()
+    {
+        var emptyBack = false;
+        await WinUiThread.Run(async () =>
+        {
+            var bar = new BreadcrumbBar();
+            await Assert.That(() => bar.NavigateTo(typeof(string), null, null, null)).Throws<InvalidOperationException>();
+            await Assert.That(() => bar.NavigateBack(null)).Throws<InvalidOperationException>();
+            bar.SetupNavigation(BreadcrumbHostName);
+            await Assert.That(() => bar.NavigateTo(null!, null, null, null)).Throws<ArgumentNullException>();
+            emptyBack = bar.NavigateBack(null) is null;
+        });
+
+        await Assert.That(emptyBack).IsTrue();
+    }
+
+    /// <summary>Configuring navigation leaves non-navigation items and items without a destination unchanged when clicked.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task NavigationClick_WithoutDestination_LeavesItemsUnchanged()
+    {
+        var remaining = 0;
+        await WinUiThread.Run(() =>
+        {
+            var bar = new BreadcrumbBar();
+            var item = new BreadcrumbBarItem { Content = FirstItem };
+            bar.Items.Add(item);
+            bar.Items.Add(SecondItem);
+            bar.SetupNavigation(BreadcrumbHostName);
+            bar.SetupNavigation(BreadcrumbHostName);
+            var command = (ICommand)bar.TemplateButtonCommand;
+            command.Execute(item);
+            command.Execute(SecondItem);
+            remaining = bar.Items.Count;
+            return Task.CompletedTask;
+        });
+
+        await Assert.That(remaining).IsEqualTo(DirectParameterClickCount);
+    }
 
     /// <summary>An arrow separates the items.</summary>
     /// <returns>The completion of the test.</returns>

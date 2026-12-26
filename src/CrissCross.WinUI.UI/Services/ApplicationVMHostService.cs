@@ -19,7 +19,7 @@ namespace CrissCross.WinUI.UI;
 /// Initializes a new instance of the <see cref="ApplicationVMHostService{TWindow,TViewModel}"/> class.
 /// </remarks>
 /// <seealso cref="IHostedService" />
-[DebuggerDisplay("ApplicationVMHostService: {_navigationWindow}")]
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed class ApplicationVMHostService<TWindow, TViewModel>(IServiceProvider serviceProvider) : IHostedService
     where TWindow : NavigationWindow
     where TViewModel : class, IRxObject, new()
@@ -27,12 +27,16 @@ public sealed class ApplicationVMHostService<TWindow, TViewModel>(IServiceProvid
     /// <summary>The navigation window opened by the service, if any.</summary>
     private NavigationWindow? _navigationWindow;
 
+    /// <summary>Gets the debugger display for the activated window.</summary>
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+    private string DebuggerDisplay => $"ApplicationVMHostService: {_navigationWindow}";
+
     /// <summary>Opens the initial view if the application does not already have a window of the requested type.</summary>
     /// <param name="cancellationToken">The host startup token. This implementation does not use it.</param>
     /// <returns>A task that completes after checking for the window and requesting navigation if needed.</returns>
     /// <exception cref="InvalidOperationException">No navigation window is registered when one is needed.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Task StartAsync(CancellationToken cancellationToken) => HandleActivationAsync();
+    public Task StartAsync(CancellationToken cancellationToken) => ApplicationWindowActivation.StartAsync<TWindow, NavigationWindow>(serviceProvider, ActivateWindow);
 
     /// <summary>Completes shutdown without closing the navigation window.</summary>
     /// <param name="cancellationToken">The host shutdown token. This implementation does not use it.</param>
@@ -40,44 +44,20 @@ public sealed class ApplicationVMHostService<TWindow, TViewModel>(IServiceProvid
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    /// <summary>Shows the registered navigation window if needed and requests the initial view by view model type.</summary>
-    /// <returns>A task that completes after checking for the window and requesting navigation if needed.</returns>
-    /// <exception cref="InvalidOperationException">No navigation window is registered when one is needed.</exception>
-    private async Task HandleActivationAsync()
+    /// <summary>Names, activates and navigates the resolved window.</summary>
+    /// <param name="window">The resolved navigation window.</param>
+    private void ActivateWindow(NavigationWindow window)
     {
-        await Task.CompletedTask;
+        _navigationWindow = window;
+        UiApplication.Current.RegisterWindow(window);
 
-        var hasWindow = false;
-        foreach (var window in UiApplication.Current.Windows)
+        // A named window is ready for requests before its first activation.
+        if (string.IsNullOrWhiteSpace(window.HostName))
         {
-            if (window is not TWindow)
-            {
-                continue;
-            }
-
-            hasWindow = true;
-            break;
+            window.HostName = typeof(TWindow).Name;
         }
 
-        if (!hasWindow)
-        {
-            _navigationWindow =
-                (serviceProvider.GetService(typeof(NavigationWindow)) as NavigationWindow)
-                ?? throw new InvalidOperationException("Navigation Window not registered.");
-
-            UiApplication.Current.RegisterWindow(_navigationWindow);
-
-            // A named window is ready for requests before its first activation.
-            if (string.IsNullOrWhiteSpace(_navigationWindow.HostName))
-            {
-                _navigationWindow.HostName = typeof(TWindow).Name;
-            }
-
-            _navigationWindow.Activate();
-
-            _navigationWindow.NavigateToView(new NavigationKeyRequest<TViewModel>());
-        }
-
-        await Task.CompletedTask;
+        window.Activate();
+        window.NavigateToView(new NavigationKeyRequest<TViewModel>());
     }
 }

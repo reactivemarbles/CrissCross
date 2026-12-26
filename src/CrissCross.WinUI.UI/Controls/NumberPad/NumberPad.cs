@@ -172,6 +172,16 @@ public partial class NumberPad : Control, IDisposable
             : null;
     }
 
+    /// <summary>Maps number-row and keypad entry keys to the symbols handled by the pad.</summary>
+    /// <param name="key">The key from the window input event.</param>
+    /// <returns>The digit, minus sign, or decimal marker, or null for keys that leave the number unchanged.</returns>
+    internal static string? GetEntryKey(VirtualKey key) => GetDigit(key) ?? (key switch
+    {
+        MinusKey or VirtualKey.Subtract => NumberPadEntry.Minus,
+        PeriodKey or CommaKey or VirtualKey.Decimal => ".",
+        _ => null,
+    });
+
     /// <summary>Reads the unit and the limits from the owner again.</summary>
     internal void Refresh()
     {
@@ -298,31 +308,13 @@ public partial class NumberPad : Control, IDisposable
     /// <returns>True if the key changed the number; otherwise, false.</returns>
     private bool HandleEntryKey(VirtualKey key)
     {
-        if (GetDigit(key) is { } digit)
+        if (GetEntryKey(key) is not { } entry)
         {
-            HandleKey(digit);
-            return true;
+            return false;
         }
 
-        switch (key)
-        {
-            case MinusKey or VirtualKey.Subtract:
-            {
-                HandleKey(NumberPadEntry.Minus);
-                return true;
-            }
-
-            case PeriodKey or CommaKey or VirtualKey.Decimal:
-            {
-                HandleKey(".");
-                return true;
-            }
-
-            default:
-            {
-                return false;
-            }
-        }
+        HandleKey(entry);
+        return true;
     }
 
     /// <summary>Handles a button of the pad.</summary>
