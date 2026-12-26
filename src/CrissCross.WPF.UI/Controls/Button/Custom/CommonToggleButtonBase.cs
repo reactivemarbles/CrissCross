@@ -16,28 +16,6 @@ namespace CrissCross.WPF.UI.Controls;
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class CommonToggleButtonBase : System.Windows.Controls.Primitives.ToggleButton
 {
-    /// <summary>Property for <see cref="FocusBorderThickness"/>.</summary>
-    public static readonly DependencyProperty FocusBorderThicknessProperty = DependencyProperty.Register(
-        nameof(FocusBorderThickness),
-        typeof(Thickness),
-        typeof(CommonToggleButtonBase),
-        new(new Thickness(2.0)));
-
-    /// <summary>Property for <see cref="FocusBrush"/>.</summary>
-    public static readonly DependencyProperty FocusBrushProperty = DependencyProperty.Register(
-        nameof(FocusBrush),
-        typeof(Brush),
-        typeof(CommonToggleButtonBase),
-        new(Brushes.Orange));
-
-    /// <summary>Property for <see cref="MinorBorderBrush1"/>.</summary>
-    public static readonly DependencyProperty MinorBorderBrush1Property = DependencyProperty.Register(
-        nameof(MinorBorderBrush1),
-        typeof(Brush),
-        typeof(CommonToggleButtonBase),
-        new(
-            new LinearGradientBrush(SystemColors.ControlDarkDarkColor, SystemColors.ControlDarkDarkColor, 45)));
-
     /// <summary>The border thickness used while the pointer hovers over the button.</summary>
     private const double HoverIndicatorBorderSize = 2D;
 
@@ -100,6 +78,11 @@ public partial class CommonToggleButtonBase : System.Windows.Controls.Primitives
     /// <param name="dp">The dependency property to check.</param>
     /// <returns>False for the style property. For other properties, the base class decides.</returns>
     protected override bool ShouldSerializeProperty(DependencyProperty dp) => dp != StyleProperty && base.ShouldSerializeProperty(dp);
+
+    /// <summary>Creates the property registrations with WPF brush defaults.</summary>
+    /// <returns>The appearance properties owned by this button type.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ButtonAppearanceProperties CreateAppearanceProperties() => ButtonAppearanceProperties.CreateWithSystemBrushes(typeof(CommonToggleButtonBase));
 
     /// <summary>Dims the button through its template border when it is disabled. Clears the dimming when enabled.</summary>
     /// <param name="sender">The button that raised the event.</param>

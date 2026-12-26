@@ -32,6 +32,66 @@ public sealed class VirtualizingWrapPanelTests
     /// <summary>The LastItemIndex test value.</summary>
     private const int LastItemIndex = 199;
 
+    /// <summary>Line, wheel and page commands follow the active axis in both scroll units.</summary>
+    /// <param name="horizontal">Whether columns advance horizontally.</param>
+    /// <param name="pixel">Whether commands use pixel distances.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task ScrollCommandsFollowOrientationAndUnit(bool horizontal, bool pixel)
+    {
+        var released = false;
+        await WinUiThread.Run(async () =>
+        {
+            var items = new int[ItemCount];
+            var panel = new VirtualizingWrapPanel
+            {
+                ItemsSource = items,
+                Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical,
+                ItemSize = new(ItemWidth, ItemHeight),
+                ScrollUnit = pixel ? ScrollUnit.Pixel : ScrollUnit.Item,
+                CacheLength = 0D,
+                ItemTemplate = (DataTemplate)XamlReader.Load(
+                    "<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><Border Width='100' Height='50'/></DataTemplate>"),
+            };
+            var owner = new ScrollViewer
+            {
+                Content = panel,
+                HorizontalScrollMode = horizontal ? ScrollMode.Enabled : ScrollMode.Disabled,
+                VerticalScrollMode = horizontal ? ScrollMode.Disabled : ScrollMode.Enabled,
+                HorizontalScrollBarVisibility = horizontal ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled,
+                VerticalScrollBarVisibility = horizontal ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto,
+            };
+            await TestWindow.Show(owner, async () =>
+            {
+                await Assert.That(await TestWindow.WaitUntil(() => horizontal
+                    ? panel.ExtentWidth > panel.ViewportWidth
+                    : panel.ExtentHeight > panel.ViewportHeight)).IsTrue();
+                panel.ScrollOwner = owner;
+                await Assert.That(panel.CanHorizontallyScroll).IsEqualTo(horizontal);
+                await Assert.That(panel.CanVerticallyScroll).IsEqualTo(!horizontal);
+                await Assert.That(panel.MakeVisible(null, default).Width).IsEqualTo(0D);
+                var first = await Assert.That(panel.TryGetElement(0)).IsNotNull();
+                var visible = panel.MakeVisible(first, new(0D, 0D, ItemWidth, ItemHeight));
+                await Assert.That(visible.Width).IsEqualTo(ItemWidth);
+                await Assert.That(visible.Height).IsEqualTo(ItemHeight);
+                await VerifyScrollCommands(panel, owner, horizontal);
+
+                panel.BringIndexIntoView(TargetItemIndex);
+                await Assert.That(await TestWindow.WaitUntil(() => panel.TryGetElement(TargetItemIndex) is not null)).IsTrue();
+                panel.IsVirtualizing = false;
+                panel.UpdateLayout();
+                await Assert.That(await TestWindow.WaitUntil(() => panel.TryGetElement(0) is not null && panel.TryGetElement(LastItemIndex) is not null)).IsTrue();
+                owner.Content = null;
+                released = await TestWindow.WaitUntil(() => panel.ScrollOwner is null);
+            });
+        });
+        await Assert.That(released).IsTrue();
+    }
+
     /// <summary>Fixed size items wrap into rows and an item can be brought into view.</summary>
     /// <returns>The completion of the test.</returns>
     [Test]
@@ -89,5 +149,30 @@ public sealed class VirtualizingWrapPanelTests
             });
         });
         await Assert.That(ownerReleased).IsTrue();
+    }
+
+    /// <summary>Checks the forward and backward scroll commands.</summary>
+    /// <param name="panel">The panel under test.</param>
+    /// <param name="owner">The panel's scroll owner.</param>
+    /// <param name="horizontal">Whether the scroll axis is horizontal.</param>
+    /// <returns>The completion of the checks.</returns>
+    private static async Task VerifyScrollCommands(VirtualizingWrapPanel panel, ScrollViewer owner, bool horizontal)
+    {
+        Action[] forward = horizontal
+            ? [panel.LineRight, panel.MouseWheelRight, panel.MouseWheelDown, panel.PageRight]
+            : [panel.LineDown, panel.MouseWheelDown, panel.PageDown];
+        Action[] backward = horizontal
+            ? [panel.LineLeft, panel.MouseWheelLeft, panel.MouseWheelUp, panel.PageLeft]
+            : [panel.LineUp, panel.MouseWheelUp, panel.PageUp];
+        for (var index = 0; index < forward.Length; index++)
+        {
+            panel.SetHorizontalOffset(0D);
+            panel.SetVerticalOffset(0D);
+            await Assert.That(await TestWindow.WaitUntil(() => owner.HorizontalOffset == 0D && owner.VerticalOffset == 0D)).IsTrue();
+            forward[index]();
+            await Assert.That(await TestWindow.WaitUntil(() => horizontal ? owner.HorizontalOffset > 0D : owner.VerticalOffset > 0D)).IsTrue();
+            backward[index]();
+            await Assert.That(await TestWindow.WaitUntil(() => horizontal ? owner.HorizontalOffset == 0D : owner.VerticalOffset == 0D)).IsTrue();
+        }
     }
 }

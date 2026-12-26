@@ -16,32 +16,38 @@ namespace CrissCross.WPF.UI.Controls;
 public partial class CommonToggleButtonBase
 {
     /// <summary>Property for <see cref="CornerRadius1"/>.</summary>
-    public static readonly DependencyProperty CornerRadius1Property = DependencyProperty.Register(
-        nameof(CornerRadius1),
-        typeof(CornerRadius),
-        typeof(CommonToggleButtonBase),
-        new(new CornerRadius(3.0)));
+    public static readonly DependencyProperty CornerRadius1Property;
 
     /// <summary>Property for <see cref="CornerRadius2"/>.</summary>
-    public static readonly DependencyProperty CornerRadius2Property = DependencyProperty.Register(
-        nameof(CornerRadius2),
-        typeof(CornerRadius),
-        typeof(CommonToggleButtonBase),
-        new(new CornerRadius(2.0)));
+    public static readonly DependencyProperty CornerRadius2Property;
 
     /// <summary>Property for <see cref="GlareBrush"/>.</summary>
-    public static readonly DependencyProperty GlareBrushProperty = DependencyProperty.Register(
-        nameof(GlareBrush),
-        typeof(Brush),
-        typeof(CommonToggleButtonBase),
-        new(null));
+    public static readonly DependencyProperty GlareBrushProperty;
 
     /// <summary>Property for <see cref="MinorBorderThickness1"/>.</summary>
-    public static readonly DependencyProperty MinorBorderThickness1Property = DependencyProperty.Register(
-        nameof(MinorBorderThickness1),
-        typeof(Thickness),
-        typeof(CommonToggleButtonBase),
-        new(new Thickness(0.0)));
+    public static readonly DependencyProperty MinorBorderThickness1Property;
+
+    /// <summary>Property for <see cref="FocusBorderThickness"/>.</summary>
+    public static readonly DependencyProperty FocusBorderThicknessProperty;
+
+    /// <summary>Property for <see cref="FocusBrush"/>.</summary>
+    public static readonly DependencyProperty FocusBrushProperty;
+
+    /// <summary>Property for <see cref="MinorBorderBrush1"/>.</summary>
+    public static readonly DependencyProperty MinorBorderBrush1Property;
+
+    /// <summary>Initializes static members of the <see cref="CommonToggleButtonBase"/> class.</summary>
+    static CommonToggleButtonBase()
+    {
+        var appearanceProperties = CreateAppearanceProperties();
+        CornerRadius1Property = appearanceProperties.CornerRadius1;
+        CornerRadius2Property = appearanceProperties.CornerRadius2;
+        GlareBrushProperty = appearanceProperties.GlareBrush;
+        MinorBorderThickness1Property = appearanceProperties.MinorBorderThickness1;
+        FocusBorderThicknessProperty = appearanceProperties.FocusBorderThickness;
+        FocusBrushProperty = appearanceProperties.FocusBrush;
+        MinorBorderBrush1Property = appearanceProperties.MinorBorderBrush1;
+    }
 
     /// <summary>Gets or sets the outer corner radii supplied to the toggle button style.</summary>
     /// <value>The radii in device-independent pixels. Each corner defaults to 3.</value>

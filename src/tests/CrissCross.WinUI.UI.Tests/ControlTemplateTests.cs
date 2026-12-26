@@ -2,6 +2,8 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
@@ -146,6 +148,154 @@ public sealed class ControlTemplateTests
 
         await Assert.That(places.Count).IsLessThanOrEqualTo(1).Because(string.Join(", ", places));
     }
+
+    /// <summary>Public dependency-property getters expose the same value as the property system used by XAML.</summary>
+    /// <param name="name">The full name of the control type.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [MethodDataSource(nameof(GetControls))]
+    public async Task DependencyPropertyGetters_ReturnRegisteredValues(string name)
+    {
+        const string PropertySuffix = "Property";
+        var mismatches = await WinUiThread.Run(() =>
+        {
+            var type = typeof(ControlsDictionary).Assembly.GetType(name, true)!;
+            var control = (Control)Activator.CreateInstance(type)!;
+            using var disposable = control as IDisposable;
+            List<string> unexpectedValues = [];
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (!field.Name.EndsWith(PropertySuffix, StringComparison.Ordinal)
+                    || field.FieldType != typeof(DependencyProperty)
+                    || field.GetValue(null) is not DependencyProperty dependencyProperty)
+                {
+                    continue;
+                }
+
+                var property = type.GetProperty(
+                    field.Name[..^PropertySuffix.Length],
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
+                if (property?.GetMethod is null || property.GetIndexParameters().Length != 0)
+                {
+                    continue;
+                }
+
+                var actualValue = property.GetValue(control);
+                var registeredValue = control.GetValue(dependencyProperty);
+                if (!DependencyValuesMatch(registeredValue, actualValue))
+                {
+                    unexpectedValues.Add($"{property.Name} returned '{actualValue}' for the registered value '{registeredValue}'");
+                }
+            }
+
+            return unexpectedValues;
+        });
+
+        await Assert.That(mismatches).IsEmpty().Because(string.Join(", ", mismatches));
+    }
+
+    /// <summary>Public display and capability settings write through to the property system used by XAML.</summary>
+    /// <param name="name">The full name of the control type.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [MethodDataSource(nameof(GetControls))]
+    public async Task DisplaySettings_WriteToTheirDependencyProperties(string name)
+    {
+        var mismatches = await WinUiThread.Run(() =>
+        {
+            var type = typeof(ControlsDictionary).Assembly.GetType(name, true)!;
+            var control = (Control)Activator.CreateInstance(type)!;
+            using var disposable = control as IDisposable;
+            List<string> unexpectedValues = [];
+            foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
+            {
+                if (property.PropertyType != typeof(bool) || property.SetMethod is not { IsPublic: true }
+                    || property.GetMethod is not { IsPublic: true } || !IsDisplaySetting(property.Name)
+                    || type.GetField($"{property.Name}Property", BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                        ?.GetValue(null) is not DependencyProperty dependencyProperty)
+                {
+                    continue;
+                }
+
+                var previous = (bool)property.GetValue(control)!;
+                property.SetValue(control, !previous);
+                if (!Equals(control.GetValue(dependencyProperty), !previous))
+                {
+                    unexpectedValues.Add(property.Name);
+                }
+
+                property.SetValue(control, previous);
+            }
+
+            return unexpectedValues;
+        });
+
+        await Assert.That(mismatches).IsEmpty().Because(string.Join(", ", mismatches));
+    }
+
+    /// <summary>A content control retains its content when it leaves and rejoins the visual tree.</summary>
+    /// <param name="name">The full name of the control type.</param>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    [MethodDataSource(nameof(GetContentControls))]
+    public async Task Content_ReattachesThroughNativeLifecycle(string name)
+    {
+        const string ContentText = "Reattached content";
+        var unloaded = false;
+        var contentRetained = false;
+        var visualRetained = false;
+        await WinUiThread.Run(async () =>
+        {
+            var type = typeof(ControlsDictionary).Assembly.GetType(name, true)!;
+            var control = (ContentControl)Activator.CreateInstance(type)!;
+            using var disposable = control as IDisposable;
+            control.Content = ContentText;
+            control.Visibility = Visibility.Visible;
+            if (control is Expander expander)
+            {
+                expander.IsExpanded = true;
+            }
+
+            var host = new Grid { Children = { control } };
+            await TestWindow.Show(host, async () =>
+            {
+                var initialContent = control.Content;
+                var displayedText = initialContent as string ?? ContentText;
+                var initiallyVisible = ShowsText(control, displayedText);
+                host.Children.Clear();
+                unloaded = await TestWindow.WaitUntil(() => !control.IsLoaded);
+                host.Children.Add(control);
+                visualRetained = await TestWindow.WaitUntil(() => control.IsLoaded && ShowsText(control, displayedText) == initiallyVisible);
+                contentRetained = Equals(control.Content, initialContent);
+            });
+        });
+
+        await Assert.That(unloaded).IsTrue();
+        await Assert.That(contentRetained).IsTrue();
+        await Assert.That(visualRetained).IsTrue();
+    }
+
+    /// <summary>Compares managed values and the public values of projected native brushes.</summary>
+    /// <param name="registeredValue">The value read from the XAML property system.</param>
+    /// <param name="actualValue">The value returned by the public wrapper.</param>
+    /// <returns>Whether both values represent the same property value.</returns>
+    private static bool DependencyValuesMatch(object? registeredValue, object? actualValue)
+    {
+        const double OpacityTolerance = 0.000001;
+        return registeredValue is SolidColorBrush registeredBrush && actualValue is SolidColorBrush actualBrush
+            ? registeredBrush.Color == actualBrush.Color && Math.Abs(registeredBrush.Opacity - actualBrush.Opacity) < OpacityTolerance
+            : Equals(registeredValue, actualValue);
+    }
+
+    /// <summary>Identifies the boolean display and capability settings a caller can change on an unattached control.</summary>
+    /// <param name="name">The property name.</param>
+    /// <returns>True for settings that show or enable a visual capability.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool IsDisplaySetting(string name) =>
+        name.StartsWith("Show", StringComparison.Ordinal)
+        || name.StartsWith("Use", StringComparison.Ordinal)
+        || name.StartsWith("Can", StringComparison.Ordinal)
+        || name.EndsWith("Enabled", StringComparison.Ordinal);
 
     /// <summary>Looks for the places that show a text.</summary>
     /// <param name="root">The element to search below.</param>

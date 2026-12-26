@@ -4,6 +4,11 @@
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 
 #if REACTIVE_SHIM
 namespace CrissCross.Reactive.WinUI.UI.Tests;
@@ -101,6 +106,72 @@ public sealed class DateTimePickerTests
 
         await Assert.That(shownEnd).IsEqualTo(ToDate(expectedEnd));
         await Assert.That(shown).IsEqualTo(ToDate(expected));
+    }
+
+    /// <summary>The popup shows the active date and keeps the hour when the calendar changes.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Popup_UpdatesTheSelectionAndClosesWhenSaved()
+    {
+        const int InitialHour = 9;
+        const int ChosenHour = 14;
+        const int ChosenMinuteStep = 3;
+        const int MinutesPerStep = 5;
+        const int DaysAhead = 2;
+        var closed = false;
+        await WinUiThread.Run(async () =>
+        {
+            var zone = TimeProvider.System.LocalTimeZone;
+            var firstDay = DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().DateTime).AddDays(DaysAhead);
+            var first = firstDay.ToDateTime(new(InitialHour, 0));
+            var nextDay = first.AddDays(1);
+            var chosenTime = new TimeOnly(ChosenHour, ChosenMinuteStep * MinutesPerStep);
+            var picker = new DateTimePicker { SelectedDate = DateTimePicker.ToOffset(first, zone) };
+            await TestWindow.Show(picker, async () =>
+            {
+                var toggle = TestWindow.Find<ToggleButton>(picker, "PART_Toggle")!;
+                toggle.IsChecked = true;
+                await Assert.That(await TestWindow.WaitUntil(() => FindPopup(picker) is not null)).IsTrue();
+                var popup = FindPopup(picker)!;
+                var content = popup.Child;
+                var hours = TestWindow.Find<ComboBox>(content, "PART_Hours")!;
+                var minutes = TestWindow.Find<ComboBox>(content, "PART_Minutes")!;
+                var calendar = TestWindow.Find<CalendarView>(content, "PART_Calendar")!;
+                var save = TestWindow.Find<ButtonBase>(content, "PART_Save")!;
+                await Assert.That(hours.SelectedIndex).IsEqualTo(InitialHour);
+                await Assert.That(minutes.SelectedIndex).IsEqualTo(0);
+
+                hours.SelectedIndex = ChosenHour;
+                minutes.SelectedIndex = ChosenMinuteStep;
+                await Assert.That(picker.SelectedDate).IsEqualTo(DateTimePicker.ToOffset(firstDay.ToDateTime(chosenTime), zone));
+                calendar.SelectedDates.Clear();
+                calendar.SelectedDates.Add(DateTimePicker.ToOffset(nextDay, zone));
+                var chosenDate = DateTimePicker.ToOffset(firstDay.AddDays(1).ToDateTime(chosenTime), zone);
+                await Assert.That(await TestWindow.WaitUntil(() => picker.SelectedDate == chosenDate)).IsTrue();
+
+                var peer = FrameworkElementAutomationPeer.CreatePeerForElement(save);
+                ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+                closed = await TestWindow.WaitUntil(() => !popup.IsOpen && toggle.IsChecked is false);
+            });
+        });
+
+        await Assert.That(closed).IsTrue();
+    }
+
+    /// <summary>Finds the picker's open popup in the native root.</summary>
+    /// <param name="picker">The picker owning the popup.</param>
+    /// <returns>The open popup, if there is one.</returns>
+    private static Popup? FindPopup(DateTimePicker picker)
+    {
+        foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(picker.XamlRoot))
+        {
+            if (popup.Name == "PART_Popup")
+            {
+                return popup;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Reads a day.</summary>

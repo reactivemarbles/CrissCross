@@ -19,6 +19,12 @@ namespace CrissCross.WinUI.UI.Tests;
 /// <summary>Checks the results of a <see cref="MessageBoxAsync"/>.</summary>
 public sealed class MessageBoxAsyncTests
 {
+    /// <summary>The title of a standard request.</summary>
+    private const string StandardTitle = "Standard";
+
+    /// <summary>The title of a custom request.</summary>
+    private const string CustomTitle = "Custom";
+
     /// <summary>The maximum wait for a hosted message request or its response.</summary>
     private static readonly TimeSpan DialogTimeout = TimeSpan.FromSeconds(10);
 
@@ -47,7 +53,7 @@ public sealed class MessageBoxAsyncTests
     public async Task MessageBoxShow_ReturnsTheSelectedStandardResult(MessageBoxButton button, int count, int index, MessageBoxResult expected)
     {
         MessageBoxResult? result = null;
-        await WithMessageBoxAsync(async (dialog, requester) =>
+        await WithMessageBoxAsync(async (dialog, requester, _) =>
         {
             var request = requester.MessageBoxShow("[b]Question[/b]", "Title", button);
 
@@ -72,17 +78,17 @@ public sealed class MessageBoxAsyncTests
     public async Task MessageBoxShow_QueuesCustomRequests()
     {
         CustomMessageBoxResult? result = null;
-        await WithMessageBoxAsync(async (dialog, requester) =>
+        await WithMessageBoxAsync(async (dialog, requester, _) =>
         {
-            var standard = requester.MessageBoxShow("First", "Standard");
+            var standard = requester.MessageBoxShow("First", StandardTitle);
             string[] labels = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven"];
-            var custom = requester.MessageBoxShow(new CustomMessageBoxRequest { Title = "Custom", BBCode = "Next", Buttons = labels });
+            var custom = requester.MessageBoxShow(new CustomMessageBoxRequest { Title = CustomTitle, BBCode = "Next", Buttons = labels });
 
-            await Assert.That(dialog.Title).IsEqualTo("Standard");
+            await Assert.That(dialog.Title).IsEqualTo(StandardTitle);
             dialog.OkButton.Command.Execute(null);
             await Assert.That(await standard.WaitAsync(DialogTimeout)).IsEqualTo(MessageBoxResult.OK);
 
-            await Assert.That(await TestWindow.WaitUntil(() => dialog.Title == "Custom" && dialog.Visibility == Visibility.Visible)).IsTrue();
+            await Assert.That(await TestWindow.WaitUntil(() => dialog.Title == CustomTitle && dialog.Visibility == Visibility.Visible)).IsTrue();
             await Assert.That(dialog.Buttons.Count).IsEqualTo(MessageBoxAsync.MaximumCustomButtons);
             var last = dialog.Buttons[^1];
             await Assert.That(last.Content).IsEqualTo("Ten");
@@ -95,11 +101,43 @@ public sealed class MessageBoxAsyncTests
         await Assert.That(result).IsEqualTo(CustomMessageBoxResult.Custom9);
     }
 
+    /// <summary>Removing the hosted control completes an active standard request without a choice.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MessageBoxShow_UnloadingCompletesStandardRequest()
+    {
+        MessageBoxResult? result = null;
+        await WithMessageBoxAsync(async (_, requester, window) =>
+        {
+            var request = requester.MessageBoxShow("Question", StandardTitle);
+            window.Content = null;
+            result = await request.WaitAsync(DialogTimeout);
+        });
+
+        await Assert.That(result).IsEqualTo(MessageBoxResult.None);
+    }
+
+    /// <summary>Removing the hosted control completes an active custom request without a choice.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MessageBoxShow_UnloadingCompletesCustomRequest()
+    {
+        CustomMessageBoxResult? result = null;
+        await WithMessageBoxAsync(async (_, requester, window) =>
+        {
+            var request = requester.MessageBoxShow(new CustomMessageBoxRequest { Title = CustomTitle, BBCode = "Question", Buttons = (string[])["Continue"] });
+            window.Content = null;
+            result = await request.WaitAsync(DialogTimeout);
+        });
+
+        await Assert.That(result).IsEqualTo(CustomMessageBoxResult.None);
+    }
+
     /// <summary>Runs a message test in a registered window that hosts the real control.</summary>
     /// <param name="check">The assertions to run after the dialog has registered for requests.</param>
     /// <returns>The completion of the hosted test.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Task WithMessageBoxAsync(Func<MessageBoxAsync, ICanShowMessages, Task> check) =>
+    private static Task WithMessageBoxAsync(Func<MessageBoxAsync, ICanShowMessages, NativeWindow, Task> check) =>
         WinUiThread.Run(async () =>
         {
             var owner = $"TestDialog_{Guid.NewGuid():N}";
@@ -113,7 +151,7 @@ public sealed class MessageBoxAsyncTests
             try
             {
                 await loaded.Task.WaitAsync(DialogTimeout);
-                await check(dialog, new TestMessageRequester(owner));
+                await check(dialog, new TestMessageRequester(owner), window);
             }
             finally
             {

@@ -73,4 +73,52 @@ public sealed class MessageBoxTests
         });
         await Assert.That(isCanceled).IsTrue();
     }
+
+    /// <summary>A token canceled before showing leaves the message box available for a later request.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ShowDialogAsync_PreCanceledTokenDoesNotConsumeWindow()
+    {
+        var result = Controls.MessageBoxResult.None;
+        var wasCanceled = false;
+        await WinUiThread.Run(async () =>
+        {
+            var box = new MessageBox();
+            using var cancellation = new CancellationTokenSource();
+            await cancellation.CancelAsync();
+            var canceled = box.ShowDialogAsync(false, cancellation.Token);
+            try
+            {
+                _ = await canceled.WaitAsync(TimeSpan.FromSeconds(CompletionTimeoutSeconds));
+            }
+            catch (OperationCanceledException)
+            {
+                wasCanceled = true;
+            }
+
+            var showing = box.ShowDialogAsync(false);
+            ((ICommand)box.TemplateButtonCommand!).Execute(Controls.MessageBoxButton.Primary);
+            result = await showing.WaitAsync(TimeSpan.FromSeconds(CompletionTimeoutSeconds));
+        });
+
+        await Assert.That(wasCanceled).IsTrue();
+        await Assert.That(result).IsEqualTo(Controls.MessageBoxResult.Primary);
+    }
+
+    /// <summary>Destroying a shown window completes its request without a button result.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ShowDialogAsync_DestroyingWindowReturnsNone()
+    {
+        var result = Controls.MessageBoxResult.Primary;
+        await WinUiThread.Run(async () =>
+        {
+            var box = new MessageBox();
+            var showing = box.ShowDialogAsync(false);
+            box.AppWindow.Destroy();
+            result = await showing.WaitAsync(TimeSpan.FromSeconds(CompletionTimeoutSeconds));
+        });
+
+        await Assert.That(result).IsEqualTo(Controls.MessageBoxResult.None);
+    }
 }

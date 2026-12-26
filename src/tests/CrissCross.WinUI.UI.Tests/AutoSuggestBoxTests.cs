@@ -164,6 +164,36 @@ public sealed class AutoSuggestBoxTests
         await Assert.That(editorText).IsEqualTo(expected);
     }
 
+    /// <summary>Choosing a non-string suggestion copies its textual representation.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Selection_CopiesNonStringSuggestionText()
+    {
+        const int FirstSuggestion = 42;
+        const int OtherSuggestion = 73;
+        const int SuggestionCount = 2;
+        var selected = string.Empty;
+        await WinUiThread.Run(async () =>
+        {
+            List<int> suggestions = [FirstSuggestion, OtherSuggestion];
+            var box = new AutoSuggestBox { ItemsSource = suggestions };
+            AutoSuggestBoxTextChangedEventArgs? change = null;
+            box.TextChanged += (_, args) => change = args;
+            await TestWindow.Show(box, async () =>
+            {
+                box.IsSuggestionListOpen = true;
+                await Assert.That(await TestWindow.WaitUntil(() => FindSuggestions(box)?.Items.Count == SuggestionCount)).IsTrue();
+                var list = FindSuggestions(box) ?? throw new InvalidOperationException("The suggestion list was not created.");
+                list.SelectedIndex = 0;
+                await Assert.That(await TestWindow.WaitUntil(() => change?.Reason == AutoSuggestionBoxTextChangeReason.SuggestionChosen)).IsTrue();
+                selected = box.Text;
+                await Assert.That(list.SelectedIndex).IsEqualTo(0);
+            });
+        });
+
+        await Assert.That(selected).IsEqualTo("42");
+    }
+
     /// <summary>Finds the editor in the applied control template.</summary>
     /// <param name="box">The control that owns the editor.</param>
     /// <returns>The editable text box.</returns>

@@ -2,6 +2,14 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using ReactiveUI;
+
+#if CRISSCROSS_WINUI
+using Microsoft.UI.Xaml.Controls;
+#else
+using System.Windows.Controls;
+#endif
+
 #if CRISSCROSS_WINUI && REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WinUI.UI.Controls;
 #elif CRISSCROSS_WINUI
@@ -155,4 +163,14 @@ public partial class ContentDialog
         get => (bool)GetValue(IsFooterVisibleProperty);
         set => SetValue(IsFooterVisibleProperty, value);
     }
+
+    /// <summary>Gets the command the template uses to report which dialog button the user activates.</summary>
+    public IReactiveCommand TemplateButtonCommand => (IReactiveCommand)GetValue(TemplateButtonCommandProperty);
+
+    /// <summary>Gets or sets the presenter where the dialog appears.</summary>
+    /// <value>The host for the dialog, or null when no presenter has been assigned.</value>
+    public ContentPresenter? ContentPresenter { get; set; }
+
+    /// <summary>Gets or sets the completion source for the current show operation.</summary>
+    protected TaskCompletionSource<ContentDialogResult>? Tcs { get; set; }
 }

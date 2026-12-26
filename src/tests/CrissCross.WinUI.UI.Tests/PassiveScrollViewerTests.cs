@@ -96,15 +96,15 @@ public sealed class PassiveScrollViewerTests
                 await Assert.That(part.IsHorizontalScrollChainingEnabled).IsFalse();
                 await Assert.That(part.VerticalScrollMode).IsEqualTo(ScrollMode.Enabled);
                 await Assert.That(part.HorizontalScrollMode).IsEqualTo(ScrollMode.Enabled);
-                viewer.ScrollToEnd();
+                await VerifyScrollCommands(viewer);
+                viewer.ScrollToBottom();
+                viewer.ScrollToRightEnd();
                 await Assert.That(await TestWindow.WaitUntil(() =>
                     Math.Abs(viewer.VerticalOffset - viewer.ScrollableHeight) < OffsetTolerance
                     && Math.Abs(viewer.HorizontalOffset - viewer.ScrollableWidth) < OffsetTolerance)).IsTrue();
-                viewer.ScrollToHome();
+                viewer.ScrollToTop();
+                viewer.ScrollToLeftEnd();
                 await Assert.That(await TestWindow.WaitUntil(() => Math.Abs(viewer.VerticalOffset) < OffsetTolerance && Math.Abs(viewer.HorizontalOffset) < OffsetTolerance)).IsTrue();
-                viewer.LineDown();
-                viewer.LineRight();
-                await Assert.That(await TestWindow.WaitUntil(() => viewer.VerticalOffset > 0D && viewer.HorizontalOffset > 0D)).IsTrue();
                 viewer.ScrollToVerticalOffset(double.NaN);
                 viewer.ScrollToHorizontalOffset(NegativeOffset);
                 await Assert.That(await TestWindow.WaitUntil(() => Math.Abs(viewer.VerticalOffset) < OffsetTolerance && Math.Abs(viewer.HorizontalOffset) < OffsetTolerance)).IsTrue();
@@ -114,5 +114,30 @@ public sealed class PassiveScrollViewerTests
             });
         });
         await Assert.That(scrollChangesObserved).IsTrue();
+    }
+
+    /// <summary>Checks the viewer's paired scroll commands.</summary>
+    /// <param name="viewer">The viewer under test.</param>
+    /// <returns>The completion of the checks.</returns>
+    private static async Task VerifyScrollCommands(PassiveScrollViewer viewer)
+    {
+        viewer.ScrollToEnd();
+        await Assert.That(await TestWindow.WaitUntil(() =>
+            Math.Abs(viewer.VerticalOffset - viewer.ScrollableHeight) < OffsetTolerance
+            && Math.Abs(viewer.HorizontalOffset - viewer.ScrollableWidth) < OffsetTolerance)).IsTrue();
+        viewer.ScrollToHome();
+        await Assert.That(await TestWindow.WaitUntil(() => Math.Abs(viewer.VerticalOffset) < OffsetTolerance && Math.Abs(viewer.HorizontalOffset) < OffsetTolerance)).IsTrue();
+        viewer.LineDown();
+        viewer.LineRight();
+        await Assert.That(await TestWindow.WaitUntil(() => viewer.VerticalOffset > 0D && viewer.HorizontalOffset > 0D)).IsTrue();
+        viewer.LineUp();
+        viewer.LineLeft();
+        await Assert.That(await TestWindow.WaitUntil(() => Math.Abs(viewer.VerticalOffset) < OffsetTolerance && Math.Abs(viewer.HorizontalOffset) < OffsetTolerance)).IsTrue();
+        viewer.PageDown();
+        viewer.PageRight();
+        await Assert.That(await TestWindow.WaitUntil(() => viewer.VerticalOffset > 0D && viewer.HorizontalOffset > 0D)).IsTrue();
+        viewer.PageUp();
+        viewer.PageLeft();
+        await Assert.That(await TestWindow.WaitUntil(() => Math.Abs(viewer.VerticalOffset) < OffsetTolerance && Math.Abs(viewer.HorizontalOffset) < OffsetTolerance)).IsTrue();
     }
 }

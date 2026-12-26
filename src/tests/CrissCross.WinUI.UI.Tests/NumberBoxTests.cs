@@ -73,4 +73,56 @@ public sealed class NumberBoxTests
         await Assert.That(result.Events).IsEqualTo(1);
         await Assert.That(result.Text).IsEqualTo(result.ExpectedText);
     }
+
+    /// <summary>Applying the template commits text supplied before the control is loaded.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Template_CommitsInitialText()
+    {
+        const double ExpectedValue = 8D;
+        double? value = null;
+        await WinUiThread.Run(async () =>
+        {
+            var box = new NumberBox { Text = "2 * 4" };
+            await TestWindow.Show(box, async () =>
+            {
+                value = box.Value;
+                await Assert.That(box.Text).IsEqualTo(box.NumberFormatter.FormatDouble(ExpectedValue));
+            });
+        });
+
+        await Assert.That(value).IsEqualTo(ExpectedValue);
+    }
+
+    /// <summary>Stepping a rounded display retains the precision of the underlying value.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Increment_PreservesPrecisionBeyondDisplayedDecimals()
+    {
+        const double value = 1.234D;
+        var result = await WinUiThread.Run(static () =>
+        {
+            var box = new NumberBox { Value = value, MaxDecimalPlaces = 1, SmallChange = 1D };
+            ((ICommand)box.TemplateButtonCommand).Execute("increment");
+            return box.Value;
+        });
+
+        await Assert.That(result).IsEqualTo(value + 1D);
+    }
+
+    /// <summary>Stepping an empty box starts from zero.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Decrement_FromEmptyStartsAtZero()
+    {
+        const double Step = 2D;
+        var result = await WinUiThread.Run(static () =>
+        {
+            var box = new NumberBox { SmallChange = Step };
+            ((ICommand)box.TemplateButtonCommand).Execute("decrement");
+            return box.Value;
+        });
+
+        await Assert.That(result).IsEqualTo(-Step);
+    }
 }

@@ -2,19 +2,31 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+#if CRISSCROSS_WINUI
 using System.Diagnostics.CodeAnalysis;
+#endif
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+#if CRISSCROSS_WINUI
 using Page = Microsoft.UI.Xaml.Controls.Page;
-
-#if REACTIVELIST_REACTIVE
-namespace CrissCross.Reactive.WinUI.UI;
 #else
-namespace CrissCross.WinUI.UI;
+using Page = System.Windows.Controls.Page;
+using Window = System.Windows.Window;
 #endif
 
-/// <summary>Registers CrissCross WinUI navigation services with a .NET host.</summary>
+#if CRISSCROSS_WINUI && REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI.UI;
+#elif CRISSCROSS_WINUI
+namespace CrissCross.WinUI.UI;
+#elif REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WPF.UI;
+#else
+namespace CrissCross.WPF.UI;
+#endif
+
+/// <summary>Registers CrissCross UI navigation services with a .NET host.</summary>
 public static class HostBuilderMixins
 {
     /// <summary>Adds host configuration for page or view model navigation.</summary>
@@ -27,7 +39,12 @@ public static class HostBuilderMixins
         /// <param name="registration">The registration marker that supplies the window and page types.</param>
         /// <returns>The same instance of the <see cref="IHostBuilder"/> for chaining.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public IHostBuilder ConfigureCrissCrossForPageNavigation<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TWindow, TPage>(
+        public IHostBuilder ConfigureCrissCrossForPageNavigation<
+#if CRISSCROSS_WINUI
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
+#endif
+            TWindow,
+            TPage>(
             PageNavigationRegistration<TWindow, TPage> registration)
             where TWindow : Window, INavigationWindow
             where TPage : Page =>
@@ -48,7 +65,12 @@ public static class HostBuilderMixins
         /// <param name="registration">The registration marker that supplies the window and view model types.</param>
         /// <returns>The same instance of the <see cref="IHostBuilder"/> for chaining.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public IHostBuilder ConfigureCrissCrossForViewModelNavigation<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TWindow, TViewModel>(
+        public IHostBuilder ConfigureCrissCrossForViewModelNavigation<
+#if CRISSCROSS_WINUI
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
+#endif
+            TWindow,
+            TViewModel>(
             ViewModelNavigationRegistration<TWindow, TViewModel> registration)
             where TWindow : NavigationWindow
             where TViewModel : class, IRxObject, new() =>

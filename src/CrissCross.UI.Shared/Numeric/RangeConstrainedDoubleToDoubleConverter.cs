@@ -3,19 +3,36 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.CompilerServices;
+#if CRISSCROSS_WINUI
 using Microsoft.UI.Xaml.Data;
-
-#if REACTIVELIST_REACTIVE
-namespace CrissCross.Reactive.WinUI.UI.Converters;
 #else
+using System.Windows.Data;
+#endif
+
+#if CRISSCROSS_WINUI && REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WinUI.UI.Converters;
+#elif CRISSCROSS_WINUI
 namespace CrissCross.WinUI.UI.Converters;
+#elif REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WPF.UI.Converters;
+#else
+namespace CrissCross.WPF.UI.Converters;
 #endif
 
 /// <summary>Represents RangeConstrainedDoubleToDoubleConverter.</summary>
 /// <seealso cref="DependencyObject" />
 /// <seealso cref="IValueConverter" />
-[System.Diagnostics.DebuggerDisplay("RangeConstrainedDoubleToDoubleConverter: {Min}")]
+#if CRISSCROSS_WINUI
+[DebuggerDisplay("RangeConstrainedDoubleToDoubleConverter: {Min}")]
+#else
+[ValueConversion(typeof(double), typeof(string))]
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
+#endif
+#if CRISSCROSS_WINUI
 public sealed partial class RangeConstrainedDoubleToDoubleConverter : DependencyObject, IValueConverter
+#else
+public sealed class RangeConstrainedDoubleToDoubleConverter : DependencyObject, IValueConverter
+#endif
 {
     /// <summary>The minimum property.</summary>
     private static readonly DependencyProperty _minProperty = DependencyProperty.Register(
@@ -51,26 +68,34 @@ public sealed partial class RangeConstrainedDoubleToDoubleConverter : Dependency
         set => SetValue(_maxProperty, value);
     }
 
-    /// <summary>Converts a value.</summary>
-    /// <param name="value">The value produced by the binding source.</param>
-    /// <param name="targetType">The type of the binding target property.</param>
-    /// <param name="parameter">The converter parameter to use.</param>
-    /// <param name="language">The binding language.</param>
-    /// <returns>
-    /// A converted value. If the method returns null, the valid null value is used.
-    /// </returns>
+#if !CRISSCROSS_WINUI
+    /// <summary>Gets a debugger-friendly textual representation of this instance.</summary>
+    [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+    private string DebuggerDisplay => ToString() ?? GetType().Name;
+#endif
+
+#if CRISSCROSS_WINUI
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public object Convert(object value, Type targetType, object parameter, string language) => value;
+#else
+    /// <inheritdoc />
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value;
+#endif
 
-    /// <summary>Converts a value.</summary>
-    /// <param name="value">The value that is produced by the binding target.</param>
-    /// <param name="targetType">The type to convert to.</param>
-    /// <param name="parameter">The converter parameter to use.</param>
-    /// <param name="language">The binding language.</param>
-    /// <returns>
-    /// A converted value. If the method returns null, the valid null value is used.
-    /// </returns>
-    public object ConvertBack(object value, Type targetType, object parameter, string language)
+#if CRISSCROSS_WINUI
+    /// <inheritdoc />
+    public object ConvertBack(object value, Type targetType, object parameter, string language) => ClampValue(value);
+#else
+    /// <inheritdoc />
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => ClampValue(value);
+#endif
+
+    /// <summary>Reads a numeric value and limits it to the configured range.</summary>
+    /// <param name="value">The binding value from the target.</param>
+    /// <returns>The clamped number or the platform's unset value if the text is invalid.</returns>
+    private object ClampValue(object value)
     {
         ArgumentExceptionHelper.ThrowIfNull(value);
 
@@ -80,6 +105,10 @@ public sealed partial class RangeConstrainedDoubleToDoubleConverter : Dependency
             CultureInfo.InvariantCulture,
             out var result)
             ? DependencyProperty.UnsetValue
+#if CRISSCROSS_WINUI
             : Math.Clamp(result, Min, Max);
+#else
+            : MathExtensions.Clamp(result, Min, Max);
+#endif
     }
 }

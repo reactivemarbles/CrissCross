@@ -4,7 +4,6 @@
 
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 
@@ -16,7 +15,7 @@ namespace CrissCross.WPF.UI.Controls;
 
 /// <summary>Base abstract class for creating virtualized panels.</summary>
 [System.Diagnostics.DebuggerDisplay("VirtualizingPanelBase: {ScrollOwner}")]
-public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
+public abstract partial class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
 {
     /// <summary>Property for <see cref="ScrollLineDelta"/>.</summary>
     public static readonly DependencyProperty ScrollLineDeltaProperty = DependencyProperty.Register(
@@ -64,60 +63,11 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
     /// <summary>Gets or sets a value indicating whether the content can scroll horizontally.</summary>
     public bool CanHorizontallyScroll { get; set; }
 
-    /// <summary>Gets or sets scroll line delta for pixel based scrolling. The default value is 16 dp.</summary>
-    public double ScrollLineDelta
-    {
-        get => (double)GetValue(ScrollLineDeltaProperty);
-        set => SetValue(ScrollLineDeltaProperty, value);
-    }
-
-    /// <summary>Gets or sets mouse wheel delta for pixel based scrolling. The default value is 48 dp.</summary>
-    public double MouseWheelDelta
-    {
-        get => (double)GetValue(MouseWheelDeltaProperty);
-        set => SetValue(MouseWheelDeltaProperty, value);
-    }
-
-    /// <summary>Gets or sets scroll line delta for item based scrolling. The default value is 1 item.</summary>
-    public int ScrollLineDeltaItem
-    {
-        get => (int)GetValue(ScrollLineDeltaItemProperty);
-        set => SetValue(ScrollLineDeltaItemProperty, value);
-    }
-
-    /// <summary>Gets or sets mouse wheel delta for item based scrolling. The default value is 3 items.</summary>
-    public int MouseWheelDeltaItem
-    {
-        get => (int)GetValue(MouseWheelDeltaItemProperty);
-        set => SetValue(MouseWheelDeltaItemProperty, value);
-    }
-
-    /// <summary>Gets width of the <see cref="Extent"/>.</summary>
-    public double ExtentWidth => Extent.Width;
-
-    /// <summary>Gets height of the <see cref="Extent"/>.</summary>
-    public double ExtentHeight => Extent.Height;
-
-    /// <summary>Gets the horizontal offset.</summary>
-    public double HorizontalOffset => Offset.X;
-
-    /// <summary>Gets the vertical offset.</summary>
-    public double VerticalOffset => Offset.Y;
-
-    /// <summary>Gets the <see cref="Viewport"/> width.</summary>
-    public double ViewportWidth => Viewport.Width;
-
-    /// <summary>Gets the <see cref="Viewport"/> height.</summary>
-    public double ViewportHeight => Viewport.Height;
-
     /// <inheritdoc />
     protected override bool CanHierarchicallyScrollAndVirtualizeCore => true;
 
     /// <summary>Gets the scroll unit.</summary>
     protected ScrollUnit ScrollUnit => GetScrollUnit(ItemsControl);
-
-    /// <summary>Gets or sets the direction in which the panel scrolls when user turns the mouse wheel.</summary>
-    protected ScrollDirection MouseWheelScrollDirection { get; set; } = ScrollDirection.Vertical;
 
     /// <summary>Gets whether gets a value that inidicates whether the virtualizing is enabled.</summary>
     protected bool IsVirtualizing => GetIsVirtualizing(ItemsControl);
@@ -255,80 +205,6 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
         ScrollOwner?.InvalidateScrollInfo();
         InvalidateMeasure();
     }
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LineUp() => ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? -ScrollLineDelta : GetLineUpScrollAmount());
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LineDown() =>
-        ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? ScrollLineDelta : GetLineDownScrollAmount());
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LineLeft() =>
-        ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? -ScrollLineDelta : GetLineLeftScrollAmount());
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LineRight() =>
-        ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? ScrollLineDelta : GetLineRightScrollAmount());
-
-    /// <inheritdoc />
-    public void MouseWheelUp()
-    {
-        if (MouseWheelScrollDirection == ScrollDirection.Vertical)
-        {
-            ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? -MouseWheelDelta : GetMouseWheelUpScrollAmount());
-        }
-        else
-        {
-            MouseWheelLeft();
-        }
-    }
-
-    /// <inheritdoc />
-    public void MouseWheelDown()
-    {
-        if (MouseWheelScrollDirection == ScrollDirection.Vertical)
-        {
-            ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? MouseWheelDelta : GetMouseWheelDownScrollAmount());
-        }
-        else
-        {
-            MouseWheelRight();
-        }
-    }
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void MouseWheelLeft() =>
-        ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? -MouseWheelDelta : GetMouseWheelLeftScrollAmount());
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void MouseWheelRight() =>
-        ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? MouseWheelDelta : GetMouseWheelRightScrollAmount());
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PageUp() => ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? -ViewportHeight : GetPageUpScrollAmount());
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PageDown() =>
-        ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? ViewportHeight : GetPageDownScrollAmount());
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PageLeft() =>
-        ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? -ViewportHeight : GetPageLeftScrollAmount());
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PageRight() =>
-        ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? ViewportHeight : GetPageRightScrollAmount());
 
     /// <inheritdoc />
     protected override void OnItemsChanged(object sender, ItemsChangedEventArgs args)
@@ -527,16 +403,6 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
         }
     }
 
-    /// <summary>Sets vertical scroll offset by given amount.</summary>
-    /// <param name="amount">The value by which the offset is to be increased.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected void ScrollVertical(double amount) => SetVerticalOffset(VerticalOffset + amount);
-
-    /// <summary>Sets horizontal scroll offset by given amount.</summary>
-    /// <param name="amount">The value by which the offset is to be increased.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected void ScrollHorizontal(double amount) => SetHorizontalOffset(HorizontalOffset + amount);
-
     /// <summary>Calculates the extent that would be needed to show all items.</summary>
     /// <param name="availableSize">Size of the available.</param>
     /// <returns>A Size.</returns>
@@ -545,54 +411,6 @@ public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
     /// <summary>Calculates the item range that is visible in the viewport or cached.</summary>
     /// <returns>ItemRange.</returns>
     protected abstract ItemRange UpdateItemRange();
-
-    /// <summary>Gets line up scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetLineUpScrollAmount();
-
-    /// <summary>Gets line down scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetLineDownScrollAmount();
-
-    /// <summary>Gets line left scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetLineLeftScrollAmount();
-
-    /// <summary>Gets line right scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetLineRightScrollAmount();
-
-    /// <summary>Gets mouse wheel up scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetMouseWheelUpScrollAmount();
-
-    /// <summary>Gets mouse wheel down scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetMouseWheelDownScrollAmount();
-
-    /// <summary>Gets mouse wheel left scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetMouseWheelLeftScrollAmount();
-
-    /// <summary>Gets mouse wheel right scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetMouseWheelRightScrollAmount();
-
-    /// <summary>Gets page up scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetPageUpScrollAmount();
-
-    /// <summary>Gets page down scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetPageDownScrollAmount();
-
-    /// <summary>Gets page left scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetPageLeftScrollAmount();
-
-    /// <summary>Gets page right scroll amount.</summary>
-    /// <returns>A double.</returns>
-    protected abstract double GetPageRightScrollAmount();
 
     /// <summary>Coerces the horizontal offset when the viewport reaches the extent.</summary>
     /// <param name="availableSize">The available size.</param>

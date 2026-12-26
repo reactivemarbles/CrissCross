@@ -16,7 +16,7 @@ namespace CrissCross.WinUI.UI.Controls;
 /// <summary>Base class for panels that create elements only for the items near the visible area.</summary>
 /// <remarks>The panel scrolls with the nearest <see cref="ScrollViewer"/> around it.</remarks>
 [DebuggerDisplay("VirtualizingPanelBase: {ScrollOwner}")]
-public abstract class VirtualizingPanelBase : ItemsRepeater
+public abstract partial class VirtualizingPanelBase : ItemsRepeater
 {
     /// <summary>Property for <see cref="ScrollLineDelta"/>.</summary>
     public static readonly DependencyProperty ScrollLineDeltaProperty = DependencyProperty.Register(
@@ -128,34 +128,6 @@ public abstract class VirtualizingPanelBase : ItemsRepeater
     /// <summary>Gets a value indicating whether the content can scroll horizontally.</summary>
     public bool CanHorizontallyScroll => ScrollOwner is { HorizontalScrollMode: not ScrollMode.Disabled };
 
-    /// <summary>Gets or sets scroll line delta for pixel based scrolling. The default value is 16 dp.</summary>
-    public double ScrollLineDelta
-    {
-        get => (double)GetValue(ScrollLineDeltaProperty);
-        set => SetValue(ScrollLineDeltaProperty, value);
-    }
-
-    /// <summary>Gets or sets mouse wheel delta for pixel based scrolling. The default value is 48 dp.</summary>
-    public double MouseWheelDelta
-    {
-        get => (double)GetValue(MouseWheelDeltaProperty);
-        set => SetValue(MouseWheelDeltaProperty, value);
-    }
-
-    /// <summary>Gets or sets scroll line delta for item based scrolling. The default value is 1 item.</summary>
-    public int ScrollLineDeltaItem
-    {
-        get => (int)GetValue(ScrollLineDeltaItemProperty);
-        set => SetValue(ScrollLineDeltaItemProperty, value);
-    }
-
-    /// <summary>Gets or sets mouse wheel delta for item based scrolling. The default value is 3 items.</summary>
-    public int MouseWheelDeltaItem
-    {
-        get => (int)GetValue(MouseWheelDeltaItemProperty);
-        set => SetValue(MouseWheelDeltaItemProperty, value);
-    }
-
     /// <summary>Gets or sets whether the line and wheel methods scroll by pixels or by items. The default value is Item.</summary>
     public ScrollUnit ScrollUnit
     {
@@ -183,27 +155,6 @@ public abstract class VirtualizingPanelBase : ItemsRepeater
         get => (VirtualizationCacheLengthUnit)GetValue(CacheLengthUnitProperty);
         set => SetValue(CacheLengthUnitProperty, value);
     }
-
-    /// <summary>Gets width of the <see cref="Extent"/>.</summary>
-    public double ExtentWidth => Extent.Width;
-
-    /// <summary>Gets height of the <see cref="Extent"/>.</summary>
-    public double ExtentHeight => Extent.Height;
-
-    /// <summary>Gets the horizontal offset.</summary>
-    public double HorizontalOffset => Offset.X;
-
-    /// <summary>Gets the vertical offset.</summary>
-    public double VerticalOffset => Offset.Y;
-
-    /// <summary>Gets the <see cref="Viewport"/> width.</summary>
-    public double ViewportWidth => Viewport.Width;
-
-    /// <summary>Gets the <see cref="Viewport"/> height.</summary>
-    public double ViewportHeight => Viewport.Height;
-
-    /// <summary>Gets or sets the direction in which the panel scrolls when user turns the mouse wheel.</summary>
-    protected ScrollDirection MouseWheelScrollDirection { get; set; } = ScrollDirection.Vertical;
 
     /// <summary>Gets the number of items in the panel.</summary>
     protected int ItemCount { get; private set; }
@@ -259,72 +210,6 @@ public abstract class VirtualizingPanelBase : ItemsRepeater
         _ = ScrollOwner?.ChangeView(Offset.X, null, null, true);
     }
 
-    /// <summary>Scrolls up by one line.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LineUp() => ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? -ScrollLineDelta : GetLineUpScrollAmount());
-
-    /// <summary>Scrolls down by one line.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LineDown() => ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? ScrollLineDelta : GetLineDownScrollAmount());
-
-    /// <summary>Scrolls left by one line.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LineLeft() => ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? -ScrollLineDelta : GetLineLeftScrollAmount());
-
-    /// <summary>Scrolls right by one line.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void LineRight() => ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? ScrollLineDelta : GetLineRightScrollAmount());
-
-    /// <summary>Scrolls back by one notch of the mouse wheel.</summary>
-    public void MouseWheelUp()
-    {
-        if (MouseWheelScrollDirection == ScrollDirection.Vertical)
-        {
-            ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? -MouseWheelDelta : GetMouseWheelUpScrollAmount());
-            return;
-        }
-
-        MouseWheelLeft();
-    }
-
-    /// <summary>Scrolls forward by one notch of the mouse wheel.</summary>
-    public void MouseWheelDown()
-    {
-        if (MouseWheelScrollDirection == ScrollDirection.Vertical)
-        {
-            ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? MouseWheelDelta : GetMouseWheelDownScrollAmount());
-            return;
-        }
-
-        MouseWheelRight();
-    }
-
-    /// <summary>Scrolls left by one notch of the mouse wheel.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void MouseWheelLeft() =>
-        ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? -MouseWheelDelta : GetMouseWheelLeftScrollAmount());
-
-    /// <summary>Scrolls right by one notch of the mouse wheel.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void MouseWheelRight() =>
-        ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? MouseWheelDelta : GetMouseWheelRightScrollAmount());
-
-    /// <summary>Scrolls up by one page.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PageUp() => ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? -ViewportHeight : GetPageUpScrollAmount());
-
-    /// <summary>Scrolls down by one page.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PageDown() => ScrollVertical(ScrollUnit == ScrollUnit.Pixel ? ViewportHeight : GetPageDownScrollAmount());
-
-    /// <summary>Scrolls left by one page.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PageLeft() => ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? -ViewportWidth : GetPageLeftScrollAmount());
-
-    /// <summary>Scrolls right by one page.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void PageRight() => ScrollHorizontal(ScrollUnit == ScrollUnit.Pixel ? ViewportWidth : GetPageRightScrollAmount());
-
     /// <summary>Starts a new measure pass after an option of a panel changed.</summary>
     /// <param name="d">The panel.</param>
     /// <param name="e">The change data.</param>
@@ -371,16 +256,6 @@ public abstract class VirtualizingPanelBase : ItemsRepeater
     /// <returns>The number of pages.</returns>
     protected abstract double GetCachePages();
 
-    /// <summary>Sets vertical scroll offset by given amount.</summary>
-    /// <param name="amount">The value by which the offset is to be increased.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected void ScrollVertical(double amount) => SetVerticalOffset(VerticalOffset + amount);
-
-    /// <summary>Sets horizontal scroll offset by given amount.</summary>
-    /// <param name="amount">The value by which the offset is to be increased.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected void ScrollHorizontal(double amount) => SetHorizontalOffset(HorizontalOffset + amount);
-
     /// <summary>Calculates the extent that would be needed to show all items.</summary>
     /// <param name="availableSize">The space for the panel.</param>
     /// <returns>The size of all items together.</returns>
@@ -390,54 +265,6 @@ public abstract class VirtualizingPanelBase : ItemsRepeater
     /// <param name="realizationRect">The visible area together with the cache.</param>
     /// <returns>The first and last item.</returns>
     protected abstract ItemRange UpdateItemRange(Rect realizationRect);
-
-    /// <summary>Gets line up scroll amount.</summary>
-    /// <returns>A negative distance.</returns>
-    protected abstract double GetLineUpScrollAmount();
-
-    /// <summary>Gets line down scroll amount.</summary>
-    /// <returns>A positive distance.</returns>
-    protected abstract double GetLineDownScrollAmount();
-
-    /// <summary>Gets line left scroll amount.</summary>
-    /// <returns>A negative distance.</returns>
-    protected abstract double GetLineLeftScrollAmount();
-
-    /// <summary>Gets line right scroll amount.</summary>
-    /// <returns>A positive distance.</returns>
-    protected abstract double GetLineRightScrollAmount();
-
-    /// <summary>Gets mouse wheel up scroll amount.</summary>
-    /// <returns>A negative distance.</returns>
-    protected abstract double GetMouseWheelUpScrollAmount();
-
-    /// <summary>Gets mouse wheel down scroll amount.</summary>
-    /// <returns>A positive distance.</returns>
-    protected abstract double GetMouseWheelDownScrollAmount();
-
-    /// <summary>Gets mouse wheel left scroll amount.</summary>
-    /// <returns>A negative distance.</returns>
-    protected abstract double GetMouseWheelLeftScrollAmount();
-
-    /// <summary>Gets mouse wheel right scroll amount.</summary>
-    /// <returns>A positive distance.</returns>
-    protected abstract double GetMouseWheelRightScrollAmount();
-
-    /// <summary>Gets page up scroll amount.</summary>
-    /// <returns>A negative distance.</returns>
-    protected abstract double GetPageUpScrollAmount();
-
-    /// <summary>Gets page down scroll amount.</summary>
-    /// <returns>A positive distance.</returns>
-    protected abstract double GetPageDownScrollAmount();
-
-    /// <summary>Gets page left scroll amount.</summary>
-    /// <returns>A negative distance.</returns>
-    protected abstract double GetPageLeftScrollAmount();
-
-    /// <summary>Gets page right scroll amount.</summary>
-    /// <returns>A positive distance.</returns>
-    protected abstract double GetPageRightScrollAmount();
 
     /// <summary>Realizes and measures the items near the visible area.</summary>
     /// <param name="context">Supplies the items.</param>

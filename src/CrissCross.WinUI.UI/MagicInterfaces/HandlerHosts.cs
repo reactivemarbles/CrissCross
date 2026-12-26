@@ -33,13 +33,17 @@ internal static class HandlerHosts
 
         // A window without a name is found by the name of the listener in it.
         var key = window is ICanShowMessages ? window : host;
-        if (!handlers.Set(key, handler) || window is null)
+        if (!handlers.Set(key, handler))
         {
             return;
         }
 
-        // A handler of Closed can still keep the window open.
-        window.AppWindow.Destroying += (_, _) => handlers.Remove(key);
+        var frame = window?.AppWindow ?? (host is UIElement element ? WindowLocator.GetAppWindow(element) : null);
+        if (frame is not null)
+        {
+            // A handler of Closed can still keep the window open.
+            frame.Destroying += (_, _) => handlers.Remove(key);
+        }
     }
 
     /// <summary>Checks whether a window, or the listener in it, has the name in a message request.</summary>

@@ -2,10 +2,14 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
-#if REACTIVELIST_REACTIVE
+#if CRISSCROSS_WINUI && REACTIVELIST_REACTIVE
 namespace CrissCross.Reactive.WinUI.UI;
-#else
+#elif CRISSCROSS_WINUI
 namespace CrissCross.WinUI.UI;
+#elif REACTIVELIST_REACTIVE
+namespace CrissCross.Reactive.WPF.UI;
+#else
+namespace CrissCross.WPF.UI;
 #endif
 
 /// <summary>Provides scale-aware comparisons for floating-point values.</summary>

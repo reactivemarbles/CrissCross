@@ -15,28 +15,6 @@ namespace CrissCross.WPF.UI.Controls;
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class CommonButtonBase : System.Windows.Controls.Button
 {
-    /// <summary>Property for <see cref="FocusBorderThickness"/>.</summary>
-    public static readonly DependencyProperty FocusBorderThicknessProperty = DependencyProperty.Register(
-        nameof(FocusBorderThickness),
-        typeof(Thickness),
-        typeof(CommonButtonBase),
-        new(new Thickness(2.0)));
-
-    /// <summary>Property for <see cref="FocusBrush"/>.</summary>
-    public static readonly DependencyProperty FocusBrushProperty = DependencyProperty.Register(
-        nameof(FocusBrush),
-        typeof(Brush),
-        typeof(CommonButtonBase),
-        new(Brushes.Orange));
-
-    /// <summary>Property for <see cref="MinorBorderBrush1"/>.</summary>
-    public static readonly DependencyProperty MinorBorderBrush1Property = DependencyProperty.Register(
-        nameof(MinorBorderBrush1),
-        typeof(Brush),
-        typeof(CommonButtonBase),
-        new(
-            new LinearGradientBrush(SystemColors.ControlDarkDarkColor, SystemColors.ControlDarkDarkColor, 45)));
-
     /// <summary>The border thickness used while the pointer hovers over the button.</summary>
     private const double HoverIndicatorBorderSize = 2D;
 
@@ -103,29 +81,16 @@ public partial class CommonButtonBase : System.Windows.Controls.Button
     /// <returns>False for the style property. For other properties, the base class decides.</returns>
     protected override bool ShouldSerializeProperty(DependencyProperty dp) => dp != StyleProperty && base.ShouldSerializeProperty(dp);
 
+    /// <summary>Creates the property registrations with WPF brush defaults.</summary>
+    /// <returns>The appearance properties owned by this button type.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ButtonAppearanceProperties CreateAppearanceProperties() => ButtonAppearanceProperties.CreateWithSystemBrushes(typeof(CommonButtonBase));
+
     /// <summary>Dims the button through its template border when it is disabled. Clears the dimming when enabled.</summary>
     /// <param name="sender">The button that raised the event.</param>
     /// <param name="e">The property change. The handler reads the enabled state from the button.</param>
-    private void CommonButtonBase_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
-    {
-        _ = sender;
-        _ = e;
-        var border = UserHintBorder();
-
-        if (border is null)
-        {
-            return;
-        }
-
-        if (IsEnabled)
-        {
-            border.Background = null;
-        }
-        else
-        {
-            border.Background = new SolidColorBrush(Color.FromArgb(0x55, 0, 0, 0));
-        }
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void CommonButtonBase_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e) => ButtonOutline.UpdateEnabled(this);
 
     /// <summary>Clears the template outline when the button loads.</summary>
     /// <param name="sender">The button that loaded.</param>
@@ -135,44 +100,6 @@ public partial class CommonButtonBase : System.Windows.Controls.Button
 
     /// <summary>Applies the outline for the given state if the template contains a hint border.</summary>
     /// <param name="size">Pass 0 to clear the outline, 1 for the focus outline, or another value for the hover outline.</param>
-    private void SetIndicatorBorderSize(double size)
-    {
-        var border = UserHintBorder();
-
-        if (border is null)
-        {
-            return;
-        }
-
-        if (size == 0)
-        {
-            border.BorderThickness = new(0);
-            return;
-        }
-
-        if (!DoubleComparison.AreClose(size, 1D))
-        {
-            border.BorderThickness = FocusBorderThickness;
-            return;
-        }
-
-        border.BorderThickness = GetFocusedBorderThickness();
-        if (GetType() != typeof(BezelButton))
-        {
-            return;
-        }
-
-        border.Margin = DoubleComparison.AreClose(border.BorderThickness.Left, 1D) ? new(1) : new(0);
-    }
-
-    /// <summary>Calculates the focus outline from the configured border thickness.</summary>
-    /// <returns>On each edge, the configured thickness minus 2 if it exceeds 2; otherwise, 1.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private Thickness GetFocusedBorderThickness() => ButtonBorderGeometry.GetFocusThickness(FocusBorderThickness);
-
-    /// <summary>Finds the template border that shows the outline and disabled shading.</summary>
-    /// <returns>The named border, or null if the template has no matching border.</returns>
-    private System.Windows.Controls.Border? UserHintBorder() => Template is null
-        ? null
-        : Template.FindName("PART_UserHintBorder", this) as System.Windows.Controls.Border;
+    private void SetIndicatorBorderSize(double size) => ButtonOutline.Update(this, size, FocusBorderThickness, GetType() == typeof(BezelButton));
 }

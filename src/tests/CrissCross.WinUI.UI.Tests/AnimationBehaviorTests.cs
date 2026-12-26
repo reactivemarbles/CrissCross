@@ -4,10 +4,12 @@
 
 #if REACTIVE_SHIM
 using CrissCross.Reactive.WinUI.UI.Controls;
+using CrissCross.Reactive.WinUI.UI.Controls.Decoding;
 
 namespace CrissCross.Reactive.WinUI.UI.Tests;
 #else
 using CrissCross.WinUI.UI.Controls;
+using CrissCross.WinUI.UI.Controls.Decoding;
 
 namespace CrissCross.WinUI.UI.Tests;
 #endif
@@ -119,5 +121,129 @@ public sealed class AnimationBehaviorTests
             });
         });
         await Assert.That(errorKind).IsEqualTo(AnimationErrorKind.Loading);
+    }
+
+    /// <summary>Automatic playback forwards start and completion events to the image and its parent.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task AutoStart_ForwardsPlaybackEvents()
+    {
+        var completedInParent = 0;
+        await WinUiThread.Run(async () =>
+        {
+            await using var stream = new GifBuilder(".").Control(GifFrameDisposalMethod.None, 1).Frame("0").ToStream();
+            var image = new Microsoft.UI.Xaml.Controls.Image();
+            var panel = new Microsoft.UI.Xaml.Controls.Grid();
+            panel.Children.Add(image);
+            var starts = 0;
+            var parentStarts = 0;
+            var completions = 0;
+            var finished = new TaskCompletionSource<AnimationCompletedEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
+            AnimationBehavior.AddAnimationStartedHandler(image, (_, _) => starts++);
+            AnimationBehavior.AddAnimationStartedHandler(panel, (_, _) => parentStarts++);
+            AnimationBehavior.AddAnimationCompletedHandler(image, (sender, args) =>
+            {
+                completions++;
+                _ = finished.TrySetResult(args);
+            });
+            AnimationBehavior.SetSourceStream(image, stream);
+
+            await TestWindow.Show(panel, async () =>
+            {
+                var args = await finished.Task.WaitAsync(TimeSpan.FromSeconds(LoadTimeoutSeconds));
+                await Assert.That(args.Source).IsSameReferenceAs(image);
+                await Assert.That(starts).IsEqualTo(1);
+                completedInParent = parentStarts;
+                await Assert.That(completions).IsEqualTo(1);
+                await Assert.That(AnimationBehavior.GetAnimator(image)!.IsComplete).IsTrue();
+                AnimationBehavior.SetSourceStream(image, null);
+            });
+        });
+
+        await Assert.That(completedInParent).IsEqualTo(1);
+    }
+
+    /// <summary>Removing playback handlers prevents them from receiving later events.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task RemovePlaybackHandlers_StopsNotifications()
+    {
+        var observedCalls = -1;
+        await WinUiThread.Run(async () =>
+        {
+            await using var stream = new GifBuilder(".").Control(GifFrameDisposalMethod.None, 1).Frame("0").ToStream();
+            var image = new Microsoft.UI.Xaml.Controls.Image();
+            var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var calls = 0;
+            AnimationStartedEventHandler started = (_, _) => calls++;
+            AnimationCompletedEventHandler completed = (_, _) => calls++;
+            AnimationBehavior.AddAnimationStartedHandler(image, started);
+            AnimationBehavior.AddAnimationCompletedHandler(image, completed);
+            AnimationBehavior.RemoveAnimationStartedHandler(image, started);
+            AnimationBehavior.RemoveAnimationCompletedHandler(image, completed);
+            AnimationBehavior.AddLoadedHandler(image, (_, _) => _ = loaded.TrySetResult());
+            AnimationBehavior.SetAutoStart(image, false);
+            AnimationBehavior.SetSourceStream(image, stream);
+
+            await TestWindow.Show(image, async () =>
+            {
+                await loaded.Task.WaitAsync(TimeSpan.FromSeconds(LoadTimeoutSeconds));
+                var animator = AnimationBehavior.GetAnimator(image)!;
+                await animator.ShowFirstFrameAsync();
+                var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                animator.AnimationCompleted += (_, _) => _ = finished.TrySetResult();
+                animator.Play();
+                await finished.Task.WaitAsync(TimeSpan.FromSeconds(LoadTimeoutSeconds));
+                observedCalls = calls;
+                AnimationBehavior.SetSourceStream(image, null);
+            });
+        });
+
+        await Assert.That(observedCalls).IsEqualTo(0);
+    }
+
+    /// <summary>Playback settings can be changed after an animator is attached.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task PlaybackSettings_UpdateAttachedAnimator()
+    {
+        const int DurationMilliseconds = 100;
+        const double RepeatCount = 2D;
+        const double SpeedRatio = 2D;
+        var completed = false;
+        await WinUiThread.Run(async () =>
+        {
+            await using var stream = new GifBuilder(".").Control(GifFrameDisposalMethod.None, 1).Frame("0").ToStream();
+            var image = new Microsoft.UI.Xaml.Controls.Image();
+            var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            AnimationBehavior.AddLoadedHandler(image, (_, _) => _ = loaded.TrySetResult());
+            AnimationBehavior.SetAutoStart(image, false);
+            AnimationBehavior.SetSourceStream(image, stream);
+
+            await TestWindow.Show(image, async () =>
+            {
+                await loaded.Task.WaitAsync(TimeSpan.FromSeconds(LoadTimeoutSeconds));
+                var animator = AnimationBehavior.GetAnimator(image)!;
+                await animator.ShowFirstFrameAsync();
+                var duration = new Microsoft.UI.Xaml.Duration(TimeSpan.FromMilliseconds(DurationMilliseconds));
+                var repeat = new Microsoft.UI.Xaml.Media.Animation.RepeatBehavior(RepeatCount);
+                AnimationBehavior.SetAnimationDuration(image, duration);
+                AnimationBehavior.SetAnimationSpeedRatio(image, SpeedRatio);
+                AnimationBehavior.SetRepeatBehavior(image, repeat);
+
+                await Assert.That(AnimationBehavior.GetAnimationDuration(image)).IsEqualTo(duration);
+                await Assert.That(AnimationBehavior.GetAnimationSpeedRatio(image)).IsEqualTo(SpeedRatio);
+                await Assert.That(AnimationBehavior.GetRepeatBehavior(image)).IsEqualTo(repeat);
+                await Assert.That(animator.IsPaused).IsTrue();
+                var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                animator.AnimationCompleted += (_, _) => _ = finished.TrySetResult();
+                animator.Play();
+                await finished.Task.WaitAsync(TimeSpan.FromSeconds(LoadTimeoutSeconds));
+                completed = animator.IsComplete;
+                AnimationBehavior.SetSourceStream(image, null);
+            });
+        });
+
+        await Assert.That(completed).IsTrue();
     }
 }

@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
 
 #if REACTIVE_SHIM
@@ -26,7 +27,7 @@ namespace CrissCross.WinUI.UI.Tests;
 #endif
 
 /// <summary>Checks the WinUI elements produced for BBCode.</summary>
-public sealed class BbCodeRendererTests
+public sealed partial class BbCodeRendererTests
 {
     /// <summary>The DefaultSeparatorWidth test value.</summary>
     private const double DefaultSeparatorWidth = 240D;
@@ -65,6 +66,60 @@ public sealed class BbCodeRendererTests
             observation = styled.FontFamily.Source;
         });
         await Assert.That(observation).IsEqualTo("Consolas");
+    }
+
+    /// <summary>Formatting aliases and typography tags produce the corresponding inline styles.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Render_FormatsAliasesAndTypography()
+    {
+        var inlineCount = 0;
+        await WinUiThread.Run(async () =>
+        {
+            var span = Render(
+                "[strong]bold[/strong][em]italic[/em][ins]under[/ins][del]strike[/del][sup]up[/sup][sub]down[/sub]"
+                + "[color=blue]blue[/color][font=Consolas]fixed[/font][size=20]large[/size]");
+            await Assert.That(((Span)span.Inlines[0]).FontWeight).IsEqualTo(FontWeights.Bold);
+            await Assert.That(((Span)span.Inlines[1]).FontStyle).IsEqualTo(Windows.UI.Text.FontStyle.Italic);
+            await Assert.That(((Span)span.Inlines[2]).TextDecorations).IsEqualTo(Windows.UI.Text.TextDecorations.Underline);
+            await Assert.That(((Span)span.Inlines[3]).TextDecorations).IsEqualTo(Windows.UI.Text.TextDecorations.Strikethrough);
+            await Assert.That(Typography.GetVariants((Span)span.Inlines[4])).IsEqualTo(FontVariants.Superscript);
+            await Assert.That(Typography.GetVariants((Span)span.Inlines[5])).IsEqualTo(FontVariants.Subscript);
+            await Assert.That(((SolidColorBrush)((Span)span.Inlines[6]).Foreground).Color).IsEqualTo(Microsoft.UI.Colors.Blue);
+            await Assert.That(((Span)span.Inlines[7]).FontFamily.Source).IsEqualTo("Consolas");
+            await Assert.That(((Span)span.Inlines[8]).FontSize).IsEqualTo(StyledFontSize);
+            inlineCount = span.Inlines.Count;
+        });
+
+        const int ExpectedInlineCount = 9;
+        await Assert.That(inlineCount).IsEqualTo(ExpectedInlineCount);
+    }
+
+    /// <summary>Images retain their dimensions and caption, while disallowed sources do not load.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Render_ImagesExposeAllowedSourcesAndCaptions()
+    {
+        const double ImageWidth = 30D;
+        const double ImageHeight = 20D;
+        bool unavailableSource = default;
+        await WinUiThread.Run(async () =>
+        {
+            var span = Render("[img src=ms-appx:///Assets/example.png alt=Cat width=30 height=20][/img][img]file:///c:/private.png[/img]");
+            var valid = (Microsoft.UI.Xaml.Controls.StackPanel)((InlineUIContainer)span.Inlines[0]).Child;
+            var image = (Microsoft.UI.Xaml.Controls.Image)valid.Children[0];
+            var invalid = (Microsoft.UI.Xaml.Controls.StackPanel)((InlineUIContainer)span.Inlines[1]).Child;
+            var unavailable = (Microsoft.UI.Xaml.Controls.Image)invalid.Children[0];
+            await Assert.That(((BitmapImage)image.Source).UriSource.AbsoluteUri).IsEqualTo("ms-appx:///Assets/example.png");
+            await Assert.That(image.Width).IsEqualTo(ImageWidth);
+            await Assert.That(image.Height).IsEqualTo(ImageHeight);
+            await Assert.That(AutomationProperties.GetName(image)).IsEqualTo("Cat");
+            await Assert.That(((Microsoft.UI.Xaml.Controls.TextBlock)valid.Children[1]).Text).IsEqualTo("Cat");
+            await Assert.That(invalid.Children.Count).IsEqualTo(1);
+            unavailableSource = unavailable.Source is null;
+        });
+
+        await Assert.That(unavailableSource).IsTrue();
     }
 
     /// <summary>Lists and tables lay out markers and cells in their corresponding rows.</summary>
@@ -185,6 +240,49 @@ public sealed class BbCodeRendererTests
             observation = ((InlineUIContainer)span.Inlines[2]).Child is Microsoft.UI.Xaml.Controls.HyperlinkButton;
         });
         await Assert.That(observation).IsTrue();
+    }
+
+    /// <summary>Nested links remain styled text inside the outer link and empty links show their address.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Render_NestedAndEmptyLinksKeepTheirContent()
+    {
+        string? emptyLinkText = null;
+        await WinUiThread.Run(async () =>
+        {
+            var span = Render("[url=https://example.com]outer [url=https://example.org]inner[/url][/url][url=https://example.net][/url]");
+            var outer = (Hyperlink)span.Inlines[0];
+            var inner = (Span)outer.Inlines[1];
+            var empty = (Hyperlink)span.Inlines[1];
+            await Assert.That(((Run)outer.Inlines[0]).Text).IsEqualTo("outer ");
+            await Assert.That(((Run)inner.Inlines[0]).Text).IsEqualTo("inner");
+            emptyLinkText = ((Run)empty.Inlines[0]).Text;
+        });
+
+        await Assert.That(emptyLinkText).IsEqualTo("https://example.net");
+    }
+
+    /// <summary>Changing BBCode and plain text replaces the control's visible inline content.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task BBCodeBlock_ReplacesRenderedContentWhenTextChanges()
+    {
+        var inlineCount = -1;
+        await WinUiThread.Run(async () =>
+        {
+            BBCodeBlock block = new() { BBCode = "[b]first[/b]" };
+            var first = (Span)block.Inlines[0];
+            await Assert.That(((Run)((Span)first.Inlines[0]).Inlines[0]).Text).IsEqualTo("first");
+            block.BBCode = "[i]second[/i]";
+            var second = (Span)block.Inlines[0];
+            await Assert.That(((Run)((Span)second.Inlines[0]).Inlines[0]).Text).IsEqualTo("second");
+            block.Text = "plain";
+            await Assert.That(((Run)block.Inlines[0]).Text).IsEqualTo("plain");
+            block.BBCode = string.Empty;
+            inlineCount = block.Inlines.Count;
+        });
+
+        await Assert.That(inlineCount).IsEqualTo(0);
     }
 
     /// <summary>External navigation can be disabled or handled by the control's caller.</summary>

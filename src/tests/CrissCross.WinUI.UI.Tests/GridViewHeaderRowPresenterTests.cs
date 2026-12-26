@@ -44,6 +44,47 @@ public sealed class GridViewHeaderRowPresenterTests
     /// <summary>The HorizontalOffset test value.</summary>
     private const double HorizontalOffset = 30D;
 
+    /// <summary>Explicit header controls retain their content when common settings rebuild the cells.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task ExplicitHeadersSurviveSettingsChangesAndViewReplacement()
+    {
+        var retainedContent = false;
+        await WinUiThread.Run(async () =>
+        {
+            var content = new Microsoft.UI.Xaml.Controls.TextBlock { Text = "Explicit header" };
+            var header = new GridViewColumnHeader { Content = content };
+            var style = new Style { TargetType = typeof(GridViewColumnHeader) };
+            var flyout = new MenuFlyout();
+            var view = new GridView { ColumnHeaderContainerStyle = style, ColumnHeaderContextMenu = flyout, ColumnHeaderToolTip = "Shared help" };
+            view.Columns.Add(new GridViewColumn { Header = header, Width = FirstColumnWidth });
+            view.Columns.Add(new GridViewColumn { Header = "Generated", Width = SecondColumnWidth, HeaderContainerStyle = style });
+            var presenter = new GridViewHeaderRowPresenter { View = view, Height = HeaderHeight };
+            await TestWindow.Show(presenter, async () =>
+            {
+                await Assert.That(presenter.Children[0]).IsSameReferenceAs(header);
+                await Assert.That(header.ContextFlyout).IsSameReferenceAs(flyout);
+                await Assert.That(header.ManipulationMode).IsEqualTo(ManipulationModes.TranslateX);
+                var generated = await Assert.That(presenter.Children[1]).IsTypeOf<GridViewColumnHeader>() ?? throw new InvalidOperationException(MissingTemplateElement);
+                await Assert.That(generated.Style).IsSameReferenceAs(style);
+                var padding = await Assert.That(presenter.Children[2]).IsTypeOf<GridViewColumnHeader>() ?? throw new InvalidOperationException(MissingTemplateElement);
+                await Assert.That(padding.Style).IsSameReferenceAs(style);
+                view.ColumnHeaderContainerStyle = null;
+                view.ColumnHeaderToolTip = "Updated help";
+                presenter.UpdateLayout();
+                await Assert.That(ToolTipService.GetToolTip(header)).IsEqualTo("Updated help");
+                await Assert.That(header.Content).IsSameReferenceAs(content);
+                presenter.View = new();
+                presenter.UpdateLayout();
+                await Assert.That(presenter.Children.Count).IsEqualTo(EmptyChildCount);
+                await Assert.That(generated.Content).IsNull();
+                await Assert.That(header.Column).IsNull();
+                retainedContent = ReferenceEquals(header.Content, content);
+            });
+        });
+        await Assert.That(retainedContent).IsTrue();
+    }
+
     /// <summary>Headers follow columns and changes to their common settings.</summary>
     /// <returns>The completion of the test.</returns>
     [Test]

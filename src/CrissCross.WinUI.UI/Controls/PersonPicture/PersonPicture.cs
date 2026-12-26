@@ -123,7 +123,7 @@ public partial class PersonPicture : Control, IDisposable
         _m_contactIcon = GetTemplateChild("ContactIcon") as FrameworkElement;
         _m_peopleIcon = GetTemplateChild("PeopleIcon") as FrameworkElement;
         _m_badgeNumberTextBlock = GetTemplateChild("BadgeNumberTextBlock") as Microsoft.UI.Xaml.Controls.TextBlock;
-        _m_badgeGlyphIcon = GetTemplateChild("BadgeGlyphIcon") as FontIcon;
+        _m_badgeGlyphIcon = GetTemplateChild("BadgeGlyphIcon") as Microsoft.UI.Xaml.Controls.FontIcon;
         _m_badgingEllipse = GetTemplateChild("BadgingEllipse") as Ellipse;
         _m_badgingBackgroundEllipse = GetTemplateChild("BadgingBackgroundEllipse") as Ellipse;
 

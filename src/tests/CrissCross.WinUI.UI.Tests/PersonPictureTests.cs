@@ -95,4 +95,71 @@ public sealed class PersonPictureTests
 
         await Assert.That(result).IsNull();
     }
+
+    /// <summary>The badge selects an image, then a number, then a glyph as higher-priority values are cleared.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Badge_UsesImageThenNumberThenGlyph()
+    {
+        const int badgeCount = 7;
+        const int cappedCount = 100;
+        await WinUiThread.Run(async () =>
+        {
+            using var picture = new PersonPicture();
+            await TestWindow.Show(picture, async () =>
+            {
+                var number = TestWindow.Find<Microsoft.UI.Xaml.Controls.TextBlock>(picture, "BadgeNumberTextBlock")!;
+                var glyph = TestWindow.Find<Microsoft.UI.Xaml.Controls.FontIcon>(picture, "BadgeGlyphIcon")!;
+                var ellipse = TestWindow.Find<Microsoft.UI.Xaml.Shapes.Ellipse>(picture, "BadgingEllipse")!;
+
+                picture.BadgeGlyph = "!";
+                await Assert.That(glyph.Glyph).IsEqualTo("!");
+                await Assert.That(number.Text).IsEqualTo(string.Empty);
+
+                picture.BadgeNumber = badgeCount;
+                await Assert.That(number.Text).IsEqualTo("7");
+                await Assert.That(glyph.Glyph).IsEqualTo(string.Empty);
+
+                picture.BadgeNumber = cappedCount;
+                await Assert.That(number.Text).IsEqualTo("99+");
+
+                var image = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage();
+                picture.BadgeImageSource = image;
+                await Assert.That((ellipse.Fill as Microsoft.UI.Xaml.Media.ImageBrush)?.ImageSource).IsSameReferenceAs(image);
+                await Assert.That(number.Text).IsEqualTo(string.Empty);
+                await Assert.That(glyph.Glyph).IsEqualTo(string.Empty);
+
+                picture.BadgeImageSource = null;
+                await Assert.That(number.Text).IsEqualTo("99+");
+                picture.BadgeNumber = 0;
+                await Assert.That(number.Text).IsEqualTo(string.Empty);
+                await Assert.That(glyph.Glyph).IsEqualTo("!");
+
+                picture.BadgeGlyph = string.Empty;
+                await Assert.That(glyph.Glyph).IsEqualTo(string.Empty);
+            });
+        });
+    }
+
+    /// <summary>A negative badge number hides the badge text instead of displaying a negative count.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task BadgeNumber_NegativeClearsTheNumberAndGlyph()
+    {
+        const int initialCount = 5;
+        await WinUiThread.Run(async () =>
+        {
+            using var picture = new PersonPicture { BadgeNumber = initialCount };
+            await TestWindow.Show(picture, async () =>
+            {
+                var number = TestWindow.Find<Microsoft.UI.Xaml.Controls.TextBlock>(picture, "BadgeNumberTextBlock")!;
+                var glyph = TestWindow.Find<Microsoft.UI.Xaml.Controls.FontIcon>(picture, "BadgeGlyphIcon")!;
+                await Assert.That(number.Text).IsEqualTo("5");
+
+                picture.BadgeNumber = -1;
+                await Assert.That(number.Text).IsEqualTo(string.Empty);
+                await Assert.That(glyph.Glyph).IsEqualTo(string.Empty);
+            });
+        });
+    }
 }

@@ -161,15 +161,8 @@ internal static partial class DateTimeHelper
     /// <returns>The day text, or an empty string for a missing date.</returns>
     internal static string ToDayString(DateTime? date, CultureInfo culture)
     {
-        var result = string.Empty;
         var format = GetDateFormat(culture);
-
-        if (date.HasValue && format is not null)
-        {
-            result = date.Value.Day.ToString(format);
-        }
-
-        return result;
+        return date is { } value ? value.Day.ToString(format) : string.Empty;
     }
 
     /// <summary>Formats a date using the chosen culture's Gregorian year and month pattern.</summary>
@@ -178,15 +171,8 @@ internal static partial class DateTimeHelper
     /// <returns>The year and month text, or an empty string for a missing date.</returns>
     internal static string ToYearMonthPatternString(DateTime? date, CultureInfo culture)
     {
-        var result = string.Empty;
         var format = GetDateFormat(culture);
-
-        if (date.HasValue && format is not null)
-        {
-            result = date.Value.ToString(format.YearMonthPattern, format);
-        }
-
-        return result;
+        return date is { } value ? value.ToString(format.YearMonthPattern, format) : string.Empty;
     }
 
     /// <summary>Formats the Gregorian year as a number.</summary>
@@ -195,37 +181,18 @@ internal static partial class DateTimeHelper
     /// <returns>The year text, or an empty string for a missing date.</returns>
     internal static string ToYearString(DateTime? date, CultureInfo culture)
     {
-        var result = string.Empty;
         var format = GetDateFormat(culture);
-
-        if (date.HasValue && format is not null)
-        {
-            result = date.Value.Year.ToString(format);
-        }
-
-        return result;
+        return date is { } value ? value.Year.ToString(format) : string.Empty;
     }
 
     /// <summary>Finds the abbreviated Gregorian month name for a date.</summary>
     /// <param name="date">The date that supplies the month.</param>
     /// <param name="culture">The culture used to choose the month names.</param>
-    /// <returns>The abbreviated month, or an empty string when no date or month name is available.</returns>
+    /// <returns>The abbreviated month, or an empty string when no date is available.</returns>
     internal static string ToAbbreviatedMonthString(DateTime? date, CultureInfo culture)
     {
-        var result = string.Empty;
         var format = GetDateFormat(culture);
-
-        if (date.HasValue && format is not null)
-        {
-            var monthNames = format.AbbreviatedMonthNames;
-
-            if (monthNames?.Length > 0)
-            {
-                result = monthNames[(date.Value.Month - MonthIndexOffset) % monthNames.Length];
-            }
-        }
-
-        return result;
+        return date is { } value ? format.AbbreviatedMonthNames[value.Month - MonthIndexOffset] : string.Empty;
     }
 
     /// <summary>Formats a date with the culture's long Gregorian date pattern.</summary>
@@ -234,14 +201,7 @@ internal static partial class DateTimeHelper
     /// <returns>The formatted date, or an empty string for a missing date.</returns>
     internal static string ToLongDateString(DateTime? date, CultureInfo culture)
     {
-        var result = string.Empty;
         var format = GetDateFormat(culture);
-
-        if (date.HasValue && format is not null)
-        {
-            result = date.Value.ToString(format.LongDatePattern, format);
-        }
-
-        return result;
+        return date is { } value ? value.ToString(format.LongDatePattern, format) : string.Empty;
     }
 }

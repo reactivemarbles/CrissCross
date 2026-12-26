@@ -28,6 +28,9 @@ public sealed class BreadcrumbBarTests
     /// <summary>The ButtonPart test value.</summary>
     private const string ButtonPart = "PART_Button";
 
+    /// <summary>The number of clicks raised by the direct-parameter test.</summary>
+    private const int DirectParameterClickCount = 2;
+
     /// <summary>An arrow separates the items.</summary>
     /// <returns>The completion of the test.</returns>
     [Test]
@@ -115,6 +118,74 @@ public sealed class BreadcrumbBarTests
 
         await Assert.That(connected).IsTrue();
         await Assert.That(string.Join('|', calls)).IsEqualTo(expected);
+    }
+
+    /// <summary>Direct item parameters raise the click with their index, including -1 for an item outside the bar.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task TemplateButtonCommand_WithDataItem_ReportsItemAndIndex()
+    {
+        var calls = new List<(object Item, int Index)>();
+        await WinUiThread.Run(() =>
+        {
+            var bar = new BreadcrumbBar();
+            bar.Items.Add(FirstItem);
+            bar.ItemClicked += (_, args) => calls.Add((args.Item, args.Index));
+
+            var command = (ICommand)bar.TemplateButtonCommand;
+            command.Execute(FirstItem);
+            command.Execute(SecondItem);
+            return Task.CompletedTask;
+        });
+
+        await Assert.That(calls.Count).IsEqualTo(DirectParameterClickCount);
+        await Assert.That(calls[0].Item).IsEqualTo(FirstItem);
+        await Assert.That(calls[0].Index).IsEqualTo(0);
+        await Assert.That(calls[1].Item).IsEqualTo(SecondItem);
+        await Assert.That(calls[1].Index).IsEqualTo(-1);
+    }
+
+    /// <summary>An explicitly null icon stays empty when the item template is applied.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Item_WithExplicitNullIcon_DoesNotCreateDefaultIcon()
+    {
+        var iconIsNull = false;
+        await WinUiThread.Run(async () =>
+        {
+            var item = new BreadcrumbBarItem { Icon = null };
+            await TestWindow.Show(item, () => iconIsNull = item.Icon is null);
+        });
+
+        await Assert.That(iconIsNull).IsTrue();
+    }
+
+    /// <summary>Removing an item disconnects its template button from the bar's command.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task RemovedItem_DisconnectsTemplateButtonCommand()
+    {
+        var connected = false;
+        var disconnected = false;
+        await WinUiThread.Run(async () =>
+        {
+            var bar = new BreadcrumbBar();
+            bar.Items.Add(FirstItem);
+            bar.Items.Add(SecondItem);
+            await TestWindow.Show(bar, async () =>
+            {
+                var item = (BreadcrumbBarItem)bar.ContainerFromIndex(0);
+                var button = TestWindow.Find<Button>(item, ButtonPart)!;
+                connected = ReferenceEquals(button.Command, bar.TemplateButtonCommand);
+
+                bar.Items.RemoveAt(0);
+                bar.UpdateLayout();
+                disconnected = await TestWindow.WaitUntil(() => button.Command is null);
+            });
+        });
+
+        await Assert.That(connected).IsTrue();
+        await Assert.That(disconnected).IsTrue();
     }
 
     /// <summary>A command that records its accepted parameter.</summary>

@@ -3,6 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
+using ControlTemplate = Microsoft.UI.Xaml.Controls.ControlTemplate;
 using Panel = Microsoft.UI.Xaml.Controls.Panel;
 
 #if REACTIVE_SHIM
@@ -165,5 +168,63 @@ public sealed class RatingControlTests
         });
 
         await Assert.That(result).IsEqualTo(expandedMaximum);
+    }
+
+    /// <summary>A template without star parts still accepts and clamps rating changes.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task TemplateWithoutStarParts_StillClampsTheRating()
+    {
+        const double initialRating = 4D;
+        const int reducedMaximum = 2;
+        await WinUiThread.Run(async () =>
+        {
+            var control = new RatingControl
+            {
+                Template = (ControlTemplate)XamlReader.Load(
+                    "<ControlTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" TargetType=\"ContentControl\"><Grid /></ControlTemplate>"),
+            };
+            await TestWindow.Show(control, async () =>
+            {
+                control.Value = initialRating;
+                await Assert.That(control.Value).IsEqualTo(initialRating);
+
+                control.MaxRating = reducedMaximum;
+                await Assert.That(control.Value).IsEqualTo((double)reducedMaximum);
+                control.HalfStarEnabled = false;
+                await Assert.That(control.Value).IsEqualTo((double)reducedMaximum);
+            });
+        });
+    }
+
+    /// <summary>Content and enabled changes select the corresponding template states.</summary>
+    /// <returns>The completion of the test.</returns>
+    [Test]
+    public async Task Template_TracksContentAndEnabledStates()
+    {
+        string? finalContentState = null;
+        await WinUiThread.Run(async () =>
+        {
+            var control = new RatingControl();
+            await TestWindow.Show(control, async () =>
+            {
+                var root = (FrameworkElement)VisualTreeHelper.GetChild(control, 0);
+                var groups = VisualStateManager.GetVisualStateGroups(root);
+                await Assert.That(groups[0].CurrentState.Name).IsEqualTo("Normal");
+                await Assert.That(groups[1].CurrentState.Name).IsEqualTo("NoContent");
+
+                control.Content = "Rated";
+                control.IsEnabled = false;
+                await Assert.That(await TestWindow.WaitUntil(() => groups[0].CurrentState.Name == "Disabled")).IsTrue();
+                await Assert.That(groups[1].CurrentState.Name).IsEqualTo("HasContent");
+
+                control.Content = null;
+                control.IsEnabled = true;
+                await Assert.That(await TestWindow.WaitUntil(() => groups[0].CurrentState.Name == "Normal")).IsTrue();
+                finalContentState = groups[1].CurrentState.Name;
+            });
+        });
+
+        await Assert.That(finalContentState).IsEqualTo("NoContent");
     }
 }

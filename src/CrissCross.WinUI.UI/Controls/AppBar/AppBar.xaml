@@ -12,40 +12,48 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ui:AppBar">
-          <Grid x:Name="BottomAppBar" Height="0" Background="{TemplateBinding Background}">
+          <Grid x:Name="AppBarVisualRoot">
             <VisualStateManager.VisualStateGroups>
               <VisualStateGroup x:Name="BarStates">
                 <VisualState x:Name="Hidden">
                   <Storyboard>
                     <DoubleAnimation
-                      EnableDependentAnimation="True"
                       Storyboard.TargetName="BottomAppBar"
-                      Storyboard.TargetProperty="Height"
-                      From="88"
-                      To="0"
+                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                      From="0"
+                      To="88"
                       Duration="0:0:0.5"
                     />
+                    <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BottomAppBar" Storyboard.TargetProperty="Visibility">
+                      <DiscreteObjectKeyFrame KeyTime="0" Value="Visible" />
+                      <DiscreteObjectKeyFrame KeyTime="0:0:0.5" Value="Collapsed" />
+                    </ObjectAnimationUsingKeyFrames>
                   </Storyboard>
                 </VisualState>
                 <VisualState x:Name="Shown">
                   <Storyboard>
                     <DoubleAnimation
-                      EnableDependentAnimation="True"
                       Storyboard.TargetName="BottomAppBar"
-                      Storyboard.TargetProperty="Height"
-                      From="0"
-                      To="88"
+                      Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                      From="88"
+                      To="0"
                       Duration="0:0:0.5"
                     >
                       <DoubleAnimation.EasingFunction>
                         <BounceEase Bounces="1" Bounciness="5" EasingMode="EaseOut" />
                       </DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
+                    <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BottomAppBar" Storyboard.TargetProperty="Visibility">
+                      <DiscreteObjectKeyFrame KeyTime="0" Value="Visible" />
+                    </ObjectAnimationUsingKeyFrames>
                   </Storyboard>
                 </VisualState>
               </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
-            <Grid MinHeight="88">
+            <Grid x:Name="BottomAppBar" Height="88" Background="{TemplateBinding Background}" Visibility="Collapsed">
+              <Grid.RenderTransform>
+                <TranslateTransform />
+              </Grid.RenderTransform>
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />

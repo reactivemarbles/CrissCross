@@ -33,7 +33,22 @@ internal static class NavigationViewActivator
     /// <returns>The created page, a placeholder in the designer, or null if no element is returned.</returns>
     /// <exception cref="InvalidCastException">The page type does not derive from <see cref="FrameworkElement"/>.</exception>
     /// <exception cref="InvalidOperationException">No public constructor can be called with the available arguments.</exception>
-    internal static FrameworkElement? CreateInstance(Type pageType, object? dataContext = null)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static FrameworkElement? CreateInstance(Type pageType, object? dataContext = null) =>
+#if CRISSCROSS_WINUI || NET472_OR_GREATER || NETCOREAPP3_0_OR_GREATER
+        CreateInstance(pageType, dataContext, ControlsServices.ControlsServiceProvider);
+#else
+        CreateInstance(pageType, dataContext, null);
+#endif
+
+    /// <summary>Creates a page using one service provider throughout constructor selection and invocation.</summary>
+    /// <param name="pageType">The type of page to instantiate.</param>
+    /// <param name="dataContext">The optional context to pass into the page.</param>
+    /// <param name="services">The provider for constructor arguments, or null when services are unavailable.</param>
+    /// <returns>The created page, a designer placeholder, or null if no element is returned.</returns>
+    /// <exception cref="InvalidCastException">The page type does not derive from <see cref="FrameworkElement"/>.</exception>
+    /// <exception cref="InvalidOperationException">No public constructor can be called with the available arguments.</exception>
+    internal static FrameworkElement? CreateInstance(Type pageType, object? dataContext, IServiceProvider? services)
     {
         if (!typeof(FrameworkElement).IsAssignableFrom(pageType))
         {
@@ -51,16 +66,12 @@ internal static class NavigationViewActivator
 
         FrameworkElement? instance;
 
-#if CRISSCROSS_WINUI || NET472_OR_GREATER || NETCOREAPP3_0_OR_GREATER
-        if (TryCreateFromServiceProvider(pageType, dataContext, out instance))
+        if (TryCreateFromServiceProvider(pageType, dataContext, services, out instance))
         {
             return instance;
         }
 
-        if (ControlsServices.ControlsServiceProvider is null && dataContext is not null)
-#else
-        if (dataContext is not null)
-#endif
+        if (services is null && dataContext is not null)
         {
             instance = InvokeElementConstructor(pageType, dataContext);
 
@@ -82,18 +93,17 @@ internal static class NavigationViewActivator
         return instance;
     }
 
-#if CRISSCROSS_WINUI || NET472_OR_GREATER || NETCOREAPP3_0_OR_GREATER
-
     /// <summary>Tries to create the page using the configured service provider.</summary>
     /// <param name="pageType">The page type.</param>
     /// <param name="dataContext">The data context.</param>
+    /// <param name="services">The provider to use when resolving constructor arguments.</param>
     /// <param name="instance">The created instance.</param>
     /// <returns><c>true</c> if an instance was created; otherwise, <c>false</c>.</returns>
     /// <exception cref="InvalidOperationException">Thrown when <c>FitBestConstructor(pageConstructors, dataContext)</c> is <see langword="null"/>.</exception>
-    private static bool TryCreateFromServiceProvider(Type pageType, object? dataContext, out FrameworkElement? instance)
+    private static bool TryCreateFromServiceProvider(Type pageType, object? dataContext, IServiceProvider? services, out FrameworkElement? instance)
     {
         instance = null;
-        if (ControlsServices.ControlsServiceProvider is null)
+        if (services is null)
         {
             return false;
         }
@@ -125,10 +135,10 @@ internal static class NavigationViewActivator
         }
 
         var selectedCtor =
-            FitBestConstructor(pageConstructors, dataContext)
+            FitBestConstructor(pageConstructors, dataContext, services)
             ?? throw new InvalidOperationException(CreateMissingConstructorMessage(pageType));
 
-        instance = InvokeElementConstructor(selectedCtor, dataContext);
+        instance = InvokeElementConstructor(selectedCtor, dataContext, services);
         SetDataContext(instance, dataContext);
         return true;
     }
@@ -144,19 +154,20 @@ internal static class NavigationViewActivator
          do not navigate initially or use Cache or Precache.
          """;
 
-    /// <summary>Uses the data context for an exact type match, then checks the shared service provider.</summary>
+    /// <summary>Uses the data context for an exact type match, then checks the service provider.</summary>
     /// <param name="parameterType">The constructor parameter's declared type.</param>
     /// <param name="dataContext">The optional context to check before the service provider.</param>
+    /// <param name="services">The provider to check after the context.</param>
     /// <returns>The matching argument, or null if no value can be resolved.</returns>
-    private static object? ResolveConstructorParameter(Type parameterType, object? dataContext) => dataContext is not null && dataContext.GetType() == parameterType
-        ? dataContext
-        : ControlsServices.ControlsServiceProvider?.GetService(parameterType);
+    private static object? ResolveConstructorParameter(Type parameterType, object? dataContext, IServiceProvider services) =>
+        dataContext is not null && dataContext.GetType() == parameterType ? dataContext : services.GetService(parameterType);
 
     /// <summary>Picks the constructor with the fewest parameters among those whose arguments can all be resolved.</summary>
     /// <param name="parameterfullCtors">The constructors to examine. Constructors without parameters are skipped.</param>
     /// <param name="dataContext">The optional value that can satisfy parameters of its exact type.</param>
+    /// <param name="services">The provider for the remaining arguments.</param>
     /// <returns>The chosen constructor, or null if none can be called.</returns>
-    private static ConstructorInfo? FitBestConstructor(ConstructorInfo[] parameterfullCtors, object? dataContext)
+    private static ConstructorInfo? FitBestConstructor(ConstructorInfo[] parameterfullCtors, object? dataContext, IServiceProvider services)
     {
         ConstructorInfo? selectedConstructor = null;
         var selectedScore = int.MaxValue;
@@ -167,7 +178,7 @@ internal static class NavigationViewActivator
             var fullyResolved = true;
             foreach (var parameter in parameters)
             {
-                if (ResolveConstructorParameter(parameter.ParameterType, dataContext) is not null)
+                if (ResolveConstructorParameter(parameter.ParameterType, dataContext, services) is not null)
                 {
                     continue;
                 }
@@ -191,19 +202,19 @@ internal static class NavigationViewActivator
     /// <summary>Resolves the selected constructor's arguments and invokes it.</summary>
     /// <param name="ctor">The constructor with parameters that can be supplied.</param>
     /// <param name="dataContext">The optional value that can satisfy parameters of its exact type.</param>
+    /// <param name="services">The provider for the remaining arguments.</param>
     /// <returns>The created element, or null if the result is not a framework element.</returns>
-    private static FrameworkElement? InvokeElementConstructor(ConstructorInfo ctor, object? dataContext)
+    private static FrameworkElement? InvokeElementConstructor(ConstructorInfo ctor, object? dataContext, IServiceProvider services)
     {
         var parameters = ctor.GetParameters();
         var arguments = new object?[parameters.Length];
         for (var index = 0; index < parameters.Length; index++)
         {
-            arguments[index] = ResolveConstructorParameter(parameters[index].ParameterType, dataContext);
+            arguments[index] = ResolveConstructorParameter(parameters[index].ParameterType, dataContext, services);
         }
 
         return ctor.Invoke(arguments) as FrameworkElement;
     }
-#endif
 
     /// <summary>Tries to construct a page using a single argument of the context's exact runtime type.</summary>
     /// <param name="pageType">The page type to inspect for a public constructor.</param>

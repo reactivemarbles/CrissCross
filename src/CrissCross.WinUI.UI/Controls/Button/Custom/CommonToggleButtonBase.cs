@@ -15,27 +15,6 @@ namespace CrissCross.WinUI.UI.Controls;
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public partial class CommonToggleButtonBase : Microsoft.UI.Xaml.Controls.Primitives.ToggleButton
 {
-    /// <summary>Property for <see cref="FocusBorderThickness"/>.</summary>
-    public static readonly DependencyProperty FocusBorderThicknessProperty = DependencyProperty.Register(
-        nameof(FocusBorderThickness),
-        typeof(Thickness),
-        typeof(CommonToggleButtonBase),
-        new(new Thickness(2D), static (d, _) => ((CommonToggleButtonBase)d).UpdateIndicator()));
-
-    /// <summary>Property for <see cref="FocusBrush"/>.</summary>
-    public static readonly DependencyProperty FocusBrushProperty = DependencyProperty.Register(
-        nameof(FocusBrush),
-        typeof(Brush),
-        typeof(CommonToggleButtonBase),
-        PropertyMetadata.Create(static () => new SolidColorBrush(Colors.Orange)));
-
-    /// <summary>Property for <see cref="MinorBorderBrush1"/>.</summary>
-    public static readonly DependencyProperty MinorBorderBrush1Property = DependencyProperty.Register(
-        nameof(MinorBorderBrush1),
-        typeof(Brush),
-        typeof(CommonToggleButtonBase),
-        PropertyMetadata.Create(static () => new SolidColorBrush(Colors.DimGray)));
-
     /// <summary>The template border that shows the outline.</summary>
     private Microsoft.UI.Xaml.Controls.Border? _indicator;
 
@@ -108,6 +87,12 @@ public partial class CommonToggleButtonBase : Microsoft.UI.Xaml.Controls.Primiti
         _isPointerOver = false;
         UpdateIndicator();
     }
+
+    /// <summary>Creates the property registrations with WinUI brush factories and outline updates.</summary>
+    /// <returns>The appearance properties owned by this button type.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ButtonAppearanceProperties CreateAppearanceProperties() =>
+        ButtonAppearanceProperties.CreateWithSystemBrushes(typeof(CommonToggleButtonBase), static (d, _) => ((CommonToggleButtonBase)d).UpdateIndicator());
 
     /// <summary>Applies the outline for the pointer and focus state.</summary>
     private void UpdateIndicator()
