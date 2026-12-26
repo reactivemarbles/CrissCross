@@ -158,6 +158,8 @@ public sealed class AutoSuggestBoxTests
                 await Assert.That(await TestWindow.WaitUntil(() => editor.Text == expected)).IsTrue();
                 await Assert.That(editor.Text).IsEqualTo(expected);
                 editorText = editor.Text;
+                box.IsSuggestionListOpen = false;
+                await Assert.That(await TestWindow.WaitUntil(() => FindOpenPopup(box) is null)).IsTrue();
             });
         });
 
@@ -188,6 +190,8 @@ public sealed class AutoSuggestBoxTests
                 await Assert.That(await TestWindow.WaitUntil(() => change?.Reason == AutoSuggestionBoxTextChangeReason.SuggestionChosen)).IsTrue();
                 selected = box.Text;
                 await Assert.That(list.SelectedIndex).IsEqualTo(0);
+                box.IsSuggestionListOpen = false;
+                await Assert.That(await TestWindow.WaitUntil(() => FindOpenPopup(box) is null)).IsTrue();
             });
         });
 
